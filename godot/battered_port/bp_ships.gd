@@ -17,6 +17,7 @@ const CART_HUB := Vector3(0.58, 0.419, 0.755)     # a wheel's; the other wheel i
 const CART_BODY := 0.51                           # what is further out from its middle than this is wheel
 const CART_GRIP := Vector3(0.0, 0.158, -1.282)    # between the hands of who pulls it, 7 cm from the ends of its shafts
 const CART_DOWN := 0.037                          # how high that is when those ends are on the ground
+const CART_ON := 0.03                             # (and so much is left between them and the ground: the town's floors are looked up to 2 cm)
 const CART_BAR := 2.054                           # from there to the axle
 const CART_DECK := Vector3(0.0, 0.629, 0.55)      # the middle of its deck
 const CART_RIG := {"yaw_offset": PI, "axle_fwd": -CART_HUB.z, "track": CART_HUB.x * 2.0, "radius": CART_HUB.y,
@@ -118,7 +119,8 @@ static func lead_cart(trailer: Dictionary, who: Vector2, yaw: float, heading: fl
 	var at := who - Vector2(sin(yaw), cos(yaw)) * lerpf(CART_LAID, fists.x, up)
 	var under := float(ground.call(at.x, at.y))
 	var hands := float(ground.call(who.x, who.y)) + fists.y
-	var hitch := Vector3(at.x, lerpf(under + CART_DOWN, hands, up), at.y)
+	var down := under + CART_DOWN
+	var hitch := Vector3(at.x, lerpf(down, hands, up), at.y)
 	if KWheeled.needs_seat(trailer, hitch):
 		KWheeled.seat(trailer, hitch, heading)
 	# how far behind the hands the axle is, on the plan: on a slope the shafts stand steeper, and reach less far
@@ -127,6 +129,18 @@ static func lead_cart(trailer: Dictionary, who: Vector2, yaw: float, heading: fl
 	var c := hands - under - CART_HUB.y
 	trailer["length"] = (sqrt(maxf(CART_BAR * CART_BAR * (1.0 + m * m) - c * c, 0.0)) - m * c) / (1.0 + m * m)
 	KWheeled.step(trailer, hitch, dt)
+	if up < 1.0:
+		# (one of its shafts lies on the ground, with its end or, over the edge of a step, further up, and neither is in it, however the cart
+		# tips and leans where it stands now)
+		trailer["hitch"] = Vector3(at.x, down, at.y)
+		var pose := KWheeled.node_transform(trailer, CART_RIG, ground)
+		var deep := -INF
+		for side: float in [-1.0, 1.0]:
+			for k in 13:
+				var on: Vector3 = (CART_SIDE[-1] as Vector3).lerp(CART_SIDE[-2], k / 12.0) * Vector3(side, 1.0, 1.0)
+				var q := pose * on
+				deep = maxf(deep, (float(ground.call(q.x, q.z)) - q.y) * (CART_HUB.z - CART_GRIP.z) / (CART_HUB.z - on.z))
+		trailer["hitch"] = Vector3(at.x, lerpf(down + deep + CART_ON, hands, up), at.y)
 
 
 ## a cart's legs from where it stands to one point and on to another, as a trip of the sim's has them (bp_sim_layer.gd `_cart_trip`) but with
@@ -147,6 +161,7 @@ static func walk_cart(sim: Node3D, legs: Array, t0: float, t1: float, pace: floa
 	var t := t0
 	while t <= t1:
 		var cp: Dictionary = sim.call("cart_pose", ct, t)
+		cp["at"] = t
 		var mins := pace / float(sim.CART_M_MIN if cp["moving"] else sim.CART_HAND * PI / sim.CART_TURN_MIN)
 		var s := mins / KGamePace.game_min_per_s()
 		up = move_toward(up, 1.0 if cp["led"] else 0.0, s / LIFT_S)

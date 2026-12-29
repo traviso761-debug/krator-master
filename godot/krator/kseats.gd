@@ -41,6 +41,7 @@ const HIP_OVER := 0.14              # the hip joint over the seat's top
 const STAND_GAP := 0.27             # where one stands to sit down: this far in front of where the hips will rest
 const TABLE_REACH := 0.95           # a table this near in front of a seat (to its nearest edge) is sat at
 const HEARTH_REACH := 4.0
+const SAME_FLOOR := 1.5             # the most a seat's floor may lie over or under the one who takes it (take): the next deck is 5 m up
 const DOWN_CLIP := "ual_sit_down"
 const DOWN_S := 1.3
 const UP_CLIP := "ual_sit_up"
@@ -216,9 +217,10 @@ func is_free(id: String) -> bool:
 
 
 ## the best free seat for a purpose ("eat", "drink", "social", "relax", "sit"), nearest `near`; in `room` when one is
-## given ("" anywhere), within max_d. Eating and drinking want a table in front; resting wants a back and a fire, and no
-## table; talking wants others already sat near. -> its id, or ""
-func find(purpose: String, near: Vector3, room: String = "", max_d: float = 60.0) -> String:
+## given ("" anywhere), within max_d over the ground and max_up in height (a seat a deck higher is not near: the way to it is by
+## the stairs). Eating and drinking want a table in front; resting wants a back and a fire, and no table; talking wants others
+## already sat near. -> its id, or ""
+func find(purpose: String, near: Vector3, room: String = "", max_d: float = 60.0, max_up: float = INF) -> String:
 	var best := ""
 	var bs := INF
 	for s_v: Variant in seats:
@@ -227,7 +229,7 @@ func find(purpose: String, near: Vector3, room: String = "", max_d: float = 60.0
 			continue
 		var at: Vector3 = s["at"]
 		var d := Vector2(at.x - near.x, at.z - near.z).length()
-		if d > max_d:
+		if d > max_d or absf(float(s["floor_y"]) - near.y) > max_up:
 			continue
 		var score := d
 		var at_table := str(s["table"]) != ""
@@ -286,10 +288,10 @@ func release(who: String) -> void:
 		(by_id[id] as Dictionary)["by"] = ""
 
 
-## `who` looks for a seat for a purpose near a place, and takes it: {id, stand: where he stands to sit down, pos, yaw: his origin and
-## the way he faces, sat in it}; {} if none is free there
+## `who` looks for a seat for a purpose near a place and on its floor, and takes it: {id, stand: where he stands to sit down, pos,
+## yaw: his origin and the way he faces, sat in it}; {} if none is free there
 func take(who: String, purpose: String, near: Vector3, max_d: float) -> Dictionary:
-	var id := find(purpose, near, "", max_d)
+	var id := find(purpose, near, "", max_d, SAME_FLOOR)
 	if id == "" or not claim(id, who):
 		return {}
 	var sat := frame(id, purpose, INF)

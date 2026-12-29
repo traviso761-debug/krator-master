@@ -2875,9 +2875,7 @@ func _bears_itself(dt: float, rounds: bool, hangs := false) -> Array:
 	_posture(false, hangs)
 	_lie_down(dt)
 	_lean_pass(dt)
-	for h: Array in laid:
-		var at := _gp(h[2])
-		_reach_arm(h[0], h[1], h[2], at.origin.lerp(h[3], h[5]), at.basis.get_rotation_quaternion().slerp(h[4], h[5]), h[6], h[5])
+	_hands_laid_back(laid)
 	if feet.is_empty():
 		_sunk = 0.0
 		if _mix < 1.0 and own:
@@ -4196,6 +4194,13 @@ func _hands_laid() -> Array:
 			var bends := (_gp(arm[1]).origin - up).slide((g.origin - up).normalized())
 			out.append(arm + [g.origin, g.basis.get_rotation_quaternion(), on, KCharGround.elbow_way(i, bends)])
 	return out
+
+
+## ... and back to where they lay, once the trunk is held another way
+func _hands_laid_back(laid: Array) -> void:
+	for h: Array in laid:
+		var at := _gp(h[2])
+		_reach_arm(h[0], h[1], h[2], at.origin.lerp(h[3], h[5]), at.basis.get_rotation_quaternion().slerp(h[4], h[5]), h[6], h[5])
 
 
 # the ankles as the clip has them, how the feet are turned, and how far the hips are from them. On the way from one clip into another the soles are
@@ -11028,8 +11033,9 @@ func _is_low() -> bool:
 	return skeleton.get_bone_pose_position(_hips).y < IS_LOW * (morph["t"][_hips] as Vector3).y
 
 
-# the legs of one who sits, further off: brought to the floor once, and for as long as nothing changes turned by as much from where the
-# clip has them
+# the legs of one who sits, further off, and his arms if his hands lie on his legs: brought to the floor and to them once, and for as long as
+# nothing changes turned by as much from where the clip has them
+const HAND_BONES := ["LeftArm", "LeftForeArm", "LeftHand", "RightArm", "RightForeArm", "RightHand"]
 var _legs_held := []                     # [the clip, the seat, [bone, how far it turns], ..]
 
 
@@ -11038,6 +11044,7 @@ func _legs_far() -> void:
 	var still := _mix >= 1.0 and in_clip() >= 1.0 and player.has_animation(_clip) and player.get_animation(_clip).loop_mode != Animation.LOOP_NONE
 	var as_before: bool = still and not _legs_held.is_empty() and _legs_held[0] == _clip and is_same(_legs_held[1], seat_h)
 	var feet := [] if as_before else _feet()
+	var laid := [] if as_before or _down <= 0.0 else _hands_laid()
 	_sunk = 0.0
 	_posture()
 	if as_before:
@@ -11045,13 +11052,15 @@ func _legs_far() -> void:
 			var b: int = _legs_held[k][0]
 			skeleton.set_bone_pose_rotation(b, (skeleton.get_bone_pose_rotation(b) * (_legs_held[k][1] as Quaternion)).normalized())
 		return
-	var was := SEAT_BONES.map(func(b: String) -> Quaternion: return skeleton.get_bone_pose_rotation(skeleton.find_bone(b)))
+	var moved := SEAT_BONES if laid.is_empty() else SEAT_BONES + HAND_BONES
+	var was := moved.map(func(b: String) -> Quaternion: return skeleton.get_bone_pose_rotation(skeleton.find_bone(b)))
+	_hands_laid_back(laid)
 	_feet_back(feet)
 	_legs_held.clear()
 	if still:
 		_legs_held = [_clip, seat_h]
-		for i in SEAT_BONES.size():
-			var b := skeleton.find_bone(SEAT_BONES[i])
+		for i in moved.size():
+			var b := skeleton.find_bone(moved[i])
 			_legs_held.append([b, (was[i] as Quaternion).inverse() * skeleton.get_bone_pose_rotation(b)])
 
 

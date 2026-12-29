@@ -156,7 +156,7 @@ const PORTER_REST_AT := Vector3(-6.4, 4.64, 80.6)
 const PORTER_REST_WAY: Array[Vector3] = [PORTER_REST_AT, Vector3(-5.3, 4.64, 84.3), Vector3(-5.9, 4.64, 88.5)]
 const BAY_AISLE_Z := 88.35
 const GROUND_SITS: Array[String] = ["sit_crosslegged", "ual_sit_talk"]       # (there is nothing to sit on: KratorSimCrowd's on_ground)
-const CART_UNLOAD_MIN := 12.0              # a cart not unloaded by then, its drover shifts the rest himself
+static var CART_UNLOAD_MIN: float = 180.0 / KGamePace.town_m_per_min()     # a cart not unloaded by then, its drover shifts the rest himself: a porter comes back from 180 m off by then
 ## a caravan comes in of an afternoon, stays the night and is off the next morning (owner, 2026-12-01). Its day's trade
 ## is done in parts through the stay: as many as its several visits a day used to make, so the town is supplied as it was
 const CARAVAN_ARRIVE_H: Array[float] = [13.5, 14.5, 15.5, 16.5, 17.5]
@@ -225,6 +225,7 @@ static var DRIVE_JUMP_MIN: float = KGamePace.game_min(1800.0)  # ... unless the 
 static var CART_LOOK_MIN: float = KGamePace.game_min(2.4)      # one that sets out looks eight times this far on along the others' ways,
 static var CARAVAN_LOOK_MIN: float = KGamePace.game_min(5.4)   # ... and seven times this far along a caravan's
 const CROSSING_M := 7.5                     # a crossing of roads reaches so far from its middle
+const WAGON_ROUND_M := 3.0                  # ... and so much further, for who comes up to it, where a caravan turns off
 const BAY_ROW := 18                         # so many bays in a row by the road at a shop or a field
 const DOCK_BAYS := 4                        # as many carts as a yard that is closed in holds (_yard_open); no more are sent there
 static var DRIVE_HELD_MIN: float = KGamePace.game_min(48.0)    # one waits this long for what stands in its way, and then squeezes by
@@ -1380,7 +1381,7 @@ func _register_all_places() -> void:
 		"indoor": true, "walkable_interior": true, "subterranean": true, "store": true, "beds": 0, "mess": false,
 		"budget_m3": 165.0, "budget_kg": 76000.0,
 		"spots": [
-			Vector3(-23.2, 4.54, 79.0), Vector3(-16.8, 4.54, 79.0),
+			Vector3(-22.4, 4.54, 65.0), Vector3(-17.6, 4.54, 65.0),      # (in the hall: beside the way in stand the gatehouse's wings)
 			Vector3(-20.0, 4.54, 70.0), Vector3(-20.0, 4.54, 60.0), Vector3(-20.0, 4.54, 52.0),
 		],
 		"activities": ["WORK", "BUY"],
@@ -7482,7 +7483,8 @@ func _evaluate_visitor_poses(motion_min: float) -> void:
 		if motion_min < t1 and pts.size() >= 2 and t1 > t0 + 1e-4:
 			var smp: Dictionary = _sample_polyline_pose(pts, v["path_snaps"] as Array, v["path_cum"] as PackedFloat32Array, float(v["path_total_m"]), clampf((motion_min - t0) / (t1 - t0), 0.0, 1.0))
 			var wp: Vector3 = smp["pos"]
-			wp.y = _snap_vehicle_ground_y(wp)
+			if bool(smp.get("on_ground", true)):       # (in a house, on a stair or a terrace the way has a height of its own)
+				wp.y = _snap_vehicle_ground_y(wp)
 			v["pos"] = wp
 			v["yaw"] = float(smp["yaw"])
 			v["moving"] = true
@@ -8146,11 +8148,12 @@ func _sample_polyline_pose(pts: Array, snaps: Array, cum: PackedFloat32Array, to
 	var p0: Vector3 = pts[seg_i] as Vector3
 	var p1: Vector3 = pts[seg_i + 1] as Vector3
 	var p: Vector3 = p0.lerp(p1, f)
-	if terrain != null and bool(snaps[seg_i]) and bool(snaps[seg_i + 1]):
+	var on_ground: bool = bool(snaps[seg_i]) and bool(snaps[seg_i + 1])
+	if terrain != null and on_ground:
 		p.y = _terrain_y_fast(p.x, p.z)
 	var dv: Vector3 = p1 - p0
 	var yaw_r: float = atan2(dv.x, dv.z) if Vector2(dv.x, dv.z).length_squared() > 1e-5 else 0.0
-	return {"pos": p, "yaw": yaw_r}
+	return {"pos": p, "yaw": yaw_r, "on_ground": on_ground}
 
 
 ## where one who walks is at a moment: so far along its way (`behind`: less so much), out to its own side of it. `drawn`: on the
@@ -8792,7 +8795,7 @@ func _spread_carts() -> void:
 			ct["arrive_min"] = float(ct["travel_start_min"]) + span
 			ct["travel_end_min"] = ct["arrive_min"]
 			var pose: Array = _cart_pose(ct, sim_minute)
-			if _crossing_at(pose[0]) < 0 and at.all(func(o: Array) -> bool: return _veh_gap(o[0], o[1], pose[0], pose[1]) > VEH_CLEAR_M + 1.0):
+			if _crossing_on(pose[0], pose[1]) < 0 and at.all(func(o: Array) -> bool: return _veh_gap(o[0], o[1], pose[0], pose[1]) > VEH_CLEAR_M + 1.0):
 				break
 		at.append(_cart_pose(ct, sim_minute))
 
@@ -8811,12 +8814,12 @@ func _drive_to(until: float) -> void:
 			var pose: Array = _cart_pose(ct, _drive_min)
 			pose[2] = pose[2] and float(ct.get("held_min", 0.0)) == 0.0
 			var out: bool = _on_way(ct, _drive_min) and _drive_min > float(ct["travel_start_min"])
-			at.append(pose + [-1, _crossing_at(pose[0]) if out else -1, out])
+			at.append(pose + [-1, _crossing_on(pose[0], pose[1]) if out else -1, out])
 		for vi: int in caravans.size():
 			if bool(caravans[vi]["visible"]):
 				var goes: bool = _on_way(caravans[vi], _drive_min) and float(caravans[vi].get("held_min", 0.0)) == 0.0
 				for w: Dictionary in _wagon_poses(caravans[vi], _drive_min):
-					at.append([w["pos"], w["yaw"], goes, vi, _crossing_at(w["pos"]) if _on_way(caravans[vi], _drive_min) else -1, _on_way(caravans[vi], _drive_min)])
+					at.append([w["pos"], w["yaw"], goes, vi, _crossing_on(w["pos"], w["yaw"]) if _on_way(caravans[vi], _drive_min) else -1, _on_way(caravans[vi], _drive_min)])
 		# a caravan has the right of way: the road between its wagons, and a wagon's length and more before it, is taken too
 		var real: int = at.size()
 		for vi: int in caravans.size():
@@ -8842,7 +8845,7 @@ func _drive_to(until: float) -> void:
 						cv[key] = float(cv[key]) + (h if held_v else t - drawn)
 				else:
 					for k: int in n:
-						at[k0 + k] = [to[k]["pos"], to[k]["yaw"], true, vi, _crossing_at(to[k]["pos"]), true]
+						at[k0 + k] = [to[k]["pos"], to[k]["yaw"], true, vi, _crossing_on(to[k]["pos"], to[k]["yaw"]), true]
 			k0 += n
 		for ki: int in carts.size():
 			var ct: Dictionary = carts[ki]
@@ -8856,8 +8859,22 @@ func _drive_to(until: float) -> void:
 				for key: String in ["travel_start_min", "travel_end_min", "arrive_min"]:
 					ct[key] = float(ct[key]) + late
 			else:
-				at[ki] = to + [-1, _crossing_at(to[0]), true]
+				at[ki] = to + [-1, _crossing_on(to[0], to[1]), true]
 		_drive_min = t
+
+
+## the crossing a vehicle at `p` is on, its beast's breast counted, or -1: who waits before one has not that in the way of who comes round
+## it. A caravan's wagons come round wide, and so one waits WAGON_ROUND_M further back where a caravan on its way turns off
+func _crossing_on(p: Vector3, yaw: float) -> int:
+	var k: int = _crossing_at(p)
+	var fore := Vector3(SkywatchTracks.fore(yaw).x, 0.0, SkywatchTracks.fore(yaw).y)
+	if k < 0:
+		k = _crossing_at(p + fore * VEH_FORE_M)
+	if k < 0:
+		k = _crossing_at(p + fore * (VEH_FORE_M + WAGON_ROUND_M))
+		if k >= 0 and not caravans.any(func(cv: Dictionary) -> bool: return bool(cv["visible"]) and _on_way(cv, _drive_min) and _turns_at(cv["ways"][0], k)):
+			k = -1
+	return k
 
 
 ## the crossing of roads `p` is on (its number among them), or -1
@@ -8951,7 +8968,7 @@ func _out_taken(at: Array, i: int, p: Vector3, yaw: float, vi: int, setting_off:
 				# (but while one still stands on a crossing behind it, on its way here, the caravan has not begun: that one must get off)
 				if setting_off or gone >= CARAVAN_M_PER_MIN * DRIVE_STEP_MIN * 0.5 or not range(carts.size()).any(func(k: int) -> bool: return at[k][5] and int(at[k][4]) >= 0 and _soon_in(k, box)):
 					return true
-		elif vi < 0 and gone < float(cv["behind_m"][0]) + OUT_M and int(at[i][4]) < 0 and _crossing_at(p) >= 0 and _soon_in(i, box):
+		elif vi < 0 and gone < float(cv["behind_m"][0]) + OUT_M and int(at[i][4]) < 0 and _crossing_on(p, yaw) >= 0 and _soon_in(i, box):
 			return true                                # (it waits before a crossing, not on it)
 	return false
 
@@ -9003,7 +9020,7 @@ func _in_the_way(at: Array, real: int, i: int, p: Vector3, yaw: float, vi: int, 
 	if held < DRIVE_HELD_MIN * 4.0:
 		if (setting_off and (_caravan_comes(p) or _cart_comes(i))) or _out_taken(at, i, p, yaw, vi, setting_off):
 			return true
-		var onto: int = _crossing_at(p)
+		var onto: int = _crossing_on(p, yaw)
 		if onto >= 0 and int(at[i][4]) != onto and _crossing_taken(at, real, i, onto, p, yaw, vi):
 			return true
 	for o: int in at.size():
@@ -9161,10 +9178,11 @@ func _load_stands(at: Transform3D, size: Vector3, e: Dictionary) -> Variant:
 	if space.intersect_shape(room, 16).any(func(hit: Dictionary) -> bool: return not hit["collider"] is Area3D or hit["collider"].name == "StoragePickArea"):
 		return null
 	var to := at.affine_inverse()
-	for c: Dictionary in citizens:                 # (who stands there, drawn yet or not; who goes by, goes by)
-		var who: Vector3 = to * (c["pos"] as Vector3)
-		if absf(who.x) < size.x * 0.5 + BY_ONE and absf(who.z) < size.z * 0.5 + BY_ONE and absf(who.y) < 1.5 \
-				and not bool(c["moving"]) and not bool(c["hidden"]) and int(c["idx"]) != int(e["bound_cit_idx"]):
+	for c: Dictionary in citizens:                 # (who stands there or is coming to, drawn yet or not; who goes by, goes by)
+		if bool(c["hidden"]) or int(c["idx"]) == int(e["bound_cit_idx"]) or (bool(c["moving"]) and (c["path_pts"] as Array).is_empty()):
+			continue
+		var who: Vector3 = to * ((c["path_pts"] as Array)[-1] if bool(c["moving"]) else c["pos"])
+		if absf(who.x) < size.x * 0.5 + BY_ONE and absf(who.z) < size.z * 0.5 + BY_ONE and absf(who.y) < 1.5:
 			return null
 	return at
 

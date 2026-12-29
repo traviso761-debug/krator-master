@@ -14,7 +14,8 @@ extends SceneTree
 ## The adapter (RefCounted) answers:
 ##   scene_path(), bind(scene) -> bool (ready), label(), walk_m_min(), step(min), now() -> float, host_checks(off)
 ##   people() -> Array, person(rec) -> {id, role, pos: Vector2, act, skip, walking, work_place, meals, drinks; optional m_min:
-##   the pace it moves at now when faster than a walk (a run, a ride), dead, away_day}
+##   the pace it moves at now when faster than a walk (a run, a ride), dead, away_day; stuck_min: how long its way may take now
+##   where that is no walk of the town's everyday (who bears a litter)}
 ##   stuck_bound(), route_failures(), off_bed(), homeless(), walk_share()     (-1 where it cannot say)
 ##   holders() -> {key: [pos, {good: kg}]} or null, ledger_cols() -> {good: {made, imported, consumed, ...}} or null,
 ##   ledger_report() -> {max_abs_residual, money_residual} or null, holdings() -> {good: kg} or null, spoiled() -> float or -1
@@ -188,8 +189,8 @@ func _run() -> void:
 			if bool(pv["walking"]):
 				if int(far_since[i]) < 0:
 					far_since[i] = int(t)
-				elif int(t) - int(far_since[i]) > int(stuck_max) and not stuck_rec.has(i):
-					stuck_rec[i] = "%s (%s) on its way (%s) for %d min, %s" % [pv["id"], pv["role"], pv["act"], int(stuck_max), stamp]
+				elif int(t) - int(far_since[i]) > int(maxf(stuck_max, float(pv.get("stuck_min", 0.0)))) and not stuck_rec.has(i):
+					stuck_rec[i] = "%s (%s) on its way (%s) for %d min, %s" % [pv["id"], pv["role"], pv["act"], int(maxf(stuck_max, float(pv.get("stuck_min", 0.0)))), stamp]
 			else:
 				far_since[i] = -1
 			if str(pv["work_place"]) != "":

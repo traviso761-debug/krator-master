@@ -208,7 +208,8 @@ func _through_a_day() -> void:
 			if wet > ON_FOOT:
 				bad("nobody walks over the river but by the bridge", "%s on the way to %s, %.0f m of it" % [c["role"], _at(pts[-1]), wet])
 	print("      a day and a night: %d looks at a cart that stands, %d walks, at the most %d carts at the dock at once" % [stood, walks, most])
-	ok("there was something to look at", stood > 10000 and walks > 5000)
+	# (at the one pace a cart is on the road nearly all day: they stand for one look in fifteen)
+	ok("there was something to look at", stood > 1000 and walks > 5000)
 	none("no cart stands in the river or on its bank")
 	none("nor in another's place")
 	ok("and no more at the mesa's dock than have a bay there", most <= int(sim.get_script().get_script_constant_map()["DOCK_BAYS"]))

@@ -6,6 +6,7 @@ extends RefCounted
 ##   & <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=battered_port --days=2 --no-flora --no-crowd
 ## (--no-flora skips the isle's plants and --no-crowd the figures; neither touches the sim. Do not pass --no-sim.)
 const BpSim := preload("res://battered_port/bp_sim_layer.gd")
+const EsDead := preload("res://esper/es_dead.gd")
 const EPS := 1e-5
 const USE_ACTS := ["EAT", "DRINK", "WORK", "LOAD", "UNLOAD", "CART"]
 const KTrade := preload("res://krator/items/ktrade.gd")
@@ -18,6 +19,8 @@ var _meals := {}
 var _drinks := {}
 var _prev := {}
 var _pre_users: Array = []
+var _dead_min := 0.0       # how long the longest way of who bears the dead, or is sent for them, takes (stuck_bound works it out)
+var _bound := 0.0          # what stuck_bound gave
 
 
 func scene_path() -> String:
@@ -168,12 +171,26 @@ func person(c: Dictionary) -> Dictionary:
 	return {"id": str(c["id"]), "role": str(c["role"]), "pos": _pos(c), "act": "%s at %s" % [act, c["place"]],
 		"skip": dead or act == "DEAD" or bool(c.get("in_party", false)),
 		"walking": t < float(c["t1"]) and act != "CART", "m_min": _pace(c),
-		"work_place": wp, "meals": int(_meals[c["id"]]), "drinks": int(_drinks[c["id"]]), "dead": dead}
+		"work_place": wp, "meals": int(_meals[c["id"]]), "drinks": int(_drinks[c["id"]]), "dead": dead,
+		"stuck_min": _dead_min if act == "BEAR" or (act == "FETCH" and str(c.get("undertake", "")) != "") else _by_hoist(c, t)}
+
+
+## how long who rides a hoist on its way may take: the bound of who walks, and the ride and a wait of three cradles besides, as a commuter's way
+## by hoist has them in stuck_bound (nobody's does by the ways as they are laid; from the rim home to the cove at night some take one)
+func _by_hoist(c: Dictionary, t: float) -> float:
+	if _bound == 0.0 or t >= float(c["t1"]) or t - float(c.get("t0", t)) < 0.9 * _bound:
+		return 0.0
+	var rides := 0
+	for h: Dictionary in sim.get("hoists"):
+		rides += (c["on"] as PackedInt32Array).count(int(h["ride"]))
+	return 0.0 if rides == 0 else _bound + rides * (BpSim.HOIST_RIDE + 3.0 * BpSim.HOIST_CYCLE)
 
 
 ## C6a's bound: the longest commute the plan makes (home to post, on the layer's own routes: the stair at STAIR_SLOW, a
-## hoist its ride and a wait of three cradles), and a margin. find_route only fills the layer's route caches; a failure it
-## counts is counted before the runner takes route_failures' baseline
+## hoist its ride and a wait of three cradles), and a margin. After a landing the dead are borne from the cove to the pit, or
+## laid to rest on the rim, at their bearers' pace, and those who are sent for them come from anywhere: the longest of those ways
+## is the bound of who is at that, and of nobody else (person's stuck_min). find_route only fills the layer's route caches; a
+## failure it counts is counted before the runner takes route_failures' baseline
 func stuck_bound() -> float:
 	var b := 90.0
 	var places: Dictionary = sim.get("places")
@@ -186,22 +203,34 @@ func stuck_bound() -> float:
 		if seen.has(key):
 			continue
 		seen[key] = true
-		var hp: Dictionary = places[str(c["home"])]
-		var wpl: Dictionary = places[w]
-		var r: Dictionary = sim.call("find_route", hp["door"], wpl["door"], str(hp["tier"]), str(wpl["tier"]), float(hp.get("y", NAN)), float(wpl.get("y", NAN)))
-		if not bool(r["ok"]):
-			continue
-		var pts: Array = r["pts"]
-		var kinds: Array = r["kinds"]
-		var mins := 0.0
-		for i: int in range(1, pts.size()):
-			var kind: String = str(kinds[i]) if i < kinds.size() else "walk"
-			if kind.begins_with("hoist:"):
-				mins += BpSim.HOIST_RIDE + 3.0 * BpSim.HOIST_CYCLE
-			else:
-				mins += (pts[i - 1] as Vector2).distance_to(pts[i] as Vector2) / (BpSim.WALK_M_MIN * (BpSim.STAIR_SLOW if kind == "stair" else 1.0))
-		b = maxf(b, mins + 15.0)
+		b = maxf(b, _way_min(places[str(c["home"])], places[w], BpSim.WALK_M_MIN) + 15.0)
+	var cove: Array = places.values().filter(func(p: Dictionary) -> bool: return str(p["tier"]) == "cove")
+	for p: Dictionary in cove:
+		for rest: String in ["es.pit", "es.burial"]:
+			if places.has(rest):
+				_dead_min = maxf(_dead_min, _way_min(p, places[rest], EsDead.BEAR_M_MIN) + 15.0)
+	if places.has("es.pit") and not cove.is_empty():
+		for p: Dictionary in places.values():
+			_dead_min = maxf(_dead_min, _way_min(p, cove[0], BpSim.WALK_M_MIN) + 15.0)
+	_bound = b
 	return b
+
+
+## from one place's door to another's at `m_min` metres a game minute, 0 where no way joins them
+func _way_min(from: Dictionary, to: Dictionary, m_min: float) -> float:
+	var r: Dictionary = sim.call("find_route", from["door"], to["door"], str(from["tier"]), str(to["tier"]), float(from.get("y", NAN)), float(to.get("y", NAN)))
+	if not bool(r["ok"]):
+		return 0.0
+	var pts: Array = r["pts"]
+	var kinds: Array = r["kinds"]
+	var mins := 0.0
+	for i: int in range(1, pts.size()):
+		var kind: String = str(kinds[i]) if i < kinds.size() else "walk"
+		if kind.begins_with("hoist:"):
+			mins += BpSim.HOIST_RIDE + 3.0 * BpSim.HOIST_CYCLE
+		else:
+			mins += (pts[i - 1] as Vector2).distance_to(pts[i] as Vector2) / (m_min * (BpSim.STAIR_SLOW if kind == "stair" else 1.0))
+	return mins
 
 
 func route_failures() -> int:

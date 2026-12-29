@@ -36,6 +36,7 @@ const PLANS := {
 }
 const BEFORE := 0.98            # from the middle of a bunk to where one stands at its side, and past its foot
 const PAST := 1.35
+const SAME_FLOOR := 1.2         # metres up or down
 
 # the houses whose stairs sw_beds.gd does not draw: the floors one walks on there, and their stairs [the foot, the top (x, z),
 # width, treads]. (the tavern's has a beam up its middle that stands out of the treads: one keeps to the wall's side of it)
@@ -62,6 +63,8 @@ var places: Dictionary = {}     # place -> {"beds": [[where one stands beside it
 var beds_at: Dictionary = {}    # place -> [where one lies in each of them]
 var _nodes: Dictionary = {}
 var _out: Dictionary = {}       # place -> the walk graph's own node of it
+var _above: Dictionary = {}     # place -> the nodes on its upper floor
+var _ends: Dictionary = {}      # place -> its stairs' feet and tops
 
 
 ## the stairs in these houses, as sw_ways.gd takes them. Their treads are 18 to 21 cm high and 27 to 33 deep: people take
@@ -149,6 +152,9 @@ func _node(pid: String, n: String, at: Vector2, storey: int) -> void:
 	_nodes[_name(pid, n)] = {"id": _name(pid, n), "pos": frame(pid) * Vector3(at.x, y, at.y), "road": false, "snap": false, "inside": true, "edges": []}
 	if n.begins_with("foot") or n.begins_with("top"):
 		_nodes[_name(pid, n)]["stair"] = true
+		_ends.get_or_add(pid, []).append(_name(pid, n))
+	if storey == 1:
+		_above.get_or_add(pid, []).append(_name(pid, n))
 
 
 func _lay_serai(pid: String, link: Callable) -> void:
@@ -256,18 +262,27 @@ func _along_porch(pid: String, r: int, k: int) -> String:
 	return was
 
 
-## the node by which one who is at such a spot of a place goes: on its own floor, or the place's own
+## the node by which one who is at such a spot of a place goes: on its upper floor the nearest one there; on its stair, the nearer
+## end of it; below, the place's own. (One called away on the way to bed or from it is up there and in no bed: they went to the
+## table straight through the floor)
 func node_at(pid: String, p: Vector3, own: String) -> String:
-	if pid != "sw_chief_astronomer_office" or p.y < CHIEF_AT.y + 3.0 or not places.has(pid):
+	if not places.has(pid):
 		return own
 	var best := own
 	var near := INF
-	for n: String in PLANS[pid]["nodes"]:
-		if PLANS[pid]["nodes"][n][2] == 1:
-			var d := p.distance_to(_nodes[_name(pid, n)]["pos"])
-			if d < near:
-				near = d
-				best = _name(pid, n)
+	var up := false
+	for n: String in _above.get(pid, []):
+		var at: Vector3 = _nodes[n]["pos"]
+		if absf(at.y - p.y) < SAME_FLOOR and p.distance_to(at) < near:
+			near = p.distance_to(at)
+			best = n
+			up = true
+	if up or p.y < (_nodes[own]["pos"] as Vector3).y + SAME_FLOOR:
+		return best
+	for n: String in _ends.get(pid, []):
+		if p.distance_to(_nodes[n]["pos"]) < near:
+			near = p.distance_to(_nodes[n]["pos"])
+			best = n
 	return best
 
 

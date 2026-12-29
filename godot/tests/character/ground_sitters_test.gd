@@ -9,6 +9,7 @@ extends "res://tests/character/seat_heights_test.gd"
 # Needs a body's pieces (data/characters/pieces/mpfb_male, mpfb_female; mpfb_giant for the giant); a body that is not there is skipped, and none at
 # all fails. A body's name after "--" (male, female) has that one alone.
 const Captives := preload("res://krator/party/kcaptives.gd")
+const KCharGround := preload("res://krator/character/kchar_ground.gd")
 const THERE := ["sit_floor", "sit_crosslegged", "monk_chant_seated", "monk_debate_listen_seated", "sit_floor_talk", "sit_floor_drink", "sit_floor_read", "sit_floor_write",
 	"sit_floor_weave", "sit_floor_doze"]
 const BUILDS := {"neither short nor tall": {}, "short": {"height": -1.0}, "tall": {"height": 1.0}, "heavy": {"weight": 1.0}, "slight": {"weight": -1.0}}
@@ -348,7 +349,7 @@ func _shapes_off(fig: KCharFigure) -> float:
 
 
 # what it wears that hangs down, strip by strip: [how deep the deepest is in the ground, how far one in front is under the middle of a leg it crosses, how far
-# out from the hips one lies, and how far it would, laid out flat from where it comes to the ground] (cm)
+# out from the hips one lies, and how far it would, as long as it is and laid straight out from its top] (cm)
 func _lap(fig: KCharFigure) -> Array:
 	var at := func(b: int) -> Vector3: return fig.skeleton.get_bone_global_pose(b).origin
 	var legs := []
@@ -371,17 +372,14 @@ func _lap(fig: KCharFigure) -> Array:
 			var top: Vector3 = strip[0]
 			var o := (top - hip) * Vector3(1.0, 0.0, 1.0)
 			var front := absf(atan2(o.x, o.z)) <= FRONT
+			var laid := o.length() * 100.0
 			o = o.normalized()
-			var laid := 0.0
 			for k in range(1, strip.size()):
 				var a: Vector3 = strip[k - 1]
 				var b: Vector3 = strip[k]
 				deep = maxf(deep, -(b.y + fig.skeleton.position.y) * 100.0)
 				wide = maxf(wide, Vector2(b.x - hip.x, b.z - hip.z).length() * 100.0)
-				if laid > 0.0:
-					laid += a.distance_to(b) * 100.0
-				elif b.y + fig.skeleton.position.y < 0.03:
-					laid = Vector2(b.x - hip.x, b.z - hip.z).length() * 100.0
+				laid += a.distance_to(b) * 100.0
 			flat = maxf(flat, laid)
 			for k in range(1, strip.size()):
 				var a: Vector3 = strip[k - 1]
@@ -421,7 +419,7 @@ func _in_a_town(who: String, body: String) -> void:
 			ok("... and %s lies over the legs in front, and on the ground all round" % wears, lap[0] < SINKS and lap[1] < 0.0, "%.1f cm in the ground, %.1f under the middle of a leg" % lap.slice(0, 2))
 			ok("... gathered round %s, not over whoever sits next" % ("him" if body == "male" else "her"), lap[2] < OUT[body], "%.0f cm out from the hips at the most" % lap[2])
 			if wears == LONG[body]:
-				ok("negative: laid out flat, it would be", lap[3] > OUT[body], "%.0f cm out" % lap[3])
+				ok("negative: laid straight out, it would be", lap[3] > OUT[body], "%.0f cm out" % lap[3])
 		if near:
 			_down_and_up(who, fig, by)
 		var off := []
@@ -453,6 +451,9 @@ func _places() -> Array:
 				for state: String in ["", "rest"]:
 					seen[sw.call("_clip_for_citizen_activity", {"act": act, "role": role, "seed": k, "idx": k, "porter_state": state, "place_id": "sw_ephemeris_library"})] = true
 					seen[sw.call("_clip_for_citizen_activity", {"act": act, "role": role, "seed": k, "idx": k, "hero_kind": ["ambro", "barista", "phil"][k % 3], "place_id": "sw_ephemeris_library"})] = true
+	for clip: String in sw.get_script_constant_map()["GROUND_SITS"]:      # (a chair's, sat on the ground by the crowd: KratorSimCrowd's on_ground)
+		if seen.erase(clip):
+			seen[clip if clip in THERE else KCharGround.of_chair(clip)] = true
 	var out := [["Skywatch", seen.keys()]]
 	var roost := {}
 	for r: Dictionary in (load("res://skyroost/sk_town.gd") as GDScript).get_script_constant_map()["ROLES"]:

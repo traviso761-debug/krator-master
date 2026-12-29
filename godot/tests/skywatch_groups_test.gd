@@ -5,7 +5,7 @@ extends "res://tests/skywatch_stairs_test.gd"
 ## it could not have walked to since the last look: not when a pair meets, nor when it parts, nor when one comes back to a
 ## place it has talked at before. Two who talk stand face to face. PASS or FAIL per check; any FAIL exits 1.
 const LOOK := 0.6                        # seconds of the world from one look to the next
-const FAR := 1.2                         # metres: what one walks in that, and its own side of the way
+const FAR := 1.27                        # metres: what one walks in that at the towns' pace (0.86), and its own side of the way
 var jumps := []
 var guests := []
 var talks := 0
@@ -83,6 +83,7 @@ func _returned() -> void:
 				pair[i]["path_pts"][-1] += over
 			pair[i]["travel_end_min"] = _now() + 1.8 * SEC
 			pair[i]["stands_from"] = pair[i]["travel_end_min"]
+			_set_down(pair[i])
 		_watch_two(pair, 24.0)
 
 
@@ -90,6 +91,9 @@ func _watch_two(pair: Array, seconds: float) -> void:
 	for k in roundi(seconds / LOOK):
 		var was := pair.map(func(c: Dictionary) -> Vector3: return c["pos"])
 		var stood := pair.map(func(c: Dictionary) -> bool: return _now() > float(c["travel_end_min"]) + 0.001)
+		for i in 2:
+			if not stood[i]:
+				_set_down(pair[i])               # (a way that takes 1.8 s is nobody's walk: the mover would come after it at one)
 		sim.call("step_minutes", LOOK * SEC)
 		for i in 2:
 			# (it has just come: from where its way ends)

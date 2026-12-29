@@ -13,6 +13,7 @@ extends SceneTree
 ## crowd's own rule.
 
 const Crowd := preload("res://krator/sim_crowd.gd")
+const KMover := preload("res://krator/kmover.gd")
 const Footing := preload("res://krator/sim/town/ktown_footing.gd")
 const TOWNS := ["battered_port", "erewhon"]
 const HAND := 0.10                          # m: a hand's width
@@ -291,6 +292,8 @@ func _a_day() -> void:
 	opening = false
 	for k in 48:
 		var hour := k * 0.5
+		for c: Dictionary in by_id.values():
+			KMover.warp(c, "test")                 # (half an hour gone at once is nobody's walk: the mover would bring them on in a straight line)
 		sim.call("tick_frame", 0.0, day, hour, FAR)
 		_look_round(day, hour, k % 6 == 0)
 		if heroes != null:

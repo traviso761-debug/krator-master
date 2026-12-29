@@ -144,6 +144,12 @@ func stuck_bound() -> float:
 		for id: String in places:
 			if bool((places[id] as Dictionary).get("store", false)):
 				pairs[id + ">" + halt] = [id, halt]
+	# (and a load goes from any store to any other place that keeps goods: JOB_M bounds only how far its porter comes for it)
+	for id: String in places:
+		if bool((places[id] as Dictionary).get("store", false)):
+			for to: String in places:
+				if to != id and not ((places[to] as Dictionary).get("stock", {}) as Dictionary).is_empty():
+					pairs[id + ">" + to] = [id, to]
 	var longest := 0.0
 	for pr: Array in pairs.values():
 		var pts: Array = sim.call("find_route", (places[pr[0]] as Dictionary)["door"], (places[pr[1]] as Dictionary)["door"])

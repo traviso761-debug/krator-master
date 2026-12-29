@@ -38,6 +38,18 @@ func _process(_dt: float) -> bool:
 	_ok(int(hst.get("stairs", 0)) == 2 and int(hst.get("cut_tris", 0)) > 0, "the hold's own stairs: %d drawn, the balcony rail cut (%d triangles clipped, %d dropped)" % [int(hst.get("stairs", 0)), int(hst.get("cut_tris", 0)), int(hst.get("dropped_tris", 0))])
 	var sim: Node3D = scene.get("sim")
 	_ok(sim != null, "the sim is up")
+	# who works at the very spot of a piece looks the way one who comes to it from the door does; at the door itself, any way (the seed's)
+	var who: Dictionary = (sim.get("citizens") as Array)[0]
+	var had: Vector3 = who["spot"]
+	var P: Array = (sim.get("places") as Dictionary).values()
+	var odd := P.filter(func(p: Dictionary) -> bool:
+		who["spot"] = sim.call("_work_piece", who, p)
+		var way := Vector2(who["spot"].x, who["spot"].z) - (p["door"] as Vector2)
+		var want := atan2(way.x, way.y) if way.length() >= 0.4 else deg_to_rad(float(posmod(int(who["seed"]), 360)))
+		var got: Variant = sim.call("_face", who, p, "WORK")
+		return not (got is float and absf(angle_difference(got, want)) < 0.001))
+	who["spot"] = had
+	_ok(odd.is_empty() and P.size() > 10, "who works at the very spot of a piece has a heading: at %d places of %d not" % [odd.size(), P.size()])
 	if sim == null:
 		quit(1)
 		return true

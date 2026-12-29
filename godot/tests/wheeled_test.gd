@@ -470,8 +470,9 @@ func _on_a_node() -> void:
 			KWheeled.pose_node(on, cart, r, kerb)
 			for w: Node3D in [wl, wr]:
 				var gap := INF
-				for k in range(-10, 11):
-					var q := w.global_position + Vector3(0.0, -cos(k * 0.1), sin(k * 0.1)) * 0.35
+				var b := w.global_transform.basis
+				for k in 315:          # (all round its rim as it stands, leaning, every 7 mm of it)
+					var q := w.global_position + (b.y * cos(k * 0.02) + b.z * sin(k * 0.02)) * 0.35
 					gap = minf(gap, q.y - float(kerb.call(q.x, q.z)))
 				least = minf(least, gap)
 				most = maxf(most, gap)

@@ -5,10 +5,11 @@ extends "res://tests/character/crowd_activity_test.gd"
 ##   <godot> --headless --path godot --script res://tests/character/town_doings_test.gd -- esper
 ## (or battered_port, loj_twenny, erewhon, kautoa, valapo). Skipped in a checkout with no character pieces.
 
+const KSeats := preload("res://krator/kseats.gd")
 const HOURS := [5.0, 7.0, 8.5, 10.0, 11.5, 13.0, 14.5, 16.0, 17.5, 19.0, 21.0]
 ## what is stood through on purpose: a carter beside the cart, a wash, a cart being parked, a caravan's escort; and PLAY in Loj Twenny,
 ## where no child is drawn
-const STOOD := {"battered_port": ["CART"], "loj_twenny": ["BATHE", "PARK", "PLAY"], "esper": ["ESCORT", "PACK", "MUSTER"], "erewhon": [], "kautoa": [], "valapo": []}
+const STOOD := {"battered_port": ["CART"], "loj_twenny": ["BATHE", "PARK", "PLAY"], "esper": ["ESCORT", "PACK", "MUSTER", "REST"], "erewhon": [], "kautoa": [], "valapo": []}
 ## what people do with one another, and so look at each other while they do it (at a well nobody drinks to another); and whom each looks to, by
 ## what they are there for: at a market a seller to who comes to buy or to talk, not to the next seller, and a buyer to the seller
 const TOGETHER := ["SOCIALIZE", "PLAY", "RELAX", "COOL_OFF", "EAT", "DRINK", "FEAST", "MEET", "WAIT"]
@@ -72,6 +73,24 @@ func _word(c: Dictionary) -> Variant:
 	return "" if STOOD[town].has(str(c["act"])) else "? %s %s %s %s" % [c["act"], c.get("role"), place.get("key"), place.get("kind")]
 
 
+## Esper's midday rest out of doors is taken sat on the ground: its sim gives the body that clip itself, and its table has no word for it
+func _rests() -> void:
+	for hour: float in [12.5, 13.5]:
+		_frame(hour, Vector2(1e6, 1e6), 0.0)
+		for c: Dictionary in sim.get("citizens"):
+			if str(c["act"]) != "REST" or _word(c) != "":
+				continue
+			for k in 20:
+				_frame(hour, sim.call("citizen_pos", c)["pos"], 0.5 if k == 0 else 1.0 / 30.0)
+			for slot: int in sim.get("_slot_to_cit"):
+				var e: Dictionary = crowd.get("npcs")[slot]
+				if str(sim.get("_slot_to_cit")[slot]) == str(c["id"]) and str(c["act"]) == "REST":
+					var clip := str(e["fig"].get("_clip"))
+					ok("who rests out of doors at midday sits on the ground", clip in [KSeats.CROSS_CLIP, KCharGround.of_chair(KSeats.CROSS_CLIP)], clip)
+					return
+	ok("who rests out of doors at midday sits on the ground", false, "nobody does")
+
+
 ## the sim's frame, its clock held at this hour, the viewer here; `dt` over the half second in which the bodies are given out again
 func _frame(hour: float, eye: Vector2, dt: float) -> void:
 	sim.call("tick_frame", dt, floorf(float(sim.get("clock_min")) / 1440.0), hour, Vector3(eye.x, float(scene.call("height_at", eye.x, eye.y)) if scene.has_method("height_at") else 0.0, eye.y))
@@ -107,6 +126,8 @@ func _a_day() -> void:
 	for w: String in seen:
 		ok("%s: %s" % [w, str((table[w] as Dictionary).values())], seen[w][0], seen[w][1])
 	ok("nobody stands at something the table does not name", unnamed.is_empty(), str(unnamed))
+	if town == "esper":
+		_rests()
 	ok("nobody who stands walks on the spot", walking.is_empty(), str(walking))
 	ok("who is at something looks at it (%d looked at)" % looked_n["thing"], looked["thing"].is_empty() and looked_n["thing"] > 0, _some(looked["thing"]))
 	ok("who works in rows looks along them (%d)" % looked_n["rows"], looked["rows"].is_empty(), _some(looked["rows"]))

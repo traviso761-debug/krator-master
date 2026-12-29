@@ -449,11 +449,14 @@ func _some(them: Array) -> String:
 
 
 ## a day of the town's people, looked at every ten minutes: nobody who stands in the open is on somebody else's spot, and by day there are
-## people on the square
+## people about out of doors. (Who wants company goes to the nearest place that has room for it, not the whole town to the square:
+## er_sim_layer.gd _nearest_social)
 func _check_erewhon_day(sim: Node) -> void:
 	var on := {}                      # place id -> how often somebody stood on another there
 	var most := 0
-	var square := {}                  # hour -> how many stand on the square
+	var about := {}                   # hour -> how many stand in the open
+	var company := {}                 # ... for company
+	var square := {}                  # ... and on the square
 	for m in range(10, 1441, 10):
 		sim.call("step_minutes", 10.0)
 		var them := []
@@ -462,7 +465,7 @@ func _check_erewhon_day(sim: Node) -> void:
 			var at: Dictionary = sim.call("citizen_pos", c)
 			if bool(at["outdoor"]) and not bool(at["moving"]):
 				(cells.get_or_add(Vector2i(((at["pos"] as Vector2) / ON_ONE_SPOT).floor()), []) as Array).append(them.size())
-				them.append([c["place"], at["pos"]])
+				them.append([c["place"], at["pos"], c["act"]])
 		for i in them.size():
 			var q: Vector2 = them[i][1]
 			var cell := Vector2i((q / ON_ONE_SPOT).floor())
@@ -473,10 +476,13 @@ func _check_erewhon_day(sim: Node) -> void:
 				on[them[i][0]] = int(on.get(them[i][0], 0)) + 1
 		most = maxi(most, them.size())
 		var hour := int(fposmod(float(sim.get("clock_min")) / 60.0, 24.0))
-		square[hour] = maxi(int(square.get(hour, 0)), them.filter(func(o: Array) -> bool: return o[0] == "er.square").size())
+		var out: Array = them.filter(func(o: Array) -> bool: return o[2] == "SOCIALIZE")
+		about[hour] = maxi(int(about.get(hour, 0)), them.size())
+		company[hour] = maxi(int(company.get(hour, 0)), out.size())
+		square[hour] = maxi(int(square.get(hour, 0)), out.filter(func(o: Array) -> bool: return o[0] == "er.square").size())
 	ok("Erehwon's people each have a spot of their own, all day (at most %d stand in the open at once)" % most, on.is_empty() and most > 0, str(on))
-	var by_day: Array = range(8, 20).map(func(h: int) -> int: return square[h])
-	ok("and there are people on the square by day", by_day.min() >= 10, "hour by hour from 8: %s" % str(by_day))
+	var by_day: Callable = func(n: Dictionary) -> Array: return range(8, 20).map(func(h: int) -> int: return n[h])
+	ok("and there are people about by day", (by_day.call(about) as Array).min() >= 10, "hour by hour from 8: %s; for company %s; on the square %s" % [by_day.call(about), by_day.call(company), by_day.call(square)])
 
 
 func _check_erewhon_sim() -> void:

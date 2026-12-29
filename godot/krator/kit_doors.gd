@@ -6,7 +6,7 @@
 class_name KratorKitDoors
 extends RefCounted
 
-const OPEN_SPEED := 2.15
+const OPEN_SPEED := 2.3      # of its swing in a second: out of the way in 0.43 s, for people who walk 1.43 m/s
 
 const MODERN_LUMEN_KITS := {
 	"ancients": true,

@@ -20,6 +20,7 @@ const TURN := 9.0
 const KCharStride := preload("res://krator/character/kchar_stride.gd")
 
 var solids: KTownSolids = null          # a fight in a town: its solids (krator/combat/ktown_solids.gd), never stepped into
+var _held_n := 0                        # for so many frames one of them has held it up
 var pid := ""
 var who := ""
 var preset: Dictionary = {}
@@ -167,9 +168,15 @@ func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
 			moving = true
 	elif not slaved:
 		moving = false
+	var held_up := false                     # by a wall: the legs go by the ground that is left
 	if solids != null and not slaved:
 		# (the last check: a step never ends inside a town's house, wall or furniture; slid along it, or held)
+		var there := position
 		position = solids.step_out(_was, position)
+		held_up = dt > 0.0 and not position.is_equal_approx(there)
+		if held_up:
+			vel = Vector3(position.x - _was.x, 0.0, position.z - _was.z) / dt
+	_held_n = _held_n + 1 if held_up else 0
 	if not slaved and ground_y.is_valid():
 		position.y = float(ground_y.call(position.x, position.z))
 	rotation = Vector3(0.0, yaw, 0.0)
@@ -191,7 +198,7 @@ func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
 	if _once_t > 0.0:
 		_once_t -= dt
 		want = fig._clip
-	elif moving:
+	elif moving and not (_held_n > 1 and vel.length() < 0.2):
 		var gait := _legs.pace(vel.length())
 		want = gait[0]
 		rate = gait[1]

@@ -63,7 +63,7 @@ func _night() -> void:
 						var d: Vector3 = pts[n] - pts[n - 1]
 						if absf(d.y) > AIR and absf(d.y) > 0.2 * Vector2(d.x, d.z).length() and not (c["path_legs"] as Dictionary).has(n) \
 								and not (c["path_snaps"][n] and c["path_snaps"][n - 1]):
-							climbs.append("%s to %s, from %.1f to %.1f m" % [src[i], pid, pts[n - 1].y, pts[n].y])
+							climbs.append("%s (%s, %s) %s to %s, from %.1f to %.1f m" % [c["id"], c["role"], c["act"], src[i], pid, pts[n - 1].y, pts[n].y])
 							break
 					if abed[i] and src[i] in HOUSES:
 						_beside(out_of, was[i], pts[2 if _by_ladder(c, 1) else 0], src[i])
@@ -81,7 +81,7 @@ func _night() -> void:
 			if now_abed or c["moving"]:
 				was[i] = c["pos"]
 			abed[i] = now_abed
-	ok("nobody goes through the air", climbs.is_empty() and walks > 3000, "%d of %d walks of a night and a morning do%s" % [climbs.size(), walks, ": " + climbs[0] if not climbs.is_empty() else ""])
+	ok("nobody goes through the air", climbs.is_empty() and walks > 3000, "%d of %d walks of a night and a morning do%s" % [climbs.size(), walks, ": " + "; ".join(climbs.slice(0, 4)) if not climbs.is_empty() else ""])
 	ok("one who goes to bed walks to the side of it", into[0] > 150 and into[2] == 0, _far(into))
 	ok("one goes up to an upper bed by its ladder", no_ladder == 0, "%d do not" % no_ladder)
 	ok("one who gets up sets off from there", out_of[0] > 150 and out_of[2] == 0, _far(out_of))

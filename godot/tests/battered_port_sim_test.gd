@@ -175,11 +175,15 @@ func _initialize() -> void:
 		var L2: Dictionary = sim.call("get_ledger_report")
 		ok(bool(L2["ok"]), "ledger closes after the theft: goods %.5f, money %.5f" % [float(L2["max_abs_residual"]), float(L2["money_residual"])])
 	# every way a cart could be sent, not the day's alone: from its bay to each of the rim's stores, works and shops, on to
-	# the strongroom and back to the bay, clear of the lots, and its stop there (battered-port-legs.json) not far from the door
+	# the strongroom and back to the bay: on the streets clear of the lots by its own width, on the way laid up from there to a door or to their yard
+	# (battered-port-legs.json; battered_port_ways_test leads the cart itself over each of those) by its middle, as far as the cart goes: its
+	# carter goes before it, up to the doorstep. And its stop there is by the door, or near enough that its carter carries the load on by hand
 	var cut := {}
 	var off := []                       # those a cart comes to no nearer than the street
 	var legs_n := 0
+	var by_hand := 0
 	var far := 0.0
+	var stuck: Array = []
 	var bay: Vector2 = (sim.get("carts") as Array)[0]["bay"]
 	var home: Vector2 = places[str(sim.get("_rimwh_id"))]["door"]
 	for pid: String in places:
@@ -195,14 +199,32 @@ func _initialize() -> void:
 			if leg.is_empty():
 				cut[pid] = "no way"
 				break
+			var laid: Array = (sim.call("_cart_end", from)[1] as Array) + (sim.call("_cart_end", to)[1] as Array)
 			from = leg["end"]
 			if to == p3["door"]:
-				far = maxf(far, from.distance_to(to))
+				var way: Dictionary = sim.call("_carry_way", leg["hand"], p3)
+				var on_foot := (leg["hand"] as Vector2).distance_to(sim.call("_leg", p3, to, -1)["out"]) if way.is_empty() else 0.0
+				for i in range((way.get("pts", []) as Array).size() - 1):
+					on_foot += (way["pts"][i] as Vector2).distance_to(way["pts"][i + 1])
+				by_hand += int(not way.is_empty())
+				far = maxf(far, on_foot)
+				if way.is_empty() and on_foot > float(sim.get("CART_AT_HAND")):
+					stuck.append(pid)
+			var to_go: float = (float(leg["t1"]) - float(leg["t0"])) * float(sim.get("CART_M_MIN"))
 			for i in range((leg["pts"] as Array).size() - 1):
-				if bool(sim.call("_line_clips", leg["pts"][i], leg["pts"][i + 1])):
-					cut[pid] = leg["pts"][i]
+				var a: Vector2 = leg["pts"][i]
+				var b: Vector2 = (a as Vector2).move_toward(leg["pts"][i + 1], maxf(0.0, to_go))
+				to_go -= a.distance_to(b)
+				if laid.has(a) or laid.has(leg["pts"][i + 1]):
+					for k in ceili(a.distance_to(b)) + 1:
+						var lot: String = sim.call("building_clip_lot", a.move_toward(b, k))
+						if lot != "" and lot != str(sim.get("_rimwh_id")):      # (their own yard)
+							cut["%s at its door" % pid] = [a.move_toward(b, k), lot]
+				elif bool(sim.call("_line_clips", a, b)):
+					cut[pid] = a
 	ok(legs_n > 400 and cut.is_empty(), "every cart way clear of the lots (%d ways, %d places cut off%s)" % [legs_n, cut.size(), (": " + str(cut)) if cut.size() else ""])
-	ok(far <= 20.0, "the carts stand at the doors they serve (the furthest %.1f m off; at %d doors on the street: %s)" % [far, off.size(), ", ".join(off)])
+	ok(far <= 100.0 and stuck.is_empty() and by_hand > 0, "a cart stops by the door it serves, or its carter carries the load on by hand (%d do, %.0f m at the most; at %d doors the cart stays on the street; %s)" % [by_hand, far, off.size(),
+		"none has neither" if stuck.is_empty() else "neither at " + ", ".join(stuck)])
 	ok(int(m.get("legs_off", 0)) == 0, "every way laid up ends at a node of the streets (%d do not)" % int(m.get("legs_off", 0)))
 	# scraps are no meal: a larder (and a hand's pail) whose foods only add up to a meal. The house goes to buy, and eats
 	# (it was sent home to eat nothing, over and over). Last, after the ledger's checks: the larder is emptied by hand

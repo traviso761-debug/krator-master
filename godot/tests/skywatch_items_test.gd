@@ -9,6 +9,7 @@ extends SceneTree
 ## way and the carts', and those who sit do so on it. PASS or FAIL per check; any FAIL exits 1.
 const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
+const KMover := preload("res://krator/kmover.gd")        # (KMover.warp: somebody is where the test puts them, and is not walked there from where they were)
 const Feet := preload("res://tests/character/walker_feet_test.gd")
 var sw: Node3D = null
 var sim: Node3D = null
@@ -255,12 +256,15 @@ func _run() -> void:
 			pp["travel_end_min"] = t0 - 1.0
 		pa["pos"] = dock_spot
 		pb["pos"] = dock_spot + Vector3(7.0, 0.0, 3.0)
+		KMover.warp(pa, "test")
+		KMover.warp(pb, "test")
 		var wait: float = sim.call("_start_team", pa, int(pb["idx"]), "bronze_ingots", 4.0, "sw_mesa_optics_cellar")
 		sim.call("_assign_task", pa, {"act": "WORK", "place_id": "sw_mesa_optics_cellar", "dur": 12.0, "errand_kind": "", "errand_good": "", "depart_delay": wait}, t0, false)
 		var th2: Dictionary = (sim.get("team_hauls") as Array)[-1]
 		sim.call("_evaluate_all_poses", t0 + wait * 0.4)
 		var far0 := (pb["pos"] as Vector3).distance_to(pa["pos"] as Vector3)
 		var g1: bool = not bool(th2["carried"]) and not bool(pa["moving"]) and bool(pb["moving"]) and far0 > 2.0 and far0 < 7.6
+		sim.call("_evaluate_all_poses", t0 + wait - 1.6 * SEC)      # (the mover walks the second there on the way to this look: in the next they stand)
 		sim.call("_evaluate_all_poses", t0 + wait - 1.2 * SEC)
 		var tp2: Dictionary = sim.call("_team_pose", th2)
 		var at_end := absf(((pa["pos"] as Vector3) - (pb["pos"] as Vector3)).dot(tp2["fwd"] as Vector3) - _team_gap(tp2))
@@ -396,6 +400,7 @@ func _waiting(porters: Array) -> void:
 		c["place_id"] = "sw_mesa_cliff_vault"
 		var task: Dictionary = sim.call("_porter_rest_task", c)
 		c["pos"] = task["custom_spot"]
+		KMover.warp(c, "test")
 		sim.call("_assign_task", c, task, t, false)
 		if str(sim.call("_clip_for_citizen_activity", c)).contains("sit"):
 			low.append(int(p_v))
@@ -459,11 +464,14 @@ func _waiting(porters: Array) -> void:
 	var waiting: Array = porters.map(func(p_v: Variant) -> Dictionary: return cits[int(p_v)]).filter(func(w: Dictionary) -> bool: return w != c and w != lead)
 	for at: Vector3 in to:
 		c["pos"] = place
+		KMover.warp(c, "test")
 		sim.call("_assign_task", c, _go_to(at), t, false)
 		past = _way(c, waiting, t, float(c["travel_end_min"]), past)
 	var up_there := {"act": "WORK", "place_id": "sw_mesa_optics_cellar", "dur": 12.0, "errand_kind": "", "errand_good": ""}
 	c["pos"] = place
 	lead["pos"] = store
+	KMover.warp(c, "test")
+	KMover.warp(lead, "test")
 	up_there["depart_delay"] = sim.call("_start_team", lead, who, "bronze_ingots", 4.0, up_there["place_id"])
 	sim.call("_assign_task", lead, up_there, t, false)
 	past = _way(c, waiting, t, t + float(up_there["depart_delay"]) - 3.6 * SEC, past)
@@ -471,8 +479,10 @@ func _waiting(porters: Array) -> void:
 	for back: Dictionary in [lead, c]:
 		back["place_id"] = "sw_mesa_cliff_vault"
 		back["pos"] = place + (middle - place) * 2.0
+		KMover.warp(back, "test")
 	sim.call("_assign_task", lead, sim.call("_porter_rest_task", lead), t - 5.0, false)
 	c["pos"] = sim.DOCK_DOOR
+	KMover.warp(c, "test")
 	sim.call("_assign_task", c, sim.call("_porter_rest_task", c), t, false)
 	var last := float(c["travel_end_min"])
 	past = _way(c, waiting, t, last, past)

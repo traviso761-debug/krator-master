@@ -7,6 +7,7 @@ extends SceneTree
 ## bridge that are there, and none on the mesa goes through steps or a wall, or over an open stairwell. In the town's own frame (tick_frame). PASS or FAIL per check; any
 ## FAIL exits 1.
 const TICK := 1.0 / 60.0
+const KMover := preload("res://krator/kmover.gd")
 static var SEC := KGamePace.game_min(1.0)      # the game's minutes in a second of the world, as the town runs them
 const SLOW := 1.0 / 30.0                 # (a stair from end to end: a slow machine's frames)
 const HOLDS := ["sw_mesa_optics_cellar", "sw_east_granary"]     # (two places lent to the walks: from the one, to the other)
@@ -212,6 +213,7 @@ func _across(who: Array, level: Seen) -> void:
 		var gone: float = cum[on] / float(c["path_total_m"]) * takes + 0.1 * SEC
 		c["travel_start_min"] = _now() - gone
 		c["travel_end_min"] = _now() - gone + takes
+		_set_down(c)
 	_go(who, 6.0, 1.1, over)
 	# (two of them have the inner side of the corner before it, and go slower than their clip there)
 	_judge("one who goes across the great stair", over, level, 0.9)
@@ -291,6 +293,7 @@ func _crate(lead: Dictionary, mate: Dictionary, level: Seen) -> void:
 	for c: Dictionary in [a, b]:
 		c["place_id"] = "sw_mesa_cliff_vault"
 		c["pos"] = sim.get("places")["sw_mesa_cliff_vault"]["spots"][0]
+		_set_down(c)
 		c["moving"] = false
 		c["travel_end_min"] = now - 1.0
 	var wait: float = sim.call("_start_team", a, int(b["idx"]), "bronze_ingots", 4.0, "sw_mesa_optics_cellar")
@@ -373,7 +376,13 @@ func _walk(w: Dictionary, a: String, b: String, gone: float) -> float:
 	var takes: float = c["travel_end_min"] - c["travel_start_min"]
 	c["travel_start_min"] = now - takes * gone
 	c["travel_end_min"] = now + takes * (1.0 - gone)
+	_set_down(c)
 	return takes / SEC
+
+
+## somebody is where the test puts them: the town's mover has them there at once and does not walk them there from where they were
+func _set_down(c: Dictionary) -> void:
+	KMover.warp(c, "test")
 
 
 func _now() -> float:

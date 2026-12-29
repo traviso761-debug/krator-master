@@ -471,7 +471,7 @@ func _crate_of_skywatch(who: String, g: String) -> void:
 	c.cloth_hero_dist = 0.0
 	var step := func() -> Vector3:
 		for i in 2:
-			pair[i]["pos"] += Vector3(0.0, 0.0, SkywatchSim.WALK_M_PER_MIN / 60.0 * DT)
+			pair[i]["pos"] += Vector3(0.0, 0.0, SkywatchSim.WALK_M_PER_MIN * KGamePace.game_min_per_s() * DT)
 			c.npcs[i].merge({"world_pos": pair[i]["pos"], "exact_y": true, "moving": true, "move_clip": "walk_carry"}, true)
 		for i in 2:
 			sim._team_hands(pair[i], c.npcs[i])
@@ -496,7 +496,7 @@ func _carts_of_skywatch() -> void:
 		fig.apply(KChar.blank(fig.kit))
 		var ce := {"actor": actor, "fig": fig, "seed": 7, "cadence_jitter": 1.0, "playing_clip": "", "pose_acc": 0.0}
 		var step := func() -> void:
-			var to := actor.position + Vector3(0.0, 0.0, SkywatchSim.WALK_M_PER_MIN / 60.0 * DT)
+			var to := actor.position + Vector3(0.0, 0.0, SkywatchSim.WALK_M_PER_MIN * KGamePace.game_min_per_s() * DT)
 			sim._step_caravaneer_actor(ce, to, 0.0, true, "idle", to + Vector3(12.0, 0.0, 0.0), DT, clip)
 		_bears("a man of Skywatch with a cart (%s)" % clip, _walk(fig, step, STRIDES))
 		actor.queue_free()

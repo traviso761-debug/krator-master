@@ -1141,7 +1141,7 @@ func _face(c: Dictionary, p: Dictionary, act: String) -> float:
 	var spot: Vector3 = c["spot"]
 	if act in ["WORK", "PAIL", "MOURN", "BATHE"]:
 		var piece := _work_piece(c, p)
-		p = {"look": Vector2(piece.x, piece.z)}
+		p = {"look": Vector2(piece.x, piece.z), "door": p["door"]}         # (who stands on it looks at it as if he came from the door)
 	return facing.at(p, Vector2(spot.x, spot.z), int(c["seed"]), act)
 
 

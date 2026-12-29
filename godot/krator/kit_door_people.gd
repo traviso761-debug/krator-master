@@ -9,7 +9,7 @@ const OPENS := 2.0              # metres before it: a leaf takes half a second, 
 const BEHIND := 0.7             # and so far past it one is out of its way
 const BESIDE := 0.3             # metres past its jambs a way may go and still be meant for it
 const STAYS := 0.6              # seconds it is open after that
-const LOOKS := 0.1              # seconds between two looks at who comes
+const LOOKS := 0.05             # seconds between two looks at who comes (one who sets off beside a door is at it in half a second)
 const CELL := 6.0
 
 var _of := {}                   # cell -> [the doors in reach of it]

@@ -148,6 +148,7 @@ func _porter() -> void:
 		c["act"] = "WORK"
 		c["place_id"] = way[0]
 		c["pos"] = way[1]
+		_set_down(c)
 		c["spot"] = way[1]
 		c["path_pts"] = []
 		c["moving"] = false
@@ -168,6 +169,7 @@ func _porter() -> void:
 	c["act"] = "WORK"
 	c["place_id"] = "sw_mesa_optics_cellar"
 	c["pos"] = Vector3(-17.0, 16.54, -4.3)
+	_set_down(c)
 	c["spot"] = Vector3(-23.4, 16.54, 4.5)
 	c["exact_spot"] = false
 	c["at_eyepiece"] = false

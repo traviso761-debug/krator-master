@@ -184,6 +184,7 @@ var dynamic_prices: Dictionary = {}
 var _slot_bindings: Dictionary = {}
 var _seat_claims: Dictionary = {}       # who -> the seat he goes to or sits in (KSeats.take)
 var _posts: Dictionary = {}             # who -> the seat his post is on: his for good
+var _floors: KFloor = null             # where whoever steps aside finds room (_stand_at)
 var _spots: Dictionary = {}             # a bed, a stall or a hold -> the place beside it where whoever comes there stands (_beside)
 
 var ledger: Dictionary = {}
@@ -2513,20 +2514,26 @@ func _sits(c: Dictionary, act: String, put: bool) -> bool:
 	return true
 
 
-## a free stand at (or round) where it is: no one else within KTownPlaces.STAND_M, and not in what stands there
+## a free stand at (or round) where it is: no one else within KTownPlaces.STAND_M, on the floor, and not in a wall or in what stands there
 func _stand_at(c: Dictionary) -> void:
 	var standing: KTownStanding = interiors.get("places")
+	if _floors == null:
+		_floors = KFloor.new(get_world_3d(), ground_at, Callable(layout, "water_height_at"))
 	var cid := str(c["id"])
-	var p: Vector3 = c["pos"]
-	var q := Vector2(p.x, p.z)
+	var at: Vector3 = c["pos"]
+	var p := at
 	var k := 0
-	while (places.stand_clash(q, cid) or (k > 0 and standing.in_the_way(Vector3(q.x, p.y, q.y)))) and k < 60:
+	while places.stand_clash(Vector2(p.x, p.z), cid) or is_nan(p.y):
 		k += 1
+		if k > 60:
+			p = at          # (nowhere round it is there room)
+			break
 		var ang := float(k) * KTownPlaces.GOLDEN
 		var r := KTownPlaces.STAND_M * 1.05 * sqrt(float(k))
-		q = Vector2(p.x, p.z) + Vector2(cos(ang), sin(ang)) * r
-	c["stand"] = places.stand_hold(cid, q)
-	c["pos"] = Vector3(q.x, p.y, q.y)
+		p = at + Vector3(cos(ang), 0.0, sin(ang)) * r
+		p.y = _floors.room(p.x, p.z, at.y) if not standing.in_the_way(p) else NAN
+	c["stand"] = places.stand_hold(cid, Vector2(p.x, p.z))
+	c["pos"] = p
 
 
 ## what an act does when its time is up
@@ -2767,6 +2774,9 @@ func _move(c: Dictionary, tgt: Vector3, step_m: float) -> bool:
 func _snap_people() -> void:
 	if places != null:
 		places.stand_clear()
+	for cid: String in _seat_claims:
+		if not _posts.has(cid):
+			seats_reg.call("release", cid)
 	_seat_claims.clear()
 	for c: Dictionary in host_people():
 		if bool(c.get("away", false)):

@@ -79,6 +79,7 @@ func _doors(who: Array) -> void:
 			var now := _now()
 			w["c"]["travel_start_min"] = now - takes * SEC * skip
 			w["c"]["travel_end_min"] = now + takes * SEC * (1.0 - skip)
+			_set_down(w["c"])
 			var least := 1.0
 			var near := INF
 			for f0 in roundi(minf(takes * (1.0 - skip), 8.0) / FRAME):
@@ -173,6 +174,7 @@ func _ladder(who: Array) -> void:
 				c["pos"] = sim.get("nav_nodes")["in:%s:loft" % LODGE]["pos"]
 				c["place_id"] = "sw_forecourt_plaza"
 				c.erase("bed_slot")
+				c["needs"]["sleep"] = 100.0            # (one who is rested gets up again by day, as soon as he is in it)
 				sim.call("_assign_task", c, {"act": "SLEEP", "place_id": LODGE, "dur": 600.0, "errand_kind": "", "errand_good": "", "bed_slot_pref": b}, _now(), false)
 				_put_at_end(c, 6.0)
 			else:
@@ -181,6 +183,7 @@ func _ladder(who: Array) -> void:
 				c["bed_slot"] = b
 				c["bed_pid"] = LODGE
 				sim.call("_assign_task", c, {"act": "RELAX", "place_id": "sw_forecourt_plaza", "dur": 600.0, "errand_kind": "", "errand_good": ""}, _now(), false)
+			_set_down(c)
 		var was := {}
 		for f0 in roundi((7.0 if up else 5.0) * 60.0):
 			var mid: Vector3 = who[0]["c"]["pos"]
@@ -208,7 +211,9 @@ func _ladder(who: Array) -> void:
 				for h: String in ["L", "R"]:
 					hands.append((fig.skeleton.global_transform * fig.skeleton.get_bone_global_pose(fig.skeleton.find_bone("LeftHand" if h == "L" else "RightHand")).origin).distance_to(fig.hands_on.get(h, Vector3.INF)))
 		if up:
-			ok("they are in their beds then", range(4).all(func(i: int) -> bool: return (who[i]["c"]["pos"] as Vector3).distance_to(beds[upper[2 + i]][0]) < 0.01 and not who[i]["c"]["moving"]))
+			var from_bed := range(4).map(func(i: int) -> float: return (who[i]["c"]["pos"] as Vector3).distance_to(beds[upper[2 + i]][0]))
+			ok("they are in their beds then", range(4).all(func(i: int) -> bool: return from_bed[i] < 0.01 and not who[i]["c"]["moving"]),
+				"%s m from them; %s" % [from_bed, who.slice(0, 4).map(func(w: Dictionary) -> String: return "%s, %.2f min of the way left%s" % ["moving" if w["c"]["moving"] else "still", float(w["c"]["travel_end_min"]) - _now(), ", the mover after it" if w["c"].get("mv_chasing", false) else ""])])
 	feet.sort()
 	hands.sort()
 	ok("one goes up a ladder to an upper bunk and comes down by it", steps.size() >= 12, "%d of 12 parts of it were seen" % mini(12, steps.size()))

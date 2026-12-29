@@ -15,6 +15,7 @@ const KSeats := preload("res://krator/kseats.gd")
 const KTownCaravan := preload("res://krator/sim/town/ktown_caravan.gd")
 const KTownStanding := preload("res://krator/sim/town/ktown_standing.gd")
 const TOWNS := {"girder": "res://girder.tscn", "mavs_refuge": "res://mavs_refuge.tscn", "pinnacle_rock": "res://pinnacle_rock.tscn"}
+const MEET := {"girder": [12.15, 13.15], "mavs_refuge": [18.0, 22.0], "pinnacle_rock": [12.15, 13.15]}      # the hours when they first meet the others
 const ON_M := 0.05            # as near to the seat's place as counts as on it
 const FRAME_S := 0.05         # the longest frame the towns step at once
 const PUT_M := 0.7            # whoever goes farther than this in a frame did not walk (the longest step is the last, up onto a low seat)
@@ -81,7 +82,7 @@ func _town(town: String) -> void:
 	_stand_well("twelve minutes later, half of them on their way,", _standing())
 	_set_hour(2.0)
 	_live(6.0, 5.0)
-	_stand_well("at work at night", _standing())
+	_stand_well("at work at night", _standing(), 30)          # (few work then)
 	_stand_well("wherever at work anybody goes", _ways())
 
 	# the refuge bell, at both hours: it calls everybody, out of his bed as well
@@ -89,8 +90,9 @@ func _town(town: String) -> void:
 		for h: int in [2, 10]:
 			_set_hour(h)
 			await _ring(true)
-			ok("the refuge bell rung at %d:00 calls everybody" % h, (sim.get("citizens") as Array).all(
-				func(c: Dictionary) -> bool: return c["act"] == "REFUGE" and c["pos"] == c["refuge_pos"]), "%d" % (sim.get("citizens") as Array).size())
+			var called := (sim.get("citizens") as Array).filter(func(c: Dictionary) -> bool: return c["act"] != "AWAY")          # (who has no bed in the town lives elsewhere)
+			var late := called.filter(func(c: Dictionary) -> bool: return c["act"] != "REFUGE" or not (c["pos"] as Vector3).is_equal_approx(c["refuge_pos"]))
+			ok("the refuge bell rung at %d:00 calls everybody" % h, called.size() > 400 and late.is_empty(), "%d, not there %d" % [called.size(), late.size()])
 			_stand_well("at the refuge at %d:00" % h, _standing())
 			await _ring(false)
 
@@ -131,25 +133,28 @@ func _town(town: String) -> void:
 	for i: int in 2:
 		two[i]["social_pos"] = theirs[i]
 
-	# lunch, the hour set in every frame: nobody gets to walk, everybody is put at his goal each time, as Pinnacle Rock's sky did it
+	# when they meet, the hour set in every frame: nobody gets to walk, everybody is put at his goal each time, as Pinnacle Rock's sky did it
 	# several times a second until 2026-12-24. Who looks for a seat is on it all the same
+	var from: float = MEET[town][0]
+	var when := "at lunch" if from < 17.0 else "in the evening"
 	for i in range(10):
-		_set_hour(12.2 + 0.001 * i)
+		_set_hour(from + 0.05 + 0.001 * i)
 	var put := _held()
 	ok("the hour set in every frame: whoever holds a seat is on it", put["n"] > 5 and put["on"] == put["n"], _told(put))
-	_set_hour(11.5)
-	ok("back before lunch: every seat is given back", _held()["n"] == 0 and _taken() == 0, "%d held" % _taken())
+	_set_hour(from - 0.65)
+	ok("back before that: every seat is given back", _held()["n"] == 0 and _taken() == 0, "%d held" % _taken())
 
-	# lunch, the hour set once: everybody is put where he meets the others, and who looks for a seat has two minutes' walk to it at most
-	_set_hour(12.2)
-	_sat_down("at lunch", _live(3.0, 1.0))
-	_stand_well("at lunch", _standing())
+	# that hour comes by itself, at 5x: they leave their work (an hour of it, from when the clock was set), and who looks for a seat goes on to it
+	# from where he meets the others
+	_set_hour(from - 0.99)
+	_sat_down(when, _live(105.0, 5.0))
+	_stand_well(when, _standing())
 	await _negatives()
 
 	# the hour set, by whatever means, is no reason to get up
 	_set_hour(float(scene.get("sky").hour) + 0.02)
 	var hold := _held()
-	ok("the hour set, still at lunch: they are on their seats at once", hold["n"] > 0 and hold["on"] == hold["n"], _told(hold))
+	ok("the hour set, still %s: they are on their seats at once" % when, hold["n"] > 0 and hold["on"] == hold["n"], _told(hold))
 
 	# a negative: the same look finds the one who is put back where he meets the others, as they all were
 	for c: Dictionary in sim.get("citizens"):
@@ -168,18 +173,28 @@ func _town(town: String) -> void:
 		var later := _held()
 		ok("the refuge bell rings: they let go of their seats, and nobody takes one while it does", ring["n"] == 0 and later["n"] == 0 and _taken() == 0,
 			"%d held, a minute later %d" % [ring["n"], later["n"]])
-		_stand_well("at the refuge at lunch", _standing())
+		_stand_well("at the refuge %s" % when, _standing())
 		await _ring(false)
-		_sat_down("the all-clear given", _live(3.0, 1.0))
+		_live(3.0, 1.0)
+		_sat_down("the all-clear given")          # (they are put back at once, as the bell called them)
 
-	_set_hour(13.14)
-	_live(1.5, 5.0)
-	ok("lunch over: every seat is given back", _held()["n"] == 0 and _taken() == 0, "%d held" % _taken())
+	_set_hour(float(MEET[town][1]) - 0.01)
+	_live(52.0, 5.0)          # (who has just met the others stays with them for half an hour, and the bands meet a quarter of an hour longer)
+	ok("the hour over: every seat is given back", _held()["n"] == 0 and _taken() == 0, "%d held" % _taken())
 
-	# the evening comes by itself, at 5x: who is at most 25 m off walks to where he meets the others first, 7.6 minutes at most
-	_set_hour(17.97)
-	_sat_down("in the evening", _live(15.0, 5.0))
-	_stand_well("in the evening", _standing())
+	# and so does the evening. It is long, and they come and go: at any one time they may all be at supper, so it is looked at four times
+	if from < 17.0:
+		_set_hour(17.0)
+		_live(55.0, 5.0)
+		var took := 0
+		var longest := 0.0
+		for k: int in 4:
+			var way := _live(40.0, 5.0)
+			took += way["took"]
+			longest = maxf(longest, way["longest"])
+			_sat_down("in the evening at %.1f h" % float(scene.get("sky").hour), {}, 0)
+		_they_walk("in the evening", took, longest)
+		_stand_well("in the evening", _standing())
 	ok("no seat has two sitters", (seats.call("audit") as Array).is_empty(), str(seats.call("audit")))
 
 	# a seat's height is its mesh's, not a guess from the piece's: half a hand too high is in the air as well
@@ -222,9 +237,10 @@ func _live(mins: float, rate: float) -> Dictionary:
 	return {"took": took, "longest": longest}
 
 
-## who holds a seat, and how many of them are on it, facing its way: {who, n, on, most: how far off the one farthest off is, turned}
+## who holds a seat, and how many of them are on it, facing its way: {who, sat: who of them is on it, n, on, most: how far off the one farthest off is,
+## turned}
 func _held() -> Dictionary:
-	var r := {"who": {}, "n": 0, "on": 0, "most": 0.0, "turned": 0.0}
+	var r := {"who": {}, "sat": {}, "n": 0, "on": 0, "most": 0.0, "turned": 0.0}
 	for c: Dictionary in sim.get("citizens"):
 		var id := str(seats.call("seat_of", str(c["id"])))
 		if id == "":
@@ -234,7 +250,9 @@ func _held() -> Dictionary:
 		var turned := absf(angle_difference(float(c["yaw"]), float(f["yaw"])))
 		r["who"][str(c["id"])] = id
 		r["n"] += 1
-		r["on"] += int(off < ON_M and turned < 0.02 and not bool(c["moving"]))
+		if off < ON_M and turned < 0.02 and not bool(c["moving"]):
+			r["sat"][str(c["id"])] = id
+			r["on"] += 1
 		r["most"] = maxf(r["most"], off)
 		r["turned"] = maxf(r["turned"], turned)
 	return r
@@ -244,17 +262,28 @@ func _told(h: Dictionary) -> String:
 	return "%d hold one, %d on it, %.2f m off at most, turned from it by %.2f at most" % [h["n"], h["on"], h["most"], h["turned"]]
 
 
-## everybody who holds a seat has walked to it, is on it, and stays there (the next frames looked at one by one)
-func _sat_down(when: String, way: Dictionary) -> void:
-	var worst := _held()
-	for i in range(15):
+## everybody who holds a seat is on it, and stays there (the next frames looked at one by one); and he has walked to it, if `way` (_live) is given.
+## They come one after another, and take a seat from 6.5 m off: who is on his way to it is there within these frames, some four minutes of the town's
+func _sat_down(when: String, way := {}, least := 6) -> void:
+	var first := _held()
+	var h := first
+	var up := {}
+	for i in range(45):
 		scene.call("_process", FRAME_S)
-		var h := _held()
-		if h["n"] - h["on"] > worst["n"] - worst["on"]:
-			worst = h
-	ok("%s everybody who holds a seat is on it, and stays there" % when, worst["n"] > 5 and worst["on"] == worst["n"], _told(worst))
-	ok("%s they walk to their seats, nobody is put there" % when, way["took"] > 0 and way["longest"] < PUT_M,
-		"%d took one, %.2f m the longest way in a frame" % [way["took"], way["longest"]])
+		var next := _held()
+		for id: String in h["sat"]:
+			if next["who"].get(id) == h["sat"][id] and not next["sat"].has(id):
+				up[id] = true
+		h = next
+	var late := (first["who"] as Dictionary).keys().filter(func(id: String) -> bool: return h["who"].get(id) == first["who"][id] and not h["sat"].has(id))
+	ok("%s everybody who holds a seat is on it or comes to it, and stays there" % when, first["n"] >= least and late.is_empty() and up.is_empty(),
+		"%s; %d not there four minutes on, %d got up from it" % [_told(first), late.size(), up.size()])
+	if not way.is_empty():
+		_they_walk(when, way["took"], way["longest"])
+
+
+func _they_walk(when: String, took: int, longest: float) -> void:
+	ok("%s they walk to their seats, nobody is put there" % when, took > 0 and longest < PUT_M, "%d took one, %.2f m the longest way in a frame" % [took, longest])
 
 
 ## how many seats citizens hold (the elders and others with a post on a seat keep theirs for good)
@@ -597,7 +626,7 @@ func _run_into(beasts: Array, among: Node) -> Dictionary:
 ## those who have arrived where they meet the others, those at work or at the refuge, and those who have a post
 func _standing() -> Dictionary:
 	return _look(((sim.get("citizens") as Array) + (sim.get("named_npcs") as Array) + _bands()).filter(
-		func(c: Dictionary) -> bool: return c["act"] == "WORK" or c["act"] in ["SOCIALIZE", "REFUGE"] and not c["moving"]))
+		func(c: Dictionary) -> bool: return bool(c.get("arrived", true)) and (c["act"] == "WORK" or c["act"] in ["SOCIALIZE", "REFUGE"] and not c["moving"])))
 
 
 ## the people of the travelling bands that have pitched their tents
@@ -659,10 +688,10 @@ func _look(here: Array) -> Dictionary:
 	return r
 
 
-func _stand_well(when: String, s: Dictionary) -> void:
+func _stand_well(when: String, s: Dictionary, least := 200) -> void:
 	for what: Array in [["piece", "in a bench or another piece"], ["other", "in somebody else"], ["air", "off the floor"], ["wall", "in a wall"]]:
 		var bad: Dictionary = s[what[0]]
-		ok("%s nobody is %s" % [when, what[1]], s["n"] > 200 and bad.is_empty(), "%d, looked at %d %s" % [bad.size(), s["n"], str(bad).left(120)])
+		ok("%s nobody is %s" % [when, what[1]], s["n"] > least and bad.is_empty(), "%d, looked at %d %s" % [bad.size(), s["n"], str(bad).left(120)])
 
 
 ## the same look finds one who is put where they stood, in the middle of a bench, and one on another's spot, one in the air and one in a wall

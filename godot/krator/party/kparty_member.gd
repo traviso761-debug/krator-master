@@ -247,9 +247,14 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 			moving = true
 	else:
 		moving = false
+	var held_up := false                     # by a wall: the legs go by the ground that is left
 	if solids != null and not slaved:
 		# (the last check: a step never ends inside a town's house, wall or furniture; slid along it, or held)
+		var there := position
 		position = solids.step_out(_was, position)
+		held_up = dt > 0.0 and not position.is_equal_approx(there)
+		if held_up:
+			vel = Vector3(position.x - _was.x, 0.0, position.z - _was.z) / dt
 	if not slaved and ground_y.is_valid():
 		position.y = float(ground_y.call(position.x, position.z))
 	rotation = Vector3(0.0, yaw, 0.0)
@@ -278,7 +283,7 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 	elif _once_t > 0.0:
 		_once_t -= dt
 		want = fig._clip
-	elif moving:
+	elif moving and not (held_up and spd < 0.2):
 		if pull_clip and fig.player.has_animation("pull_handcart"):
 			want = "pull_handcart"
 			rate = _legs.rate(want, spd)

@@ -1178,7 +1178,7 @@ static func hut_eaves(p: Dictionary, sub: Dictionary) -> PackedVector2Array:
 ## A hut that chance has put over the stair, right beside its opening, into a hut before it or in the way of the bough or a rope, goes round the platform to the nearest place clear of the
 ## stair, the bridges, the benches, the guard shelter and the other huts. (No number is drawn for it: all that is laid out later hangs on the row of them)
 func _clear_huts(p: Dictionary) -> void:
-	var huts: Array = p["subs"]
+	var huts: Array = p.get("subs", [])          # (Pinnacle Rock's platforms have none)
 	for hi: int in range(huts.size()):
 		var sub: Dictionary = huts[hi]
 		var in_another: bool = huts.slice(0, hi).any(func(before: Dictionary) -> bool: return overlap(hut_eaves(p, sub), hut_eaves(p, before)))
@@ -2332,12 +2332,13 @@ func _build_ground_precincts_and_camps() -> void:
 	# house, tent, fence, trunk, giant root and shore, and no road ends on another (tests/town_seats_test.gd goes along them with the caravans).
 	#   "stops"  the points that are places of the path graph (all of them where it is left out); the others are only bends
 	#   "foot"   from this point on it is a way for people (0: a street, no caravan and no highway)
-	#   "steps"  up to this point it is a flight of steps, for people as well: the caravan turns round at its foot (Pinnacle Rock)
+	#   "steps"  up to this point it is for people alone, a flight of steps (Pinnacle Rock) or a yard: the caravan turns round there
 	ground_trails = [
-		# the oil yard and its gate -> under the coterie's palisade to its quay -> the west portage quay -> past the NW clan camp and gate lift, round
-		# the gate tree's roots -> sanctuary, hollow, ferry landing -> the works' yard -> along the shore round the east gate tree -> its lift and camp
-		{"name": "North Forest Road", "stops": [0, 5, 7, 12, 14, 25, 30, 33, 35, 38, 40, 43, 57, 58, 62], "pts": [
-			Vector2(-1040.0, -73.5), Vector2(-1013.0, -74.0), Vector2(-1009.0, -80.0), Vector2(-1009.0, -101.0), Vector2(-1007.5, -109.5),
+		# the door of the oil yard's bunkhouse (a caravan turns at the next point, in the yard's corner) -> the yard's gate -> under the coterie's palisade
+		# to its quay -> the west portage quay -> past the NW clan camp and gate lift, round the gate tree's roots -> sanctuary, hollow, ferry landing ->
+		# the works' yard -> along the shore round the east gate tree -> its lift and camp
+		{"name": "North Forest Road", "steps": 1, "stops": [0, 5, 7, 12, 14, 25, 30, 33, 35, 38, 40, 43, 57, 58, 62], "pts": [
+			Vector2(-1024.0, -73.0), Vector2(-1013.0, -74.0), Vector2(-1009.0, -80.0), Vector2(-1009.0, -101.0), Vector2(-1007.5, -109.5),
 			Vector2(-996.0, -110.5), Vector2(-978.0, -104.0), Vector2(-943.0, -88.0), Vector2(-943.0, -60.0), Vector2(-938.0, -45.0),
 			Vector2(-926.0, -38.5), Vector2(-900.0, -32.0), Vector2(-868.0, -29.5), Vector2(-560.0, -30.0), Vector2(-536.0, -31.0),
 			Vector2(-525.0, -39.0), Vector2(-526.0, -51.0), Vector2(-545.0, -59.0), Vector2(-592.0, -80.0), Vector2(-744.0, -438.0),

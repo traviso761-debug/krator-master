@@ -120,6 +120,7 @@ func _walks(s: Node3D) -> void:
 					break
 		s.call("_assign", c, "es.burial", "MOURN", 1.0)
 		worst = maxf(worst, absf(float(c["t1"]) - float(c["t0"]) - float(s.call("_walk_min", home, "es.burial"))))
-	# (a cradle comes within its cycle and the estimate takes the mean, so half a cycle either way, and a step to a spot)
-	ok("the walk estimate is the walk, to half a hoist cycle", int(n["rim"]) > 0 and int(n["cove"]) > 0 and worst <= 2.6,
-		"worst %.2f min over %d rim and %d cove homes; ways %s" % [worst, int(n["rim"]), int(n["cove"]), str(by_way)])
+	# (a cradle comes within its cycle and the estimate takes the mean, so half a cycle either way, and a step to a spot: 40 m)
+	var may: float = float(s.get("HOIST_CYCLE")) * 0.5 + 40.0 / float(s.get("WALK_M_MIN"))
+	ok("the walk estimate is the walk, to half a hoist cycle", int(n["rim"]) > 0 and int(n["cove"]) > 0 and worst <= may,
+		"worst %.2f min (%.1f may be) over %d rim and %d cove homes; ways %s" % [worst, may, int(n["rim"]), int(n["cove"]), str(by_way)])

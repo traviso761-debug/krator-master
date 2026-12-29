@@ -47,6 +47,7 @@ const TELEPORT_M := 4.0
 const JACK_MAX := 1.0471975512  ## 60 degrees
 const WAGON_LOCK := 1.3089969390  ## 75 degrees: how far a wagon's turntable may turn against its body
 const STEER_SHOW_MAX := 0.7853981634  ## 45 degrees: the most a rig's front wheels are drawn turned (spin_wheels)
+const LEAN_MAX := 0.75                ## the sine of the most an axle leans over ("lean" in a rig)
 
 
 static func new_trailer(length_m: float, wheel_radius: float = 0.5, track_m: float = 1.4) -> Dictionary:
@@ -424,11 +425,20 @@ static func node_transform(state: Dictionary, rig: Dictionary = {}, ground: Call
 	var gy: float
 	if bool(rig.get("lean", false)):
 		var half: float = float(rig["track"]) * 0.5
-		var left := Vector3(cos(yaw), 0.0, -sin(yaw)) * half
-		var hub_l: float = _hub_over(p + left, fwd, hub_h, ground)
-		var hub_r: float = _hub_over(p - left, fwd, hub_h, ground)
-		gy = (hub_l + hub_r) * 0.5 - hub_h
-		lean = asin(clampf((hub_l - hub_r) / (half * 2.0), -1.0, 1.0))
+		var left := Vector3(cos(yaw), 0.0, -sin(yaw))
+		var hub_l: float = 0.0
+		var hub_r: float = 0.0
+		# (a leaning axle has its wheels nearer together on the plan, and standing aslant: where they touch depends on the lean)
+		for n: int in 4:
+			var out := left * half * cos(lean)
+			hub_l = _hub_over(p + out, fwd, hub_h, ground, left, lean)
+			hub_r = _hub_over(p - out, fwd, hub_h, ground, left, lean)
+			var was := lean
+			lean = asin(clampf((hub_l - hub_r) / (half * 2.0), -LEAN_MAX, LEAN_MAX))
+			if absf(lean - was) < 0.03:
+				break
+		# (neither wheel is under the ground, whatever the lean came to)
+		gy = maxf(hub_l - half * sin(lean), hub_r + half * sin(lean)) - hub_h
 	else:
 		gy = float(ground.call(p.x, p.z))
 	var hitch: Vector3 = state["hitch"]
@@ -451,13 +461,14 @@ static func node_transform(state: Dictionary, rig: Dictionary = {}, ground: Call
 	return Transform3D(basis, Vector3(p.x, gy + hub_h, p.z) - basis * Vector3(0.0, hub_h, axle_fwd * flip))
 
 
-## how high a wheel's hub is with its rim on the ground and nowhere under it: `at` the hub's place on the plan, rolling along `fwd`
-static func _hub_over(at: Vector3, fwd: Vector3, radius: float, ground: Callable) -> float:
+## how high a wheel's hub is with its rim on the ground and nowhere under it: `at` the hub's place on the plan, rolling along `fwd`,
+## and leaning over with its axle by `lean`, the `left` side up
+static func _hub_over(at: Vector3, fwd: Vector3, radius: float, ground: Callable, left := Vector3.ZERO, lean := 0.0) -> float:
 	var y: float = -INF
-	for k: int in range(-3, 4):
-		var a: float = float(k) * 0.35
-		var q: Vector3 = at + fwd * (radius * sin(a))
-		y = maxf(y, float(ground.call(q.x, q.z)) + radius * cos(a))
+	for k: int in range(-6, 7):
+		var a: float = float(k) * 0.175
+		var q: Vector3 = at + fwd * (radius * sin(a)) + left * (radius * cos(a) * sin(lean))
+		y = maxf(y, float(ground.call(q.x, q.z)) + radius * cos(a) * cos(lean))
 	return y
 
 

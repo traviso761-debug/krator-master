@@ -4,14 +4,15 @@ extends SceneTree
 ## a change to the kit's pieces, the ground or what is drawn to walk on (ten minutes):
 ##   python tools/harness.py lock --lane auto --stall 60 -- godot --headless --path godot --script res://tools/bake_battered_port_legs.gd
 ## With `-- --carts` it finds only where the hand carts stop, and leaves the other ways as they are written there: for a change to the cart
-## (battered_port/bp_ships.gd). Three minutes.
+## (battered_port/bp_ships.gd). Twenty minutes; with `-- --carts=rim:40,rim:52` only at those places, in one or two.
 ##
 ## A door is one of the piece's own (its nearest to the lot's front that can be walked to at street level), else the front of the lot.
 ## A standing place that cannot be walked to, on a roof, on a jetty across water or up a wall, is moved to the nearest that can be.
 ## Where more people come at once than a lot has standing places the crowd stands about it: how many come is counted in two days of the
 ## sim.
 ## A hand cart goes to a store, a works, a shop or a hoist's head by the way people go, from the street, until it would cut into something, have a wheel in a
-## basin or stand on too steep a slope: it is led in, turned about and led out again from ever further off, till that goes well.
+## basin or stand on too steep a slope: it is led in, turned about and led out again from ever further off, till that goes well. Where none of the
+## way off the street will do it stops on the street, at the nearest of its nodes where it can stand; its carter carries the load on by hand.
 const Legs := preload("res://battered_port/bp_legs.gd")
 const Ships := preload("res://battered_port/bp_ships.gd")
 const OUT := 0.5                 # m before a door: where somebody going in is last seen
@@ -22,7 +23,10 @@ const LANE := 1.6                # m to each side of the middle of a street that
 const SPARE := 1.25              # standing places to one who comes: more people than were counted may
 const LEAN := 0.35               # a cart's axle may stand so far off level, as a sine
 const CLEAR := 0.1               # m from a cart to a wall or a basin, at the least
+const NOD := 0.03                # rad: so far a cart that stands may nod about its axle without touching the ground (on a slope along the street its ends lie low)
 const BACK := 0.25               # m by which a cart is tried further off
+const COMES := 10.0              # m it is led before it is looked at: its wheels cut the last corner behind its carter, and it stands as they came
+const STREET := 45.0             # m along the streets from where a door's way comes out: how far off a cart may be left
 
 var sim: Node3D
 var town: RefCounted
@@ -33,7 +37,11 @@ var moves: Array = []
 
 
 func _initialize() -> void:
-	var only := OS.get_cmdline_user_args().has("--carts")
+	var some := PackedStringArray()       # (the places whose carts are looked at, when not all are)
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--carts="):
+			some = arg.trim_prefix("--carts=").split(",", false)
+	var only := OS.get_cmdline_user_args().has("--carts") or not some.is_empty()
 	Legs.off = not only
 	var scene: Node3D = (load("res://battered_port.tscn") as PackedScene).instantiate()
 	scene.set("enable_crowd", false)
@@ -56,7 +64,10 @@ func _initialize() -> void:
 				doors[id] = _flat(had.doors[id])
 			for id: String in had.spots:
 				spots[id] = had.spots[id].map(_flat)
-			_write(doors, spots, _carts())
+			var kept := {}
+			for id: String in (had.carts if not some.is_empty() else {}):
+				kept[id] = [had.carts[id][1]] + _flat(PackedVector2Array(had.carts[id][0]))
+			_write(doors, spots, _carts(some, kept))
 			print("bake_battered_port_legs: where the carts stop, in %d s" % ((Time.get_ticks_msec() - t0) / 1000))
 		quit(1 if had.get("stale") else 0)
 		return
@@ -239,7 +250,7 @@ func _sure(p: Dictionary, found: PackedVector2Array, what: String) -> PackedVect
 
 ## where the hand carts stop, at every store, works and shop of the rim and every hoist's head: place id -> [the side they are turned by, the
 ## way there]
-func _carts() -> Dictionary:
+func _carts(some := PackedStringArray(), kept := {}) -> Dictionary:
 	var P: Dictionary = sim.get("places")
 	var ends: Dictionary = sim.get("_cart_ends")
 	var bays: Array = (sim.get("carts") as Array).map(func(c: Dictionary) -> Vector2: return c["bay"])
@@ -251,16 +262,21 @@ func _carts() -> Dictionary:
 		if sim.call("_cart_door", P[id]):
 			ways[id] = Array(P[id]["way"])
 	for id: String in ways:
-		ends[P[id]["door"]] = _end_at(ways[id], INF, 0.0)
+		if kept.has(id) and not some.has(id):
+			sim.call("_take_ways", P[id])
+		else:
+			ends[P[id]["door"]] = _end_at(ways[id], INF, 0.0)
+	# the hoists' heads last: which way a cart comes to one from a store and leaves it for there goes by where it stops at the store
+	var heads: Array = (sim.get("hoists") as Array).map(func(h: Dictionary) -> String: return h["head"])
 	var out := {}
-	for id: String in ways:
+	for id: String in ways.keys().filter(func(k: String) -> bool: return not heads.has(k)) + heads:
 		var door: Vector2 = P[id]["door"]
+		if kept.has(id) and not some.has(id):
+			out[id] = kept[id]
+			continue
 		var street: Array = ends[door]
-		var from := {}                      # one of those a cart comes from, by each way there is to the street's node and on from it
-		for o: Vector2 in bays + ways.keys().filter(func(k: String) -> bool: return P[k]["kind"] != P[id]["kind"]).map(func(k: String) -> Vector2: return P[k]["door"]):
-			var there: Array = sim.call("cart_route", o, door)
-			if not there.is_empty():
-				from.get_or_add([there.slice(-5), (sim.call("cart_route", door, o) as Array).slice(0, 5)], o)
+		var others: Array = ways.keys().filter(func(k: String) -> bool: return P[k]["kind"] != P[id]["kind"]).map(func(k: String) -> Vector2: return P[k]["door"])
+		var from := _comers(bays, others, door)
 		var L := 0.0
 		for i in ways[id].size() - 1:
 			L += (ways[id][i] as Vector2).distance_to(ways[id][i + 1])
@@ -271,22 +287,57 @@ func _carts() -> Dictionary:
 			for side: float in [1.0, -1.0]:
 				ends[door] = _end_at(ways[id], at, side)
 				var bad := ""
-				for o: Vector2 in from.values():
+				for o: Vector2 in from:
 					bad = _hinders(o, door, L - at + 6.0)
 					if bad != "":
 						break
 				if bad == "":
 					got = [side] + _flat(PackedVector2Array([sim.call("nav_pt", ends[door][0])] + ends[door][1]))
+					street = ends[door]
 					break
 				why[bad] = at
 			at += BACK
 		if got.is_empty():
 			got = [0.0] + _flat(PackedVector2Array([sim.call("nav_pt", street[0])]))
 			at = INF
-		ends[door] = street
+			for node: int in _street(street[0]):
+				ends[door] = [node, [], false, 0.0]
+				if _comers(bays, others, door).all(func(o: Vector2) -> bool: return _hinders(o, door, 6.0, true) == ""):
+					got = [0.0] + _flat(PackedVector2Array([sim.call("nav_pt", node)]))
+					street = ends[door]
+					break
+		ends[door] = street                 # (where it stops, from here on)
 		out[id] = got
 		print("bake_battered_port_legs: %s %s: a cart's carter stops %s, of %.1f m from the street%s" % [id, P[id]["key"],
-			"on the street" if at == INF else "%.2f m off" % (at - BACK), L, "" if why.is_empty() else "; further in it %s" % why])
+			"on the street, at %s" % [got.slice(1)] if at == INF else "%.2f m off" % (at - BACK), L, "" if why.is_empty() else "; further in it %s" % why])
+	return out
+
+
+## where carts come to a door from: their bays, and of the others one for each way there is to where it stops and on from there
+func _comers(bays: Array, others: Array, door: Vector2) -> Array:
+	var from := {}
+	for o: Vector2 in bays + others:
+		var there: Array = sim.call("cart_route", o, door)
+		if not there.is_empty():
+			from.get_or_add([o if bays.has(o) else Vector2.INF, there.slice(-5), (sim.call("cart_route", door, o) as Array).slice(0, 5)], o)
+	return from.values()
+
+
+## the nodes of the streets round one, itself first and then the nearest along them, as far as STREET
+func _street(node: int) -> Array:
+	var far := {node: 0.0}
+	var todo := {node: 0.0}
+	var out: Array = []
+	while not todo.is_empty():
+		var u: int = todo.keys().reduce(func(a: int, b: int) -> int: return a if todo[a] <= todo[b] else b)
+		todo.erase(u)
+		out.append(u)
+		for e: Array in sim.get("walk").get("adj")[u]:
+			var v: int = e[0]
+			var to: float = far[u] + (sim.call("nav_pt", u) as Vector2).distance_to(sim.call("nav_pt", v))
+			if str(e[2]) == "walk" and sim.call("nav_tier", v) == "rim" and to <= STREET and to < float(far.get(v, INF)):
+				far[v] = to
+				todo[v] = to
 	return out
 
 
@@ -312,23 +363,31 @@ func _end_at(way: Array, at: float, side: float) -> Array:
 	return [node, line + [on[0]], true, side]
 
 
-## what is wrong with how a cart comes to a door, is turned and leaves it, "" if nothing. Looked at in the last `near` metres and the first
-func _hinders(from: Vector2, door: Vector2, near: float) -> String:
+## what is wrong with how a cart comes to a door, is turned and leaves it, "" if nothing. Looked at in the last `near` metres and the first. On a
+## street that slopes across it leans as it goes by, but is not left there
+func _hinders(from: Vector2, door: Vector2, near: float, street := false) -> String:
 	var trip := Ships.there_and_on(sim, from, door, from)
 	var there: Dictionary = trip[0]
 	var back: Dictionary = trip[1]
 	if sim.call("building_clip_lot", there["end"]) != "":
 		return "stands in a lot"
+	if _through_lot(there, sim.call("_cart_end", door)[1]) or _through_lot(back, sim.call("_cart_end", door)[1]):
+		return "its carter goes through a lot"
 	var span := near / float(sim.CART_M_MIN)
+	var from_t := maxf(0.0, float(there["t1"]) - span)
 	var said: Array = [""]
 	var hand: Array = [there["hand"]]
-	Ships.walk_cart(sim, trip, maxf(0.0, float(there["t1"]) - span), minf(float(back["t1"]), float(back["t0"]) + span), 0.2, func(at: Transform3D, cp: Dictionary) -> bool:
-		if absf(at.basis.x.y) > LEAN:
+	Ships.walk_cart(sim, trip, maxf(0.0, from_t - COMES / float(sim.CART_M_MIN)), minf(float(back["t1"]), float(back["t0"]) + span), 0.2, func(at: Transform3D, cp: Dictionary) -> bool:
+		if float(cp["at"]) < from_t:
+			return false
+		if absf(at.basis.x.y) > LEAN and not (street and cp["moving"]):
 			said[0] = "leans"
 		elif Ships.cart_cuts(at, F) or [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK].any(func(d: Vector3) -> bool:
 			var by := at.basis * d                         # (level, and so much over the ground)
 			return Ships.cart_cuts(at.translated(Vector3(by.x, 1.0, by.z) * CLEAR), F)):
 			said[0] = "cuts in"
+		elif not cp["moving"] and [NOD, -NOD].any(func(a: float) -> bool: return Ships.cart_cuts(at * Transform3D(Basis(Vector3.RIGHT, a), Ships.CART_HUB - Basis(Vector3.RIGHT, a) * Ships.CART_HUB), F)):
+			said[0] = "would touch the ground"
 		elif cp["moving"] and sim.call("building_clip_lot", cp["pos"]) != "":
 			said[0] = "goes through a lot"
 		elif not cp["moving"]:
@@ -337,6 +396,20 @@ func _hinders(from: Vector2, door: Vector2, near: float) -> String:
 			hand[0] = cp["hand"]
 		return said[0] != "")
 	return said[0]
+
+
+## does a carter come through a lot on the way laid up to a door (tests/battered_port_sim_test.gd looks at the same)
+func _through_lot(leg: Dictionary, laid: Array) -> bool:
+	var pts: Array = leg["pts"]
+	var to_go: float = (float(leg["t1"]) - float(leg["t0"])) * float(sim.CART_M_MIN)
+	for i in pts.size() - 1:
+		var b: Vector2 = (pts[i] as Vector2).move_toward(pts[i + 1], maxf(0.0, to_go))
+		to_go -= (pts[i] as Vector2).distance_to(b)
+		if laid.has(pts[i]) or laid.has(pts[i + 1]):
+			for k in ceili((pts[i] as Vector2).distance_to(b)) + 1:
+				if not sim.call("building_clip_lot", (pts[i] as Vector2).move_toward(b, k)) in ["", str(sim.get("_rimwh_id"))]:
+					return true
+	return false
 
 
 static func _flat(line: PackedVector2Array) -> Array:
