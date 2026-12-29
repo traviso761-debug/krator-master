@@ -195,7 +195,11 @@ some 700 to 1,000 m. Below 340 m the climate's odd cold cell is not believed, as
 The western branch's own mask (`xa_west.gd`: `barren`, `palette_at`, the Rift's plants lent to the open country) still stands beside this and
 does no harm; it can go when T3 turns the rules on for good.
 
-**T3. On by default.** `--soils` becomes `--no-soils`, and the Twins' and Opal Valley's own shader blocks move into their rows.
+**T3. On by default.** `--soils` becomes `--no-soils`, and the Twins' and Opal Valley's own shader blocks move into their rows. Two tests
+ask for the old ground and need bounds of their own for the new one first (run with `--soils` on 2026-12-29): `xanadu_sward_speed_test`, because
+the turf's tufts and gaps are made in the bulk reader alone (0.66 of the blades the slow way counts, and up to 0.16 m of height between them),
+and `xanadu_oh_test`, because the ground laid at the High Rift's stations carries the land's low humps (up to 1.4 m where the check allows 0.3;
+what stands there stands on them). Both pass in full without `--soils`.
 
 **T4. The land itself: done 2026-12-24.** All fifteen places stand on 16 m land: 53 tiles, seven of them new, under the High Rift, Oidong's last
 corner and the Godthrone's, and one, (-11,-5), baked again in place of the SE bake's (nothing stands on it). The tiles are git-ignored, so **each machine bakes its own, once, after the SE and the western bakes**:

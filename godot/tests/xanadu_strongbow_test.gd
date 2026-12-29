@@ -172,6 +172,11 @@ func _wall() -> void:
 	ok("the Great Cataract stands on Strongbow's wall: %.0f m south, %.0f m off its line, %.2f degrees off square" % [L.x, L.z, square],
 		absf(L.z) < 40.0 and absf(square) < 1.0 and L.x > 780.0 and L.x < 1200.0)
 	ok("  negative: the drawn lip is %.0f m behind it" % -L0.z, L0.z < -400.0)
+	# the town's face is the wall's line, whatever step the two walks that read it end on (land baked anew turned it by 2.65 degrees)
+	ok("the face is the wall's line where the walks read it a step off (here by %.2f degrees)" % float((sb.get("walk") as Dictionary)["read_off"]),
+		SbMount.face_way(way.rotated(deg_to_rad(2.65)), way).distance_to(way) < 1e-6 and SbMount.face_way(way.rotated(deg_to_rad(-3.6)), way).distance_to(way) < 1e-6)
+	var far_line := way.rotated(deg_to_rad(20.0))
+	ok("  negative: a line 20 degrees off is another cliff's, and with none the reading stands", SbMount.face_way(way, far_line) == way and SbMount.face_way(way, Vector2.ZERO) == way)
 	# the cliff's line: where the ground passes half way down, walked in from the plain
 	var line := func() -> Array:
 		var out: Array = []
@@ -1640,6 +1645,8 @@ func _line() -> void:
 	var ground := INF
 	for i in L.size():
 		var p := L[i] + (L[mini(i + 1, L.size() - 1)] - L[maxi(i - 1, 0)]).normalized().cross(Vector3.UP) * 2.0     # beside the rails, on the bed
+		if i == 0 or i == L.size() - 1:
+			p += (L[1 if i == 0 else i - 1] - L[i]).normalized() * 0.1        # the bed's own ends: a hand in, not along the very edge
 		# the cliff's rubble lies over the last of it, the rails run in under that
 		var d := _under(p + Vector3(0.0, 0.6, 0.0), 3.0) - p.y
 		if d > 0.1 and i >= L.size() - 4:

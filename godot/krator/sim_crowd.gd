@@ -775,13 +775,14 @@ static func _begin_clip(e: Dictionary, fig: Variant, want_clip: String, clip: St
 
 ## how far into it, in seconds, a person's clip begins (and _ahead(e) further). People sit on the ground in company, and sit down to it
 ## together, and a crew is given its bodies at one moment: each takes the clip up at a point of their own, or all who are in the same one would
-## lift a hand, or swing a pick, as one. Who has walked up to a work starts at its beginning
+## lift a hand, or swing a pick, as one. (Out of their seed two neighbours come close now and then: a town that seats a whole ring of people gives
+## each of them a `moment` of their own, 0 to 1: skyroost/sk_town.gd _spread.) Who has walked up to a work starts at its beginning
 static func _moment(e: Dictionary, fig: Variant, clip: String, active: bool) -> float:
 	if not fig is KCharFigure or not (fig as KCharFigure).player.has_animation(clip):
 		return 0.0
 	var anim := (fig as KCharFigure).player.get_animation(clip)
 	if (fig as KCharFigure)._on_floor(clip):
-		return anim.length * fposmod(float(e["seed"]) * 0.6180339887, 1.0)
+		return anim.length * float(e.get("moment", fposmod(float(e["seed"]) * 0.6180339887, 1.0)))
 	if active and anim.loop_mode != Animation.LOOP_NONE and String(e["playing_clip"]) != String(e.get("move_clip", "walk")):
 		return anim.length * fmod(float(e["seed"]) * 0.618, 1.0)
 	return 0.0

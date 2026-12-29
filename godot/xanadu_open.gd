@@ -1816,7 +1816,8 @@ func _mount_strongbow() -> void:
 		strongbow.name = "Strongbow"
 		anchor.add_child(strongbow)
 		var down: Variant = oidong_sites.get("lip_dir")
-		if not bool(strongbow.call("site", region, Vector2(float(tr["sx"]), float(tr["sz"])), down if down != null else Vector2(-0.936, -0.352))):
+		var wall: Vector2 = (oidong_sites.get("land") as Dictionary).get("az", Vector2.ZERO)      # the line the table was brought out to
+		if not bool(strongbow.call("site", region, Vector2(float(tr["sx"]), float(tr["sz"])), down if down != null else Vector2(-0.936, -0.352), wall)):
 			push_warning("xanadu_open: Strongbow's pin finds no face down the scarp; not mounted")
 			strongbow.queue_free()
 			strongbow = null

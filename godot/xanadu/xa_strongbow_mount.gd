@@ -122,7 +122,8 @@ static func _walk(rg: RefCounted, from: Vector2, dn: Vector2) -> Dictionary:
 	return {"lip_s": k_lip * 5.0, "foot_s": k_foot * 5.0, "lip_h": hs[k_lip], "foot_h": hs[k_foot]}
 
 
-func site(rg: RefCounted, pin: Vector2, down: Vector2) -> bool:
+## line: the way out from the cliff the table was brought out to (xa_oidong_sites.gd THE LAND), none where it was not
+func site(rg: RefCounted, pin: Vector2, down: Vector2, line := Vector2.ZERO) -> bool:
 	var dn := down.normalized()
 	var tn := Vector2(-dn.y, dn.x)
 	var Wa := _walk(rg, pin + tn * 40.0, dn)
@@ -135,6 +136,8 @@ func site(rg: RefCounted, pin: Vector2, down: Vector2) -> bool:
 	var out := Vector2(-fl.y, fl.x)
 	if out.dot(dn) < 0.0:
 		out = -out
+	var read := out
+	out = face_way(read, line)
 	# again square to the face, from 200 m back on the table
 	var mid := (fa + fb) * 0.5
 	var start := mid - out * 200.0
@@ -148,6 +151,7 @@ func site(rg: RefCounted, pin: Vector2, down: Vector2) -> bool:
 	lip_h = height_at(0.0, -250.0) + transform.origin.y
 	sb_lip_y = lip_h - (foot_h - FOOT_Y)
 	W["face"] = snappedf(rad_to_deg(out.angle_to(dn)), 0.1)
+	W["read_off"] = snappedf(rad_to_deg(read.angle_to(out)), 0.01)      # the walks' own reading of the face, degrees off the way taken
 	W["table_h"] = lip_h
 	design_k = (lip_h - foot_h) / -SbSeat.FLOOR
 	design_z = FACE_OUT - 31.876 * design_k
@@ -155,6 +159,14 @@ func site(rg: RefCounted, pin: Vector2, down: Vector2) -> bool:
 	walk = W
 	_lay_bay(rg)
 	return true
+
+
+## the way out from the face. The two walks that read it are 80 m apart and go in steps of 5 m, so one step more or less turns the reading by
+## 1.8 degrees, and land baked anew, half a metre off the old, is enough for one: Strongbow then stood 2.65 degrees off the wall that had been
+## laid out to its line (the owner, 2026-12-23: "line it up"), and the Great Cataract 72 m out of it. Where there is such a line, it is the face's
+const LINE_NEAR := 6.0                  # degrees: farther off than this it is another cliff's
+static func face_way(read: Vector2, line: Vector2) -> Vector2:
+	return line.normalized() if line != Vector2.ZERO and absf(rad_to_deg(read.angle_to(line))) < LINE_NEAR else read
 
 
 ## a point of this frame in the design's own metres (about its lip), and the design's transform here

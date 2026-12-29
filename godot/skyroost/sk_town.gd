@@ -468,6 +468,11 @@ func _make_people() -> void:
 				_grown += 1
 	for k in _farmers.size():
 		_farmers[k]["talk_seat"] = _on_the_floor(k)
+		_farmers[k]["moment"] = {"eat": _spread(k, _farmers.size()), "company": _spread(k, _farmers.size())}
+	for p: Dictionary in people:
+		if not bool(p["farm"]):
+			var at_meal := _spread(int(p["seat_k"]), _diners)
+			p["moment"] = {"eat": at_meal, "company": at_meal if bool(p["child"]) else _spread(int(p["chat_k"]), _grown)}
 	for p: Dictionary in people:
 		p["slots"] = _schedule(p)
 
@@ -639,6 +644,23 @@ func _meal_seat(p: Dictionary) -> Dictionary:
 	var a := ha + 0.45 + (TAU - 0.9) * (float(k / 2) + 0.5) / float(maxi(1, (_diners + 1) / 2))
 	var two := _deck_seats([[a, mid1 + 1.1], [a, mid1 - 1.1]], hearth.y)
 	return {"at": two[k % 2], "node": _nearest(two[k % 2], _deck_rings[1]), "face": _yaw_to(two[k % 2], two[1 - k % 2]), "clip": MEAL_SITS[k % MEAL_SITS.size()]}
+
+
+## Where in a clip the k-th of n in a ring begins, 0 to 1: no two of them at the same moment of it, and whoever sits beside or across from another
+## a good part of it away
+static func _spread(k: int, n: int) -> float:
+	var step := maxi(1, roundi(float(n) * 0.382))
+	var a := step
+	var b := n
+	while b != 0:                                      # (a step that shares a factor with n would give some of them the same)
+		var r := a % b
+		a = b
+		b = r
+		if b == 0 and a > 1:
+			step += 1
+			a = step
+			b = n
+	return float(posmod(k * step, n)) / float(maxi(1, n))
 
 
 ## The evening's company: the tree's grown-ups on the elders' council deck, the farmers on their floor, the children by
@@ -962,6 +984,10 @@ func _sync_crowd(dt: float, cam_pos: Vector3) -> void:
 		e["move_clip"] = "walk"
 		e["idle_clip"] = p["clip"]
 		e["on_ground"] = KCharGround.sits(String(p["clip"]))
+		if (p["moment"] as Dictionary).has(p["act"]):
+			e["moment"] = p["moment"][p["act"]]
+		else:
+			e.erase("moment")
 		_bound[i] = true
 		var prop: Dictionary = p.get("prop", {})
 		if (p["pos"] as Vector3).distance_to(cam_pos) < 30.0 and not bool(p["moving"]):
