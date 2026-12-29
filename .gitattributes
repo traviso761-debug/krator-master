@@ -81,3 +81,12 @@ godot/assets/third-party/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 # the lower lake survey grids: 16-bit heights and masks with no NUL in their first 8 KB, which git (and text=auto) would
 # otherwise read as text and may renormalize (their CRLF byte pairs are data)
 godot/data/lower-lake-survey/*.bin binary
+# Longsong: the people's packed cloth and movements, the stones of the valley model (godot/longsong/wip/README.md)
+godot/longsong/wip/people/data/*.bin filter=lfs diff=lfs merge=lfs -text
+godot/longsong/wip/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+godot/longsong/wip/**/*.png filter=lfs diff=lfs merge=lfs -text
+godot/longsong/wip/**/*.webp filter=lfs diff=lfs merge=lfs -text
+godot/longsong/data/**/*.bin filter=lfs diff=lfs merge=lfs -text
+godot/longsong/data/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+godot/longsong/data/**/*.png filter=lfs diff=lfs merge=lfs -text
+godot/longsong/data/**/*.webp filter=lfs diff=lfs merge=lfs -text

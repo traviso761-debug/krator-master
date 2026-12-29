@@ -1,0 +1,4 @@
+- Texts: write like the notes in `ls_z_hall.gd`, `ls_z_glass.gd`, `ls_z_stacks.gd` and `ls_z_front.gd`: short, dry, exact, begun with what is before one's eyes, nothing explained, no joke that winks. Three to ten a zone. Fold in the threads (section 0) without explaining them.
+- `places()` and `stores()` at the end of each builder as the manual says: people live and work here, and the sim is run from these rows.
+
+**When all is done** (or if something in a shared file stops you, say so and go on), send the report the manual asks for at its end: per zone the paragraph for NOTES.md, the tests' last lines word for word with what is left, the counted numbers other rooms may quote, sounds, what you would change in the plan or in a shared file (with lines), and the paths of the final pictures. Report plainly what does not work or was not done.

@@ -1,0 +1,36 @@
+
+
+# ------------------------------------------------------------------ people: a line round each who can be spoken to (their shapes are ls_bodies.gd's)
+func setup(p_host: Node) -> void:
+	super.setup(p_host)
+	hl.call("family", "body", load("res://longsong/shaders/ls_body_hl_fill.gdshader"), load("res://longsong/shaders/ls_body_hl_line.gdshader"))
+
+
+func _figure(h: Node3D, ref: int, cit: Dictionary) -> Node3D:
+	var n := MultiMeshInstance3D.new()
+	var q: Array = (host.get("folk") as Node).call("shape", cit["id"])
+	if q.is_empty():
+		return n
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = q[0]
+	mm.custom_aabb = AABB(Vector3(-1.0, -0.2, -1.2), Vector3(2.0, 2.6, 2.4))
+	mm.instance_count = 1
+	n.multimesh = mm
+	h.call("dress", n, ref, "body")
+	var own: ShaderMaterial = q[1]
+	var m: Material = n.material_override
+	for i in 3:      # (the thing itself, the line, the dark one round it: posed by the numbers of whoever it is drawn round)
+		for u: Dictionary in own.shader.get_shader_uniform_list():
+			(m as ShaderMaterial).set_shader_parameter(u["name"], own.get_shader_parameter(u["name"]))
+		m = n.material_overlay if i == 0 else m.next_pass
+	return n
+
+
+func _pose(n: Node3D, id: String) -> void:
+	var q: Array = (host.get("folk") as Node).call("now", id)
+	if q.is_empty() or (n as MultiMeshInstance3D).multimesh == null:
+		return
+	(n as MultiMeshInstance3D).multimesh.set_instance_transform(0, q[0])
+	(n as MultiMeshInstance3D).multimesh.set_instance_custom_data(0, q[1])

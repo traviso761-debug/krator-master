@@ -1,0 +1,25 @@
+NOTES FOR THE LAST REPORT (mine; numbers to be put in from the last run)
+
+SHARED FILES, what I would change (lines as of 12:15 UTC):
+1. godot/longsong.gd (a condition for letting the crowd in): someone_near() of godot/sanctum.gd 1206 loops over 1,673 people, and every door calls it 4 to 8 times a second
+   (sanctum/sn_zone.gd 423 and 486, longsong/ls_parts.gd 876, cells, debate, readers, round, school, testimony). Measured: 141 doors, answered alike, 1.365 ms a door by the host, 0.019 ms by the sim.
+     func someone_near(t: Transform3D, hw: float, dz: float) -> bool:
+         if sim != null and sim.has_method("someone_at"):
+             return sim.call("someone_at", t, hw, dz)
+         return super.someone_near(t, hw, dz)
+2. ls_folk.gd draw(): people of every zone that is drawn, not only of the one the eye is in (sim.shown, a Dictionary, set by ls_sim_stage.gd every 0.4 s; the sim moves those people every frame):
+     var gone: bool = not (str(c["side"]) == side or (sim.get("shown") as Dictionary).has(str(c["side"]))) or bool(c.get("hid", true)) or pool.has(id)
+3. godot/tests/sim/town_audit.gd 27-41 (ADAPTERS): "longsong_house": "res://tests/sim/adapters/longsong_house.gd",
+4. ls_z_cells.gd 812: the stage writes z.set_meta("lit", PackedByteArray), one byte for each of doors(): 1 where somebody is awake behind it:
+     var lit: Variant = z.get_meta("lit", null)
+     var to := (float((lit as PackedByteArray)[i]) if lit != null else (1.0 if awake(d, h, dark) else 0.0))
+5. ls_z_table.gd 1859-1866 (Ring the bell), when it is a sitting: host.get("sim").call("hush", "table", 8.0) if there is a sim; the figures hold still while sim.is_still()
+6. sanctum/sn_audio.gd 203: citizen_pos of everybody every 0.4 s; sim.people_near(eye, 40.0) gives the same list from the squares
+7. krator/sim/town/ktown_needs.gd 319: meal_policy("fed_time") reads "fed_min" unless told otherwise, without a word when the town's field is another
+8. ls_plan.gd LINKS 419 (gallery stair of debate) and tests/longsong_walk_test.gd: a stair within a wall is not known to the flood by plan; sim_export.gd has `more` for it
+9. ls_audio.gd is not there yet: cues my stage calls: wood, cloth, clack, horn, gong, bell
+
+HOUSING PLAINLY: cells 91 usable doors x 4 + 6 open; 330 berths in a passage under the Sleeping House, down to it under either of the street's two stairs (37.0, 40, 90.0), (85.0, 40, 94.0) and from the Run (93.2, 40, 98.0):
+   nobody has drawn a way down: a hatch and a stair under the head of each flight would do. Novices: a row over the Long Board, up at (-32, 40, 90.6) and (-75, 40, 90.6): not drawn either.
+   Keepers 12 on 3 beds in four watches. The Clerk from the Pile in clo.r2. Two attendants on the cots at the Abbot's kettle.
+   Laundry, lamp room, scullery: 32 servants live in the ward as the brief says, up to two hours from their work (533 m); suggestion: house them by the Run (CALLINGS "bed": "ward.lay" to "down", 330 berths of which about 310 are used).

@@ -1,0 +1,4 @@
+cd /home/user/krator-master
+python3 tools/harness.py lock --desc "longsong: import the look branch" --priority --lane auto --stall 10 -- godot --headless --path /tmp/claude-0/s/204396838936/scratchpad/gx/godot --import > /tmp/claude-0/s/204396838936/scratchpad/work/hero_import.txt 2>&1
+python3 tools/harness.py lock --desc "longsong: look at the simulated clothes" --priority --lane auto --stall 15 -- xvfb-run -a -s "-screen 0 1920x1200x24" godot --rendering-driver vulkan --audio-driver Dummy --path /tmp/claude-0/s/204396838936/scratchpad/gx/godot --resolution 720x960 res://hero_studio.tscn -- --shot-batch=/tmp/claude-0/s/204396838936/scratchpad/work/hero_batch.json --clouds=off --aa=fxaa > /tmp/claude-0/s/204396838936/scratchpad/work/hero_shot.txt 2>&1
+echo HERODONE >> /tmp/claude-0/s/204396838936/scratchpad/work/hero_shot.txt

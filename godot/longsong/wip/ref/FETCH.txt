@@ -1,0 +1,66 @@
+# branch, path there, place under <scratch>/ref (lfs: pipe it through `git lfs smudge`)
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/cd_folk.gd	folk/cd_folk.gd
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/shaders/cd_folk.gdshader	folk/cd_folk.gdshader
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/cd_folk_looks.gd	folk/cd_folk_looks.gd
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/shaders/cd_folk_pose.gdshaderinc	folk/cd_folk_pose.gdshaderinc
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/shaders/cd_hl_fill.gdshader	folk/cd_hl_fill.gdshader
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/shaders/cd_hl_line.gdshader	folk/cd_hl_line.gdshader
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/cd_people.gd	folk/cd_people.gd
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/tools/folk.gd	folk/folk.gd
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/data/folk/folk.json	folk/folk.json
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/tools/folk_hands.py	folk/folk_hands.py
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/tools/make_folk.py	folk/make_folk.py
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/data/folk/cloth.jpg	folk/data/cloth.jpg
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/data/folk/moves_f.bin	folk/data/moves_f.bin	lfs
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/data/folk/moves_m.bin	folk/data/moves_m.bin	lfs
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/data/folk/moves_s.bin	folk/data/moves_s.bin	lfs
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/data/folk/pieces.bin	folk/data/pieces.bin	lfs
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/data/folk/skins.jpg	folk/data/skins.jpg
+origin/claude/eloquent-carson-vwlgqz	godot/citadel/data/folk/weave.jpg	folk/data/weave.jpg
+origin/claude/gallant-edison-k45tuk	godot/krator/hero/PLAN.md	hero/PLAN.md
+origin/claude/gallant-edison-k45tuk	godot/krator/hero/README.md	hero/README.md
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/README.md	hero/cloth_README.md
+origin/claude/gallant-edison-k45tuk	godot/krator/hero/hero_char.gd	hero/hero_char.gd
+origin/claude/gallant-edison-k45tuk	godot/krator/hero/hero_fit.gd	hero/hero_fit.gd
+origin/claude/gallant-edison-k45tuk	godot/krator/hero/hero_weave.gd	hero/hero_weave.gd
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/bake.py	hero/cloth/bake.py
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/dress.py	hero/cloth/dress.py
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/export.py	hero/cloth/export.py
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/fast.py	hero/cloth/fast.py
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/fit.py	hero/cloth/fit.py
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/hair.py	hero/cloth/hair.py
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/herolib.py	hero/cloth/herolib.py
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/leather.py	hero/cloth/leather.py
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/pattern.py	hero/cloth/pattern.py
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/regrade.py	hero/cloth/regrade.py
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/roster.gd	hero/cloth/roster.gd
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/solver.py	hero/cloth/solver.py
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/stage.py	hero/cloth/stage.py
+origin/claude/gallant-edison-k45tuk	godot/tools/hero_cloth/tex.py	hero/cloth/tex.py
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/char_light.gdshaderinc	hero/shaders/char_light.gdshaderinc
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/cloth_pose.gdshaderinc	hero/shaders/cloth_pose.gdshaderinc
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/grade_apply.gdshaderinc	hero/shaders/grade_apply.gdshaderinc
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/grade_blur.gdshaderinc	hero/shaders/grade_blur.gdshaderinc
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/grade_measure.gdshaderinc	hero/shaders/grade_measure.gdshaderinc
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/grade_meter.gdshaderinc	hero/shaders/grade_meter.gdshaderinc
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/grass_blades.gdshader	hero/shaders/grass_blades.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/grass_plant.gdshader	hero/shaders/grass_plant.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/grass_wood.gdshader	hero/shaders/grass_wood.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/ground_far.gdshader	hero/shaders/ground_far.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/ground_light.gdshaderinc	hero/shaders/ground_light.gdshaderinc
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/ground_maps.gdshaderinc	hero/shaders/ground_maps.gdshaderinc
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/ground_rim.gdshader	hero/shaders/ground_rim.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/ground_scatter.gdshaderinc	hero/shaders/ground_scatter.gdshaderinc
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/ground_sward.gdshaderinc	hero/shaders/ground_sward.gdshaderinc
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/hero_cloth.gdshader	hero/shaders/hero_cloth.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/hero_dust.gdshader	hero/shaders/hero_dust.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/hero_eye.gdshader	hero/shaders/hero_eye.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/hero_hair.gdshader	hero/shaders/hero_hair.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/hero_leather.gdshader	hero/shaders/hero_leather.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/hero_skin.gdshader	hero/shaders/hero_skin.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/rock_pebble.gdshader	hero/shaders/rock_pebble.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/rock_scan.gdshader	hero/shaders/rock_scan.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/rock_shade.gdshader	hero/shaders/rock_shade.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/rock_strata.gdshaderinc	hero/shaders/rock_strata.gdshaderinc
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/rock_wall.gdshader	hero/shaders/rock_wall.gdshader
+origin/claude/gallant-edison-k45tuk	godot/shaders/hero/sky_rim.gdshader	hero/shaders/sky_rim.gdshader

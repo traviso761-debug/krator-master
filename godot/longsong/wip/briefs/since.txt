@@ -1,0 +1,7 @@
+
+## Since this brief was written
+- `chapels` and `red` are finished (`ls_z_chapels.gd`, `ls_z_red.gd`; `NOTES.md` sections 14 and 15): read how `red` ends at the four doorways of the Red Stair (y 9, 18, 27, 36). Those doorways stand open: the leaves are yours, and until your room stands behind them the test `eyes` on `red` complains there.
+- `P.leaf` now lets a strip into every joint of the boards and a tongue between two leaves: a shut door shows no light. You need nothing of your own for that.
+- With `--no-crowd` (which `once.sh`, `walk.sh`, `shoot.py` pass) the house is empty: no half-finished sim is loaded any more.
+- `BUILDING.md` section 9 has two new blocks of lessons: read them all.
+- `places()`: `at` is [x, y, z, azimuth] with y = the floor under the feet, and `h` = the seat's height above it. Do not count the seat's height twice.
