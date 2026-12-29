@@ -137,10 +137,10 @@ static func bridge(z: Node3D, k: Kit) -> void:
 		var ops: Array = []
 		for i in 5:
 			ops.append({"s": 9.7 + 9.4 * i, "w": 7.6, "h": 8.15, "y": -17.2, "rise": 7.0, "nosill": true, "trim": ["m.grand", 0.50, 0.05]})
-		M.wall(k, "w.block", run, 4.3, -21.8, -7.36, ops, {"solid": false})
+		M.wall(k, "w.block", run, 4.3, -21.8, -7.50, ops, {"solid": false})      # (no higher than the deck: the place to stand aside in goes out over it)
 		# a course of longer stones under its parapet
 		for q: Vector2 in [V(-252.0, -231.0), V(-225.4, -198.4)]:      # (not across the place to stand aside in)
-			k.bx("m.grand", minf(4.0 * e, 4.46 * e), -7.44, q.x, maxf(4.0 * e, 4.46 * e), -7.20, q.y, 0.03, "ns")
+			k.bx("m.grand", minf(4.0 * e, 4.46 * e), -7.52, q.x, maxf(4.0 * e, 4.46 * e), -7.20, q.y, 0.03, "ns")
 		low(k, PackedVector2Array([V(5.6 * e, -262.0), V(3.6 * e, -254.0), V(3.6 * e, -230.6), V(4.9 * e, -229.6), V(4.9 * e, -226.8), V(3.6 * e, -225.8), V(3.6 * e, -198.5)]), -e, Y, 0.95, {"t": 0.48, "up": 1.15})
 		var nook := PackedVector2Array([V(3.6 * e, -230.6), V(4.95 * e, -229.6), V(4.95 * e, -226.8), V(3.6 * e, -225.8)])
 		k.flat("w.walk", nook, Y + 0.002)
@@ -759,6 +759,9 @@ static func yard(k: Kit, e: float) -> void:
 
 
 # ------------------------------------------------------------------ THE DRILL GROUND
+const WAYS := [-83.7, -68.0, -52.3]      # the ways up through the seats, and half their width
+const WAYW := 0.62
+
 static func drill(z: Node3D, k: Kit) -> void:
 	var c := V(-68.0, -45.0)
 	k.flat("w.walk", F.box(-92.0, -62.0, -44.0, -30.0), 0.0)
@@ -775,6 +778,18 @@ static func drill(z: Node3D, k: Kit) -> void:
 	# three steps to sit on, with one's back to the valley and one's face to the house
 	for j in 3:
 		k.sb("m.grand", -88.0, 0.0, -61.6, -48.0, 0.46 * (j + 1), -58.6 - 0.95 * j + 0.0, 0.02, "b")
+		for x: float in WAYS:      # (three ways up through them: two half steps before each)
+			var f := -58.6 - 0.95 * j
+			for i in 2:
+				k.bx("m.grand", x - WAYW, 0.46 * j - 0.02, f - 0.02, x + WAYW, 0.46 * j + 0.1533 * (i + 1), f + 0.32 * (2 - i), 0.012, "bn")
+	for x0: float in [-88.34, -48.0]:      # (at either end a cheek that goes up with them: nobody sits down beside the last seat)
+		for j in 3:
+			var b := -59.55 - 0.95 * j if j < 2 else -61.6
+			k.sb("m.gran", x0, 0.0, b, x0 + 0.34, 0.46 * (j + 1) + 0.40, -58.6 - 0.95 * j, 0.012, "b" + ("" if j == 2 else "n"))
+			k.bx("m.hone", x0 - 0.03, 0.46 * (j + 1) + 0.40, b - (0.03 if j == 2 else 0.0), x0 + 0.37, 0.46 * (j + 1) + 0.46, -58.57 - 0.95 * j, 0.015, "b")
+	for x: float in WAYS:
+		k.sol_hull(PackedVector3Array([Vector3(x - WAYW, -0.1, -57.72), Vector3(x + WAYW, -0.1, -57.72), Vector3(x - WAYW, 0.0, -57.72), Vector3(x + WAYW, 0.0, -57.72),
+			Vector3(x - WAYW, 1.38, -60.62), Vector3(x + WAYW, 1.38, -60.62), Vector3(x - WAYW, -0.1, -60.62), Vector3(x + WAYW, -0.1, -60.62)]))
 	low(k, PackedVector2Array([V(-91.6, -30.0), V(-91.6, -61.6), V(-44.4, -61.6), V(-44.4, -30.0)]), -1.0, -0.3, 1.9, {"t": 0.5, "ch": 0.18})
 	# four posts to be struck; somebody has been striking one of them at one height
 	for j in 4:
@@ -840,6 +855,7 @@ static func plant(z: Node3D, k: Kit) -> void:
 				k.put(Flora.pear(k, n), Transform3D(Basis(Vector3.UP, TAU * F.rnd(j, 31 + r)).scaled(Vector3(s, s, s)), Vector3(x, y, zz)))
 				k.put(Flora.petals(k, n), Transform3D(Basis(Vector3.UP, TAU * F.rnd(j, 41 + r)), Vector3(x + 0.4, y + 0.02, zz + 0.3)))
 				k.sol_cyl(Vector3(x, y - 0.1, zz), 0.17, 2.2)
+				k.sol_cyl(Vector3(x, y + 1.15 * s, zz), 0.46 * s, 0.85)      # (where its limbs begin, at the height of a head: nobody goes through them)
 		# the lawns, blade by blade
 		for i in 12:
 			for j in 63:

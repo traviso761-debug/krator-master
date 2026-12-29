@@ -772,3 +772,37 @@ static func _mirror(w: Array) -> Array:
 		r[0] = 2.0 * X - float(q[0])
 		out.append(r)
 	return out
+
+
+# ------------------------------------------------------------------ who is to be found here, and what is kept
+static func places() -> Array:
+	var bench: Array = []
+	for e: float in [-1.0, 1.0]:
+		for zz: float in [-9.0, 9.0]:
+			for j in 5:
+				bench.append([e * (X - 0.62), 0.0, zz - 1.36 + 0.68 * j, 270.0 if e > 0.0 else 90.0])
+	var round_: Array = []      # (about the wheel in the floor. Nobody stands on it)
+	for j in 9:
+		var a := TAU * (j + 0.3 * sin(j * 5.0)) / 9.0
+		round_.append([WHEEL.x + sin(a) * 3.1, 0.0, WHEEL.y - cos(a) * 3.1, fposmod(rad_to_deg(a) + 180.0, 360.0)])
+	var cloths: Array = []      # (side by side in one line, going backwards)
+	for j in 6:
+		cloths.append([10.2 + 1.05 * j, 0.0, -4.9 + 0.12 * (j % 2), 0.0])
+	return [
+		{"id": "hal.benches", "room": "hal.forty", "name": "the benches in the bays", "acts": ["REST", "TALK", "PILGRIM"], "pose": "sit", "h": 0.455, "at": bench},
+		{"id": "hal.wheel", "room": "hal.forty", "name": "about the wheel in the floor", "acts": ["PILGRIM", "TALK", "WALK"], "pose": "stand", "h": 0.0, "at": round_},
+		{"id": "hal.cloths", "room": "hal.forty", "name": "the floor, with cloths", "acts": ["WORK"], "work": "polish", "pose": "kneel", "h": 0.0, "at": cloths},
+		{"id": "hal.sweep", "room": "hal.forty", "name": "the floor, with brooms", "acts": ["WORK"], "work": "clean", "pose": "stand", "h": 0.0,
+			"at": [[-3.4, 0.0, -10.6, 100.0], [12.8, 0.0, 2.9, 250.0], [-13.4, 0.0, -12.4, 60.0], [22.0, 0.0, 1.6, 300.0], [-12.6, 0.0, 6.2, 170.0]]},
+		{"id": "hal.door", "room": "hal.forty", "name": "inside the great door", "acts": ["GUARD", "WATCH"], "pose": "stand", "h": 0.0, "at": [[-3.25, 0.0, -13.7, 160.0], [3.25, 0.0, -13.7, 200.0]]},
+		{"id": "hal.ropes", "room": "hal.forty", "name": "between the side doors", "acts": ["GUARD", "WATCH"], "pose": "stand", "h": 0.0, "at": [[-25.0, 0.0, 0.0, 90.0], [25.0, 0.0, 0.0, 270.0]]},
+		{"id": "hal.week", "room": "hal.forty", "name": "before the week's board", "acts": ["WALK", "TALK"], "pose": "stand", "h": 0.0, "at": [[-20.7, 0.0, 13.3, 170.0], [-19.4, 0.0, 13.0, 182.0], [-18.2, 0.0, 13.4, 195.0]]},
+		{"id": "hal.lamps", "room": "hal.forty", "name": "the rack of lamps", "acts": ["WORK"], "work": "carry", "pose": "stand", "h": 0.0, "at": [[18.6, 0.0, 13.7, 180.0], [20.5, 0.0, 13.6, 185.0]]},
+	]
+
+
+static func stores() -> Array:
+	return [
+		{"id": "hal.lamps", "room": "hal.forty", "kind": "lamp", "good": "lamp_oil", "kg": 0.32, "m3": 0.0004, "p": [19.5, 1.7, Z - 0.27], "n": 40},
+		{"id": "hal.can", "room": "hal.forty", "kind": "jar", "good": "lamp_oil", "kg": 9.0, "m3": 0.0113, "p": [-3.4, 0.2, 14.55], "n": 1},
+	]

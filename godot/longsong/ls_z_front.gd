@@ -208,9 +208,22 @@ static func places() -> Array:
 	add.call("fro.master", "fro.drill", "in the middle of the ring", ["DRILL"], "stand", [[-68.0, 0.0, -45.0, 180.0]], {"work": "master"})
 	var steps: Array = []
 	for r in 3:
-		for c in 20:
-			steps.append([-87.0 + 2.0 * c, 0.46 * (r + 1), -59.05 - 0.95 * r, 180.0])
-	add.call("fro.steps", "fro.drill", "the steps at the drill ground", ["WATCH", "REST"], "sit", steps)
+		for c in 63:
+			var x := -87.6 + 0.632 * c + 0.12 * (F.rnd(c, r + 21) - 0.5)
+			var free := true
+			for w: float in B.WAYS:
+				free = free and absf(x - w) > B.WAYW + 0.28
+			if free:
+				steps.append([snappedf(x, 0.01), 0.46 * r, -58.84 - 0.95 * r, 180.0])
+	add.call("fro.steps", "fro.drill", "the steps at the drill ground", ["WATCH", "REST"], "sit", steps, {"h": 0.46})
+	var late: Array = []      # (and those who have come too late for a seat: two deep on the other three sides, and nobody between the ring and the drum)
+	for r in 2:
+		for c in 26:
+			late.append([-85.0 + 1.3 * c + 0.65 * r, 0.0, -34.2 + 1.0 * r, 0.0])
+		for c in 13:
+			late.append([-51.4 + 1.0 * r, 0.0, -53.6 + 1.3 * c + 0.65 * r, 270.0])
+			late.append([-84.6 - 1.0 * r, 0.0, -53.6 + 1.3 * c + 0.65 * r, 90.0])
+	add.call("fro.round", "fro.drill", "round the drill ground", ["WATCH"], "stand", late)
 	add.call("fro.posts", "fro.drill", "at the posts", ["DRILL"], "stand", [[-87.8, 0.0, -52.0, 270.0], [-87.8, 0.0, -47.0, 270.0], [-87.8, 0.0, -42.0, 270.0], [-87.8, 0.0, -37.0, 270.0]])
 	add.call("fro.scale", "fro.east", "at the beam scale", ["WORK"], "stand", [[64.35, 0.0, -0.25, 120.0], [65.6, 0.0, -0.2, 0.0]], {"work": "weigh"})
 	add.call("fro.sacks", "fro.east", "where the valley unloads", ["WORK"], "stand", [[63.0, 0.0, -7.9, 0.0], [64.0, 0.0, -10.2, 270.0], [78.4, 0.0, 2.4, 180.0], [70.2, 0.0, -8.5, 270.0], [80.2, 0.0, -7.0, 0.0]], {"work": "carry"})

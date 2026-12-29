@@ -109,10 +109,18 @@ inside: loops, so that nothing is walked back through twice.
 
 ## 3. The way in: tighten, let go, turn
 
-1. **The bridge and the Great Gate** (y -7.5): the parabolic arch between two pylons. The whole front stands over the avenue.
-2. **The avenue and the ward**: rice pools either side, the house upside down in them.
-3. **The Great Stair** (0 to 31 m): three long runs across the white wall, wide shallow steps a laden mule can take, so the walk turns
-   first up the valley, then down it; a landing at each turn with water and a seat. The valley opens as one climbs.
+1. **The bridge and the Great Gate** (y -7.5): five arches over the mere, and two white towers with a parabolic vault between them. From the
+   far end of the bridge the crown of the house stands exactly in the gap; ten steps on it sinks behind the gate; coming out of the
+   passage it is all there at once, and upside down in the pool. Over the gate, outside: what one has come to remember. Inside: what one
+   is taking away.
+2. **The avenue and the ward**: one long pool as wide as a street and level with its paving (one may walk in it, two fingers deep), 48
+   pears, lawns, and the ward behind white walls to both sides. **One follows the water up**: out of a cistern at the end of the terrace,
+   down the wall of the Great Stair with a cup at every turn, through the forecourt, down the middle of the broad steps, into the pool,
+   under the gate and into the mere. One goes in by the left and out by the right, and has the water at the right hand both ways.
+3. **The Great Stair** (0 to 31 m): three long runs across the white wall, wide shallow steps a laden mule can take (192 of them), so the
+   walk turns first up the valley, then down it; a landing at each turn with water and a seat. The valley opens as one climbs. At its
+   foot the two yards where the house takes in (east) and gives out (west), and the drill ground. At its head the front door between two
+   towers, the Great Gate's younger sisters.
 4. **The Asking**: a passage 4.8 m wide, 12 m long and 4.2 m high through a wall one could live in. Dark. One lamp, one desk, one
    question. This is the tightening.
 5. **The Hall of Forty**: 52 x 30 m and 17 m high, full of sun from over one's shoulder. *Forty pillars, standing in eight*: eight

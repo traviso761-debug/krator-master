@@ -1231,3 +1231,39 @@ static func _light(k: Kit, z: Variant) -> void:
 		z.probe(Vector3(q.x, 9.0, q.y), Vector3(27, 20, 27), {"off": Vector3(q.x * 0.10, -5.6, q.y * 0.10), "far": 70.0, "blend": 4.0})
 	z.probe(Vector3(0, 26.0, 0), Vector3(54, 14, 54), {"off": Vector3(9.0, -3.4, 0), "far": 70.0, "blend": 3.0})
 	z.dust(Vector3(0, 27.5, 0), Vector3(3.0, 12.0, 3.0), 160, Color(1.0, 0.95, 0.85), 0.008)
+
+
+# ------------------------------------------------------------------ the twelve who keep it, and what they carry
+## `on`: these places go round with that part of the zone; their numbers are in its own axes, as it stands at the start
+static func places() -> Array:
+	var stones: Array = []
+	var nets: Array = []
+	for j in 8:
+		var p := S.pol(23.1, 45.0 * j + 12.5)
+		stones.append([p.x, 0.0, p.z, fposmod(45.0 * j + 192.5, 360.0)])
+		var q := S.pol(23.5, 45.0 * j - 2.2)
+		nets.append([q.x, 0.0, q.z, 45.0 * j])
+	var bars: Array = []
+	for j: int in [0, 3, 5]:      # (three to a bell, each behind a bar)
+		var p := S.pol(9.02, 45.0 * j + 11.0 - 3.3)
+		bars.append([p.x, 0.0, p.z, fposmod(45.0 * j + 101.0, 360.0)])
+	var a := S.turn(45.0) * Vector3(0.98, 0.0, -14.2)
+	var b := S.turn(0.0) * Vector3(-0.98, 0.0, -15.4)
+	var shelf: Array = []
+	for x: float in [-2.9, -0.9, 2.0]:
+		var p := S.turn(22.5) * Vector3(x, 0.0, -R + 1.35)
+		shelf.append([p.x, 0.0, p.z, 22.5])
+	var up := S.turn(337.5) * Vector3(0.0, 12.3, -R + 1.12)
+	return [
+		{"id": "gla.stones", "room": "gla.cavern", "name": "the eight stones", "acts": ["KEEP", "WATCH", "PRAY"], "pose": "cushion", "h": 0.36, "at": stones},
+		{"id": "gla.nets", "room": "gla.cavern", "name": "before a net", "acts": ["KEEP", "WATCH"], "pose": "stand", "h": 0.0, "at": nets},
+		{"id": "gla.bars", "room": "gla.cavern", "name": "at the bars", "acts": ["KEEP"], "work": "carry", "pose": "stand", "h": 0.0, "on": "Wheel", "at": bars},
+		{"id": "gla.scoops", "room": "gla.cavern", "name": "beside the lines of sand", "acts": ["KEEP", "WORK"], "work": "weigh", "pose": "kneel", "h": 0.0, "at": [[a.x, 0.0, a.z, 315.0], [b.x, 0.0, b.z, 90.0]]},
+		{"id": "gla.shelf", "room": "gla.cavern", "name": "the shelf of packs", "acts": ["KEEP", "WORK"], "work": "carry", "pose": "stand", "h": 0.0, "at": shelf},
+		{"id": "gla.ladder", "room": "gla.cavern", "name": "up at the last line", "acts": ["KEEP"], "work": "draw", "pose": "stand", "h": 0.0, "at": [[up.x, up.y, up.z, 337.5]]},
+	]
+
+
+static func stores() -> Array:
+	var p := S.turn(22.5) * Vector3(0.0, 0.42, -R + 0.36)
+	return [{"id": "gla.day", "room": "gla.cavern", "kind": "pack", "good": "sand", "kg": 24.0, "m3": 0.0155, "p": [p.x, p.y, p.z], "n": 18}]
