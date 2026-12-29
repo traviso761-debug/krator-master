@@ -1034,7 +1034,7 @@ On the day of the Big Meeting the Tungangs send a greeting down the Line, from l
 "red.three": {"title": "The gate of the old house, by three witnesses", "pages": [
 """SEEN. ◉
 
-*What is here.* The left half, from the ground to the spring of the arch: granite, split by heat, and a post of cedar, burned on the side of the house. It was brought on eleven sledges, in the fourth year, by people who had been told that there was no hurry, and had not believed it.
+*What is here.* The left half, from the ground to the middle of the lintel: granite, split by heat, and a post of cedar, burned on the side of the house. It was brought on eleven sledges, in the fourth year, by people who had been told that there was no hurry, and had not believed it.
 
 Between the post and the stone there is a dark mark, at the height of a hand. That is not from the fire. Somebody had cut himself.
 
@@ -1052,7 +1052,7 @@ The painters have done what he said. It is taller than it can have been. Everybo
 
 *What must have been there.* A cord wherever an edge has to have run, if the half that is here is a half. There is nothing else on this side, and nobody has been asked.
 
-It gives a gate a little lower than the one that was seen, and a good deal lower than the one that was said. It leans.
+It gives a gate nearly twice as high as the half that is here, and higher than the one that was said, which nobody had believed. It leans.
 
 It was gone over for nineteen years, because of the leaning. It is right. The old house was not straight. In all that time not one of them had mentioned it.
 

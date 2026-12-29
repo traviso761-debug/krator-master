@@ -788,6 +788,10 @@ static func leaf(k: Kit, w: float, h: float, o := {}) -> void:
 		else:
 			pl.append_array(PackedVector2Array([V(x1, h), V(x0, h)]))
 		slab(k, key, pl, -t * 0.5, t * 0.5)
+	for j in range(1, n + (0 if w > full * 0.75 else 1)):      # a strip let into every joint, and a tongue at the end where two leaves meet: a shut door shows no light
+		var a := w * j / n - 0.008
+		var b := w * j / n + 0.008
+		slab(k, key, PackedVector2Array([V(a, 0.003), V(b, 0.003), V(b, hd.call(b) - 0.003), V(a, hd.call(a) - 0.003)]), -0.008, 0.008)
 	var rails: Array = o.get("rails", [0.10, 0.5, 0.86] if h > 1.6 else [0.14, 0.82])
 	var spring: float = hd.call(0.0)
 	for s: float in [-1.0, 1.0]:

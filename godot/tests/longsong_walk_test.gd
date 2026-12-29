@@ -212,11 +212,9 @@ func _to_the_sky(zn: String, p: Vector3, d: Vector3, open: Dictionary) -> bool:
 	return false
 
 
+## where its people stand, sit and lie is asked by tools/sim_export.gd, which puts every place of every zone on the web of ways and names what nobody gets to
 func _people() -> void:
-	if its_sim_plan == SimPlan or not (its_sim_plan as GDScript).can_instantiate():
-		print("       (nobody lives here yet)")
-		return
-	super._people()
+	pass
 
 
 ## the rings (longsong.gd, `may`): what lets one in, how far, and that it lets one in no longer when it is gone

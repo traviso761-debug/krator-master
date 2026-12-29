@@ -193,6 +193,13 @@ List the signatures when you begin, with the comments over them:
 - `P.seats` makes a stool solid, not a chair's back: give chairs `r` 0.22 and `h` 0.90.
 - A light that is drawn as moving lines over a room (sun through a saw-toothed roof) costs one unshaded sheet and no lamp: `ls_restore_beams.gdshader`, `ls_catalogue_beams.gdshader`.
 
+**Learned in the chapels and behind the Red Door.**
+- **A lamp with a shadow and a `size` stands 3 to 4 cm above the rim of its own cup.** Level with the rim the cup is the nearest thing in the way for everything below it, and the soft edge of its shadow grows to metres: a lamp leaked
+  through an arch as a white patch on the next room's floor.
+- The neighbours' bounce volumes count towards the two that light a mesh. A second `z.bounce` without `"more": true` silently replaces the first.
+- A lamp's `soft` is meant at the point it is aimed at; beyond that it widens with the cube of the distance.
+- `nosill` belongs in the opening's own dictionary. A reveal is never deeper than its wall: where the joint lies farther out, add the rest from your side.
+
 ## 10. How to work
 
 1. Say in five lines what the room is: image, light, section, what one does, what does not add up. Then the floor, walls and ceiling; `once.sh`; pictures with `--no-gi`. Judge the shape before anything is put in it.

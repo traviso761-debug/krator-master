@@ -248,3 +248,29 @@ side"; the room made ready in the dream of 789, 3.70 by 5.20 m, and the room cal
 
 **Never said, in no room**: what the Lizardmen are (a monk's guess is always wrong, and nobody corrects it); where the Stalkers come from; that anyone travels in time; what the breath pipes' thin years are; why the Two-Snouts are as they are; what happened at the
 Pile, or that a thousand people live in it; what the Seers foresee; whose kin some ghouls are; what the first hut watched. "Kyrene" is the author's name for the long wreck, not the house's.
+
+## 14. The chapels (`ls_z_chapels.gd`)
+
+On the plan an hourglass on its side: two round rooms and a neck in which one has to bend. **The Founders**: eight bays of dark red between eight gilt ribs that rise between the stones to an eye 7.5 m up; under it, as wide, the empty
+socket from which the floor's joints are drawn. In a wheel round it eight hourglasses of white stone, 3.47 m, each lit by nine small lamps at its foot; in the gilt hollow of each waist its founder's thing (broom, sieve, lens, bell-rope,
+sandals, balance, plumb line, lamp). The kneeling steps are worn, the broom's by three fingers, the balance's not at all. The ninth stands behind its arch in the raw rock, on its skid: the lower half polished, the upper half still in the
+block, drawn on it in red chalk; a cloth with twelve loops and eleven chisels, no mallet. **The Low Way** is older than both: slabs on slabs, one lamp in an open joint, beside it a stone with nine hollows for the thumb, the ninth begun.
+**The Lamp Hall**: ten steps in a horseshoe about whoever comes in, 956 cups, 955 burning until one lights the last; a coursed vault black with soot; over the great lamp a gilt wheel of 24 blades turned by its air; apart, twelve red
+glasses and seven rings of wax; a vat of butter over a small fire.
+
+*Counted*: nine stones of 3.47 m, the hollow at 1.46 to 2.10 m; 72 lamps, nine to a stone; eye and socket 0.36 m in radius; 11 chisels, 12 loops; the Low Way about 20 m long, 1.99 m high and 1.24 m wide where least, one lamp, nine hollows;
+ten steps, 956 cups, 12 red glasses, 7 rings of wax, 24 blades; kneeling places 16 at the Founders, 24 in the Lamp Hall.
+
+## 15. The Red Door (`ls_z_red.gd`)
+
+**The Red Door**, 3.0 x 4.4 m, ring 4, with a small grille at the height of a mouth: saying one thing one was wrong about opens it. In the noon weeks it stands in by a hand's breadth, and a blade of sun goes along the brass, between the two
+hollows and later up the steps of the first gate. **The Vestibule**: two round ends under fans of ribs, hung with 7,072 boards on 7,445 nails that stir as one passes; one nail is free, and afterwards one's own board hangs there. Racks of
+shoes and cloaks, a desk with the book, a ladder. The brass ends at two hollows the size of feet; from there, and nowhere else, the three gates are one. **The Lost House**: one grey vault like an upturned boat. *Seen*: five granite steps, the
+left half of a gate split by heat, a cedar post burnt away on one side, a brown hand on its edge. *Said*: three painted steps, a front of red, green and gold, too tall, struts behind it, over it a gilt wheel of which only the small middle
+one has a back, and a lamp that throws its spokes on the road. *Inferred*: no steps, white cords from pins, leaning, and a lead a cubit behind its pin over a brass rule with nineteen scratches. Behind, on unswept ash, the beam-end.
+**The Red Stair**: 7 x 12 m, 45 m high, round an open well; eight flights of 25 steps, each a flat arch of white lime against iron red; nine niches, slot windows, a lantern over the well. The wall rope is as thick as a wrist at the foot and as
+a thumb half way to the second landing; the new one lies coiled below. A basket with tea hangs on a line: one can look into it and send it up. The doors at y 9, 18, 27 and 36 are open; their leaves belong to the zones behind them.
+
+*Counted*: 7,072 boards, 7,445 nails, 21 rows; gates 11.0, 15.6 and 20.5 m from the hollows, with 5, 3 and 0 steps, their openings 2.96, 4.20 and 5.5 m high (each farther one larger: that is why they line up); the Lost House 17.4 x 24 m and
+8.2 m high; the Red Stair 200 steps of 0.18 m, 36 m of climb; the door ajar on days 217 to 236 and 311 to 330. Flags: `wrong` opens ring 4; `cha.lit`, `wrong_hung` and `tea_up` open nothing. Facing the two openings from the hall, white stone is on the
+right (x -13) and fire on the left (x 13).

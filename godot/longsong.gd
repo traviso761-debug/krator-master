@@ -613,12 +613,19 @@ func _build_sim() -> void:
 		sim_day = floorf(_cli_day)
 	if _cli_hour >= 0.0:
 		sim_hour = _cli_hour
-	if not ResourceLoader.exists(DIR + "ls_sim_layer.gd"):
+	var said := OS.get_cmdline_user_args()
+	if not ResourceLoader.exists(DIR + "ls_sim_layer.gd") or ("--no-crowd" in said and not "--sim" in said):      # (--no-crowd: an empty house, for whoever builds a room; with --sim its people are reckoned with, not drawn)
 		return
 	var t := Time.get_ticks_msec()
 	if enable_crowd and KratorSimCrowd.has_character_pieces():
 		crowd = KratorSimCrowd.new()
 	sim = (load(DIR + "ls_sim_layer.gd") as GDScript).new()
+	var wants := ["get_player_inv", "citizen_pos", "describe", "step_minutes", "set_viewer", "is_still"].filter(func(f: String) -> bool: return not sim.has_method(f))
+	if not wants.is_empty():
+		print("LONGSONG without its people: the sim has no %s yet" % ", ".join(wants))
+		sim.free()
+		sim = null
+		return
 	sim.name = "Sim"
 	sim.call("setup_simulation", (load(DIR + "ls_sim_plan.gd") as GDScript).call("make"), sim_day, sim_hour, crowd)
 	if crowd != null:
