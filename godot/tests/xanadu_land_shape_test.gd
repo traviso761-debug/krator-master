@@ -236,6 +236,7 @@ func _land(name: String, g: RefCounted, drawn: bool, dir: String, map: String) -
 			g.call("add_shape", {"c": best, "ax": Vector2.RIGHT, "az": Vector2.DOWN, "gx0": -32.0, "gz0": -32.0, "cell": 8.0, "nx": 9, "nz": 9, "H": H, "W": W, "id": id})
 			got.append(float(g.call("height_at", best.x, best.y)) - 500.0)
 			(g.get("shapes") as Array).clear()
+			g.call("height_at", best.x, best.y)      # (what lies near a place is looked up again as a list's size changes: in the game they only grow)
 		g.set("land_shape", its)
 		ok("the ground a station lays has the low humps, a town's cut has none", absf(got[0] - float(sh.call("low_at", g, best.x, best.y, 500.0, 0))) < 0.002 and absf(got[0]) > 0.4 and got[1] == 0.0,
 			"%.2f and %.2f m" % [got[0], got[1]])
@@ -281,7 +282,7 @@ func _land(name: String, g: RefCounted, drawn: bool, dir: String, map: String) -
 ## THE MEADOW'S BLADES (krator/biome_testbed_grass.gd) take their feet off a lattice of 1 or 2 m, and a wash is a few metres across: where the lattice
 ## bends they are read off the land itself. Every cell of both rings round a place with washes
 func _blades(g: RefCounted, sh: RefCounted) -> void:
-	const HERE := Vector2(2897.8, 776.5)
+	const HERE := Vector2(278.2, 2935.2)      # one of the sharpest washes of the land as it is baked now
 	g.set("land_shape", sh)
 	var smp: RefCounted = XaSampler.new(g, null)
 	smp.set("lie", BiomeLie.make(g.get("off")))

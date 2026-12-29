@@ -128,8 +128,14 @@ static func of(s: Node3D) -> Dictionary:
 			line.append([_m(last.x + off.x), _m(last.y + off.y)])
 	for a: Array in [boxes, discs]:
 		a.sort_custom(func(p: Array, q: Array) -> bool: return _key(p) < _key(q))
+	# the camps, each where it stands: on the land baked from this list it stands there again (xanadu/xa_placed_sites_mount.gd _stood)
+	var camps: Array = []
+	var mount: RefCounted = s.get("placed_sites_mount")
+	for c: Dictionary in (mount.get("camps") if mount != null else []):
+		camps.append([_m((c["at"] as Vector2).x + off.x), _m((c["at"] as Vector2).y + off.y), str(c["key"])])
+	camps.sort_custom(func(p: Array, q: Array) -> bool: return str(p[2]) < str(q[2]))
 	var b := _rect(Region.MEANDER_BOX)
-	return {"boxes": boxes, "discs": discs, "lines": [{"name": "abora-trail", "half": TRAIL_HALF, "pts": line}],
+	return {"boxes": boxes, "discs": discs, "lines": [{"name": "abora-trail", "half": TRAIL_HALF, "pts": line}], "camps": camps,
 		"abora_r": _m(float(region.get("carve_r"))), "river_box": [_m(b.position.x + off.x), _m(b.position.y + off.y), _m(b.end.x + off.x), _m(b.end.y + off.y)]}
 
 
@@ -176,9 +182,9 @@ static func read() -> Dictionary:
 static func text(d: Dictionary) -> String:
 	var out := "{\"format\": \"krator-xanadu-stands\", \"version\": 1, \"from\": \"godot/tools/xanadu_stands.gd\", \"frame\": \"drawn metres\",\n"
 	out += " \"abora_r\": %s, \"river_box\": %s" % [JSON.stringify(d["abora_r"]), JSON.stringify(d["river_box"])]
-	for k: String in ["boxes", "discs", "lines"]:
+	for k: String in ["boxes", "discs", "lines", "camps"]:
 		var rows := PackedStringArray()
-		for r: Variant in d[k]:
+		for r: Variant in d.get(k, []):
 			rows.append("  " + JSON.stringify(r))
 		out += ",\n \"%s\": [\n%s\n ]" % [k, ",\n".join(rows)]
 	return out + "\n}\n"
@@ -187,11 +193,11 @@ static func text(d: Dictionary) -> String:
 ## the boxes or discs of a that b has not, to a metre
 static func only(a: Dictionary, b: Dictionary, k: String) -> Array:
 	var have := {}
-	for r: Array in b[k]:
+	for r: Array in b.get(k, []):
 		var h: Array = have.get_or_add(r[-1], [])
 		h.append(r)
 	var out: Array = []
-	for r: Array in a[k]:
+	for r: Array in a.get(k, []):
 		var near: bool = r[-1] == "spare"
 		for q: Array in have.get(r[-1], []):
 			var off := 0.0
@@ -209,7 +215,7 @@ static func differ(a: Dictionary, b: Dictionary) -> PackedStringArray:
 	if a.is_empty():
 		out.append("there is no stands.json")
 		return out
-	for k: String in ["boxes", "discs"]:
+	for k: String in ["boxes", "discs", "camps"]:
 		for r: Array in only(a, b, k):
 			out.append("only in the file: %s" % [r])
 		for r: Array in only(b, a, k):

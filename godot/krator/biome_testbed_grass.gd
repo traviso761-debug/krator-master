@@ -1488,9 +1488,18 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 	var m := ceili(maxf(x1 - fx0, z1 - fz0) / g) + 2
 	var F: PackedFloat32Array = base.call(&"grass_fields", fx0, fz0, m, g)
 	var clear := bool(base.call(&"grass_cell", x0, z0, x1, z1))
-	# where the land has washes and gullies a few metres across (krator/land_shape.gd) the lattice cuts across their edges, by up to 0.6 m on the mid ring's
-	# 2 m: a blade there takes its foot from the land itself, at the most one in eleven. (Not the far ring: the land under it is drawn on posts of 4 m too)
+	# where the land has washes and gullies a few metres across (krator/land_shape.gd) the lattice cuts across their edges, by up to 1.2 m on the mid ring's
+	# 2 m: a blade there takes its foot from the land itself. That is in a square of the lattice with a bend at any of its corners, or a twist in itself.
+	# (Not the far ring: the land under it is drawn on posts of 4 m too)
 	var bent: bool = li != 2 and bool(ctx.get("bent", false))
+	var BN := PackedByteArray()
+	if bent:
+		BN.resize(n * n)
+		for j in range(1, n - 1):
+			for i in range(1, n - 1):
+				var a := j * n + i
+				var two := 2.0 * H[a]
+				BN[a] = int(absf(H[a - 1] + H[a + 1] - two) > F_BENT or absf(H[a - n] + H[a + n] - two) > F_BENT)
 	var base_dens: float = ctx["base_dens"]
 	# a sampler may thin its sward cell by cell (xanadu/xa_sampler.gd grass_cell_dens: by the cell's rain); under 0.42 the
 	# cell takes the arid mode below (tussocks round the moisture). Not where the biomes' rules say how much is grass: they
@@ -1619,10 +1628,8 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 			hn = ((hn ^ (hn >> 13)) * 1274126177) & 0x7FFFFFFF
 			if float((hn ^ (hn >> 16)) & 0xFFFFFF) / 16777216.0 > prob * acc_k:
 				continue
-			if bent:
-				var near := a + (1 if tx > 0.5 else 0) + (n if tz > 0.5 else 0)
-				if maxf(absf(H[near - 1] + H[near + 1] - 2.0 * H[near]), absf(H[near - n] + H[near + n] - 2.0 * H[near])) > F_BENT:
-					gh = float(base.call(&"height_exact", wx, wz))
+			if bent and (BN[a] + BN[a + 1] + BN[a + n] + BN[a + n + 1] > 0 or absf(H[a] + H[a + n + 1] - H[a + 1] - H[a + n]) > F_BENT):
+				gh = float(base.call(&"height_exact", wx, wz))
 			var eco := 1.0 if moist > 0.35 else 0.0
 			var sy0 := lerpf(0.62, 1.38, clampf(prob * 0.65 + patch * 0.35, 0.0, 1.0))
 			var cr := lerpf(lerpf(F[b0 + 1], F[b1 + 1], ux), lerpf(F[b2 + 1], F[b3 + 1], ux), uz)

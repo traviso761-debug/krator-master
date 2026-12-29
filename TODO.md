@@ -236,6 +236,9 @@ Once the other collected sessions are merged into `main` (Stage 8's all-builds r
   `python3 tools/harness.py lock -- python3 openworld/oidong-highrift/tools/godot_case.py --only monastery`, then shoot
   `oidong.tscn` from the gatehouse (eye about world (89.2, 2100.1, -161.6), looking along (0.479, 0, -0.878)) and check the
   approach is clear.
+- **The page is one line behind its source** (2026-12-28, the fold of 69 branches). `src/69-ls-figures.js` counts who sits
+  cross-legged among those who sit (`SITS`). The page was left as it is: the cloud container has not the figures' files, and with
+  the stale `interiors-bake.json` a rebuild would lose the rooms' baked light. The rebuild above brings it in.
 
 ## Open after the 2026-12-04 collected merge *(Integration 2, `claude/merge-godot-unity`; the coordinator's notes)*
 
@@ -324,6 +327,29 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - `openworld/east-abyss` reads stale after merges touching core/world: its `build-inputs.json` carries a local edit no branch
   commits. Leave it out of rebuild lists.
 
+## Open after the fold of sixty-nine branches *(2026-12-29, `claude/gallant-edison-k45tuk`; the whole list: `SWEEP-2026-12-28.md` section 4)*
+
+What the joined tree showed and no branch had written down. "`main` too" means that `main` alone does the same.
+
+- **People, close to the camera.** At the end of getting up a hem jumps up to 29 cm; a long tunic flicks across the raised knee as a
+  woman kneels to mend something (36 cm in one frame); now and then a sack hangs low as a porter sets off, and one over the shoulder
+  lies 8 to 13 cm in the trunk; a woman held in a cage sits 2.4 cm in its floor (`ground_sitters_test`). Laying a lap costs a seated
+  crowd figure up to twice the time it took (someone who talks on the ground: 67 to 125 microseconds; `CAPES.md`).
+- **Skywatch: 18 of its 562 standing places lie in a table, a bench or a basin's edge** (`main` too): `sw_summit_observatory` 0 to 2,
+  `sw_ceremonial_sanctuary` 3, `sw_chief_astronomer_office` 1 and 2, `sw_hillside_porter_lodge` 0 and 1, `sw_hillside_artisan_ateliers` 1,
+  `sw_east_scribe_terrace` 0 and 1, `sw_historian_telegraph_atelier` 0 and 1, `sw_mesa_provisions_cellar` 0 and 1, `sw_stepwell_kund` 0 and
+  1, `sw_optics_smithy` 1. Move them in the places' `spots`, as the freight vault's two were.
+- **Skywatch: goods still change hands at a distance**: 13 m between the caravanserai and the second caravan, 37 m between a caravan and
+  a cart (`main` too; the audit's I2).
+- **Mav's Refuge: a porter walks through the air** from the lift's top to a stall, a hold or his bed, up to 320 m in a straight line
+  (`main` too; `_step_porters_sim`, the `leg`). The citizens go by the walk graph (`_route_step`); the porters should.
+- **Erewhon's market square is nearly empty by day** (0 to 4 people): company is kept at the nearest place with room. A matter of taste.
+- **Battered Port's old cliff stair** (`bp_town.gd`) lets feet up to 17 cm into its treads.
+- **The arena:** as the winners walk out somebody can stand up to 0.29 m in a beast that lies dead, for three seconds.
+- **`kits/fauna/tests/test-models.js`: three fail** (`main` too): `runnerbird#0`, `dog#0` and `cat#0` lack the anchors `lead`,
+  `headRoot` and `tailRoot`.
+- **55 committed pages differ from `PORT-BASELINE.json`** (`main` too). They are pages of the retired HTML side.
+
 ## Open after the walking, carrying and sitting work *(2026-12-28, from `claude/focused-goodall-hhf334`, folded the same day; the owner: later)*
 
 - **The tunics of people who sit, close to the camera**: the front flips between lying on the lap and hanging down with its
@@ -340,9 +366,6 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   is not a seat (`NOT_SEAT`). Done when `godot/tests/town_seats_test.gd` covers Skywatch and frames have been looked at.
 - **To look at on a machine with all the data and a GPU**: Skywatch's forecourt (the carts' textures and the town's building
   kit were missing in the cloud session), and what the new grass there costs a frame.
-- **Two tests that fail with and without this work**: `esper_test`, 83 people cold at once on the cold night, where fewer
-  than a tenth of the 755 citizens are allowed; `pinnacle_rock_test`, a flying mount climbs only 0.6 m under the player
-  (host mode).
 - **Smaller, seen on the way.** Skywatch: people who stand closer than 30 cm, mostly on `sw_forecourt_plaza` (232 pairs at a
   time, counted before the carts' change); a shopper holds a token prop, not what was bought; walkers in the outer lanes
   jump 0.76 to 1.2 m where their route doubles back; a caravan that stays at the dock has its last wagons across the way in.

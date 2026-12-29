@@ -112,6 +112,11 @@ const CAMP_R := 26.0             # a camp's level pad, eased out by CAMP_EASE
 const CAMP_EASE := 46.0
 const CAMP_CLEAR := 8.0          # ... and the plants kept back past its edge (a crown is wider than its trunk)
 const GATE_CLEAR := [60.0, 9.0]  # the ground before a gate: how far out it is kept clear of trees, and how far each side
+const CAMP_LOOKS := 26           # a camp's level spot is looked for on so many rings round its point, CAMP_LOOK_M apart
+const CAMP_LOOK_M := 20.0
+const BOTHY_LOOKS := 13
+const BOTHY_LOOK_M := 12.0
+const STANDS := "res://data/xanadu-sphere/stands.json"
 const BOTHY_R := 6.5             # a bothy's footing: its nearest level spot is looked for, and a pad cut only where there is none
 const LAKE_RIM := 2.0            # metres the ground stands over a lake sheet's edge, and
 const LAKE_SLOPE := 0.2          # the bed's fall from there
@@ -147,6 +152,7 @@ var interiors: RefCounted = null
 
 var _task := -1
 var _job: Dictionary = {}
+var _stands := {}                # a camp -> where it stood when the land was last baked (_stood)
 var _sim_steps: Array = []       # Esper's sim coming up: [name, call] left to run, a few a frame
 const SIM_STEP_MS := 6.0         # ... as many as fit in this a frame (one at the least)
 var _road_mat: StandardMaterial3D = null
@@ -496,11 +502,27 @@ func _add_camp(c: Dictionary) -> void:
 			var sides := [Vector2(g.position.x, at.y), Vector2(g.end.x, at.y), Vector2(at.x, g.position.y), Vector2(at.x, g.end.y)]
 			sides.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.distance_squared_to(at) < q.distance_squared_to(at))
 			at = sides[0]
-	at = _settle(at, str(c["kind"]) == "bothy")
+	var bothy := str(c["kind"]) == "bothy"
+	# (where it stood when the land under it was last baked, if that is still in its reach and free: the bake smooths the land round about,
+	# and a look for the nearest level spot comes to another after each)
+	var stood := _stood(str(c["key"]))
+	var reach := (BOTHY_LOOKS - 1) * BOTHY_LOOK_M if bothy else (CAMP_LOOKS - 1) * CAMP_LOOK_M
+	at = stood if stood.distance_to(at) < reach + 1.5 and _spot_ok(stood, BOTHY_R if bothy else CAMP_R) else _settle(at, bothy)
 	var C := {"key": str(c["key"]), "kind": str(c["kind"]), "name": str(c["name"]), "pin": pin, "at": at, "node": null}
 	if C["kind"] != "bothy" or _relief(at, BOTHY_R) > 1.6:
 		cut_records.append(_pad_cut(str(c["key"]), at))
 	camps.append(C)
+
+
+## where a camp stood when the land was last baked round what stands on it (STANDS, tools/xanadu_stands.gd), INF for one that is not there
+func _stood(key: String) -> Vector2:
+	if _stands.is_empty():
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(STANDS)) if FileAccess.file_exists(STANDS) else null
+		_stands[""] = Vector2.INF
+		if doc is Dictionary:
+			for r_v: Variant in (doc as Dictionary).get("camps", []):
+				_stands[str((r_v as Array)[2])] = region.call("sphere_to_scene", float((r_v as Array)[0]), float((r_v as Array)[1]))
+	return _stands.get(key, Vector2.INF)
 
 
 ## how far the ground falls away from a spot, the most of any side
@@ -613,6 +635,9 @@ static func _bend_river(p_region: RefCounted, R: Dictionary, o: Vector2) -> bool
 		if ends[0] >= ends[1]:
 			push_warning("xa_placed_sites_mount: %s runs the other way; not bent" % str(R["river"]))
 			return false
+		# it leaves the river and comes back to it where that is drawn now (bake_natural_land.py lets the rivers wander: Esper's by 57 m at its end)
+		for e in range(2):
+			line[-e] = Vector2(float(pts[ends[e]][0]), float(pts[ends[e]][1]))
 		for _k in range(3):
 			line = _chaikin(line)
 		var out: Array = pts.slice(0, ends[0])
@@ -678,9 +703,9 @@ func _settle(at: Vector2, bothy: bool) -> Vector2:
 	var r := BOTHY_R if bothy else CAMP_R
 	var best := at
 	var best_w := INF
-	for ring in range(0, 26 if not bothy else 13):
+	for ring in range(0, CAMP_LOOKS if not bothy else BOTHY_LOOKS):
 		for k in range(1 if ring == 0 else 12):
-			var p := (at + Vector2.from_angle(TAU * k / 12.0 + ring * 0.26) * ring * (20.0 if not bothy else 12.0)).round()
+			var p := (at + Vector2.from_angle(TAU * k / 12.0 + ring * 0.26) * ring * (CAMP_LOOK_M if not bothy else BOTHY_LOOK_M)).round()
 			if not _spot_ok(p, r):
 				continue
 			var w := _relief(p, r)

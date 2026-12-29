@@ -7,6 +7,7 @@ extends SceneTree
 ##   - Jabal, Eidolon, Ruinsgate and Upsprings have their own works; the Winda Riba runs in Wadi Winda's own bed, off its plots
 ##   - the drawn ground is the town's own under it (negative: 2 m off is caught)
 ##   - no lot, piece, pond, camp or road lies in a station's box or another place (negative: Mantis centred on its pin does)
+##   - every camp stands where data/xanadu-sphere/stands.json says the land was baked for it (tools/xanadu_stands.gd)
 ##   - every building stands on the ground, none floating (negative: lifted 2 m), and none is a massing box
 ##   - Mantis's lake is held in by its ground all round (negative: 40 m more water spills)
 ##   - there is one Mantis (the station leaves the houses to the town) and one Bani Qaht (the sim's camp, at its pin)
@@ -212,6 +213,9 @@ func _run() -> void:
 		var fc: Rect2 = _foot(E["origin"], F_v as Dictionary)
 		wet_f += int(float(M.call("stream_d", fc.get_center())) < minf(fc.size.x, fc.size.y) * 0.5)
 	ok("no plot of Esper's lies in it", wet_f == 0, str(wet_f))
+	# the land is smoothed round what stands on it, from a list: a camp that stood anywhere else would stand on land nobody held for it
+	var away: Array = camps.filter(func(C: Variant) -> bool: return (M.call("_stood", str((C as Dictionary)["key"])) as Vector2).distance_to((C as Dictionary)["at"]) > 1.5)
+	ok("every camp stands where the land was baked for it", away.is_empty(), "%d not: %s" % [away.size(), away.slice(0, 6).map(func(C: Variant) -> String: return str((C as Dictionary)["key"]))])
 	var moved: Array = camps.filter(func(C: Variant) -> bool: return ((C as Dictionary)["at"] as Vector2).distance_to((C as Dictionary)["pin"]) > 2.0)
 	print("  camps stood off their pins: ", moved.map(func(C: Variant) -> String: return "%s %.0f m" % [C["key"], ((C as Dictionary)["at"] as Vector2).distance_to((C as Dictionary)["pin"])]))
 
