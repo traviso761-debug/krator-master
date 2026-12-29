@@ -20,6 +20,7 @@ extends SceneTree
 ##   - every settlement, camp and trail-station pin of the plan lies on baked ground
 
 const KRand := preload("res://tests/rand/krand.gd")
+const CARAVAN_TOL := 1.6                    # a caravan's track is laid on the ground every 6 m: so far from it in between
 const SEAT_TOL := 1.6
 const N_STATIONS := 17
 
@@ -126,14 +127,20 @@ func _audit(region: RefCounted, bs: Node) -> void:
 					sx = float(t.x) * tsz + u
 					sz = float(t.y + maxi(nb.y, 0)) * tsz
 				seams.append([sx, sz, d])
-				var st: Array[float] = []            # from 72 m this side to 72 m beyond: nine steps of 16 m, the fifth across the seam
-				for i: int in 9:
-					var s0 := float(i) * 16.0 - 72.0
-					st.append(_h_sphere(region, sx + d.x * (s0 + 16.0), sz + d.y * (s0 + 16.0)) - _h_sphere(region, sx + d.x * s0, sz + d.y * s0))
+				# beside it on this row and on the two 16 m along the seam: a cliff's brink that crosses the seam bends there as well
+				# (2026-12-29: one at -192000,-107750, both tiles' posts on it the same), a fault of the seam's own does not
 				var beside := 0.0
-				for i: int in [1, 2, 6, 7]:
-					beside = maxf(beside, absf(st[i] - 0.5 * (st[i - 1] + st[i + 1])))
-				var bend := st[4] - 0.5 * (st[3] + st[5])
+				var bend := 0.0
+				for row: float in [-16.0, 16.0, 0.0]:
+					var rx := sx + absf(d.y) * row
+					var rz := sz + absf(d.x) * row
+					var st: Array[float] = []        # from 72 m this side to 72 m beyond: nine steps of 16 m, the fifth across the seam
+					for i: int in 9:
+						var s0 := float(i) * 16.0 - 72.0
+						st.append(_h_sphere(region, rx + d.x * (s0 + 16.0), rz + d.y * (s0 + 16.0)) - _h_sphere(region, rx + d.x * s0, rz + d.y * s0))
+					for i: int in [1, 2, 6, 7]:
+						beside = maxf(beside, absf(st[i] - 0.5 * (st[i - 1] + st[i + 1])))
+					bend = st[4] - 0.5 * (st[3] + st[5])
 				var bar := 1.25 * beside + 1.0
 				n_seam[kind] += 1
 				least.append(absf(bend) + bar)
@@ -243,6 +250,35 @@ func _audit(region: RefCounted, bs: Node) -> void:
 	ok("every station element stands on the drawn ground", n_seat > 20 and bad.is_empty(), "%d elements, off: %s" % [n_seat, str(bad.slice(0, 12))])
 	ok("  negative: each lifted 4 m is caught", caught == n_seat, "%d of %d" % [caught, n_seat])
 	ok("no station element stands under a lake's water", wet.is_empty(), str(wet.slice(0, 10)))
+	# the stations' caravans walk at their stations (2026-12-29: their tracks, laid in the station's frame, were read in the world's)
+	var wide: Array = []
+	var n_walk := 0
+	var n_far := 0
+	var n_off := 0
+	for sid: String in (bs.get("looks") as Dictionary).keys():
+		var look_c: Node3D = bs.get("looks")[sid]
+		if look_c.get("_living") == null:
+			continue
+		var g_box: Vector4 = look_c.get_meta("gate_box") if look_c.has_meta("gate_box") else Vector4(-900.0, -900.0, 900.0, 900.0)
+		for nd: Node3D in (look_c.get("_living") as Object).call("caravan_nodes"):
+			var in_look := look_c.to_local(nd.global_position)
+			var q: Vector3 = (bs as Node3D).to_local(nd.global_position)
+			n_walk += 1
+			if in_look.x < g_box.x - 40.0 or in_look.x > g_box.z + 40.0 or in_look.z < g_box.y - 40.0 or in_look.z > g_box.w + 40.0:
+				wide.append("%s/%s %.0f m off" % [sid, nd.name, Vector2(in_look.x, in_look.z).length()])
+			elif absf(q.y - maxf(float(region.call("height_at", q.x, q.z)), _water_y(region, q))) > CARAVAN_TOL:
+				wide.append("%s/%s %+.1f m" % [sid, nd.name, q.y - float(region.call("height_at", q.x, q.z))])
+			# (as they were: what is their place in the station taken for a place in the world. The two are near one another at the
+			# station this test starts beside, for the world's origin is there)
+			if Vector2(look_c.global_position.x, look_c.global_position.z).length() > 4000.0:
+				var was: Vector3 = look_c.to_local(in_look)
+				n_off += 1
+				n_far += int(was.x < g_box.x - 40.0 or was.x > g_box.z + 40.0 or was.z < g_box.y - 40.0 or was.z > g_box.w + 40.0)
+	if n_walk == 0:
+		print("  note: no caravan is drawn: the animals' pack is not here (git lfs pull --include=\"godot/data/vehicles/*\")")
+	else:
+		ok("the stations' caravans walk on their stations' ground", wide.is_empty(), "%d beasts, carts and leaders, off: %s" % [n_walk, str(wide.slice(0, 12))])
+		ok("  negative: their places taken for the world's are off", n_far == n_off and n_off > n_walk / 2, "%d of %d" % [n_far, n_off])
 
 	# 5b. the near felsenmeer: every boulder's mesh bottom at or under the lowest drawn ground of its footprint (none floating)
 	var n_rock := 0
@@ -284,11 +320,18 @@ func _audit(region: RefCounted, bs: Node) -> void:
 	var lifted_rest := 0
 	for sid: String in (bs.get("looks") as Dictionary).keys():
 		var lk: Node3D = (bs.get("looks") as Dictionary)[sid]
+		var aloft := {}                    # what its builder has flying, and how high
+		if lk.get("_living") != null:
+			for w: Dictionary in (lk.get("_living") as Object).get("_wild_units"):
+				if bool(w["flying"]):
+					aloft[w["root"]] = float(w["fly_alt"])
 		for at: String in ["BowlAndMountainCaravansPass", "BowlAndMountainCaravansPass/CordilleranMountainRelief"]:
 			for ch: Node in lk.get_node(at).get_children() if lk.has_node(at) else []:
 				var b := _mesh_box(lk, ch)
 				if str(ch.name) == "CordilleranMountainRelief" or b.size == Vector3.ZERO:
 					continue
+				if str(ch.name).begins_with("CtbCaravanAndFaunaSpawner"):
+					continue               # (its caravans were asked for above, beast by beast)
 				var lo := INF
 				for k: int in 49:
 					var q := lk.position + b.position + b.size * Vector3((k % 7) / 6.0, 0.0, (k / 7) / 6.0)
@@ -296,7 +339,10 @@ func _audit(region: RefCounted, bs: Node) -> void:
 				var foot := lk.position.y + b.position.y
 				n_rest += 1
 				lifted_rest += int(foot + b.size.y + 4.0 - lo > 3.0)
-				if foot - lo > 3.0 or foot + b.size.y < lo:
+				if aloft.has(ch):
+					if absf(foot - lo - float(aloft[ch])) > 8.0:
+						stray.append("%s/%s flies %+.0f m, not %.0f" % [sid, ch.name, foot - lo, aloft[ch]])
+				elif foot - lo > 3.0 or foot + b.size.y < lo:
 					stray.append("%s/%s %+.0f m" % [sid, ch.name, foot - lo])
 	ok("whatever else a station stands up lies on the drawn ground", n_rest > 20 and stray.is_empty(), "%d things, off: %s" % [n_rest, str(stray.slice(0, 12))])
 	ok("  negative: each lifted by its own height and 4 m is caught", lifted_rest == n_rest, "%d of %d" % [lifted_rest, n_rest])
@@ -316,6 +362,12 @@ func _audit(region: RefCounted, bs: Node) -> void:
 	_flowers_and_rocks(region)
 	for nt: Variant in bs.get("notes"):
 		print("  note: ", nt)
+
+
+## the water a station's caravan wades through: its lake's level, or none
+func _water_y(region: RefCounted, q: Vector3) -> float:
+	var L: Dictionary = region.call("lake_at", q.x, q.z)
+	return float(L["level"]) if not L.is_empty() else -INF
 
 
 ## the box round a node's meshes in its look's frame (MultiMeshes left out: the dummy renderer keeps none); an empty one where it has none

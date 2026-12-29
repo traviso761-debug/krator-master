@@ -109,7 +109,7 @@ func _points(st: Dictionary, idx: Dictionary) -> PackedVector2Array:
 		out.append(Vector2(r[0], r[1]))
 		for i in 16:
 			out.append(Vector2(r[0], r[1]) + Vector2(float(r[2]) * (0.5 if i % 2 == 0 else 1.0), 0.0).rotated(TAU * i / 16.0))
-	var lines: Array = [st["lines"][0]["pts"]]
+	var lines: Array = (st["lines"] as Array).map(func(l: Dictionary) -> Array: return l["pts"])
 	var routes: Array = idx.get("routes", [])
 	for t: Dictionary in routes if not routes.is_empty() else idx.get("trails", []):
 		lines.append(t["pts"])

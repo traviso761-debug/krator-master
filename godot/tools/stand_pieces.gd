@@ -11,7 +11,7 @@ extends SceneTree
 const Stands := preload("res://tools/xanadu_stands.gd")
 const LEAST := 3.0                # metres: of a smaller piece only its lowest point is kept
 const CELL := 4.0                 # the drawn ground's own posts
-const MOST := 420                 # posts a side of a station's ground
+const MOST := 1200                # posts a side of a station's ground (4.8 km: the longest, a glacier's tongue and a scarp, are some two)
 
 var scene: Node3D = null
 var frame := 0
@@ -69,6 +69,8 @@ func _process(_dt: float) -> bool:
 		var z0 := floorf(b.position.y / CELL) * CELL - CELL
 		var n := mini(ceili((b.end.x - x0) / CELL) + 2, MOST)
 		var m := mini(ceili((b.end.y - z0) / CELL) + 2, MOST)
+		if b.end.x > x0 + (n - 1) * CELL or b.end.y > z0 + (m - 1) * CELL:      # (a piece far off, and the station itself may lie outside)
+			print("TOO WIDE: %s is %.0f m by %.0f m, and its ground is looked at for %.0f m only" % [l["name"], b.size.x, b.size.y, (MOST - 1) * CELL])
 		var H := PackedFloat32Array()
 		H.resize(n * m)
 		var id := WorkerThreadPool.add_group_task(_row.bind(region, H, x0, z0, n), m, 3)
@@ -123,13 +125,28 @@ func _small(k: int, path: String, mi: MeshInstance3D, xf: Transform3D) -> void:
 		snappedf(a.x, 0.01), snappedf(a.y, 0.01), snappedf(b.x, 0.01), snappedf(b.y, 0.01)])
 
 
+## the meshes of a station that stand where its builder set them, in the tree's order: not what walks, which is at one place of its way as it is
+## looked at and at another the next time (its caravans, whose drovers walk ahead of them, and its animals)
+func _standing(n: Node, meshes: Array, crowds: Array) -> void:
+	for c: Node in n.get_children():
+		if c is KratorCaravanSpawner or String(c.name).begins_with("Caravaneer_") or String(c.name).begins_with("Fauna_"):
+			continue
+		if c is MeshInstance3D:
+			meshes.append(c)
+		elif c is MultiMeshInstance3D:
+			crowds.append(c)
+		_standing(c, meshes, crowds)
+
+
 func _look(name_: String, look: Node3D, inv: Transform3D) -> void:
 	var box := Rect2()
 	var first := true
 	var k := looks.size()
-	var L: Array = look.find_children("*", "MeshInstance3D", true, false)
+	var L: Array = []
+	var M: Array = []
 	if look is MeshInstance3D:
-		L.push_front(look)
+		L.append(look)
+	_standing(look, L, M)
 	for q: Node in L:
 		var mi := q as MeshInstance3D
 		if mi.mesh == null:
@@ -163,7 +180,7 @@ func _look(name_: String, look: Node3D, inv: Transform3D) -> void:
 			ni += I.size()
 		box = r if first else box.merge(r)
 		first = false
-	for q: Node in look.find_children("*", "MultiMeshInstance3D", true, false):
+	for q: Node in M:
 		var mm := (q as MultiMeshInstance3D).multimesh
 		if mm != null and mm.mesh != null:
 			var one := mm.mesh.get_aabb().size

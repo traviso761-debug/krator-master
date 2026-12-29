@@ -19,6 +19,10 @@ const LONE_R := 300.0           # round what a biome's builder sets down with no
 const TRAIL_HALF := 72.0        # Mount Abora's trail, its bench and its cut
 const TRAIL_STEP := 20.0
 const GROUND := "res://data/xanadu-lake/ground/"
+const TUBES := "res://data/xanadu-sphere/tubes/twins-tubes.json"
+const THIN := ["se10_feeder_w", "se10_feeder_e"]      # the lava tubes whose roofs the land would wear thin when its grid is taken out: from
+                                # 8.6 m to 2.2 (tests/xanadu_twins_tubes_test.gd asks 7.5). Over all the others it stays or rises
+const TUBE_SIDE := 10.0         # held either side of a tube's own width
 
 var scene: Node3D = null
 var frame := 0
@@ -135,8 +139,21 @@ static func of(s: Node3D) -> Dictionary:
 		camps.append([_m((c["at"] as Vector2).x + off.x), _m((c["at"] as Vector2).y + off.y), str(c["key"])])
 	camps.sort_custom(func(p: Array, q: Array) -> bool: return str(p[2]) < str(q[2]))
 	var b := _rect(Region.MEANDER_BOX)
-	return {"boxes": boxes, "discs": discs, "lines": [{"name": "abora-trail", "half": TRAIL_HALF, "pts": line}], "camps": camps,
+	return {"boxes": boxes, "discs": discs, "lines": [{"name": "abora-trail", "half": TRAIL_HALF, "pts": line}] + tubes(off), "camps": camps,
 		"abora_r": _m(float(region.get("carve_r"))), "river_box": [_m(b.position.x + off.x), _m(b.position.y + off.y), _m(b.end.x + off.x), _m(b.end.y + off.y)]}
+
+
+## the courses of the lava tubes in THIN, each a line as wide as its tube and TUBE_SIDE more either side
+static func tubes(off: Vector2) -> Array:
+	var net: Variant = JSON.parse_string(FileAccess.get_file_as_string(TUBES))
+	var out: Array = []
+	for leg: Dictionary in (net["legs"] if net is Dictionary else []):
+		if str(leg["id"]) in THIN:
+			var pts: Array = []
+			for p: Array in leg["pts_scene"]:
+				pts.append([_m(float(p[0]) + off.x), _m(float(p[2]) + off.y)])
+			out.append({"name": "tube:" + str(leg["id"]), "half": _m(float(leg["width_m"]) * 0.5 + TUBE_SIDE), "pts": pts})
+	return out
 
 
 ## where a town's cut lays its ground: the cells its weight is over nothing on, and one round them. Its record's box is its whole page
@@ -220,8 +237,15 @@ static func differ(a: Dictionary, b: Dictionary) -> PackedStringArray:
 			out.append("only in the file: %s" % [r])
 		for r: Array in only(b, a, k):
 			out.append("only in the game: %s" % [r])
-	var p: Array = a["lines"][0]["pts"]
-	var q2: Array = b["lines"][0]["pts"]
-	if p.size() != q2.size() or Vector2(p[-1][0], p[-1][1]).distance_to(Vector2(q2[-1][0], q2[-1][1])) > 1.0:
-		out.append("Mount Abora's trail: %d points in the file, %d in the game" % [p.size(), q2.size()])
+	var has := {}
+	for l: Dictionary in a["lines"]:
+		has[l["name"]] = l["pts"]
+	for l: Dictionary in b["lines"]:
+		var p: Array = has.get(l["name"], [])
+		var q2: Array = l["pts"]
+		if p.size() != q2.size() or Vector2(p[-1][0], p[-1][1]).distance_to(Vector2(q2[-1][0], q2[-1][1])) > 1.0:
+			out.append("the line %s: %d points in the file, %d in the game" % [l["name"], p.size(), q2.size()])
+		has.erase(l["name"])
+	for n: String in has:
+		out.append("only in the file: the line %s" % n)
 	return out

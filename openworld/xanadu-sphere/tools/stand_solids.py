@@ -64,6 +64,8 @@ def ground(m, l, x, z):
     """the drawn ground at places of a station: its 4 m posts, each square split as the game splits it"""
     x0, z0, n, k = l['grid']
     n, k = int(n), int(k)
+    if len(x) and (min(x.min() - x0, z.min() - z0) < -0.01 or max(x.max() - x0 - 4 * (n - 1), z.max() - z0 - 4 * (k - 1)) > 0.01):
+        sys.exit('%s has something outside the %d x %d m of ground looked at under it: MOST in godot/tools/stand_pieces.gd' % (l['name'], n * 4, k * 4))
     H = m['G'][int(l['at']):int(l['at']) + n * k].reshape(k, n)
     fx = np.clip((x - x0) / 4.0, 0, n - 1.001)
     fz = np.clip((z - z0) / 4.0, 0, k - 1.001)
