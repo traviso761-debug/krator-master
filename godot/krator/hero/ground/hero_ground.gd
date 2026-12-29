@@ -11,6 +11,7 @@ extends Node3D
 # build() options: grass (bool, true), rocks (bool, true), plants (bool, true), far (bool, true), wall (bool, true), camera (Camera3D: what the
 # grid and the grass follow; the viewport's own by default).
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const DIR := "res://data/hero/ground/"
 const ORIGIN := Vector3(-609984.0, 1500.0, -53200.0)
 const CELLS := 192                       # a ring is this many cells across, its hole half as many
@@ -108,7 +109,7 @@ static func meshes(b: Dictionary, prefix := "", skip := 0) -> Array[ArrayMesh]:
 	var S: Array = b["head"]["surfaces"]
 	var raw := []
 	raw.resize(S.size())
-	var task := WorkerThreadPool.add_group_task(func(i: int) -> void:
+	var task := KWorkers.group(func(i: int) -> void:
 		var s: Dictionary = S[i]
 		var bb: Array = s["aabb"]
 		raw[i] = {"primitive": Mesh.PRIMITIVE_TRIANGLES, "format": int(s["format"]), "vertex_count": int(s["n"]), "index_count": int(s["i"]),
@@ -125,7 +126,7 @@ static func meshes(b: Dictionary, prefix := "", skip := 0) -> Array[ArrayMesh]:
 				flat.append(float(L[j]["edge"]))
 				flat.append(part(b, "%s%dl%d" % [prefix, i, j]))
 			raw[i]["lods"] = flat, S.size())
-	preload("res://krator/kworkers.gd").join_group(task)
+	KWorkers.join_group(task)
 	var out: Array[ArrayMesh] = []
 	for d in raw:
 		var m := ArrayMesh.new()
@@ -137,8 +138,8 @@ static func meshes(b: Dictionary, prefix := "", skip := 0) -> Array[ArrayMesh]:
 static func images(paths: Array, role: String) -> Array[Image]:
 	var out: Array[Image] = []
 	out.resize(paths.size())
-	var task := WorkerThreadPool.add_group_task(func(i: int) -> void: out[i] = KratorCook.image_file(paths[i], role, true), paths.size())
-	preload("res://krator/kworkers.gd").join_group(task)
+	var task := KWorkers.group(func(i: int) -> void: out[i] = KratorCook.image_file(paths[i], role, true), paths.size())
+	KWorkers.join_group(task)
 	return out
 
 
@@ -519,12 +520,12 @@ func _window(b: Dictionary, k: String) -> Dictionary:
 	var names: Array = b["head"]["layers"]
 	var L: Array[Image] = []
 	L.resize(names.size())
-	var task := WorkerThreadPool.add_group_task(func(i: int) -> void:
+	var task := KWorkers.group(func(i: int) -> void:
 		var q := Image.new()
 		q.load_webp_from_buffer(part(b, "%s_%s" % [k, names[i]]))
 		q.convert(Image.FORMAT_R8)
 		L[i] = q, names.size())
-	preload("res://krator/kworkers.gd").join_group(task)
+	KWorkers.join_group(task)
 	var cover := Texture2DArray.new()
 	cover.create_from_images(L)
 	return {"x0": float(w["x0"]), "z0": float(w["z0"]), "step": float(w["step"]), "nx": nx, "nz": nz, "y0": float(w["y0"]), "scale": 1.0 / float(w["per_metre"]),

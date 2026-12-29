@@ -2,8 +2,9 @@
 
 - **In 24 of Meshy's 52 standing clips the feet point down, the toes in the ground: Godot levels them as it loads the clips**
   (`godot/krator/character/kchar_tread.gd`, 2026-12-27: every clip's feet, the hips with them; `walker_feet_test.gd`); the
-  baked `anims.glb` and the retired pages still have it (found 2026-12-27, on every body, grown and child): agree, argue, the two bows, the cheers, orate, shout, shrug, stomp, talk_open, the waves, the
-  blows; 21 of them are in `activities.json`, so every town plays them. From the ankle to the ball the foot points 52 to
+  baked `anims.glb` and the retired pages still have it (found 2026-12-27, on every body, grown and child): agree, argue,
+  the two bows, the cheers, orate, shout, shrug, stomp, talk_open, the waves, the blows; 21 of them are in
+  `activities.json`, so every town plays them. From the ankle to the ball the foot points 52 to
   54 degrees down where it stands at 17 at rest, and a man's boot goes 14 cm into flat ground. The transfer does it, not
   the clip: `tools/make_pieces.py` `retarget` lines a joint up with the source by the way to its child joint, and on
   Meshy's rig that way is 50 degrees down from an ankle over a flat foot (its own feet stay within 4 degrees of their

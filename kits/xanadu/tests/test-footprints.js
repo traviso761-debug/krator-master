@@ -50,7 +50,9 @@ const KNOWN = {
   xa_grand_temple_gold: 2.11,
   // the lake's trades (src/87k), sealed with the kit since Stage 8 B9 (2026-11-24) and measured then: the serai's iron
   // (vIron) and the fish racks' posts (vPost) reach past their lots
-  xa_serai: 0.27, xa_fish_racks: 1.00
+  xa_serai: 0.27, xa_fish_racks: 1.00,
+  // the landing stair (88k): the step up on to it from the shore, where the ground lies lower (2026-12-26)
+  xa_ghat: 0.50
 };
 const BUILD_FAILS = {
   xa_lighthouse: 'FRAME_HOOKS is a page global (the sheet and Erewhon have it), not in XAK: the lamp\'s turn hook',

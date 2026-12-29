@@ -31,6 +31,11 @@
 ## thread that waited for a group behind it (four cores: the one low-priority place was the library's) waited for ever
 ## (xanadu_placed_sites_test). A shader without an #include, and one that is held already, come back at once. So the main thread
 ## loads what a worker will ask for before the worker starts: hold() (tests/kworkers_load_test.gd).
+##
+## A GROUP INSIDE A TASK (2026-12-29). A low-priority task that starts a low-priority group and waits for it keeps the place the group
+## would need. On four cores it is the only place: the task never ends, no low-priority task after it begins, and nothing is said (a
+## placed site built on the worker, whose maps krator/kmat.gd prefetch() decodes in a group). So a group is started with group(): off
+## the main thread it goes before the low-priority tasks and needs none of their places (tests/kworkers_load_test.gd).
 
 const POLL_USEC := 500
 ## a join still pumping after this says so once (a task that never ends is a bug of its own)
@@ -91,6 +96,12 @@ static func hold(paths: Array) -> void:
 	for p: String in paths:
 		if not _held.has(p):
 			_held[p] = load(p)
+
+
+## a group its starter waits for with join_group(): `many` calls of action(i). Started inside a task it goes in front, for that task may
+## hold the place it would wait for (above, A GROUP INSIDE A TASK); on the main thread as `high` says
+static func group(action: Callable, many: int, tasks := -1, high := false, label := "") -> int:
+	return WorkerThreadPool.add_group_task(action, many, tasks, high or OS.get_thread_caller_id() != OS.get_main_thread_id(), label)
 
 
 ## join() for a group task (WorkerThreadPool.add_group_task): a group waits its turn behind the low-priority tasks as a task does

@@ -65,6 +65,7 @@ What reaches over, by kind:
 | `xa_grand_temple_gold` | Gihon (src/88h) | 60 x 64 | x -26.00..26.00, z -24.00..34.11 (v0) | 2.11 | vStone 2.11, xDomeG 1.78, xWashB 1.48, xPaint 0.79 (the Grand Temple's own) |
 | `xa_serai` | Lake trades (src/87k; measured 2026-11-24, Stage 8 B9) | 46 x 46 | x -20.30..20.30, z -20.36..23.27 (v0) | 0.27 | vIron 0.27 |
 | `xa_fish_racks` | Lake trades (src/87k; measured 2026-11-24, Stage 8 B9) | 16 x 11 | x -4.56..9.00, z -3.04..2.41 (v0) | 1.00 | vPost 1.00 |
+| `xa_ghat` | Dockyard (src/88k; measured 2026-12-29): the step up on to the landing from the shore | 24 x 16 | x -12.10..12.10, z -8.50..8.05 (v0) | 0.50 | vStone 0.50 |
 
 `xa_lighthouse` throws in `XAK` (`FRAME_HOOKS`, the lamp's turn hook, is a page global the sheet and Erewhon carry): the test
 skips it (`BUILD_FAILS`); measured on the page it is unchecked.

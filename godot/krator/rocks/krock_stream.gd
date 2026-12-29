@@ -210,13 +210,14 @@ func plan_now(eye: Vector3, walker := Vector3(INF, 0.0, 0.0)) -> void:
 			todo.append(k)
 	var res: Array = []
 	res.resize(todo.size())
-	var gt := WorkerThreadPool.add_group_task(func(i: int) -> void:
+	const KWorkers := preload("res://krator/kworkers.gd")
+	var gt := KWorkers.group(func(i: int) -> void:
 		var t0 := Time.get_ticks_usec()
 		var one := [todo[i], plan_block(todo[i]), (Time.get_ticks_usec() - t0) / 1000.0]
 		_rmutex.lock()
 		res[i] = one
 		_rmutex.unlock(), todo.size())
-	preload("res://krator/kworkers.gd").join_group(gt)
+	KWorkers.join_group(gt)
 	_rmutex.lock()
 	_results = []
 	_rmutex.unlock()

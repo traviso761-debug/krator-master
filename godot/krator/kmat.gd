@@ -727,7 +727,7 @@ static var _first_mx := Mutex.new()
 
 ## the maps a batch of materials will ask for, decoded on every core at once into the shared maps (perf, 2026-12-14): a
 ## pack's 177 maps decoded one after another were 40 s of the lake towns' parse headless (no cook) and a long first load
-## in a window. jobs: [[path, role], ...]; returns how many were made. Safe from a worker (the pool runs nested groups)
+## in a window. jobs: [[path, role], ...]; returns how many were made. Safe from a worker: a group started there goes in front (KWorkers.group)
 static func prefetch(jobs: Array) -> int:
 	var todo: Array = []
 	var seen := {}
@@ -773,8 +773,8 @@ static func prefetch(jobs: Array) -> int:
 		if not _tex_shared.has(p + "|" + role):
 			_tex_shared[p + "|" + role] = t
 		_tex_mx.unlock()
-	var gid := WorkerThreadPool.add_group_task(one, todo.size(), -1, false, "krator maps")
-	preload("res://krator/kworkers.gd").join_group(gid)
+	const KWorkers := preload("res://krator/kworkers.gd")
+	KWorkers.join_group(KWorkers.group(one, todo.size(), -1, false, "krator maps"))
 	return todo.size() + made
 
 

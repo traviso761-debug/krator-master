@@ -259,7 +259,8 @@ static func _array(pack: Dictionary, part: String, role: String) -> Texture2DArr
 	var one := func(i: int) -> void:
 		img[i] = KratorCook.image_file("%stex/%s_%s.webp" % [PACK, (soils[i] as Dictionary)["id"], part], role, true)
 	one.call(0)      # the engine's first image work alone (krator/kmat.gd prefetch says why), then every core
-	preload("res://krator/kworkers.gd").join_group(WorkerThreadPool.add_group_task(func(i: int) -> void: one.call(i + 1), soils.size() - 1, -1, false, "biome soils"))
+	const KWorkers := preload("res://krator/kworkers.gd")
+	KWorkers.join_group(KWorkers.group(func(i: int) -> void: one.call(i + 1), soils.size() - 1, -1, false, "biome soils"))
 	if img.any(func(q: Image) -> bool: return q == null):
 		return null
 	var a := Texture2DArray.new()
