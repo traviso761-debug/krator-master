@@ -10,9 +10,36 @@ extends RefCounted
 const DIR := "user://sanctum/"
 const VERSION := 5
 
+## WHAT A LAMP STANDS IN. A volume keeps its light in 8 bits, up to `range`; more than that is cut off channel by channel, and what is left is white. The brass of a
+## butter lamp a hand's breadth from its own flame gets a hundred times as much, and a polished floor shows the volume: beside every small warm lamp lay an ice-blue
+## pool that no lamp had made. So: small pieces of which any lamp is this near (metres) are left out of the bake. 0, as in the Sanctum: none are
+static var clear_of := 0.0
+
+
+static func _lamps_at(z: Node3D) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if clear_of > 0.0:
+		for l: Light3D in (z.get("lamps") as Array):
+			if not l.is_class("AreaLight3D"):
+				out.append(l.position)
+	return out
+
+
+static func _burnt(at: PackedVector3Array, b: AABB) -> bool:
+	if b.size.x > 0.8 or b.size.y > 0.8 or b.size.z > 0.8:
+		return false
+	for p: Vector3 in at:
+		if p.distance_squared_to(p.clamp(b.position, b.end)) < clear_of * clear_of:
+			return true
+	return false
+
 
 static func key_of(z: Node3D, g: Dictionary, n: int) -> String:
 	var h := hash(str(g) + str(VERSION))
+	if clear_of > 0.0:
+		h = hash([h, clear_of])
+		for p: Vector3 in _lamps_at(z):
+			h = hash([h, p.snappedf(0.02)])
 	for c: Node in z.get_children():
 		if c is MeshInstance3D and (c as MeshInstance3D).mesh is ArrayMesh:
 			var am: ArrayMesh = (c as MeshInstance3D).mesh
@@ -191,6 +218,7 @@ static func _box(z: Node3D, g: Dictionary, n: int, force: bool) -> String:
 		var was := z.visible
 		z.visible = true
 		var out: Array = g.get("without", [])
+		var lit := _lamps_at(z)
 		for c: Node in z.get_children():
 			if c is MeshInstance3D and out.has(str(c.get_meta("key", ""))):
 				(c as MeshInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED      # (it gives none; it still gets its own)
@@ -201,9 +229,12 @@ static func _box(z: Node3D, g: Dictionary, n: int, force: bool) -> String:
 			elif c is MultiMeshInstance3D and (c as MultiMeshInstance3D).gi_mode == GeometryInstance3D.GI_MODE_STATIC:
 				var mm: MultiMesh = (c as MultiMeshInstance3D).multimesh
 				for i in mm.instance_count:
+					var at := (c as Node3D).transform * mm.get_instance_transform(i)
+					if clear_of > 0.0 and _burnt(lit, at * mm.mesh.get_aabb()):
+						continue
 					var mi := MeshInstance3D.new()
 					mi.mesh = mm.mesh
-					mi.transform = (c as Node3D).transform * mm.get_instance_transform(i)
+					mi.transform = at
 					for s in mm.mesh.get_surface_count():
 						var m := mm.mesh.surface_get_material(s)
 						mi.set_surface_override_material(s, mats.call("gi", m.resource_name) if m != null and m.resource_name != "" else mats.call("gi", str(c.get_meta("key", ""))))

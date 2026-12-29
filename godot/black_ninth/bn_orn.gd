@@ -630,6 +630,7 @@ static func lantern(k: Kit, drop := 0.8, r := 0.26, h := 0.62, key := "p.lant") 
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 0.0)
+	k.shadeless(nm)      # (its lamp stands inside it: its hoops and its lid drew rings and fans on every wall, as large as a cart's wheel)
 	var y1 := -drop
 	var y0 := y1 - h
 	var prof := PackedVector2Array()
@@ -657,6 +658,7 @@ static func hexlamp(k: Kit, drop := 0.8, r := 0.24, h := 0.46, key := "p.oil") -
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 0.0)
+	k.shadeless(nm)      # (see the lantern's)
 	var y1 := -drop
 	var y0 := y1 - h
 	var hx := PackedVector2Array()

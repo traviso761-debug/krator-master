@@ -29,6 +29,7 @@ var by_sun: Array = []                 # [ShaderMaterial, uniform, by day, by ni
 func _init() -> void:
 	its_plan = BnPlan
 	Kit.coarse_from = 1500 if KFxSwitch.on("bn_coarse") else 0      # (carved figures by the dozen: coarser ones for far off)
+	Light.clear_of = 0.45 if KFxSwitch.on("bn_burnt") else 0.0      # (what a lamp stands in is not baked: it was burnt white, and every polished floor showed it)
 	its_builders = {}
 	for id: String in ORDER_9:
 		if ResourceLoader.exists(DIR + "bn_z_%s.gd" % id):
@@ -64,6 +65,8 @@ func _exit_tree() -> void:
 	super._exit_tree()
 	KCharFigure.mips = false      # (what comes after this house has people of its own, and many more of them)
 	KCharFigure.coat = 1.0
+	Kit.coarse_from = 0
+	Light.clear_of = 0.0
 
 
 ## the Sanctum's air with this house's own grade over it: the one it brings turns every red to gold

@@ -12,9 +12,9 @@ const PAT := "../patterns/"
 
 const SPEC := {
 	# masonry, black in five ways
-	"n.wall": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "47423f", "sat": 0.22, "nscale": 0.95, "macro_k": 0.38, "rough_add": 0.08, "spec": 0.35},      # soot and limewash over rubble: the battered walls
-	"n.wash": {"lib": "plaster.limewash.red", "tile": 2.6, "tint": "8a6a64", "gain": 0.7, "sat": 0.30, "nscale": 0.5, "macro_k": 0.7, "rough_add": 0.05, "spec": 0.35},      # the inner walls: red once, smoked since
-	"n.ox": {"lib": "plaster.limewash.red", "tile": 2.2, "tint": "d8a898", "gain": 0.62, "nscale": 0.5, "macro_k": 0.5, "spec": 0.35},      # oxblood, where it is kept fresh: reveals, the backs of niches
+	"n.wall": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "47423f", "sat": 0.22, "nscale": 0.95, "macro_k": 0.38, "rough_add": 0.08, "spec": 0.35, "loose": true},      # soot and limewash over rubble: the battered walls
+	"n.wash": {"lib": "plaster.limewash.red", "tile": 2.6, "tint": "8a6a64", "gain": 0.7, "sat": 0.30, "nscale": 0.5, "macro_k": 0.7, "rough_add": 0.05, "spec": 0.35, "loose": true},      # the inner walls: red once, smoked since
+	"n.ox": {"lib": "plaster.limewash.red", "tile": 2.2, "tint": "d8a898", "gain": 0.62, "nscale": 0.5, "macro_k": 0.5, "spec": 0.35, "loose": true},      # oxblood, where it is kept fresh: reveals, the backs of niches
 	"n.stone": {"lib": "stone.fortress.block", "tile": 2.4, "tint": "d0cac4", "nscale": 0.8, "macro_k": 0.5, "rough_add": 0.02},
 	"n.cut": {"lib": "stone.cut", "tile": 2.2, "tint": "4e4a49", "nscale": 0.7, "macro_k": 0.6},
 	"n.bas": {"lib": "stone.basalt.polished", "tile": 2.2, "turn_k": 0.7, "tint": "d2cbc6", "rough_mul": 0.85, "macro_k": 0.35, "nscale": 0.25},      # dressed members
@@ -31,8 +31,8 @@ const SPEC := {
 	"n.ablaq": {"lib": "masonry.ablaq.basalt", "tile": 2.4, "tint": "b8aca0", "sat": 0.45, "nscale": 0.7, "macro_k": 0.4},
 	"n.ganchw": {"lib": "plaster.ganch.carved", "tile": 1.4, "tint": "f0ece2", "sat": 0.0, "nscale": 1.1, "macro_k": 0.1, "gain": 1.1},
 	"n.white": {"lib": "stone.alabaster", "tile": 2.4, "tint": "eeece6", "sat": 0.22, "calm": 0.45, "rough_mul": 0.8, "macro_k": 0.15, "nscale": 0.15},
-	"n.chalk": {"lib": "plaster.limewash.red", "tile": 3.1, "tint": "dccfba", "gain": 1.9, "sat": 0.0, "nscale": 0.45, "macro_k": 0.8, "rough_add": 0.05, "spec": 0.3},      # white once: a room somebody has worked and cooked glue in for forty years
-	"n.lime": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "e6e2d8", "calm": 0.6, "nscale": 0.5, "macro_k": 0.12, "spec": 0.3},      # the white storey's walls
+	"n.chalk": {"lib": "plaster.limewash.red", "tile": 3.1, "tint": "dccfba", "gain": 1.9, "sat": 0.0, "nscale": 0.45, "macro_k": 0.8, "rough_add": 0.05, "spec": 0.3, "loose": true},      # white once: a room somebody has worked and cooked glue in for forty years
+	"n.lime": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "e6e2d8", "calm": 0.6, "nscale": 0.5, "macro_k": 0.12, "spec": 0.3, "loose": true},      # the white storey's walls
 	"n.twig": {"lib": "band.xanadu.twig", "tile": 0.95, "tint": "6a3a30", "gain": 1.0, "nscale": 1.3, "macro_k": 0.3, "spec": 0.25},      # the band of twigs under an eave, dyed oxblood
 	"n.twigk": {"lib": "band.xanadu.twig", "tile": 0.95, "tint": "3a3331", "nscale": 1.3, "macro_k": 0.3, "spec": 0.25},
 	"n.oss": {"lib": "bone.ossuary", "tile": 1.5, "tint": "c8b8a0", "sat": 0.7, "nscale": 1.2, "macro_k": 0.3},
@@ -44,9 +44,9 @@ const SPEC := {
 	"n.earth": {"lib": "ground.fellfield.fines", "tile": 2.6, "tint": "9a8c80", "nscale": 1.0, "macro_k": 0.6},
 	"n.dung": {"lib": "earth.dung.stack", "tile": 1.2, "nscale": 1.1},
 	# wood and lacquer
-	"n.lac": {"lib": "wood.lacquer.black", "tile": 1.6, "tint": "ffffff", "gain": 1.1, "rough_mul": 0.62, "nscale": 0.25, "macro_k": 0.2, "rough_min": 0.14},
-	"n.lac2": {"both": true, "lib": "wood.lacquer.black", "tile": 1.6, "tint": "ffffff", "gain": 1.1, "rough_mul": 0.62, "nscale": 0.25, "macro_k": 0.2, "rough_min": 0.14},
-	"n.lacr": {"lib": "wood.lacquer.crimson", "tile": 1.6, "tint": "d8c0b8", "gain": 0.8, "rough_mul": 0.7, "nscale": 0.3, "macro_k": 0.3},
+	"n.lac": {"lib": "wood.lacquer.black", "tile": 1.6, "tint": "ffffff", "gain": 1.1, "rough_mul": 0.62, "nscale": 0.25, "macro_k": 0.2, "rough_min": 0.14, "loose": true, "sat": 0.12, "calm": 0.55},
+	"n.lac2": {"both": true, "lib": "wood.lacquer.black", "tile": 1.6, "tint": "ffffff", "gain": 1.1, "rough_mul": 0.62, "nscale": 0.25, "macro_k": 0.2, "rough_min": 0.14, "loose": true, "sat": 0.12, "calm": 0.55},
+	"n.lacr": {"lib": "wood.lacquer.crimson", "tile": 1.6, "tint": "d8c0b8", "gain": 0.8, "rough_mul": 0.7, "nscale": 0.3, "macro_k": 0.3, "loose": true, "calm": 0.35},
 	"n.beam": {"lib": "wood.beam", "tile": 1.4, "tint": "8a7466", "gain": 0.62, "nscale": 0.8, "macro_k": 0.3},
 	"n.plank": {"lib": "wood.plank.smoked", "tile": 1.6, "tint": "a08c7c", "gain": 0.75, "nscale": 0.8, "macro_k": 0.3},
 	"n.pale": {"lib": "wood.timber", "tile": 1.6, "tint": "d8c4a8", "gain": 1.1, "nscale": 0.6, "macro_k": 0.3},      # new wood: a ladder, a rack, the floor's repairs
