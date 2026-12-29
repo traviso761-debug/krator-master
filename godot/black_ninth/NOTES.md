@@ -21,6 +21,7 @@ is in `PLAN.md`; how to run and test it, in `README.md`. The Sanctum's log (`../
 | 18.8 to 21 | The sleepers' storey hung anew; the Ancients' machine given a skin; chalk, snow, sticks, boots; which lamps draw their shadows again in every frame, and what makes them | two of the dojo's eight moving limbs had been thirty kilometres under the house in every picture of it, and no picture, flood or walk had said so |
 | 21 to 24.5 | Whose light stops at whose border, whose walls stand in whose rooms, what a standard view leaves out, what nobody can see; the sleepers hung in pale wool, each with his face, his sword and his wick by the wall; the finished outfits in the house for the first time | what no test has asked yet is wrong somewhere. Four new questions, and each found between ten and forty places on its first evening |
 | 24.5 to 27 | All the standard views once more, frozen, seven with people in them; sheets the house drew of itself; then a stranger's hour with them | see section 6. The five things the stranger asked nobody to touch were worth as much as the sixty to be cured: they said what the house is about |
+| 27 to 37 | The second draft: sixty findings given out by place to five workers at once; then the light that each room throws back, reckoned anew for the whole house; one command for its pictures, one for its tests; handed on to somebody with a graphics card | a cure uncovers. Behind the haze lay a hole, behind the hole a lamp that shone through a floor, and when that was stopped a library stood in the dark |
 
 ## 2. What it weighs
 
@@ -56,7 +57,30 @@ upper court, for its doors stand open.
 
 **The residents:** 118 and up to 33 visitors: .09 to .28 ms a frame headless, 2.8 at the worst (when somebody dresses). A robe in cloth costs 2.4 to 7.3 ms on this machine, so three have it.
 
-(Draw calls and triangles for each zone's heaviest view: to come with the last round of pictures.)
+**What each part costs at its heaviest standard view.** Counted by the engine with the software renderer, 28 and 29 December, shadows and people included; milliseconds only a card can say (`tools/shoot.py costs <folder>` prints this table for the pictures in a folder).
+
+| Zone | Its heaviest view | Draw calls | Triangles, millions | Textures, MB |
+|---|---|---:|---:|---:|
+| gorge | 07 gate front | 6,025 | 12.3 | 1,997 |
+| court | 16 lower court, market day | 5,869 | 12.9 | 2,134 |
+| temple | 21 porch, looking out | 6,558 | 14.6 | 2,125 |
+| kora | 34 hollow pillar | 3,875 | 12.8 | 2,587 |
+| mouth | 40 bridge | 4,714 | 10.0 | 2,078 |
+| s2 | 42 library from the south | 5,472 | 12.7 | 2,157 |
+| s3 | 46 the balance | 2,034 | 2.2 | 2,420 |
+| s4 | 54 outside stair, down | 5,664 | 9.2 | 2,285 |
+| s5 | 55 wardrobe | 6,749 | 7.2 | 2,161 |
+| s6 | 59 sleepers | 9,290 | 9.4 | 1,860 |
+| s7 | 64 veil, kneeling | 2,624 | 4.3 | 1,958 |
+| s8 | 69 white room from the side | 2,540 | 5.1 | 1,972 |
+| s9 | 76c morning over the courts | 3,964 | 5.8 | 2,595 |
+| under | 81 the keeper | 2,791 | 4.9 | 2,976 |
+| deep | 89 the Guest from above | 998 | 1.9 | 1,713 |
+| quarters | 93 chant hall | 2,216 | 3.7 | 2,437 |
+| dojo | 98 training hall | 2,143 | 3.0 | 2,305 |
+| course | 102 the blink | 3,134 | 7.8 | 2,338 |
+
+The five to look at first on a card are the sleepers, the wardrobe (its glass behind glass), the porch looking out over the whole gorge, the gate's front, and the lower court on market day. The memory is that of one load of three to six zones with the textures unpacked (`KRATOR_VRAM=none`, which the software renderer wants); in play all nineteen are loaded, for a zone out of sight is hidden and not let go (`sanctum.gd`), and on a card `krator/kmat.gd` packs the stones to about a quarter.
 
 ## 3. Decisions, and why
 
@@ -300,6 +324,50 @@ picture which boxes are lit (`bn_bounce.gd`), and a test stands in each of 54 ro
 
 **And then the library was dark.** What had lit its ceiling were the counting house's lamps, through the floor. A leak that is stopped is a lamp one has to buy.
 
+**A lamp may shine for thirty-six others.** The engine takes thirty-two lamps into a volume; a zone has up to seventy. So a few bounce for their neighbours as well (`sn_light.gd` `choose`), and one of those was a wick on the floor of the kora, a hand
+from the wall: a white square in the volume, and on the polished floor a pale blue pool that three cures had not reached. The strongest of a group stands for it now (`Light.strongest`), and what burns a hand from a wall does not bounce at all.
+
+**The new light filled the old shadow.** The lord behind his silk is a shadow two metres high. When his room got its own bounced light the silk got it too, and he was gone. A cloth on which somebody's shadow is to be seen must take next to nothing of
+what a room throws back (`bn_hang.gdshader`, `thrown`).
+
+**What stands there a hundred times was baked twice, the second time in white.** `VoxelGI.bake` takes the copies of every visible MultiMesh along by itself, whatever its `gi_mode` says, and cannot read their shader. So beside each lamp, stool and jar in its own colour (the stand-in that
+`sn_light.gd` makes) there stood a chalk white one: greenish milk on every polished floor. `"once": true` in a box's spec hides them while it is baked. The room gets five to twenty-five per cent darker, for the milk was light; a third more of the box's energy gives that back in the right colours.
+
+**The mountains wore the yard's fog.** The engine's haze is one density for all distances: made for ninety metres of courtyard, it took seventy per cent of the light over four kilometres, and its colour up here is nearly black. So the ring of mountains was brick by day and a sheet of slate by night, whatever was
+done to its rock; and it looked different from round to round, because the host keeps the haze's colour of the first place one stands in (`sanctum.gd`, `_air0`), and whoever began at night had black haze all day. The land reckons its own light and its own air now (`bn_rim`, `bn_white`, `bn_air`), and the engine's haze
+is off wherever the shell is loaded. The courts lose nothing by it: two of 255 at most.
+
+**A thousand honest lines hide a dishonest one.** From the crown the looking test named "open sky" in hundreds of places, and it was right: the sky was there. Two of them were a hole in the roof of the nave. A test's list that is accepted unread is no test. `open_below.py` asks only for lines
+that go down.
+
 **The empty light in the store.** The bake is kept under a name made of the room's own geometry. A test run without a renderer baked as well, got an empty volume from the engine and kept that: three times
 the whole house, before anybody saw it. The next real run between the same walls would have found it there and been content, and the house would have had no bounced light until somebody moved a wall. Nothing is baked
 without a renderer now, and an empty volume counts as none (`sn_light.gd`; the Sanctum had the same fault).
+
+## 7. Accepted finds
+
+What the tests name every time, and what somebody has looked at and let stand. Compare a new list with this one; only what is not here is news. (Places in metres, in the axes of the zone unless it says "world".)
+
+**Looking round (`--part=look`), which always prints FAIL.**
+- *The pillar's peepholes and their cases, seen from inside the stone:* `pil.shaft` `n.lac` (-9.55, 3.10, -8.24), (-8.22, 8.87, -9.70), `n.nich` (-9.95, 4.59, -8.02), (-8.02, 5.54, -9.88), `n.coff` (-18.10, 7.40, -8.32), `n.beam`; `tem.hall` `n.dry` (-7.96, 5.57 to 6.11, -9.8); `s2.wall` `n.dry` (-11.73, 1.33, -9.25);
+  `s3.room` `n.lac` (-9.39, .95, -8.76).
+- *Open sky where there is sky:* the crown, S7's door of honour and its east window, beside the court's lions. Ask `sanctum/tools/open_below.py` about anything that looks down from there.
+- *Thin or hanging things one walks through or sees from behind:* robes' hems, coats, curtains, dips, felt; coils of rope, climbing ropes, the bridge's ropes; the wardrobe's glass from behind (6.44, .55, -6.17), its hats' irons, a page, `n.plank` (7.16, 2.6 to 4.1, 2.9 to 3.6), `n.tar` (7.34, 4.88, -1.20), a frame (6.34, 2.49, -.12),
+  `n.lac` (8.64, 9.76, -3.56), `s5.wall` `n.felt`, the bride's coat and `n.beam` (5.95, 1.46, 10.75); the vat's `Brim`.
+- *Low or sharp things a foot goes through:* the kiln, hay (43.15, 4.40, 24.13) and (49.77, .12, 29.78), the edge of a chest, the cage's iron, butter lamps at the columns' feet, the Host's ladle, a rope (9, 1.37, 7.05), boulders `32` and `110` on the road, the gorge's cart, a log (2.95, 3.02, -28.75) in the course,
+  the arm of a dummy (12.84, .54, -32.04), a harness.
+- *Edges between things:* s4 `n.bas.b` (5.67, .56, 6.05), `n.giltb` (-9.50, -1.53, 15.82), `n.twig` and `l.green` across at the hearth; `n.ganch` (+-3.4, 3.9 to 4.05, -12.8 to -13.0), `n.bas` (+-3.8, .2, -15.5), temple `n.giltb` (3.95, 6.68, -15.60); court `n.wash` (11.83, 23.9, -53.6), `n.giltb` (-7.63, 4.21, 41.30);
+  the Mouth `n.tar` (1.84, 6.10, -12.59), `n.gum` (-1.46, 2.93, -13.55), `n.dry` (-2.05, 6.19, -18.19), its bridge `n.lac` (-2.38, 12.97, 8.35), `n.rockd` (9.24, 9.46, .71); the course `s.rock` (1.66, 3.64, -56.16), `n.lac` (-1.14, 7.59, -61.93), `n.wall` (4.02, .53, 37.20); the dojo `n.wall` (-11, 3.5, ...);
+  the crown's capitals `n.giltb`, `n.lac` (2.69, 9.19, 1.40), `n.gilt` (.47, 6.51, -.27); `s8.wall` `n.felt` (8.74, 5.51, -.19), `s7.wall` `n.felt` (-2.25, 3.11, 9.92); the maskmaker's faces; `s6.room` `n.lac` (6.33, 4.92, 7.13), (-8.65, 2.19, -7.90); the Quiet `rock.deep` (-15.05, .44, 5.62), (-35.24, 9.00, 23.64), `c.rug`
+  (-33.32, 9.47, 20.82); `s3` `n.iron2` (6.05, 1.51, -4.25).
+
+**Lamps without a shadow that reach through a wall (`--part=lamps`)**, average and highest point: the bell .0076 / .233; the still .0007; the Quiet .0001 / .192; the tally .0005 / .149; the temple's "Spokes" seen from the porch .086; the pillar .0001 / .051; the throat .0001 / .126; between S8 and what lies round it .0098 / .164;
+`s8.wall` .0075 / .108; `s9.table` .0006 / .111; `s8.room` .0004 / .091; round S5 .337 at (6.15, .56, 11.78); round S4 .177; `s7.wall` .235 at (8.63, 9.25, 9.92); `s5.wall` .180; `s5.glass` .147; S7's `AcrossFromIt` .141; `s6` .133; behind the library's west wall .46, where a board that only shadows see stands in the way. In S5 to S8 sixteen of the twenty-three lines are the lamps of the stair in the wall (`bn_wallway.gd`), which light its own next lane round the corner; whoever wants the rest gone finds each with its cure in `critique/SECOND-DRAFT-upper-tower.md`, section 5.
+
+**Floods of parts of the house (`--part=reach --zones=...`)** name as edges: the doors into zones that are not loaded; four cells on the lowest giant's footing, world (-9.2, -30.4, 213); the terrace's rim without the shell; (-7.8, 15.0, -13.5) on the bridge without the library; the head of S7's stair at (0, 0, -2.75) of S8 without S7;
+world (28.2, -5, 78.5) without the dojo; the floor on S5's body at (6.5, 38.5, -9.2). The whole house has none.
+
+**Two stuffs in one plane (`coplanar.py`)**, all of them slivers, unseen, or a thing lying on itself: court `n.bas.b` and `n.lac` 2.04 m2 in 192 pieces, `n.ox` and `n.lime` .37, `n.plank` and `n.beam` .37, `n.lac` and `n.ox` .26; shell `n.lac` and `n.cut` .71; the temple's hidden board 1.63; under .59 and .49; the quarters' lanterns 1.0, their
+tag boards .98; dojo up to .38; course up to .26; the gorge's toy tower .29; `s7` `n.tar` and `n.rub` .29; `s9` `n.lac` and `n.lime` .30; between rooms the Mouth and the shell .65, `s5` and the shell .37.
+
+**Outlines with nothing in them, as it should be:** the court's mule and the seven things of the week, the temple's fourth cushion, the Mouth's `clear`, S9's "Look down", the deep's looks into eyes, its guest, ring and pool, S6's thread.

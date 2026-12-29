@@ -1532,7 +1532,7 @@ static func _light(z: Node3D) -> void:
 			k.sol_box(at.x - 0.085, 0.0, at.z - 0.085, at.x + 0.085, 0.40, at.z + 0.085)
 			z.call("omni", at + W(signf(x) * 0.36, 0.56, 0.0), WARM, 0.80, 3.6, {"shadow": false, "spec": 0.0, "fog": 0.10, "att": 0.9})      # (a yard off the column: right beside it the volume burnt white, and the floor showed that)
 	z.call("omni", W(6.9, 1.5, -6.4), WARM, 0.7, 4.6, {"shadow": false, "spec": 0.0, "fog": 0.0, "att": 0.7})
-	z.call("bounce", W(1.35, 2.5125, -0.55), W(24.9, 6.225, 24.9), {"energy": 1.5, "prop": 0.7, "without": ["flame"]})
+	z.call("bounce", W(1.35, 2.5125, -0.55), W(24.9, 6.225, 24.9), {"energy": 2.3, "prop": 0.7, "without": ["flame"], "once": true})
 	z.call("probe", W(0, 2.7, 0), W(21.6, 5.6, 21.6), {"off": W(0, -0.9, 0.0), "interior": true})
 	Way.build(z, k, 2, func(q: Kit, side: int) -> void:
 		if side == 1:

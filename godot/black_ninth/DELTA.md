@@ -93,3 +93,89 @@ the whole way unrolled, with its hours and what good manners cost along it. The 
   kneeling man.
 - One name for two stuffs, where nobody would have found it: a zone that asks first whether a name is given takes what is there. The white room's disc of ink would have been drawn in the school's ink blots as
   soon as the whole house stood (`tools/name_clash.gd`; the walk test asks for it).
+- From the end of the planks over the crown one looked down into the roof of the nave: its southern end had never been closed, and two pieces of flat roof beside the great front were missing. The looking test had said
+  so from the first week, among a thousand honest lines into the sky. `sanctum/tools/open_below.py` asks the one question that has no honest answer: which line of sight goes *down* and meets nothing.
+- What stands in a room many times over (lamps, stools, jars) stood in its bounced light twice, once in its colour and once chalk white: the engine takes such copies along by itself and does not know their stuff.
+  That was the greenish milk on polished floors. A box can say `"once": true` now (`sn_light.gd` `_box`; the training hall, the library and the garden do; the other rooms have not been looked at both ways yet).
+- A white sun on the Guest, in one look of sixteen, from the first day on. Not its hide, as a commit message says (d0f170496), but the glow at the roots of its thorns: with four samples a pixel a shader is asked for points beside its triangle too, and on a thorn seen from its end that was far enough
+  beside for `exp(-along * 15.0)` to have no bound. 16 of 260 looks before, none of the same 260 after. The first cure was for the wrong cause, and only the same looks before and after it said so. Whatever goes into an `exp` is bounded now in every shader of the house (`nu_spine`, `nu_hide`, `nu_tooth`, `nu_hair`,
+  `bn_cove`, `bn_prints`, and the Sanctum's `sn_scan`).
+- The mountains three kilometres off were brick by day and a flat sheet of slate by night: the engine's haze, whose colour up here is nearly black, took seventy per cent of their light. They reckon their own light and air now.
+
+## 2b. The second look
+
+*To be written after the second critic's report (`critique/BRIEF.md`; how to go about it: `HANDOFF-GEMINI-BLACK-NINTH-2026-12-29.md`): what they found, what was done, what was declined and why.*
+
+## 3. Rubric (`VISUAL-BAR.md` section 7)
+
+The first critic's marks are for the first draft. The maker gives none: on the Sanctum his were a mark too kind on average and a mark and a half for water and plants. The last column is what the first
+critic asked for, and whether the second draft did it; "done" says that it can be seen in a picture, not that anybody has given it the two marks.
+
+| Row | First critic | Second critic | The change it asked for |
+|---|---:|---:|---|
+| Terrain and geology | 4.5 | | Joints every 8 to 15 m and scree at 35 degrees: done |
+| Buildings up close | 7.5 | | A band of twigs, 90 cm, under every eave: done |
+| Tree and plant fidelity | 4.5 | | Three forms of each plant, leaves down to the soil, a fifth of it holes: done |
+| Variety and clumping | 5 | | Stones in fans below where they broke off: done. Coats, shoes, kneeling men: done |
+| Ground detail density | 6 | | A dull track 80 cm wide where feet go, dust in the corners: done (`bn_tread.gd`) |
+| Light transport | 6 | | A shadow for every lamp: declined as a rule, there are 600 of them; the lamps whose light one saw behind a wall are cured, and every room has its own bounced light. What still comes through, .34 at the brightest and mostly the stair in the wall lighting its own next lane, is listed in `NOTES.md` section 7 |
+| Atmosphere and sky | 6 | | Fog at 0.8 of the horizon's tone outside, a quarter of it inside: done |
+| Distance fidelity | 4.5 | | A road, cairns and one lamp in the valley: done |
+| Water | 5 | | The true mirror: done in the Mouth, under the Guest, in the puddles |
+| Motion | not marked | | Nobody has seen it move |
+| Colour script and composition | 8.5 | | An end to the script, the last picture: done (`76c`) |
+| Performance | not marked | | Unmeasured on a card; `NOTES.md` 2 has what each view asks for |
+
+## 4. Room by room
+
+| Zone | First | Second | The one change the first critic named | Done |
+|---|---:|---:|---|---|
+| The road, the gorge, the gate's front (01-07) | 6 | | iron masks on pale chiselled stone for the giants | yes |
+| Gate and two courts (08-19) | 7 | | ten per cent of haze at 100 m, so that the tower is black in the sun | yes |
+| Porch and temple (20-26) | 5.5 | | one flame behind the wheel in clear air: nine shadows on the carpet | yes |
+| The passage of masks and relics (27-35) | 8.5 | | break the wall of jars: every ninth niche | yes |
+| The Mouth and the bridge (36-40) | 8 | | the mirror | yes |
+| II, the library (41-44) | 7.5 | | the long lamp down to 1.15 m, lighting the table | yes |
+| III, the counting house (45-48) | 5 | | the balance in gilt, in the open | yes |
+| IV, the garden (49-54) | 7 | | the green out of the light; eight poisons, eight colours of berry, each under its own bell glass | yes |
+| V, the wardrobe (55-58) | 7 | | mirrors that mirror, and light the right half of the room | yes |
+| VI, the sleepers (59-62) | 7.5 | | light what each of them keeps | yes |
+| VII, the veil (63-67) | 8 | | clear the entry of its column | yes |
+| VIII, the white room (68-70) | 7.5 | | frames that lean, a band of white twigs, dust on eight | yes |
+| IX and the crown (71-76) | 5.5 | | a step out over the edge of the crown | yes, as planks |
+| Below (77-85) | 7.5 | | real arches | yes |
+| Under the ninth vat (86-92) | 7 | | shadows first, two red points next, the grin last | yes |
+| Quarters (93-97) | 8 | | a fire in the kitchen | yes |
+| School and course (98-108) | 8 | | the logs into the rock | yes |
+
+Five things the first critic asked nobody to touch, and what became of them:
+
+- *The lower court at dusk (10) and its answer from the porch (21).* As it was; the ninth lantern is dark and the paving empty. The mountains behind it have strata now.
+- *The Mouth (35 to 37).* As it was, no prop and no lamp added, and its grin stands in the water once more, upside down.
+- *The veil from the cushions (64) and from behind (65).* As they were, but for hair-thin veins in the floor.
+- *The half wheel in the cistern (77).* As it was. The water stays still.
+- *The old man's cell (74).* As it was. The floor before his bed is scrubbed pale; nothing was put in.
+
+## 5. Declined, or accepted as it is
+
+- **A shadow for every lamp.** Some six hundred lamps; two hundred have one. The others were asked, one by one, whether they light a room through its wall (`--part=lamps`).
+- **A free strip of 1.2 m under the balance.** The beam has to cross there. It is a hand wide and gilt now.
+- **A hatch of 1.5 m from the kitchen into the hall.** 1.05: no more fits between the second fall of the scripts and the gong.
+- **The height taken from the counting house given to the veil's storey.** The eaves outside would no longer stand evenly, and that was asked for elsewhere.
+- **An arch for the northern pier in the cistern.** Nobody can get there.
+- **A lamp in the powder's bay.** The Keeper's No. 432 says why there is none.
+- **Black over the rule, on purpose:** 31, 64 and 65 (the critic's own exceptions), 36b, 54c, 71, 72 and 89. Each of its holes has an edge.
+- **More light in the lower court, things on its paving.** See above: not to be touched.
+- **The pale rectangle in 81, the spots in 78 and 86.** Honest light: a passage's lamp through an openwork door, the fire on the quay, the hole in the vault.
+
+## 6. The next round, if there is one
+
+What the second critic says comes first. What the five who made this draft would do, in the order of what it would bring:
+
+1. See it on a card: the colour of everything, the speed, the glasses, the water, the cloth of whoever walks by.
+2. `"once"` for the bounced light of the rooms that do not have it yet, each looked at both ways.
+3. The course, the vats and the courts by day; most rooms have been seen at one hour only.
+4. The places no picture has shown: the end of the screen in the Quiet, the skin of black in the ninth vat from five metres, the ninth bell in its clay, the cistern's piers from the water, the store's south end.
+5. The Sleeper's ram's horns on all of his masks (temple, tower, gorge, gate): one word each, `{"ram": "n.horn6"}`.
+6. The stair behind the white room: worn treads, and the grease of a hand along one wall. An edge of light on the roof of the Guest's cave.
+7. What each package's maker left in `critique/SECOND-DRAFT-*.md` under "the next round".

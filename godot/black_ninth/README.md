@@ -2,8 +2,8 @@
 
 The Black Ninth's monastery in the Dry Hollow, as one walk: up a gorge between eight leaning giants, through a gate whose wheel should be turned the wrong way, across two
 courts, into a temple whose idol has its back to the door, and up a tower of nine storeys to the Shadow Abbot's table; and down, for whoever kneels on the cushion, to what the
-house stands on. 19 zones (the outside among them), 71 rooms, twelve traps, 247 things to do, 418 to read or look at, 46 that hold something, and 118 residents and 33 visitors who keep a week of seven different days. `PLAN.md` says what it is and why; `NOTES.md` how it was
-made and what is still open; `DELTA.md` what two critics said of it and what was done; the skill `.claude/skills/grand-interiors` is the method.
+house stands on. 19 zones (the outside among them), 72 rooms, twelve traps, 247 things to do, 470 to read or look at, 46 that hold something, and 118 residents and 33 visitors who keep a week of seven different days. `PLAN.md` says what it is and why; `NOTES.md` how it was
+made and what is still open; `DELTA.md` what the first critic said of it and what was done, with room for the second; the skill `.claude/skills/grand-interiors` is the method.
 
 **In one sentence:** a prism run backwards: eight colours go in at the gate, and black comes out at the top.
 
@@ -44,17 +44,19 @@ wants to be spoilt reads `PLAN.md`, sections 1 to 3 and 9.
 |---|---|
 | `../black_ninth.gd`, `.tscn` | the host, on `../sanctum.gd`: the clock, the week, falling and being carried, what one owes, the neighbours one sees |
 | `bn_plan.gd` | the plan as data: zones, frames, rooms, ways, storeys, colours, where two zones see each other, and its own audit |
-| `bn_mats.gd`, `shaders/` | the stuffs: some 640 names on the material library and on what the tools below make; the signs and the Song in Xanadui (`tools/make_script.py`) |
-| `bn_orn.gd`, `bn_props.gd`, `bn_relics.gd`, `bn_arms.gd`, `bn_beds.gd` | the house's joinery, furniture, stolen goods, weapons, beds |
+| `bn_mats.gd`, `shaders/` | the stuffs: 731 names on the material library and on what the tools below make; the signs and the Song in Xanadui (`tools/make_script.py`) |
+| `bn_orn.gd`, `bn_vous.gd`, `bn_props.gd`, `bn_relics.gd`, `bn_arms.gd`, `bn_beds.gd` | the house's joinery, its arches of cut stones, furniture, stolen goods, weapons, beds |
 | `bn_masks.gd`, `bn_sculpt.gd`, `bn_abbot.gd`, `bn_people.gd`, `bn_herbs.gd`, `bn_crag.gd`, `bn_roof.gd`, `bn_shadows.gd` | the nine faces; the carved figures; the Abbot's clothes with nobody in them; two hundred coats; bad herbs; rock; roofs; shadow play |
 | `bn_z_<zone>.gd` and `bn_court_*`, `bn_kora_rooms`, `bn_dojo_rooms`, `bn_under_rooms`, `bn_quarters_rooms` | the zones |
+| `bn_bounce.gd`, `bn_tread.gd` | which boxes of bounced light are lit from where one stands; where feet have worn the floors |
 | `bn_wallway.gd`, `bn_glass.gd`, `bn_crooked.gd`, `bn_ancient.gd`, `bn_land.gd`, `bn_hill.gd` | the stair inside the wall; looking-glasses, a face of glass and water that mirrors; the wardrobe's false ones; the Ancients' machine; the hollow, the gorge, and what the hill is made of |
 | `../krator/creature/nightmare_urchin.gd` | the Guest |
 | `bn_words.gd`, `bn_wares.gd`, `bn_touch.gd`, `bn_stores.gd`, `things.json` | what is said about things, what can be taken and what holds it, the shapes that Alt and Ctrl outline |
 | `bn_sim_*.gd`, `bn_folk.gd` | the residents, their week, the raids, the visitors, their loads |
 | `bn_audio.gd`, `bn_grade.gd` | the sound, made at start-up; the colour table |
-| `views.json` | 108 standard views, for `../sanctum/tools/views.py` |
-| `tools/` | `audit_plan.gd` (the plan), `draw_house.py` (the drawings in `docs/`), `make_masks.py`, `make_sculpts.py`, `make_script.py`, `make_table.py` (the Sultanate in relief), `make_coins.py` (a heap of money), `make_coats.py` (the Abbot's floor), `make_hands.py`, `make_ghost.py`, `take_abbot.py` (his mask, from the tailor's file), `settle.py` (loose things laid down), `ask_land.gd` |
+| `views.json`, `scenes.json` | 122 standard views; 34 scenes with people in them, each on its day and at its hour: for `tools/shoot.py` |
+| `critique/` | the brief for a fresh critic, the first one's report, and what four of the second draft's makers wrote down, place by place (the fifth had the temple, the passage of masks, the Mouth and the top storey: `DELTA.md`) |
+| `tools/` | **`shoot.py`** (every picture there is to take: the views, the scenes with people, what the prompts see, the drawings, contact sheets, a critic's folder), **`check.py`** (every test that needs no picture, by name, beside what it says when all is well) and **`studio.gd`** (one zone by itself, in minutes: which of two lights is the better one): the head of each says how. `white_sun.gd` (is every glow bounded?), `audit_plan.gd` (the plan), `name_clash.gd` (one name, two stuffs), `draw_house.py` (the drawings in `docs/`), `make_masks.py`, `make_sculpts.py`, `make_script.py`, `make_table.py` (the Sultanate in relief), `make_coins.py` (a heap of money), `make_coats.py` (the Abbot's floor), `make_hands.py`, `make_ghost.py`, `take_abbot.py` (his mask, from the tailor's file), `settle.py` (loose things laid down), `ask_land.gd` |
 
 ## Who lives there
 
@@ -117,7 +119,13 @@ $L --script res://tests/black_ninth_sound_test.gd                               
 $L --script res://tests/black_ninth_sim_test.gd                                          # the residents and their week
 $L --script res://tests/sim/town_audit.gd -- --town=black_ninth --days=2 --no-crowd --zones=none
 $L --script res://tests/character/urchin_head_test.gd                                    # the Guest's face, as the characters wear it
+python3 godot/sanctum/tools/open_below.py <dump> <zones> "x y z" ...                       # which lines of sight from this place go down and meet nothing: holes in roofs
+$L --script res://tests/black_ninth_walk_test.gd -- --part=bounce                        # in every room: is its own bounced light lit, and nobody else's
+$L --script res://sanctum/tools/cut_rooms.gd -- --scene=res://black_ninth.tscn --no-gi --no-crowd     # what each box of bounced light really covers, and which rooms lie in none
+$L --script res://tests/two_houses_test.gd                                               # this house and the Sanctum in one run: neither changes the other's stuffs
 ```
+
+All of these by one command each: `python3 godot/black_ninth/tools/check.py <folder> quick|house|sanctum|look|...` (what the looking tests find every time and somebody has let stand: `NOTES.md` section 7).
 
 `--zones=a,b` after the `--` loads only those: a test of two or three zones takes half a minute. `--to=x` stops where stretch x begins. A flood of part of the house reports the doors into what is not
 loaded as edges; and the four cells on the lowest giant's footing, which one can jump to and from.
@@ -127,7 +135,7 @@ loaded as edges; and the four cells on the lowest giant's footing, which one can
 `--fx-off=<name>[,<name>]`, the Sanctum's (`sanctum/README.md`) and these: `bn_coarse` the coarser versions of large parts, `bn_glass` the looking-glasses, `bn_boxes` the choice of
 the boxes of bounced light (without it all of them are lit, and the engine takes whichever two come first), `urchin_head` the Guest's own head on those who wear it; `sn_shafts` leaves out the spokes of light in the temple's air.
 
-A picture batch is the Sanctum's, with `do` words of its own: `day=186` (the sim goes to that day), `mask_on`, and the deep's `low`, `go=`, `hold=`, `lamp=`, `room=`, `time=`, `set`.
+Pictures: `python3 godot/black_ninth/tools/shoot.py views <folder> all` (or `05,22b,crown`), `people`, `deeds`, `draw`. A batch by hand is the Sanctum's, with `do` words of its own: `day=186` (the sim goes to that day), `mask_on`, and the deep's `low`, `go=`, `hold=`, `lamp=`, `room=`, `time=`, `set`.
 
 ## What is not proven
 

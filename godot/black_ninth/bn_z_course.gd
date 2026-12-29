@@ -2337,7 +2337,7 @@ static func _light(z: Node3D) -> void:
 			x = 3.8
 		lamps.append([z.call("omni", W(x, PIT + 2.1, q[0]), fire_col, q[1], 17.0, {"shadow": q[2], "att": 0.85, "spec": 0.35, "fog": 0.9, "size": 0.35, "name": "Pit%d" % lamps.size()}), q[1], P.h1(lamps.size(), 501) * 20.0])
 	# the strip of sky: the edge that everything black has up here
-	z.call("area", W(-0.6, 14.4, -33.0), W(0.30, -1.0, 0.0), 2.4, 52.0, Color(0.46, 0.62, 1.0), 0.75, 24.0, {"att": 0.6, "spec": 0.3, "fog": 0.3, "name": "Strip"})
+	z.call("area", W(-0.6, 14.4, -33.0), W(0.30, -1.0, 0.0), 2.4, 52.0, Color(0.46, 0.62, 1.0), 0.75, 24.0, {"att": 0.6, "spec": 0.3, "fog": 0.3, "nogi": true, "name": "Strip"})      # (not in the bake: it lies across the yard and is ninety metres long, and shone blue into the bounced light of the kora and of the tower)
 	z.call("tick", func(_dt: float) -> void:
 		var t := Time.get_ticks_msec() * 0.001
 		for e: Array in lamps:
@@ -2357,6 +2357,7 @@ static func _light(z: Node3D) -> void:
 	z.call("spot", W(2.2, 13.6, -50.2), W(-0.2, 3.9, -54.1), Color(0.62, 0.74, 1.0), 11.0, 17.0, 22.0, {"att": 0.65, "edge": 0.9, "shadow": true, "fog": 1.4, "spec": 0.5, "name": "SkyStorm"})
 	# and on the bell: the one place of it all where the sky comes down to the floor
 	z.call("spot", W(-1.1, 15.0, -61.4), BELL + W(0, 2.75, 0), Color(0.66, 0.77, 1.0), 17.0, 17.0, 13.0, {"att": 0.6, "edge": 0.9, "shadow": true, "fog": 1.8, "spec": 0.8, "name": "SkyBell"})      # (over the white room, on to the side of the bell one comes from)
+	z.call("omni", W(-3.6, 10.4, -64.6), Color(0.46, 0.62, 1.0), 0.01, 8.5, {"att": 0.8, "spec": 0.0, "fog": 0.0, "gi": 800.0, "name": "SkyBack"})      # (for the bounced light only: what the strip of sky gives the rock at the bell's left; it ends inside the course's own box)
 	z.call("omni", W(-2.35, 7.0, -66.55), Color(1.0, 0.74, 0.44), 0.62, 7.4, {"spec": 0.1, "fog": 0.3, "name": "Board"})      # (three times as bright, it outshone the bell; it reaches the wall with the hands)
 	z.call("omni", LEAN + W(0.10, 0.36, 0), Color(1.0, 0.68, 0.38), 0.30, 4.6, {"att": 1.0, "spec": 0.15, "fog": 0.3, "nogi": true, "name": "Leaned"})
 	z.call("omni", W(-0.33, BELL.y + 2.44, BELL.z - 1.24), Color(1.0, 0.72, 0.42), 1.5, 5.0, {"shadow": true, "att": 1.0, "spec": 0.3, "fog": 0.5, "size": 0.05, "nogi": true, "name": "BellBack"})

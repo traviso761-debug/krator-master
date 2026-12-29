@@ -1526,7 +1526,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 		z.call("lights_too", z.call("omni", W(q[0], float(q[1]) - 0.12, 13.75), WARM, 2.7, 5.8, {"shadow": float(q[0]) > 5.0, "spec": 0.15, "fog": 0.10, "att": 0.9, "nogi": true}), ["shell", "s5"])
 	for q: Array in STEP_LAMPS:
 		z.call("lights_too", z.call("omni", W(float(q[0]) - 0.16, float(q[1]) + 0.24, q[2]), WARM, 1.35, 2.9, {"shadow": false, "spec": 0.12, "fog": 0.04, "att": 0.9, "nogi": true}), ["shell", "s5"])
-	z.call("bounce", W(-3.85, 3.15, -3.6), W(28.0, 7.0, 28.0), {"energy": 1.5, "prop": 0.7, "without": ["flame", "p.oil"]})
+	z.call("bounce", W(-3.85, 3.15, -3.6), W(28.0, 7.0, 28.0), {"energy": 2.0, "prop": 0.7, "without": ["flame", "p.oil"], "once": true})
 	z.call("probe", W(0, 2.9, 0), W(19.6, 6.4, 19.6), {"off": W(6.9, -1.0, -5.0), "interior": true})
 	Way.build(z, k, 4, func(q: Kit, side: int) -> void:
 		if side == 1:

@@ -97,6 +97,10 @@ lamps on arms before it, or let some light back into the shadow (`shadow_opacity
 
 **A leak that is stopped leaves a room dark.** The library had been lit through its ceiling by the lamps of the storey above. Look at every room again afterwards, and give those a lamp.
 
+**What stands there many times over is baked twice, the second time chalk white.** `VoxelGI.bake` takes the copies of every *visible* MultiMeshInstance3D along by itself, whatever its `gi_mode`, and cannot read a shader's colour. So beside the coloured stand-in that `sn_light.gd` makes for each lamp,
+stool and jar there stood a white one: a greenish milk on every polished floor, and blacks that were not black. `"once": true` in the box's spec (`z.call("bounce", ...)`) hides them while it bakes. The room grows 5 to 25 per cent darker, for the milk was light: give that back with the box's `energy`, by a third
+(a mat hall) to a half (a green garden under glass). Off by default, because the Sanctum and most of the Black Ninth were lit with the white in them: switch it on for a room, look at the room both ways, then keep the better.
+
 ## A lamp that stands for the sun
 
 A room cannot have a `DirectionalLight3D` of its own, so the sun in it is a `SpotLight3D` far out on the ray. Six things make it a sun:

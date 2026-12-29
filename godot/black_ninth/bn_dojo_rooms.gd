@@ -350,7 +350,7 @@ static func long_wall(z: Node3D, k: Kit) -> void:
 	var fire := Color(1.0, 0.72, 0.44)
 	z.call("area", W(15.22, 0.22, -8.0), W(0.42, 1.0, 0.0), 14.8, 0.16, fire, 13.0, 9.0, {"spec": 0.5, "fog": 0.2, "att": 1.0, "name": "Gutter"})
 	z.call("area", W(15.15, 0.30, -8.0), W(-1.0, 0.34, 0.0), 14.8, 0.16, fire, 6.5, 11.0, {"spec": 0.10, "fog": 0.15, "att": 0.9, "name": "GutterBack"})
-	z.call("bounce", W(13.75, 2.1, -8.0), W(9.0, 4.5, 18.0), {"energy": 1.0, "prop": 0.6, "without": ["flame"]})
+	z.call("bounce", W(13.75, 2.1, -8.0), W(9.0, 4.5, 18.0), {"energy": 1.35, "prop": 0.6, "without": ["flame"], "once": true})
 	z.call("probe", W(12.7, 1.6, -8.0), W(6.6, 5.24, 16.0), {"off": W(-0.8, 0.0, 0), "far": 40.0})      # (its box goes a metre below the floor: what lies in its last metre mirrors nothing)
 	z.set_meta("arms_hung", hung["n"])
 
@@ -665,7 +665,7 @@ static func bonesetter(z: Node3D, k: Kit) -> void:
 	z.call("use", W(AX0 + 1.1, 0.6, COTS[0]), "Lie down", func(_c: Dictionary) -> bool:
 		host.call("pass_time", 6.0, "A cot", "Six hours. Somebody has put a blanket over you, and somebody has been through your bag and put everything back in another order.", func() -> void: host.call("set_flag", "bones.slept", true))
 		return true, {"kind": "use", "id": "cot", "reach": 2.0, "name": "A cot", "sub": "Until somebody needs it", "box": [AX0 + 0.1, 0.3, float(COTS[0]) - 0.42, AX0 + 2.1, 0.62, float(COTS[0]) + 0.42]})
-	z.call("bounce", W(13.475, 1.9625, -25.7), W(8.45, 4.225, 16.9), {"energy": 1.0, "prop": 0.7, "without": ["flame"]})
+	z.call("bounce", W(13.475, 1.9625, -25.7), W(8.45, 4.225, 16.9), {"energy": 1.35, "prop": 0.7, "without": ["flame"], "once": true})
 	z.call("probe", W(12.7, 1.3, -25.7), W(6.6, 4.64, 16.6), {"off": W(0, 0.3, 2.0), "far": 40.0})
 
 

@@ -586,8 +586,9 @@ static func _behind(z: Node3D, k: Kit) -> void:
 	# ... and what comes through the paper, which is white and has no lamp: along the floor, and up the boards across from it
 	z.call("area", W(x1 - 0.05, 1.12, -4.80), W(-1, 0, 0), 0.90, 2.05, Color(1.0, 0.985, 0.95), 1.2, 4.6, {"spec": 0.0, "fog": 0.0, "att": 0.6, "nogi": true})
 	z.call("lights_too", z.call("omni", W(-8.9, 6.9, 4.4), Color(1.0, 0.78, 0.52), 2.8, 5.5, {"fog": 0.0, "spec": 0.12, "att": 1.1, "shadow": true, "cube": true, "casts": Kit.STANDS}), ["s9"])
-	# (the same once more for the stair alone: here one's eye is that of the white room, half shut, and what does for the cupboard is nothing on these boards)
-	z.call("omni", W(-8.9, 6.9, 4.4), Color(1.0, 0.78, 0.52), 4.4, 5.8, {"nogi": true, "fog": 0.0, "spec": 0.0, "att": 0.9, "shadow": true, "cube": true, "casts": Kit.STANDS, "name": "Head8"})
+	# (and down the stair alone: here one's eye is that of the white room, half shut, and what does for the cupboard is nothing on these boards. A cone, and everything throws its shadow
+	# in it: a round lamp whose shadow knows only the walls lit the white room's corner through the paper)
+	z.call("spot", W(-8.9, 7.2, 5.1), W(-8.9, 3.2, -1.2), Color(1.0, 0.78, 0.52), 7.0, 9.5, 36.0, {"nogi": true, "fog": 0.0, "spec": 0.0, "att": 0.7, "edge": 0.6, "shadow": true, "name": "Head8"})
 
 
 ## a broom as they are here: no stick, but reeds as long as an arm and a half, bound in three places into a grip, and sewn out flat into a fan (part; it stands on the fan, its flat to +z)
