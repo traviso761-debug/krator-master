@@ -59,6 +59,7 @@ var _over_place: Dictionary = {}
 var _acc := 0.0
 var _mouse_mode := Input.MOUSE_MODE_VISIBLE
 var _been_open := false
+var _had_3d := true
 
 
 static func attach(parent: Node, p_source: Callable) -> CanvasLayer:
@@ -123,6 +124,9 @@ func open_map() -> bool:
 	_say.text = ""
 	_title.text = str(src.get("title"))
 	_hint.text = str(src.call("hint"))
+	# the map covers the window: the world behind it is not drawn while it is open (its sim runs on)
+	_had_3d = not get_viewport().disable_3d
+	get_viewport().disable_3d = true
 	_mouse_mode = Input.mouse_mode
 	if _mouse_mode != Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -139,6 +143,8 @@ func close_map() -> void:
 		return
 	is_open = false
 	visible = false
+	if _had_3d:
+		get_viewport().disable_3d = false
 	_want.clear()
 	_press = Vector2.INF
 	if _mouse_mode != Input.MOUSE_MODE_VISIBLE:
@@ -147,6 +153,8 @@ func close_map() -> void:
 
 
 func _exit_tree() -> void:
+	if is_open and _had_3d:
+		get_viewport().disable_3d = false
 	for id: int in _busy.values():
 		KWorkers.join(id, "region map tile")
 	_busy.clear()

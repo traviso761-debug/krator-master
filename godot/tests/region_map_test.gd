@@ -35,7 +35,6 @@ func _initialize() -> void:
 		if a.begins_with("--map="):
 			which = a.trim_prefix("--map=")
 	var path: String = {"sphere": "res://xanadu_sphere.tscn", "open": "res://xanadu_open.tscn", "esper": "res://esper.tscn", "girder": "res://girder.tscn"}[which]
-	root.size = Vector2i(1600, 900)          # (a headless window is 64 pixels a side)
 	scene = (load(path) as PackedScene).instantiate()
 	root.add_child(scene)
 
@@ -120,6 +119,10 @@ func _run() -> void:
 	await key(KEY_M)
 	ok("M shuts it", not bool(map.get("is_open")))
 	await key(KEY_M)
+	# a headless window is 64 pixels a side and stays so: the map given a real one's
+	for c: Control in [map.get("view"), map.get("over")]:
+		c.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		c.size = Vector2(1600.0, 900.0)
 	await _view_checks()
 	await _dev_checks(mp)
 	if scene.get("game_mode") != null:

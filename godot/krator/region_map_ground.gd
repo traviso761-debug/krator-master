@@ -104,7 +104,7 @@ func _same(ia: int, ja: int, ib: int, jb: int, n: int, row: bool) -> bool:
 		var k := q * (n - 1) / 39
 		var a := _wide_h(k, ja) if row else _wide_h(ia, k)
 		var b := _wide_h(k, jb) if row else _wide_h(ib, k)
-		if absf(a - b) > 0.3:
+		if absf(a - b) > 1.0:             # (the repeated rows drift by up to 0.6 m: the open Xanadu's south)
 			return false
 	return true
 

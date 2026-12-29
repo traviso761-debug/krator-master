@@ -13,7 +13,7 @@ static var home_hub := ""                 # ... and the quadrant it was opened f
 static var home_redirect_done := false    # a plain launch of the Gallery is shown the home screen first, once a run
 
 ## the scenes with a party to command (krator/game_mode.gd attached): where the menus' Party choice means something
-const PARTY_SCENES := ["res://girder.tscn", "res://mavs_refuge.tscn", "res://party_yard.tscn", "res://xanadu_sphere.tscn"]
+const PARTY_SCENES := ["res://girder.tscn", "res://mavs_refuge.tscn", "res://party_yard.tscn", "res://xanadu_sphere.tscn", "res://xanadu_open.tscn"]
 
 ## scenes that are the menus themselves, or a tool with no place to look at: every other scene at the project's root has a card
 const MENU_SCENES := ["home", "gallery", "demo_launcher", "loading", "main"]

@@ -76,7 +76,8 @@ func _data_checks() -> void:
 	ok("the first origin is History Monk Novice", not KOrigins.all().is_empty() and str((KOrigins.all()[0] as Dictionary).get("id", "")) == NOVICE and str(o.get("name", "")) == "History Monk Novice")
 	ok("... its text the owner's, word for word", str(o.get("text", "")) == TEXT)
 	var loc: Dictionary = o.get("location", {})
-	ok("... it starts at Longsong (the Oidong valley's longsong station)", str(loc.get("station", "")) == "longsong" and ResourceLoader.exists(str(loc.get("scene", ""))) and str(loc.get("label", "")).begins_with("Longsong"))
+	ok("... it starts at Longsong (in Greater Xanadu, on its drawn ground)", str(loc.get("station", "")) == "longsong" and ResourceLoader.exists(str(loc.get("scene", ""))) and str(loc.get("label", "")).begins_with("Longsong")
+		and str(loc["scene"]) == "res://xanadu_open.tscn" and (loc["args"] as Array) == ["--drawn"])
 	ok("negative: an unknown origin is none", KOrigins.get_origin("nope").is_empty())
 	# any people, either body: the origin's clothes, the look kept
 	var base := PlayerAvatar.sanitize_preset({"id": "t_monk", "name": "Ayo Test", "culture": "xanadu", "gender": "male", "skin": "#5a3a24", "seed": 77})
@@ -112,6 +113,24 @@ func _data_checks() -> void:
 	ok("... the picker's gear lines name them", " ".join(KOrigins.gear_lines(NOVICE, "male")).contains("White belt") and " ".join(KOrigins.gear_lines(NOVICE, "male")).contains("Novice's Saffron Monastic Shirt"))
 
 
+	# the caravaneer (the owner, 2026-12-29: "add a caravaneer origin that starts in the caravanserai of erewhon")
+	var c := KOrigins.get_origin("caravaneer")
+	var cl: Dictionary = c.get("location", {})
+	ok("the caravaneer starts in Erehwon's caravanserai, in Greater Xanadu", str(cl.get("station", "")) == "erehwon" and str(cl.get("scene", "")) == "res://xanadu_open.tscn"
+		and str(cl.get("label", "")).contains("caravanserai") and str((cl.get("spot", {}) as Dictionary).get("town", "")) == "erehwon")
+	var drawn := true
+	for g2: String in ["male", "female"]:
+		for sl2: Variant in (c["gear"][g2] as Dictionary):
+			var pid2 := str(c["gear"][g2][sl2])
+			if not (KItems.has_item(pid2) and str(KItems.get_item(pid2).get("slot", "")) == str(sl2) and FileAccess.file_exists("res://data/characters/pieces/mpfb_%s/%s.glb" % [g2, pid2])):
+				drawn = false
+				print("  missing: ", pid2)
+	ok("... in a caravan's clothes, items and drawn on both bodies", drawn and (c["gear"]["male"] as Dictionary).size() == 6)
+	var inv2 := KInventory.new(44.0)
+	ok("... with tea, food, water, bandages and a yak", KOrigins.fill_inventory(inv2, "caravaneer") == 0 and inv2.count("tea_brick") == 6 and inv2.count("ration") == 6
+		and inv2.count("waterskin") == 1 and inv2.count("bandage") == 3 and (c.get("beasts", []) as Array) == ["yak"])
+
+
 func _save_checks() -> void:
 	var p := PlayerAvatar.sanitize_preset({"id": "t_save", "name": "Tashi Test", "culture": "historians", "gender": "male", "seed": 5})
 	var rec := KGame.new_game(p, NOVICE)
@@ -137,7 +156,8 @@ func _save_checks() -> void:
 	KratorGalleryNav.pending_entry = {"id": "oidong"}
 	ok("negative: a page opened from the gallery is no game", KGame.for_scene().is_empty())
 	KratorGalleryNav.pending_entry = KGame.entry_of(rec)
-	ok("the game's place opens into it (entry %s, %s)" % [str(KGame.entry_of(rec)["id"]), str(KGame.entry_of(rec)["scene"])], KGame.for_scene() == rec and str(KGame.entry_of(rec)["scene"]) == "res://oidong.tscn" and KGame.station_or("x") == "longsong")
+	ok("the game's place opens into it (entry %s, %s)" % [str(KGame.entry_of(rec)["id"]), str(KGame.entry_of(rec)["scene"])], KGame.for_scene() == rec and str(KGame.entry_of(rec)["scene"]) == "res://xanadu_open.tscn"
+		and (KGame.entry_of(rec)["args"] as Array) == ["--drawn"] and KGame.station_or("x") == "longsong")
 	KGame.current = {}
 	KratorGalleryNav.pending_entry = {}
 

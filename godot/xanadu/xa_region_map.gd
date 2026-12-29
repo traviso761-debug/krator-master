@@ -19,7 +19,24 @@ func prepare() -> void:
 	_plan_rows = _towns_laid()
 
 
+## party mode's (xanadu/xa_party_mode.gd): the marker is the leader's, a click sends the party
+func is_game() -> bool:
+	return scene.get("party_mode") != null and bool((scene.get("party_mode") as Node).call("active"))
+
+
+func route() -> PackedVector2Array:
+	return (scene.get("party_mode") as Node).call("map_route") if is_game() else PackedVector2Array()
+
+
+func click(xz: Vector2, shift: bool, place: Dictionary) -> Dictionary:
+	if is_game():
+		return {"say": str((scene.get("party_mode") as Node).call("map_go", place.get("p", xz))), "close": false}
+	return dev_click(xz, shift, place)
+
+
 func viewer() -> Array:
+	if is_game():
+		return (scene.get("party_mode") as Node).call("map_viewer")
 	var mp: Node = scene.get("map_pins")
 	var cam: Camera3D = scene.get("cam")
 	if mp == null or cam == null:
@@ -34,6 +51,8 @@ func dots() -> Array:
 
 
 func hint() -> String:
+	if is_game():
+		return "PARTY   Click: send the party there on foot (round the water, by the roads)   ·   Drag: look about   ·   Wheel: zoom"
 	return "DEV   Click: move the camera there (a named place: its view)   ·   Shift+click: drop a pin   ·   Drag: look about   ·   Wheel: zoom"
 
 

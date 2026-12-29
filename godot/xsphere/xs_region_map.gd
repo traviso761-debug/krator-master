@@ -84,7 +84,7 @@ func places() -> Array:
 		var s: Dictionary = s_v
 		var c: Array = s.get("center_px", [])
 		if c.size() == 2:
-			out.append({"p": sphere.call("px_to_world", float(c[0]), float(c[1])), "name": str(s.get("name", s.get("id", ""))), "rank": 0,
+			out.append({"p": sphere.call("px_to_world", float(c[0]), float(c[1])), "name": short_name(str(s.get("name", s.get("id", "")))), "rank": 0,
 				"col": Color(0.72, 0.88, 0.96), "view": {}})
 	return out
 
@@ -127,6 +127,11 @@ func hint() -> String:
 	return "DEV   Click: move the camera there   ·   Drag: look about   ·   Wheel: zoom"
 
 
+static func _spline(t: float) -> PackedFloat32Array:
+	var u := 1.0 - t
+	return PackedFloat32Array([u * u * u / 6.0, (3.0 * t * t * t - 6.0 * t * t + 4.0) / 6.0, (3.0 * u * u * u - 6.0 * u * u + 4.0) / 6.0, t * t * t / 6.0])
+
+
 ## a tile from the 2 km samples (read only: the scene fills them once, before the map can open)
 func paint(lv: int, i: int, j: int) -> Image:
 	var cell: float = cells[lv]
@@ -135,16 +140,32 @@ func paint(lv: int, i: int, j: int) -> Image:
 	H.resize(nb * nb)
 	var W := PackedByteArray()
 	W.resize(TILE * TILE)
+	# each column's four samples and their weights (a cubic B-spline: straight lines between 2 km samples light up as stairs)
+	var ci := PackedInt32Array()
+	var cw := PackedFloat32Array()
+	for a in nb:
+		var gx := clampf((i * cell * TILE + (a - 0.5) * cell) / _m, 0.0, _nx - 1.001)
+		for q in 4:
+			ci.append(clampi(int(gx) + q - 1, 0, _nx - 1))
+		cw.append_array(_spline(gx - int(gx)))
 	for b in nb:
 		var fz := clampf((j * cell * TILE + (b - 0.5) * cell) / _m, 0.0, _nz - 1.001)
 		var z0 := int(fz)
 		var tz := fz - z0
+		var wz := _spline(tz)
+		var row := PackedFloat32Array()
+		row.resize(nb)
+		for r in 4:
+			var ro := clampi(z0 + r - 1, 0, _nz - 1) * _nx
+			for a in nb:
+				var k := a * 4
+				row[a] += wz[r] * (_H[ro + ci[k]] * cw[k] + _H[ro + ci[k + 1]] * cw[k + 1] + _H[ro + ci[k + 2]] * cw[k + 2] + _H[ro + ci[k + 3]] * cw[k + 3])
 		for a in nb:
 			var fx := clampf((i * cell * TILE + (a - 0.5) * cell) / _m, 0.0, _nx - 1.001)
 			var x0 := int(fx)
 			var tx := fx - x0
 			var o := z0 * _nx + x0
-			H[b * nb + a] = lerpf(lerpf(_H[o], _H[o + 1], tx), lerpf(_H[o + _nx], _H[o + _nx + 1], tx), tz)
+			H[b * nb + a] = row[a]
 			if a > 0 and b > 0 and a <= TILE and b <= TILE:
 				var w := lerpf(lerpf(_W[o], _W[o + 1], tx), lerpf(_W[o + _nx], _W[o + _nx + 1], tx), tz)
 				W[(b - 1) * TILE + a - 1] = 1 if w > 0.5 else 0

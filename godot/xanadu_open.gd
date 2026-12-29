@@ -240,6 +240,13 @@ func _parse_cli_args() -> void:
 			cloud_quality = a.get_slice("=", 1)
 		elif a.begins_with("--look-region="):
 			look_region = a.get_slice("=", 1)
+	game = KGame.for_scene()
+	if not game.is_empty():
+		drawn = true
+		if game.get("hour") != null:
+			_cli_hour = float(game["hour"])
+		if game.get("day") != null:
+			_cli_day = float(game["day"])
 
 
 ## the sky (esper.gd's) dressed in the sphere's look
@@ -1373,6 +1380,11 @@ static func station_keep_rects(anchor_node: Node3D) -> Array:
 	return out
 
 func _start_point() -> Vector2:
+	if not game.is_empty():
+		if _game_at.is_empty():
+			_game_at = XaPartyMode.game_spot(self, game)
+		if not _game_at.is_empty():
+			return _game_at["at"]
 	if _cli_start != "":
 		if _cli_start.contains(","):
 			return Vector2(float(_cli_start.get_slice(",", 0)), float(_cli_start.get_slice(",", 1)))
@@ -1422,13 +1434,26 @@ func _apply_initial_view() -> void:
 		var o: Vector2 = region.get("origin") if region != null else Vector2.ZERO
 		var st := _start_point()
 		_cli_walk = Vector2(st.x - o.x, st.y - o.y)
+	if not _game_at.is_empty():
+		_cli_yaw = float(_game_at["yaw"])
 	super._apply_initial_view()
+	_setup_party()
 
 
 ## the ground under a local-frame point (every esper.gd caller passes local metres)
 ## THE MAP AND THE PINS (xanadu/xa_map_pins.gd): the host's minimap painted from the ground round the eye, and the owner's pins
 ## (double-click the ground; K the list), saved to openworld/xanadu-sphere/pins.json. --no-map leaves the map blank
 var map_pins: Node = null
+
+
+## PARTY MODE (xanadu/xa_party_mode.gd): F9, or the menus' Dev / Party switch; a game begun here (krator/kgame.gd: the
+## caravaneer at Erehwon's caravanserai, the novice at Longsong) opens in it. --no-party leaves it out
+const XaPartyMode := preload("res://xanadu/xa_party_mode.gd")
+const KGame := preload("res://krator/kgame.gd")
+var party_mode: Node3D = null
+var game_mode: KGameMode = null
+var game: Dictionary = {}
+var _game_at: Dictionary = {}
 
 
 var air_gauges: Control = null
@@ -1462,6 +1487,24 @@ func _setup_hud() -> void:
 	map_pins.call("setup", self)
 
 
+func _setup_party() -> void:
+	if region == null or not metrics.get("ground_loaded", false) or OS.get_cmdline_user_args().has("--no-party"):
+		return
+	party_mode = XaPartyMode.new()
+	add_child(party_mode)
+	party_mode.call("setup", self)
+	var dev: Array = [polity_hud]
+	if host != null:
+		dev.append(host.get("ui"))
+	if map_pins != null:
+		dev.append(map_pins.get("markers"))
+	party_mode.call("attach_mode", dev, "dev")
+	game_mode = party_mode.get("gm")
+	if not game.is_empty():
+		party_mode.call("start_game", game)
+		game_mode.set_game(true)
+
+
 ## the whole drawn world on M (krator/region_map.gd finds this)
 var _region_map_src: RefCounted = null
 
@@ -1476,6 +1519,10 @@ func region_map_source() -> RefCounted:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if dev_notes != null and bool(dev_notes.get("is_open")):
+		return
+	if party_mode != null and bool(party_mode.call("active")):
+		if bool(party_mode.call("handle_input", ev)):
+			get_viewport().set_input_as_handled()
 		return
 	if weather_ctl != null and bool(weather_ctl.call("handle_input", ev)):
 		get_viewport().set_input_as_handled()
@@ -1494,6 +1541,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _physics_process(dt: float) -> void:
 	if dev_notes != null and bool(dev_notes.get("is_open")):
 		return
+	if party_mode != null and bool(party_mode.call("active")):
+		return                                    # (the walker and the camera are the party's)
 	if strongbow != null and walker != null:
 		strongbow.call("let_through", walker)     # in a house in the hillside: the hill is not there
 	super._physics_process(dt)
@@ -1546,6 +1595,8 @@ var _noise_o := Vector2(INF, INF)
 
 
 func _rebase_locals() -> void:
+	if party_mode != null and bool(party_mode.call("fighting")):
+		return                                    # (not under a fight: its blows and fallen are in this frame)
 	var eye: Vector3 = cam.global_position
 	var delta: Vector3 = region.call("maybe_rebase", eye)
 	if delta == Vector3.ZERO:
@@ -1701,6 +1752,8 @@ func gate_sites() -> void:
 
 
 func _process(dt: float) -> void:
+	if party_mode != null and bool(party_mode.call("active")) and not (dev_notes != null and bool(dev_notes.get("is_open"))):
+		party_mode.call("frame", dt)
 	if not perf_skip.has("super"):
 		super._process(dt)
 	if region == null or cam == null or not metrics.get("ground_loaded", false):
