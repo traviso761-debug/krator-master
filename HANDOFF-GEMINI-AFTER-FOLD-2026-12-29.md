@@ -109,8 +109,8 @@ this order:
 3. `python tools/test_all.py --nightly --no-build --timeout 3600`, inside one lane (`--stall 90`), with `$env:GODOT` set to `<godot>`: the lints, the node tests
    and 85 of the Godot tests. Steps it starts take no second lane. A step without its file says COULDN'T CHECK.
 
-The full `test_all.py --nightly`, which also rebuilds every web page and wants another 9 GB of LFS files, is due before the branch goes into `main`. Leave
-it to that day unless the owner asks for it now.
+Not without `--no-build`: that rebuilds every web page first and wants another 9 GB of LFS files. 545 page builds are behind their sources, nearly all of them
+on `main` too, and the owner retired their rebuild on 14 December.
 
 **Judge a failure against the same test in a checkout of `main`** before calling it the fold's. These fail on `main` too, and not for want of a file:
 

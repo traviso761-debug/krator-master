@@ -573,8 +573,9 @@ What the joined tree showed and no branch had written down. "`main` too" means t
   1. Copy both bodies' `anims.glb` away, then rebuild the git-ignored pieces: `append_clips.py --kinds ringsea_throne
      climb_date_palm_harvest banquet_recline_toast cflit_trench_breaststroke_glide` (`core/charactermodels/README.md`, "Files") and
      `merge_native_overlay.py --base-only` (`core/charactermodels/KNOWN_ISSUES.md`).
-  2. `python tools/test_all.py --nightly`. Without `--nightly` it runs no Godot test. One step fails on `main` (f044f8ed1) too:
-     `check_budgets` (the page of `kits/shumari` is over its cap).
+  2. `python tools/test_all.py --nightly --no-build`. Without `--nightly` it runs no Godot test, and with it 85 of the 538; without `--no-build`
+     it rebuilds every web page first. One step fails on `main` (f044f8ed1) too: `check_budgets` (the page of `kits/shumari` is over its cap).
+     Then `docs/archive/fold-tests-to-repeat-2026-12-29.txt`: the 220 that had a failing check in the cloud or were cut short.
   3. The ones that are in no list, each through a lane: `godot_native_kits_test`, `phase1_pbr_bevel_test`, `outlaw_heroes_test`,
      `chain_sway_test`, `kchar_test` (all in `godot/tests/character/`), `seats_test`, `skyroost_test`, `kyrene_people_test`. Judge a
      failure against the same test on `main`.
