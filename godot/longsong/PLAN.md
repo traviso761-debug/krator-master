@@ -7,6 +7,8 @@ hamlets' tax); the hamlets redesigned, each with one landmark, spread more widel
 the palace; a week with a martial demonstration on Vensḍē (Wednesday) and a day of meditation on Tarsḍē (Thursday); pilgrims,
 dignitaries, operatives; the quarterly Gifts; no hungry monks; things to use everywhere; a library worth reading.
 
+**The work was paused on 2026-12-29: what is finished, what is not, and how to take it up again is in `wip/README.md`.**
+
 This file is the design. What is built and how it is run is in `README.md`; what was learned is in `NOTES.md`. The plan as data,
 with its audit, is `ls_plan.gd`: where this file and the data differ, the data is right. Lore made for this build and not yet the
 owner's is marked *proposed*.
