@@ -17,6 +17,7 @@ const CB_BOX := Vector2(913.0, 1042.0)    # the Catch-Bowl data's box corner (5.
 const TWINS_PINS := {                       # the Twins' pages' 5.1 pins (bake_biome_mask.py _TW_PAGE)
 	"route-a-choke-portal": Vector2(980, 1467), "route-b-catch-lookout": Vector2(1056, 1462), "route-b-brazier": Vector2(1016, 1479),
 	"erebus-rime-twin": Vector2(1042, 1498), "shroud-vale": Vector2(968, 1442), "trap-red-cistern": Vector2(992, 1465)}
+const CARAVAN_TOL := 1.6                    # a caravan's track is laid on the ground every 6 m: so far from it in between
 const SEAT_TOL := 1.6                       # a seated element's base within this of the drawn ground under it (m)
 const ON_DECK := {                          # station/element -> the set piece (name contains) whose deck it stands on
 	"trap-red-cistern/TradeCargoStage": "RedCisternAmbushCourt"}
@@ -292,8 +293,39 @@ func _audit(ts: Node) -> void:
 	ok("  negative: each lifted 4 m (past the tolerance either side) is caught", lifted_caught == n_seat, "%d of %d, missed %s" % [lifted_caught, n_seat, str(uncaught)])
 	ok("the Tally Hall's pieces and the skylight ladder stand inside the range, under the drawn ground (Tube A1)", n_hall > 0 and hall_under == n_hall,
 		"%d of %d under" % [hall_under, n_hall])
+	# the stations' caravans walk at their stations (2026-12-29: their tracks, laid in the station's frame, were read in the world's)
+	var wide: Array = []
+	var n_walk := 0
+	var n_far := 0
+	for sid: String in (ts.get("looks") as Dictionary).keys():
+		var look_c: Node3D = ts.get("looks")[sid]
+		if look_c.get("_living") == null:
+			continue
+		var g_box: Vector4 = look_c.get_meta("gate_box") if look_c.has_meta("gate_box") else Vector4(-900.0, -900.0, 900.0, 900.0)
+		for nd: Node3D in (look_c.get("_living") as Object).call("caravan_nodes"):
+			var in_look := look_c.to_local(nd.global_position)
+			var q: Vector3 = (ts as Node3D).to_local(nd.global_position)
+			n_walk += 1
+			if in_look.x < g_box.x - 40.0 or in_look.x > g_box.z + 40.0 or in_look.z < g_box.y - 40.0 or in_look.z > g_box.w + 40.0:
+				wide.append("%s/%s %.0f m off" % [sid, nd.name, Vector2(in_look.x, in_look.z).length()])
+			elif absf(q.y - maxf(float(region.call("height_at", q.x, q.z)), _water_y(region, q))) > CARAVAN_TOL and not SEAT_EXEMPT.has(sid):
+				wide.append("%s/%s %+.1f m" % [sid, nd.name, q.y - float(region.call("height_at", q.x, q.z))])
+			# (as they were: what is their place in the station taken for a place in the world)
+			var was: Vector3 = look_c.to_local(in_look)
+			n_far += int(was.x < g_box.x - 40.0 or was.x > g_box.z + 40.0 or was.z < g_box.y - 40.0 or was.z > g_box.w + 40.0)
+	if n_walk == 0:
+		print("  note: no caravan is drawn: the animals' pack is not here (git lfs pull --include=\"godot/data/vehicles/*\")")
+	else:
+		ok("the stations' caravans walk on their stations' ground", wide.is_empty(), "%d beasts, carts and leaders, off: %s" % [n_walk, str(wide.slice(0, 12))])
+		ok("  negative: their places taken for the world's are off", n_far == n_walk, "%d of %d" % [n_far, n_walk])
 	for nt: Variant in ts.get("notes"):
 		print("  note: ", nt)
+
+
+## the water a station's caravan wades through: its lake's level, or none
+func _water_y(region: RefCounted, q: Vector3) -> float:
+	var L: Dictionary = region.call("lake_at", q.x, q.z)
+	return float(L["level"]) if not L.is_empty() else -INF
 
 
 func _find(look: Node3D, nm: String) -> Node3D:

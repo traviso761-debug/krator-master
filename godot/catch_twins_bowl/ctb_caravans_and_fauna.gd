@@ -222,6 +222,7 @@ func ensure_spawner(parent: Node3D) -> KratorCaravanSpawner:
 	if _spawner == null or not is_instance_valid(_spawner):
 		_spawner = KratorCaravanSpawner.make()
 		_spawner.name = "CtbCaravanAndFaunaSpawner"
+		(_spawner as KratorCaravanSpawner).own_frame = true      # the tracks below are the station's, which the open world stands elsewhere
 	if _spawner.get_parent() != parent and parent != null:
 		if _spawner.get_parent() != null:
 			_spawner.get_parent().remove_child(_spawner)
@@ -1298,6 +1299,21 @@ func build_steam_or_flame_plume(
 # 6. PER-FRAME LIVE CARAVAN, FAUNA & GEOTHERMAL ANIMATION STEP
 # ==============================================================================
 
+## every beast and cart of its caravans, and whoever walks ahead of one: what a test looks for on the station's ground
+func caravan_nodes() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	var rigs: Array = _halted_beasts.map(func(hb: Dictionary) -> Dictionary: return hb["rig"])
+	for cv: Dictionary in _convoys:
+		rigs.append_array((cv["rigs"] as Array).map(func(r: Dictionary) -> Dictionary: return r["rig"]))
+		if cv.get("lead_walker") != null and is_instance_valid(cv["lead_walker"]):
+			out.append(cv["lead_walker"])
+	for rig: Dictionary in rigs:
+		for part: String in ["beast_root", "beast2_root", "trailer_root"]:
+			if rig.get(part) != null and is_instance_valid(rig[part]):
+				out.append(rig[part])
+	return out
+
+
 func step(dt: float, sampler: RefCounted, _cam_pos: Vector3) -> void:
 	if dt <= 0.0:
 		return
@@ -1332,7 +1348,7 @@ func step(dt: float, sampler: RefCounted, _cam_pos: Vector3) -> void:
 				var smp := KratorCaravanSpawner._sample_polyline(pts, ws, false)
 				var wp := smp["pos"] as Vector3
 				var wt := (smp["tan"] as Vector3) * dir
-				walker.global_transform = Transform3D(Basis(Vector3.UP, atan2(wt.x, wt.z)), wp)
+				walker.transform = Transform3D(Basis(Vector3.UP, atan2(wt.x, wt.z)), wp)      # (a child of the station's root, as the track is)
 
 		# 2. Advance idle grazing clips on halted oasis/campground caravans
 		for hb_v: Variant in _halted_beasts:

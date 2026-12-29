@@ -1429,6 +1429,13 @@ static var _proto_cache: Dictionary = {}   # "<glb_path>::<node_name>" -> pruned
 
 var active_rigs: Array = []
 
+## THE TRACKS' FRAME. pose_along_polyline takes its track in the world's frame. A station's builder lays its tracks in the
+## station's own frame, which is the world's on the station's own page and somewhere else in the open world: with `own_frame`
+## the tracks (and a pole pair's `ground`) are read in this node's frame, wherever its parents stand. (2026-12-29: the Twins',
+## the Catch's and the Bowl's caravans and the Devisers' pack mules stood round the open world's origin, tens of kilometres
+## from their stations.)
+var own_frame := false
+
 
 static func make() -> Node3D:
 	var spawner := new()
@@ -1951,6 +1958,17 @@ static func _get_node_world_or_local_pos(n: Node3D, stop_at: Node3D = null) -> V
 	return xf.origin
 
 
+## a transform of the track's frame, given to a node of a rig
+func _put(n: Node3D, xf: Transform3D) -> void:
+	_set_node_world_or_local(n, global_transform * xf if own_frame and is_inside_tree() and n != null and n.is_inside_tree() else xf)
+
+
+## where a node of a rig stands, in the track's frame
+func _where(n: Node3D, stop_at: Node3D) -> Vector3:
+	var p := _get_node_world_or_local_pos(n, stop_at)
+	return to_local(p) if own_frame and is_inside_tree() and n != null and n.is_inside_tree() else p
+
+
 ## Advances a spawned beast's AnimationPlayer by hand: its move clip at a rate set by the speed, its idle when still
 func _advance_beast_anim(beast: Dictionary, speed_mps: float, dt: float) -> void:
 	var ap := beast.get("anim_player") as AnimationPlayer
@@ -1988,7 +2006,7 @@ func pose_along_polyline(rig: Dictionary, pts_3d: PackedVector3Array, dist_s: fl
 	var b_pitch := atan2(b_tan.y, maxf(horiz_len, 1e-4))
 	var b_basis := Basis(Vector3.UP, b_yaw) * Basis(Vector3.RIGHT, -b_pitch)
 	# a pole pair (_hitch_pair): the track is the point between the two, each beast abreast of it on its own ground
-	# (rig["ground"], a Callable(x, z) -> y in the rig's world, when the caller gives one)
+	# (rig["ground"], a Callable(x, z) -> y in the track's frame, when the caller gives one)
 	var pair: Array = rig.get("pair_offsets", []) as Array
 	var beast2: Dictionary = rig.get("beast2", {}) as Dictionary
 	var b2_root := rig.get("beast2_root") as Node3D
@@ -1999,10 +2017,10 @@ func pose_along_polyline(rig: Dictionary, pts_3d: PackedVector3Array, dist_s: fl
 			var bp := b_pos + Basis(Vector3.UP, b_yaw) * (pair[i] as Vector3)
 			if ground.is_valid():
 				bp.y = float(ground.call(bp.x, bp.z))
-			_set_node_world_or_local(roots[i] as Node3D, Transform3D(b_basis, bp))
+			_put(roots[i] as Node3D, Transform3D(b_basis, bp))
 		_advance_beast_anim(beast2, speed_mps, dt)
 	else:
-		_set_node_world_or_local(beast_root, Transform3D(b_basis, b_pos))
+		_put(beast_root, Transform3D(b_basis, b_pos))
 
 	# Advance rigged fauna AnimationPlayer manually (`walk` / `fly` / `idle_graze`)
 	_advance_beast_anim(beast, speed_mps, dt)
@@ -2022,7 +2040,7 @@ func pose_along_polyline(rig: Dictionary, pts_3d: PackedVector3Array, dist_s: fl
 
 	var hitch_sock := beast.get("hitch_socket") as Node3D
 	var container := rig.get("container") as Node3D
-	var hitch_world := _get_node_world_or_local_pos(hitch_sock, container) if hitch_sock != null else (b_pos + b_basis.z * 0.45 + Vector3(0.0, 1.15, 0.0))
+	var hitch_world := _where(hitch_sock, container) if hitch_sock != null else (b_pos + b_basis.z * 0.45 + Vector3(0.0, 1.15, 0.0))
 	if rig.has("pair_hitch") and b2_root != null:
 		# the pole's tip: the point it has between the pair, in the pair's frame
 		hitch_world = b_pos + b_basis * (rig["pair_hitch"] as Vector3)
@@ -2067,7 +2085,7 @@ func pose_along_polyline(rig: Dictionary, pts_3d: PackedVector3Array, dist_s: fl
 	var yaw_off := float(trl.get("yaw_offset", 0.0))
 	var pitch_sign := -1.0 if absf(yaw_off) < 1.5 else 1.0
 	var t_basis := Basis(Vector3.UP, t_yaw + yaw_off) * Basis(Vector3.RIGHT, pitch_sign * final_pitch)
-	_set_node_world_or_local(trl_root, Transform3D(t_basis, t_pos))
+	_put(trl_root, Transform3D(t_basis, t_pos))
 
 	# Each wheel turns by the distance it rolled over its own radius (backwards when backing, the outer wheel more in a turn)
 	KWheeled.spin_wheels(kin, wrig)

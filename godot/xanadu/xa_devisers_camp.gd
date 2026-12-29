@@ -1613,6 +1613,7 @@ func _build_pack_mule_caravan() -> void:
 	if FileAccess.file_exists(fg_p) and FileAccess.get_file_as_bytes(fg_p).size() > 2048:
 		caravan_spawner = KratorCaravanSpawnerScript.make()
 		caravan_spawner.name = "MuleCaravanSpawner"
+		caravan_spawner.set("own_frame", true)      # the route is the camp's, which the open world stands elsewhere
 		caravan_root.add_child(caravan_spawner)
 		rigged_ok = true
 
