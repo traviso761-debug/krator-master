@@ -365,6 +365,10 @@ What the joined tree showed and no branch had written down. "`main` too" means t
 - **Ten of Esper's goods have no picture in the inventory** (`main` too; `tests/item_models_test.gd`): flour, fuelwood, iron, charcoal,
   tanbark, yarn, livestock, meat, tallow and bone. `prop_viewer.tscn -- --bake-gaps` draws them where the trade props are on disk; a good
   that has none then needs its row in `godot/data/items/thumb_models.json`.
+- **`tests/destruct/rocket_test.gd` holds the numbers of 5 December** (`main` too): 19,173 triangles in 73 pieces for the Rustic kit's stone house. Since
+  `5f83bca2f` (22 December) it has 28,320 in 79. Read them anew.
+- **The Rustic pack names a texture set that does not exist** (`main` too; `tools/glb_readback.py`): `lib: "procedural/slavic"` marks ornament that is
+  drawn (`kits/highlands/src/71-hl-mat.js`, `71b-hl-motif.js`). Give the check a word for that, or the ornament a set.
 - **`kits/fauna/tests/test-models.js`: three fail** (`main` too): `runnerbird#0`, `dog#0` and `cat#0` lack the anchors `lead`,
   `headRoot` and `tailRoot`.
 - **55 committed pages differ from `PORT-BASELINE.json`** (`main` too). They are pages of the retired HTML side.

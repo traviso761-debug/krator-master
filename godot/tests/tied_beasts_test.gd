@@ -314,14 +314,18 @@ func _negatives() -> void:
 	var tent: CollisionShape3D = s["side_tent_node"].find_children("*", "CollisionShape3D", true, false)[0]
 	beast.global_position = tent.global_position
 	ok("NEG a beast in the side tent is found", str(_faults()["solid"].get(id)).contains("SideTent"), str(_faults()["solid"].get(id)))
+	beast.global_transform = was
 	var house: CollisionShape3D = null
 	for b: Node in scene.find_children("KitBuildingsStaticBody", "StaticBody3D", true, false):
 		if not camp.is_ancestor_of(b):
 			for c: CollisionShape3D in b.find_children("*", "CollisionShape3D", true, false):
 				if house == null or _broad(c) > _broad(house):
 					house = c
-	beast.global_transform = Transform3D(house.global_basis.orthonormalized(), house.global_transform * (house.shape.get_debug_mesh().get_aabb().get_center() * Vector3(1, 0, 1)))
-	ok("NEG a beast in the middle of a house is found", not _faults()["solid"].get(id, []).is_empty(), "%.0f m broad %s" % [_broad(house), _faults()["solid"].get(id)])
+	if house == null:
+		ok("NEG a beast in the middle of a house is found", false, "no house here has its walls: their packs are not there")
+	else:
+		beast.global_transform = Transform3D(house.global_basis.orthonormalized(), house.global_transform * (house.shape.get_debug_mesh().get_aabb().get_center() * Vector3(1, 0, 1)))
+		ok("NEG a beast in the middle of a house is found", not _faults()["solid"].get(id, []).is_empty(), "%.0f m broad %s" % [_broad(house), _faults()["solid"].get(id)])
 	beast.global_transform = was
 	beast.global_position = grounded[1]["brazier_node"].global_position
 	ok("NEG a beast at the fire of another band is found", str(_faults()["camp"].get(id)).contains("the camp on pad %d" % grounded[1]["pad_idx"]), str(_faults()["camp"].get(id)))

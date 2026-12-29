@@ -11,7 +11,6 @@ const KTP := preload("res://krator/kthirdparty.gd")
 const Scatter := preload("res://krator/rocks/krock_scatter.gd")
 const RegionGround := preload("res://krator/eh_region_ground.gd")
 const EhTrails := preload("res://krator/ehighlands_trails.gd")
-const EhOpen := preload("res://ehighlands_open.gd")
 
 var fails: Array = []
 var rep := {}
@@ -75,7 +74,9 @@ func _initialize() -> void:
 		return
 	var trails := EhTrails.new()
 	trails.call("build", null, G)
-	var opts: Dictionary = EhOpen.rock_opts(G, trails)
+	# (loaded now: its weather names the Atmos autoload, and a script given with -s is compiled before the autoloads are there)
+	var eh_open: GDScript = load("res://ehighlands_open.gd")
+	var opts: Dictionary = eh_open.call("rock_opts", G, trails)
 	rep["keep_rects"] = (opts["keep_rects"] as Array).size()
 	rep["keep_discs"] = (opts["keep_discs"] as Array).size()
 	check((opts["keep_rects"] as Array).size() >= 10, "the settlements' seat boxes: %d" % (opts["keep_rects"] as Array).size())
