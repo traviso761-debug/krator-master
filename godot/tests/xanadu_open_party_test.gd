@@ -243,7 +243,7 @@ func _talk_check(s: CanvasLayer) -> void:
 	await walk(16.0)
 	await key(KEY_E)
 	ok("walked up to: E talks", bool((s.get("talk") as CanvasLayer).call("is_open")), "%.1f m" % m.position.distance_to(lead().position))
-	(s.get("talk") as CanvasLayer).call("close")
+	(s.get("talk") as CanvasLayer).call("close_talk")
 
 
 func _caravaneer_case() -> void:
@@ -257,18 +257,20 @@ func _caravaneer_case() -> void:
 	await _wait_mount(scene.get("erehwon_mount"), 150.0)
 	await walk(1.0)
 	print("  the court's floor %.2f m over the land" % (lead().position.y - float(scene.call("height_at", lead().position.x, lead().position.z))))
+	ok("... which is its plinth, 0.6 m, and Dorje on it too", absf(lead().position.y - float(scene.call("height_at", lead().position.x, lead().position.z)) - 0.6) < 0.35
+		and absf(((s.get("people") as Array)[0]["member"] as Node3D).position.y - lead().position.y) < 0.4)
 	ok("the city up round her: she is in no wall", not bool((pm.get("solids") as Object).call("blocked", lead().position)))
 	await _talk_check(s)
 	# the ranges are walls: sent straight at the back of the west one she does not come out through it
 	var xf: Transform3D = (scene.get("erehwon_mount") as RefCounted).get("xf")
 	var inside := at2()
-	var out_w := xf * Vector3(-850.0, 0.0, 88.0)
+	var out_w := xf * Vector3(-850.0, 0.0, 95.0)
 	var party: Node3D = pm.get("party")
 	lead().set("path", [pm.call("to_local2", Vector2(out_w.x, out_w.z))])
 	var crossed := false
 	for _i in 24:
 		await walk(0.5)
-		if town_at().x < -835.5:
+		if town_at().x < -829.0:
 			crossed = true
 			break
 	print("  sent west: at ", town_at())

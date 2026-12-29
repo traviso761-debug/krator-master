@@ -389,6 +389,10 @@ func frame(dt: float) -> void:
 	_lbl_t -= dt
 	if _lbl_t <= 0.0:
 		_lbl_t = 0.25
+		if session != null:
+			for p_v: Variant in session.get("people") as Array:
+				var who: Node3D = (p_v as Dictionary)["member"]        # (a floor come up under them as the town streams in)
+				who.position.y = foot_y(who.position.x, who.position.z, who)
 		line_lbl.text = _world_line()
 
 
