@@ -627,7 +627,7 @@ static func _library(z: Node3D) -> void:
 	for q: Array in [[6.4, -9.5, 0.0], [-7.4, 9.5, PI], [14.5, -3.6, -PI * 0.5]]:
 		k.put(Craft.ladder(k, 3.7, 0.55), Transform3D(Basis(Vector3.UP, q[2]), Rooms.p3(r, q[0], 0.0, q[1])))
 	var own := {"role": {"role": "eve", "by": 0.30}, "fog": 0.4}
-	for q: Array in [[-13.5, -7.0, "horn", {"s": 1.6}], [-13.5, 7.0, "gourd", {"s": 1.5}], [13.9, -7.0, "bowl", {"r": 0.24}], [13.9, 7.0, "hoop", {"r": 0.24, "n": 4}], [-5.0, -9.0, "star", {"r": 0.22, "key": "bron"}], [5.0, -9.0, "bowl", {"r": 0.20, "stone": "al.r"}], [-7.6, 9.0, "hoop", {"r": 0.20, "n": 3, "key": "iron"}], [0.0, 9.0, "horn", {"s": 1.3}], [7.6, 9.0, "gourd", {"s": 1.8}]]:      # (each reader brings their own)
+	for q: Array in [[-13.5, -7.0, "horn", {"s": 1.6}], [-13.5, 7.0, "gourd", {"s": 1.5}], [13.9, -7.0, "bowl", {"r": 0.24}], [13.9, 7.0, "hoop", {"r": 0.24, "n": 4}], [13.6, 0.0, "hoop", {"r": 0.36, "n": 6, "key": "bron"}], [-5.0, -9.0, "star", {"r": 0.22, "key": "bron"}], [5.0, -9.0, "bowl", {"r": 0.20, "stone": "al.r"}], [-7.6, 9.0, "hoop", {"r": 0.20, "n": 3, "key": "iron"}], [0.0, 9.0, "horn", {"s": 1.3}], [7.6, 9.0, "gourd", {"s": 1.8}]]:      # (each reader brings their own)
 		Sets.hung(z, r, q[2], q[0], q[1], GY - 0.26, 1.0, 3.2, 8.5, (q[3] as Dictionary).merged(own))
 	for q: Array in [[-11.2, -6.2], [11.2, -6.2], [-11.2, 6.2], [11.2, 6.2]]:
 		Sets.hung(z, r, "star", q[0], q[1], 10.0, 2.3, 2.4, 9.0, {"r": 0.30, "key": "bron", "role": {"role": "eve", "by": 0.35}, "fog": 0.4})

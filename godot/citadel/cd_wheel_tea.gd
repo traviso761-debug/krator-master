@@ -9,6 +9,8 @@ const Sets := preload("res://citadel/cd_sets.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
+const Flow := preload("res://citadel/cd_flow.gd")
+const Joiner := preload("res://citadel/cd_joiner.gd")
 const X0 := 9.5
 const X1 := 22.0
 const TUB := Vector3(21.36, 0.0, -6.34)
@@ -429,7 +431,84 @@ static func stool(k: Cd) -> String:
 
 ## Water for it, from the wall: a slab of white stone cut in scales, and the water comes down over it as thin as a cloth, into a trough one can put a can under
 static func _spring(z: Node3D, r: Dictionary) -> void:
-	Rooms.furnish(z, r, [["xanadu_court_wall_fountain", 0.0, -6.7, 0.0]], {"lacquer": "wal", "stone": "marm", "tile": "serp", "ceramic": "serp"})
+	var k: Cd = z.k
+	Sets.on(z, r, 0, func(_L: float) -> void:
+		# what it is let into: green stone, with the head the doors have, and a line round it
+		var back := Cd.outline("persian", 1.56, 2.62, 12)
+		k.plate("serp", back, 0.085)
+		k.rule("serp", Cd.up3(back, 0.085), Cd.up3(back, 0.0), 1.0, false, 0.75)
+		var line := Cd.up3(Cd.moved(Cd.outline("persian", 1.40, 2.50, 12), v2(0, 0.02)), 0.087)
+		k.tube("bron", line, 0.0065, 6)
+		# the lip it comes over: a gutter of bronze, as wide as the slab
+		k.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0, 2.03, 0.155)))
+		k.lathe("bron", PackedVector2Array([v2(0.062, -0.46), v2(0.066, -0.44), v2(0.066, 0.44), v2(0.062, 0.46), v2(0.0, 0.46)]), 20)
+		k.pop()
+		# the slab: thirteen rows of scales
+		var slab: Array = []
+		var wet: Array = []
+		for j in 79:
+			var t := j / 78.0
+			var row := PackedVector3Array()
+			var film := PackedVector3Array()
+			for i in 33:
+				var x := lerpf(-0.43, 0.43, i / 32.0)
+				var at := t * 13.0
+				var n := floorf(at)
+				var sc := fposmod(x / 0.1075 + 0.5 * fposmod(n, 2.0), 1.0) - 0.5
+				var out := 0.026 * (at - n) * (1.0 - 1.7 * sc * sc)
+				var q := Vector3(x, 1.99 - 1.50 * t, 0.165 + 0.27 * t + 0.05 * t * t + out)
+				row.append(q)
+				film.append(Vector3(x * 0.965, q.y + 0.003, q.z + 0.0095))
+			slab.append(row)
+			wet.append(film)
+		k.sheet("cal.o", slab, false, -1.0)
+		k.sheet("wa.fall", wet, false, -1.0)
+		for s: float in [-1.0, 1.0]:      # its cheeks, which step out as it does
+			k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(s * 0.485, 0, 0)))
+			Joiner.cut(k, "cal.o", PackedVector2Array([v2(-0.62, 0.0), v2(-0.62, 0.66), v2(-0.555, 0.70), v2(-0.555, 0.80), v2(-0.47, 0.90), v2(-0.42, 1.30), v2(-0.36, 1.66), v2(-0.30, 1.90), v2(-0.25, 1.96), v2(-0.25, 2.10), v2(-0.08, 2.10), v2(-0.08, 0.0)]), -0.052, 0.052)
+			k.pop()
+			k.ball("bron", Vector3(s * 0.485, 2.135, 0.165), 0.048, 14, 1.05)
+		k.sol_box(-0.54, 0.0, 0.0, 0.54, 2.1, 0.46)
+		# the trough: one stone, hollowed; a groove worn into its rim where the cans are lifted out
+		var a := PackedVector2Array([v2(-0.80, 0.42), v2(0.80, 0.42), v2(0.80, 0.98), v2(0.72, 1.06), v2(-0.72, 1.06), v2(-0.80, 0.98)])
+		var b := Cd.inset(a, 0.075)
+		k.prism("serp", a, 0.0, 0.445, {"top": false})
+		k.band("cal.o", a, b, 0.447, true)
+		k.prism("serp", b, 0.16, 0.445, {"top": false, "in": true})
+		k.flat("wa.basin", b, 0.385)
+		k.sol_box(-0.80, 0.0, 0.42, 0.80, 0.445, 1.06)
+		# what is too much for it leaves by a pipe at its end, and there the cans wait
+		var pipe := Vector3(0.79, 0.372, 0.76)
+		k.tube("bron", PackedVector3Array([pipe, pipe + Vector3(0.10, 0.004, 0), pipe + Vector3(0.155, -0.020, 0)]), [0.021, 0.019, 0.021], 12)
+		k.flat("serp", Cd.rect2(0.82, 0.52, 1.30, 1.00), 0.004)
+		for i in 7:
+			k.flat("void", Cd.rect2(0.87, 0.563 + 0.062 * i, 1.25, 0.589 + 0.062 * i), 0.0052)
+		var can := _can(k)
+		k.put(can, Transform3D(Basis(Vector3.UP, 2.5), Vector3(0.995, 0.006, 0.76)))
+		k.put(can, Transform3D(Basis(Vector3.UP, 1.1), Vector3(1.03, 0.0, 1.32)))
+		k.put(can, Transform3D(Basis(Vector3.UP, -0.4), Vector3(1.40, 0.0, 1.12)))
+		var f := Flow.new()
+		f.pour(pipe + Vector3(0.160, -0.030, 0), Vector3(0.16, -0.05, 0), 0.20, 0.0085, 3, 5)
+		f.build(z, "TeaSpring", {"opacity": 0.75, "far": 14.0})
+		z.hears("sheet", Vector3(0, 0.7, 0.5), 45.0))
+
+
+## what the gardeners carry it in: copper, a long neck, a rose at the end of it as big as a hand
+static func _can(k: Cd) -> String:
+	var nm := "tea_can"
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 26.0)
+	Parts.turn(p, "copp", [[0.0, 0.004], [0.088, 0.0], [0.094, 0.008], [0.102, 0.120], [0.096, 0.215], [0.078, 0.240], [0.082, 0.250], [0.074, 0.250], [0.086, 0.210], [0.090, 0.120], [0.0, 0.110]], 26)
+	for y: float in [0.030, 0.185]:
+		Parts.turn(p, "copp.k", [[0.096, y - 0.008], [0.1035, y - 0.005], [0.1035, y + 0.005], [0.096, y + 0.008]], 26)
+	p.tube("copp", PackedVector3Array([Vector3(0, 0.060, 0.085), Vector3(0, 0.140, 0.190), Vector3(0, 0.260, 0.300), Vector3(0, 0.330, 0.352)]), [0.018, 0.0135, 0.0115, 0.0120], 12)
+	p.push(Transform3D(Basis(Vector3.RIGHT, 0.62), Vector3(0, 0.328, 0.350)))
+	Parts.turn(p, "copp.k", [[0.011, 0.0], [0.020, 0.010], [0.050, 0.034], [0.052, 0.040], [0.0, 0.050]], 22)
+	p.pop()
+	p.tube("copp.k", PackedVector3Array([Vector3(0, 0.180, 0.098), Vector3(0, 0.232, 0.210)]), 0.0045, 6)
+	p.tube("copp", PackedVector3Array([Vector3(0, 0.060, -0.095), Vector3(0, 0.130, -0.175), Vector3(0, 0.270, -0.165), Vector3(0, 0.345, -0.060), Vector3(0, 0.330, 0.045), Vector3(0, 0.244, 0.074)]), [0.0085, 0.0095, 0.0100, 0.0105, 0.0095, 0.0080], 8)
+	return nm
 
 
 ## what nine gardeners leave about: the ladder, shears, a basket of what came off; and the feather that belongs to the one for the sky

@@ -1851,6 +1851,15 @@ func _make_grid() -> void:
 		(_grid.get_or_add(Vector2i(int(floorf(q.x / 3.0)), int(floorf(q.z / 3.0))), []) as Array).append(q)
 
 
+## where those are who stand or go in a part of the citadel (its axes)
+func within(b: AABB) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for c: Dictionary in citizens:
+		if not bool(c.get("hid", false)) and c.get("mv_at") is Vector3 and b.has_point(c["mv_at"]):
+			out.append(c["mv_at"])
+	return out
+
+
 ## somebody stands or goes within half a width hw of a door's middle and dz of its leaf (t: the door's own frame)
 func someone_near(t: Transform3D, hw: float, dz: float) -> bool:
 	var r := maxf(hw, dz)

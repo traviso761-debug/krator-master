@@ -61,10 +61,8 @@ static func soft(h: String) -> String:
 	return Color(lerpf(c.r, l, 0.20) * 0.86, lerpf(c.g, l * 0.97, 0.20) * 0.86, lerpf(c.b, l * 0.90, 0.20) * 0.86).to_html(false)
 
 
-## key: the catalogue's name for it; p: where, in the zone's axes. Says whether it was made here
-static func make(z: Node3D, k: Cd, key: String, p: Vector3, yaw: float, s: float, pal: Dictionary) -> bool:
-	if not MAKE.has(key) or k == null:
-		return false
+## what whoever makes a piece is told of it: its wood, its metal, two wools, a number of its own, the house it goes to (cd_cabinet.gd asks too)
+static func told(z: Node3D, key: String, p: Vector3, pal: Dictionary) -> Dictionary:
 	var id: String = z.get("id")
 	var h := absi(hash(Vector2i(roundi(p.x * 4.0), roundi(p.z * 4.0))))
 	var two: Array = DYE.get(id, ["5e2a22", "2c3d59"])
@@ -79,6 +77,16 @@ static func make(z: Node3D, k: Cd, key: String, p: Vector3, yaw: float, s: float
 		c["w"] = str(pal["lacquer"])
 	c["a"] = soft(c["a"])
 	c["b"] = soft(c["b"])
+	return c
+
+
+## key: the catalogue's name for it; p: where, in the zone's axes. Says whether it was made here
+static func make(z: Node3D, k: Cd, key: String, p: Vector3, yaw: float, s: float, pal: Dictionary) -> bool:
+	if not MAKE.has(key) or k == null:
+		return false
+	var id: String = z.get("id")
+	var room := absi(hash(Vector2i(floori(p.x / 7.0), floori(p.z / 7.0))))
+	var c := told(z, key, p, pal)
 	var nm: String = ""
 	match str(MAKE[key][0]):
 		"stool": nm = stool(k, STOOL.get(id, ["rush", "cane", "tiana", "rush"][room % 4] if id == "wheel" else "rush"), c)
@@ -104,12 +112,17 @@ static func make(z: Node3D, k: Cd, key: String, p: Vector3, yaw: float, s: float
 		"hearth": nm = hearth(k, c)
 	if nm == "":
 		return false
+	stand(k, nm, [MAKE[key][1]], p, yaw, s)
+	return true
+
+
+## a piece stood in its room, and what one bumps into when one walks at it: boxes
+static func stand(k: Cd, nm: String, boxes: Array, p: Vector3, yaw: float, s: float) -> void:
 	k.push(k.xf.affine_inverse() * Transform3D(Basis(Vector3.UP, yaw), p))
 	k.put(nm, Transform3D(Basis.from_scale(Vector3.ONE * s), Vector3.ZERO))
-	var b: Array = MAKE[key][1]
-	k.sol_box(float(b[0]) * s, float(b[1]) * s, float(b[2]) * s, float(b[3]) * s, float(b[4]) * s, float(b[5]) * s)
+	for b: Array in boxes:
+		k.sol_box(float(b[0]) * s, float(b[1]) * s, float(b[2]) * s, float(b[3]) * s, float(b[4]) * s, float(b[5]) * s)
 	k.pop()
-	return true
 
 
 # ------------------------------------------------------------------ how a board is cut
@@ -173,9 +186,10 @@ static func apron(L: float, y1: float, thin: float, deep: float, n: int) -> Pack
 	var l := PackedVector2Array([v2(-L * 0.5, y1 - thin - deep), v2(-L * 0.5, y1), v2(L * 0.5, y1), v2(L * 0.5, y1 - thin - deep)])
 	var w := L / n
 	for j in range(n - 1, -1, -1):      # (from the right to the left: every bay an ogee, its point up)
-		var o := Cd.outline("ogee", w * 0.90, deep, 5)
+		var tall := w * 0.45 * float(Cd.RISE["ogee"]) + 0.0001      # (drawn as high as such an arch is, and then pressed down: a flat one asked for outright would begin below its own foot)
+		var o := Cd.outline("ogee", w * 0.90, tall, 5)
 		for i in range(o.size() - 1, -1, -1):
-			l.append(o[i] + v2(-L * 0.5 + w * (j + 0.5), y1 - thin - deep))
+			l.append(v2(o[i].x - L * 0.5 + w * (j + 0.5), o[i].y * deep / tall + y1 - thin - deep))
 		if j > 0:      # (between two arches one drop, round)
 			for i in range(1, 6):
 				var a := PI * i / 6.0
@@ -220,9 +234,27 @@ static func leaf(p: Cd, at: Vector3, yaw: float, w: float, d: float, nr: int) ->
 
 static func roll(p: Cd, at: Vector3, yaw: float, l: float, r: float, kind := 3, tie := "") -> void:
 	var d := Vector3(cos(yaw), 0, -sin(yaw)) * l * 0.5
-	p.tube("rl.%d" % kind, PackedVector3Array([at - d + Vector3(0, r, 0), at + d + Vector3(0, r, 0)]), r, 12, true)
+	scroll(p, at - d + Vector3(0, r, 0), at + d + Vector3(0, r, 0), r, kind)
 	if tie != "":
 		p.tube(tie, PackedVector3Array([at - d * 0.05 + Vector3(0, r, 0), at + d * 0.05 + Vector3(0, r, 0)]), r + 0.0014, 12, true)
+
+
+## a roll from a to b (neither above the other), at either end the turns of the paper; kind: how old (0 brown, 4 new)
+static func scroll(p: Cd, a: Vector3, b: Vector3, r: float, kind := 3, seg := 12) -> void:
+	const PAPER := ["pp.#4d453a", "pp.#80735e", "pp.#a19376", "pp.#beaf8e", "pp.#d3c8ae"]
+	p.tube(PAPER[kind], PackedVector3Array([a, b]), r, seg)
+	for s in 2:
+		var at := b if s == 0 else a
+		var d := (b - a).normalized() * (1.0 if s == 0 else -1.0)
+		var across := Vector3.UP.cross(d).normalized()
+		var end := PackedVector3Array()
+		for i in seg:
+			var g := TAU * i / seg
+			end.append(at + across * cos(g) * r + Vector3(0, sin(g) * r, 0))
+		var E := p.xf * at      # (the picture's middle on the roll's)
+		var N := (p.xf.basis * d).normalized()
+		var ua := Vector3.UP.cross(N).normalized()
+		p.face("rl.%d" % kind, end, d, v2(0.0555 - E.dot(ua), 0.0555 + E.dot(N.cross(ua))))
 
 
 ## a book lying down, its back toward -z
@@ -623,7 +655,7 @@ static func desk(k: Cd, c: Dictionary) -> String:
 				var r := rng.randf_range(0.013, 0.018)
 				var px := x + (q % 3 - 1) * 0.037 + (0.018 if q > 2 else 0.0)
 				var y := 0.836 + r + (0.031 if q > 2 else 0.0)
-				p.tube("rl.%d" % [3, 2, 4, 3, 2][(q + j) % 5], PackedVector3Array([Vector3(px, y, za + 0.02), Vector3(px, y, zb - 0.012 - rng.randf_range(0.0, 0.03))]), r, 10, true)
+				scroll(p, Vector3(px, y, za + 0.02), Vector3(px, y, zb - 0.012 - rng.randf_range(0.0, 0.03)), r, [3, 2, 4, 3, 2][(q + j) % 5], 10)
 		elif what == 2:      # papers on their side
 			for q in 6:
 				paper(p, Vector3(x + rng.randf_range(-0.012, 0.012), 0.836 + 0.017 * q, (za + zb) * 0.5), rng.randf_range(-0.06, 0.06), bay - 0.075, 0.125, 4, q + j)

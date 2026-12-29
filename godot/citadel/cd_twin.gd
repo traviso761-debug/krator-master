@@ -19,6 +19,9 @@ var mat: ShaderMaterial
 var water: Array = []            # the water's meshes
 var host: Node
 var under := false               # ... or it is a lid, and one stands beneath it
+var upright := false             # ... or a looking glass, and one stands before it:
+var face := Transform3D.IDENTITY # its middle in the plan, +z out of it
+var wide := Vector2.ONE          # how wide, how high
 var _marked := 0
 const FOLK := 19
 
@@ -55,6 +58,86 @@ static func lid(z: Node3D, nm: String, key: String, parts: Array, poly: PackedVe
 	return t
 
 
+## ... and a looking glass that stands or hangs: xf its middle in the zone's axes, +z out of it, w wide and h high. The second eye stands as far behind it as one's own before it, and
+## looks out through it as through a window: its frustum begins at the glass, so that neither the wall behind it nor its own back is in the way
+static func glass(z: Node3D, nm: String, xf: Transform3D, w: float, h: float) -> Node3D:
+	var q: RefCounted = (load("res://citadel/cd_kit.gd") as Script).new()
+	q.call("panel", "silv.m", Vector3(-w * 0.5, -h * 0.5, 0), Vector3(w * 0.5, -h * 0.5, 0), Vector3(w * 0.5, h * 0.5, 0), Vector3(-w * 0.5, h * 0.5, 0), Vector3.BACK)
+	var node: Node3D = z.call("mover", nm, q, xf, false)
+	var t: Node3D = (load("res://citadel/cd_twin.gd") as Script).new()
+	t.name = nm + "Twin"
+	t.set("host", z.host)
+	t.set("marks", [z.get("id")])
+	t.set("upright", true)
+	t.set("wide", Vector2(w, h))
+	z.add_child(t)
+	t.call("_make_glass", z, node, xf)
+	return t
+
+
+func _make_glass(z: Node3D, node: Node3D, xf: Transform3D) -> void:
+	for c: Node in node.get_children():
+		if c is GeometryInstance3D:
+			water.append(c)
+	var base: Transform3D = host.get("frames")[z.get("id")] if host != null and host.get("frames") is Dictionary and (host.get("frames") as Dictionary).has(z.get("id")) else z.transform
+	face = base * xf
+	mat = ShaderMaterial.new()
+	mat.shader = load("res://citadel/shaders/cd_looking.gdshader")
+	mat.set_shader_parameter("size", wide)
+	_second_eye()
+
+
+func _second_eye() -> void:
+	vp = SubViewport.new()
+	vp.name = "Eye"
+	vp.size = Vector2i(640, 360)
+	vp.use_hdr_2d = true
+	vp.msaa_3d = Viewport.MSAA_DISABLED
+	vp.positional_shadow_atlas_size = 1024 if under or upright else 0
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(vp)
+	eye = Camera3D.new()
+	eye.cull_mask = 1 << LAYER | ((1 << FOLK) if under or upright else 0)
+	vp.add_child(eye)
+	mat.set_shader_parameter("twin", vp.get_texture())
+
+
+## the looking glass, every frame
+func _look(c: Camera3D) -> void:
+	var stands: Vector3 = (host as Node3D).global_position if host is Node3D else Vector3.ZERO
+	var at := face.origin + stands
+	var n := face.basis.z.normalized()
+	var right := face.basis.x.normalized()
+	var on := false
+	var d := 0.0
+	if c != null and is_visible_in_tree() and KFxSwitch.on("twin"):
+		var o := c.global_position
+		d = (o - at).dot(n)
+		if d > 0.05 and o.distance_to(at) < 15.0:
+			for q: Vector2 in [Vector2.ZERO, Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				on = on or c.is_position_in_frustum(at + right * q.x * wide.x * 0.5 + Vector3.UP * q.y * wide.y * 0.5) or o.distance_to(at) < 1.6
+	var was := vp.render_target_update_mode == SubViewport.UPDATE_ALWAYS
+	if on != was:
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+		for w: GeometryInstance3D in water:
+			w.material_override = mat if on else null
+	if not on:
+		return
+	_mark()
+	var s := get_viewport().get_visible_rect().size
+	if get_viewport() is Window:
+		s = Vector2((get_viewport() as Window).size)
+	var tall := wide.y / maxf(0.5, c.global_position.distance_to(at)) * s.y / (2.0 * tan(deg_to_rad(c.fov) * 0.5))      # (as fine as it is seen, in steps)
+	var py := clampi(ceili(tall / 128.0) * 128, 256, 1280)
+	var want := Vector2i(maxi(64, roundi(py * wide.x / wide.y)), py)
+	if vp.size != want:
+		vp.size = want
+	eye.global_transform = Transform3D(Basis(-right, Vector3.UP, -n), c.global_position - n * 2.0 * d)
+	var off := at - eye.global_position
+	eye.set_frustum(wide.y, Vector2(off.dot(-right), off.y), d, 60.0)
+	_air()
+
+
 func _make(z: Node3D, node: Node3D, poly: PackedVector2Array, y: float, falls: Array) -> void:
 	for c: Node in node.get_children():
 		if c is GeometryInstance3D:
@@ -79,22 +162,14 @@ func _make(z: Node3D, node: Node3D, poly: PackedVector2Array, y: float, falls: A
 		while fl.size() < 6:
 			fl.append(Vector4.ZERO)
 		mat.set_shader_parameter("fall", fl)
-	vp = SubViewport.new()
-	vp.name = "Eye"
-	vp.size = Vector2i(640, 360)
-	vp.use_hdr_2d = true
-	vp.msaa_3d = Viewport.MSAA_DISABLED
-	vp.positional_shadow_atlas_size = 1024 if under else 0
-	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	add_child(vp)
-	eye = Camera3D.new()
-	eye.cull_mask = 1 << LAYER | ((1 << FOLK) if under else 0)
-	vp.add_child(eye)
-	mat.set_shader_parameter("twin", vp.get_texture())
+	_second_eye()
 
 
 func _process(_dt: float) -> void:
 	var c := get_viewport().get_camera_3d()
+	if upright:
+		_look(c)
+		return
 	var stands: Vector3 = (host as Node3D).global_position if host is Node3D else Vector3.ZERO      # (where the citadel itself is, in a larger world)
 	var top := level + stands.y
 	var on := c != null and is_visible_in_tree() and KFxSwitch.on("twin") and (c.global_position.y < top - 0.06 if under else c.global_position.y > top + 0.06)
@@ -129,11 +204,16 @@ func _process(_dt: float) -> void:
 	eye.fov = c.fov
 	eye.near = c.near
 	eye.far = c.far
+	_air()
+
+
+## the second eye breathes what the first one does
+func _air() -> void:
 	var from: Environment = (host.get("sky") as Node).get("env") if host != null and host.get("sky") != null else null
 	if from != null:
 		if env == null:
 			env = Environment.new()
-			env.background_mode = Environment.BG_COLOR if under else Environment.BG_SKY      # (past a room's walls there is nothing to be seen in its lid)
+			env.background_mode = Environment.BG_COLOR if under or upright else Environment.BG_SKY      # (past a room's walls there is nothing to be seen in its lid)
 			env.background_color = Color(0.0, 0.0, 0.0)
 			env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 			env.tonemap_exposure = 1.0
@@ -157,6 +237,19 @@ func _mark() -> void:
 func _deep(n: Node) -> void:
 	for c: Node in n.get_children():
 		if c == self or c.is_in_group("no_twin"):
+			continue
+		if upright:
+			var stands: Vector3 = (host as Node3D).global_position
+			var near := false
+			if c is GeometryInstance3D and not c in water and not c is GPUParticles3D:
+				near = ((c as GeometryInstance3D).global_transform * (c as GeometryInstance3D).get_aabb()).grow(14.0).has_point(face.origin + stands)
+			elif c is Light3D:
+				near = (c as Light3D).global_position.distance_to(face.origin + stands) < 18.0
+			elif c is VoxelGI:
+				near = true
+			if near:
+				(c as VisualInstance3D).layers |= 1 << LAYER
+			_deep(c)
 			continue
 		if c is GeometryInstance3D and not c in water and not c is GPUParticles3D and not (under and ((c as GeometryInstance3D).global_transform * (c as GeometryInstance3D).get_aabb()).position.y > level + (host as Node3D).global_position.y - 0.02):
 			(c as GeometryInstance3D).layers |= 1 << LAYER

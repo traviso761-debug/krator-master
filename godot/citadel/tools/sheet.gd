@@ -12,7 +12,8 @@ const Beast := preload("res://citadel/cd_beast.gd")
 const Stable := preload("res://citadel/cd_guard_stable.gd")
 const Thrones := preload("res://citadel/cd_thrones.gd")
 const Joiner := preload("res://citadel/cd_joiner.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear", "thrones1", "thrones2", "thrones3", "thrones4", "stools", "desks", "tables", "sleep", "music", "sky", "tools1", "fires"]
+const Cabinet := preload("res://citadel/cd_cabinet.gd")
+const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear", "thrones1", "thrones2", "thrones3", "thrones4", "stools", "desks", "tables", "sleep", "music", "sky", "tools1", "fires", "lie", "cots", "kept", "cases", "flaskwall", "racks2", "pillars"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -519,6 +520,9 @@ func _made(k: Kit, how: String, n := 0, house := "divan") -> String:
 	match how:
 		"rush", "tiana", "three", "fold", "cane":
 			return Joiner.stool(k, how, c)
+	for q: Array in Cabinet.MAKE.values():      # (or the cabinet-maker, cd_cabinet.gd)
+		if q[0] == how:
+			return str(Cabinet.new().call(how, k, c))
 	return str(Joiner.new().call(how, k, c))
 
 
@@ -559,6 +563,36 @@ func _tools1(k: Kit) -> void:
 
 func _fires(k: Kit) -> void:
 	_row(k, [["samovar", 0, "waiting"], ["hearth", 0, "yard"]], 1.9, Vector3(0, 1.6, 4.0), Vector3(0, 0.85, 0.0))
+
+
+## the cabinet-maker's (cd_cabinet.gd)
+func _lie(k: Kit) -> void:
+	_row(k, [["divan", 0, "sultan"], ["takht", 0, "sultan"]], 3.6, Vector3(0, 2.3, 6.6), Vector3(0, 0.42, 0.0))
+
+
+func _cots(k: Kit) -> void:
+	_row(k, [["cot", 0, "waiting"], ["cot", 1, "waiting"], ["cot", 2, "waiting"], ["cot", 0, "street"]], 1.35, Vector3(0, 2.3, 4.6), Vector3(0, 0.22, 0.0))
+
+
+func _kept(k: Kit) -> void:
+	_row(k, [["reader", 0, "divan"], ["kept_seat", 0, "divan"], ["altar", 0, "sultan"]], 2.35, Vector3(0, 1.9, 7.4), Vector3(0, 1.45, 0.0))
+
+
+func _cases(k: Kit) -> void:
+	_row(k, [["case", 0, "divan"], ["nard", 0, "cups"], ["creel", 0, "sultan"], ["case", 0, "waiting"], ["privy", 0, "sultan"]], 1.45, Vector3(0, 1.8, 5.6), Vector3(0, 0.62, 0.0))
+
+
+func _flaskwall(k: Kit) -> void:
+	k.put(_made(k, "flasks", 0, "sultan"), Transform3D(Basis(Vector3.UP, 0.22), Vector3.ZERO))
+	_look(Vector3(0, 1.75, 4.1), Vector3(0, 1.25, 0.0))
+
+
+func _racks2(k: Kit) -> void:
+	_row(k, [["arms", 0, "gate"], ["bows", 0, "wheel"], ["herbs", 0, "wheel"]], 2.15, Vector3(0, 1.8, 5.6), Vector3(0, 1.05, 0.0))
+
+
+func _pillars(k: Kit) -> void:
+	_row(k, [["pillar", 0, "divan"], ["sorting", 0, "mint"], ["charts", 0, "divan"]], 2.6, Vector3(0.2, 2.6, 7.0), Vector3(0.2, 1.35, 0.0))
 
 
 func _beastnear(k: Kit) -> void:

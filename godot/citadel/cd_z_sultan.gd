@@ -904,14 +904,59 @@ static func _linen(z: Node3D) -> void:
 	var r := Rooms.dress(z, "sultan.linen", {
 		"floor": {"key": "scrub"}, "bands": [[0.0, 0.14, "beam"], [0.14, 99.0, "cdr"]], "wall": [], "ceil": {"k": "beams", "beam": "beam", "bracket": "beam", "gold": "beam", "gap": 1.2, "w": 0.16, "h": 0.18, "board": "cdr"},
 		"door": {"h": {"orders": [], "rev": "cdr", "head": "flat"}, "s": {"orders": [], "rev": "cdr", "head": "flat"}}},
-		{"win": {1: [{"x": 0.0, "y": 1.2, "w": 0.8, "h": 1.2, "head": "flat", "orders": [], "deep": 0.6, "rev": "cdr", "fill": "thin", "fill_d": 0.4, "pic": false, "lamp": [DAY, 1.2, 6.0, 0.5]}]}})
+		{"win": {1: [{"x": 0.0, "y": 1.2, "w": 0.8, "h": 1.2, "head": "flat", "orders": [], "deep": 0.6, "rev": "cdr", "fill": "thin", "fill_d": 0.4, "pic": false, "lamp": [DAY, 2.8, 7.0, 0.5]}]}})
 	# two presses with an arm's length between them, and a sheet hung there to air: behind it is the door to the plain room, which nobody mentions
 	Sets.shelves(z, r, 2, 0.35, 1.09, 2.3, ["cloth"], {"n": 5, "d": 0.55, "wood": "cdr"})
 	Sets.shelves(z, r, 2, 2.11, 4.1, 2.3, ["cloth"], {"n": 5, "d": 0.55, "wood": "cdr"})
 	Sets.on(z, r, 2, func(_L: float) -> void: _sheet(z, 1.60))
-	Rooms.furnish(z, r, [["xanadu_common_table", 1.6, 0.2, 0.0], ["xanadu_common_stool", 0.2, 0.6, 0.0], ["xanadu_common_creel", 3.6, 1.6, 0.0], ["xanadu_bath_copper_tub", -3.0, -1.6, 90.0]])
-	Sets.arm(z, r, 3, 0.0, 1.9, 0.6, 5.0, {"role": {}})
+	Sets.on(z, r, 2, func(_L: float) -> void: _seven_days(k, -4.12, -0.56))
+	Rooms.furnish(z, r, [["xanadu_common_table", 1.6, 0.2, 0.0], ["xanadu_common_stool", 0.2, 0.6, 0.0], ["xanadu_common_creel", 3.85, -1.75, 90.0], ["xanadu_bath_copper_tub", -3.0, -1.6, 90.0]])
+	# what is on the table: one pile done, one half done, the iron on its brick
+	k.push(Transform3D(Basis.IDENTITY, Rooms.p3(r, 1.6, 0.80, 0.2)))
+	k.put(Parts.folded(k, "mu.wh", 0.46, 0.38, 9, 0.026), Transform3D(Basis(Vector3.UP, 0.05), Vector3(-0.56, 0.0, -0.12)))
+	k.put(Parts.folded(k, "mu.cm", 0.46, 0.38, 5, 0.026), Transform3D(Basis(Vector3.UP, -0.09), Vector3(-0.02, 0.0, -0.16)))
+	Parts.cloth(k, "mu.wh", 0.9, 1.2, 14, 16, func(u: float, v: float) -> Vector3:      # (the one that is being done: over the edge of the table, and down)
+		var over := maxf(0.0, v * 1.02 - 0.52)
+		return Vector3(0.24 + u * 0.58, 0.006 + 0.003 * sin(u * 9.0 + v * 4.0) - over, -0.30 + minf(v * 1.02, 0.52) + minf(over, 0.012) + 0.262 + 0.010 * sin(u * 11.0) * minf(1.0, over * 5.0)), true, true)
+	k.bx("brk", 0.52, 0.004, -0.36, 0.74, 0.044, -0.24, 0.004)
+	k.push(Transform3D(Basis(Vector3.UP, 0.35), Vector3(0.63, 0.044, -0.30)))
+	k.prism("fe", PackedVector2Array([v2(-0.075, -0.042), v2(0.035, -0.042), v2(0.095, 0.0), v2(0.035, 0.042), v2(-0.075, 0.042)]), 0.0, 0.042)
+	k.tube("fe", PackedVector3Array([Vector3(-0.055, 0.040, 0), Vector3(-0.060, 0.090, 0)]), 0.006, 7)
+	k.tube("fe", PackedVector3Array([Vector3(0.040, 0.040, 0), Vector3(0.045, 0.090, 0)]), 0.006, 7)
+	k.tube("wal", PackedVector3Array([Vector3(-0.072, 0.092, 0), Vector3(0.057, 0.092, 0)]), 0.0125, 9, true)
+	k.pop()
+	k.pop()
+	Sets.hung(z, r, "horn", 1.45, 0.10, 2.80, 0.55, 1.7, 6.0, {"s": 1.1, "role": {}, "gi": 1.6})
+	Sets.arm(z, r, 3, 0.0, 1.9, 0.8, 5.0, {"role": {}})
 	z.probe(Rooms.p3(r, 0, 1.5, 0), Vector3(9.0, 3.2, 5.2), {"box": true, "interior": true})
+
+
+## seven bays from x0 to x1 along the wall, one for each day of the week, each painted inside in the colour of its day; a tongue of silk hangs out of every pile
+static func _seven_days(k: Cd, x0: float, x1: float) -> void:
+	const HUE := ["#1f3556", "#6a201c", "#1d4a3c", "#80601f", "#3d234a", "#12474f", "#6e3c26"]
+	const H := 2.30
+	const D := 0.52
+	var w := (x1 - x0) / 7.0
+	k.bx("cdr", x0 - 0.02, 0.0, 0.0, x1 + 0.02, 0.10, D - 0.02, 0.006, "n")
+	k.bx("cdr", x0 - 0.05, H - 0.02, 0.0, x1 + 0.05, H + 0.03, D + 0.03, 0.008, "n")
+	for i in 8:
+		var x := x0 + w * i
+		k.bx("cdr", x - 0.016, 0.10, 0.004, x + 0.016, H - 0.02, D, 0.004, "ntb")
+	for i in 7:
+		var x := x0 + w * (i + 0.5)
+		k.plate("lq." + HUE[i], Cd.rect2(x - w * 0.5 + 0.016, 0.10, x + w * 0.5 - 0.016, H - 0.02), 0.012)
+		for j in 5:
+			var y := 0.10 + 0.436 * j
+			if j > 0:
+				k.bx("cdr", x - w * 0.5 + 0.016, y - 0.024, 0.012, x + w * 0.5 - 0.016, y, D - 0.012, 0.003, "new")
+			var n := absi(hash([i, j, 7])) % 5
+			if n == 0 and j != 2:      # (in the wash)
+				continue
+			var many: int = [5, 9, 11, 8, 10][n]
+			var key: String = ["mu.wh", "mu.cm", "mu.wh", "mu.#d8d0bf"][(i * 3 + j) % 4]
+			k.put(Parts.folded(k, key, 0.40, 0.38, many, 0.029), Transform3D(Basis(Vector3.UP, 0.03 * ((i + j) % 3 - 1)), Vector3(x, y + 0.001, 0.275)))
+			k.bx("sk." + HUE[i], x - 0.022, y + 0.029 * many - 0.115, 0.474, x + 0.022, y + 0.029 * many - 0.018, 0.4775, 0.001)
+	k.sol_box(x0 - 0.02, 0.0, 0.0, x1 + 0.02, H, D)
 
 
 ## the sheet between the two presses, at s along the wall it hangs before: drawn, or pushed to one side

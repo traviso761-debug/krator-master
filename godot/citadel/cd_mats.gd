@@ -56,6 +56,7 @@ const FAM := {
 	"vt": {"lib": "cloth.velvet", "tile": 1.4, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.4, "rough_add": 0.15, "spec": 0.14},
 	"da": {"lib": "cloth.brocade.damask", "tile": 1.2, "sat": 0.0, "norm": true, "macro_k": 0.15, "nscale": 0.4, "rough_add": 0.05, "spec": 0.3},
 	"dr": {"cs": "cd_hang", "lib": "cloth.silk", "size": Vector2(1.3, 1.3), "metres": false, "sway": 0.10, "fold": 0.18, "sat": 0.0, "gold": 0.0, "gain": 1.7, "rough": 0.6, "sheen": 0.5, "thru": 0.85, "both": true},      # a long length of thin silk, hung, that the room's own air moves
+	"lent": {"cs": "cd_lent", "lib": "cloth.brocade.damask", "both": true},      # a silk robe on a rod under a roof of glass (cd_ushers.gd): the day comes through it
 	"fl": {"cs": "cd_hang", "lib": "cloth.silk", "size": Vector2(1.3, 1.3), "metres": false, "sway": 0.32, "fold": 0.12, "sat": 0.0, "gold": 0.0, "gain": 1.7, "rough": 0.55, "sheen": 0.6, "both": true},      # a flag: silk that the wind has (UV: v from where it is held, 0..1)
 	"mu": {"lib": "cloth.cotton.muslin", "tile": 1.4, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.4, "rough_add": 0.2, "spec": 0.14, "both": true},
 	"rp": {"lib": "cloth.rug.pile", "tile": 1.4, "sat": 0.0, "norm": true, "macro_k": 0.3, "nscale": 0.7, "rough_add": 0.2, "spec": 0.1},
@@ -329,6 +330,7 @@ const CD := {
 	"gn.hours": {"cs": "cd_ganch", "art": "gn_deep", "lib": "plaster.ganch.carved", "tile": 1.6, "nscale": 1.1, "norm": true, "tint": "e6dcc6", "day": 1.0, "hours": ["b0524c", "d8873f", "e4bf6c", "ebe0c0", "8cc6c4", "2187a6", "1b4a98", "301f6c", "0a0f2a"], "gi": Color(0.60, 0.55, 0.46)},      # (the Hall of the Decree's: behind the white leaves the hour of the vault)
 	"vnet": {"cs": "cd_net", "lib": "plaster.white_stucco_02", "day": 1.0, "hours": ["b0524c", "d8873f", "e4bf6c", "ebe0c0", "8cc6c4", "2187a6", "1b4a98", "301f6c", "0a0f2a"], "gi": Color(0.34, 0.29, 0.24)},      # the hall's vault between its ribs
 	"pi.body": {"cs": "cd_pic", "art": "pi_body", "size": Vector2(2.70, 3.60), "tess": 0.0, "age": 0.12, "rough": 0.78, "sat": 1.0, "metal": Vector3(0.72, 0.86, 2.6)},      # (somebody cut open like a house: the physicians)
+	"pi.realm": {"cs": "cd_pic", "art": "pi_realm", "size": Vector2(2.04, 1.402), "tess": 0.0, "age": 0.12, "rough": 0.88, "sat": 0.92},      # (the whole country, pen and wash on hide: tools/make_chart.py; the library's great table)
 	"pi.vale": {"cs": "cd_pic", "art": "pi_vale", "size": Vector2(1.10, 0.792), "tess": 0.0, "age": 0.15, "rough": 0.86, "sat": 0.95},      # (the vale from the town's own heights: Room of Maps)
 	"pi.pips": {"cs": "cd_pic", "art": "pi_pips", "size": Vector2(1.2, 0.36), "tess": 0.0, "age": 0.30, "rough": 0.46, "sat": 1.0, "metal": Vector3(0.62, 0.74, 5.6)},      # (the place-stones' numbers)
 	"gl.wheel": {"cs": "cd_glass", "art": "gl_wheel", "size": Vector2(10.0, 10.0)},
@@ -1306,6 +1308,13 @@ func mat(key: String) -> Material:
 			if s.has("share"):
 				m.set_shader_parameter("day", _day * float(s["share"]))
 				suns.append([m, float(s["share"]), s.get("lamp", Vector3.ZERO)])
+		"cd_lent":
+			m.set_shader_parameter("alb", tex(lib, "albedo"))
+			m.set_shader_parameter("nrm", tex(lib, "normal"))
+			var a := avg(lib)
+			m.set_shader_parameter("mean_l", (a.r + a.g + a.b) / 3.0)
+			m.set_shader_parameter("day", _day * float(s.get("share", 1.0)))
+			suns.append([m, float(s.get("share", 1.0)), s.get("lamp", Vector3.ZERO)])
 		"cd_year":
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))

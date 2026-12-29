@@ -11,6 +11,7 @@ const CdKit := preload("res://citadel/cd_kit.gd")
 const Light := preload("res://sanctum/sn_light.gd")
 const Plants := preload("res://citadel/cd_plants.gd")
 const Joiner := preload("res://citadel/cd_joiner.gd")
+const Cabinet := preload("res://citadel/cd_cabinet.gd")
 const FAR := 150.0
 const FOLK := 1 << 19               # the layer of people and of whatever moves between zones: every lamp lights it
 
@@ -977,7 +978,7 @@ func prop(key: String, p: Vector3, yaw := 0.0, s := 1.0, pal := {}) -> void:
 	if key == "xanadu_common_bed":
 		var feet := Vector3(sin(yaw), 0, cos(yaw))
 		beds.append([p + Vector3(0, 0.49, 0) + feet * 0.02, feet, {}])
-	if KFxSwitch.on("cd_joiner") and Joiner.make(self, k, key, p, yaw, s, pal):      # (made here: cd_joiner.gd)
+	if KFxSwitch.on("cd_joiner") and (Joiner.make(self, k, key, p, yaw, s, pal) or Cabinet.make(self, k, key, p, yaw, s, pal)):      # (made here: cd_joiner.gd)
 		return
 	props.append({"key": key, "p": p, "ry": yaw, "s": s, "pal": pal})
 
