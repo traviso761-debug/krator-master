@@ -498,13 +498,13 @@ func build(host: Node3D) -> void:
 	for L_v: Variant in lots:
 		if str((L_v as Dictionary)["key"]) == "xa_fort_watch":
 			(L_v as Dictionary)["venue"] = "lift_head_customs"
-	add_lot.call("highlands-rustic", "hl_rus_mercenary_bourse", 40.0, 146.0, PI, 19.0, 16.0, 23.0)
+	add_lot.call("xanadu", "xa_muster", 40.0, 146.0, PI, 20.0, 18.0, 11.0)
 	var bourse: Dictionary = lots.pop_back()
 	bourse["id"] = "sb.venue.mercenary_bourse"
 	bourse["venue"] = "mercenary_bourse"
 
 	host.call("place_multidir_kit_lots", kit_dirs, lots, "StrongbowTown")
-	host.call("place_multidir_kit_lots", {"highlands-rustic": "res://data/kits"}, [bourse], "StrongbowVenues")
+	host.call("place_multidir_kit_lots", {"xanadu": "res://data/kits"}, [bourse], "StrongbowVenues")
 	placed_lots = lots + [bourse]
 
 	# 5. Gap-Free World-PBR Interiors (Grand Arcology Lobby + Lip Customs Hall)

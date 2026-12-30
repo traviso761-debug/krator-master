@@ -16,6 +16,7 @@ extends RefCounted
 ## (The Caves of Ice `er.caves` is mounted independently via `res://xanadu/xa_caves_of_ice_mount.gd`.)
 
 const CdPlace := preload("res://citadel/cd_place.gd")
+const ThPlan := preload("res://two_horns/th_plan.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaCavesOfIceTown := preload("res://xanadu/xa_caves_of_ice_town.gd")
@@ -47,7 +48,8 @@ func load_data(dir: String = DATA_DIR) -> bool:
 	var gd: Variant = JSON.parse_string(FileAccess.get_file_as_string(gm_p))
 	if not (ld is Dictionary) or not (gd is Dictionary):
 		return false
-	laid = CdPlace.trim(ld as Dictionary) if CdPlace.on() else ld as Dictionary      # (--citadel: without the old palace)
+	var base_ld: Dictionary = CdPlace.trim(ld as Dictionary) if CdPlace.on() else ld as Dictionary      # (--citadel: without the old palace)
+	laid = ThPlan.trim_erehwon_laid(base_ld)
 	ground_meta = gd as Dictionary
 	_h_q = FileAccess.get_file_as_bytes(gb_p)
 	_nx = int(ground_meta.get("nx", 0))

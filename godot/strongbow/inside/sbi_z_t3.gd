@@ -121,16 +121,24 @@ static func build(z: Node3D) -> void:
 		SbiMats.frost_floor_mat.set_shader_parameter("centre", hall_c)
 
 	# ================================================================== 1. FLOORS & CEILINGS (UPPER RING + DECK + CLOISTER)
-	# Western Deck (r = 39.7..48.2, wedges 0..17)
+	# Western Deck (r = 39.7..48.2, wedges 0..17) + South Lift L2 Landing Apron at Wedge 0 (r = 47.9..53.2 so L2 meets T3 unobstructed!)
 	k.arc("sb.f.trav", Vector2.ZERO, SbiPlan.T3_R_OUT, SbiPlan.T3_R_DECK - 0.15, a_pub0, a_pub1, 0.0, 0.45, 36, {"under": "sb.anc.conc", "edge": "sb.sand", "outer": true})
-	# Outer Deck Coping & Taut Cable Balustrade (r = 47.9)
+	k.arc("sb.flag", Vector2.ZERO, SbiPlan.T3_R_DECK - 0.35, 53.2, _wrad(-0.32), _wrad(0.32), 0.0, 0.45, 4, {"under": "sb.anc.conc", "edge": "sb.brz", "outer": true})
+	J.cable_rail(k, _p3(47.95, _wdeg(-0.32), 0.0), _p3(53.10, _wdeg(-0.32), 0.0), 1.08, true)
+	J.cable_rail(k, _p3(47.95, _wdeg(0.32), 0.0), _p3(53.10, _wdeg(0.32), 0.0), 1.08, true)
+	# Outer Deck Coping & Taut Cable Balustrade (r = 47.9, leaving clean boarding portals at Wedge 0 for L2 lift & Wedge 17.5 for North W1 bridge!)
 	for wi in range(0, 18):
+		if wi == 0:
+			J.cable_rail(k, _p3(47.95, _wdeg(-0.5), 0.0), _p3(47.95, _wdeg(-0.32), 0.0), 1.08, true)
+			J.cable_rail(k, _p3(47.95, _wdeg(0.32), 0.0), _p3(47.95, _wdeg(0.5), 0.0), 1.08, true)
+			continue
 		var p0 := _p3(47.95, _wdeg(wi - 0.5), 0.0)
 		var p1 := _p3(47.95, _wdeg(wi + 0.5), 0.0)
 		J.cable_rail(k, p0, p1, 1.08, true)
-	# Deck end safety rails (south of wedge 0, north of wedge 17)
+	# Deck end safety rails (south of wedge 0, north of wedge 17 leaving 3.2 m north bridge opening r=42.8..46.0 to Wall Lift W1!)
 	J.cable_rail(k, _p3(39.8, _wdeg(-0.5), 0.0), _p3(47.95, _wdeg(-0.5), 0.0), 1.08, true)
-	J.cable_rail(k, _p3(39.8, _wdeg(17.5), 0.0), _p3(47.95, _wdeg(17.5), 0.0), 1.08, true)
+	J.cable_rail(k, _p3(39.8, _wdeg(17.5), 0.0), _p3(42.8, _wdeg(17.5), 0.0), 1.08, true)
+	J.cable_rail(k, _p3(46.0, _wdeg(17.5), 0.0), _p3(47.95, _wdeg(17.5), 0.0), 1.08, true)
 
 	# Upper Ring Floors (per room material!)
 	# Wedges 0..2: South Way & Garrison Permit Post (flagstone)

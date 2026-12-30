@@ -250,6 +250,9 @@ func _run_audits() -> void:
 	ok("Erehwon City >= 1,300 hollow walkable lots & >= 40,000 furnished interior pieces",
 		int(tw_stats.get("hollow_lots", 0)) >= 1300 and int(tw_stats.get("furniture_pieces", 0)) >= 40000,
 		"hollow=%d furniture=%d" % [int(tw_stats.get("hollow_lots", 0)), int(tw_stats.get("furniture_pieces", 0))])
+	ok("Erehwon City District D7 8-zone Brotherhood of the Two Horns HQ & Rare Devisers Fondaco mounted",
+		int(er_stats.get("two_horns_zones", 0)) == 8 and (er_mount.get("node") as Node3D).get_node_or_null("TwoHornsHQ") != null,
+		"two_horns_zones=%d" % int(er_stats.get("two_horns_zones", 0)))
 
 	await physics_frame
 	await physics_frame
@@ -284,7 +287,7 @@ func _run_audits() -> void:
 	var r_sw_west := await _walk_route(er_xf, [[-495, 180], [-355, 224], [-480, 282], [-335, 322], [-405, 355]])
 	ok("Walk 6: Climb Organic West Bluff Switchback into FS1 Silk-Villa Focal Square",
 		bool(r_sw_west["reached"]),
-		"reached=%s ticks=%d" % [str(r_sw_west["reached"]), int(r_sw_west["ticks"])])
+		"reached=%s ticks=%d idx=%d end=%s hit=%s at=%s sank=%s" % [str(r_sw_west["reached"]), int(r_sw_west["ticks"]), int(r_sw_west.get("idx", -1)), str(r_sw_west["end_pos"]), str(r_sw_west.get("hit_collider", "")), str(r_sw_west.get("hit_pos", "")), str(r_sw_west.get("sank_at", "-"))])
 
 	var r_sw_east := await _walk_route(er_xf, [[510, 120], [645, 152], [568, 192], [595, 228]])
 	ok("Walk 7: Climb Organic East Bluff Switchback into FS4 Tea-Press & Pilgrim Square",
@@ -315,6 +318,10 @@ func _run_audits() -> void:
 	ok("Walk 9: Walk through Pleasure Dome South Gate & Chahar Bagh into furnished Hall of Feasts",
 		bool(r_dome["reached"]),
 		"reached=%s ticks=%d end=%s hit=%s" % [str(r_dome["reached"]), int(r_dome["ticks"]), str(r_dome["end_pos"]), str(r_dome.get("hit_collider", ""))])
+	var r_th := await _walk_route(er_xf, [[-702.0, 48.0], [-702.0, 39.5], [-702.0, 30.0]])
+	ok("Walk 10: Walk from Fondaco Ave through Split-Horn Gatehouse into Two-Horns HQ +3.6 m Muster Cloister",
+		bool(r_th["reached"]),
+		"reached=%s ticks=%d end=%s hit=%s" % [str(r_th["reached"]), int(r_th["ticks"]), str(r_th["end_pos"]), str(r_th.get("hit_collider", ""))])
 
 	# 4. Self-Contained Caves of Ice Mount + Cavern Walk-In + Dynamic Pin Relocation Audit
 	var ice_sc: Vector2 = ice_mount.get("origin_sc")

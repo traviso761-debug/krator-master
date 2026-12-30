@@ -33,6 +33,8 @@ const POSE_EVERY := 0.25                  # game minutes between the poses of th
 const CURRENCY := "qud"
 const TREASURY := "treasury"
 const TOWN := "town"
+const REIGNING_ORGANIZATION_ID := "xanadu_sultanate"
+const REIGNING_ORGANIZATION_NAME := "Xanadu Sultanate"
 const Steps := preload("res://citadel/cd_steps.gd")
 const Lanes := preload("res://citadel/cd_lanes.gd")
 const TILL := "till:tea"
@@ -91,6 +93,8 @@ var caravans: Array = []
 var jobs: Array = []
 var ledger := {}
 var short := {}
+var reigning_org: KSimOrganization = null
+var world_polities: KSimWorldPolities = null
 var metrics := {"population": 0, "homeless": 0, "route_failures": 0, "meals": 0, "walk_min": 0.0, "person_min": 0.0, "hungry": 0, "hungry_eg": [], "carried_loads": 0, "carried_kg": 0.0, "caravan_trades": 0, "store_pieces_assumed": [],
 	"player_trades": 0, "undelivered_kg": 0.0, "waits": 0, "paid": 0.0, "mover": {}}
 var kmoney: RefCounted = null
@@ -153,6 +157,9 @@ func setup_simulation(day: float, hour: float) -> bool:
 	chair = SimChair.new()
 	if lord.is_empty() or not chair.call("setup", self):
 		chair = null
+	if world_polities == null:
+		world_polities = KSimWorldPolities.build_xanadu_world()
+	reigning_org = world_polities.get_org(REIGNING_ORGANIZATION_ID)
 	_last_hour = int(clock_min / 60.0)
 	_last_day = int(clock_min / 1440.0)
 	_start_day("setup")
@@ -1971,7 +1978,7 @@ func coins_found(n: int) -> bool:
 	return int(kmoney.call("pay", TREASURY, "player", n * KMoney.MINOR, "coins picked up in the house")) > 0
 
 
-func book_player_trade(kind: String, good: String, n: int) -> void:
+func book_player_trade(kind: String, good: String, n: Variant) -> void:
 	if kind == "buy":
 		_book("exported", good, float(n))
 	elif kind == "sell":

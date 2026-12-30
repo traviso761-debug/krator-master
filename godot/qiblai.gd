@@ -11,6 +11,9 @@ const QbSim := preload("res://qiblai/qb_sim.gd")
 
 var city: RefCounted = null
 var sim: Node = null
+var polities: KSimWorldPolities = null
+var polity_hud: KSimPolityHud = null
+var _last_polity_day: int = -999999
 
 
 func _h2(ix: int, iz: int) -> float:
@@ -252,9 +255,6 @@ func _ready() -> void:
 	sim.name = "QiblaiSim"
 	people_root.add_child(sim)
 	sim.setup(self, QbPrecinct.Y_KORA)
-	if sim.crowd != null:
-		sim.crowd.ground_fn = Callable(self, "surface_height_at")
-		sim.crowd.set("spawn_batch_per_frame", 32)
 
 	_sync_precinct_lighting(0.0)
 
@@ -277,11 +277,43 @@ func _ready() -> void:
 		{"label": "Qiblai Oilfield & Derricks (walk)", "walk": true, "walk_pos": Vector3(-432.0, height_at(-432.0, -70.0) + 0.4, -70.0), "yaw_deg": 90.0},
 	]
 	_setup_standard_hud(pois)
+	polities = KSimWorldPolities.build_xanadu_world()
+	polities.step_world_day(1)
+	polity_hud = KSimPolityHud.new()
+	polity_hud.name = "PolityHud"
+	add_child(polity_hud)
+	polity_hud.setup(polities, "qiblai_prismarchy", not _cli_hide_ui)
 	if ui != null:
 		ui.hour_changed.connect(func(_h: float) -> void: _sync_precinct_lighting(0.0))
+		ui.register_shortcut("qb_polity_hud", "Eightfold Prismarchy", "Toggle Eightfold-Prismarchy & Orders Drawer", "P", KEY_P, func() -> void:
+			if polity_hud != null:
+				polity_hud.toggle_panel())
+		_register_ritual_shortcuts()
 		if _cli_hide_ui:
 			ui.visible = false
 	_apply_cli_view_or_batch(Vector2(0.0, 56.0), 0.0)
+
+
+func _register_ritual_shortcuts() -> void:
+	if ui == null or sim == null:
+		return
+	var jumps := [
+		["qb_w0", "Sanḍē · Order of the Beacon Ritual (Gold)", 6.0, 16.5],
+		["qb_w1", "Manḍē · Order of the White Lily Clinic & Rite", 0.0, 11.0],
+		["qb_w2", "Ṭyūsḍē · Order of the Flashing Eye Vigil (Crimson)", 1.0, 17.0],
+		["qb_w3", "Vensḍē · Order of the Iridescent Flow Libation", 2.0, 16.5],
+		["qb_w4", "Tarsḍē · Order of Viridian Thought Tea Commons", 3.0, 11.0],
+		["qb_w5", "Firaiḍē · Order of the Violet Storm Staff Drill", 4.0, 11.0],
+		["qb_w6", "Sa'arḍē · Order of the Azure Dream Star Rite", 5.0, 17.5],
+		["qb_dd", "DOUBLE DARK · History Monks Ceremony (Day 90)", 90.0, 17.5],
+	]
+	for j: Array in jumps:
+		var jd := float(j[2])
+		var jh := float(j[3])
+		var jlbl := str(j[1])
+		ui.register_shortcut(str(j[0]), "Rainbow Temple Sacred Calendar", jlbl, "", KEY_NONE, func() -> void:
+			sim.call("jump_to_schedule", jd, jh)
+			_sync_precinct_lighting(0.0))
 
 
 func _on_batch_hook(job: Dictionary) -> void:
@@ -290,9 +322,13 @@ func _on_batch_hook(job: Dictionary) -> void:
 	if ui != null:
 		# Hide the entire HUD CanvasLayer (including the small "UI (H)" corner pill!) for clean captures
 		ui.visible = not bool(job.get("hide_ui", true))
+	if job.has("day") and sky != null:
+		sky.day = float(job["day"])
 	if job.has("hour") and sky != null:
 		sky.hour = float(job["hour"])
 		sky._update()
+	if sim != null and sky != null and (job.has("day") or job.has("hour")):
+		sim.call("jump_to_schedule", float(sky.day), float(sky.hour))
 	_sync_precinct_lighting(0.0)
 
 
@@ -308,18 +344,26 @@ func _capture(out: String) -> void:
 
 func _physics_process(dt: float) -> void:
 	_physics_step_walker(dt)
+	var cur_d := float(sky.day) if sky != null else 1.0
 	if sim != null:
-		sim.call("step_sim", dt)
+		sim.call("step_sim", dt, cur_d, float(sky.hour) if sky != null else 10.4)
+	if polities != null and int(floorf(cur_d)) != _last_polity_day:
+		_last_polity_day = int(floorf(cur_d))
+		polities.step_world_day(_last_polity_day)
+		if polity_hud != null and polity_hud.panel_open:
+			polity_hud.refresh()
 	step_caravan_trains(dt)
-	step_crowd_safe(dt)
 
 
 func _process(dt: float) -> void:
 	_sync_precinct_lighting(dt)
 	var cm: Dictionary = city.get("metrics") if city != null else {}
 	var rep: Dictionary = sim.call("get_ledger_report") if sim != null else {"ok": true}
-	var extra := "Qiblai Mandala (px 922,1595 · -1,900 m)\nLots: %d kit · Wheels: %d · Trees: %d\nDecree Treasury: %.0f qud · Ledger %s" % [
-		int(stats["kit_lots"]), int(cm.get("prayer_wheels", 0)), int(stats.get("trees", 0)),
+	var rrep: Dictionary = sim.call("get_ritual_report") if (sim != null and sim.has_method("get_ritual_report")) else {}
+	var rsch: Dictionary = rrep.get("schedule", {})
+	var rline := "%s · %s: %s" % [str(rsch.get("weekday_name", "Sanḍē")), str(rsch.get("order_short", "")), str(rsch.get("current_title", ""))]
+	var extra := "Qiblai Mandala (px 922,1595 · -1,900 m)\nLots: %d kit · Wheels: %d · %s\nDecree Treasury: %.0f qud · Ledger %s" % [
+		int(stats["kit_lots"]), int(cm.get("prayer_wheels", 0)), rline,
 		float((sim.get("money") as Dictionary).get("decree_treasury", 0.0)) if sim != null else 0.0,
 		"closed" if bool(rep.get("ok", false)) else "OFF"]
 	_tick_shots_and_cam(dt, "QIBLAI · City of the Decree", extra)

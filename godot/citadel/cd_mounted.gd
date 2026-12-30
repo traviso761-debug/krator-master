@@ -21,6 +21,7 @@ var _stood := Vector3.INF
 var _feet: Array = []            # [the walker's own shapes, ours]
 var _site := AABB(Vector3(-212, -40, -96), Vector3(424, 90, 343))
 var _town_hid := false
+var _was_far := false
 
 
 func _ready() -> void:
@@ -164,9 +165,18 @@ func _process(dt: float) -> void:
 	if audio != null:
 		audio.call("hush", d > AWAY)
 	if d > AWAY:
+		_was_far = true
 		_hide_town(false)
 		_far(dt)
 		return
+	if _was_far:
+		_was_far = false
+		if sim != null and sky != null:
+			var want_min := floorf(float(sky.day)) * 1440.0 + float(sky.hour) * 60.0
+			if absf(float(sim.get("clock_min")) - want_min) > 6.0:
+				sim.call("jump_to", floorf(float(sky.day)), float(sky.hour))
+				if folk != null and folk.has_method("still"):
+					folk.call("still")
 	_hide_town(nigh and active in Perf.NO_SHELLS)
 	if folk != null and not folk.visible:
 		folk.visible = true

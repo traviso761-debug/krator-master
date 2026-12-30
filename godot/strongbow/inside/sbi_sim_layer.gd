@@ -60,6 +60,7 @@ var gov: KTownGovern = null
 var ledger := {}
 var player_inv: KInventory = null
 var clock_min := 0.0
+var still_until := -1.0
 var walk_m_min := 4.29
 var side_seen := "t3"
 var metrics := {"walk_min": 0.0, "person_min": 0.0, "meals": 0, "drinks": 0, "carried_loads": 0, "carried_kg": 0.0, "route_failures": 0, "homeless": 0, "store_pieces_assumed": [], "mover": {"catchups": 0, "catchup_m_max": 0.0, "warps": 0, "examples": []}}
@@ -68,6 +69,34 @@ var _last_hour := -1
 var _last_day := -1
 var _shop_rec := {}
 var _acc_min := 0.0
+var _by_id := {}
+var folk_ref: Node = null
+
+const ROLE_TITLES := {
+	"clerk": "Rare Devisers Register Clerk",
+	"assayer": "Rare Devisers Relic Assayer",
+	"deviser": "Rare Deviser Artificer",
+	"licenser": "Licence Gate Keeper",
+	"gardener": "Mirror-Strip Gardener",
+	"bearer": "Terrace Three Hauler",
+	"liftcrew": "Capstan Lift Crewhand",
+	"trader": "Lobby Bazaar Factor",
+	"tollman": "King's Rope Toll Assessor",
+	"porter": "Grand Lobby Porter",
+}
+
+const ROLE_LINES := {
+	"clerk": "Every sealed find from Strongbow's shut drums enters the Register here — weights, bearer marks, and the Sultan's Fifth when a vessel opens.",
+	"assayer": "Nine brink mirrors throw morning sun straight onto the frosted vessel in the Hall, yet the dry white rime at its foot has never melted.",
+	"deviser": "The Salvagers may quarry the outer hull, but whatever has stood shut since the Ancients opens only under the House of the Rare Devisers' royal licence.",
+	"licenser": "Nine lamps burn at our Gate just as at Theodiga's bore mouth. Pay your delve seal before descending past the cellar lantern.",
+	"gardener": "Every basket of soil on Burned Drum Four's lid came up the lifts by hand. Where the nine mirrors strike, the beans climb; in the drum's shadow, only ferns.",
+	"bearer": "One for the door and two for the pot, three for the goat and four for the cot — every sack on Terrace Three rode the maroon rope up from the plain.",
+	"liftcrew": "Eight bars on the capstan for the eight spokes of the Wheel! Pull the bell-lever at any landing and our cage answers.",
+	"trader": "Step up to the Bazaar stalls! Provisions from the valley farms, mirror-strip beans, Oidong tea, and curios fallen down the lift shaft.",
+	"tollman": "Press your palm to the maroon stripe on the white core, pay the lift toll, and mind the black yak-hair King's Rope.",
+	"porter": "Two hauled stages from the Grand Lobby to Terrace Three — L1 up the hollow core to T1, then L2 past the crescent hole to the Devisers' deck.",
+}
 
 
 func setup_simulation(p_plan: RefCounted, day: float, hour: float, _p_crowd: Node3D = null) -> void:
@@ -146,20 +175,22 @@ func _populate() -> void:
 				i_lob += 1
 			var pinfo := KSimNames.draw_person("strongbow", id, "xanadu")
 			var nm := str(pinfo.get("name", id))
+			var sex := str(pinfo.get("sex", "f" if idx % 3 == 1 else "m"))
 			kmoney.account({"id": "cit:" + id, "owner": id, "kind": "household", "currency": CURRENCY, "settlement": "strongbow", "name": nm})
 			kmoney.mint("cit:" + id, 1200, "opening")
 			var start_p: Vector3 = bed["at"]
 			var c := {
-				"id": id, "name": nm, "role": str(rd["role"]), "side": side,
+				"id": id, "i": idx, "name": nm, "sex": sex, "role": str(rd["role"]), "side": side,
 				"work": str(rd["work"]), "mess": str(rd["mess"]), "tea": str(rd["tea"]), "dorm": str(rd["dorm"]),
 				"bed": bed, "place": str(rd["dorm"]), "act": "SLEEP", "seat": "",
-				"pos": start_p, "path": PackedVector3Array(), "p_idx": 0, "walking": false,
+				"pos": start_p, "yaw": float(bed.get("yaw", 0.0)), "path": PackedVector3Array(), "p_idx": 0, "walking": false,
 				"speed": walk_m_min, "bag": {}, "carry_kg": CARRY_MAX,
 				"meals": 0, "drinks": 0, "ate_today": [false, false], "drank_today": false,
 				"errand": {}, "last_use_t": -999.0, "stagger": float(idx % 6) * 6.0,
 			}
 			KMover.warp(c, "setup")
 			citizens.append(c)
+			_by_id[id] = c
 			idx += 1
 
 
@@ -409,7 +440,8 @@ func _send(c: Dictionary, pid: String, act: String) -> void:
 
 
 func _step_mover(c: Dictionary, dt: float) -> void:
-	var want: Vector3 = c["pos"]
+	var prev: Vector3 = c["pos"]
+	var want: Vector3 = prev
 	if bool(c["walking"]):
 		var pts: PackedVector3Array = c["path"]
 		var i := int(c["p_idx"])
@@ -418,11 +450,17 @@ func _step_mover(c: Dictionary, dt: float) -> void:
 		else:
 			metrics["walk_min"] = float(metrics["walk_min"]) + dt
 			var wp: Vector3 = pts[i]
-			want = (c["pos"] as Vector3).move_toward(wp, float(c["speed"]) * dt)
+			want = prev.move_toward(wp, float(c["speed"]) * dt)
+			var dx := wp.x - prev.x
+			var dz := wp.z - prev.z
+			if dx * dx + dz * dz > 1e-4:
+				c["yaw"] = atan2(dx, dz)
 			if want.distance_to(wp) < 0.12:
 				c["p_idx"] = i + 1
 				if i + 1 >= pts.size():
 					c["walking"] = false
+	elif str(c["act"]) == "SLEEP":
+		c["yaw"] = float((c["bed"] as Dictionary).get("yaw", c.get("yaw", 0.0)))
 	var mv: Dictionary = KMover.follow(c, want, clock_min, float(c["speed"]), metrics)
 	c["pos"] = mv["pos"]
 
@@ -552,9 +590,29 @@ func get_ledger_report() -> Dictionary:
 	return {"max_abs_residual": float(res["max_abs_residual"]), "money_residual": mr, "residuals": res["rows"]}
 
 
-func citizen_pos(c: Dictionary) -> Dictionary:
-	var p3: Vector3 = c["pos"]
-	return {"pos3": p3, "pos": Vector2(p3.x, p3.z)}
+func citizen_pos(c_or_id: Variant) -> Dictionary:
+	var c: Dictionary = _by_id.get(str(c_or_id), {}) if (c_or_id is String or c_or_id is StringName) else (c_or_id as Dictionary)
+	var p3: Vector3 = c.get("pos", Vector3.ZERO)
+	return {"pos3": p3, "at": p3, "pos": Vector2(p3.x, p3.z), "yaw": float(c.get("yaw", 0.0)), "moving": bool(c.get("walking", false))}
+
+
+func _cit(id: String) -> Dictionary:
+	return _by_id.get(id, {})
+
+
+func body_of(c: Dictionary) -> Dictionary:
+	if folk_ref != null and folk_ref.has_method("figure_root"):
+		var n: Node3D = folk_ref.call("figure_root", str(c.get("id", "")))
+		if n != null:
+			return {"fig": n}
+	return {}
+
+
+func describe(c: Dictionary) -> Array:
+	var rl := str(c.get("role", "porter"))
+	var title := "%s · %s" % [str(c.get("name", "Resident")), str(ROLE_TITLES.get(rl, rl.capitalize()))]
+	var line := str(ROLE_LINES.get(rl, "Working the halls of Strongbow."))
+	return [title, line]
 
 
 func off_bed_sleepers() -> int:

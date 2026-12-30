@@ -80,6 +80,7 @@ func place(rg: RefCounted, foot_xz: Vector2, into_dir: Vector2, foot_y: float, l
 	var zb := Vector3(-into.x, 0.0, -into.y)
 	var xb := Vector3.UP.cross(zb)
 	transform = Transform3D(Basis(xb, Vector3.UP, zb), Vector3(foot.x, foot_h - FOOT_Y, foot.y))
+	_mount_xf = transform
 	sb_lip_y = lip_h - (foot_h - FOOT_Y)
 	var T: Variant = JSON.parse_string(FileAccess.get_file_as_string(TABLE))
 	if T is Dictionary:

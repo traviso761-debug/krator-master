@@ -856,7 +856,11 @@ func handle_input(ev: InputEvent) -> bool:
 		KEY_E:
 			party_hud.call("toggle_equipment")
 		KEY_F:
-			if (scene.call("toggle_nearest_door", 4.8) as Dictionary).is_empty():
+			var lead_n: Node3D = party.call("leader")
+			var l_eye := (lead_n.global_position + Vector3(0.0, 1.5, 0.0)) if lead_n != null else cam.global_position
+			if scene.has_method("try_interact_nearest_lift") and bool(scene.call("try_interact_nearest_lift", l_eye, Vector3.ZERO)):
+				pass
+			elif (scene.call("toggle_nearest_door", 4.8) as Dictionary).is_empty():
 				say("There is no door here")
 		KEY_TAB:
 			var ms: Array = party.get("members")

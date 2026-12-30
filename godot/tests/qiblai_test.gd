@@ -85,7 +85,7 @@ func _poly_gap(a: PackedVector2Array, b: PackedVector2Array) -> float:
 func _check_venues(c: RefCounted, sim: Node) -> void:
 	var lots: Array = c.get("placed_lots")
 	var want := {"transshipment_caravanserai": ["xa_caravanserai", "warehouse"], "magistrate_court": ["qb_court_house", "civic"],
-		"order_chapterhouse": ["qb_monastery", "religious"], "mercenary_bourse": ["hl_rus_mercenary_bourse", "hall"]}
+		"order_chapterhouse": ["qb_monastery", "religious"], "mercenary_bourse": ["xa_muster", "hall"]}
 	for vid: String in want:
 		var L: Dictionary = {}
 		for L_v: Variant in lots:

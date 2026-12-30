@@ -478,10 +478,10 @@ func build(host: Node3D) -> void:
 			"kit": kit, "key": key, "v": 0, "x": x, "y": hy, "z": z, "ry": ry, "w": w, "d": d, "h": h,
 		})
 	add_venue.call("magistrate_court", "qiblai", "qb_court_house", 60.0, 290.0, -PI * 0.5, 26.0, 30.0, 17.0)
-	add_venue.call("mercenary_bourse", "highlands-rustic", "hl_rus_mercenary_bourse", -290.0, 50.0, PI, 19.0, 16.0, 23.0)
+	add_venue.call("mercenary_bourse", "xanadu", "xa_muster", -290.0, 50.0, PI, 20.0, 18.0, 11.0)
 
 	host.call("place_multidir_kit_lots", kit_dirs, lots, "QiblaiMandala")
-	host.call("place_multidir_kit_lots", {"qiblai": "res://data/kits", "highlands-rustic": "res://data/kits"}, venue_lots, "QiblaiVenues")
+	host.call("place_multidir_kit_lots", {"qiblai": "res://data/kits", "xanadu": "res://data/kits"}, venue_lots, "QiblaiVenues")
 
 	# Register our bespoke Saffron History Monks Monastery (Order of Longsong, HM-03) at (+116, -116)
 	var saf_x := 116.0

@@ -253,6 +253,11 @@ func _register_gathering() -> void:
 		for k in range(16):
 			spots.append(c + Vector2.from_angle(TAU * float(k) / 16.0) * float(fs["r"]) * (0.45 if k % 2 == 0 else 0.7))
 		_open_place("er.sq." + str(fs["id"]), "square", c, spots, ["SOCIALIZE", "PLAY", "DRINK"], 0, str(fs["name"]))
+	if not OS.get_cmdline_user_args().has("--no-two-horns-hq"):
+		var th_spots: Array = [Vector2(-702, 30), Vector2(-696, 30), Vector2(-698, 25), Vector2(-704, 26)]
+		_open_place("er.hq.two_horns", "square", Vector2(-698.0, 28.0), th_spots, ["SOCIALIZE", "DRINK"], 0, "Two Horns Grand Fondaco Cloister")
+		var rd_spots: Array = [Vector2(-670, 78), Vector2(-666, 78), Vector2(-668, 74)]
+		_open_place("er.hq.rare_devisers_fondaco", "square", Vector2(-668.0, 78.0), rd_spots, ["SOCIALIZE"], 0, "Rare Devisers D7 Fondaco Court")
 	var cells := {}
 	for L: Dictionary in (laid["garden_tiles"] as Array):
 		var ck := Vector2i(floori(float(L["x"]) / GARDEN_CELL), floori(float(L["z"]) / GARDEN_CELL))
