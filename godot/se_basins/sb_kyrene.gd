@@ -188,6 +188,33 @@ func _process(_dt: float) -> void:
 	_haze_by_hour()
 
 
+func ensure_sim_ready(id: String, cam_global: Vector3 = Vector3.ZERO) -> void:
+	if hosts.has(id) and (hosts[id] as Node3D).has_method("ensure_sim_ready"):
+		(hosts[id] as Node3D).call("ensure_sim_ready", cam_global)
+
+
+func tick_sim(dt: float, day: float, hour: float, cam_global: Vector3) -> void:
+	if hosts.has("kf-darling"):
+		(hosts["kf-darling"] as Node3D).call("tick_sim", dt, day, hour, cam_global)
+
+
+func darling_sim() -> Node:
+	if not hosts.has("kf-darling"):
+		return null
+	var d: Variant = (hosts["kf-darling"] as Node3D).get("_darling")
+	return (d as RefCounted).get("sim") if d != null else null
+
+
+func is_darling_crowd_dressing() -> bool:
+	if not hosts.has("kf-darling"):
+		return false
+	var d: Variant = (hosts["kf-darling"] as Node3D).get("_darling")
+	if d == null:
+		return false
+	var cr: Variant = (d as RefCounted).get("sim_crowd")
+	return cr != null and is_instance_valid(cr) and int((cr as Node).get("_spawn_cursor")) < ((cr as Node).get("spawn_specs") as Array).size()
+
+
 var _haze_t := -INF
 var haze_day := 1.0                         # [G data] the daylight the pieces' haze was last set to (tests)
 

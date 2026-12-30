@@ -44,13 +44,10 @@ python3 tools/kit_pack.py --export-glb abyss-salvage --variants 3
 
 ## 3. Living there
 
-- **Water.** 439 mm of rain a year. The end cap's plate, about 0.2 km2, sheds some 145 m3 a day on average if 60% is caught; 2,000 people at 50 l
-  each take 100 m3. The seven cisterns hold about 3,300 m3, or **33 days without rain**. A longer dry season needs more tanks or the
-  Siphon-Breach springs, 15 km off. There is nothing spare for watering the fields.
-- **Food.** The fields, up to about 12 ha, feed 60 to 100. The rest is herds, farms outside and the caravans, paid for in scrap. A hub of
-  2,000 here lives on trade, and a closed road starves it.
-- **Work.** Crews go out along the trail and come back with loads; the yard breaks them; smiths, wire-drawers and plate-cutters work the main
-  street; the market hall sells to caravans. Artifacts go to the waypost first.
+- **Water & Ancient Hulk Irrigation (updated 2026-12-29).** 439 mm of rain a year off the end cap's ~0.2 km2 plate (~145 m3/day caught at 60%, held in the seven foot cisterns' ~3,300 m3 reserve) is now supplemented on the upper End-Cap Hulk steps (`k = 8..11`) by **three salvaged, semi-functional Ancient atmospheric dew/rain condenser towers** (`kf_darling.gd::_irrigation`) with patched brass/rust collars, flooded catch-troughs, gravity downcomer pipes beside the Great Stair, and lateral open-top steel irrigation flumes feeding steps `4..9`.
+- **Food (~60–67% grown on the Hulk, updated 2026-12-29).** Watered by the condenser flumes and flooded furrow rills, the End-Cap Hulk's retained soil beds (`kf_darling.gd::_fields`) grow real 3D `MultiMesh` crops (`grain`, `sweet-potato`, `bean`, `greens`) supplying **up to ~2/3 (~60–67%) of Darling's daily food** (`kf_darling_works.gd`, `kf_darling_sim.gd`), milled on querns and baked in town bakehouses. The remaining ~1/3 (`salted-fish`, `fruit`, `tea`, `salt`, supplemental `grain`) arrives by `bactrian-camel` (`Slot_Tack_YuniGuild`) `KBeast` caravans from Ostrukh-on-Water, Siphon-Breach, and Loom-Chasms Cradle in exchange for salvaged `scrap`, `iron`, `tools`, `pottery`, and `candles`.
+- **Ranger HQ (`ysc_rangers_hall`, updated 2026-12-29).** Rebuilt in `kits/abyss-salvage/src/65y-yuni-scrap.js` as a multi-storey circular scrap bastion with a wide lower cylindrical drum, rusted-iron perimeter cantilevered walkway gallery and pipe railings, stepped upper drum with continuous clerestory window band, patched ribbed steel dome, cupola lantern, triple comms antenna masts, and flared front stair ramp.
+- **Work.** Crews and Breakers' Yard sheds (`ysc_breakers_shed`, `ysc_sorting_yard`) strip Kyrene's hull plates (`salvage` -> `scrap`, `iron_scrap` -> `iron`); Main Street & Ranger Post smithies/workshops forge `tools`, throw `pottery`, and dip `candles`; the Scrap Market and Sun-Tube Market trade with caravans and the player (`KEY_B` `TradeWindow`). Artifacts go to the waypost first.
 
 **Goods are real** (`godot/krator/CARGO.md`): scrap needs its own goods, each with a density: plate, frame, wire, glass, sorted artifacts. The
 yard's heaps are its store and are to be drawn from the kilograms in them.
@@ -97,18 +94,8 @@ nobody needs to be simulated to be found. The nearest 64 are drawn, as `KratorSi
 - Tests: `tests/test-darling-people.js` (the records), `godot/tests/kyrene_people_test.gd` (nobody in a wall, on nothing or in another's place at twelve
   hours of the day), `kyrene_rooms_test.gd` (the walker goes from the street into every kind of room, and a shut door stops it).
 
-## 6. Not done
+## 6. Embodied Open-World Simulation (2026-12-29)
 
-- **The Yuni's clothes are not in the repo as built files.** Their generator is (`core/charactermodels/tools/garments/cultures/yuni.py`), but the
-  character pieces it makes are git-ignored, like every people's: a checkout without them draws nobody, though the records still run.
-  The figures have not yet been seen in their own clothes.
-- No sim: people keep their hours, but no good moves with them, nobody is paid or fed, and the piles, carts and stalls do not change.
-  The yard's big heaps are still wreck shapes with no mass behind them.
-- The dogs, beasts and caravans are not there. The market square is lit only from its edges.
-- The basin's own goods (plate, frame, wire, sorted artifacts) do not exist yet; the piles use the catalogue's nearest ones.
-- The walker is this scene's own (`kf_walk.gd`): the shared one needs a streamed region. When Darling goes on the open-world map it takes
-  `KratorWorldWalk` and this file goes.
-- The frame rate has not been measured on a real graphics card.
-- The plan is its own generator on `core/rand` and `core/space`, not on `core/city`: two grids that collide between two wrecks is not a shape
-  `core/city` lays out today.
-- Next: a look at the crowd in Yuni clothes; then the sim on Skywatch's rules with the scrap chain; signs in the Krator script; cranes worked; crops from `kits/crops`.
+- **Mounted on `se_basins_open.tscn` & `kf_sites.tscn`**: `godot/kyrene_fall/kf_darling_works.gd` and `godot/kyrene_fall/kf_darling_sim.gd` run Darling's full `KTown*` economy on `godot/krator/sim/registry.json` (`POLITY := "yuni"`), registered in `godot/tests/sim/town_audit.gd` (`--town=darling`, 10-day audit) and `godot/tests/sim/ktown_registry_test.gd`.
+- **Embodied Yuni Crowd, Rooms & Caravans**: `DarlingSimCrowd` dresses 3D Yuni citizens (`peasant`, `trade`, `breacher`, `trooper`, `sentinel`, `geomancer`, `yuni_comms_ranger`, `yuni_outback_scout`, `yuni_field_medic`), seats them on `darling-rooms.json` furniture via `KSeats`, tracks `yuni_scrip` on `KMoney`, opens `TradeWindow` on `KEY_B`, and runs `bactrian-camel` (`Slot_Tack_YuniGuild`) `KBeast` caravans.
+- **Remaining future polish**: dedicated basin sub-scrap grades (plate/frame/wire/sorted artifacts), Krator-script shop signs, and articulated shear-leg crane rigging.

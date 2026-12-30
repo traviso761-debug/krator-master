@@ -87,6 +87,29 @@ func _process(_dt: float) -> void:
 			_darling.near(eye)
 
 
+func ensure_sim_ready(eye_global: Vector3 = Vector3.ZERO) -> void:
+	if _darling == null:
+		return
+	_darling.step_sim_setup(true)
+	if is_inside_tree() and eye_global != Vector3.ZERO:
+		var loc := to_local(eye_global)
+		while _darling.near(loc):
+			pass
+
+
+func tick_sim(dt: float, day: float, hour: float, cam_global: Vector3) -> void:
+	if _darling == null or not is_inside_tree():
+		return
+	var loc := to_local(cam_global)
+	if _darling.sim == null:
+		if Vector2(loc.x, loc.z).length() > 4500.0:
+			return
+		_darling.step_sim_setup(false)
+		if _darling.sim == null:
+			return
+	_darling.sim.call("tick_frame", dt, day, hour, loc)
+
+
 func _unhandled_key_input(_e: InputEvent) -> void:
 	pass
 

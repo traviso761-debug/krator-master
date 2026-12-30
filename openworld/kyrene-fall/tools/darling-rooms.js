@@ -29,7 +29,7 @@ const S = {
   ysc_barracks: { poly: rect(-3.3, -10.5, 3.3, 10.4), floor: 0.12, high: 3.0, leaf: [0, 10.84, 2.02, 2.63, 0], slab: [-4.2, -10.8, 4.2, 10.75] },
   ysc_vault_hall: { poly: rect(-7.2, -11.5, 7.2, 10.3), floor: 0.12, high: 4.5, leaf: [0, 10.84, 4.6, 5.08, 0], slab: [-8.4, -11.8, 8.4, 10.75] },
   ysc_waypost: { poly: oct(0, 0, 5.8), floor: 1.2, high: 4.0, leaf: [0, 6.9, 2.6, 3.7, 1.2], stair: [0, 9.93] },
-  ysc_rangers_hall: { poly: rect(-6.1, -5.7, 6.1, 3.9), floor: 0.12, high: 4.5, leaf: [0, 5.4, 3.0, 4.0, 0], slab: [-7.2, -6.2, 7.2, 4.3], clear: true },
+  ysc_rangers_hall: { poly: oct(0, -0.80, 4.70), floor: 0.84, high: 3.30, leaf: [0, 4.55, 2.40, 2.86, 0.84], stair: [0, 7.69] },
   swamp_dome_hall: { poly: oct(0, 0, 5.6), floor: 3.22, high: 2.8, leaf: [0, 7.14, 1.7, 2.2, 3.1], stair: [0, 11.3] },
   swamp_tavern_dome: { poly: oct(0, 0, 4.9), floor: 3.12, high: 2.6, leaf: [0, 6.34, 1.6, 2.2, 3.0], stair: [0, 10.3], out: [[-4.35, 3.13, 2.3, -2.75, 4.6, 3.95]] },
   swamp_pod_hut: { poly: oct(0, 0, 2.45), floor: 2.72, high: 2.2, leaf: [0, 3.66, 1.1, 2.15, 2.6], stair: [0, 7.1] },

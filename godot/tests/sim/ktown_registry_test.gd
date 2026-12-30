@@ -43,6 +43,8 @@ const TOWN_WORKS_FILES := [
 	"res://thalaba_dalab/td_works.gd",
 	"res://thalaba_dalab/td_sim_layer.gd",
 	"res://xanadu/xa_placed_thalaba_sim.gd",
+	"res://kyrene_fall/kf_darling_works.gd",
+	"res://kyrene_fall/kf_darling_sim.gd",
 ]
 
 var passed := 0
@@ -469,6 +471,36 @@ func _thalaba_dalab(reg: RefCounted) -> void:
 		not (vat_xa["refused"] as Array).is_empty(), str(vat_xa["refused"]))
 
 
+## Darling's works (kyrene_fall/kf_darling_works.gd LINES — Kyrene's Fall Yuni scrap town):
+## irrigated End-Cap Hulk grain & sweet-potato terraces, bakehouses, Breakers' Yard hull salvage & scrap-iron bloomeries,
+## tool smithies, pottery and candle works pass `yuni`'s gate, while Dalab `flesh_shaping` biogel vats are refused
+func _darling(reg: RefCounted) -> void:
+	var w: Dictionary = (load("res://kyrene_fall/kf_darling_works.gd") as GDScript).get_script_constant_map()
+	var at := {"region": w["POLITY"], "techs": reg.call("techs", w["POLITY"])}
+	var bad: Array = []
+	var a_hand := {}
+	for key: String in w["LINES"]:
+		var got: Dictionary = KTownLines.place(reg, at, w["LINES"][key], w["NAMES"])
+		bad.append_array(got["refused"])
+		for ln: Dictionary in got["lines"]:
+			for g: String in (ln["rc"]["out"] as Dictionary):
+				a_hand[g] = float(ln["rc"]["out"][g]) * float(ln["nominal"]) / float(ln["posts"])
+				if not (w["GOODS"] as Array).has(g) or not (w["PRICE"] as Dictionary).has(g) or not (w["KG_M3"] as Dictionary).has(g):
+					bad.append("%s makes %s" % [key, g])
+			for i: String in (ln["rc"]["in"] as Dictionary):
+				if i != "water" and not Array(i.split("|")).any(func(x: String) -> bool:
+						return (w["GOODS"] as Array).has(x) and (w["PRICE"] as Dictionary).has(x) and (w["KG_M3"] as Dictionary).has(x)):
+					bad.append("%s takes %s" % [key, i])
+	ok("darling: its hulk irrigated terraces, breakers' salvage, smithies and bakehouses pass Yuni's gate, every good priced and weighed",
+		bad.is_empty(), str(bad))
+	ok("darling: a hulk terrace hand grows 1.0 kg of grain, a breaker cuts 1.0 kg of scrap, and a baker bakes 7.0 kg of bread an hour",
+		near(float(a_hand.get("grain", 0.0)), 1.0, 0.02) and near(float(a_hand.get("scrap", 0.0)), 1.0, 0.02) and near(float(a_hand.get("bread", 0.0)), 7.0, 0.02),
+		str(a_hand))
+	var vat_yu: Dictionary = KTownLines.place(reg, at, [["biogel", 2, "biogel_vat", "hand"]], w["NAMES"])
+	ok("darling (neg): Yuni without Dalab `flesh_shaping` is refused a Biogel Vat",
+		not (vat_yu["refused"] as Array).is_empty(), str(vat_yu["refused"]))
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
 	_loj_twenny(reg)
@@ -485,6 +517,7 @@ func _initialize() -> void:
 	_lizardmen(reg)
 	_lower_lake(reg)
 	_thalaba_dalab(reg)
+	_darling(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")
 	ok("registry: its own checks pass (ids, loops, held techs, mass, inputs)", bad.is_empty(), "%d: %s" % [bad.size(), str(bad.slice(0, 8))])
