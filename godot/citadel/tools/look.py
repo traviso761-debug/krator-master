@@ -3,6 +3,7 @@
 
   python3 godot/citadel/tools/look.py <zone> name:ex,ey,ez:ax,ay,az[:fov[:hour[:prompt@seconds[:day]]]] ... [options]
   python3 godot/citadel/tools/look.py --views=67,68,112 [options]          # the critic's pictures again, from the same spots (critique/views.json)
+  python3 godot/citadel/tools/look.py --places=ice,dome [options]          # every room of these zones as the list of places sets one down in it (data/places.json)
 
 The eye and what it looks at are in the zone's own axes (cd_plan.gd ZONES; `walls` = the world's), in metres; 1.65 is somebody's eyes. The hour is decimal (14.5 = half past two; the daily
 eclipse is from about 8.5 to 10). A prompt is a thing one uses ("Open the door@2.5": use it, let two and a half seconds go by).
@@ -53,6 +54,14 @@ def main():
             v = dict(views[n])
             v.pop('what', None)
             jobs.append(dict(v, out=os.path.join(out, '%s_%s.png' % (n, v['zone']))))
+    elif 'places' in opts:
+        want = opts.pop('places').split(',')
+        for room, (x, y, z, yaw, pitch) in json.load(open(os.path.join(HERE, '..', 'data', 'places.json'), encoding='utf-8'))['rooms'].items():
+            if room.split('.')[0] in want or room in want:
+                a, b = math.radians(yaw), math.radians(pitch)
+                eye = [x, round(y + 1.62, 2), z]
+                jobs.append({'zone': room.split('.')[0], 'eye': eye, 'at': [round(eye[0] - 5 * math.sin(a) * math.cos(b), 2), round(eye[1] + 5 * math.sin(b), 2), round(eye[2] - 5 * math.cos(a) * math.cos(b), 2)],
+                             'fov': 70.0, 'hour': 11.9, 'out': os.path.join(out, 'at_%s.png' % room.replace('.', '_'))})
     elif len(given) > 1:
         at, yaw = frames()[given[0]]
         c, s = math.cos(yaw), math.sin(yaw)

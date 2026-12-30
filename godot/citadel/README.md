@@ -5,6 +5,8 @@ ministries, the guard, the yards that feed all of it, and the gardens between th
 333 people who live there or come up from the town, for a week, and begin again. `PLAN.md` says what it is and why, and what in it is a proposal (*(p)*): names, rites and numbers are,
 unless `LORE.md` has them.
 
+What is left to do is in `HANDOFF-GEMINI-CITADEL-2026-12-30.md` (repo root): tests owed, what has not been looked at, known faults.
+
 ## Run
 
 ```
