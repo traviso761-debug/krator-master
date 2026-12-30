@@ -47,6 +47,8 @@ const TOWN_WORKS_FILES := [
 	"res://kyrene_fall/kf_darling_sim.gd",
 	"res://guari/gu_works.gd",
 	"res://guari/gu_sim.gd",
+	"res://xanadu/xa_upper_lake_works.gd",
+	"res://xanadu/xa_upper_lake_sim.gd",
 ]
 
 var passed := 0
@@ -533,6 +535,30 @@ func _guari(reg: RefCounted) -> void:
 		not (rifle_gu["refused"] as Array).is_empty(), str(rifle_gu["refused"]))
 
 
+## Upper Lake towns, islands & Pher ring settlements (xanadu/xa_upper_lake_works.gd LINES):
+## all 19 comparative-advantage lines pass Xanadu's gate, every good is priced & weighed, while Beast Riders' `dyed_silk` is refused
+func _upper_lake(reg: RefCounted) -> void:
+	var w: Dictionary = (load("res://xanadu/xa_upper_lake_works.gd") as GDScript).get_script_constant_map()
+	var at := {"region": w["POLITY"], "techs": reg.call("techs", w["POLITY"])}
+	var bad: Array = []
+	for key: String in w["LINES"]:
+		var got: Dictionary = KTownLines.place(reg, at, w["LINES"][key], w["NAMES"])
+		bad.append_array(got["refused"])
+		for ln: Dictionary in got["lines"]:
+			for g: String in (ln["rc"]["out"] as Dictionary):
+				if not (w["GOODS"] as Array).has(g) or not (w["PRICE"] as Dictionary).has(g) or not (w["KG_M3"] as Dictionary).has(g):
+					bad.append("%s makes %s" % [key, g])
+			for i: String in (ln["rc"]["in"] as Dictionary):
+				if i != "water" and not Array(i.split("|")).any(func(x: String) -> bool:
+						return (w["GOODS"] as Array).has(x) and (w["PRICE"] as Dictionary).has(x) and (w["KG_M3"] as Dictionary).has(x)):
+					bad.append("%s takes %s" % [key, i])
+	ok("upper lake: Pher, 20 shore towns, 7 islands & 6 Pher ring lines pass Xanadu's gate, every good priced and weighed",
+		bad.is_empty(), str(bad))
+	var ds_neg: Dictionary = KTownLines.place(reg, at, [["dyed_silk", 2, "dye_vat", "hand"]], w["NAMES"])
+	ok("upper lake (neg): Xanadu is refused the Beast Riders' `dyed_silk`",
+		not (ds_neg["refused"] as Array).is_empty(), str(ds_neg["refused"]))
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
 	_loj_twenny(reg)
@@ -551,6 +577,7 @@ func _initialize() -> void:
 	_thalaba_dalab(reg)
 	_darling(reg)
 	_guari(reg)
+	_upper_lake(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")
 	ok("registry: its own checks pass (ids, loops, held techs, mass, inputs)", bad.is_empty(), "%d: %s" % [bad.size(), str(bad.slice(0, 8))])

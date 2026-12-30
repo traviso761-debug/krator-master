@@ -43,6 +43,7 @@ const XaGihonMount := preload("res://xanadu/xa_gihon_mount.gd")
 const XaKirstabalMount := preload("res://xanadu/xa_kirstabal_mount.gd")
 const XaLandingMount := preload("res://xanadu/xa_landing_mount.gd")
 const XaLowerVillagesMount := preload("res://xanadu/xa_lower_villages_mount.gd")
+const XaUpperVillagesMount := preload("res://xanadu/xa_upper_villages_mount.gd")
 const XaPlacedSitesMount := preload("res://xanadu/xa_placed_sites_mount.gd")
 const XaLizardTownMount := preload("res://xanadu/xa_lizard_town_mount.gd")
 const XaTownLods := preload("res://xanadu/xa_town_lods.gd")
@@ -136,6 +137,7 @@ var gihon_mount: RefCounted = null        # Gihon fortress city & Sultan's Mint 
 var kirstabal_mount: RefCounted = null    # Kirstabal fortified lakeside town & tea/latex port (xanadu/xa_kirstabal_mount.gd)
 var landing_mount: RefCounted = null      # The Landing relocated to the real drawn Lake Qiblai outlet (xanadu/xa_landing_mount.gd)
 var lower_villages_mount: RefCounted = null # 7 remaining T.lowerLake villages + Jāl on Lake Qiblai (xanadu/xa_lower_villages_mount.gd)
+var upper_villages_mount: RefCounted = null # 3 Great Isle shore villages + 6 Pher ring farming villages (xanadu/xa_upper_villages_mount.gd)
 var placed_sites_mount: RefCounted = null # Greater Xanadu's already-built places: Esper with its sim, Mantis, Solta, Ranger HQ, wayhouses, camps, roads (xanadu/xa_placed_sites_mount.gd)
 var tuatara_mount: RefCounted = null      # East Coil Lizardman volcanic-savanna & copper town (`szv27b2reu`, xanadu/xa_lizard_town_mount.gd)
 var komodo_mount: RefCounted = null       # East Coil Lizardman cassiterite-tin & Eastern Terminal Sea town (`spnqhezhiw`, xanadu/xa_lizard_town_mount.gd)
@@ -338,6 +340,8 @@ func _setup_life() -> void:
 			landing_mount.call("keep_plants", flora)
 		if lower_villages_mount != null:
 			lower_villages_mount.call("keep_plants", flora)
+		if upper_villages_mount != null:
+			upper_villages_mount.call("keep_plants", flora)
 		if tuatara_mount != null:
 			tuatara_mount.call("keep_plants", flora)
 		if komodo_mount != null:
@@ -752,6 +756,17 @@ func _setup_world() -> void:
 				extra_cuts.append_array(lvc)
 		else:
 			lower_villages_mount = null
+	if drawn and not OS.get_cmdline_user_args().has("--no-upper-villages"):
+		upper_villages_mount = XaUpperVillagesMount.new()
+		if not _batch_jobs.is_empty():
+			upper_villages_mount.set("auto", false)
+		if int(upper_villages_mount.call("setup", region, anchor)) > 0:
+			metrics["upper_villages"] = upper_villages_mount.get("stats")
+			var uvc: Array = upper_villages_mount.get("cut_records")
+			if not uvc.is_empty():
+				extra_cuts.append_array(uvc)
+		else:
+			upper_villages_mount = null
 	if drawn and not OS.get_cmdline_user_args().has("--no-tuatara") and not OS.get_cmdline_user_args().has("--no-lizard-towns"):
 		tuatara_mount = XaLizardTownMount.new()
 		if not _batch_jobs.is_empty():
@@ -1584,7 +1599,7 @@ func _nearest_mounted_sim() -> Node:
 	var cp := cam.global_position
 	var best: Node = null
 	var bd := 6500.0
-	for m_v: Variant in [erehwon_mount, gihon_mount, qiblai_mount, lightwall_mount, thalaba_mount, tuatara_mount, komodo_mount]:
+	for m_v: Variant in [erehwon_mount, pher_mount, caves_of_ice_mount, gihon_mount, qiblai_mount, lightwall_mount, thalaba_mount, tuatara_mount, komodo_mount]:
 		if m_v == null:
 			continue
 		var m := m_v as RefCounted
@@ -1613,17 +1628,20 @@ func _nearest_mounted_sim() -> Node:
 			if d_p < bd:
 				bd = d_p
 				best = ps
-	if lower_villages_mount != null:
-		for LV_v: Variant in (lower_villages_mount.get("villages") as Array):
-			var LV: Dictionary = LV_v
-			var lvs := LV.get("sim") as Node
-			var lvnd := LV.get("node") as Node3D
-			if lvs == null or not is_instance_valid(lvs) or lvnd == null or not is_instance_valid(lvnd) or not lvs.has_method("shop_record"):
+	for mv_m: Variant in [lower_villages_mount, upper_villages_mount, lake_towns, south_sites_mount]:
+		if mv_m == null:
+			continue
+		var arr_k := "towns" if mv_m == lake_towns else ("sites" if mv_m == south_sites_mount else "villages")
+		for E_v: Variant in ((mv_m as RefCounted).get(arr_k) as Array):
+			var E: Dictionary = E_v
+			var es := E.get("sim") as Node
+			var end_nd := E.get("node") as Node3D
+			if es == null or not is_instance_valid(es) or end_nd == null or not is_instance_valid(end_nd) or not es.has_method("shop_record"):
 				continue
-			var d_lv := lvnd.global_position.distance_to(cp)
-			if d_lv < bd:
-				bd = d_lv
-				best = lvs
+			var d_e := end_nd.global_position.distance_to(cp)
+			if d_e < bd:
+				bd = d_e
+				best = es
 	return best if best != null else sim
 
 
@@ -1928,11 +1946,11 @@ func _process(dt: float) -> void:
 	if not _hold_all_towns and not prewarm_busy and not ls_busy:
 		# busy while a town builds on its worker or is still being added over frames (its staged add: a half-added town waits for no one)
 		var lt_busy := lake_towns != null and bool(lake_towns.call("is_busy"))
-		var ph_busy := pher_mount != null and int(pher_mount.get("_task")) >= 0
+		var ph_busy := pher_mount != null and bool(pher_mount.call("is_busy"))
 		var tb_busy := thalaba_mount != null and bool(thalaba_mount.call("is_busy"))
 		var er_busy := erehwon_mount != null and bool(erehwon_mount.call("is_busy"))
-		var ci_busy := caves_of_ice_mount != null and int(caves_of_ice_mount.get("_task")) >= 0
-		var ss_busy := south_sites_mount != null and int(south_sites_mount.get("_task")) >= 0
+		var ci_busy := caves_of_ice_mount != null and bool(caves_of_ice_mount.call("is_busy"))
+		var ss_busy := south_sites_mount != null and bool(south_sites_mount.call("is_busy"))
 		var tt_busy := twins_tubes_mount != null and bool(twins_tubes_mount.call("is_busy"))
 		var lw_busy := lightwall_mount != null and bool(lightwall_mount.call("is_busy"))
 		var qb_busy := qiblai_mount != null and bool(qiblai_mount.call("is_busy"))
@@ -1940,58 +1958,72 @@ func _process(dt: float) -> void:
 		var ks_busy := kirstabal_mount != null and int(kirstabal_mount.get("_task")) >= 0
 		var ld_busy := landing_mount != null and int(landing_mount.get("_task")) >= 0
 		var lv_busy := lower_villages_mount != null and bool(lower_villages_mount.call("is_busy"))
-		if lightwall_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+		var uv_busy := upper_villages_mount != null and bool(upper_villages_mount.call("is_busy"))
+		if lightwall_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
 			lightwall_mount.call("update", cam.global_position)
 			lw_busy = bool(lightwall_mount.call("is_busy"))
-		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
 			erehwon_mount.call("update", cam.global_position)
 			er_busy = bool(erehwon_mount.call("is_busy"))
-		if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+		if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
 			caves_of_ice_mount.call("update", cam.global_position)
-			ci_busy = int(caves_of_ice_mount.get("_task")) >= 0
-		if south_sites_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+			ci_busy = bool(caves_of_ice_mount.call("is_busy"))
+		if south_sites_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
 			south_sites_mount.call("update", cam.global_position)
-			ss_busy = int(south_sites_mount.get("_task")) >= 0
-		if qiblai_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+			ss_busy = bool(south_sites_mount.call("is_busy"))
+		if qiblai_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
 			qiblai_mount.call("update", cam.global_position)
 			qb_busy = bool(qiblai_mount.call("is_busy"))
-		if gihon_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not ks_busy and not ld_busy and not lv_busy:
+		if gihon_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
 			gihon_mount.call("update", cam.global_position)
 			gh_busy = bool(gihon_mount.call("is_busy"))
-		if kirstabal_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ld_busy and not lv_busy:
+		if kirstabal_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ld_busy and not lv_busy and not uv_busy:
 			kirstabal_mount.call("update", cam.global_position)
 			ks_busy = int(kirstabal_mount.get("_task")) >= 0
-		if landing_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not lv_busy:
+		if landing_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not lv_busy and not uv_busy:
 			landing_mount.call("update", cam.global_position)
 			ld_busy = int(landing_mount.get("_task")) >= 0
-		if lower_villages_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy:
+		if lower_villages_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not uv_busy:
 			lower_villages_mount.call("update", cam.global_position)
 			lv_busy = bool(lower_villages_mount.call("is_busy"))
-		if lake_towns != null and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+		if upper_villages_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+			upper_villages_mount.call("update", cam.global_position)
+			uv_busy = bool(upper_villages_mount.call("is_busy"))
+		if lake_towns != null and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
 			lake_towns.call("update", cam.global_position)
 			lt_busy = bool(lake_towns.call("is_busy"))
-		if pher_mount != null and not lt_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+		if pher_mount != null and not lt_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
 			pher_mount.call("update", cam.global_position)
-			ph_busy = int(pher_mount.get("_task")) >= 0
-		if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+			ph_busy = bool(pher_mount.call("is_busy"))
+		if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
 			thalaba_mount.call("update", cam.global_position)
 			tb_busy = bool(thalaba_mount.call("is_busy"))
-		if viridian_mount != null and bool(viridian_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+		if viridian_mount != null and bool(viridian_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
 			viridian_mount.call("update", cam.global_position)
-		if twins_tubes_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+		if twins_tubes_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
 			twins_tubes_mount.call("update", cam.global_position)
 			tt_busy = bool(twins_tubes_mount.call("is_busy"))
 		if placed_sites_mount != null and bool(placed_sites_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy:
 			placed_sites_mount.call("update", cam.global_position)
-		if longsong_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+		if longsong_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
 			longsong_mount.call("update", cam.global_position)
-		var lz_wait := lt_busy or ph_busy or tb_busy or er_busy or ci_busy or ss_busy or tt_busy or lw_busy or qb_busy or gh_busy or ks_busy or ld_busy or lv_busy
+		var lz_wait := lt_busy or ph_busy or tb_busy or er_busy or ci_busy or ss_busy or tt_busy or lw_busy or qb_busy or gh_busy or ks_busy or ld_busy or lv_busy or uv_busy
 		if tuatara_mount != null and not lz_wait and not (komodo_mount != null and bool(komodo_mount.call("is_busy"))):
 			tuatara_mount.call("update", cam.global_position)
 		if komodo_mount != null and not lz_wait and not (tuatara_mount != null and bool(tuatara_mount.call("is_busy"))):
 			komodo_mount.call("update", cam.global_position)
 	if erehwon_mount != null:
 		erehwon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if pher_mount != null:
+		pher_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if lake_towns != null:
+		lake_towns.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if south_sites_mount != null:
+		south_sites_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if caves_of_ice_mount != null:
+		caves_of_ice_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if upper_villages_mount != null:
+		upper_villages_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if gihon_mount != null:
 		gihon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if qiblai_mount != null:
@@ -2051,7 +2083,7 @@ func _process(dt: float) -> void:
 
 
 func _any_mounted_crowd_dressing() -> bool:
-	for m_v: Variant in [erehwon_mount, gihon_mount, qiblai_mount, lightwall_mount, thalaba_mount, strongbow, tuatara_mount, komodo_mount]:
+	for m_v: Variant in [erehwon_mount, pher_mount, caves_of_ice_mount, gihon_mount, qiblai_mount, lightwall_mount, thalaba_mount, strongbow, tuatara_mount, komodo_mount]:
 		if m_v == null:
 			continue
 		var cr := (m_v as Object).get("crowd") as Node3D
@@ -2061,6 +2093,9 @@ func _any_mounted_crowd_dressing() -> bool:
 		if specs is Array and int(cr.get("_spawn_cursor")) < (specs as Array).size():
 			return true
 		if int(cr.get("_wear_task")) >= 0:
+			return true
+	for mm_v: Variant in [lake_towns, south_sites_mount, lower_villages_mount, upper_villages_mount]:
+		if mm_v != null and (mm_v as Object).has_method("any_crowd_dressing") and bool((mm_v as Object).call("any_crowd_dressing")):
 			return true
 	return false
 
@@ -2245,11 +2280,12 @@ func _next_batch_job() -> void:
 		# -z, its heights absolute), turned into the scene frame by its mount (xsphere/xs_lake_towns_mount.gd)
 		if bool(j.get("pher_frame", false)) and pher_mount != null:
 			var px: Transform3D = pher_mount.get("xf")
-			for key_p: String in ["eye", "at"]:
+			for key_p: String in ["eye", "at", "eye_agl", "at_agl"]:
 				if j.has(key_p):
 					var qp: Array = j[key_p]
-					var sp3: Vector3 = px * Vector3(float(qp[0]), float(qp[1]), float(qp[2]))
-					j[key_p] = [sp3.x, sp3.y, sp3.z]
+					var agl_p: bool = key_p.ends_with("_agl")
+					var sp3: Vector3 = px * Vector3(float(qp[0]), 0.0 if agl_p else float(qp[1]), float(qp[2]))
+					j[key_p] = [sp3.x, float(qp[1]) if agl_p else sp3.y, sp3.z]
 			if j.has("walk_pos"):
 				var wp2: Array = j["walk_pos"]
 				var sp2: Vector3 = px * Vector3(float(wp2[0]), 0.0, float(wp2[1]))
@@ -2383,6 +2419,21 @@ func _next_batch_job() -> void:
 					var slv2: Vector3 = lvx * Vector3(float(wlv2[0]), 0.0, float(wlv2[1]))
 					j["walk_pos"] = [slv2.x, slv2.z]
 				lower_villages_mount.call("mount_now", str(LV["key"]))
+		if j.has("upper_village") and upper_villages_mount != null:
+			var UV: Dictionary = upper_villages_mount.call("village_of", str(j["upper_village"]))
+			if not UV.is_empty():
+				var uvx: Transform3D = UV["xf"]
+				for key_uv: String in ["eye", "at", "eye_agl", "at_agl"]:
+					if j.has(key_uv):
+						var quv: Array = j[key_uv]
+						var agl_uv: bool = key_uv.ends_with("_agl")
+						var suv3: Vector3 = uvx * Vector3(float(quv[0]), 0.0 if agl_uv else float(quv[1]), float(quv[2]))
+						j[key_uv] = [suv3.x, float(quv[1]) if agl_uv else suv3.y, suv3.z]
+				if j.has("walk_pos"):
+					var wuv2: Array = j["walk_pos"]
+					var suv2: Vector3 = uvx * Vector3(float(wuv2[0]), 0.0, float(wuv2[1]))
+					j["walk_pos"] = [suv2.x, suv2.z]
+				upper_villages_mount.call("mount_now", str(UV["key"]))
 		if j.has("south_site") and south_sites_mount != null:
 			var SS: Dictionary = south_sites_mount.call("site_of", str(j["south_site"]))
 			if not SS.is_empty():
@@ -2390,8 +2441,9 @@ func _next_batch_job() -> void:
 				for key_s: String in ["eye", "at", "eye_agl", "at_agl"]:
 					if j.has(key_s):
 						var qs: Array = j[key_s]
-						var ss3: Vector3 = sx_xf * Vector3(float(qs[0]), float(qs[1]), float(qs[2]))
-						j[key_s] = [ss3.x, ss3.y, ss3.z]
+						var agl_s: bool = key_s.ends_with("_agl")
+						var ss3: Vector3 = sx_xf * Vector3(float(qs[0]), 0.0 if agl_s else float(qs[1]), float(qs[2]))
+						j[key_s] = [ss3.x, float(qs[1]) if agl_s else ss3.y, ss3.z]
 				if j.has("walk_pos"):
 					var ws2: Array = j["walk_pos"]
 					var ss2: Vector3 = sx_xf * Vector3(float(ws2[0]), 0.0, float(ws2[1]))
@@ -2412,15 +2464,17 @@ func _next_batch_job() -> void:
 			var LT: Dictionary = lake_towns.call("town_of", str(j["lake_town"]))
 			if not LT.is_empty():
 				var lx: Transform3D = LT["xf"]
-				for key: String in ["eye", "at"]:
+				for key: String in ["eye", "at", "eye_agl", "at_agl"]:
 					if j.has(key):
 						var q: Array = j[key]
-						var s3: Vector3 = lx * Vector3(float(q[0]), float(q[1]), float(q[2]))
-						j[key] = [s3.x, s3.y, s3.z]
+						var agl_lt: bool = key.ends_with("_agl")
+						var s3: Vector3 = lx * Vector3(float(q[0]), 0.0 if agl_lt else float(q[1]), float(q[2]))
+						j[key] = [s3.x, float(q[1]) if agl_lt else s3.y, s3.z]
 				if j.has("walk_pos"):
 					var w2: Array = j["walk_pos"]
 					var s2: Vector3 = lx * Vector3(float(w2[0]), 0.0, float(w2[1]))
 					j["walk_pos"] = [s2.x, s2.z]
+				lake_towns.call("mount_now", str(LT["key"]))
 		# "view": "<text>": the drop-down's view whose label holds that text (site_pois, the first, any case), as go_view frames it
 		if j.has("view"):
 			for pv_v: Variant in site_pois():
@@ -2559,6 +2613,8 @@ func _next_batch_job() -> void:
 			landing_mount.call("mount_now")
 		if lower_villages_mount != null:
 			lower_villages_mount.call("mount_now", "", cam.global_position)
+		if upper_villages_mount != null:
+			upper_villages_mount.call("mount_now", "", cam.global_position)
 		if placed_sites_mount != null:
 			placed_sites_mount.call("mount_now", "", cam.global_position)
 	if town_lods != null:
@@ -2636,6 +2692,8 @@ func _shared_city_lots() -> Array:
 		u.append_array(south_sites_mount.get("_all_proto_lots") as Array)
 	if lower_villages_mount != null:
 		u.append_array(lower_villages_mount.get("_all_proto_lots") as Array)
+	if upper_villages_mount != null:
+		u.append_array(upper_villages_mount.get("_all_proto_lots") as Array)
 	for m_v: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount, landing_mount]:
 		if m_v == null:
 			continue
@@ -2757,6 +2815,9 @@ func _mount_all_basin_towns() -> void:
 	if lower_villages_mount != null:
 		for LV_v: Variant in (lower_villages_mount.get("villages") as Array):
 			_mount_all_queue.append(["lower_village", str((LV_v as Dictionary)["key"])])
+	if upper_villages_mount != null:
+		for UV_v: Variant in (upper_villages_mount.get("villages") as Array):
+			_mount_all_queue.append(["upper_village", str((UV_v as Dictionary)["key"])])
 	if lake_towns != null:
 		for T_v: Variant in (lake_towns.get("towns") as Array):
 			_mount_all_queue.append(["lake", str((T_v as Dictionary)["key"])])
@@ -2809,6 +2870,9 @@ func _step_mount_all_queue(per_frame: int = 2) -> void:
 			"lower_village":
 				if lower_villages_mount != null:
 					lower_villages_mount.call("mount_now", k)
+			"upper_village":
+				if upper_villages_mount != null:
+					upper_villages_mount.call("mount_now", k)
 			"lake":
 				if lake_towns != null:
 					lake_towns.call("mount_now", k)
@@ -2857,6 +2921,11 @@ func _active_city_roots() -> Array:
 			var nd_lv := (LV_v as Dictionary).get("node") as Node3D
 			if nd_lv != null and is_instance_valid(nd_lv):
 				_collect_city_roots_in(nd_lv, out)
+	if upper_villages_mount != null:
+		for UV_v: Variant in (upper_villages_mount.get("villages") as Array):
+			var nd_uv := (UV_v as Dictionary).get("node") as Node3D
+			if nd_uv != null and is_instance_valid(nd_uv):
+				_collect_city_roots_in(nd_uv, out)
 	if placed_sites_mount != null:
 		for P_v: Variant in (placed_sites_mount.get("sites") as Array):
 			var nd_p := (P_v as Dictionary).get("node") as Node3D
@@ -2899,6 +2968,11 @@ func _register_town_grass_paving(smp: RefCounted) -> void:
 			var LV_p: Dictionary = LV_v
 			var ld_lv: Dictionary = LV_p["doc"]
 			smp.call("register_settlement_paving", LV_p["xf"], ld_lv.get("lots", []) as Array, ld_lv.get("ways", []) as Array)
+	if upper_villages_mount != null:
+		for UV_v: Variant in (upper_villages_mount.get("villages") as Array):
+			var UV_p: Dictionary = UV_v
+			var ld_uv: Dictionary = UV_p["doc"]
+			smp.call("register_settlement_paving", UV_p["xf"], ld_uv.get("lots", []) as Array, ld_uv.get("ways", []) as Array)
 	# Theodiga's town (xanadu/xa_theodiga_mount.gd paving: its lots, ways, benches' streets, leat and cistern)
 	var th_m := _theodiga_town_mount()
 	if th_m != null:

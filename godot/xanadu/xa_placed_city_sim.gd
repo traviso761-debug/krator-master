@@ -98,10 +98,11 @@ class Town extends RefCounted:
 class Ground extends RefCounted:
 	var meta := {}
 	var fn := Callable()
+	var keep: Variant = null
 	func height_at(x: float, z: float) -> float:
-		return float(fn.call(x, z))
+		return float(fn.call(x, z)) if fn.is_valid() else 0.0
 	func terrain_h(x: float, z: float) -> float:
-		return float(fn.call(x, z))
+		return float(fn.call(x, z)) if fn.is_valid() else 0.0
 
 static var _catalog_dims3: Dictionary = {}
 static var _dims_mutex := Mutex.new()
