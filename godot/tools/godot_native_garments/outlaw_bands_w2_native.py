@@ -520,139 +520,6 @@ def build_bf12(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
 
 
 # =================================================================================================================
-# BF-11 the Black Ninth (xanadu): black-dyed silk, yak-hair veils over turbans, shrine gilt, black yak fur, crimson
-# lacquer; the mark the eight-spoked wheel inverted and blacked
-# =================================================================================================================
-TIERS.update({
-    "bf11_shadow": (0.008, "BF-11 Black Ninth Shadow (Black Silk, Yak-Hair Veil, Rope)"),
-    "bf11_shadow_pilgrim": (0.004, "BF-11 Black Ninth Shadow in a Pilgrim's Disguise"),
-    "bf11_ronin_warden": (0.006, "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Seal and Musket)"),
-    "bf11_sworn": (0.003, "BF-11 Sworn of the Ninth (Black Yak Fur, Crimson-Laced Black Lamellar)"),
-})
-
-
-def blacked_wheel(name: str, hosts: Sequence[Any], target: np.ndarray, r: float = 0.038) -> List[Any]:
-    """The Black Ninth's mark: the eight-spoked wheel, upside down and blacked, a thin gilt rim left showing."""
-    # plain black lacquer: the spokes below draw the wheel (the Tocharian wheel motif is Xanadu's own, not an outlaw's)
-    p_disc = P("xb_black", 0.03, [B("bottom", 0.0, 0.004, "solid", "xb_gilt")], fabric="armor.lamellar.urushi")
-    p_gilt = P("xb_gilt", 0.02, fabric="metal.gold")
-    out = ob.disc(name, hosts, target, r, p_disc, thick=0.007, boss_paint=p_gilt, boss_r=0.008)
-    p, n = ob.on_surface(hosts, target)
-    side = np.cross(n, np.array([0.0, 0.0, 1.0]))
-    side /= max(float(np.linalg.norm(side)), 1e-6)
-    up = np.cross(side, n)
-    c = p + n * 0.009
-    for k in range(8):
-        a = math.pi * (k / 4.0) + math.pi / 8.0
-        d = side * math.cos(a) + up * math.sin(a)
-        out.append(lib.capped_tube(f"{name}_spoke_{k}", [c + d * r * 0.22, c + d * r * 0.86], 0.0024, 0.0024, P("xb_ash", 0.02, fabric="metal.iron"),
-                                   n=6, rigid_joint="Spine2"))
-    for o in out:
-        o.no_conform = True
-    return out
-
-
-def build_bf11(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]:
-    px = f"bdt_{s}_bf11"
-    items: List[Dict[str, Any]] = []
-    outs: Dict[str, Dict[str, Any]] = {}
-    p_silk = P("xb_black_silk", 0.04, [B("bottom", 0.0, 0.03, "solid", "xb_ash")], fabric="cloth.silk.slub")
-    p_yak = P("xb_yak", 0.07, fabric="fur.yak")
-    p_leather = P("xb_black", 0.04, fabric="leather.polished")
-    p_lac = P("xb_lac", 0.03, fabric="armor.lamellar.urushi")
-    p_rope = P("xb_ash", 0.04, fabric="straw.plaited")
-    p_silk_legs = P("xb_black", 0.05, fabric="cloth.silk.slub")
-
-    items.append(PIECE(f"{px}_black_gloves", "Black Ninth Black Silk-Wrapped Gloves", "gloves",
-                       full_gloves(f"{px}_glv", p_silk, p_leather, f0=0.60, ease=0.012)))
-    legs, feet = legs_boots(px, p_silk_legs, p_leather, p_leather, p_silk, top=0.40)
-    items.append(PIECE(f"{px}_black_trousers", "Black Ninth Black Silk Trousers", "legs", legs, legged=True))
-    items.append(PIECE(f"{px}_felt_boots", "Black Ninth Black Felt-Soled Boots", "feet", feet))
-
-    # ---- shadow -----------------------------------------------------------------------------------------------
-    veil_s, _q = ob.veil(f"{px}_sh_veil", P("xb_yak", 0.07, fabric="cloth.tent.black"))
-    trb = turban(f"{px}_sh_turban", p_silk, f0=0.60, f1=1.08, bulge=0.026, ease=0.018)
-    items.append(PIECE(f"{px}_yak_veil_turban", "Black Ninth Shadow's Black Silk Turban & Yak-Hair Veil", "head",
-                       ([trb] if not isinstance(trb, list) else trb) + [veil_s], covers_hair=True, covers_face=True))
-    tr, slv = ob.tunic(f"{px}_sh", p_silk, hem="thigh")
-    bl = ob.belt(f"{px}_sh_belt", p_rope, [tr])
-    torso_sh = PIECE(f"{px}_shadow_silk", "Black Ninth Shadow's Black Silk Jacket, Rope Belt & the Blacked Wheel", "torso",
-                     [tr, slv, bl] + blacked_wheel(f"{px}_sh_mark", [tr], ob.shoulder_front("L")))
-    items.append(torso_sh)
-    pk, oc = ob.pack(f"{px}_sh_pack", torso_sh, p_leather, p_silk)
-    bag = ob.on_pack(f"{px}_sh_caltrops", oc, 0.06, -0.06, (0.040, 0.030, 0.050), p_leather)
-    items.append(PIECE(f"{px}_rope_pack", "Black Ninth Shadow's Climbing Rope & Caltrop Bag", "back",
-                       ob.lock_back(pk + [ob.coil(f"{px}_sh_rope", oc, p_rope, r_ring=0.080), bag])))
-    outs["bf11_shadow"] = outfit("bf11_shadow", s, f"{px}_yak_veil_turban", f"{px}_shadow_silk", f"{px}_black_gloves",
-                                 f"{px}_black_trousers", f"{px}_felt_boots", f"{px}_rope_pack",
-                                 {"R": "ord_violet_dao", "L": "bdt_xb_caltrop_pouch"}, beard=False)
-
-    # ---- the pilgrim disguise (the shadow's second outfit) -----------------------------------------------------
-    p_pil = P("xb_pilgrim", 0.06, [B("bottom", 0.0, 0.06, "ob_xan_cholet", "xb_pilgrim_red", "xb_pilgrim", 0.12)], fabric="cloth.wool.fulled")
-    p_straw = P("xb_pilgrim", 0.05, fabric="straw.plaited")
-    items.append(PIECE(f"{px}_pilgrim_hat", "Pilgrim's Broad Straw Hat (the Black Ninth's Disguise)", "head",
-                       [ob.cap(f"{px}_pg_crown", p_straw, f_brow=0.64, ease=0.022), brim(f"{px}_pg_brim", 0.64, 0.085, p_straw, ease=0.024, droop=0.020)],
-                       covers_hair=True))
-    tr2, slv2 = ob.tunic(f"{px}_pg", p_pil, hem="knee")
-    sash = lib.proud_sash_baldric(f"{px}_pg_sash", P("xb_pilgrim_red", 0.05, fabric="cloth.wool.fulled"), [tr2], width=0.050)
-    bl2 = ob.belt(f"{px}_pg_belt", p_rope, [tr2, sash])
-    # the mark hidden in plain sight: a small blacked wheel at the belt, where a pilgrim keeps a prayer token
-    wheel_tgt = spine_at(core.WAIST) + np.array([-0.11, -0.09, 0.0])
-    torso_pg = PIECE(f"{px}_pilgrim_robe", "Pilgrim's Robe & Red Sash, a Blacked Wheel Token at the Belt", "torso",
-                     [tr2, slv2, sash, bl2] + blacked_wheel(f"{px}_pg_mark", [bl2], wheel_tgt, r=0.026))
-    items.append(torso_pg)
-    pk2, oc2 = ob.pack(f"{px}_pg_pack", torso_pg, p_leather, p_pil)
-    items.append(PIECE(f"{px}_pilgrim_bundle", "Pilgrim's Bedroll Bundle (a Shadow's Rope Inside)", "back",
-                       ob.lock_back(pk2 + [ob.bedroll(f"{px}_pg_roll", oc2, p_pil, r=0.055)])))
-    outs["bf11_shadow_pilgrim"] = outfit("bf11_shadow_pilgrim", s, f"{px}_pilgrim_hat", f"{px}_pilgrim_robe", f"{px}_black_gloves",
-                                         f"{px}_black_trousers", f"{px}_felt_boots", f"{px}_pilgrim_bundle",
-                                         {"R": "pil_lacquered_pilgrim_gourd", "L": "bdt_xb_tea_brick"})
-
-    # ---- ronin warden -----------------------------------------------------------------------------------------
-    p_ward = P("xb_warden", 0.06, [B("bottom", 0.0, 0.05, "solid", "xb_black"), B("top", 0.10, 0.12, "solid", "xb_gilt")], fabric="cloth.wool.fulled")
-    p_hat = P("xb_black", 0.05, [B("bottom", 0.0, 0.02, "solid", "xb_lac")], fabric="cloth.felt.boiled")
-    items.append(PIECE(f"{px}_warden_hat", "Ronin Warden's Black Felt Road Hat", "head",
-                       [ob.cap(f"{px}_wd_crown", p_hat, f_brow=0.66, ease=0.020), brim(f"{px}_wd_brim", 0.66, 0.070, p_hat, ease=0.022, droop=0.010)],
-                       covers_hair=True))
-    tr3, slv3 = ob.tunic(f"{px}_wd", p_ward, hem="knee")
-    bl3 = ob.belt(f"{px}_wd_belt", p_leather, [tr3])
-    seal_p, seal_n = ob.on_surface([tr3], chest_front(core.CHEST - 0.03, 0.03, x=-0.04))
-    seal = ob.seated_blob(f"{px}_wd_seal", seal_p, seal_n, (0.026, 0.016, 0.034), P("xb_gilt", 0.03, fabric="metal.bronze"), "Spine2")
-    torso_wd = PIECE(f"{px}_warden_coat", "Ronin Warden's Faded Road-Warden Coat, Unpaid Seal & the Blacked Wheel", "torso",
-                     [tr3, slv3, bl3, seal] + blacked_wheel(f"{px}_wd_mark", [tr3], ob.shoulder_front("L")))
-    items.append(torso_wd)
-    case = lib.build_quiver_or_case_back(f"{px}_wd_case", torso_wd, p_leather, p_silk, p_lac, fletch_paint=p_ward, n_projectiles=1, tilt_x=0.14)
-    items.append(PIECE(f"{px}_musket_case", "Ronin Warden's Lacquered Musket Case", "back", ob.lock_back(case)))
-    outs["bf11_ronin_warden"] = outfit("bf11_ronin_warden", s, f"{px}_warden_hat", f"{px}_warden_coat", f"{px}_black_gloves",
-                                       f"{px}_black_trousers", f"{px}_felt_boots", f"{px}_musket_case",
-                                       {"R": "bdt_xb_dung_smoke_pot", "L": "bdt_xb_blacked_wheel"})
-
-    # ---- sworn of the Ninth -----------------------------------------------------------------------------------
-    veil_w, _q2 = ob.veil(f"{px}_sw_veil", P("xb_yak", 0.07, fabric="cloth.tent.black"))
-    trb2 = turban(f"{px}_sw_turban", p_silk, wrap_paint=P("xb_lac", 0.04, fabric="cloth.silk.slub"), jewel_paint=P("xb_gilt", 0.02, fabric="metal.gold"),
-                  f0=0.60, f1=1.10, bulge=0.030, ease=0.018)
-    items.append(PIECE(f"{px}_sworn_turban", "Sworn of the Ninth's Crimson-Wrapped Black Turban, Gilt Brooch & Yak Veil", "head",
-                       ([trb2] if not isinstance(trb2, list) else trb2) + [veil_w], covers_hair=True, covers_face=True))
-    p_lam = P("xb_black", 0.03, [B("bottom", 0.0, 0.03, "solid", "xb_lac")], [PN(0.0, 1.0, "lamellar_scale", "xb_lac", "xb_black", 0.10)],
-              fabric="armor.lamellar.urushi")
-    tr4, slv4 = ob.tunic(f"{px}_sw", p_silk, hem="knee")
-    lam = ob.chest_plate(f"{px}_sw_lam", tr4, p_lam, core.TOP - 0.028, core.WAIST + 0.016, ang_span=(0.22 * math.pi, 1.78 * math.pi), clearance=0.0105)
-    fur = lib.proud_collar_shawl(f"{px}_sw_fur", 0.124, p_yak, [tr4, lam], drop=0.100)
-    bl4 = ob.belt(f"{px}_sw_belt", p_lac, [tr4, lam])
-    torso_sw = PIECE(f"{px}_sworn_lamellar", "Sworn of the Ninth's Black Lamellar, Black Yak Mantle & the Blacked Wheel", "torso",
-                     [tr4, slv4, lam, fur, bl4] + blacked_wheel(f"{px}_sw_mark", [lam], chest_front(core.CHEST - 0.01, 0.03, x=0.0), r=0.046))
-    items.append(torso_sw)
-    items.append(PIECE(f"{px}_sworn_gauntlets", "Sworn of the Ninth's Lacquered Gauntlets", "gloves",
-                       pf.forged_plate_gauntlets(f"{px}_sw_glv", p_lac, p_leather, couter=False, f0=0.46)))
-    items.append(PIECE(f"{px}_yak_cloak", "Sworn of the Ninth's Black Yak-Fur Cloak", "back",
-                       ob.lock_back(ob.cape_over(f"{px}_sw", torso_sw, P("xb_yak", 0.07, [B("bottom", 0.0, 0.04, "solid", "xb_lac")], fabric="fur.yak")))))
-    outs["bf11_sworn"] = outfit("bf11_sworn", s, f"{px}_sworn_turban", f"{px}_sworn_lamellar", f"{px}_sworn_gauntlets",
-                                f"{px}_black_trousers", f"{px}_felt_boots", f"{px}_yak_cloak",
-                                {"R": "ord_violet_dao", "L": "ord_violet_recurve_bow"}, beard=False)
-    return items, outs
-
-
-# =================================================================================================================
 # BF-06 the Glass-Eaters (yuni): sooted canvas, oilskin, fireclay, sulfur stains; smoked retort glass on the ranks above
 # the raider; the mark the retort daubed black with a white crack stroke (bf_retort_raider is W8's, bodied yuni there)
 # =================================================================================================================
@@ -1397,7 +1264,7 @@ def build_bf13(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
 
 BATCHES: Dict[str, List[Callable[[str], Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]]]] = {
     "highlanders": [build_bf04, build_pf07, build_pf08],
-    "desert_xanadu": [build_bf12, build_bf11],
+    "desert_xanadu": [build_bf12],  # BF-11, the Black Ninth, is black_ninth_native.py's
     "glass_fell": [build_bf06, build_bf08],
     "court_coast": [build_bf14, build_bf16, build_bf17, build_pf02],
     "goldclaws": [build_bf13],

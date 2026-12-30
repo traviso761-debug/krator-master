@@ -1,19 +1,24 @@
 extends RefCounted
-## The 7 remaining Lower Lake (Lake Qiblai) fishing villages (`T.lowerLake`: Sekrid, Phisharī,
-## Kāko-Bāgh, Rīd, Timbar, Rāis-Teras, Katal) plus Kirstabal's shore hamlet `Jāl` (`ll.hamlet.jal`),
-## mounted in the 1:20 drawn Xanadu Sphere open world (`res://xanadu_open.tscn --drawn`).
+## Lower Lake (Lake Qiblai) shoreline settlements (`T.lowerLake`: Sekrid, Phisharī, Kāko-Bāgh,
+## Rīd, Shel-Hīru, Krimsan-Grōbh/Timbar, Shāh-Isṭabal, Rāis-Teras, Katal) plus Kirstabal's shore
+## hamlet `Jāl` (`ll.hamlet.jal`), mounted in the 1:20 drawn Xanadu Sphere open world
+## (`res://xanadu_open.tscn --drawn`).
 ##
-## One clean manager wraps all 8 shoreline villages using `XsLakeTownBuild` and donor
-## `res://data/xanadu-lake/kits/{xanadu,xanadu-garden}.glb` (ZERO missing keys, ZERO extra packs):
-##   - Registers feathered per-village `cut_records` (strictly `mask == 0` over Lake Qiblai, rivers, and shores `z <= 8`)
-##   - Relocates / adds `flora.towns_r` clearings and merges lot/way `keep_bins` into `flora.trail_bins`
-##   - Streams each village on a serialized `WorkerThreadPool` task when within `mount_r`, drops past `drop_r`
-##   - Attaches floating-origin-safe `LocalBoatFleet` fishing skiffs out in Lake Qiblai clear of quays
-##   - Manages a single horizon LOD shell per village (`lower_villages_lod.glb`) without touching donor `xanadu-lods/`.
+## One clean manager wraps all shoreline settlements using `XsLakeTownBuild` and donor
+## `res://data/xanadu-lake/kits/{xanadu,xanadu-garden}.glb` plus `res://data/kits/dasri.glb`
+## (via `XsLakeTownBuild`'s `extra_kit_dirs`), and builds hero landmarks procedurally when declared:
+##   - `hero_pueblo`: `XaKimrPueblo` (Shel-Hīru's rounded whitewashed pueblo with circular Xanadu courtyard)
+##   - `hero_park`:   `XaLacquerPark` (Krimsan-Grōbh's public park with 16 gilded lacquer panels)
+##   - Registers feathered per-settlement `cut_records` (strictly `mask == 0` over Lake Qiblai, rivers, and `z <= 8`)
+##   - Relocates / adds `flora.towns_r` clearings and merges lot/way/hero `keep_bins` into `flora.trail_bins`
+##   - Streams each settlement on a serialized `WorkerThreadPool` task when within `mount_r`, drops past `drop_r`
+##   - Manages a single horizon LOD shell per settlement (`lower_villages_lod.glb`) without touching donor `xanadu-lods/`.
 
 const KWorkers := preload("res://krator/kworkers.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
+const XaKimrPueblo := preload("res://xanadu/xa_kimr_pueblo.gd")
+const XaLacquerPark := preload("res://xanadu/xa_lacquer_park.gd")
 
 const LAID_PATH := "res://data/lower-lake-survey/lower-villages-laid.json"
 const CUT_BIN_PATH := "res://data/lower-lake-survey/lower-villages-cut-ground.bin"
@@ -70,20 +75,22 @@ func setup(p_region: RefCounted, p_holder: Node3D) -> int:
 		_all_proto_lots.append_array(v_lots)
 		_all_proto_lots.append_array(v_boats)
 
+		var trade_s := str(v.get("trade", "hamlet"))
+		var is_town := trade_s == "stud" or trade_s == "lacquer"
 		var rec := {
 			"key": str(v["key"]),
 			"id": str(v["id"]),
 			"name": str(v["name"]),
 			"pop": int(v.get("pop", 700)),
-			"trade": str(v.get("trade", "hamlet")),
+			"trade": trade_s,
 			"doc": v,
 			"datum_m": datum_m,
 			"origin_sc": origin_sc,
 			"xf": xf,
 			"centre_xz": Vector2(float(ctr[0]), float(ctr[1])),
 			"centre_local": c_local,
-			"mount_r": 2200.0,
-			"drop_r": 3600.0,
+			"mount_r": 2800.0 if is_town else 2200.0,
+			"drop_r": 4400.0 if is_town else 3600.0,
 			"warm_r": 0.0,
 			"node": null,
 			"lod_mi": null,
@@ -123,13 +130,21 @@ func _build_cut_record(v: Dictionary, origin_sc: Vector2, rot: float, raw_cuts: 
 		var q := raw_cuts.decode_s16(coff + idx * 2)
 		grid[idx] = 0.0 if q == -32768 else float(q) * 0.1
 
-	var is_hamlet := str(v.get("trade", "")) == "hamlet"
-	var max_x := 95.0 if is_hamlet else 145.0
-	var max_z := 115.0 if is_hamlet else 165.0
+	var trade_s := str(v.get("trade", ""))
+	var is_hamlet := trade_s == "hamlet"
+	var is_town := trade_s == "stud" or trade_s == "lacquer"
+	var max_x := 95.0 if is_hamlet else (165.0 if is_town else 145.0)
+	var max_z := 115.0 if is_hamlet else (195.0 if is_town else 165.0)
 	var cut_cell := 10.0
 	var mn := int(round(2.0 * ghalf / cut_cell)) + 1
 	var mask := PackedFloat32Array()
 	mask.resize(mn * mn)
+	var has_pueblo := v.has("hero_pueblo")
+	var hp_x := float((v["hero_pueblo"] as Dictionary).get("x", 0.0)) if has_pueblo else 0.0
+	var hp_z := float((v["hero_pueblo"] as Dictionary).get("z", 98.0)) if has_pueblo else 98.0
+	var has_park := v.has("hero_park")
+	var pk_x := float((v["hero_park"] as Dictionary).get("x", 0.0)) if has_park else 0.0
+	var pk_z := float((v["hero_park"] as Dictionary).get("z", 96.0)) if has_park else 96.0
 	for j in range(mn):
 		var lz := -ghalf + float(j) * cut_cell
 		for i in range(mn):
@@ -140,7 +155,15 @@ func _build_cut_record(v: Dictionary, origin_sc: Vector2, rot: float, raw_cuts: 
 			var w_z := smoothstep(8.0, 28.0, lz) * (1.0 - smoothstep(max_z, max_z + 55.0, lz))
 			var w_x := 1.0 - smoothstep(max_x, max_x + 55.0, absf(lx))
 			var edge := 1.0 - smoothstep(ghalf - 50.0, ghalf - 8.0, maxf(absf(lx), absf(lz)))
-			mask[j * mn + i] = w_z * w_x * edge * 0.85
+			var mv := w_z * w_x * edge * 0.85
+			if has_pueblo:
+				var dp := Vector2(lx - hp_x, lz - hp_z).length()
+				mv = maxf(mv, 1.0 - smoothstep(28.5, 39.0, dp))
+			if has_park:
+				var dkx := maxf(0.0, absf(lx - pk_x) - 28.0)
+				var dkz := maxf(0.0, absf(lz - pk_z) - 23.0)
+				mv = maxf(mv, 1.0 - smoothstep(0.0, 9.5, Vector2(dkx, dkz).length()))
+			mask[j * mn + i] = clampf(mv, 0.0, 1.0)
 
 	var xf := Transform3D(Basis(Vector3.UP, rot), Vector3(origin_sc.x, 0.0, origin_sc.y))
 	var bx := Rect2(origin_sc, Vector2.ZERO)
@@ -194,8 +217,10 @@ func view_entries() -> Array:
 		var c3: Vector3 = (V["xf"] as Transform3D) * Vector3(float((V["centre_xz"] as Vector2).x), 0.0, float((V["centre_xz"] as Vector2).y))
 		var e3: Vector3 = (V["xf"] as Transform3D) * Vector3(135.0, 0.0, -240.0)
 		var dm := float(V["datum_m"])
+		var tr_s := str(V.get("trade", ""))
+		var prefix := "Lake town" if (tr_s == "stud" or tr_s == "lacquer") else "Lake village"
 		out.append({
-			"label": "Lake village · %s" % str(V["name"]),
+			"label": "%s · %s" % [prefix, str(V["name"])],
 			"scene_eye": Vector3(e3.x, dm + 105.0, e3.z),
 			"scene_at": Vector3(c3.x, dm + 8.0, c3.z),
 			"back": 280.0,
@@ -205,6 +230,19 @@ func view_entries() -> Array:
 
 func _stamp_scene(p: Vector2) -> void:
 	keep_bins[Vector2i(floori(p.x / KEEP_BIN), floori(p.y / KEEP_BIN))] = true
+
+
+func _stamp_disc(xf: Transform3D, cx: float, cz: float, rad: float) -> void:
+	var r2 := rad * rad
+	var u := -rad
+	while u <= rad + 0.01:
+		var vv := -rad
+		while vv <= rad + 0.01:
+			if u * u + vv * vv <= r2:
+				var s := xf * Vector3(cx + u, 0.0, cz + vv)
+				_stamp_scene(Vector2(s.x, s.z))
+			vv += KEEP_BIN * 0.5
+		u += KEEP_BIN * 0.5
 
 
 func keep_plants(flora: Object) -> void:
@@ -218,9 +256,17 @@ func keep_plants(flora: Object) -> void:
 		var doc: Dictionary = V["doc"]
 		var ctr: Vector2 = V["centre_xz"]
 		var c3 := xf * Vector3(ctr.x, 0.0, ctr.y)
-		var core_r := 120.0 if str(V["trade"]) == "hamlet" else 175.0
-		var foot_r := 210.0 if str(V["trade"]) == "hamlet" else 280.0
+		var tr_s := str(V["trade"])
+		var is_town := tr_s == "stud" or tr_s == "lacquer"
+		var core_r := 120.0 if tr_s == "hamlet" else (210.0 if is_town else 175.0)
+		var foot_r := 210.0 if tr_s == "hamlet" else (315.0 if is_town else 280.0)
 		trs.append([c3.x, c3.z, core_r, foot_r])
+		if doc.has("hero_pueblo"):
+			var hp: Dictionary = doc["hero_pueblo"]
+			_stamp_disc(xf, float(hp.get("x", 0.0)), float(hp.get("z", 98.0)), float(hp.get("clear_r", 36.0)))
+		if doc.has("hero_park"):
+			var pk: Dictionary = doc["hero_park"]
+			_stamp_disc(xf, float(pk.get("x", 0.0)), float(pk.get("z", 96.0)), float(pk.get("clear_r", 36.0)))
 		for L_v: Variant in (doc.get("lots", []) as Array):
 			var L: Dictionary = L_v
 			var lx := float(L["x"])
@@ -489,6 +535,14 @@ func _build_worker(J: Dictionary) -> void:
 	_city.chunk_m = prev_chunk
 	st["ways"] = XsLakeTownBuild.build_ways(nd, ways, h_fn, bl)
 	st["lamps"] = _build_street_lamps(nd, doc.get("lamps", []) as Array, h_fn)
+	if doc.has("hero_pueblo"):
+		var hp_res := XaKimrPueblo.build(nd, doc["hero_pueblo"] as Dictionary, h_fn)
+		st["hero_pueblo"] = true
+		st["furniture_pieces"] = int(st.get("furniture_pieces", 0)) + int(hp_res.get("furniture_pieces", 0))
+	if doc.has("hero_park"):
+		var pk_res := XaLacquerPark.build(nd, doc["hero_park"] as Dictionary, h_fn)
+		st["hero_park_panels"] = int(pk_res.get("panels", 0))
+		st["furniture_pieces"] = int(st.get("furniture_pieces", 0)) + int(pk_res.get("furniture_pieces", 0))
 	J["stats"] = st
 
 

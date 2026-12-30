@@ -20,7 +20,7 @@ void fragment() {
 	float d2 = da * da + dr * dr;
 	float hot = exp(-d2 / 0.13) * 9.0 + exp(-d2 / 0.9) * 0.9;
 	float side = smoothstep(1.75, 1.35, abs(a));
-	float wash = side * exp(-pow((r - r0) / 3.4, 2.0)) * 0.30;
+	float wash = side * exp(-(r - r0) * (r - r0) / (3.4 * 3.4)) * 0.30;
 	ALBEDO = vec3(0.90, 0.92, 0.94);
 	METALLIC = 1.0;
 	ROUGHNESS = 0.07;

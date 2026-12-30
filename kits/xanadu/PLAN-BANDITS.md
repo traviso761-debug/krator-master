@@ -1,5 +1,9 @@
 # The Black Ninth's camp kit (XBMOD): the plan (2026-12-14)
 
+**The HQ was redesigned as a Godot build (2026-12-28 and 29): `godot/black_ninth.tscn`, its brief `godot/black_ninth/PLAN.md`.** The tower's halls owed below are there: nine storeys, temple, dojo and
+course, quarters, undercroft, 118 residents and their week. The band, its code, its site and the names are this plan's; where the two differ about the building itself, the Godot one counts. This kit still
+draws the camps, the Hold and the tower seen from a distance.
+
 **Status (2026-12-14): XB0-XB3 built, XB4 built but for the tower's halls, XB5 open.** Travis, 2026-12-14: "a new Xanadui bandit group living on the highlands
 just south of the Twins", scoped as a camp kit; the proposal doc is https://claude.ai/artifact/PEtoCcU1dSsduNQKq7P7dg . Travis
 took every default ("agree with defaults ... commence build"), then asked for "an imposing tower/temple HQ we can maybe build out of

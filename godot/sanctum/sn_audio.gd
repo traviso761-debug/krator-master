@@ -35,6 +35,12 @@ const CUES := ["step.stone.0", "step.stone.1", "step.stone.2", "step.soft.0", "s
 	"lift_go", "lift_stop", "bell", "scan", "hiss", "capsule", "choir", "paper", "wood", "take"]
 const STRIDE := 0.74
 
+## another house with this one's machinery says these in its _init (black_ninth/bn_audio.gd), and overrides `made` and `level`
+var its_rooms: Dictionary = ROOMS
+var its_beds: Array = BEDS
+var its_cues: Array = CUES
+var its_plan: GDScript = Plan
+
 var host: Node
 var on := false
 var stats := {"made": 0, "ms": 0, "cues": {}}
@@ -98,8 +104,8 @@ func _exit_tree() -> void:
 
 func _work() -> void:
 	var t0 := Time.get_ticks_msec()
-	for n: String in CUES + BEDS:
-		var w := make(n)
+	for n: String in its_cues + its_beds:
+		var w := made(n)
 		_mx.lock()
 		_done.append([n, w])
 		_mx.unlock()
@@ -110,12 +116,21 @@ func _work() -> void:
 	_mx.unlock()
 
 
+## a sound by its name (in the worker), and how loud a bed is just now, of the dB its room gives it
+func made(n: String) -> AudioStreamWAV:
+	return make(n)
+
+
+func level(_n: String, to: float) -> float:
+	return to
+
+
 ## the room one is in now
 func enter(id: String) -> void:
-	var r: Array = ROOMS.get(id, [])
+	var r: Array = its_rooms.get(id, [])
 	if r.is_empty():
 		return
-	var rev: Array = (Plan.ZONES[id] as Dictionary).get("rev", [0.4, 0.15])
+	var rev: Array = ((its_plan.get("ZONES") as Dictionary)[id] as Dictionary).get("rev", [0.4, 0.15])
 	_want = (r[1] as Dictionary).duplicate()
 	_floor = r[2]
 	_room = [rev[0], r[0][0], rev[1], r[0][1]]
@@ -146,7 +161,7 @@ func _process(dt: float) -> void:
 			continue
 		_streams[q[0]] = q[1]
 		stats["made"] = int(stats["made"]) + 1
-		if q[0] in BEDS:
+		if q[0] in its_beds:
 			var p := AudioStreamPlayer.new()
 			p.stream = q[1]
 			p.volume_db = -80.0
@@ -164,7 +179,7 @@ func _process(dt: float) -> void:
 	_hear_people(dt)
 	for n: String in _bed:
 		var p: AudioStreamPlayer = _bed[n]
-		var to := float(_want.get(n, -80.0))
+		var to := level(n, float(_want.get(n, -80.0)))
 		if n == "murmur" and to > -79.0:
 			to = -80.0 if _still or _heads < 0.5 else to + clampf(8.0 * log(_heads / 24.0) / log(10.0), -16.0, 5.0)
 		# (levels go by loudness, not by numbers: straight up from nothing would be all in the last tenth)

@@ -76,6 +76,9 @@ var _far_poses := {}                        # "body|clip|phase" -> {holder, sk, 
 var carry_props: bool = false
 var light_layers: int = 1                  # the light layers the figures are drawn on (KCharFigure.render_layers), set before they are spawned: a host whose lamps reach only some gives them its own
 var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
+var cloth_max: int = -1                    # external pool: the most figures a frame given full cloth, the nearest first (whoever talks is not counted; 2 to 7 ms each); -1 = every one within cloth_hero_dist, as before
+var _cloth_on := {}                        # (which of `npcs` they are, chosen at the end of the frame before)
+var _cloth_near := PackedVector2Array()    # (how far off, which)
 var _far_spent_us: int = 0
 var _far_frame: int = 0
 var spawn_batch_per_frame: int = 1          # Amortizes initial mesh bind setup smoothly (1 NPC/frame); call flush_spawns() for immediate build
@@ -271,6 +274,20 @@ func _figure_for(id: String, free: Array) -> int:
 	return best
 
 
+## the walk of life somebody goes dressed as where his town does not say it: one of `tiers`, always the same for the text that names him, of those
+## made for his sex (a tier without a cut for it would put him on another body), and of those whose clothes are on this machine if there are any
+static func tier_by_lot(key: String, people_id: String, body_id: String, tiers: Array) -> String:
+	var fit: Array = tiers.filter(func(t: String) -> bool: return resolve_tier_body(people_id, t, body_id) == body_id)
+	if fit.is_empty():
+		return ""
+	var n := absi(key.hash()) / 7
+	var mine := str(fit[n % fit.size()])
+	if has_tier_pieces(people_id, mine, body_id):
+		return mine
+	var here: Array = fit.filter(func(t: String) -> bool: return has_tier_pieces(people_id, t, body_id))
+	return mine if here.is_empty() else str(here[n % here.size()])
+
+
 func _busy_figure(s: int) -> bool:
 	return s < npcs.size() and (bool(npcs[s].get("talking", false)) or bool(npcs[s].get("fight", false)))
 
@@ -357,6 +374,16 @@ func dress_as(s: int, id: String, spec: Dictionary) -> void:
 	kfig.apply(rec)
 	kfig.drop_unworn()
 	kfig.set_process(false)
+	# what the last one had in hand goes with him: a load, an activity's prop. A spec with a "hold" of its own says what this one has
+	if spec.has("hold") or String(e.get("last_hold_sig", "")) != "":
+		kfig.hold({})
+		_equip_valid_hold(kfig, spec.get("hold", {}))
+	elif String(e.get("carry_shown", "")) != "":
+		kfig.hold(e.get("carry_base", {}))
+	e["last_hold_sig"] = ""
+	e["carry_shown"] = ""
+	e["lock_hold"] = false
+	e.erase("carry_base")
 	var sd := int(spec.get("seed", 0))
 	var P: Dictionary = _peoples_by_id.get(str(spec.get("people", "")), {})
 	var tier := str(spec.get("tier", ""))
@@ -520,7 +547,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				fig.loco_match(float(e["walk_speed"]))
 			e["playing_clip"] = want_clip
 			var init_dt: float = 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
-			if is_talking or (cam_dist < cloth_hero_dist and in_front):
+			if is_talking or (in_front and _in_cloth(i, fig, cam_dist)):
 				fig.cloth = true
 				fig._process(init_dt)
 			else:
@@ -558,7 +585,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			e["pose_acc"] = far_acc
 			continue
 
-		if is_talking or (cam_dist < cloth_hero_dist and in_front):
+		if is_talking or (in_front and _in_cloth(i, fig, cam_dist)):
 			fig.cloth = true
 			fig._process(clamped_dt * float(e["cadence_jitter"]))
 		elif in_front and cam_dist < 18.0:
@@ -578,6 +605,22 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			e["pose_acc"] = acc
 	if far_share_dist > 0.0:
 		_far_poses_step(clamped_dt)
+	if cloth_max >= 0:
+		_cloth_near.sort()
+		_cloth_on.clear()
+		for q: Vector2 in _cloth_near.slice(0, cloth_max):
+			_cloth_on[int(q.y)] = true
+		_cloth_near.clear()
+
+
+## whether this one's clothes hang this frame. (With a cap: the nearest. Whoever has it counts as a step nearer than he is, or two who stand side by side would take turns)
+func _in_cloth(i: int, fig: Variant, d: float) -> bool:
+	if d >= cloth_hero_dist:
+		return false
+	if cloth_max < 0:
+		return true
+	_cloth_near.append(Vector2(d * (0.88 if bool(fig.cloth) else 1.0), float(i)))
+	return _cloth_on.has(i)
 
 
 func step_skywatch(hour_24: float, clock_rate: float, cam_world_pos: Vector3, dt: float) -> void:

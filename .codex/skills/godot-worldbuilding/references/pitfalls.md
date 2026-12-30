@@ -775,3 +775,27 @@ Run and inspected on RTX shots (`tests/streets/lamp_glow_test.gd`, `tests/street
 - **More workers than cores is slower**: 32 GDScript workers on 16 threads doubled the ground's build time. So does an empty `[]` made on every lookup.
 - **A cache must be computed from what it stores.** Values worked out in 64-bit floats cold and from stored float32 warm differ by one step, and
   everything keyed on them misses. Derive the cold values from the float32 array too.
+
+## 68. A House Built on Another House's Scripts, Merged (sweep 2026-12-29, merge-1205: the Black Ninth)
+
+- **What a child script uses of its parent can go without a conflict.** Main took the dealt pool of bodies out of `sn_sim_layer.gd` while the branch's
+  `bn_sim_layer.gd` still used `_pool_groups`, `_acc_embody` and `EMBODY_EVERY` and overrode a function that had lost a parameter. Git merged both cleanly;
+  the scene would not have loaded. After a merge, for every script somebody `extends`: list the names the parent lost and look for them in the
+  children, and compare the parameters of every function both have.
+- **What the parent gains, the child gets too.** The Sanctum's new plans in the corner would have shown up in the Black Ninth, with the Sanctum's
+  floors on them and its floors under one's feet. Whatever a shared host starts to do for one house goes through a seam (`its_map`; null: as before).
+- **Two branches that add to the end of the same list conflict as one block.** All seven conflicts here were "keep both"; the trap was a shared tail (the
+  three `_lock` lines after two new functions), which belongs to both and stands in the file once.
+- **Generated pieces a branch needs are not in its commits.** Copy them by name (`bdt_?_bf11*`, `bdt_xb_*`), never the whole folder: 222 other pieces there
+  differed from this checkout's, and none of them were the branch's business.
+- **Never put a scripted object in `Engine.set_meta()`.** The engine lets go of its own metas after GDScript has gone, and a scripted
+  object freed then ends the process in an access violation (exit -1073741819, `ntdll.dll+1ceed`, a write to 0x1b0) with nothing in the
+  log. Five lines reproduce it: set a meta to a `RefCounted` with a script, quit. The Black Ninth's table of materials was held so and the
+  house crashed at every close, window or not, after its test had already printed its result. Plain values (a string, a number) are
+  safe there. An object belongs in a script's `static var`, weakly if somebody else owns it (`black_ninth/bn_mats.gd` `table()`).
+- **A crash with an empty log still has a dump.** Windows' Application log names the module and the offset, and
+  `%LOCALAPPDATA%\CrashDumps` holds the stack: the same offset in every one means one bug, and return addresses that end in the engine's
+  own `main` mean its last clean-up, not the scene. A louder message in the same log can be a different fault: here 201 "Leaked instance
+  dependency" warnings were a real leak (patterns kept outside the tree by static caches; `krator/run_guard.gd` `free_patterns` lets
+  them go at quit now), and the crash stayed when they were gone.
+- **Exit 3 from `tools/harness.py lock` is a wait that ran out** ("GPU lock still not free after ..."), not the game's own result.

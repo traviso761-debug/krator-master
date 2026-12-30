@@ -19,7 +19,7 @@ var frames := 0
 
 
 func _initialize() -> void:
-	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
+	host = (load(preload("res://sanctum/tools/which.gd").scene()) as PackedScene).instantiate()
 	(host.get("_opt") as Dictionary)["gi"] = false
 	host.set("enable_crowd", false)
 	root.add_child(host)
@@ -31,6 +31,8 @@ func _physics_process(_d: float) -> bool:
 		return false
 	var a := OS.get_cmdline_user_args()
 	var i := 0
+	while i < a.size() and a[i].begins_with("--"):
+		i += 1
 	while i + 6 < a.size():
 		var v: Array = Array(a.slice(i + 1, i + 7)).map(func(s: String) -> float: return float(s))
 		var step := 0.5
@@ -55,7 +57,7 @@ func _draw(zone: String, start: Vector3, cx: float, cz: float, half: float, step
 	for q: Dictionary in rooms:
 		q["_wp"] = q["wp"]
 		q["more"] = Plan.behind(q).map(func(e: Array) -> PackedVector2Array: return e[0])
-	var plan: Callable = Audit.in_plan(rooms, Plan.LINKS)
+	var plan: Callable = Audit.in_plan(rooms, (host.get("its_plan") as GDScript).get("LINKS"), 0.5, 4.2 if host.get("its_plan") != Plan else 3.4)
 	f.set("inside", func(p: Vector3) -> bool: return absf(p.y - seed.y) < 3.0 and bool(plan.call(p)))
 	f.call("flood", [seed])
 	var got := {}      # cell of the drawing -> the places walked in it (the flood's cells lie along the world's axes, the drawing's along the zone's)

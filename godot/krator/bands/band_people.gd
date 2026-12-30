@@ -175,6 +175,18 @@ func actors(b: Dictionary, s: Dictionary, prog: Dictionary) -> Array:
 	return out
 
 
+## who one of a band is (krator/sim/town/kperson.gd), out of his place in it: one record for good, and the figure he is given is dressed by it
+## (KratorSimCrowd.deal and stand_for). The figures used to go to the nearest in their order: with every step of the viewer's they changed people
+const KPerson := preload("res://krator/sim/town/kperson.gd")
+static func person(id: String) -> Dictionary:
+	var body := "mpfb_female" if absi((id + ".sex").hash()) / 7 % 3 == 1 else "mpfb_male"
+	return KPerson.of("band", {"id": id, "people": "dasri", "body": body, "tier": KratorSimCrowd.tier_by_lot(id, "dasri", body, ["peasant", "town", "peasant", "aquifer_warden"])})
+
+
+func _look_of(id: String) -> Dictionary:
+	return KPerson.look(person(id))
+
+
 ## bind the nearest actors to the pool's slots and step it (each frame the band is near)
 func step(dt: float, viewer: Vector3, b: Dictionary, s: Dictionary, prog: Dictionary) -> void:
 	var list := actors(b, s, prog)
@@ -182,15 +194,19 @@ func step(dt: float, viewer: Vector3, b: Dictionary, s: Dictionary, prog: Dictio
 	if crowd == null:
 		return
 	var vp := Vector2(viewer.x, viewer.z)
-	list.sort_custom(func(a: Dictionary, c: Dictionary) -> bool: return (a["pos"] as Vector2).distance_to(vp) < (c["pos"] as Vector2).distance_to(vp))
 	var npcs: Array = crowd.get("npcs")
-	_slots = {}
-	for i in range(mini(npcs.size(), list.size())):
-		var a: Dictionary = list[i]
+	var by_id := {}
+	var near: Array = []
+	for a: Dictionary in list:
+		by_id[str(a["id"])] = a
+		near.append([(a["pos"] as Vector2).distance_to(vp), str(a["id"])])
+	near.sort_custom(func(a: Array, c: Array) -> bool: return float(a[0]) < float(c[0]))
+	_slots = crowd.call("deal", _slots, near, range(npcs.size()))
+	for i: int in _slots:
+		var a: Dictionary = by_id[_slots[i]]
 		var e: Dictionary = npcs[i]
 		var p: Vector2 = a["pos"]
 		var gy: float = float(bands.host.call("height_at", p.x, p.y))
-		_slots[i] = str(a["id"])
 		if bool(a.get("ride", false)):
 			e["exact_y"] = true
 			e["idle_clip"] = "sit"
@@ -203,11 +219,12 @@ func step(dt: float, viewer: Vector3, b: Dictionary, s: Dictionary, prog: Dictio
 			e["moving"] = bool(a["moving"]) and not a.has("clip")
 		e["yaw"] = float(a["yaw"])
 	stats["rigged"] = _slots.size()
-	crowd.call("step_external_pool", dt, viewer, _slots)
+	crowd.call("step_external_pool", dt, viewer, crowd.call("stand_for", _slots, _look_of))
 
 
 func clear(dt: float, viewer: Vector3) -> void:
 	stats["actors"] = 0
 	stats["rigged"] = 0
+	_slots = {}
 	if crowd != null:
 		crowd.call("step_external_pool", dt, viewer, {})

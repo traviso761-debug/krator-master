@@ -25,8 +25,8 @@ static func say(sp: Dictionary) -> String:
 	return JSON.stringify(sp, "", true)
 
 
-## one name, two recipes: who gives which
-static func clashes(mats: Object) -> Array:
+## one name, two recipes: who gives which. (`own`: a house that gives the common names stuffs of its own first, for all its zones: that is its common table then)
+static func clashes(mats: Object, own := false) -> Array:
 	var out: Array = []
 	var gave: Dictionary = mats.get("gave")
 	for k: String in gave:
@@ -34,7 +34,7 @@ static func clashes(mats: Object) -> Array:
 		for id: String in gave[k]:
 			var t := say(gave[k][id])
 			kinds[t] = str(kinds.get(t, "")) + " " + (id if id != "" else "(common)")
-		if Mats.SPEC.has(k):
+		if Mats.SPEC.has(k) and not (own and (gave[k] as Dictionary).has("")):
 			var t := say(Mats.SPEC[k])
 			kinds[t] = str(kinds.get(t, "")) + " (the common table)"
 		if kinds.size() > 1:

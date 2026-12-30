@@ -102,9 +102,10 @@ func _phase_setup() -> void:
 		return
 	var vs: Array = lvm.get("villages") as Array
 	var laid: Dictionary = lvm.get("laid")
-	ok("all 7 T.lowerLake villages + Jāl loaded", vs.size() == 8, "count=%d" % vs.size())
+	var want_n := int(laid.get("count", 8))
+	ok("all Lower Lake settlements loaded (%d >= 8)" % want_n, want_n >= 8 and vs.size() == want_n, "count=%d" % vs.size())
 	ok("wet_hits == 0 in laid data", int(laid.get("wet_hits", -1)) == 0, "wet_hits=%d" % int(laid.get("wet_hits", -1)))
-	ok("all 8 village cut_records registered", (lvm.get("cut_records") as Array).size() == 8)
+	ok("all %d settlement cut_records registered" % want_n, (lvm.get("cut_records") as Array).size() == want_n)
 
 	# Verify shore/lake safety: cut_record mask == 0 at z <= 8 (water) and > 0 inland
 	var bad_mask := 0
@@ -118,7 +119,7 @@ func _phase_setup() -> void:
 		var i_c := clampi(int(round((0.0 + ghalf) / mcell)), 0, mn - 1)
 		if mask[j_w * mn + i_c] != 0.0:
 			bad_mask += 1
-	ok("negative: every village cut_record mask == 0.0 over Lake Qiblai water (z=-20)", bad_mask == 0, "bad=%d" % bad_mask)
+	ok("negative: every settlement cut_record mask == 0.0 over Lake Qiblai water (z=-20)", bad_mask == 0, "bad=%d" % bad_mask)
 
 	var pois: Array = scene.call("site_pois")
 	var v_poi := _has_view(pois, "Lake village · Phisharī")
@@ -130,9 +131,9 @@ func _phase_setup() -> void:
 	ok("negative: 'Lake village · Phisharī' absent when lower_villages_mount is null", _has_view(pois_off, "Lake village · Phisharī").is_empty())
 
 	var lods_n := int((lvm.get("stats") as Dictionary).get("lods_loaded", 0))
-	ok("horizon LOD meshes loaded for all 8 villages", lods_n == 8, "lods=%d" % lods_n)
+	ok("horizon LOD meshes loaded (>= 8)", lods_n >= 8, "lods=%d/%d" % [lods_n, want_n])
 
-	# Mount all 8 villages cleanly (drop_r huge during test so _process does not drop them)
+	# Mount all settlements cleanly (drop_r huge during test so _process does not drop them)
 	for V_v: Variant in vs:
 		(V_v as Dictionary)["drop_r"] = 1e9
 	lvm.call("mount_now", "")
@@ -141,6 +142,7 @@ func _phase_setup() -> void:
 
 func _phase_mount() -> void:
 	var vs: Array = lvm.get("villages") as Array
+	var want_n := vs.size()
 	var mounted_n := 0
 	var massing_tot := 0
 	var hollow_tot := 0
@@ -149,25 +151,36 @@ func _phase_mount() -> void:
 	var tri_tot := 0
 	var untex_tot := 0
 	var lod_hidden := 0
+	var lod_present := 0
+	var pueblo_ok := true
+	var park_ok := true
 	for V_v: Variant in vs:
 		var V: Dictionary = V_v
 		var nd: Node3D = V.get("node")
+		var doc: Dictionary = V.get("doc", {})
 		if nd != null and is_instance_valid(nd):
 			mounted_n += 1
 			tri_tot += _count_trimesh(nd)
 			untex_tot += _count_untex(nd)
+			if doc.has("hero_pueblo") and nd.find_child("KimrPueblo", true, false) == null:
+				pueblo_ok = false
+			if doc.has("hero_park") and nd.find_child("LacquerPanelPark", true, false) == null:
+				park_ok = false
 		var st: Dictionary = V.get("stats", {})
 		massing_tot += int(st.get("massing_lots", 0))
 		hollow_tot += int(st.get("hollow_lots", 0))
 		pcs_tot += int(st.get("furniture_pieces", 0))
 		boats_tot += int(st.get("boats_placed", 0))
 		var mi: MeshInstance3D = V.get("lod_mi")
-		if mi != null and not mi.visible:
-			lod_hidden += 1
-	ok("all 8 Lower Lake villages mounted", mounted_n == 8, "mounted=%d" % mounted_n)
-	ok("0 massing lots across all 8 villages", massing_tot == 0, "massing=%d" % massing_tot)
+		if mi != null:
+			lod_present += 1
+			if not mi.visible:
+				lod_hidden += 1
+	ok("all %d Lower Lake settlements mounted" % want_n, mounted_n == want_n, "mounted=%d/%d" % [mounted_n, want_n])
+	ok("hero pueblo & lacquer panel park built when declared", pueblo_ok and park_ok, "pueblo=%s park=%s" % [pueblo_ok, park_ok])
+	ok("0 massing lots across all settlements", massing_tot == 0, "massing=%d" % massing_tot)
 	ok("hollow and furnished lots built", hollow_tot > 100 and pcs_tot > 1000, "hollow=%d pieces=%d" % [hollow_tot, pcs_tot])
 	ok("moored boats placed", boats_tot >= 15, "boats=%d" % boats_tot)
 	ok("0 ConcavePolygonShape3D trimesh colliders", tri_tot == 0, "trimesh=%d" % tri_tot)
 	ok("0 untextured opaque StandardMaterial3D surfaces", untex_tot == 0, "untex=%d" % untex_tot)
-	ok("all 8 horizon LOD meshes hidden while mounted", lod_hidden == 8, "hidden=%d" % lod_hidden)
+	ok("all loaded horizon LOD meshes hidden while mounted", lod_hidden == lod_present and lod_present >= 8, "hidden=%d/%d" % [lod_hidden, lod_present])

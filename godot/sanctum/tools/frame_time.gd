@@ -7,6 +7,7 @@ extends SceneTree
 ##       --script res://sanctum/tools/frame_time.gd -- --out=<file.md>
 ##
 ## `--views=05,12`: only these; `--settle=90`: frames before the clock starts; `--measure=1.5`: seconds of it; `--zones=...`: only these built.
+## `--scene=res://black_ninth.gd` and `--views-file=res://black_ninth/views.json`: time another house on the same host (defaults: the Sanctum).
 ## With `--fx-off=sn_full` (or `sn_soft`, `sn_depth32`, `sn_shafts`: krator/fx/fx_switch.gd) it is the same building without that: run it twice, and
 ## the difference is what the thing costs. Writes one table, the dearest view first: median and 95th percentile on the card, the whole frame,
 ## draw calls for the picture and for shadows.
@@ -39,7 +40,8 @@ func _arg(k: String, d := "") -> String:
 
 
 func _initialize() -> void:
-	views = JSON.parse_string(FileAccess.get_file_as_string("res://sanctum/views.json"))
+	var vf := _arg("views-file", "res://sanctum/views.json")
+	views = JSON.parse_string(FileAccess.get_file_as_string(vf))
 	var want := _arg("views").split(",", false)
 	if not want.is_empty():
 		views = views.filter(func(v: Dictionary) -> bool: return want.has(str(v["name"]).get_slice("_", 0)))
@@ -49,7 +51,8 @@ func _initialize() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
-	host = Host.new()
+	var sc := _arg("scene", "")
+	host = (load(sc) as Script).new() if sc != "" else Host.new()
 	root.add_child(host)
 
 
@@ -67,6 +70,8 @@ func _next() -> void:
 	see = 0
 	shade = 0
 	host.set("walk_mode", false)
+	if _arg("scene", "") != "" or v.has("zone") or v.has("hour") or v.has("do"):
+		host.call("_on_batch_hook", v.merged({"rest": 0}, true))
 	(host.get("cam") as Camera3D).fov = float(v.get("fov", 72.0))
 	host.call("_look_from", Vector3(v["eye"][0], v["eye"][1], v["eye"][2]), Vector3(v["at"][0], v["at"][1], v["at"][2]))
 
@@ -104,7 +109,7 @@ func _process(_d: float) -> bool:
 			r[q[0]] = a[a.size() / 2]
 			r[q[0] + "95"] = a[int((a.size() - 1) * 0.95)]
 		rows.append(r)
-		print("FRAME %-36s gpu %6.2f ms (95%%: %6.2f)  cpu %5.2f  frame %6.2f  draws %5d + %5d" % [r["name"], r["gpu"], r["gpu95"], r["cpu"], r["frame"], r["see"], r["shade"]])
+		print("FRAME %-36s gpu %6.2f ms (95%%: %6.2f)  cpu %5.2f  frame %6.2f  draws %5d + %5d  vram %5.0f MB" % [r["name"], r["gpu"], r["gpu95"], r["cpu"], r["frame"], r["see"], r["shade"], r["mem"]])
 		_next()
 	return false
 

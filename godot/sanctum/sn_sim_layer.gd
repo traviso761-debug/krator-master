@@ -982,7 +982,6 @@ func _go(c: Dictionary, dest: String, act: String, end_t: float, s: Dictionary, 
 			hid.append(false)
 	elif from.distance_to(to) > 3.2 or a != b:
 		var ids := route(a, b)
-		var lane: float = c["lane"]
 		for i in ids.size():
 			var q := P[ids[i]]
 			var inn := T[ids[i]] == "in"
@@ -990,7 +989,7 @@ func _go(c: Dictionary, dest: String, act: String, end_t: float, s: Dictionary, 
 				var d := (P[ids[i + 1]] if i < ids.size() - 1 else to) - (P[ids[i - 1]] if i > 0 else from)
 				d.y = 0.0
 				if d.length() > 0.2:
-					q += d.normalized().cross(Vector3.UP) * lane
+					q += d.normalized().cross(Vector3.UP) * _lane_at(c, ids[i])
 			path.append(q)
 			hid.append(inn)
 	path.append(to)
@@ -1011,6 +1010,11 @@ func _go(c: Dictionary, dest: String, act: String, end_t: float, s: Dictionary, 
 	c["spot"] = to
 	c["spot_yaw"] = float(s["yaw"])
 	c["at_node"] = b
+
+
+## how far to the right of the middle one keeps at a node (another house's ways are not all as wide as these: it may answer otherwise)
+func _lane_at(c: Dictionary, _node: int) -> float:
+	return c["lane"]
 
 
 func _arrive_now(c: Dictionary) -> void:
