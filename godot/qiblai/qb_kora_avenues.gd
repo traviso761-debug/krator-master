@@ -105,7 +105,7 @@ static func _build_kora_plaza(k: Kit, drop: float) -> void:
 	k.band("qb.cut.stone", k_out, k_in, 0.016, true)
 	k.band("qb.basalt", Parts.reg_poly(8, 60.0, PI / 8.0), k_out, 0.008, true)
 	k.band("qb.basalt", k_in, Parts.reg_poly(8, 47.0, PI / 8.0), 0.008, true)
-	# Bronze drainage grates strictly flush INSIDE the octagon basalt runnels (zero stray black tiles on the walk!)
+	# Dark cast-iron drainage grates strictly flush INSIDE the octagon basalt runnels (ZERO light-grey misaligned tile artifact in `08`!)
 	for r_runnel: float in [47.5, 59.5]:
 		var oct := Parts.reg_poly(8, r_runnel, PI / 8.0)
 		for ei in range(8):
@@ -115,7 +115,8 @@ static func _build_kora_plaza(k: Kit, drop: float) -> void:
 			for tf: float in [0.28, 0.72]:
 				var gp := p0.lerp(p1, tf)
 				k.push(k.at(Vector3(gp.x, 0.0, gp.y), seg_ang))
-				k.bx("qb.bronze", -0.34, 0.005, -0.52, 0.34, 0.015, 0.52, 0.0)
+				for bar_z: float in [-0.36, -0.18, 0.0, 0.18, 0.36]:
+					k.bx("qb.iron", -0.32, 0.004, bar_z - 0.03, 0.32, 0.011, bar_z + 0.03, 0.0)
 				k.pop()
 
 	# Radial inlaid alignment ribs along all 8 spokes across Kora Square (r = 34.5 .. 79 m)
@@ -269,6 +270,9 @@ static func _build_kora_arcades_and_gates(k: Kit, _drop: float) -> int:
 			Parts.hanging_lantern(k, Vector3(lx, 6.2, 0.0), 0.9, 1.15, "qb.lamp")
 		k.pop()
 
+		# Graceful 5-color ceremonial prayer-flag catenaries strung between Kora Hero Wheel shrines & Arcade eaves (`08`, `09`)!
+		Parts.prayer_flag_line(k, Vector3(-14.2, 4.9, 61.5), Vector3(-22.0, 4.8, 66.2), 0.75, 11)
+		Parts.prayer_flag_line(k, Vector3(14.2, 4.9, 61.5), Vector3(22.0, 4.8, 66.2), 0.75, 11)
 		# Move Decree Steles symmetrically wide of the 22-step ceremonial staircase (ZERO blocking of grand stair axis in `03`/`04`!)
 		for sx: float in [-1.0, 1.0]:
 			Parts.script_stele(k, Vector3(sx * 16.8, 0.0, 39.0), sx * -0.22, 1.08)
@@ -308,21 +312,27 @@ static func _build_avenues(k: Kit, drop: float) -> void:
 			for sx: float in [-1.0, 1.0]:
 				Parts.spoke_banner(k, Vector3(sx * 8.4, drop + 0.14, rz), 0.0, sp, 10.5, 1.8)
 
-		# Outer Ceremonial Parabolic Threshold Gate Arch at r = 197.0 m (proper pagoda-crowned pylons, vertical stone springer piers & smooth 26-seg voussoirs!)
+		# Outer Ceremonial Parabolic Threshold Gate Arch at r = 197.0 m (monumental 2-tier overhanging pagoda roofs on piers + seamless 44-seg arch!)
 		k.push(Transform3D(Basis.IDENTITY, Vector3(0.0, drop, 197.0)))
 		for sx: float in [-1.0, 1.0]:
 			var px_g := sx * 8.4
-			Parts.battered_cube(k, "qb.ashlar", px_g, 0.0, 0.0, 3.6, 9.6, 3.6, 0.03)
-			k.bx("qb.plinth", px_g - 1.98, 0.0, -1.98, px_g + 1.98, 0.85, 1.98, 0.02)
-			k.bx("b." + oid, px_g - 1.80, 4.4, -1.80, px_g + 1.80, 5.0, 1.80, 0.02)
-			k.bx("b." + oid, px_g - 1.72, 8.2, -1.72, px_g + 1.72, 8.85, 1.72, 0.02)
-			# Proper stepped Tibetan pagoda hipped roof crown on each pylon (kills the comical tiny brown bump!)
-			var ptop_g := Parts.gilt_hip_roof(k, px_g, 9.6, 0.0, 3.3, 3.3, 1.65, "qb.roof.tq" if side_i % 2 == 0 else "qb.roof.gilt", 0.55)
-			k.lathe("qb.gilt", PackedVector2Array([Vector2(0.26, ptop_g), Vector2(0.14, ptop_g + 0.35), Vector2(0.04, ptop_g + 0.72), Vector2(0.0, ptop_g + 0.78)]), 10)
-		Parts.parabolic_voussoir_arch(k, Vector3.ZERO, 0.0, 6.75, 9.1, 2.50, oid, 0.2, 26)
-		Parts.wheel_finial(k, Vector3(0.0, 9.95, 0.0), 0.0, 1.05)
+			Parts.battered_cube(k, "qb.ashlar", px_g, 0.0, 0.0, 3.8, 9.6, 3.8, 0.03)
+			k.bx("qb.plinth", px_g - 2.15, 0.0, -2.15, px_g + 2.15, 0.92, 2.15, 0.02)
+			k.bx("b." + oid, px_g - 1.92, 4.4, -1.92, px_g + 1.92, 5.05, 1.92, 0.02)
+			k.bx("b." + oid, px_g - 1.84, 8.2, -1.84, px_g + 1.84, 8.95, 1.84, 0.02)
+			# Broad proportional 2-tier overhanging Tibetan pavilion roof crowning each pylon (ZERO comically stubby hip cap in `10`/`11`!)
+			var r_k := "qb.roof.tq" if side_i % 2 == 0 else "qb.roof.gilt"
+			var ptop_1 := Parts.gilt_hip_roof(k, px_g, 9.6, 0.0, 4.6, 4.6, 1.85, r_k, 0.92)
+			k.bx("qb.timber.r", px_g - 1.25, ptop_1 - 0.15, -1.25, px_g + 1.25, ptop_1 + 0.72, 1.25, 0.02)
+			var ptop_g := Parts.gilt_hip_roof(k, px_g, ptop_1 + 0.70, 0.0, 2.8, 2.8, 1.35, "qb.roof.gilt", 0.62)
+			k.lathe("qb.gilt", PackedVector2Array([Vector2(0.28, ptop_g), Vector2(0.15, ptop_g + 0.40), Vector2(0.04, ptop_g + 0.85), Vector2(0.0, ptop_g + 0.92)]), 12)
+		Parts.parabolic_voussoir_arch(k, Vector3.ZERO, 0.0, 6.75, 9.1, 2.55, oid, 0.2, 44)
+		Parts.wheel_finial(k, Vector3(0.0, 10.05, 0.0), 0.0, 1.08)
 		Parts.hanging_lantern(k, Vector3(0.0, 8.85, 0.0), 0.85, 1.2, "qb.lamp")
 		k.pop()
+		# Ceremonial 5-color prayer-flag catenaries draping gracefully across the Cardinal Avenue lamp standards (`10`, `11`)!
+		Parts.prayer_flag_line(k, Vector3(-6.8, drop + 5.1, 178.0), Vector3(6.8, drop + 5.1, 178.0), 0.85, 15)
+		Parts.prayer_flag_line(k, Vector3(-6.8, drop + 5.1, 112.0), Vector3(6.8, drop + 5.1, 112.0), 0.85, 15)
 
 		# Stone transition stair/ramp from Sacred Precinct down to Outer Lay Mandala (-1900.0)
 		k.stair("qb.ashlar", 0.0, drop - 1.60, 226.0, 16.0, 1.60 / 10.0, 8.0 / 10.0, 10, {"nose": "qb.plinth"})

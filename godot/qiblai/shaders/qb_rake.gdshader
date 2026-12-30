@@ -49,8 +49,8 @@ void fragment() {
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
 	ALBEDO = dye * (0.62 + 0.85 * l) * (0.90 + 0.14 * ridge);
 	vec3 nm = texture(nrm, p / 1.6).xyz * 2.0 - 1.0;
-	vec3 N = normalize(vec3(-grad.x * 0.48 + nm.x * 0.32, 1.0, -grad.y * 0.48 + nm.y * 0.32));
+	vec3 N = normalize(vec3(-grad.x * 0.36 + nm.x * 0.24, 1.0, -grad.y * 0.36 + nm.y * 0.24));
 	NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(N, 0.0)).xyz);
-	ROUGHNESS = 0.88;
-	SPECULAR = 0.14;
+	ROUGHNESS = 0.96;
+	SPECULAR = 0.02;
 }

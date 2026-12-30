@@ -220,6 +220,7 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 		"cypress":        _make_cypress_parts(mats, 10.6),
 		"shrub":          _make_shrub_parts(mats, "lf.fern", 1.75),
 		"shrub_tea":      _make_shrub_parts(mats, "lf.tea", 1.55),
+		"grass_tuft":     _make_shrub_parts(mats, "lf.fern", 0.72),
 		"hill_broadleaf": _make_hill_tree_parts(mats, "lf.green",  9.2, 8.2, false),
 		"hill_cypress":   _make_hill_tree_parts(mats, "lf.cypress", 11.2, 4.6, true),
 		"hill_ginkgo":    _make_hill_tree_parts(mats, "lf.ginkgo", 8.6, 7.2, false),
@@ -442,6 +443,41 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 			var sa_e := oa + float(sh_e) * 2.1 + 0.6
 			add_inst.call("shrub" if sh_e == 0 else "shrub_tea", Vector3(px + cos(sa_e) * 2.6, y_precinct, pz + sin(sa_e) * 2.6), 1.25, 0.98, sa_e, 0.0, vary_green.call(seed_seq))
 
+	# 1C. 2,800+ GPU-Instanced 3D Meadow Grass & Woodland Fern Tufts carpeting open Sacred Precinct lawns & NW Grove (`01`, `10`, `17`, `18`, `29`, `31`)!
+	for gi_t in range(3600):
+		seed_seq += 1
+		var gx_t := lerpf(-212.0, 212.0, _hash01(seed_seq * 3 + 1))
+		var gz_t := lerpf(-212.0, 212.0, _hash01(seed_seq * 5 + 7))
+		var ax_t := absf(gx_t)
+		var az_t := absf(gz_t)
+		var r_sq := maxf(ax_t, az_t)
+		# Keep Kora Square (±86), Cardinal Avenues (<12.5), Ring Promenades (94±5, 211±5.5), Cardinal Monasteries & Diagonal Monasteries clear!
+		if r_sq < 87.0 or ax_t < 12.2 or az_t < 12.2 or absf(r_sq - 94.0) < 5.0 or absf(r_sq - 211.0) < 5.5:
+			continue
+		# Keep Diagonal Avenues (|ax - az| < 9) & Corner Gardens (except NW Grove woodland lawn at x<-152, z<-152!) clear!
+		if absf(ax_t - az_t) < 9.5 and r_sq < 146.0:
+			continue
+		if ax_t > 147.0 and az_t > 147.0 and not (gx_t < -150.0 and gz_t < -150.0):
+			continue
+		if gx_t < -150.0 and gz_t < -150.0 and Vector2(gx_t + 176.0, gz_t + 176.0).length() < 10.5:
+			continue
+		# Keep the 4 Cardinal Monasteries (|x|<35 & z in 116..172 or swapped) and 4 Diagonal Monasteries (±116±37) clear!
+		if (ax_t < 36.0 and az_t > 115.0 and az_t < 173.0) or (az_t < 36.0 and ax_t > 115.0 and ax_t < 173.0):
+			continue
+		if absf(ax_t - 116.0) < 37.5 and absf(az_t - 116.0) < 37.5:
+			continue
+		# Keep Clergy Cloisters (±58,±144 / ±144,±58), Sacred Groves (±96,±186 / ±186,±96), Inner Shrine Pockets (±58,±108) & Secondary Stone Footpaths (±38) clear!
+		if (absf(ax_t - 58.0) < 16.0 and absf(az_t - 144.0) < 16.0) or (absf(az_t - 58.0) < 16.0 and absf(ax_t - 144.0) < 16.0):
+			continue
+		if (absf(ax_t - 96.0) < 16.0 and absf(az_t - 186.0) < 13.0) or (absf(az_t - 96.0) < 16.0 and absf(ax_t - 186.0) < 13.0):
+			continue
+		if (absf(ax_t - 58.0) < 13.0 and absf(az_t - 108.0) < 7.2) or (absf(az_t - 58.0) < 13.0 and absf(ax_t - 108.0) < 7.2):
+			continue
+		if (absf(ax_t - 38.0) < 3.8 and az_t > 95.0 and az_t < 209.0) or (absf(az_t - 38.0) < 3.8 and ax_t > 95.0 and ax_t < 209.0):
+			continue
+		var gsc := 0.72 + 0.65 * _hash01(seed_seq + 13)
+		add_inst.call("grass_tuft", Vector3(gx_t, y_precinct - 0.02, gz_t), gsc * 1.15, gsc * 0.78, _hash01(seed_seq + 17) * TAU, 0.0, vary_green.call(seed_seq))
+
 	# ------------------------------------------------------------------
 	# ZONE 2: ENCLOSED CHAHAR-BAGH GARDENS INSIDE THE NESTED LAY MANDALA (`xa_garden` / `xa_rill_garden`)
 	# ------------------------------------------------------------------
@@ -502,25 +538,24 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 				add_inst.call(sp_k, wp, sc, sc * 1.04, _hash01(seed_seq) * TAU, 0.02,
 					vary_green.call(seed_seq) if sp_k in ["broadleaf", "cypress"] else vary_bloom.call(seed_seq))
 
-	# 3B. Lush Green Courtyard Pocket Trees & Park Groves filling EVERY open green nook inside the Lay Rings!
-	for gx_i in range(-348, 352, 14):
-		for gz_i in range(-348, 352, 14):
+	# 3B. Lush Green Courtyard Pocket Trees & Park Groves filling EVERY bare khaki lot inside the Lay Rings (`01`, `31`, `32`)!
+	for gx_i in range(-348, 352, 11):
+		for gz_i in range(-348, 352, 11):
 			seed_seq += 1
-			var jx := float(gx_i) + (_hash01(seed_seq) - 0.5) * 7.0
-			var jz := float(gz_i) + (_hash01(seed_seq + 7) - 0.5) * 7.0
-			if not is_clear_city.call(jx, jz, 3.2):
+			var jx := float(gx_i) + (_hash01(seed_seq) - 0.5) * 6.0
+			var jz := float(gz_i) + (_hash01(seed_seq + 7) - 0.5) * 6.0
+			if not is_clear_city.call(jx, jz, 2.0):
 				continue
-			# Higher density in corner/garden sectors, organic pockets everywhere else!
 			var sp_r := _hash01(seed_seq + 13)
-			if sp_r > 0.62:
+			if sp_r > 0.76:
 				continue
 			var hy := float(host.call("height_at", jx, jz))
 			var sp_k: String = g_species[seed_seq % g_species.size()]
 			var sc := 0.86 + 0.40 * _hash01(seed_seq + 19)
 			add_inst.call(sp_k, Vector3(jx, hy, jz), sc, sc * (0.94 + 0.18 * _hash01(seed_seq + 23)), _hash01(seed_seq) * TAU, 0.03,
 				vary_green.call(seed_seq) if sp_k in ["broadleaf", "cypress"] else vary_bloom.call(seed_seq))
-			if _hash01(seed_seq + 29) < 0.65:
-				add_inst.call("shrub" if seed_seq % 2 == 0 else "shrub_tea", Vector3(jx + 2.1, hy, jz - 1.6), 1.15, 0.95, float(seed_seq), 0.0, vary_green.call(seed_seq))
+			if _hash01(seed_seq + 29) < 0.72:
+				add_inst.call("shrub" if seed_seq % 2 == 0 else "shrub_tea", Vector3(jx + 2.0, hy, jz - 1.5), 1.18, 0.95, float(seed_seq), 0.0, vary_green.call(seed_seq))
 
 	# ------------------------------------------------------------------
 	# ZONE 4: EXTRAMURAL TEMPLE ESTATES, WALL ORCHARDS & RIVERBANK GROVES (r = 382..535 m)
@@ -580,31 +615,13 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 		if grove_n < 0.28 and _hash01(seed_seq + 19) > 0.14:
 			continue
 		var pick_r := _hash01(seed_seq + 31)
-		# Deep alpine woodland palette: 60% dark broadleaf, 36% alpine cypress, 4% warm valley ginkgo (ZERO magenta/white confetti!)
-		var sp_k := "hill_broadleaf" if pick_r < 0.60 else ("hill_cypress" if pick_r < 0.96 else "hill_ginkgo")
+		# Pure natural evergreen alpine conifer & mountain broadleaf woodlands (ZERO pink/purple/yellow lollipop hill dots!)
+		var sp_k := "hill_cypress" if pick_r < 0.54 else "hill_broadleaf"
 		var sc := 1.45 + 1.15 * _hash01(seed_seq + 37)
-		var col_f := Color(lerpf(0.68, 1.00, _hash01(seed_seq + 43)), lerpf(0.76, 1.02, _hash01(seed_seq + 47)), lerpf(0.66, 0.92, _hash01(seed_seq + 51)))
+		var col_f := Color(lerpf(0.68, 0.96, _hash01(seed_seq + 43)), lerpf(0.76, 1.00, _hash01(seed_seq + 47)), lerpf(0.66, 0.90, _hash01(seed_seq + 51)))
 		add_inst.call(sp_k, Vector3(hx, hy - 0.95, hz), sc, sc * (0.92 + 0.24 * _hash01(seed_seq + 41)), _hash01(seed_seq) * TAU, 0.03, col_f)
 
-	# 240 Craggy Himalayan Cliff Rock Outcrops embedded solidly into mid-slope rocky shoulders (NEVER hovering on vertical faces!)
-	for ri_c in range(360):
-		seed_seq += 1
-		var ang_r := _hash01(seed_seq * 7 + 3) * TAU
-		var rad_r := lerpf(570.0, 1170.0, sqrt(_hash01(seed_seq * 11 + 5)))
-		var rx := cos(ang_r) * rad_r
-		var rz := sin(ang_r) * rad_r
-		if absf(rx) > 1190.0 or absf(rz) > 1190.0 or (rx > 520.0 and rx < 820.0):
-			continue
-		var ry := float(host.call("height_at", rx, rz))
-		if ry < -1870.0:
-			continue
-		var rsl := maxf(absf(float(host.call("height_at", rx + 8.0, rz)) - float(host.call("height_at", rx - 8.0, rz))),
-			absf(float(host.call("height_at", rx, rz + 8.0)) - float(host.call("height_at", rx, rz - 8.0)))) / 16.0
-		if rsl < 0.20 or rsl > 0.65:
-			continue
-		var rsc := 1.4 + 2.0 * _hash01(seed_seq + 13)
-		var rcol := Color(lerpf(0.76, 1.02, _hash01(seed_seq + 17)), lerpf(0.75, 1.00, _hash01(seed_seq + 19)), lerpf(0.72, 0.96, _hash01(seed_seq + 23)))
-		add_inst.call("cliff_rock", Vector3(rx, ry - 2.2, rz), rsc, rsc * (0.72 + 0.42 * _hash01(seed_seq + 29)), _hash01(seed_seq) * TAU, 0.06, rcol)
+	# ZERO isolated small black "raisin" boulders perched on hills! Sculpted alpine cliffs now handled cleanly by HimalayanBackdropPeaks + triplanar granite!
 
 	var total_inst := 0
 	for k_nm: String in arch.keys():

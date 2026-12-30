@@ -34,18 +34,19 @@ void fragment() {
 	float far = max(length(gx), length(gy)) * 1024.0;
 	float hold = min(1.0, 14.0 / max(far, 1e-3));
 	vec4 t = textureGrad(alb, (c + u) / grid, gx * hold, gy * hold);
-	// Soft organic radial vignette rounding outer leaf-card borders (kills boxy/hexagonal card edges up close in `10`, `17`!)
-	float rd = length((u - vec2(0.5)) * vec2(1.95, 1.90));
-	float edge_round = 1.0 - smoothstep(0.68, 1.04, rd);
+	// Soft feathered botanical edge breakup rounding outer leaf-card borders (kills rigid alpha-card edges & shiny plastic leaves in `10`, `17`, `29`!)
+	float rd = length((u - vec2(0.5)) * vec2(2.02, 1.98));
+	float leaf_n = 0.12 * sin(u.x * 26.0 + id) * cos(u.y * 24.0 - id * 1.7);
+	float edge_round = 1.0 - smoothstep(0.62 + leaf_n, 1.02 + leaf_n, rd);
 	float l = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722));
-	vec3 col = mix(vec3(l), t.rgb, sat) * tint * v_inst_col * (0.82 + 0.32 * h1(id + 5.0));
+	vec3 col = mix(vec3(l), t.rgb, sat) * tint * v_inst_col * (0.80 + 0.34 * h1(id + 5.0));
 	ALBEDO = col;
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	BACKLIGHT = col * back;
-	ROUGHNESS = 0.86;
-	SPECULAR = 0.12;
-	ALPHA = t.a * mix(1.0, edge_round, 0.82);
-	ALPHA_SCISSOR_THRESHOLD = max(cut - 0.14, 0.16);
-	ALPHA_ANTIALIASING_EDGE = 0.32;
+	ROUGHNESS = 0.93;
+	SPECULAR = 0.04;
+	ALPHA = t.a * mix(1.0, edge_round, 0.88);
+	ALPHA_SCISSOR_THRESHOLD = max(cut - 0.14, 0.18);
+	ALPHA_ANTIALIASING_EDGE = 0.36;
 	ALPHA_TEXTURE_COORDINATE = UV / grid * vec2(textureSize(alb, 0)) * hold;
 }

@@ -89,7 +89,7 @@ static func build(parent: Node3D, mats: QbMats, body: StaticBody3D, y_kora: floa
 		"prismarch_seats": 8,
 		"sultan_seat": true,
 		"walk_probes": [
-			Vector3(0.0, y_kora + PODIUM_H, 0.0),          # Center of Broken Wheel
+			Vector3(4.5, y_kora + PODIUM_H, 0.0),          # Open Broken Wheel ring beside central Prismatic Altar
 			Vector3(0.0, y_kora + PODIUM_H, 24.5),         # South Portico threshold
 			Vector3(0.0, y_kora + PODIUM_H + 1.35, -14.2), # Sultan's Elevated Empty Dais
 			Vector3(19.5, y_kora + PODIUM_H, 0.0),         # East Ambulatory
@@ -451,9 +451,9 @@ static func _build_council_chamber(k: Kit) -> void:
 		for px_c: float in [-clen * 0.34, -clen * 0.14, clen * 0.14, clen * 0.34]:
 			k.bx("qb.timber.r", px_c - 0.16, bay_y0, -0.02, px_c + 0.16, -0.96, 0.22, 0.01)
 			k.bx("qb.gilt.m", px_c - 0.08, bay_y0 + 0.15, 0.18, px_c + 0.08, -1.10, 0.26, 0.0)
-		# Framed central Xanadui maroon-gold Decree plaque + flanking embossed brocade tapestry bays!
+		# UNIQUE Order-specific Xanadui Decree scripture verse per bay (`qb.scr.ord.0..7` — ZERO 8x copy-pasted glyphs in `05`–`07`!)
 		k.bx("qb.gilt.m", -clen * 0.28, bay_y0 + 0.65, -0.02, clen * 0.28, -1.45, 0.14, 0.01)
-		k.panel("qb.scr.hall", Vector3(-clen * 0.24, bay_y0 + 0.90, 0.16), Vector3(clen * 0.24, bay_y0 + 0.90, 0.16),
+		k.panel("qb.scr.ord.%d" % ci, Vector3(-clen * 0.24, bay_y0 + 0.90, 0.16), Vector3(clen * 0.24, bay_y0 + 0.90, 0.16),
 			Vector3(clen * 0.24, -1.70, 0.16), Vector3(-clen * 0.24, -1.70, 0.16), Vector3.BACK)
 		for sx_m: float in [-1.0, 1.0]:
 			k.bx("qb.wheel.broc", sx_m * clen * 0.24 - 0.65, bay_y0 + 0.85, 0.06, sx_m * clen * 0.24 + 0.65, -1.65, 0.14, 0.01)
@@ -568,28 +568,41 @@ static func _build_council_chamber(k: Kit) -> void:
 		# Vertical Order Banner cleanly separated from jali screen
 		Parts.spoke_banner(k, Vector3(1.12, 0.36, -0.80), 0.0, sp, 4.45, 0.58)
 
-		# Sculpted Prismarch Throne Chair (tapered carved legs, angled lotus crest, curved scroll armrests — ZERO ball-on-box!)
-		for lx_c: float in [-0.56, 0.56]:
-			for lz_c: float in [-0.66, -0.02]:
-				k.bx("qb.timber.r", lx_c - 0.08, 0.36, lz_c - 0.08, lx_c + 0.08, 0.84, lz_c + 0.08, 0.01)
-		k.bx("qb.timber.r", -0.68, 0.64, -0.76, 0.68, 0.84, 0.08, 0.02)
-		k.taper("wi." + oid, Parts.rect2(-0.58, -0.68, 0.58, 0.02), 0.84, Parts.rect2(-0.50, -0.60, 0.50, -0.06), 1.00, {"top": true})
-		k.bx("qb.timber.r", -0.72, 0.84, -0.82, 0.72, 2.16, -0.66, 0.02)
-		k.bx("wi." + oid, -0.56, 1.02, -0.66, 0.56, 2.04, -0.60, 0.01)
-		k.taper("qb.gilt.m", Parts.rect2(-0.76, -0.84, 0.76, -0.64), 2.16, Parts.rect2(-0.34, -0.80, 0.34, -0.68), 2.52, {"top": true})
+		# Sculpted Carved Mahogany & Gilded-Lotus Prismarch Throne (turned lotus posts, arched paneled crest, plump bolster cushion — ZERO boxy armchair!)
+		for lx_c: float in [-0.62, 0.62]:
+			for lz_c: float in [-0.72, 0.02]:
+				var post_h := 2.48 if lz_c < -0.3 else 1.32
+				k.lathe_at("qb.timber.r", Vector2(lx_c, lz_c), PackedVector2Array([
+					Vector2(0.09, 0.36), Vector2(0.06, 0.68), Vector2(0.085, 0.92), Vector2(0.065, post_h - 0.14), Vector2(0.09, post_h),
+				]), 12)
+				k.ball("qb.gilt", Vector3(lx_c, post_h + 0.08, lz_c), 0.082, 10, 1.35)
+		# Carved lotus apron seat box + plush brocade cushion + curved cylindrical back bolster
+		k.bx("qb.timber.r", -0.68, 0.64, -0.76, 0.68, 0.86, 0.08, 0.025)
+		k.bx("qb.gilt.m", -0.70, 0.62, -0.78, 0.70, 0.68, 0.10, 0.01)
+		k.taper("wi." + oid, Parts.rect2(-0.58, -0.68, 0.58, 0.02), 0.86, Parts.rect2(-0.50, -0.60, 0.50, -0.06), 1.04, {"top": true})
+		# Sculpted curved arched backrest with embossed Order tapestry panel & stepped gilded lotus halo crest
+		k.bx("qb.timber.r", -0.64, 0.86, -0.80, 0.64, 2.24, -0.68, 0.025)
+		k.bx("qb.wheel.broc", -0.52, 1.04, -0.69, 0.52, 2.08, -0.63, 0.01)
+		k.bx("qb.gilt.m", -0.56, 1.00, -0.70, 0.56, 2.12, -0.66, 0.01)
+		k.taper("qb.gilt", Parts.rect2(-0.74, -0.82, 0.74, -0.64), 2.24, Parts.rect2(-0.42, -0.80, 0.42, -0.66), 2.52, {"top": true})
+		k.taper("qb.gilt.m", Parts.rect2(-0.36, -0.79, 0.36, -0.67), 2.52, Parts.rect2(-0.12, -0.77, 0.12, -0.69), 2.74, {"top": true})
 		for side: float in [-1.0, 1.0]:
-			k.bx("qb.timber.r", side * 0.62 - 0.07, 0.84, -0.74, side * 0.62 + 0.07, 1.24, 0.02, 0.015)
-			k.taper("qb.gilt.m", Parts.rect2(side * 0.62 - 0.09, -0.76, side * 0.62 + 0.09, 0.06), 1.24,
-				Parts.rect2(side * 0.62 - 0.06, -0.72, side * 0.62 + 0.06, 0.02), 1.34, {"top": true})
-		k.sol_box(-0.72, 0.36, -0.84, 0.72, 2.52, 0.10)
+			k.bx("qb.timber.r", side * 0.62 - 0.06, 1.18, -0.72, side * 0.62 + 0.06, 1.32, 0.06, 0.02)
+			k.bx("qb.gilt.m", side * 0.62 - 0.07, 1.30, -0.70, side * 0.62 + 0.07, 1.36, 0.08, 0.01)
+		k.sol_box(-0.72, 0.36, -0.84, 0.72, 2.72, 0.12)
 
-		# Sculpted Carved Timber Reading Desk Lectern (stepped pedestal + sloped scripture top + rolled gilt scroll!)
-		k.bx("qb.timber.r", -0.44, 0.36, 0.60, 0.44, 0.52, 0.96, 0.02)
+		# Sculpted Carved Timber Reading Desk Lectern with LIVED-IN RITUAL CLUTTER (Decree scroll, brass bell, glowing butter lamp & inkwell!)
+		k.bx("qb.timber.r", -0.46, 0.36, 0.58, 0.46, 0.52, 0.98, 0.02)
 		k.taper("qb.timber", Parts.rect2(-0.34, 0.66, 0.34, 0.90), 0.52, Parts.rect2(-0.26, 0.70, 0.26, 0.86), 1.24, {"top": true})
-		k.bx("qb.timber.r", -0.52, 1.24, 0.54, 0.52, 1.36, 1.02, 0.02)
-		k.bx("qb.gilt.m", -0.54, 1.34, 0.54, 0.54, 1.40, 0.60, 0.01)
-		k.panel("qb.scr.frieze", Vector3(-0.42, 1.38, 0.62), Vector3(0.42, 1.38, 0.62), Vector3(0.42, 1.38, 0.96), Vector3(-0.42, 1.38, 0.96), Vector3.UP)
-		k.sol_box(-0.50, 0.36, 0.56, 0.50, 1.40, 1.02)
+		k.bx("qb.timber.r", -0.56, 1.24, 0.52, 0.56, 1.36, 1.04, 0.02)
+		k.bx("qb.gilt.m", -0.58, 1.34, 0.52, 0.58, 1.41, 0.58, 0.01)
+		# Unrolled parchment Decree scroll + rolled gilded scroll rod + bronze ritual handbell + golden butter lamp!
+		k.panel("qb.scr.frieze", Vector3(-0.34, 1.38, 0.62), Vector3(0.30, 1.38, 0.62), Vector3(0.30, 1.38, 0.96), Vector3(-0.34, 1.38, 0.96), Vector3.UP)
+		k.bx("qb.gilt", -0.36, 1.36, 0.59, 0.32, 1.42, 0.64, 0.01)
+		k.lathe_at("qb.bronze", Vector2(0.42, 0.72), PackedVector2Array([Vector2(0.06, 1.36), Vector2(0.045, 1.46), Vector2(0.018, 1.54), Vector2(0.026, 1.58)]), 10)
+		k.lathe_at("qb.gilt", Vector2(-0.44, 0.76), PackedVector2Array([Vector2(0.055, 1.36), Vector2(0.028, 1.44), Vector2(0.068, 1.50), Vector2(0.045, 1.52)]), 10)
+		k.ball("qb.lamp.in", Vector3(-0.44, 1.54, 0.76), 0.026, 6)
+		k.sol_box(-0.54, 0.36, 0.54, 0.54, 1.42, 1.04)
 
 		# Dedicated Glowing Order Sanctuary Fixture hanging above the Prismarch's lectern
 		Parts.hanging_lantern(k, Vector3(0.0, 5.00, 0.15), 1.22, 0.86, "g." + oid)
@@ -659,21 +672,27 @@ static func _build_council_chamber(k: Kit) -> void:
 		k.bx("qb.gilt", -0.09, -0.08, 0.70, 0.09, 0.06, 3.15, 0.01)
 		k.pop()
 
-	# 8 Angled Volumetric Prismatic Light Shafts sweeping visibly down from the 8 stained-glass bays onto the Broken Wheel!
+	# 8 Distinct Chromatic Prismatic Rainbow Light Shafts + Daytime Stained-Glass Floor Caustics (vivid 8-Order rainbow in `05`, 100% OFF at night in `06`!)
 	for sp in range(8):
 		var oid: String = str(QbMats.ORDERS[sp]["id"])
 		var ang := float(sp) * PI * 0.25
 		var dx := sin(ang)
 		var dz := -cos(ang)
-		var top_c := Vector3(dx * (DRUM_R - 0.65), fy + DRUM_Y0 + 3.4, dz * (DRUM_R - 0.65))
-		var bot_c := Vector3(dx * 3.6, fy + 0.20, dz * 3.6)
+		var top_c := Vector3(dx * (DRUM_R - 0.55), fy + DRUM_Y0 + 3.45, dz * (DRUM_R - 0.55))
+		var bot_c := Vector3(dx * 5.6, fy + 0.16, dz * 5.6)
 		var side_v := Vector3(-dz, 0.0, dx)
-		var w_top := 2.4
-		var w_bot := 3.6
+		var w_top := 1.75
+		var w_bot := 2.45
 		for cross_i in range(2):
-			var sv := side_v if cross_i == 0 else Vector3(dx, 0.0, dz) * 0.65
+			var sv := side_v if cross_i == 0 else Vector3(dx, 0.0, dz) * 0.52
 			var nrm := (top_c - bot_c).cross(sv).normalized()
 			k.panel("sh." + oid, bot_c - sv * w_bot, bot_c + sv * w_bot, top_c + sv * w_top, top_c - sv * w_top, nrm)
+		# Daytime-only prismatic stained-glass caustic glow pool projected right onto each Order's radial marble spoke!
+		var cf_c := Vector3(dx * 6.0, fy + 0.056, dz * 6.0)
+		var r_dir := Vector3(dx, 0.0, dz)
+		k.panel("ca." + oid,
+			cf_c - side_v * 1.9 - r_dir * 2.4, cf_c + side_v * 1.9 - r_dir * 2.4,
+			cf_c + side_v * 1.9 + r_dir * 2.4, cf_c - side_v * 1.9 + r_dir * 2.4, Vector3.UP)
 
 
 static func _build_lights(root: Node3D, lights_out: Array) -> void:
@@ -687,8 +706,9 @@ static func _build_lights(root: Node3D, lights_out: Array) -> void:
 		Color(1.0, 0.90, 0.70), 8.2, 6.8, 38.0, 58.0, true)
 	# Warm upward vault light illuminating the 8 gilded lotus dome ribs & coffered dome tiers!
 	Parts.add_light(root, lights_out, Vector3(0.0, fy + DRUM_Y1 + 2.4, 0.0), Color(1.0, 0.84, 0.50), 2.8, 6.8, 22.0, false, 1.35)
-	# Central Broken Wheel floor medallion warm pool
-	Parts.add_light(root, lights_out, Vector3(0.0, fy + 5.5, 0.0), warm, 2.4, 4.2, 24.0, false, 1.45)
+	# Central Broken Wheel floor medallion & Meshy Prismatic Council Altar jewel uplight
+	Parts.add_light(root, lights_out, Vector3(0.0, fy + 5.5, 0.0), warm, 2.6, 4.6, 24.0, false, 1.45)
+	Parts.add_light(root, lights_out, Vector3(0.0, fy + 2.6, 1.8), Color(1.0, 0.88, 0.62), 2.2, 4.0, 12.0, false, 1.55)
 
 	# 2. LUMINOUS HEART OF CHAMBER: Sultan's Empty Seat & Damsel with Dulcimer dedicated golden honor lights!
 	Parts.add_spot(root, lights_out, Vector3(0.0, fy + 11.2, -9.2), Vector3(0.0, fy + 4.4, -17.0),

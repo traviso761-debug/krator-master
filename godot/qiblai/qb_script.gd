@@ -67,11 +67,22 @@ const VOWEL_SIGNS := {
 
 const VOWEL_KEYS := ["ai", "au", "ā", "ī", "ū", "a", "i", "u", "e", "o"]
 
-# Canonical Decree & Qiblai texts (kits/qiblai/src/89q0y-qb-script.js)
+# Canonical Decree, Qiblai & 8-Order Sacred Syllabary Verses (ZERO English, ZERO 8x copy-pasted panels!)
 const TEXT_SONG := "Ĩ Xānadu did Qublā Xān, a satetlī peleshā-dhom dikrī. We Ālph, da sekrid riwa, rã."
 const TEXT_GATE := "Qiblai."
 const TEXT_HALL := "Ḍikrī."
 const TEXT_WHEEL := "Qublā Xān Ḍikrī Gīt."
+const TEXT_HEAL := "Śweta Padma Dāya, Prāṇa Śānti."
+const ORDER_VERSES := [
+	"Agni Cakṣu Ḍikrī, Jwālā Rakṣa.",      # 0 Crimson — Flashing Eye Vigil
+	"Lōṅsōṅ Kāla Gīt, Smṛti Xānadu.",      # 1 Saffron — History Monks Chronicle
+	"Swarṇa Dīpa Cakra, Qublā Nāda.",      # 2 Gold — Order of the Beacon
+	"Harita Parṇa Dhyāna, Śānti Vana.",    # 3 Green — Viridian Thought
+	"Nīla Jala Sūtra, Ālph Pravāha.",      # 4 Turquoise — Iridescent Hydraulic
+	"Ākāśa Swapna Tārā, Grēṭ Āil.",        # 5 Blue — Azure Dream Observatory
+	"Vajra Vāyu Kavaca, Dharma Sēnā.",     # 6 Violet — Violet Storm Protectors
+	"Śweta Padma Karuṇā, Ārogya Seva.",    # 7 White — White Lily Mercy & Healing
+]
 
 static var _mat_cache := {}
 

@@ -566,6 +566,26 @@ func build(host: Node3D) -> void:
 	host.call("place_runtime_glb", town_root, "res://data/vehicles/xanadu_palanquin.glb",
 		"DecreePalanquin", Vector3(24.0, QbPrecinct.Y_KORA, 56.0), 0.35, 1.0, Vector3(2.4, 2.2, 3.4), static_body)
 
+	# 5. MUSEUM-GRADE MESHY HERO 3D PROPS (embedded 1K PBR, glb_lint verified 0 errors, exact floor grounding + colliders!):
+	#    A. Prismatic Council Altar centered on the Broken Wheel Hub inside the Grand Prismatic Council Chamber (`05`, `06`, `07`)!
+	host.call("place_runtime_glb", interiors_root, "res://data/qiblai/props/qb_prismatic_council_altar.glb",
+		"PrismaticCouncilAltar", Vector3(0.0, QbPrecinct.Y_KORA + 3.60 + 0.048, 0.0), 0.0, 0.96, Vector3(1.68, 2.30, 1.46), ibody)
+	#    B. Flanking Sculpted Tibetan-Himalayan Guardian Snow Lions at all 4 Rainbow Temple Ceremonial Stairways (`03`, `04`) + South Kora Gate!
+	for side_l in range(4):
+		var lyaw := float(side_l) * PI * 0.5
+		var lb := Basis(Vector3.UP, lyaw)
+		for sx_l: float in [-1.0, 1.0]:
+			var lpos := lb * Vector3(sx_l * 9.8, 0.0, 39.2) + Vector3(0.0, QbPrecinct.Y_KORA, 0.0)
+			host.call("place_runtime_glb", interiors_root, "res://data/qiblai/props/qb_monastic_guardian_lion.glb",
+				"TempleGuardianLion_%d_%d" % [side_l, 0 if sx_l < 0.0 else 1],
+				lpos, lyaw + sx_l * 0.14, 1.15, Vector3(1.63, 2.47, 1.63), ibody)
+	for sx_kg: float in [-1.0, 1.0]:
+		host.call("place_runtime_glb", interiors_root, "res://data/qiblai/props/qb_monastic_guardian_lion.glb",
+			"KoraSouthGuardianLion_%d" % (0 if sx_kg < 0.0 else 1),
+			Vector3(sx_kg * 9.2, QbPrecinct.Y_KORA, 79.2), sx_kg * 0.12, 1.12, Vector3(1.58, 2.40, 1.58), ibody)
+
+	# 5B. Distant Himalayan Horizon Peaks now sculpted organically into the continuous 321x321 heightfield terrain in `qiblai.gd` (ZERO low-poly pyramid cones!)
+
 	var qb_pts := PackedVector3Array([
 		Vector3(-410.0, BASE_Y, -32.0),
 		Vector3(-348.0, BASE_Y, -28.0),
@@ -605,7 +625,8 @@ func _build_lay_quarter_life_and_windows(town_root: Node3D, parent: Node3D, pr_m
 					lit_batches += 1
 		print("QbCity: upgraded %d native lay-quarter glass batches to hour-coupled warm night windows" % lit_batches)
 
-	# Batched lively 4-post timber-and-cloth merchant bazaar awnings & wooden cargo stalls along outer Ring Streets & Cross-Streets!
+	# Batched lively 4-post woven-cloth bazaar awnings, merchant cargo stalls, neighborhood flagstone plazas,
+	# prayer-flag catenaries across Ring Streets & lush extramural stepped agricultural terraces (`01`, `31`, `32`)!
 	var root := Node3D.new()
 	root.name = "LayQuarterBazaarLife"
 	root.position = Vector3(0.0, BASE_Y, 0.0)
@@ -615,11 +636,35 @@ func _build_lay_quarter_life_and_windows(town_root: Node3D, parent: Node3D, pr_m
 	for side_i in range(4):
 		var yaw := float(side_i) * PI * 0.5
 		k.push(k.at(Vector3.ZERO, yaw))
-		# Bustling colorful woven merchant stalls framing Ring Street 230, Inner Ring Street 282 & Outer Ring Street 332!
-		for mk_u: float in [-162.0, -78.0, -44.0, 44.0, 78.0, 162.0]:
+		# Dense bustling colorful woven merchant stalls & stacked goods crates framing Ring Streets 230, 282 & 332 (`32`)!
+		for mk_u: float in [-218.0, -172.0, -142.0, -86.0, -56.0, -34.0, 34.0, 56.0, 86.0, 142.0, 172.0, 218.0]:
 			var ci := int(abs(side_i * 7 + int(mk_u)))
 			Parts.market_awning(k, Vector3(mk_u, 0.06, 226.4), 0.0, 4.4, 2.6, cloth_k[ci % 4])
-			Parts.market_awning(k, Vector3(mk_u + 12.0, 0.06, 286.6), PI, 4.6, 2.6, cloth_k[(ci + 1) % 4])
-			Parts.market_awning(k, Vector3(mk_u - 10.0, 0.06, 328.0), 0.0, 4.4, 2.6, cloth_k[(ci + 2) % 4])
+			if absf(mk_u) < 200.0:
+				Parts.market_awning(k, Vector3(mk_u + 10.0, 0.06, 286.6), PI, 4.6, 2.6, cloth_k[(ci + 1) % 4])
+				Parts.market_awning(k, Vector3(mk_u - 8.0, 0.06, 328.0), 0.0, 4.4, 2.6, cloth_k[(ci + 2) % 4])
+		# Overhead festive 5-color prayer-flag catenaries strung across Ring Streets 230 & 282 (`32`)!
+		for pf_u: float in [-156.0, -64.0, 64.0, 156.0]:
+			Parts.prayer_flag_line(k, Vector3(pf_u, 6.2, 225.0), Vector3(pf_u, 6.2, 236.5), 0.9, 11)
+			Parts.prayer_flag_line(k, Vector3(pf_u + 18.0, 6.2, 276.0), Vector3(pf_u + 18.0, 6.2, 288.0), 0.9, 11)
+		# Flagged stone neighborhood bazaar squares & low whitewashed courtyard walls knitting lay blocks tightly (`32`)!
+		for sq_u: float in [-164.0, -64.0, 64.0, 164.0]:
+			k.flat("qb.court.floor", Parts.rect2(sq_u - 11.0, 236.0, sq_u + 11.0, 266.0), 0.036, true)
+			k.flat("qb.court.floor", Parts.rect2(sq_u - 12.0, 288.0, sq_u + 12.0, 324.0), 0.036, true)
+		# Compact staggered stone-walled monastic orchard & barley terraces nestled gently beside the outer wall (`01`, `31` — zero harsh ruler stripes!)
+		for tf_i in range(2):
+			var tz0 := 386.0 + float(tf_i) * 24.0
+			var tz1 := tz0 + 19.0
+			for sx_f: float in [-1.0, 1.0]:
+				if side_i == 3 and sx_f < 0.0:
+					continue   # Keep West Oilfield & caravan spur clear!
+				for seg_f in range(3):
+					var seg_a := 36.0 + float(seg_f) * 92.0 + float(tf_i) * 14.0
+					var seg_b := seg_a + 68.0
+					var tx0 := sx_f * seg_a
+					var tx1 := sx_f * seg_b
+					var fk := "qb.lawn" if (tf_i + seg_f + side_i) % 2 == 0 else "qb.moss"
+					k.flat(fk, Parts.rect2(minf(tx0, tx1), tz0, maxf(tx0, tx1), tz1), 0.05 + float(tf_i) * 0.08, true)
+					k.bx("qb.ashlar", minf(tx0, tx1), -0.4, tz0 - 0.45, maxf(tx0, tx1), 0.22 + float(tf_i) * 0.08, tz0 + 0.30, 0.01)
 		k.pop()
 	k.build(root, pr_mats, Parts.make_body(root, "BazaarCol"), 1)

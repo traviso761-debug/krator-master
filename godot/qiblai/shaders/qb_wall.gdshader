@@ -52,16 +52,18 @@ void fragment() {
 		c = mix(c, c * silt * 1.85 + silt * 0.03, wet * 0.52);
 		r = mix(r, 0.98, wet * 0.45);
 	}
-	// Realistic ground-splash mineral grime along lower wall courses (breaks up clinical freshly-3D-printed look!)
-	float h_rel = mod(wpos.y + 1898.4, 9.0);
-	float base_ao = smoothstep(1.65, 0.0, h_rel) * side * 0.16;
-	c = mix(c, c * vec3(0.76, 0.72, 0.64), base_ao);
-	// Micro-grain plaster roughness breakup so sun & lamplight catch natural hand-troweled undulations
-	float micro_r = (l - 1.0) * 0.16 - slow * 0.08 + base_ao * 0.24;
+	// Realistic ground-splash mineral patina & cornice age shading (eliminates freshly-3D-printed clinical plaster!)
+	float h_rel = mod(wpos.y + 1898.4, 8.6);
+	float base_ao = smoothstep(2.1, 0.0, h_rel) * side * (pour > 0.0 ? 0.26 : 0.12);
+	float top_ao = smoothstep(7.2, 8.6, h_rel) * side * (pour > 0.0 ? 0.14 : 0.08);
+	c = mix(c, c * vec3(0.68, 0.63, 0.56), base_ao);
+	c = mix(c, c * vec3(0.80, 0.77, 0.72), top_ao);
+	// Micro-grain plaster roughness breakup so sun & lamplight catch natural hand-troweled undulations (interior ultra-matte -> kills smear in `21`!)
+	float micro_r = (l - 1.0) * 0.20 - slow * 0.10 + base_ao * 0.28;
 
 	ALBEDO = c;
 	NORMAL_MAP = texture(nrm, uv).rgb;
-	NORMAL_MAP_DEPTH = nscale * 1.45;
-	ROUGHNESS = clamp(r * rough_mul + rough_add + thin * flake * 0.22 + micro_r, max(rough_min, 0.66), 0.98);
-	SPECULAR = min(spec, 0.16);
+	NORMAL_MAP_DEPTH = nscale * 1.65;
+	ROUGHNESS = clamp(r * rough_mul + rough_add + thin * flake * 0.24 + micro_r, (pour <= 0.0 ? 0.88 : max(rough_min, 0.70)), 0.99);
+	SPECULAR = (pour <= 0.0) ? 0.05 : min(spec, 0.12);
 }

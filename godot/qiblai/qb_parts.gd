@@ -98,23 +98,35 @@ static func gilt_hip_roof(k: Kit, cx: float, y0: float, cz: float, w: float, d: 
 	return y0 + h + 0.28
 
 
-## Recessed Tibetan trapezoid window with dark charcoal frame, tiered wooden lintel, sill, and hour-coupled lit glass.
+## Deeply recessed battered Tibetan trapezoid window with shadowed 0.24 m reveal, splayed charcoal surround, carved lintel & sill.
 static func tibetan_window(k: Kit, pos: Vector3, yaw: float, w := 1.05, h := 1.45, trim_key := "qb.ochre", win_key := "qb.win") -> void:
 	k.push(k.at(pos, yaw))
 	var hw := w * 0.5
-	# Stone sill proud of wall
-	k.bx("qb.plinth", -hw - 0.22, -0.10, -0.02, hw + 0.22, 0.04, 0.16, 0.02)
-	# Dark flared trapezoid surround (wider at bottom, crisp at top)
-	var b0 := PackedVector2Array([Vector2(-hw - 0.24, 0.0), Vector2(hw + 0.24, 0.0), Vector2(hw + 0.24, 0.10), Vector2(-hw - 0.24, 0.10)])
-	var b1 := PackedVector2Array([Vector2(-hw - 0.14, 0.0), Vector2(hw + 0.14, 0.0), Vector2(hw + 0.14, 0.10), Vector2(-hw - 0.14, 0.10)])
-	k.taper("qb.lacq.k", b0, 0.04, b1, h + 0.16, {"top": true})
-	# Tiered timber & painted lintel hood
-	k.bx(trim_key, -hw - 0.28, h + 0.14, -0.02, hw + 0.28, h + 0.30, 0.18, 0.02)
-	k.bx("qb.timber.r", -hw - 0.36, h + 0.30, -0.02, hw + 0.36, h + 0.44, 0.24, 0.02)
-	# Glowing recessed window pane + timber mullions
-	k.quad(win_key, Vector3(-hw, 0.06, 0.11), Vector3(hw, 0.06, 0.11), Vector3(hw, h, 0.11), Vector3(-hw, h, 0.11), Vector3.BACK)
-	k.bx("qb.timber", -0.04, 0.06, 0.09, 0.04, h, 0.14, 0.0)
-	k.bx("qb.timber", -hw, h * 0.56 - 0.035, 0.09, hw, h * 0.56 + 0.035, 0.14, 0.0)
+	# Bold projecting stone window sill & shadow corbel
+	k.bx("qb.plinth", -hw - 0.26, -0.14, -0.04, hw + 0.26, 0.04, 0.26, 0.02)
+	k.bx("qb.ashlar", -hw - 0.20, -0.22, -0.02, hw + 0.20, -0.12, 0.16, 0.01)
+	# Deeply splayed HOLLOW Tibetan black-lacquer surround framing a true 0.16 m deep recessed shadow reveal (glass sits proudly IN FRONT of thin backplate!)
+	var b0_bk := PackedVector2Array([Vector2(-hw - 0.24, -0.02), Vector2(hw + 0.24, -0.02), Vector2(hw + 0.24, 0.03), Vector2(-hw - 0.24, 0.03)])
+	var b1_bk := PackedVector2Array([Vector2(-hw - 0.14, -0.02), Vector2(hw + 0.14, -0.02), Vector2(hw + 0.14, 0.03), Vector2(-hw - 0.14, 0.03)])
+	k.taper("qb.lacq.k", b0_bk, 0.04, b1_bk, h + 0.16, {"top": true})
+	# Left & Right splayed protruding charcoal jambs (open aperture between -hw+0.02 and +hw-0.02 -> glowing night glass 100% VISIBLE!)
+	var jl0 := PackedVector2Array([Vector2(-hw - 0.26, -0.02), Vector2(-hw + 0.02, -0.02), Vector2(-hw + 0.02, 0.22), Vector2(-hw - 0.26, 0.22)])
+	var jl1 := PackedVector2Array([Vector2(-hw - 0.15, -0.02), Vector2(-hw + 0.02, -0.02), Vector2(-hw + 0.02, 0.22), Vector2(-hw - 0.15, 0.22)])
+	k.taper("qb.lacq.k", jl0, 0.04, jl1, h + 0.16, {"top": true})
+	var jr0 := PackedVector2Array([Vector2(hw - 0.02, -0.02), Vector2(hw + 0.26, -0.02), Vector2(hw + 0.26, 0.22), Vector2(hw - 0.02, 0.22)])
+	var jr1 := PackedVector2Array([Vector2(hw - 0.02, -0.02), Vector2(hw + 0.15, -0.02), Vector2(hw + 0.15, 0.22), Vector2(hw - 0.02, 0.22)])
+	k.taper("qb.lacq.k", jr0, 0.04, jr1, h + 0.16, {"top": true})
+	# Top proud reveal header & bottom inner sill ledge
+	k.bx("qb.lacq.k", -hw - 0.16, h - 0.02, -0.02, hw + 0.16, h + 0.17, 0.22, 0.01)
+	k.bx("qb.lacq.k", -hw + 0.02, 0.04, 0.03, hw - 0.02, 0.09, 0.20, 0.0)
+	# Tiered projecting carved timber & painted lintel hood with subtle gilt cornice dentils
+	k.bx(trim_key, -hw - 0.30, h + 0.16, -0.02, hw + 0.30, h + 0.32, 0.28, 0.02)
+	k.bx("qb.timber.r", -hw - 0.40, h + 0.32, -0.02, hw + 0.40, h + 0.48, 0.34, 0.02)
+	k.bx("qb.gilt.m", -hw - 0.42, h + 0.46, 0.02, hw + 0.42, h + 0.53, 0.36, 0.01)
+	# Recessed glowing window pane (`z = 0.068`, cleanly recessed 0.15 m behind outer jambs & NEVER occluded!) + crisp timber mullions!
+	k.quad(win_key, Vector3(-hw + 0.02, 0.08, 0.068), Vector3(hw - 0.02, 0.08, 0.068), Vector3(hw - 0.02, h - 0.02, 0.068), Vector3(-hw + 0.02, h - 0.02, 0.068), Vector3.BACK)
+	k.bx("qb.timber", -0.040, 0.08, 0.068, 0.040, h - 0.02, 0.155, 0.0)
+	k.bx("qb.timber", -hw + 0.02, h * 0.56 - 0.036, 0.068, hw - 0.02, h * 0.56 + 0.036, 0.155, 0.0)
 	k.pop()
 
 
@@ -463,14 +475,47 @@ static func suiseki_boulder(k: Kit, pos: Vector3, rad: float, h_main: float, see
 		moss_top.append(Vector2(cos(a) * rad * 0.78 * w, sin(a) * rad * 0.78 * w))
 	k.taper("qb.moss", moss_pts, 0.11, moss_top, 0.22, {"smooth": false})
 
-	# 5 sharp-faceted horizontal-strata cliff rock formations (matte grey limestone & weathered slate — zero wet plastic sheen!)
-	var lobe_specs := [
-		[Vector2(0.0, 0.0),    0.66, h_main * 0.94, 0.22, 0.12, "qb.rock.grey"],
-		[Vector2(0.42, 0.16),  0.48, h_main * 0.62, -0.18, 0.20, "qb.rock.slate"],
-		[Vector2(-0.38, 0.22), 0.44, h_main * 0.48, -0.16, -0.18, "qb.rock.grey"],
-		[Vector2(-0.14,-0.38), 0.42, h_main * 0.38, 0.16, -0.12, "qb.rock.slate"],
-		[Vector2(0.24, -0.32), 0.34, h_main * 0.50, 0.24, -0.16, "qb.plinth"],
-	]
+	# 5 genuinely DISTINCT suiseki geological formations keyed by `seed_i % 5` (ZERO cloned pyramids in `12`, `28`!):
+	var variant := int(absi(seed_i)) % 5
+	var lobe_specs: Array
+	if variant == 0:
+		# Reclining low broad horizontal mountain-ridge slab
+		lobe_specs = [
+			[Vector2(-0.22, 0.04), 0.72, h_main * 0.62, 0.28, 0.06, "qb.rock.grey"],
+			[Vector2(0.46, -0.06), 0.54, h_main * 0.44, 0.22, -0.10, "qb.rock.slate"],
+			[Vector2(-0.56, -0.14),0.44, h_main * 0.36, -0.24, 0.08, "qb.plinth"],
+			[Vector2(0.10, 0.34),  0.42, h_main * 0.32, 0.12, 0.18, "qb.rock.slate"],
+		]
+	elif variant == 1:
+		# Tall asymmetrical jagged leaning crag needle with lower talus shoulder
+		lobe_specs = [
+			[Vector2(0.0, 0.0),    0.58, h_main * 1.06, 0.34, -0.12, "qb.rock.slate"],
+			[Vector2(-0.42, 0.18), 0.46, h_main * 0.52, -0.18, 0.14, "qb.rock.grey"],
+			[Vector2(0.32, -0.28), 0.38, h_main * 0.38, 0.22, -0.18, "qb.plinth"],
+		]
+	elif variant == 2:
+		# Twin-peak Himalayan saddle rock (two distinct peaks flanking a low notch!)
+		lobe_specs = [
+			[Vector2(-0.36, 0.08), 0.54, h_main * 0.88, -0.18, 0.10, "qb.rock.grey"],
+			[Vector2(0.40, -0.10), 0.48, h_main * 0.72, 0.22, -0.14, "qb.rock.slate"],
+			[Vector2(0.04, 0.0),   0.46, h_main * 0.42, 0.0, 0.08, "qb.rock.grey"],
+			[Vector2(-0.12, -0.36),0.36, h_main * 0.34, -0.10, -0.20, "qb.plinth"],
+		]
+	elif variant == 3:
+		# Low stepped terraced boulder cluster
+		lobe_specs = [
+			[Vector2(0.06, 0.06),  0.68, h_main * 0.54, 0.10, 0.10, "qb.rock.slate"],
+			[Vector2(-0.42, -0.22),0.50, h_main * 0.68, -0.20, -0.12, "qb.rock.grey"],
+			[Vector2(0.44, 0.26),  0.40, h_main * 0.36, 0.22, 0.18, "qb.plinth"],
+		]
+	else:
+		# Broad angular cliff buttress with cantilevered shoulder
+		lobe_specs = [
+			[Vector2(0.0, 0.0),    0.66, h_main * 0.92, -0.26, 0.14, "qb.rock.grey"],
+			[Vector2(0.42, 0.16),  0.48, h_main * 0.60, 0.20, 0.22, "qb.rock.slate"],
+			[Vector2(-0.38, 0.22), 0.44, h_main * 0.44, -0.18, -0.16, "qb.rock.grey"],
+			[Vector2(-0.14,-0.38), 0.42, h_main * 0.36, 0.16, -0.12, "qb.rock.slate"],
+		]
 	for li in range(lobe_specs.size()):
 		var ls: Array = lobe_specs[li]
 		var off: Vector2 = (ls[0] as Vector2) * rad
@@ -569,15 +614,20 @@ static func chorten(k: Kit, pos: Vector3, sc := 1.0, accent_key := "qb.band") ->
 	k.bx("qb.wash", -1.72 * sc, 0.72 * sc, -1.72 * sc, 1.72 * sc, 1.88 * sc, 1.72 * sc, 0.03 * sc)
 	k.bx(accent_key, -1.80 * sc, 1.52 * sc, -1.80 * sc, 1.80 * sc, 1.80 * sc, 1.80 * sc, 0.02 * sc)
 	# Carved golden lotus-petal molding ring beneath bumpa
-	k.taper("qb.gilt.m", rect2(-1.58 * sc, -1.58 * sc, 1.58 * sc, 1.58 * sc), 1.88 * sc, rect2(-1.42 * sc, -1.42 * sc, 1.42 * sc, 1.42 * sc), 2.18 * sc, {"top": true})
-	# Round bumpa dome with recessed golden prayer-niche frame on front
+	k.taper("qb.gilt.m", rect2(-1.62 * sc, -1.62 * sc, 1.62 * sc, 1.62 * sc), 1.88 * sc, rect2(-1.42 * sc, -1.42 * sc, 1.42 * sc, 1.42 * sc), 2.18 * sc, {"top": true})
+	# High-resolution smooth 32-seg plastered bumpa dome with carved gilded prayer niches on ALL 4 cardinal faces (`15`/`16`!)
 	var bumpa := PackedVector2Array([
-		Vector2(1.18 * sc, 2.18 * sc), Vector2(1.36 * sc, 2.86 * sc),
-		Vector2(1.30 * sc, 3.56 * sc), Vector2(0.86 * sc, 4.14 * sc), Vector2(0.56 * sc, 4.30 * sc),
+		Vector2(1.22 * sc, 2.18 * sc), Vector2(1.38 * sc, 2.74 * sc), Vector2(1.37 * sc, 3.30 * sc),
+		Vector2(1.18 * sc, 3.82 * sc), Vector2(0.86 * sc, 4.18 * sc), Vector2(0.56 * sc, 4.30 * sc),
 	])
-	k.lathe("qb.wash", bumpa, 24)
-	k.bx("qb.gilt.m", -0.34 * sc, 2.75 * sc, 1.24 * sc, 0.34 * sc, 3.52 * sc, 1.38 * sc, 0.02 * sc)
-	k.bx(accent_key, -0.22 * sc, 2.85 * sc, 1.34 * sc, 0.22 * sc, 3.40 * sc, 1.40 * sc, 0.01 * sc)
+	k.lathe("qb.wash", bumpa, 32)
+	k.prism("qb.gilt.m", reg_poly(28, 1.32 * sc), 2.18 * sc, 2.32 * sc, {"smooth": true})
+	for nf_i in range(4):
+		k.push(k.at(Vector3.ZERO, float(nf_i) * PI * 0.5))
+		k.bx("qb.gilt.m", -0.38 * sc, 2.68 * sc, 1.24 * sc, 0.38 * sc, 3.56 * sc, 1.42 * sc, 0.02 * sc)
+		k.taper("qb.gilt", rect2(-0.42 * sc, 1.22 * sc, 0.42 * sc, 1.44 * sc), 3.56 * sc, rect2(-0.18 * sc, 1.20 * sc, 0.18 * sc, 1.40 * sc), 3.82 * sc, {"top": true})
+		k.bx(accent_key, -0.24 * sc, 2.78 * sc, 1.36 * sc, 0.24 * sc, 3.44 * sc, 1.44 * sc, 0.01 * sc)
+		k.pop()
 	# Harmika relic cube with stepped cornice + recessed gilded relic moldings on all 4 faces
 	k.bx("qb.gilt.m", -0.60 * sc, 4.28 * sc, -0.60 * sc, 0.60 * sc, 4.90 * sc, 0.60 * sc, 0.02 * sc)
 	k.bx("qb.lacq.r", -0.44 * sc, 4.44 * sc, -0.63 * sc, 0.44 * sc, 4.74 * sc, 0.63 * sc, 0.01 * sc)
@@ -620,26 +670,27 @@ static func script_stele(k: Kit, pos: Vector3, yaw := 0.0, sc := 1.0) -> void:
 	k.pop()
 
 
-## Translucent curling volumetric flame & soft rising incense/smoke plume (ZERO rigid origami cones!).
+## Layered 6-blade volumetric curling fire & subtle swirling incense smoke (ZERO crossed X-quads or V-notched flat bases!).
 static func flame_plume(k: Kit, pos: Vector3, w: float, h: float, with_smoke := true) -> void:
 	k.push(Transform3D(Basis.IDENTITY, pos))
-	var hw := w * 0.5
-	# 4 crossed radial translucent flame sheets (UV 0..1 across width & base->tip!)
-	for fi in range(4):
-		var fa := float(fi) * (PI * 0.25) + 0.2
-		var sc_f := 1.0 if fi < 2 else 0.78
-		var off := Vector3(cos(fa) * w * 0.06, 0.0, sin(fa) * w * 0.06) if fi >= 2 else Vector3.ZERO
-		k.push(Transform3D(Basis(Vector3.UP, fa), off))
+	var hw := w * 0.52
+	# 6 staggered radial translucent flame sheets tilted gently inward forming a lush continuous volumetric fire cone!
+	for fi in range(6):
+		var fa := float(fi) * (PI / 3.0) + 0.18
+		var sc_f := 1.0 if fi < 3 else 0.76
+		var r_off := (0.04 if fi < 3 else 0.10) * w
+		var off := Vector3(cos(fa) * r_off, -0.04 * h, sin(fa) * r_off)
+		k.push(Transform3D(Basis(Vector3.UP, fa) * Basis(Vector3.RIGHT, 0.08 if fi % 2 == 0 else -0.08), off))
 		k.panel("qb.flame",
 			Vector3(-hw * sc_f, 0.0, 0.0), Vector3(hw * sc_f, 0.0, 0.0),
 			Vector3(hw * sc_f, h * sc_f, 0.0), Vector3(-hw * sc_f, h * sc_f, 0.0), Vector3.BACK)
 		k.pop()
-	# Delicate curling translucent incense smoke rising above the flame tip!
+	# Delicate curling translucent incense smoke rising softly above the flame tip (3 rotated soft wisps -> zero rigid stripe!)
 	if with_smoke:
-		var sw := w * 0.78
-		var sh := h * 1.95
-		for si in range(2):
-			k.push(Transform3D(Basis(Vector3.UP, float(si) * PI * 0.5 + 0.35), Vector3(0.0, h * 0.55, 0.0)))
+		var sw := w * 0.84
+		var sh := h * 1.80
+		for si in range(3):
+			k.push(Transform3D(Basis(Vector3.UP, float(si) * (PI / 3.0) + 0.4), Vector3(0.0, h * 0.52, 0.0)))
 			k.panel("qb.smoke",
 				Vector3(-sw, 0.0, 0.0), Vector3(sw, 0.0, 0.0),
 				Vector3(sw, sh, 0.0), Vector3(-sw, sh, 0.0), Vector3.BACK)
@@ -647,30 +698,53 @@ static func flame_plume(k: Kit, pos: Vector3, w: float, h: float, with_smoke := 
 	k.pop()
 
 
-## Cast-bronze lotus incense & fire brazier: hollow bronze basin, dark charcoal bed, glowing embers & curling volumetric flames + smoke!
+## High-resolution 28-sided cast-bronze lotus fire brazier with rolled lip, glowing ember dome & volumetric flame!
 static func incense_brazier(k: Kit, pos: Vector3, sc := 1.0, tall_fire := false) -> void:
 	k.push(Transform3D(Basis.IDENTITY, pos))
-	k.prism("qb.ashlar", reg_poly(8, 0.64 * sc, PI / 8.0), 0.0, 0.34 * sc)
-	# Hollow lathe profile curving over the rim and stepping down inside the bowl
+	k.prism("qb.ashlar", reg_poly(12, 0.66 * sc, PI / 12.0), 0.0, 0.34 * sc)
+	# Smooth 28-segment sculpted bronze lotus cauldron with turned pedestal & rolled gadrooned rim (ZERO 10-sided facets in `07`–`09`!)
 	var prof := PackedVector2Array([
-		Vector2(0.32 * sc, 0.34 * sc), Vector2(0.24 * sc, 0.62 * sc),
-		Vector2(0.56 * sc, 0.88 * sc), Vector2(0.64 * sc, 1.18 * sc),
-		Vector2(0.54 * sc, 1.24 * sc), Vector2(0.46 * sc, 1.02 * sc),
+		Vector2(0.42 * sc, 0.34 * sc), Vector2(0.32 * sc, 0.48 * sc), Vector2(0.24 * sc, 0.64 * sc),
+		Vector2(0.46 * sc, 0.82 * sc), Vector2(0.60 * sc, 1.00 * sc), Vector2(0.66 * sc, 1.18 * sc),
+		Vector2(0.62 * sc, 1.26 * sc), Vector2(0.54 * sc, 1.24 * sc), Vector2(0.48 * sc, 1.02 * sc),
 	])
-	k.lathe("qb.bronze", prof, 14)
-	k.band("qb.gilt.m", reg_poly(14, 0.65 * sc), reg_poly(14, 0.50 * sc), 1.22 * sc, true)
-	# Sculpted craggy charred cinder mound with recessed glowing embers tucked beneath full curling flame (ZERO flat polygon dots in `08`/`09`!)
-	k.flat("qb.ash", reg_poly(14, 0.48 * sc), 1.02 * sc, true)
-	k.taper("qb.ash", reg_poly(12, 0.44 * sc), 1.02 * sc, reg_poly(12, 0.24 * sc), 1.15 * sc, {"top": true})
-	for ci in range(10):
-		var ca := float(ci) * TAU / 10.0 + 0.25
-		var cr := (0.24 if ci % 2 == 0 else 0.13) * sc
-		k.ball("qb.ash" if ci % 3 == 0 else "qb.ember", Vector3(cos(ca) * cr, (1.07 + 0.04 * sin(ca * 3.0)) * sc, sin(ca) * cr), (0.055 if ci % 2 == 0 else 0.042) * sc, 7, 0.68)
-	var fw := (0.92 if tall_fire else 0.72) * sc
-	var fh := (1.36 if tall_fire else 0.90) * sc
-	flame_plume(k, Vector3(0.0, 1.06 * sc, 0.0), fw, fh, true)
-	k.sol_cyl(Vector3.ZERO, 0.64 * sc, 1.26 * sc)
+	k.lathe("qb.bronze", prof, 28)
+	k.band("qb.gilt.m", reg_poly(28, 0.67 * sc), reg_poly(28, 0.54 * sc), 1.25 * sc, true)
+	# Glowing hot charcoal & ember mound rising cleanly into the volumetric fire core (ZERO dark empty bowl gap!)
+	k.flat("qb.ash", reg_poly(20, 0.50 * sc), 1.02 * sc, true)
+	k.taper("qb.ember", reg_poly(16, 0.38 * sc), 1.02 * sc, reg_poly(16, 0.16 * sc), 1.17 * sc, {"top": true})
+	for ci in range(12):
+		var ca := float(ci) * TAU / 12.0 + 0.25
+		var cr := (0.28 if ci % 2 == 0 else 0.16) * sc
+		k.ball("qb.ash" if ci % 3 == 0 else "qb.ember", Vector3(cos(ca) * cr, (1.07 + 0.04 * sin(ca * 3.0)) * sc, sin(ca) * cr), (0.062 if ci % 2 == 0 else 0.048) * sc, 8, 0.72)
+	var fw := (0.96 if tall_fire else 0.76) * sc
+	var fh := (1.38 if tall_fire else 0.94) * sc
+	flame_plume(k, Vector3(0.0, 1.05 * sc, 0.0), fw, fh, true)
+	k.sol_cyl(Vector3.ZERO, 0.66 * sc, 1.26 * sc)
 	k.pop()
+
+
+## Graceful catenary string of 5-color fluttering Xanadu prayer flags suspended between world/local `p0` and `p1`.
+static func prayer_flag_line(k: Kit, p0: Vector3, p1: Vector3, sag := 1.1, count := 12) -> void:
+	var segs := maxi(count, 8)
+	var rope_pts := PackedVector3Array()
+	var flag_cols := ["w.bl", "qb.linen", "w.cr", "w.gr", "w.go"]
+	var span_dir := (p1 - p0)
+	span_dir.y = 0.0
+	var yaw := atan2(span_dir.x, span_dir.z) + PI * 0.5
+	for i in range(segs + 1):
+		var t := float(i) / float(segs)
+		var pt := p0.lerp(p1, t) - Vector3(0.0, sin(t * PI) * sag, 0.0)
+		rope_pts.append(pt)
+		if i > 0 and i < segs:
+			var fk: String = flag_cols[i % flag_cols.size()]
+			var fw := 0.34
+			var fh := 0.44
+			k.push(k.at(pt, yaw + sin(float(i) * 1.3) * 0.16))
+			k.quad(fk, Vector3(-fw * 0.5, -fh, 0.0), Vector3(fw * 0.5, -fh, 0.0), Vector3(fw * 0.5, 0.0, 0.0), Vector3(-fw * 0.5, 0.0, 0.0), Vector3.BACK)
+			k.quad(fk, Vector3(fw * 0.5, -fh, 0.0), Vector3(-fw * 0.5, -fh, 0.0), Vector3(-fw * 0.5, 0.0, 0.0), Vector3(fw * 0.5, 0.0, 0.0), Vector3.FORWARD)
+			k.pop()
+	k.tube("qb.iron", rope_pts, 0.022, 5, false)
 
 
 ## Framed physical Jali lattice panel (adds top/bottom/side carved timber or marble stiles so ZERO paper-thin floating planes!).
@@ -696,17 +770,16 @@ static func parabolic_voussoir_arch(k: Kit, pos: Vector3, yaw: float, span_half:
 	var pier_h := clampf(rise * 0.24, 1.4, 2.35)
 	var arch_y0 := y_spring + pier_h
 	var arch_rise := maxf(2.0, rise - pier_h)
-	# Projecting vertical ashlar springer piers & stepped moulded stone impost capitals (ZERO diagonal crashing into flat pylons!)
+	# Bold projecting vertical ashlar springer piers & stepped stone impost capitals wrapping solidly into flanking pylons (ZERO angular notch in `10`/`11`!)
 	for sx: float in [-1.0, 1.0]:
 		var px := sx * span_half
-		# Base plinth + vertical pier shaft + stepped impost capital receiving the arch springline cleanly!
-		k.bx("qb.plinth", px - 0.72, y_spring - 0.25, -depth * 0.58, px + 0.72, y_spring + 0.36, depth * 0.58, 0.02)
-		k.bx("qb.ashlar", px - 0.62, y_spring + 0.36, -depth * 0.54, px + 0.62, arch_y0 - 0.38, depth * 0.54, 0.02)
-		k.bx("qb.plinth", px - 0.78, arch_y0 - 0.38, -depth * 0.60, px + 0.78, arch_y0 - 0.14, depth * 0.60, 0.02)
-		k.bx(trim_k, px - 0.86, arch_y0 - 0.14, -depth * 0.62, px + 0.86, arch_y0 + 0.10, depth * 0.62, 0.01)
-		k.bx("qb.gilt.m", px - 0.88, arch_y0 + 0.08, -depth * 0.63, px + 0.88, arch_y0 + 0.18, depth * 0.63, 0.01)
-	# High-resolution smooth 34-seg true RADIAL stone voussoirs (alternating travertine/limestone + recessed basalt radial mortar joints + proud Keystone!)
-	var n_seg := maxi(segs, 34)
+		k.bx("qb.plinth", px - 0.86, y_spring - 0.25, -depth * 0.62, px + 0.86, y_spring + 0.42, depth * 0.62, 0.02)
+		k.bx("qb.ashlar", px - 0.76, y_spring + 0.42, -depth * 0.56, px + 0.76, arch_y0 - 0.46, depth * 0.56, 0.02)
+		k.bx("qb.plinth", px - 0.96, arch_y0 - 0.46, -depth * 0.64, px + 0.96, arch_y0 - 0.18, depth * 0.64, 0.02)
+		k.bx(trim_k, px - 1.08, arch_y0 - 0.18, -depth * 0.68, px + 1.08, arch_y0 + 0.12, depth * 0.68, 0.01)
+		k.bx("qb.gilt.m", px - 1.12, arch_y0 + 0.10, -depth * 0.70, px + 1.12, arch_y0 + 0.24, depth * 0.70, 0.01)
+	# Smooth 44-segment continuous RADIAL stone voussoirs with seamless overlapping golden extrados trim (ZERO disconnected gold segments!)
+	var n_seg := maxi(segs, 44)
 	var prev_p := Vector3(-span_half, arch_y0, 0.0)
 	for ai in range(1, n_seg + 1):
 		var u := -1.0 + 2.0 * float(ai) / float(n_seg)
@@ -716,16 +789,14 @@ static func parabolic_voussoir_arch(k: Kit, pos: Vector3, yaw: float, span_half:
 		var slen := prev_p.distance_to(cur_p)
 		var ang := atan2(cur_p.y - prev_p.y, cur_p.x - prev_p.x)
 		var is_key := (ai == int(n_seg / 2) or ai == int(n_seg / 2) + 1)
-		var proud := 0.20 if is_key else (0.045 if ai % 2 == 0 else 0.0)
+		var proud := 0.18 if is_key else (0.035 if ai % 2 == 0 else 0.0)
 		var v_h := 0.54 + proud
 		var v_mat := "qb.plinth" if is_key else ("qb.cut.stone" if ai % 2 == 0 else "qb.plinth")
 		k.push(Transform3D(Basis(Vector3.BACK, ang), mid))
-		# Individual radial voussoir wedge block (NO horizontal brick courses smeared across curve!)
-		k.bx(v_mat, -slen * 0.48, -v_h, -depth * 0.5 - proud * 0.45, slen * 0.48, v_h, depth * 0.5 + proud * 0.45, 0.02)
-		# Crisp recessed radial dark mortar joint between every voussoir stone!
-		k.bx("qb.basalt", slen * 0.46, -v_h + 0.03, -depth * 0.48, slen * 0.54, v_h - 0.03, depth * 0.48, 0.0)
-		k.bx(trim_k, -slen * 0.56, -v_h - 0.08, -depth * 0.54, slen * 0.56, -v_h + 0.06, depth * 0.54, 0.01)
-		k.bx("qb.gilt.m", -slen * 0.56, v_h - 0.04, -depth * 0.55, slen * 0.56, v_h + 0.10, depth * 0.55, 0.01)
+		k.bx(v_mat, -slen * 0.49, -v_h, -depth * 0.5 - proud * 0.42, slen * 0.49, v_h, depth * 0.5 + proud * 0.42, 0.02)
+		k.bx("qb.basalt", slen * 0.47, -v_h + 0.04, -depth * 0.47, slen * 0.53, v_h - 0.04, depth * 0.47, 0.0)
+		k.bx(trim_k, -slen * 0.64, -v_h - 0.09, -depth * 0.54, slen * 0.64, -v_h + 0.08, depth * 0.54, 0.01)
+		k.bx("qb.gilt.m", -slen * 0.64, v_h - 0.05, -depth * 0.56, slen * 0.64, v_h + 0.12, depth * 0.56, 0.01)
 		k.pop()
 		prev_p = cur_p
 	k.pop()
@@ -853,11 +924,12 @@ static func spoke_banner(k: Kit, pos: Vector3, yaw: float, ord_idx: int, pole_h 
 
 
 ## Add a clean non-shadow or selective-shadow OmniLight3D / SpotLight3D and register it in `lights_out` for night coupling.
-static func add_light(parent: Node3D, lights_out: Array, pos: Vector3, col: Color, day_e: float, night_e: float, rng := 18.0, shadow := false, att := 1.65) -> OmniLight3D:
+static func add_light(parent: Node3D, lights_out: Array, pos: Vector3, col: Color, day_e: float, night_e: float, rng := 18.0, shadow := false, att := 1.65, spec := 1.0) -> OmniLight3D:
 	var L := OmniLight3D.new()
 	L.position = pos
 	L.light_color = col
 	L.light_energy = day_e
+	L.light_specular = spec
 	L.omni_range = rng
 	L.omni_attenuation = att
 	L.shadow_enabled = shadow

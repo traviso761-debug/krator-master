@@ -229,23 +229,23 @@ func setup_qiblai() -> void:
 	add("qb.ceramic.tq", {"lib": "ceramic.glaze", "tile": 1.4, "tint": "1a9894", "rough_mul": 0.35, "rough_min": 0.12, "spec": 0.65})
 	add("qb.ceramic.vi", {"lib": "ceramic.glaze", "tile": 1.4, "tint": "642a96", "rough_mul": 0.35, "rough_min": 0.12, "spec": 0.65})
 
-	# Laid stone floors using `sn_floor` shader (calm dressed ashlar & travertine — ZERO screaming checkerboards or mirror floors!)
+	# Laid stone floors using `sn_floor` shader (matte weathered stone with low `spec = 0.14` -> ZERO SSR cyan sky-mirror patches in `28`!)
 	add("qb.kora.floor", {
 		"s": "sn_floor", "lib": "stone.travertine", "lib2": "stone.flag.basalt",
 		"tile": 2.6, "slab": Vector2(2.4, 2.4), "pat": 2, "p0": 12.0, "p1": 0.85,
-		"tint": "e4d8c0", "tint2": "807a72", "rough_mul": 0.86, "rough_add": 0.12,
+		"tint": "e4d8c0", "tint2": "807a72", "rough_mul": 0.90, "rough_add": 0.18, "spec": 0.14,
 		"joint": 0.016, "joint_metal": 0.25, "joint_col": Vector3(0.42, 0.32, 0.14), "vary": 0.12,
 	})
 	add("qb.ave.floor", {
 		"s": "sn_floor", "lib": "paving.flagstone", "lib2": "stone.travertine",
 		"tile": 2.4, "slab": Vector2(1.8, 1.4), "pat": 3, "p0": 3.2, "p1": 0.55,
-		"tint": "c6bcab", "tint2": "dad0bc", "rough_mul": 0.88, "rough_add": 0.10,
+		"tint": "c6bcab", "tint2": "dad0bc", "rough_mul": 0.92, "rough_add": 0.18, "spec": 0.14,
 		"joint": 0.018, "joint_metal": 0.0, "joint_col": Vector3(0.14, 0.13, 0.11), "vary": 0.14,
 	})
 	add("qb.court.floor", {
 		"s": "sn_floor", "lib": "stone.travertine", "lib2": "stone.sandstone.ashlar",
 		"tile": 2.6, "slab": Vector2(2.0, 1.4), "pat": 3, "p0": 3.6, "p1": 0.48,
-		"tint": "dfd4be", "tint2": "cfc2aa", "rough_mul": 0.94, "rough_add": 0.18,
+		"tint": "dfd4be", "tint2": "cfc2aa", "rough_mul": 0.96, "rough_add": 0.28, "spec": 0.12,
 		"joint": 0.014, "joint_metal": 0.0, "joint_col": Vector3(0.18, 0.16, 0.13), "vary": 0.12,
 	})
 	add("qb.temple.floor", {
@@ -292,15 +292,24 @@ func setup_qiblai() -> void:
 		bm.set_shader_parameter("device_kind", int(ord_d["banner_dev"]))
 		add("bn." + oid, {"mat": bm, "cast": true})
 
-		# Prismatic light shaft (dramatic sunlit color beams by day, whisper-soft mystic shimmer at night!)
+		# Vivid Chromatic Prismatic Light Shaft (saturated jewel color per Order by day; 100% OFF at midnight in `06`!)
 		var shm := ShaderMaterial.new()
 		shm.shader = _qshader("qb_shaft")
-		shm.set_shader_parameter("beam_color", (ord_d["glow"] as Vector3).lerp(Vector3(1.0, 0.92, 0.72), 0.25))
-		shm.set_shader_parameter("intensity", 0.34)
-		shm.set_shader_parameter("night_scale", 0.07)
+		shm.set_shader_parameter("beam_color", ord_d["glow"] as Vector3)
+		shm.set_shader_parameter("intensity", 0.42)
+		shm.set_shader_parameter("night_scale", 0.0)
 		shm.set_shader_parameter("night_mix", 0.0)
 		_shaft_mats.append(shm)
 		add("sh." + oid, {"mat": shm, "lit": 1.0, "cast": false})
+		# Daytime-only Stained-Glass Floor Caustic Pool matching each Order's jewel hue (OFF at midnight!)
+		var cam := ShaderMaterial.new()
+		cam.shader = _qshader("qb_shaft")
+		cam.set_shader_parameter("beam_color", ord_d["glow"] as Vector3)
+		cam.set_shader_parameter("intensity", 0.56)
+		cam.set_shader_parameter("night_scale", 0.0)
+		cam.set_shader_parameter("night_mix", 0.0)
+		_shaft_mats.append(cam)
+		add("ca." + oid, {"mat": cam, "lit": 1.0, "cast": false})
 
 	# Prismatic stained glass (multi-color leaded glass — rich backlit by day, glowing jewel lantern by night!)
 	add("qb.stained", {"mat": _make_stained_mat(Vector3(1.05, 1.05, 1.05), Vector2(2.6, 2.6), 1.65, 1.85), "lit": 1.0, "cast": false})
@@ -308,7 +317,7 @@ func setup_qiblai() -> void:
 	# Electrified lamps, varied exterior windows, interior night-accurate exterior windows, burning embers & volumetric curling flames + smoke!
 	add("qb.lamp", {"mat": _make_glow_mat(Vector3(1.0, 0.74, 0.36), 0.12, 3.6, "glass.frosted", Vector3(0.76, 0.72, 0.64)), "lit": 1.0, "cast": false})
 	add("qb.lamp.in", {"mat": _make_glow_mat(Vector3(1.0, 0.74, 0.38), 1.15, 3.4, "stone.alabaster", Vector3(0.84, 0.78, 0.68)), "lit": 1.0, "cast": false})
-	add("qb.win", {"mat": _make_glow_mat(Vector3(1.0, 0.66, 0.30), 0.0, 2.15, "glass.moonglass.leaded", Vector3(0.08, 0.10, 0.13), 0.0, 1.0), "lit": 1.0, "cast": false})
+	add("qb.win", {"mat": _make_glow_mat(Vector3(1.0, 0.68, 0.32), 0.0, 2.55, "glass.moonglass.leaded", Vector3(0.05, 0.07, 0.10), 0.0, 1.0), "lit": 1.0, "cast": false})
 	# Interior-facing window pane: soft sunlit sky glow by day, DEEP DARK STARRY MIDNIGHT GLASS at night (zero pale bounce!)
 	add("qb.win.in", {"mat": _make_glow_mat(Vector3(0.10, 0.16, 0.36), 1.05, 0.04, "glass.moonglass.leaded", Vector3(0.84, 0.82, 0.76), 0.0, 0.0, Vector3(0.015, 0.025, 0.060)), "lit": 1.0, "cast": false})
 	add("qb.ember", {"mat": _make_glow_mat(Vector3(1.0, 0.22, 0.03), 0.85, 2.8, "stone.basalt.polished", Vector3(0.08, 0.02, 0.01), 1.0), "lit": 1.0, "cast": false})
@@ -360,12 +369,15 @@ func setup_qiblai() -> void:
 	jw.set_shader_parameter("tint", lin("7e4c2e"))
 	add("qb.jali.wood", {"mat": jw})
 
-	# Canonical Xanadui Script Plaques & Mantra Drum Wraps (ZERO English!)
+	# Canonical Xanadui Script Plaques, 8 UNIQUE Order Stanzas, Hospital Mercy Oath & Mantra Drum Wraps (ZERO English, ZERO 8x copy-paste!)
 	add("qb.scr.gate", {"mat": QbScript.plaque_material(QbScript.TEXT_GATE, "maroon_gold", 768, 224)})
 	add("qb.scr.hall", {"mat": QbScript.plaque_material(QbScript.TEXT_HALL, "maroon_gold", 768, 224)})
 	add("qb.scr.stele", {"mat": QbScript.plaque_material(QbScript.TEXT_SONG, "stone_gold", 1024, 320)})
 	add("qb.scr.frieze", {"mat": QbScript.plaque_material(QbScript.TEXT_SONG, "parchment_ink", 1024, 224)})
 	add("qb.scr.drum", {"mat": QbScript.plaque_material(QbScript.TEXT_SONG, "copper_mantra", 1024, 512)})
+	add("qb.scr.heal", {"mat": QbScript.plaque_material(QbScript.TEXT_HEAL, "maroon_gold", 896, 224)})
+	for oi_s in range(8):
+		add("qb.scr.ord.%d" % oi_s, {"mat": QbScript.plaque_material(str(QbScript.ORDER_VERSES[oi_s]), "maroon_gold", 1024, 240)})
 
 	# Architectural water shaders (SE Lotus Water turquoise pool, Blue reflecting pool, Kora/NW spring rill)
 	for wspec: Array in [

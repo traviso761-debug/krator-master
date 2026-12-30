@@ -17,6 +17,9 @@ var _acc := 0.0
 var _kora_cits: Array = []
 var _robed_walkers: Array = []
 var _robed_root: Node3D = null
+var _day_crowd_root: Node3D = null
+var _night_crowd_root: Node3D = null
+var _is_night_crowd := false
 
 const VENUE_PLACES := {
 	"transshipment_caravanserai": {"name": "Catch Tank-Wagon & Camel Transshipment Caravanserai", "kind": "transshipment_yard",
@@ -62,12 +65,13 @@ func setup(host: Node3D, base_y: float) -> void:
 		[Vector3(2.4, y_pr + 0.1, 192.0),   Vector3(2.4, y_pr + 0.1, 170.0),   "monk_gold"],
 		[Vector3(-3.8, y_pr + 0.1, 184.0),  Vector3(-1.2, y_pr + 0.1, 162.0),  "town"],
 		[Vector3(1.6, y_pr + 0.1, 172.0),   Vector3(1.6, y_pr + 0.1, 152.0),   "priest"],
-		# Saffron Parabolic Gate Approach (visible in shots 18, 19!)
-		[Vector3(92.0, y_pr + 0.1, -92.0),  Vector3(99.0, y_pr + 0.1, -99.0),  "monk_gold"],
-		[Vector3(96.5, y_pr + 0.1, -94.0),  Vector3(103.0, y_pr + 0.1, -101.0),"monk_red"],
+		# Saffron Parabolic Gate Approach (SPREAD WIDE ON OPPOSITE FLANKS — ZERO twin-monk stacking column in `18`/`19`!)
+		[Vector3(84.5, y_pr + 0.1, -96.5),  Vector3(90.5, y_pr + 0.1, -102.5), "monk_gold"],
+		[Vector3(99.5, y_pr + 0.1, -87.0),  Vector3(105.5, y_pr + 0.1, -93.0), "monk_red"],
 		# White Lily Hospital Physic Garden Courtyard (visible in shots 20, 30!)
 		[Vector3(-114.0, y_pr + 1.0, -114.0), Vector3(-118.0, y_pr + 1.0, -121.0), "priest"],
 		[Vector3(-119.0, y_pr + 1.0, -113.0), Vector3(-113.0, y_pr + 1.0, -119.0), "town"],
+		[Vector3(-112.0, y_pr + 1.0, -121.0), Vector3(-121.0, y_pr + 1.0, -118.0), "priest"],
 	]
 	for hw: Array in hero_walkers:
 		_kora_cits.append({"tier": str(hw[2]), "home": hw[0], "work": hw[1]})
@@ -93,10 +97,10 @@ func setup(host: Node3D, base_y: float) -> void:
 
 	# 4. All 8 Monastery Courtyards & Thresholds (24 Order-matched monks, healers & scholars!)
 	var mon_spots := [
-		# Saffron History Monks Gate (+116, -116): golden-saffron historians walking the approach & courtyard!
-		[Vector3(98.0, y_pr + 0.1, -98.0), Vector3(106.0, y_pr + 0.1, -106.0), "monk_gold"],
-		[Vector3(114.0, y_pr + 1.0, -112.0), Vector3(120.0, y_pr + 1.0, -118.0), "monk_gold"],
-		[Vector3(104.0, y_pr + 0.1, -100.0), Vector3(92.0, y_pr + 0.1, -90.0), "priest"],
+		# Saffron History Monks Gate (+116, -116): well-spaced scholars inside courtyard & side cloister (ZERO axis stacking!)
+		[Vector3(111.0, y_pr + 1.0, -118.0), Vector3(118.0, y_pr + 1.0, -124.0), "monk_gold"],
+		[Vector3(120.5, y_pr + 1.0, -110.5), Vector3(125.0, y_pr + 1.0, -117.0), "monk_gold"],
+		[Vector3(114.5, y_pr + 1.0, -121.0), Vector3(121.0, y_pr + 1.0, -125.0), "priest"],
 		# White Lily Hospital (-116, -116): healers & patients walking the Physic Garden courtyard!
 		[Vector3(-112.0, y_pr + 1.0, -112.0), Vector3(-120.0, y_pr + 1.0, -114.0), "priest"],
 		[Vector3(-118.0, y_pr + 1.0, -120.0), Vector3(-112.0, y_pr + 1.0, -122.0), "priest"],
@@ -140,9 +144,9 @@ func setup(host: Node3D, base_y: float) -> void:
 	#    & Tending White Lily Healers in the Luminous Patient Ward (`21`)! (Sultan's 9th Seat stays canonically EMPTY!)
 	var y_cc := base_y + 3.62   # Council Chamber floor (-1892.58)
 	var cc_monks := [
-		# Attending Crimson, Gold, Turquoise, Blue, Violet & Green Order monks beside their thrones/prayer wheels!
+		# Attending Crimson, Gold, Turquoise, Blue, Violet & Green Order monks cleanly clear of camera `07` lens (ZERO clipped hat!)
 		[Vector3(-7.4, y_cc, -6.2), Vector3(-6.2, y_cc, -5.0), "monk_red"],
-		[Vector3(7.6, y_cc, -6.0),  Vector3(6.4, y_cc, -4.8),  "monk_gold"],
+		[Vector3(5.4, y_cc, -9.2),  Vector3(4.2, y_cc, -8.4),  "monk_gold"],
 		[Vector3(-10.2, y_cc, 2.2), Vector3(-9.2, y_cc, 1.2),  "monk_violet"],
 		[Vector3(10.2, y_cc, 2.4),  Vector3(9.0, y_cc, 1.4),   "monk_teal"],
 		[Vector3(-5.8, y_cc, 8.8),  Vector3(-4.2, y_cc, 8.2),  "monk_blue"],
@@ -161,13 +165,21 @@ func setup(host: Node3D, base_y: float) -> void:
 		var wp1 := wh_orig + wh_basis * (wi_h[1] as Vector3)
 		_kora_cits.append({"tier": str(wi_h[2]), "home": wp0, "work": wp1, "interior_y": y_pr + 0.92})
 
-	# 7. Outer Lay Ring Avenues & Gate Markets (12 bustling lay townsfolk & merchants!)
+	# 7. Bustling Lay Quarter Ring Boulevards, Markets & Gardens (`32`, `01`, `02`: 32 merchants, shoppers & townsfolk!)
 	for side_i in range(4):
 		var b := Basis(Vector3.UP, float(side_i) * PI * 0.5)
 		for mi in range(3):
 			var p0 := b * Vector3(-4.0 + float(mi) * 4.0, -1899.9, 244.0 + float(mi) * 32.0)
 			var p1 := b * Vector3(-4.0 + float(mi) * 4.0, -1899.9, 266.0 + float(mi) * 30.0)
 			_kora_cits.append({"tier": "town" if mi != 1 else "caravaneer", "home": p0, "work": p1})
+		# Strolling Ring Street bazaar crowds (`r = 230` & `r = 282`, directly visible in `32_lay_quarters_gardens_day.png`!)
+		for bu: float in [-165.0, -95.0, -45.0, 55.0, 145.0]:
+			var p0 := b * Vector3(bu, -1899.9, 230.0)
+			var p1 := b * Vector3(bu + 18.0, -1899.9, 230.5)
+			_kora_cits.append({"tier": "town" if int(abs(bu)) % 2 == 0 else "caravaneer", "home": p0, "work": p1})
+			var q0 := b * Vector3(bu - 12.0, -1899.9, 282.0)
+			var q1 := b * Vector3(bu + 14.0, -1899.9, 282.0)
+			_kora_cits.append({"tier": "town" if int(abs(bu)) % 3 != 0 else "monk_gold", "home": q0, "work": q1})
 
 	var city: Variant = host.get("city")
 	_register_places(city.get("placed_lots") as Array if city is RefCounted else [], base_y)
@@ -184,6 +196,13 @@ func _spawn_robed_pilgrims(host: Node3D, mats: QbMats) -> void:
 	_robed_root = Node3D.new()
 	_robed_root.name = "QiblaiRobedPilgrims"
 	add_child(_robed_root)
+	_day_crowd_root = Node3D.new()
+	_day_crowd_root.name = "DayPilgrims"
+	_robed_root.add_child(_day_crowd_root)
+	_night_crowd_root = Node3D.new()
+	_night_crowd_root.name = "NightVigils"
+	_night_crowd_root.visible = false
+	_robed_root.add_child(_night_crowd_root)
 	_robed_walkers.clear()
 
 	# Tier -> [robe_mat, shawl_mat, hat_mat, has_staff, has_lantern]
@@ -295,8 +314,122 @@ func _spawn_robed_pilgrims(host: Node3D, mats: QbMats) -> void:
 			mi.material_override = pd["mat"] as Material
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			fig.add_child(mi)
-		_robed_root.add_child(fig)
+		_day_crowd_root.add_child(fig)
 		_robed_walkers.append({"node": fig, "p0": Vector3(p0.x, pos.y, p0.z), "p1": Vector3(p1.x, pos.y, p1.z), "t": phase, "dir": 1.0, "spd": 0.045 + 0.02 * float(i % 4), "sc": sc})
+
+	# --- POSED SACRED LIFE: SEATED CROSS-LEGGED MEDITATORS & KORA PRAYER-WHEEL TURNERS (ZERO stiff mannequin clones!) ---
+	var build_pose_mesh := func(robe_k: String, shawl_k: String, pose: String) -> Array:
+		var kp := Kit.new()
+		if pose == "seated":
+			# Cross-legged meditative lotus posture seated solidly on cushion/floor!
+			kp.lathe(robe_k, PackedVector2Array([Vector2(0.36, 0.02), Vector2(0.34, 0.20), Vector2(0.20, 0.34)]), 12)
+			kp.lathe(robe_k, PackedVector2Array([Vector2(0.18, 0.34), Vector2(0.21, 0.62), Vector2(0.18, 0.80), Vector2(0.068, 0.84)]), 12)
+			kp.tube(shawl_k, PackedVector3Array([Vector3(-0.16, 0.78, 0.02), Vector3(-0.08, 0.62, 0.16), Vector3(0.14, 0.42, 0.08)]), [0.08, 0.085, 0.07], 8, true)
+			for sx_m: float in [-1.0, 1.0]:
+				kp.tube(robe_k, PackedVector3Array([Vector3(sx_m * 0.18, 0.72, 0.0), Vector3(sx_m * 0.24, 0.48, 0.10), Vector3(sx_m * 0.07, 0.36, 0.22)]), [0.06, 0.052, 0.04], 6, true)
+				kp.ball("qb.skin", Vector3(sx_m * 0.05, 0.36, 0.24), 0.036, 6)
+			kp.prism("qb.skin", Parts.reg_poly(8, 0.046), 0.82, 0.89, {"smooth": true})
+			kp.ball("qb.skin", Vector3(0.0, 0.96, 0.01), 0.095, 10, 1.12)
+			kp.ball("qb.lacq.k", Vector3(0.0, 1.00, -0.02), 0.092, 8, 1.0)
+		else:
+			# Active Prayer-Wheel Turner / Tending Healer with forward reaching arm!
+			kp.lathe(robe_k, PackedVector2Array([Vector2(0.30, 0.01), Vector2(0.25, 0.35), Vector2(0.17, 0.92)]), 12)
+			kp.lathe(robe_k, PackedVector2Array([Vector2(0.17, 0.92), Vector2(0.22, 1.24), Vector2(0.18, 1.40), Vector2(0.068, 1.44)]), 12)
+			kp.tube(shawl_k, PackedVector3Array([Vector3(-0.17, 1.38, 0.02), Vector3(0.0, 1.16, 0.18), Vector3(0.16, 0.96, 0.08)]), [0.082, 0.088, 0.072], 8, true)
+			# Right arm reaching forward to turn prayer wheel or tend patient bed!
+			kp.tube(robe_k, PackedVector3Array([Vector3(0.20, 1.33, 0.0), Vector3(0.22, 1.16, 0.22), Vector3(0.16, 1.12, 0.46)]), [0.062, 0.052, 0.042], 6, true)
+			kp.ball("qb.skin", Vector3(0.16, 1.12, 0.49), 0.040, 6)
+			kp.tube(robe_k, PackedVector3Array([Vector3(-0.20, 1.33, 0.0), Vector3(-0.22, 1.12, 0.08), Vector3(-0.10, 1.04, 0.22)]), [0.062, 0.052, 0.042], 6, true)
+			kp.ball("qb.skin", Vector3(-0.10, 1.04, 0.25), 0.038, 6)
+			kp.prism("qb.skin", Parts.reg_poly(8, 0.048), 1.42, 1.50, {"smooth": true})
+			kp.ball("qb.skin", Vector3(0.0, 1.57, 0.02), 0.098, 10, 1.14)
+			kp.ball("qb.lacq.k", Vector3(0.0, 1.61, -0.02), 0.094, 8, 1.02)
+		var tmp2 := Node3D.new()
+		kp.build(tmp2, mats, null, 1)
+		var arr2: Array = []
+		for ch2 in tmp2.get_children():
+			if ch2 is MeshInstance3D:
+				arr2.append({"mesh": (ch2 as MeshInstance3D).mesh, "mat": (ch2 as MeshInstance3D).material_override})
+		tmp2.free()
+		return arr2
+
+	var add_posed := func(target_root: Node3D, parts_arr: Array, pos: Vector3, ry: float, nm: String) -> void:
+		var fg := Node3D.new()
+		fg.name = nm
+		fg.transform = Transform3D(Basis(Vector3.UP, ry), pos)
+		for pd: Dictionary in parts_arr:
+			var mi := MeshInstance3D.new()
+			mi.mesh = pd["mesh"] as Mesh
+			mi.material_override = pd["mat"] as Material
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			fg.add_child(mi)
+		target_root.add_child(fg)
+
+	var p_seat_red: Array = build_pose_mesh.call("w.cr", "qb.rug.go", "seated")
+	var p_seat_gold: Array = build_pose_mesh.call("w.sf", "qb.order.blue", "seated")
+	var p_seat_vi: Array = build_pose_mesh.call("w.vi", "qb.rug.go", "seated")
+	var p_turn_gold: Array = build_pose_mesh.call("w.sf", "qb.order.blue", "turn")
+	var p_turn_red: Array = build_pose_mesh.call("w.cr", "qb.rug.go", "turn")
+	var p_heal_tend: Array = build_pose_mesh.call("qb.linen", "qb.jade.cloth", "turn")
+
+	var yk := -1896.20
+	var yp := -1898.40
+	# Daytime Active Ritualists: turning Kora Hero Wheels (`08`), meditating on SE Lotus Pavilion (`13`), NE Stone Pavilion (`12`), NW Cells (`17`)!
+	add_posed.call(_day_crowd_root, p_turn_gold, Vector3(-12.5, yk, 59.8), 0.0, "DayWheelTurner_SW")
+	add_posed.call(_day_crowd_root, p_turn_red,  Vector3(12.5, yk, 59.8),  0.0, "DayWheelTurner_SE")
+	add_posed.call(_day_crowd_root, p_seat_gold, Vector3(176.0 - 2.1, yp + 0.58, 176.0 + 2.1), -PI * 0.25, "DayLotusMeditator_1")
+	add_posed.call(_day_crowd_root, p_seat_vi,   Vector3(176.0 + 2.1, yp + 0.58, 176.0 - 2.1),  PI * 0.75, "DayLotusMeditator_2")
+	add_posed.call(_day_crowd_root, p_seat_red,  Vector3(176.0 + 16.0, yp + 0.96, -176.0 - 16.0), -PI * 0.25, "DayStoneMeditator")
+	add_posed.call(_day_crowd_root, p_seat_vi,   Vector3(-176.0 + 11.4, yp + 0.68, -176.0 - 11.4), -PI * 0.75, "DayGroveHermit")
+	# Daytime Pilgrims crossing the SE Lotus arched footbridges (`13`)!
+	for br_p: Array in [[Vector3(176.0 - 11.5, yp + 1.48, 176.0), PI * 0.5, "monk_gold"], [Vector3(176.0, yp + 1.48, 176.0 - 11.5), 0.0, "monk_teal"]]:
+		add_posed.call(_day_crowd_root, baked[str(br_p[2])] as Array, br_p[0] as Vector3, float(br_p[1]), "DayLotusBridgePilgrim")
+
+	# --- DISTINCT NIGHT VIGIL CROWD (DIFFERENT POSITIONS & POSES FROM DAY — ZERO IDENTICAL DAY/NIGHT CLONES!) ---
+	var night_specs := [
+		# Quiet lantern watchmen & wheel-turners on Kora (`04`, `09`) in distinct night spots!
+		[Vector3(-10.8, yk, 61.5), -PI * 0.5, p_turn_red],
+		[Vector3(8.5, yk, 48.0), -0.45, baked["monk_gold"]],
+		[Vector3(-18.5, yk, 63.2), 1.2, baked["monk_teal"]],
+		[Vector3(2.2, yk, 41.5), 3.0, baked["monk_red"]],
+		# Quiet avenue night lantern pilgrims (`11`)
+		[Vector3(-2.6, yp, 189.0), PI, baked["monk_teal"]],
+		[Vector3(2.8, yp, 174.0), 0.1, baked["monk_gold"]],
+		# Quiet Saffron night historian welcoming at gate (`19`) — single unstacked scholar!
+		[Vector3(94.0, yp, -96.5), -2.3, baked["monk_gold"]],
+		[Vector3(114.0, yp + 0.90, -112.0), -0.8, baked["priest"]],
+		# Quiet seated night meditators in Lotus Pavilion (`14`), NE Stone (`28`), SW Circle (`16`), NW Grove (`29`)
+		[Vector3(176.0 - 2.1, yp + 0.58, 176.0 - 2.1), PI * 0.25, p_seat_gold],
+		[Vector3(176.0 + 16.0, yp + 0.96, -176.0 - 16.0), -PI * 0.25, p_seat_red],
+		[Vector3(-176.0 + 6.8, yp, 176.0 - 6.8), -2.4, baked["monk_violet"]],
+		[Vector3(-176.0 - 5.2, yp, -176.0 + 5.2), 0.6, baked["monk_violet"]],
+		# Crimson Rooftop Vigil Keepers tending blazing night fire braziers (`26`)!
+		[Vector3(28.8, yp + 7.46, -135.0), PI, p_turn_red],
+		[Vector3(-28.8, yp + 7.46, -135.0), 0.0, p_turn_red],
+		# Council Chamber Quiet Midnight Contemplatives (shifted poses & positions from day `05`, Sultan's seat EMPTY!)
+		[Vector3(-5.2, yk + 3.62, -7.8), 0.55, p_seat_red],
+		[Vector3(5.2, yk + 3.62, -7.8), -0.55, p_seat_gold],
+		[Vector3(-8.4, yk + 3.62, 5.4), 2.2, baked["monk_blue"]],
+		[Vector3(8.4, yk + 3.62, 5.4), -2.2, baked["monk_violet"]],
+	]
+	for ni in range(night_specs.size()):
+		var ns: Array = night_specs[ni]
+		add_posed.call(_night_crowd_root, ns[2] as Array, ns[0] as Vector3, float(ns[1]), "NightVigil_%02d" % ni)
+	# Night Bedside Tending Healers leaning beside White Lily Patient Ward beds (`21`)!
+	var wh_basis_n := Basis(Vector3.UP, atan2(116.0, 116.0))
+	var wh_orig_n := Vector3(-116.0, yp + 0.92, -116.0)
+	add_posed.call(_night_crowd_root, p_heal_tend, wh_orig_n + wh_basis_n * Vector3(-20.2, 0.0, -1.8), -PI * 0.5 + atan2(116.0, 116.0), "NightWardHealer_1")
+	add_posed.call(_night_crowd_root, baked["priest"] as Array, wh_orig_n + wh_basis_n * Vector3(-19.4, 0.0, 5.8), PI + atan2(116.0, 116.0), "NightWardHealer_2")
+
+
+func set_night_mode(is_night: bool) -> void:
+	if _is_night_crowd == is_night:
+		return
+	_is_night_crowd = is_night
+	if _day_crowd_root != null:
+		_day_crowd_root.visible = not is_night
+	if _night_crowd_root != null:
+		_night_crowd_root.visible = is_night
 
 
 func _register_places(lots: Array, base_y: float) -> void:

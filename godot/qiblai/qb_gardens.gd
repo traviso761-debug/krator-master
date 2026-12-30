@@ -152,8 +152,8 @@ static func _build_ne_stone(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 	for ri in range(rocks.size()):
 		var rk: Vector3 = rocks[ri]
 		var r_rad := rk.z
-		var h_rock := r_rad * (1.28 if ri % 2 == 0 else 1.58)
-		Parts.suiseki_boulder(k, Vector3(rk.x, 0.0, rk.y), r_rad, h_rock, ri + 3)
+		var h_rock := r_rad * (1.15 if ri % 2 == 0 else 1.52)
+		Parts.suiseki_boulder(k, Vector3(rk.x, 0.0, rk.y), r_rad, h_rock, ri)
 
 	# Elevated Angled Crimson-and-Gold Contemplation Pavilion in the NE back corner (+17.5, -17.5)
 	k.push(k.at(Vector3(17.5, 0.0, -17.5), -PI * 0.25))
@@ -196,11 +196,11 @@ static func _build_ne_stone(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
 	var warm := Color(1.0, 0.78, 0.44)
 	Parts.add_light(nd, lights_out, Vector3(17.5, 4.0, -17.5), warm, 0.0, 4.8, 26.0, false, 1.50)
-	# Soft wide lantern wash across the raked gravel & weathered suiseki strata (moved clear of rock #4 tip — ZERO yellow boulder cap in `28`!)
-	Parts.add_light(nd, lights_out, Vector3(-12.5, 2.4, -9.5), Color(1.0, 0.76, 0.42), 0.0, 2.2, 22.0, false, 1.65)
-	Parts.add_light(nd, lights_out, Vector3(13.2, 2.2, 2.5), Color(1.0, 0.78, 0.44), 0.0, 2.1, 22.0, false, 1.65)
-	Parts.add_light(nd, lights_out, Vector3(-3.0, 2.4, 13.5), Color(1.0, 0.74, 0.44), 0.0, 2.1, 20.0, false, 1.65)
-	Parts.add_light(nd, lights_out, Vector3(-16.0, 2.4, 16.0), warm, 0.0, 2.4, 18.0, false, 1.60)
+	# Physically grounded warm lantern lights mounted DIRECTLY AT actual stone perimeter bollard lanterns (ZERO unmotivated orange glow pools inside dry sand in `28`!)
+	Parts.add_light(nd, lights_out, Vector3(-18.2, 1.35, -13.6), warm, 0.0, 2.2, 16.0, false, 1.65)
+	Parts.add_light(nd, lights_out, Vector3(14.2, 1.35, 2.0), warm, 0.0, 2.2, 16.0, false, 1.65)
+	Parts.add_light(nd, lights_out, Vector3(-2.0, 1.35, 18.4), warm, 0.0, 2.2, 16.0, false, 1.65)
+	Parts.add_light(nd, lights_out, Vector3(-18.2, 1.35, 18.2), warm, 0.0, 2.4, 16.0, false, 1.60)
 	return int(st["tris"])
 
 
@@ -366,11 +366,11 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
 	var warm := Color(1.0, 0.80, 0.44)
-	var tq := Color(0.24, 0.88, 0.86)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 3.8, 0.0), warm, 0.0, 5.8, 26.0, false, 1.45)
-	Parts.add_light(nd, lights_out, Vector3(13.0, 1.8, 0.0), tq, 0.0, 3.8, 19.0, false, 1.55)
-	Parts.add_light(nd, lights_out, Vector3(-11.5, 2.3, 0.0), warm, 0.0, 3.6, 19.0, false, 1.55)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 2.3, -11.5), warm, 0.0, 3.6, 19.0, false, 1.55)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 3.8, 0.0), warm, 0.0, 5.4, 24.0, false, 1.48)
+	# Gentle warm moonlit rockery cascade accent & grounded bridgehead lights with suppressed point-specular (ZERO floating twin yellow bulb dots in water in `14`!)
+	Parts.add_light(nd, lights_out, Vector3(13.5, 1.6, 0.0), Color(0.84, 0.76, 0.62), 0.0, 1.4, 14.0, false, 1.68, 0.08)
+	Parts.add_light(nd, lights_out, Vector3(-11.5, 1.75, 0.0), warm, 0.0, 2.1, 14.0, false, 1.65, 0.06)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 1.75, -11.5), warm, 0.0, 2.1, 14.0, false, 1.65, 0.06)
 	return int(st["tris"])
 
 
@@ -414,13 +414,13 @@ static func _build_sw_circle(parent: Node3D, mats: QbMats, _body: StaticBody3D, 
 			k.push(k.at(Vector3(cx, 0.0, cz), a))
 			k.bx("qb.ashlar", -seg_w * 0.5, 0.0, -0.50, seg_w * 0.5, 0.34, 0.50, 0.015)
 			k.bx("qb.soil", -seg_w * 0.48, 0.28, -0.38, seg_w * 0.48, 0.36, 0.38, 0.0, "b")
-			# Lush organic multi-clustered leafy labyrinth hedge mounds (kills boxy playdough curb + repetitive star-fern sprinkles in `15`!)
-			k.taper("qb.tea", Parts.rect2(-seg_w * 0.50, -0.40, seg_w * 0.50, 0.40), 0.34,
-				Parts.rect2(-seg_w * 0.48, -0.26, seg_w * 0.48, 0.26), 0.72, {"top": true})
+			# Densely overlapping organic living boxwood shrubs in carved stone-kerbed soil beds (ZERO blocky extruded green brick walls in `15`/`16`!)
 			k.sol_box(-seg_w * 0.5, 0.0, -0.50, seg_w * 0.5, 0.94, 0.50)
-			Parts.shrub_tuft(k, "lf.tea" if si % 2 == 0 else "lf.green", Vector3(0.0, 0.62, 0.0), 1.05 + 0.16 * sin(a * 5.0), a * 2.3)
-			if si % 7 == 0 and ri == 1:
-				Parts.shrub_tuft(k, "lf.violet", Vector3(0.0, 0.80, 0.0), 0.72, a * 3.1)
+			for sub_u: float in [-seg_w * 0.28, seg_w * 0.28]:
+				var h_var := 0.88 + 0.26 * sin(a * 7.0 + sub_u * 3.0)
+				Parts.shrub_tuft(k, "lf.tea" if (si + int(sub_u > 0.0)) % 2 == 0 else "lf.green", Vector3(sub_u, 0.34, 0.0), h_var, a * 2.3 + sub_u)
+			if si % 5 == 0:
+				Parts.shrub_tuft(k, "lf.violet" if ri == 1 else "lf.white", Vector3(0.0, 0.52, 0.0), 0.72, a * 3.1)
 			k.pop()
 		# Crisp stone threshold piers + pathway lantern bollards cleanly terminating each labyrinth ring opening!
 		for s: float in [-1.0, 1.0]:
@@ -542,11 +542,17 @@ static func _build_nw_grove(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 			for pz: float in [-1.84, 1.84]:
 				k.bx("qb.timber", px - 0.13, 0.20, pz - 0.13, px + 0.13, 3.16, pz + 0.13, 0.01)
 				k.bx("qb.timber.r", px - 0.22, 2.88, pz - 0.22, px + 0.22, 3.14, pz + 0.22, 0.01)
-		# Solid back limewash wall overlapping plinth tightly + twin side walls with FRAMED carved wood jali screens!
+		# Solid back limewash wall articulated with ashlar stone base, timber battens & carved cedar lattice clerestory (ZERO blank white boxes in `17`!)
 		k.bx("qb.wash", -1.80, 0.16, -1.88, 1.80, 3.12, -1.52, 0.02)
+		k.bx("qb.ashlar", -1.86, 0.16, -1.94, 1.86, 0.82, -1.84, 0.01)
+		k.bx("qb.timber", -1.84, 0.80, -1.94, 1.84, 0.94, -1.82, 0.01)
+		for b_x: float in [-0.92, 0.0, 0.92]:
+			k.bx("qb.timber", b_x - 0.07, 0.82, -1.94, b_x + 0.07, 2.88, -1.84, 0.01)
+		Parts.framed_jali(k, Vector3(0.0, 1.55, -1.90), PI, 1.72, 1.18, "qb.jali.wood", "qb.timber.r", 0.10)
 		k.sol_box(-1.80, 0.16, -1.88, 1.80, 3.12, -1.52)
 		for side: float in [-1.0, 1.0]:
 			k.bx("qb.wash", side * 1.72 - 0.16, 0.16, -1.62, side * 1.72 + 0.16, 1.16, 1.72, 0.02)
+			k.bx("qb.ashlar", side * 1.72 - 0.20, 0.16, -1.66, side * 1.72 + 0.20, 0.62, 1.74, 0.01)
 			Parts.framed_jali(k, Vector3(side * 1.72, 1.16, 0.05), -PI * 0.5 * side, 3.12, 1.76, "qb.jali.wood", "qb.timber", 0.10)
 			k.sol_box(side * 1.72 - 0.16, 0.16, -1.62, side * 1.72 + 0.16, 3.12, 1.72)
 		# Framed recessed front doorway with dark timber jambs, lintel beam & Order frieze!
@@ -582,8 +588,9 @@ static func _build_nw_grove(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
 	var warm := Color(1.0, 0.78, 0.44)
 	Parts.add_light(nd, lights_out, Vector3(0.0, 3.8, -7.2), warm, 0.0, 4.4, 24.0, false, 1.52)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 2.2, 0.0), warm, 0.0, 3.0, 18.0, false, 1.58)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 2.2, 0.0), warm, 0.0, 3.2, 18.0, false, 1.56)
 	Parts.add_light(nd, lights_out, Vector3(-14.5, 2.8, -7.5), Color(0.95, 0.74, 0.58), 0.0, 3.2, 20.0, false, 1.58)
 	Parts.add_light(nd, lights_out, Vector3(14.5, 2.8, -7.5), Color(1.0, 0.70, 0.46), 0.0, 3.2, 20.0, false, 1.58)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 2.6, 14.5), warm, 0.0, 3.2, 20.0, false, 1.58)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 2.8, 14.5), warm, 0.0, 3.6, 24.0, false, 1.52)
+	Parts.add_light(nd, lights_out, Vector3(10.5, 2.4, 15.5), warm, 0.0, 2.8, 20.0, false, 1.58)
 	return int(st["tris"])
