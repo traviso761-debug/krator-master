@@ -11,10 +11,12 @@ BEFORE_DIR = r"C:\Users\travi\.gemini\antigravity\brain\936f6cea-deef-4f9b-90d3-
 PASS1_DIR = r"C:\Users\travi\.gemini\antigravity\brain\936f6cea-deef-4f9b-90d3-d22926dc445d\scratch\strongbow_pass1"
 PASS2_DIR = r"C:\Users\travi\.gemini\antigravity\brain\936f6cea-deef-4f9b-90d3-d22926dc445d\scratch\strongbow_pass2"
 PASS3_DIR = r"C:\Users\travi\.gemini\antigravity\brain\936f6cea-deef-4f9b-90d3-d22926dc445d\scratch\strongbow_pass3"
+RUINS_DIR = r"C:\Users\travi\.gemini\antigravity\brain\5061078d-0f2e-4f42-9757-8eb80574fc00\scratch\strongbow_ruins"
 os.makedirs(BEFORE_DIR, exist_ok=True)
 os.makedirs(PASS1_DIR, exist_ok=True)
 os.makedirs(PASS2_DIR, exist_ok=True)
 os.makedirs(PASS3_DIR, exist_ok=True)
+os.makedirs(RUINS_DIR, exist_ok=True)
 
 env = os.environ.copy()
 env["KRATOR_COOK"] = "0"
@@ -43,14 +45,20 @@ if mode in ("all", "before"):
     if rc_b != 0:
         rc_all = rc_b
 
-if mode in ("all", "pass1", "pass1_and_perf", "pass2", "pass2_and_perf", "pass3", "pass3_and_perf"):
+if mode in ("all", "pass1", "pass1_and_perf", "pass2", "pass2_and_perf", "pass3", "pass3_and_perf", "ruins"):
+    is_ruins = mode == "ruins"
     is_p3 = mode in ("pass3", "pass3_and_perf")
     is_p2 = mode in ("pass2", "pass2_and_perf")
-    out_dir = PASS3_DIR if is_p3 else (PASS2_DIR if is_p2 else PASS1_DIR)
-    tag = "PASS 3" if is_p3 else ("PASS 2" if is_p2 else "PASS 1")
+    out_dir = RUINS_DIR if is_ruins else (PASS3_DIR if is_p3 else (PASS2_DIR if is_p2 else PASS1_DIR))
+    tag = "RUINS" if is_ruins else ("PASS 3" if is_p3 else ("PASS 2" if is_p2 else "PASS 1"))
+    views_name = "views_ruins.json" if is_ruins else "views.json"
     print(f"\n=== {tag} AFTER + DAY/DUSK/NIGHT SHOTS (strongbow_inside.tscn) ===", flush=True)
-    with open(os.path.join(GODOT_DIR, "strongbow", "inside", "views.json"), "r", encoding="utf-8") as f:
+    with open(os.path.join(GODOT_DIR, "strongbow", "inside", views_name), "r", encoding="utf-8") as f:
         views = json.load(f)
+    only_arg = [a.split("=", 1)[1] for a in sys.argv[2:] if a.startswith("--only=")]
+    if only_arg:
+        prefixes = [p.strip() for p in only_arg[0].split(",") if p.strip()]
+        views = [v for v in views if any(os.path.basename(v["out"]).startswith(p) for p in prefixes)]
     for v in views:
         v["out"] = os.path.join(out_dir, os.path.basename(v["out"]))
     batch_path = os.path.join(out_dir, "_batch_shots.json")
