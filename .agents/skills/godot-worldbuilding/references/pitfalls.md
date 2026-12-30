@@ -788,3 +788,14 @@ Run and inspected on RTX shots (`tests/streets/lamp_glow_test.gd`, `tests/street
   three `_lock` lines after two new functions), which belongs to both and stands in the file once.
 - **Generated pieces a branch needs are not in its commits.** Copy them by name (`bdt_?_bf11*`, `bdt_xb_*`), never the whole folder: 222 other pieces there
   differed from this checkout's, and none of them were the branch's business.
+- **Never put a scripted object in `Engine.set_meta()`.** The engine lets go of its own metas after GDScript has gone, and a scripted
+  object freed then ends the process in an access violation (exit -1073741819, `ntdll.dll+1ceed`, a write to 0x1b0) with nothing in the
+  log. Five lines reproduce it: set a meta to a `RefCounted` with a script, quit. The Black Ninth's table of materials was held so and the
+  house crashed at every close, window or not, after its test had already printed its result. Plain values (a string, a number) are
+  safe there. An object belongs in a script's `static var`, weakly if somebody else owns it (`black_ninth/bn_mats.gd` `table()`).
+- **A crash with an empty log still has a dump.** Windows' Application log names the module and the offset, and
+  `%LOCALAPPDATA%\CrashDumps` holds the stack: the same offset in every one means one bug, and return addresses that end in the engine's
+  own `main` mean its last clean-up, not the scene. A louder message in the same log can be a different fault: here 201 "Leaked instance
+  dependency" warnings were a real leak (patterns kept outside the tree by static caches; `krator/run_guard.gd` `free_patterns` lets
+  them go at quit now), and the crash stayed when they were gone.
+- **Exit 3 from `tools/harness.py lock` is a wait that ran out** ("GPU lock still not free after ..."), not the game's own result.

@@ -135,10 +135,20 @@ static func lamp(h: String) -> Color:
 	return (BnPlan.HUES[h] as Array)[1] if BnPlan.HUES.has(h) else Color(1.0, 0.62, 0.32)
 
 
+## the table the house was last given, for the turntable, whose parts are not told theirs. Never as a meta of Engine's: the engine
+## lets its own metas go after GDScript has gone, and a scripted object let go then ends the process in an access violation (every
+## time the house was closed, until 2026-12-29). Held weakly: the house that made it keeps it
+static var _table: WeakRef = null
+
+
+static func table() -> RefCounted:
+	return _table.get_ref() if _table != null else null
+
+
 static func materials(m: RefCounted) -> void:
 	if (m.get("added") as Dictionary).has("n.wall"):
 		return
-	Engine.set_meta("bn_mats", m)      # (for the turntable, whose parts are not told their table)
+	_table = weakref(m)
 	var ahead: Array = []
 	for k: String in SPEC:
 		m.call("add", k, SPEC[k])

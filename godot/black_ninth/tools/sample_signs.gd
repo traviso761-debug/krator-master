@@ -7,7 +7,7 @@ const BnMats := preload("res://black_ninth/bn_mats.gd")
 
 
 static func wall(k: Kit) -> void:
-	var m: RefCounted = Engine.get_meta("bn_mats")
+	var m: RefCounted = BnMats.table()
 	var on: Array = ["wood", "stone", "bone", "cloth", "paper", "red"]
 	var words: Array = ["library", "counting", "sande", "mande", "nainth", "tea"]
 	k.bx("n.bas", -1.6, -0.1, -0.1, 1.6, 1.7, 0.0, 0.0)

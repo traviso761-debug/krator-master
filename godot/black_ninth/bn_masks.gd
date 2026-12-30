@@ -370,7 +370,7 @@ static func _ear(p: Kit, key: String, s: float, c: Vector3, h: float, point: flo
 
 ## the turntable's: all of them in a row
 static func board(k: Kit, a := 0, b := 5, iron := false) -> void:
-	var m: RefCounted = Engine.get_meta("bn_mats") if Engine.has_meta("bn_mats") else null
+	var m: RefCounted = (load("res://black_ninth/bn_mats.gd") as Script).call("table")
 	var all := NINE + ["mouth", "abbot"]
 	for j in range(a, mini(b, all.size())):
 		k.put(mask(k, m, all[j], 0.45, {"iron": iron}), k.at(Vector3((j - a) * 1.55, 1.6, 0)))
