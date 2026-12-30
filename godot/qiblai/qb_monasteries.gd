@@ -634,6 +634,18 @@ static func _build_diagonal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 			Parts.gilt_hip_roof(k, rx, wing_ry + 2.52, 0.5, 5.2, 8.4, 1.45, "qb.roof.cel", 0.72)
 			k.bx("qb.plank", rx - 2.0, wing_ry + 0.82, -10.5, rx + 2.0, wing_ry + 0.92, 11.5, 0.01)
 			k.bx("qb.tea", rx - 1.85, wing_ry + 0.92, -10.2, rx + 1.85, wing_ry + 1.18, 11.2, 0.02)
+		# Prominent Sunlit Courtyard Multi-Tier Cedar Tea-Withering Drying Racks (`22` — unmistakable tea-processing architecture right in open foreground courtyard!)
+		for sx_tr: float in [-1.0, 1.0]:
+			var tx_r := sx_tr * 10.6
+			for post_z: float in [-4.2, -1.8, 0.6]:
+				for post_x: float in [-1.25, 1.25]:
+					k.bx("qb.timber.r", tx_r + post_x - 0.08, py, post_z - 0.08, tx_r + post_x + 0.08, py + 2.55, post_z + 0.08, 0.01)
+			for tier_i in range(3):
+				var ty_r := py + 0.62 + float(tier_i) * 0.62
+				k.bx("qb.plank", tx_r - 1.32, ty_r, -4.3, tx_r + 1.32, ty_r + 0.07, 0.7, 0.01)
+				k.bx("qb.tea", tx_r - 1.18, ty_r + 0.07, -4.1, tx_r + 1.18, ty_r + 0.19, 0.5, 0.02)
+			# Sloped open woven-bamboo shade eaves protecting the drying leaves!
+			k.taper("qb.timber", Parts.rect2(tx_r - 1.62, -4.6, tx_r + 1.62, 1.0), py + 2.52, Parts.rect2(tx_r - 0.22, -4.1, tx_r + 0.22, 0.5), py + 3.12, {"top": true})
 		# Woven wicker tea-harvest baskets & celadon tea-storage jars along the courtyard picking walk!
 		for bi in range(4):
 			var b_sx := -1.0 if bi < 2 else 1.0
@@ -885,6 +897,11 @@ static func _build_diagonal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 			k.tube("qb.rug.go", PackedVector3Array([Vector3(wx + 1.04, py + 0.90, bz - 0.52), Vector3(wx + 1.04, py + 0.90, bz + 0.52)]), 0.11, 14, true)
 			for b_end: float in [-0.53, 0.53]:
 				k.ball("qb.timber.r", Vector3(wx + 1.04, py + 0.90, bz + b_end), 0.06, 8)
+			# Peaceful resting recovering patients tucked beneath the sage coverlet on inner ward beds (`bi == 1, 2` -> humanizes White Lily Patient Ward in `21`!)
+			if bi == 1 or bi == 2:
+				k.ball("qb.skin", Vector3(wx - 1.02, py + 0.96, bz + 0.02), 0.105, 10, 1.05)
+				k.ball("qb.lacq.k", Vector3(wx - 1.07, py + 0.99, bz - 0.02), 0.098, 8, 1.0)
+				k.taper("qb.linen", Parts.rect2(wx - 0.86, bz - 0.26, wx - 0.50, bz + 0.26), py + 0.82, Parts.rect2(wx - 0.78, bz - 0.18, wx - 0.54, bz + 0.18), py + 0.96, {"top": true})
 			# Bedside medicine table with ceramic pitcher, herb cup & woven bedside mat!
 			var sz_st := bz + 1.20
 			k.bx("qb.timber", wx - 1.38, py, sz_st - 0.30, wx - 0.72, py + 0.60, sz_st + 0.30, 0.015)
@@ -951,21 +968,22 @@ static func _build_diagonal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 	var gv: Vector3 = QbMats.ORDERS[sp]["glow"]
 	var ord_col := Color(gv.x, gv.y, gv.z).lerp(Color(1.0, 0.80, 0.44), 0.52)
 	var warm := Color(1.0, 0.80, 0.44)
-	# Downward-aimed front step, main hall & portico SpotLights (ZERO fiery orange light bleeding upward through opaque roofs onto exterior golden hip ridges in `30`!)
-	Parts.add_spot(nd, lights_out, Vector3(0.0, py + 4.4, H + 4.2), Vector3(0.0, py, H + 2.4), warm, 0.0, 4.2, 52.0, 11.5, false)
+	# Downward-aimed front step, main hall & portico SpotLights (`spec = 0.0` on step spots -> ZERO specular smudge below steps in `19`!)
+	var step_sp := Parts.add_spot(nd, lights_out, Vector3(0.0, py + 4.4, H + 4.2), Vector3(0.0, py, H + 2.4), warm, 0.0, 4.2, 52.0, 11.5, false)
+	step_sp.light_specular = 0.0
 	Parts.add_light(nd, lights_out, Vector3(0.0, py + 3.4, 6.5), ord_col, 0.0, 2.8, 16.0, false, 1.65)
 	Parts.add_spot(nd, lights_out, Vector3(0.0, py + 6.4, -15.5), Vector3(0.0, py, -15.5), warm, 2.4, 5.4, 18.0, 68.0, false)
 	Parts.add_spot(nd, lights_out, Vector3(0.0, py + 4.2, -5.8), Vector3(0.0, py, -5.8), Color(1.0, 0.78, 0.40), 1.6, 4.2, 13.0, 64.0, false)
 	if sp == 7:
-		# Place ALL 3 shadow-casting West Wing Patient Ward lights cleanly BELOW the hanging bronze lantern finials (`y = py + 3.55`, hood bottom is `py + 4.11`!) -> ZERO dark oval ceiling beam smudge + crisp lacy jali shadows (`21`)!
-		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 3.55, -8.5), Color(1.0, 0.85, 0.56), 2.4, 4.6, 16.5, true, 1.48, 0.12)
-		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 3.55, 1.5), Color(1.0, 0.85, 0.56), 2.4, 4.6, 16.5, true, 1.48, 0.12)
-		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 3.55, 11.2), Color(1.0, 0.85, 0.56), 2.4, 4.6, 16.5, true, 1.48, 0.12)
+		# Place ALL 3 shadow-casting West Wing Patient Ward lights cleanly BELOW the hanging bronze lantern finials (`spec = 0.01` -> ZERO horizontal specular dot row on left plaster wall in `21`!)
+		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 3.55, -8.5), Color(1.0, 0.85, 0.56), 2.4, 4.6, 16.5, true, 1.48, 0.01)
+		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 3.55, 1.5), Color(1.0, 0.85, 0.56), 2.4, 4.6, 16.5, true, 1.48, 0.01)
+		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 3.55, 11.2), Color(1.0, 0.85, 0.56), 2.4, 4.6, 16.5, true, 1.48, 0.01)
 		# Gentle shadowless upper timber-ceiling warm bounce so beams & coffered soffit glow naturally without shadows (`21`)
-		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 5.15, 1.5), Color(1.0, 0.82, 0.52), 0.8, 1.6, 24.0, false, 1.60, 0.04)
+		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 5.15, 1.5), Color(1.0, 0.82, 0.52), 0.8, 1.6, 24.0, false, 1.60, 0.01)
 		for ez_l: float in [-4.5, 7.5]:
-			Parts.add_light(nd, lights_out, Vector3(21.8, py + 3.8, ez_l), Color(1.0, 0.84, 0.56), 2.0, 4.2, 17.0, false, 1.50, 0.12)
-		Parts.add_light(nd, lights_out, Vector3(0.0, py + 1.8, 8.0), Color(0.95, 0.84, 0.62), 0.0, 2.8, 14.0, false, 1.58, 0.10)
+			Parts.add_light(nd, lights_out, Vector3(21.8, py + 3.8, ez_l), Color(1.0, 0.84, 0.56), 2.0, 4.2, 17.0, false, 1.50, 0.02)
+		Parts.add_light(nd, lights_out, Vector3(0.0, py + 1.8, 8.0), Color(0.95, 0.84, 0.62), 0.0, 2.8, 14.0, false, 1.58, 0.02)
 	elif sp == 5:
 		# Soft sapphire courtyard pool illumination + brass armillary & slotted observatory dome grazing accents (`24`!)
 		Parts.add_light(nd, lights_out, Vector3(0.0, py + 2.8, 7.6), Color(0.56, 0.78, 1.0), 0.0, 4.4, 22.0, false, 1.50, 0.14)
@@ -973,13 +991,14 @@ static func _build_diagonal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 		Parts.add_light(nd, lights_out, Vector3(-(H - 3.75) + 2.8, wing_ry + 4.4, 3.8), Color(0.98, 0.86, 0.62), 0.0, 4.6, 19.0, false, 1.50, 0.18)
 		Parts.add_light(nd, lights_out, Vector3(0.0, py + 14.8, -9.8), Color(0.84, 0.90, 1.0), 0.0, 4.8, 22.0, false, 1.52, 0.18)
 	elif sp == 1:
-		# Warm golden inner threshold + gentle upward grazing spots illuminating Saffron's iconic cobalt-banded parabolic arch crown & twin pylons (`19`!)
-		Parts.add_light(nd, lights_out, Vector3(0.0, py + 3.6, 19.5), Color(1.0, 0.74, 0.36), 0.0, 5.2, 24.0, false, 1.50, 0.08)
-		Parts.add_light(nd, lights_out, Vector3(0.0, py + 4.2, 10.0), Color(1.0, 0.74, 0.34), 0.0, 4.2, 22.0, false, 1.55, 0.08)
-		Parts.add_light(nd, lights_out, Vector3(-10.5, py + 4.5, 4.0), ord_col, 0.0, 3.4, 22.0, false, 1.55, 0.08)
-		for sx_up: float in [-4.8, 4.8]:
-			Parts.add_spot(nd, lights_out, Vector3(sx_up, py + 1.4, H + 6.2), Vector3(sx_up * 0.35, py + 9.4, H + 1.35),
-				Color(1.0, 0.82, 0.48), 0.0, 8.6, 28.0, 58.0, false)
+		# Warm golden inner threshold + focused arch-soffit grazing spots cleanly INWARD of banner poles (`spec = 0.0` -> ZERO step smudge & ZERO over-lit banners in `19`!)
+		Parts.add_light(nd, lights_out, Vector3(0.0, py + 3.6, 19.5), Color(1.0, 0.74, 0.36), 0.0, 4.8, 22.0, false, 1.52, 0.0)
+		Parts.add_light(nd, lights_out, Vector3(0.0, py + 4.2, 10.0), Color(1.0, 0.74, 0.34), 0.0, 4.2, 22.0, false, 1.55, 0.0)
+		Parts.add_light(nd, lights_out, Vector3(-10.5, py + 4.5, 4.0), ord_col, 0.0, 3.4, 22.0, false, 1.55, 0.0)
+		for sx_up: float in [-3.1, 3.1]:
+			var s_up := Parts.add_spot(nd, lights_out, Vector3(sx_up, py + 1.5, H + 3.6), Vector3(sx_up * 0.25, py + 9.2, H + 1.15),
+				Color(1.0, 0.82, 0.48), 0.0, 6.2, 22.0, 46.0, false)
+			s_up.light_specular = 0.0
 		for sx_sc: float in [-18.5, 18.5]:
 			Parts.add_light(nd, lights_out, Vector3(sx_sc, py + 3.5, H + 1.2), Color(1.0, 0.74, 0.34), 0.0, 2.2, 11.5, false, 1.68, 0.06)
 	else:
@@ -1139,10 +1158,14 @@ static func _build_cardinal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 			for fz_n: float in [-2.6, 2.6]:
 				Parts.tibetan_window(k, Vector3(flank_x + sx * 0.04, py + 6.6, fz_n), PI * 0.5 * sx, 1.05, 1.65, "qb.gilt", "qb.win")
 			var py_t := Parts.parapet_crown(k, tx, py + 2.6 + tow_h, 0.0, top_sz.x, top_sz.y, "w.go", "qb.lacq.r", true, 0.72)
-			var g_t1 := Parts.gilt_hip_roof(k, tx, py_t, 0.0, top_sz.x * 1.02, top_sz.y * 0.92, 1.85, "qb.roof.gilt", 1.05)
-			k.bx("qb.lacq.r", tx - 2.15, g_t1 - 0.35, -3.5, tx + 2.15, g_t1 + 1.45, 3.5, 0.02)
-			Parts.tibetan_window(k, Vector3(tx, g_t1 + 0.10, 3.54), 0.0, 1.05, 1.15, "qb.gilt", "qb.win")
-			var g_t2 := Parts.gilt_hip_roof(k, tx, g_t1 + 1.42, 0.0, 4.8, 7.2, 1.85, "qb.roof.gilt", 0.85)
+			# Solidly seated lower pagoda skirt + grounded stepped stone-and-lacquer upper clerestory drum rising straight through the lower roof collar (ZERO floating overhanging cupola corners in `27`!)
+			var g_t1 := Parts.gilt_hip_roof(k, tx, py_t, 0.0, top_sz.x * 1.02, top_sz.y * 0.92, 1.75, "qb.roof.gilt", 1.05)
+			k.bx("qb.ashlar", tx - 1.92, py_t + 0.15, -3.15, tx + 1.92, py_t + 1.72, 3.15, 0.02)
+			k.bx("qb.gilt.m", tx - 1.98, py_t + 1.66, -3.22, tx + 1.98, py_t + 1.84, 3.22, 0.01)
+			k.bx("qb.lacq.r", tx - 1.76, py_t + 1.80, -2.85, tx + 1.76, g_t1 + 1.48, 2.85, 0.02)
+			Parts.tibetan_window(k, Vector3(tx, g_t1 + 0.16, 2.88), 0.0, 1.02, 1.12, "qb.gilt", "qb.win")
+			Parts.tibetan_window(k, Vector3(tx, g_t1 + 0.16, -2.88), PI, 1.02, 1.12, "qb.gilt", "qb.win")
+			var g_t2 := Parts.gilt_hip_roof(k, tx, g_t1 + 1.46, 0.0, 4.4, 6.6, 1.80, "qb.roof.gilt", 0.80)
 			k.ball("qb.gilt", Vector3(tx, g_t2 + 0.32, 0.0), 0.28, 12)
 		else:
 			# CRIMSON FLASHING EYE: Slender Tall Tapered Cinnabar Vigil Pylons crowned by Iron Fire-Belfry Cages!

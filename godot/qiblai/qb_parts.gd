@@ -770,12 +770,12 @@ static func incense_brazier(k: Kit, pos: Vector3, sc := 1.0, tall_fire := false)
 	k.lathe("qb.ember", PackedVector2Array([
 		Vector2(0.22 * sc, 1.05 * sc), Vector2(0.16 * sc, 1.11 * sc), Vector2(0.08 * sc, 1.13 * sc), Vector2(0.0, 1.135 * sc),
 	]), 16)
-	for ci_e in range(7):
-		var ea := float(ci_e) * TAU / 7.0 + 0.3
-		var er := (0.14 + 0.14 * float(ci_e % 2)) * sc
+	for ci_e in range(9):
+		var ea := float(ci_e) * TAU / 9.0 + 0.35
+		var er := (0.11 + 0.15 * float(ci_e % 2)) * sc
 		var ek := "qb.ember" if ci_e % 2 == 0 else "qb.ash"
-		k.push(Transform3D(Basis(Vector3.UP, ea) * Basis(Vector3.RIGHT, 0.32), Vector3(cos(ea) * er, 1.10 * sc, sin(ea) * er)))
-		k.bx(ek, -0.075 * sc, -0.04 * sc, -0.055 * sc, 0.075 * sc, 0.055 * sc, 0.055 * sc, 0.015 * sc)
+		k.push(Transform3D(Basis.from_scale(Vector3(1.15, 0.58, 0.92)), Vector3(cos(ea) * er, 1.09 * sc, sin(ea) * er)))
+		k.ball(ek, Vector3.ZERO, (0.062 + 0.014 * float(ci_e % 3)) * sc, 10)
 		k.pop()
 	var fw := (0.96 if tall_fire else 0.76) * sc
 	var fh := (1.38 if tall_fire else 0.94) * sc
@@ -909,35 +909,41 @@ static func parabolic_voussoir_arch(k: Kit, pos: Vector3, yaw: float, span_half:
 	var mid_hi := int(n_seg / 2)
 	for ai in range(n_seg):
 		var is_key := (ai == mid_lo or ai == mid_hi)
-		var v_mat := "qb.plinth" if is_key else ("qb.cut.stone" if ai % 2 == 0 else "qb.marble.matte")
+		var is_alt := (ai % 2 == 0)
+		var v_mat := "qb.plinth" if is_key else ("qb.cut.stone" if is_alt else "qb.plinth")
 		# 1. Continuous smooth masonry arch core (`-hd..+hd`)!
 		_arch_wedge(k, v_mat, p_in[ai], p_in[ai + 1], p_out[ai + 1], p_out[ai], -hd, hd, false)
-		# 2. Raised alternating dressed-stone facade voussoir blocks casting crisp radial shadow joints (strictly flush with smooth intrados/extrados -> ZERO sawtooth overhangs!)
-		if not is_key and ai % 2 == 0 and ai > 1 and ai < n_seg - 2:
+		# 2. Bold sculpted alternating radial cut-stone facade voussoir wedges with recessed radial shadow joints (`10`, `11`, `18`, `19` — matches bridge stereotomy!)
+		if not is_key and ai > 0 and ai < n_seg - 1:
+			var v_face := "qb.cut.stone" if is_alt else "qb.plinth"
+			var proj_z := 0.24 if is_alt else 0.10
+			var vi_a := p_in[ai].lerp(p_in[ai + 1], 0.055 if is_alt else 0.0)
+			var vi_b := p_in[ai + 1].lerp(p_in[ai], 0.055 if is_alt else 0.0)
+			var vo_a := p_out[ai].lerp(p_out[ai + 1], 0.055 if is_alt else 0.0)
+			var vo_b := p_out[ai + 1].lerp(p_out[ai], 0.055 if is_alt else 0.0)
 			for fz_v: float in [-1.0, 1.0]:
-				var zv0 := fz_v * hd - (0.065 if fz_v < 0.0 else 0.0)
-				var zv1 := fz_v * hd + (0.065 if fz_v > 0.0 else 0.0)
-				_arch_wedge(k, "qb.ashlar", p_in[ai], p_in[ai + 1], p_out[ai + 1], p_out[ai], zv0, zv1, true)
+				var zv0 := fz_v * hd - (proj_z if fz_v < 0.0 else 0.02)
+				var zv1 := fz_v * hd + (proj_z if fz_v > 0.0 else 0.02)
+				_arch_wedge(k, v_face, vi_a, vi_b, vo_b, vo_a, zv0, zv1, true)
 		# 3. Continuous unbroken Order-colored intrados archivolt trim & continuous golden extrados drip moulding!
-		_arch_wedge(k, trim_k, p_tr[ai], p_tr[ai + 1], p_in[ai + 1], p_in[ai], -hd - 0.05, hd + 0.05, false)
-		_arch_wedge(k, "qb.gilt.m", p_out[ai], p_out[ai + 1], p_gl[ai + 1], p_gl[ai], -hd - 0.07, hd + 0.07, false)
+		_arch_wedge(k, trim_k, p_tr[ai], p_tr[ai + 1], p_in[ai + 1], p_in[ai], -hd - 0.16, hd + 0.16, false)
+		_arch_wedge(k, "qb.gilt.m", p_out[ai], p_out[ai + 1], p_gl[ai + 1], p_gl[ai], -hd - 0.18, hd + 0.18, false)
 	# Stepped masonry spandrel haunch corbels structurally tying the lower arch extrados flanks into flanking gate towers (`10`, `11`, `18`, `19`)!
 	for sx_h: float in [-1.0, 1.0]:
 		var hx_in := sx_h * (span_half - 0.08)
 		var hx_out := sx_h * (span_half + 1.15)
 		k.bx("qb.ashlar", minf(hx_in, hx_out), arch_y0 + 0.24, -hd - 0.06, maxf(hx_in, hx_out), arch_y0 + arch_rise * 0.42, hd + 0.06, 0.02)
 		k.bx("qb.plinth", minf(hx_in, hx_out) - 0.05, arch_y0 + arch_rise * 0.42, -hd - 0.12, maxf(hx_in, hx_out) + 0.05, arch_y0 + arch_rise * 0.42 + 0.26, hd + 0.12, 0.02)
-	# Sculpted proud beveled central keystone strictly flush on the intrados underside (ZERO white downward block poking through dark teal intrados in `10`/`11`!)
-	# Projects cleanly on front & back facade faces + carved gilded upper crown + forged-bronze underside lantern rosette boss!
+	# Bold sculpted triple-stepped radial keystone boss strictly flush on intrados underside (ZERO white downward block poking through dark teal intrados in `10`/`11`!)
 	var ka_in := p_in[mid_lo]
 	var kb_in := p_in[mid_hi + 1]
-	var ka_out := p_out[mid_lo] + Vector2(-0.04, 0.24)
-	var kb_out := p_out[mid_hi + 1] + Vector2(0.04, 0.24)
+	var ka_out := p_out[mid_lo] + Vector2(-0.10, 0.34)
+	var kb_out := p_out[mid_hi + 1] + Vector2(0.10, 0.34)
 	for fz_k: float in [-1.0, 1.0]:
-		var zk0 := fz_k * hd - (0.16 if fz_k < 0.0 else 0.0)
-		var zk1 := fz_k * hd + (0.16 if fz_k > 0.0 else 0.0)
-		_arch_wedge(k, "qb.plinth", ka_in, kb_in, kb_out, ka_out, zk0, zk1, true)
-	k.bx("qb.gilt", ka_out.x - 0.06, ka_out.y - 0.02, -hd - 0.18, kb_out.x + 0.06, ka_out.y + 0.10, hd + 0.18, 0.01)
+		var zk0 := fz_k * hd - (0.34 if fz_k < 0.0 else 0.02)
+		var zk1 := fz_k * hd + (0.34 if fz_k > 0.0 else 0.02)
+		_arch_wedge(k, "qb.cut.stone", ka_in, kb_in, kb_out, ka_out, zk0, zk1, true)
+	k.bx("qb.gilt", ka_out.x - 0.08, ka_out.y - 0.02, -hd - 0.36, kb_out.x + 0.08, ka_out.y + 0.12, hd + 0.36, 0.01)
 	# Ornate forged-bronze lantern suspension rosette seated cleanly on the arch intrados soffit center!
 	var apex_in_y := p_tr[mid_hi].y
 	k.lathe_at("qb.bronze", Vector2(0.0, 0.0), PackedVector2Array([
@@ -1084,33 +1090,42 @@ static func spoke_banner(k: Kit, pos: Vector3, yaw: float, ord_idx: int, pole_h 
 	k.bx("qb.lacq.r", -hw - 0.25, pole_h - 0.52, -0.09, hw + 0.25, pole_h - 0.36, 0.09, 0.02)
 	k.ball("qb.gilt", Vector3(-hw - 0.28, pole_h - 0.44, 0.0), 0.11, 8)
 	k.ball("qb.gilt", Vector3(hw + 0.28, pole_h - 0.44, 0.0), 0.11, 8)
-	# Finely subdivided draped cloth strip with gentle wave billow & tapered ceremonial hem (replaces stiff board!)
+	# Multi-column organically billowing 3D silk drape mesh (5 cols x 16 rows with supple S-curve wind ripple & curved normals — kills flat rigid board look in `03`/`18`/`25`/`26`/`27`!)
 	var cloth_h := pole_h * 0.56
 	var y_top := pole_h - 0.52
-	var segs := 14
+	var rows := 16
+	var cols := 5
 	var bk := "bn." + oid
 	var bf := k.buf(bk)
 	var base := bf.v.size()
-	var N := (k.xf.basis * Vector3.BACK).normalized()
 	var T := (k.xf.basis * Vector3.RIGHT).normalized()
-	for r in range(segs + 1):
-		var v := float(r) / float(segs)
+	for r in range(rows + 1):
+		var v := float(r) / float(rows)
 		var y := y_top - v * cloth_h
-		var w_scale := 1.0 - 0.14 * smoothstep(0.76, 1.0, v)   # Subtle tapered ceremonial hem
-		var z_drape := 0.14 + sin(v * PI) * 0.08 + sin(v * PI * 2.5) * 0.03
-		for c in range(2):
-			var u := float(c)
-			var x := (-hw if c == 0 else hw) * w_scale
-			bf.v.append(k.xf * Vector3(x, y, z_drape))
+		var w_scale := 1.0 - 0.14 * smoothstep(0.76, 1.0, v)
+		var hang_k := smoothstep(0.0, 0.88, v)
+		var x_sway := sin(v * PI * 1.45 + float(ord_idx) * 0.9) * (cloth_w * 0.09) * hang_k
+		for c in range(cols):
+			var u := float(c) / float(cols - 1)
+			var x_loc := lerpf(-hw, hw, u) * w_scale + x_sway
+			var cup := sin(u * PI) * 0.10 * hang_k
+			var ripple := (sin(v * PI * 2.2 + float(ord_idx) * 0.7) * 0.14 + sin(v * PI * 4.5 + u * 2.6) * 0.04) * hang_k
+			var z_drape := 0.32 + cup + ripple
+			var dz_dv := (cos(v * PI * 2.2 + float(ord_idx) * 0.7) * 0.14 * PI * 2.2) * hang_k / maxf(cloth_h, 1.0)
+			var dz_du := (cos(u * PI) * PI * 0.10) * hang_k / maxf(cloth_w, 0.5)
+			var n_loc := Vector3(-dz_du, dz_dv, 1.0).normalized()
+			var N := (k.xf.basis * n_loc).normalized()
+			bf.v.append(k.xf * Vector3(x_loc, y, z_drape))
 			bf.n.append(N)
 			bf.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0]))
 			bf.u.append(Vector2(u, v))
-	for r in range(segs):
-		var i0 := base + r * 2
-		var i1 := i0 + 1
-		var i2 := i0 + 2
-		var i3 := i0 + 3
-		bf.i.append_array(PackedInt32Array([i0, i2, i1, i1, i2, i3]))
+	for r in range(rows):
+		for c in range(cols - 1):
+			var i0 := base + r * cols + c
+			var i1 := i0 + 1
+			var i2 := i0 + cols
+			var i3 := i2 + 1
+			bf.i.append_array(PackedInt32Array([i0, i2, i1, i1, i2, i3]))
 	# Twin hanging gilt silk fringe tassels at crossbar ends!
 	for sx_t: float in [-1.0, 1.0]:
 		k.bx("qb.gilt.m", sx_t * (hw + 0.14) - 0.03, y_top - 0.65, -0.03, sx_t * (hw + 0.14) + 0.03, y_top, 0.03, 0.0)

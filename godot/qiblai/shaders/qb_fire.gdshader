@@ -92,8 +92,8 @@ void fragment() {
 		if (alpha < 0.03) discard;
 		float heat = clamp((1.0 - uv.y * 0.86) * (1.0 - dist * 0.52) + (n2 - 0.5) * 0.18, 0.0, 1.0);
 		vec3 col = mix(tip_col, mid_col, smoothstep(0.12, 0.56, heat));
-		col = mix(col, core_col, smoothstep(0.58, 0.94, heat));
-		ALBEDO = col * (intensity * mix(0.62, 1.28, heat));
+		col = mix(col, core_col, smoothstep(0.64, 0.96, heat));
+		ALBEDO = col * (intensity * mix(0.56, 0.96, heat));
 		ALPHA = alpha;
 	}
 }

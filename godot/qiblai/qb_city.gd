@@ -584,6 +584,11 @@ func build(host: Node3D) -> void:
 	k_oil.flat("qb.water.flow", Parts.rect2(aq_x - 1.70, -540.0, aq_x + 1.70, -214.0), BASE_Y + 5.45, true)
 	for aq_z: float in [-520.0, -480.0, -440.0, -400.0, -340.0, -300.0, -255.0]:
 		k_oil.bx("qb.plinth", aq_x - 3.1, BASE_Y - 0.6, aq_z - 1.8, aq_x + 3.1, BASE_Y + 5.1, aq_z + 1.8, 0.03)
+	# Internal Sacred Water Distribution Feeder Canal continuing cleanly from North Aqueduct entry along the East Precinct margin to the SE Lotus Water Garden (`01`, `31`!)
+	k_oil.bx("qb.wet", 206.5, BASE_Y + 0.02, -216.0, 210.5, BASE_Y + 0.72, 178.0, 0.02)
+	k_oil.flat("qb.water.flow", Parts.rect2(207.2, -215.0, 209.8, 177.0), BASE_Y + 0.58, true)
+	k_oil.bx("qb.wet", 192.0, BASE_Y + 0.02, 174.5, 210.5, BASE_Y + 0.72, 178.0, 0.02)
+	k_oil.flat("qb.water.flow", Parts.rect2(192.5, 175.1, 209.8, 177.4), BASE_Y + 0.58, true)
 	k_oil.build(oil_root, precinct.mats, static_body, 1)
 
 	var still_y := float(host.call("height_at", -490.0, -12.0))
@@ -686,13 +691,20 @@ func _build_lay_quarter_life_and_windows(town_root: Node3D, parent: Node3D, pr_m
 			if absf(mk_u) < 212.0:
 				Parts.market_awning(k, Vector3(mk_u + 10.0, 0.06, 286.6), PI, 4.8, 2.8, cloth_k[(ci + 1) % 4])
 				Parts.market_awning(k, Vector3(mk_u - 8.0, 0.06, 328.0), 0.0, 4.6, 2.8, cloth_k[(ci + 2) % 4])
-			# Woven bazaar rugs & wooden merchant handcart tucked along the Ring Street verge (`32`!)
-			if ci % 3 == 0 and absf(mk_u) < 200.0:
+			# Woven bazaar rugs, stacked spice crates, ceramic amphorae & wooden merchant handcart along the Ring Street verge (`32`!)
+			if ci % 2 == 0 and absf(mk_u) < 208.0:
 				k.bx("qb.timber", mk_u + 5.2, 0.42, 278.4, mk_u + 7.2, 0.96, 279.6, 0.02)
-				k.bx("qb.rug.go" if ci % 2 == 0 else "qb.rug.cr", mk_u + 5.3, 0.96, 278.5, mk_u + 7.1, 1.32, 279.5, 0.02)
+				k.bx("qb.rug.go" if ci % 4 == 0 else "qb.rug.cr", mk_u + 5.3, 0.96, 278.5, mk_u + 7.1, 1.32, 279.5, 0.02)
 				for wx_c: float in [5.5, 6.9]:
 					k.lathe_z("qb.timber.r", Vector3(mk_u + wx_c, 0.36, 279.68), 0.36, 0.08, 12, true)
 					k.lathe_z("qb.timber.r", Vector3(mk_u + wx_c, 0.36, 278.32), 0.36, 0.08, 12, true)
+				k.bx("qb.plank", mk_u + 2.8, 0.06, 284.6, mk_u + 3.8, 0.72, 285.5, 0.02)
+				k.bx("qb.rug.go", mk_u + 3.9, 0.06, 284.8, mk_u + 4.8, 0.58, 285.5, 0.02)
+				k.lathe_at("qb.terra", Vector2(mk_u + 2.3, 285.1), PackedVector2Array([Vector2(0.18, 0.06), Vector2(0.32, 0.44), Vector2(0.16, 0.82), Vector2(0.22, 0.88)]), 10)
+		# Dressed stone pedestrian curbs framing Ring Streets 230 & 282 cleanly (`32`)!
+		for rk_z: float in [225.2, 234.8, 277.4, 286.6]:
+			for kx_seg: Array in [[-216.0, -14.0], [14.0, 216.0]]:
+				k.bx("qb.plinth", float(kx_seg[0]), 0.02, rk_z - 0.22, float(kx_seg[1]), 0.22, rk_z + 0.22, 0.01)
 		# Overhead festive 5-color prayer-flag catenaries strung across Ring Streets 230 & 282 (`32`)!
 		for pf_u: float in [-180.0, -132.0, -64.0, 64.0, 132.0, 180.0]:
 			Parts.prayer_flag_line(k, Vector3(pf_u, 6.2, 225.0), Vector3(pf_u, 6.2, 236.5), 0.9, 11)
@@ -727,7 +739,13 @@ func _build_lay_quarter_life_and_windows(town_root: Node3D, parent: Node3D, pr_m
 					k.bx("qb.timber", sq_u + rx_p - 0.12, 5.4, rz_p - 0.12, sq_u + rx_p + 0.12, 7.1, rz_p + 0.12, 0.0)
 			k.quad(cloth_k[(side_i + int(absf(sq_u))) % 4], Vector3(sq_u - 8.6, 7.12, 290.3), Vector3(sq_u + 8.6, 7.12, 290.3), Vector3(sq_u + 8.6, 7.12, 295.7), Vector3(sq_u - 8.6, 7.12, 295.7), Vector3.UP)
 			Parts.market_awning(k, Vector3(sq_u, 0.06, 287.2), PI, 6.2, 2.6, cloth_k[(side_i + 1) % 4])
-		# Soft earth-and-moss orchard terraces gently stepped beside the outer wall (`01`, `31` — zero stark green rectangles!)
+		# Integrated Extramural Terraced Farmsteads with Irrigation Canals, Fieldstone Boundary Walls, Small Threshing Barns & Dirt Farm Lanes (`01`, `31` — ZERO pasted-on bare rectangles!)
+		# Narrow stone-lined irrigation feeder canal running parallel outside the outer wall!
+		if side_i != 3:
+			k.bx("qb.wet", -310.0, -0.1, 381.0, -14.0, 0.34, 383.2, 0.01)
+			k.flat("qb.water.flow", Parts.rect2(-309.5, 381.4, -14.5, 382.8), 0.26, true)
+			k.bx("qb.wet", 14.0, -0.1, 381.0, 310.0, 0.34, 383.2, 0.01)
+			k.flat("qb.water.flow", Parts.rect2(14.5, 381.4, 309.5, 382.8), 0.26, true)
 		for tf_i in range(2):
 			var tz0 := 386.0 + float(tf_i) * 24.0
 			var tz1 := tz0 + 18.0
@@ -737,10 +755,23 @@ func _build_lay_quarter_life_and_windows(town_root: Node3D, parent: Node3D, pr_m
 				for seg_f in range(3):
 					var seg_a := 36.0 + float(seg_f) * 92.0 + float(tf_i) * 14.0
 					var seg_b := seg_a + 64.0
-					var tx0 := sx_f * seg_a
-					var tx1 := sx_f * seg_b
+					var tx0 := minf(sx_f * seg_a, sx_f * seg_b)
+					var tx1 := maxf(sx_f * seg_a, sx_f * seg_b)
 					var fk := "qb.soil" if (tf_i + seg_f) % 2 == 0 else "qb.moss"
-					k.flat(fk, Parts.rect2(minf(tx0, tx1), tz0, maxf(tx0, tx1), tz1), 0.04 + float(tf_i) * 0.06, true)
-					k.bx("qb.ashlar", minf(tx0, tx1), -0.4, tz0 - 0.35, maxf(tx0, tx1), 0.18 + float(tf_i) * 0.06, tz0 + 0.25, 0.01)
+					k.flat(fk, Parts.rect2(tx0, tz0, tx1, tz1), 0.04 + float(tf_i) * 0.06, true)
+					# Low dry-stone retaining terrace walls wrapping field perimeter + cross-bund irrigation furrow!
+					k.bx("qb.ashlar", tx0, -0.4, tz0 - 0.38, tx1, 0.34 + float(tf_i) * 0.06, tz0 + 0.30, 0.01)
+					k.bx("qb.ashlar", tx0, -0.4, tz1 - 0.28, tx1, 0.24 + float(tf_i) * 0.06, tz1 + 0.32, 0.01)
+					k.bx("qb.ashlar", tx0 - 0.28, -0.4, tz0, tx0 + 0.28, 0.28 + float(tf_i) * 0.06, tz1, 0.01)
+					k.bx("qb.ashlar", tx1 - 0.28, -0.4, tz0, tx1 + 0.28, 0.28 + float(tf_i) * 0.06, tz1, 0.01)
+					# Small adobe/whitewashed farmstead cottage & straw-roofed barn anchoring every outer farmstead cluster!
+					if tf_i == 0 and seg_f < 2:
+						var bx_f := tx0 + 8.5
+						var bz_f := tz0 + 5.5
+						k.bx("qb.banco", bx_f - 4.2, -0.2, bz_f - 3.2, bx_f + 4.2, 3.2, bz_f + 3.2, 0.02)
+						k.bx("qb.band", bx_f - 4.3, 2.75, bz_f - 3.3, bx_f + 4.3, 3.12, bz_f + 3.3, 0.01)
+						Parts.gilt_hip_roof(k, bx_f, 3.2, bz_f, 8.8, 6.8, 1.35, "qb.timber", 0.42)
+						# Dusty gravel farm lane linking farmstead cottage back toward the gate road
+						k.flat("qb.sand.pit", Parts.rect2(tx0 - 3.6, 374.0, tx0 - 0.4, tz1), 0.045, true)
 		k.pop()
 	k.build(root, pr_mats, Parts.make_body(root, "BazaarCol"), 1)

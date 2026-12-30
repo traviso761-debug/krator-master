@@ -324,7 +324,14 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 				k.bx("qb.gilt.m", rx - 0.12, 0.84, -slen * 0.5, rx + 0.12, 0.89, slen * 0.5, 0.01)
 				for bz_off: float in [-slen * 0.26, slen * 0.26]:
 					k.bx("qb.ashlar", rx - 0.06, 0.18, bz_off - 0.06, rx + 0.06, 0.74, bz_off + 0.06, 0.01)
-				if si % 2 == 0:
+				if si == 5:
+					# Sculpted Mid-Span Bronze & Frosted-Glass Bridge Post Lantern (physically grounds mid-span bridge lights in `13` Day & `14` Night!)
+					k.bx("qb.ashlar", rx - 0.14, 0.02, -slen * 0.14, rx + 0.14, 0.98, slen * 0.14, 0.01)
+					k.prism("qb.bronze", Parts.reg_poly(6, 0.14, 0.0, Vector2(rx, 0.0)), 0.98, 1.06)
+					k.prism("qb.lamp", Parts.reg_poly(6, 0.11, 0.0, Vector2(rx, 0.0)), 1.06, 1.34)
+					k.taper("qb.bronze", Parts.reg_poly(6, 0.19, 0.0, Vector2(rx, 0.0)), 1.34, Parts.reg_poly(6, 0.03, 0.0, Vector2(rx, 0.0)), 1.52)
+					k.ball("qb.gilt", Vector3(rx, 1.56, 0.0), 0.055, 8)
+				elif si % 2 == 0:
 					# Carved newel post with golden lotus-bud finial
 					k.bx("qb.ashlar", rx - 0.12, 0.02, -slen * 0.45, rx + 0.12, 0.94, -slen * 0.25, 0.01)
 					k.ball("qb.gilt", Vector3(rx, 1.04, -slen * 0.35), 0.095, 8, 1.35)
@@ -504,11 +511,14 @@ static func _build_sw_circle(parent: Node3D, mats: QbMats, _body: StaticBody3D, 
 
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
 	var warm := Color(1.0, 0.80, 0.44)
-	# Grounded warm bollard lantern lights along the labyrinth ring (REMOVED unmotivated floating orange flares on stupa dome base & spire tip in `16`!)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 1.6, 6.8), warm, 0.0, 2.4, 16.0, false, 1.65)
-	Parts.add_light(nd, lights_out, Vector3(13.0, 1.6, 0.0), warm, 0.0, 2.4, 17.0, false, 1.62)
-	Parts.add_light(nd, lights_out, Vector3(-13.0, 1.6, 0.0), warm, 0.0, 2.4, 17.0, false, 1.62)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 1.6, -13.5), warm, 0.0, 2.4, 17.0, false, 1.62)
+	# Grounded warm bollard lantern lights placed STRICTLY AT ACTUAL PHYSICAL STONE BOLLARD FIXTURES (`gap_angs = [0.0, PI*0.85, PI*1.55]` -> ZERO orphan light pools in `16`!)
+	for ri_l in range(3):
+		var rr_l: float = ring_rs[ri_l] - 0.98
+		var ga_l: float = gap_angs[ri_l]
+		var ba_l: float = ga_l + (2.45 / ring_rs[ri_l] + 0.36 / ring_rs[ri_l])
+		Parts.add_light(nd, lights_out, Vector3(sin(ba_l) * rr_l, 1.18, cos(ba_l) * rr_l), warm, 0.0, 2.3, 15.5, false, 1.68, 0.08)
+	var ba_l2: float = gap_angs[1] - (2.45 / ring_rs[1] + 0.36 / ring_rs[1])
+	Parts.add_light(nd, lights_out, Vector3(sin(ba_l2) * (ring_rs[1] - 0.98), 1.18, cos(ba_l2) * (ring_rs[1] - 0.98)), warm, 0.0, 2.2, 15.0, false, 1.68, 0.08)
 	return int(st["tris"])
 
 

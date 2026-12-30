@@ -200,14 +200,31 @@ func setup(host: Node3D, base_y: float) -> void:
 			var p0 := b * Vector3(-4.0 + float(mi) * 4.0, -1899.9, 244.0 + float(mi) * 32.0)
 			var p1 := b * Vector3(-4.0 + float(mi) * 4.0, -1899.9, 266.0 + float(mi) * 30.0)
 			_kora_cits.append({"tier": "town" if mi != 1 else "caravaneer", "home": p0, "work": p1})
-		# Bustling SE Lay Quarter Ring Street & Bazaar crowds directly visible in `32_lay_quarters_gardens_day.png` (`x = 120..220, z = 225..315`!)
-		for bu: float in [-185.0, -145.0, -95.0, -45.0, 45.0, 95.0, 132.0, 152.0, 174.0, 198.0]:
-			var p0 := b * Vector3(bu, -1899.9, 230.0)
-			var p1 := b * Vector3(bu + 14.0, -1899.9, 231.0)
-			_kora_cits.append({"tier": "town" if int(abs(bu)) % 2 == 0 else "caravaneer", "home": p0, "work": p1})
-			var q0 := b * Vector3(bu - 10.0, -1899.9, 282.0)
-			var q1 := b * Vector3(bu + 12.0, -1899.9, 283.0)
-			_kora_cits.append({"tier": "town" if int(abs(bu)) % 3 != 0 else "monk_gold", "home": q0, "work": q1})
+		# Bustling SE Lay Quarter Ring Streets (`z=230`, `z=282`, cross-lane `x=198`) & Bazaar crowds directly visible in `32_lay_quarters_gardens_day.png`!
+		for bu: float in [-185.0, -145.0, -95.0, -45.0, 45.0, 95.0, 122.0, 138.0, 152.0, 166.0, 180.0, 194.0]:
+			var p0 := b * Vector3(bu, -1899.9, 229.5)
+			var p1 := b * Vector3(bu + 12.0, -1899.9, 231.5)
+			_kora_cits.append({"tier": "monk_gold" if int(abs(bu)) % 3 == 0 else ("caravaneer" if int(abs(bu)) % 2 == 0 else "monk_teal"), "home": p0, "work": p1})
+			var q0 := b * Vector3(bu - 6.0, -1899.9, 280.5)
+			var q1 := b * Vector3(bu + 10.0, -1899.9, 283.5)
+			_kora_cits.append({"tier": "monk_red" if int(abs(bu)) % 3 == 0 else ("caravaneer" if int(abs(bu)) % 2 == 1 else "town"), "home": q0, "work": q1})
+	# Extra dense lively SE Bazaar & Courtyard Market crowd directly in shot `32` foreground (`x = 128..208, z = 232..306`)!
+	var se_market_crowd := [
+		[Vector3(142.0, -1899.9, 279.5), Vector3(154.0, -1899.9, 282.5), "monk_red"],
+		[Vector3(158.0, -1899.9, 284.0), Vector3(146.0, -1899.9, 281.0), "monk_gold"],
+		[Vector3(169.0, -1899.9, 279.2), Vector3(181.0, -1899.9, 282.8), "caravaneer"],
+		[Vector3(176.0, -1899.9, 284.2), Vector3(165.0, -1899.9, 280.8), "monk_teal"],
+		[Vector3(186.0, -1899.9, 280.0), Vector3(195.0, -1899.9, 283.0), "priest"],
+		[Vector3(196.5, -1899.9, 290.0), Vector3(199.5, -1899.9, 274.0), "monk_red"],
+		[Vector3(198.5, -1899.9, 260.0), Vector3(196.5, -1899.9, 245.0), "monk_gold"],
+		[Vector3(146.0, -1899.9, 232.0), Vector3(162.0, -1899.9, 229.0), "monk_violet"],
+		[Vector3(168.0, -1899.9, 228.8), Vector3(184.0, -1899.9, 232.2), "caravaneer"],
+		[Vector3(150.0, -1899.9, 249.0), Vector3(156.0, -1899.9, 244.0), "monk_teal"],
+		[Vector3(134.0, -1899.9, 283.0), Vector3(124.0, -1899.9, 279.5), "monk_gold"],
+		[Vector3(128.0, -1899.9, 231.0), Vector3(140.0, -1899.9, 229.5), "priest"],
+	]
+	for smc: Array in se_market_crowd:
+		_kora_cits.append({"tier": str(smc[2]), "home": smc[0], "work": smc[1]})
 
 	var city: Variant = host.get("city")
 	_register_places(city.get("placed_lots") as Array if city is RefCounted else [], base_y)
@@ -428,12 +445,14 @@ func _spawn_robed_pilgrims(host: Node3D, mats: QbMats) -> void:
 
 	var yk := -1896.20
 	var yp := -1898.40
-	# Daytime Active Ritualists: turning Kora Hero Wheels (`08`), meditating on SE Lotus Pavilion (`13`), NE Stone Pavilion (`12`), NW Cells (`17`)!
+	# Daytime Active Ritualists: turning Kora Hero Wheels (`08`), meditating on SE Lotus Pavilion (`13`), NE Stone (`12`), SW Circle (`15`), NW Cells (`17`)!
 	add_posed.call(_day_crowd_root, p_turn_gold, Vector3(-12.5, yk, 59.8), 0.0, "DayWheelTurner_SW")
 	add_posed.call(_day_crowd_root, p_turn_red,  Vector3(12.5, yk, 59.8),  0.0, "DayWheelTurner_SE")
 	add_posed.call(_day_crowd_root, p_seat_gold, Vector3(176.0 - 2.1, yp + 0.58, 176.0 + 2.1), -PI * 0.25, "DayLotusMeditator_1")
 	add_posed.call(_day_crowd_root, p_seat_vi,   Vector3(176.0 + 2.1, yp + 0.58, 176.0 - 2.1),  PI * 0.75, "DayLotusMeditator_2")
 	add_posed.call(_day_crowd_root, p_seat_red,  Vector3(176.0 + 16.0, yp + 0.96, -176.0 - 16.0), -PI * 0.25, "DayStoneMeditator")
+	add_posed.call(_day_crowd_root, p_seat_gold, Vector3(176.0 + 6.0, yp + 0.54, -176.0 + 20.5), PI, "DayStoneBenchMeditator")
+	add_posed.call(_day_crowd_root, p_seat_vi,   Vector3(-176.0 + 7.2, yp + 0.54, 176.0 - 7.2), -PI * 0.75, "DayCircleBenchMeditator")
 	add_posed.call(_day_crowd_root, p_seat_vi,   Vector3(-176.0 + 11.4, yp + 0.68, -176.0 - 11.4), -PI * 0.75, "DayGroveHermit")
 	# Daytime Pilgrims crossing the SE Lotus arched footbridges (`13`)!
 	for br_p: Array in [[Vector3(176.0 - 11.5, yp + 1.48, 176.0), PI * 0.5, "monk_gold"], [Vector3(176.0, yp + 1.48, 176.0 - 11.5), 0.0, "monk_teal"]]:
@@ -457,9 +476,12 @@ func _spawn_robed_pilgrims(host: Node3D, mats: QbMats) -> void:
 		[Vector3(176.0 + 16.0, yp + 0.96, -176.0 - 16.0), -PI * 0.25, p_seat_red],
 		[Vector3(-176.0 + 6.8, yp, 176.0 - 6.8), -2.4, baked["monk_violet"]],
 		[Vector3(-176.0 - 5.2, yp, -176.0 + 5.2), 0.6, baked["monk_violet"]],
-		# Crimson Rooftop Vigil Keepers tending blazing night fire braziers (`26`)!
+		# Crimson Rooftop & Courtyard Vigil Keepers tending fire courts & patrolling archway (`26`!)
 		[Vector3(28.8, yp + 7.46, -135.0), PI, p_turn_red],
 		[Vector3(-28.8, yp + 7.46, -135.0), 0.0, p_turn_red],
+		[Vector3(15.5, yp + 0.92, -138.0), -0.6, baked["monk_red"]],
+		[Vector3(11.8, yp + 0.92, -148.5), 0.9, baked["monk_red"]],
+		[Vector3(2.4, yp + 0.10, -143.0), 0.1, baked["monk_red"]],
 		# Council Chamber Quiet Midnight Contemplatives (shifted poses & positions from day `05`, Sultan's seat EMPTY!)
 		[Vector3(-5.2, yk + 3.62, -7.8), 0.55, p_seat_red],
 		[Vector3(5.2, yk + 3.62, -7.8), -0.55, p_seat_gold],
@@ -474,6 +496,14 @@ func _spawn_robed_pilgrims(host: Node3D, mats: QbMats) -> void:
 	var wh_orig_n := Vector3(-116.0, yp + 0.92, -116.0)
 	add_posed.call(_night_crowd_root, p_heal_tend, wh_orig_n + wh_basis_n * Vector3(-20.2, 0.0, -1.8), -PI * 0.5 + atan2(116.0, 116.0), "NightWardHealer_1")
 	add_posed.call(_night_crowd_root, baked["priest"] as Array, wh_orig_n + wh_basis_n * Vector3(-19.4, 0.0, 5.8), PI + atan2(116.0, 116.0), "NightWardHealer_2")
+	# Blue Azure Dream Night Astronomers grounded via exact monastery transform on rooftop armillary terrace & cobalt courtyard walk (`24`)!
+	var bl_yaw := atan2(116.0, -116.0)
+	var bl_basis := Basis(Vector3.UP, bl_yaw)
+	var bl_orig := Vector3(-116.0, yp, 116.0)
+	add_posed.call(_night_crowd_root, baked["monk_blue"] as Array, bl_orig + bl_basis * Vector3(-22.25, 8.21, 4.6), PI + bl_yaw, "NightBlueAstronomer_Roof")
+	add_posed.call(_night_crowd_root, baked["monk_blue"] as Array, bl_orig + bl_basis * Vector3(10.8, 0.92, 4.8), -PI * 0.5 + bl_yaw, "NightBlueAstronomer_Pool1")
+	add_posed.call(_night_crowd_root, baked["priest"] as Array,    bl_orig + bl_basis * Vector3(10.4, 0.92, 10.2), -PI * 0.3 + bl_yaw, "NightBlueAstronomer_Pool2")
+	add_posed.call(_night_crowd_root, baked["monk_blue"] as Array, bl_orig + bl_basis * Vector3(0.0, 0.92, -2.5), bl_yaw, "NightBlueAstronomer_Hall")
 
 
 func set_night_mode(is_night: bool) -> void:

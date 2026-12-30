@@ -20,8 +20,8 @@ void vertex() {
 	float ph = w.x * 0.22 + w.z * 0.19 + TIME * 1.85;
 	// Supple 3D wind-rippled silk billow + lateral flutter (kills flat cardboard look!)
 	float wave = sin(ph + buv.y * 4.8) * 0.62 + 0.38 * sin(ph * 1.9 - buv.x * 3.8 + buv.y * 7.2);
-	float lat = cos(ph * 1.3 + buv.y * 3.5) * 0.12 * hang;
-	VERTEX += NORMAL * (wave * sway * hang) + vec3(lat, 0.0, 0.0);
+	float lat = cos(ph * 1.3 + buv.y * 3.5) * 0.09 * hang;
+	VERTEX += NORMAL * ((wave * 0.45 + 0.45) * (sway * 0.55) * hang) + vec3(lat, 0.0, 0.0);
 	v_fold = cos(ph + buv.y * 4.8) * 0.5 + 0.5 * cos(buv.x * 9.42 + buv.y * 3.2);
 }
 
@@ -90,9 +90,11 @@ void fragment() {
 		}
 	}
 
-	ALBEDO = col;
+	// Authentic woven silk brocade reflectance (physically plausible at night — kills self-lit bright yellow banner look in `19`/`26`!)
+	ALBEDO = col * 0.62;
+	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	NORMAL_MAP = texture(nrm, u * vec2(2.0, 4.0)).rgb;
-	NORMAL_MAP_DEPTH = 0.4;
-	ROUGHNESS = 0.72;
-	SPECULAR = 0.18;
+	NORMAL_MAP_DEPTH = 0.48;
+	ROUGHNESS = 0.86;
+	SPECULAR = 0.08;
 }

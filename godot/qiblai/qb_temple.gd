@@ -492,18 +492,18 @@ static func _build_council_chamber(k: Kit) -> void:
 		k.bx("qb.timber.r", -clen * 0.48, 0.0, -0.10, clen * 0.48, 0.38, 0.38, 0.02)
 		k.bx("qb.zellige", -clen * 0.46, -0.82, -0.04, clen * 0.46, 0.02, 0.18, 0.01)
 		k.bx("qb.timber.r", -clen * 0.48, -0.98, -0.04, clen * 0.48, -0.80, 0.24, 0.01)
-		# Articulated 3-bay gilded Decree scripture triptych & carved pilasters breaking up the upper crimson bay (`05`/`06`/`07`)!
+		# Articulated 3-bay gilded Decree scripture triptych & flanking carved pilasters cleanly OUTSIDE the Decree plaque frame (`05`/`06`/`07`/`33` -> ZERO ribs clipping across golden Xanadui script!)
 		var bay_h := (DRUM_Y0 - GAL_Y) - 1.55
 		var bay_y0 := -bay_h - 0.85
-		for px_c: float in [-clen * 0.34, -clen * 0.14, clen * 0.14, clen * 0.34]:
-			k.bx("qb.timber.r", px_c - 0.16, bay_y0, -0.02, px_c + 0.16, -0.96, 0.22, 0.01)
-			k.bx("qb.gilt.m", px_c - 0.08, bay_y0 + 0.15, 0.18, px_c + 0.08, -1.10, 0.26, 0.0)
-		# UNIQUE Order-specific Xanadui Decree scripture verse per bay (`qb.scr.ord.0..7` — ZERO 8x copy-pasted glyphs in `05`–`07`!)
-		k.bx("qb.gilt.m", -clen * 0.28, bay_y0 + 0.65, -0.02, clen * 0.28, -1.45, 0.14, 0.01)
-		k.panel("qb.scr.ord.%d" % ci, Vector3(-clen * 0.24, bay_y0 + 0.90, 0.16), Vector3(clen * 0.24, bay_y0 + 0.90, 0.16),
-			Vector3(clen * 0.24, -1.70, 0.16), Vector3(-clen * 0.24, -1.70, 0.16), Vector3.BACK)
+		for px_c: float in [-clen * 0.43, -clen * 0.295, clen * 0.295, clen * 0.43]:
+			k.bx("qb.timber.r", px_c - 0.14, bay_y0, -0.02, px_c + 0.14, -0.96, 0.22, 0.01)
+			k.bx("qb.gilt.m", px_c - 0.07, bay_y0 + 0.15, 0.18, px_c + 0.07, -1.10, 0.26, 0.0)
+		# UNIQUE Order-specific Xanadui Decree scripture verse per bay (`qb.scr.ord.0..7` — 100% unobstructed, recessed inside carved gold border!)
+		k.bx("qb.gilt.m", -clen * 0.268, bay_y0 + 0.65, -0.02, clen * 0.268, -1.45, 0.14, 0.01)
+		k.panel("qb.scr.ord.%d" % ci, Vector3(-clen * 0.242, bay_y0 + 0.88, 0.16), Vector3(clen * 0.242, bay_y0 + 0.88, 0.16),
+			Vector3(clen * 0.242, -1.68, 0.16), Vector3(-clen * 0.242, -1.68, 0.16), Vector3.BACK)
 		for sx_m: float in [-1.0, 1.0]:
-			k.bx("qb.wheel.broc", sx_m * clen * 0.24 - 0.65, bay_y0 + 0.85, 0.06, sx_m * clen * 0.24 + 0.65, -1.65, 0.14, 0.01)
+			k.bx("qb.wheel.broc", sx_m * clen * 0.362 - 0.42, bay_y0 + 0.85, 0.04, sx_m * clen * 0.362 + 0.42, -1.65, 0.14, 0.01)
 		# Solid crimson-timber lower cornice sealing the bottom of the clerestory bay cleanly onto the gallery!
 		k.bx("qb.timber.r", -clen * 0.48, bay_y0 - 0.28, -0.06, clen * 0.48, bay_y0 + 0.06, 0.28, 0.01)
 		k.bx("qb.gilt.m", -clen * 0.46, bay_y0 - 0.34, -0.02, clen * 0.46, bay_y0 - 0.24, 0.30, 0.0)
@@ -558,50 +558,44 @@ static func _build_council_chamber(k: Kit) -> void:
 	k.bx("qb.gilt.m", 3.75, fy + 1.28, ap_z - 2.64, 6.54, fy + 1.39, ap_z + 1.60, 0.01)
 	k.sol_box(-4.2, fy, ap_z - 3.3, 4.2, fy + 8.6, ap_z - 2.5)
 	for sx: float in [-1.0, 1.0]:
-		# Rear & Front Gilded Columns supporting the Sovereign Baldaquin Canopy cleanly down to the marble dais (ZERO unsupported overhang in `07`/`33`!)
-		Parts.bracket_column(k, Vector3(sx * 3.5, fy + dais_h, ap_z - 2.2), 5.65, 0.0, "qb.gilt", "qb.gilt", 0.24, true)
-		Parts.bracket_column(k, Vector3(sx * 3.35, fy + dais_h, ap_z + 0.05), 5.65, 0.0, "qb.lacq.r", "qb.gilt", 0.18, true)
+		# Rear & Front Gilded Columns supporting the elevated Sovereign Baldaquin Canopy cleanly down to the marble dais (frames the FULL Damsel with Dulcimer & Broken Wheel mural unobstructed!)
+		Parts.bracket_column(k, Vector3(sx * 3.5, fy + dais_h, ap_z - 2.2), 6.85, 0.0, "qb.gilt", "qb.gilt", 0.24, true)
+		Parts.bracket_column(k, Vector3(sx * 3.35, fy + dais_h, ap_z + 0.05), 6.85, 0.0, "qb.lacq.r", "qb.gilt", 0.18, true)
 		Parts.incense_brazier(k, Vector3(sx * 3.2, fy + dais_h, ap_z + 1.15), 0.82)
 		Parts.script_stele(k, Vector3(sx * 4.9, fy + 1.35, ap_z - 1.1), sx * -0.25, 0.84)
-	# Gilded frame & illuminated Damsel with Dulcimer mural behind the Sultan's empty seat!
-	k.bx("qb.gilt", -2.95, fy + dais_h + 0.55, ap_z - 2.55, 2.95, fy + dais_h + 5.75, ap_z - 2.38, 0.04)
-	k.panel("qb.damsel", Vector3(-2.65, fy + dais_h + 0.82, ap_z - 2.35), Vector3(2.65, fy + dais_h + 0.82, ap_z - 2.35), Vector3(2.65, fy + dais_h + 5.48, ap_z - 2.35), Vector3(-2.65, fy + dais_h + 5.48, ap_z - 2.35), Vector3.BACK)
+	# Elevated monumental gilded frame & illuminated Damsel with Dulcimer + Broken Wheel thangka mural (`y = sy + 1.65 .. sy + 6.65` -> ENTIRE Damsel & dulcimer 100% VISIBLE above the low-backed empty Sovereign Throne in `05`, `06`, `07`, `33`!)
+	k.bx("qb.gilt", -3.08, fy + dais_h + 1.48, ap_z - 2.55, 3.08, fy + dais_h + 6.82, ap_z - 2.38, 0.04)
+	k.panel("qb.damsel", Vector3(-2.78, fy + dais_h + 1.68, ap_z - 2.35), Vector3(2.78, fy + dais_h + 1.68, ap_z - 2.35), Vector3(2.78, fy + dais_h + 6.64, ap_z - 2.35), Vector3(-2.78, fy + dais_h + 6.64, ap_z - 2.35), Vector3.BACK)
 	# Sovereign Baldaquin Canopy resting solidly atop all 4 columns!
-	Parts.gilt_hip_roof(k, 0.0, fy + dais_h + 5.65, ap_z - 1.10, 7.1, 2.8, 1.05, "qb.roof.gilt", 0.42)
-	# The 9th Seat itself — Sculpted Carved Golden Empty Sovereign Throne (crimson silk damask back — ZERO loud rainbow pinwheel decal in `07`/`33`!)
+	Parts.gilt_hip_roof(k, 0.0, fy + dais_h + 6.85, ap_z - 1.10, 7.1, 2.8, 1.05, "qb.roof.gilt", 0.42)
+	# The 9th Seat itself — Regal Low-Backed Imperial Takht / Empty Sovereign Golden Throne (ceremonially proportioned so the full Damsel with Dulcimer & fractured Broken Wheel shine unobstructed above it in `07`/`33`!)
 	var sy := fy + dais_h
-	k.bx("qb.marble.w", -1.42, sy, ap_z - 1.46, 1.42, sy + 0.14, ap_z + 0.16, 0.02)
-	k.taper("qb.gilt.m", Parts.rect2(-1.28, ap_z - 1.36, 1.28, ap_z + 0.06), sy + 0.14, Parts.rect2(-1.12, ap_z - 1.28, 1.12, ap_z - 0.04), sy + 0.34, {"top": true})
-	k.taper("qb.lacq.r", Parts.rect2(-1.02, ap_z - 1.26, 1.02, ap_z - 0.12), sy + 0.34, Parts.rect2(-0.92, ap_z - 1.20, 0.92, ap_z - 0.18), sy + 0.84, {"top": true})
-	k.taper("qb.rug.go", Parts.rect2(-0.84, ap_z - 1.14, 0.84, ap_z - 0.22), sy + 0.84, Parts.rect2(-0.74, ap_z - 1.04, 0.74, ap_z - 0.30), sy + 1.02, {"top": true})
-	k.lathe_z("qb.rug.cr", Vector3(-0.68, sy + 1.10, ap_z - 0.96), 0.13, 1.36, 12, true)
-	# Sculpted high sovereign back + grand carved golden arched lotus mandorla aureole unmistakably elevating the absent Sovereign's 9th Seat above all 8 Order thrones (`07`, `33`!)
-	k.bx("qb.gilt", -1.16, sy + 0.84, ap_z - 1.34, 1.16, sy + 2.82, ap_z - 1.12, 0.04)
-	k.taper("qb.gilt", Parts.rect2(-1.22, ap_z - 1.36, 1.22, ap_z - 1.10), sy + 2.82, Parts.rect2(-0.54, ap_z - 1.30, 0.54, ap_z - 1.14), sy + 3.32, {"top": true})
-	k.lathe("qb.gilt", PackedVector2Array([Vector2(0.32, sy + 3.30), Vector2(0.18, sy + 3.50), Vector2(0.06, sy + 3.74), Vector2(0.0, sy + 3.82)]), 12)
-	# Sweeping gilded lotus-mandorla halo arch framing the upper throne crest
-	var mand_pts := PackedVector3Array()
-	for mi in range(15):
-		var ma := lerpf(-0.18, PI + 0.18, float(mi) / 14.0)
-		mand_pts.append(Vector3(cos(ma) * 1.48, sy + 2.15 + sin(ma) * 1.42, ap_z - 1.24))
-	k.tube("qb.gilt", mand_pts, 0.11, 8, true)
-	k.bx("qb.rug.cr", -0.92, sy + 1.02, ap_z - 1.12, 0.92, sy + 2.68, ap_z - 1.06, 0.01)
-	k.bx("qb.gilt", -0.48, sy + 1.54, ap_z - 1.06, 0.48, sy + 2.18, ap_z - 1.02, 0.02)
+	k.bx("qb.marble.w", -1.52, sy, ap_z - 1.46, 1.52, sy + 0.14, ap_z + 0.18, 0.02)
+	k.taper("qb.gilt.m", Parts.rect2(-1.38, ap_z - 1.36, 1.38, ap_z + 0.08), sy + 0.14, Parts.rect2(-1.22, ap_z - 1.28, 1.22, ap_z - 0.02), sy + 0.34, {"top": true})
+	k.taper("qb.lacq.r", Parts.rect2(-1.12, ap_z - 1.26, 1.12, ap_z - 0.10), sy + 0.34, Parts.rect2(-1.02, ap_z - 1.20, 1.02, ap_z - 0.16), sy + 0.84, {"top": true})
+	k.taper("qb.rug.go", Parts.rect2(-0.92, ap_z - 1.14, 0.92, ap_z - 0.20), sy + 0.84, Parts.rect2(-0.82, ap_z - 1.04, 0.82, ap_z - 0.28), sy + 1.02, {"top": true})
+	k.lathe_z("qb.rug.cr", Vector3(-0.76, sy + 1.12, ap_z - 0.96), 0.13, 1.52, 12, true)
+	# Low regal carved golden sovereign backrest (`top = sy + 2.02`, with delicate central lotus finial at `2.24` — leaves Damsel with Dulcimer `sy + 2.40..4.80` 100% unobstructed!)
+	k.bx("qb.gilt", -1.24, sy + 0.84, ap_z - 1.32, 1.24, sy + 1.88, ap_z - 1.12, 0.04)
+	k.taper("qb.gilt", Parts.rect2(-1.28, ap_z - 1.34, 1.28, ap_z - 1.10), sy + 1.88, Parts.rect2(-0.56, ap_z - 1.28, 0.56, ap_z - 1.14), sy + 2.10, {"top": true})
+	k.lathe("qb.gilt", PackedVector2Array([Vector2(0.24, sy + 2.08), Vector2(0.14, sy + 2.20), Vector2(0.05, sy + 2.34), Vector2(0.0, sy + 2.38)]), 12)
+	k.bx("qb.rug.cr", -1.00, sy + 1.00, ap_z - 1.12, 1.00, sy + 1.78, ap_z - 1.06, 0.01)
+	k.bx("qb.gilt", -0.50, sy + 1.24, ap_z - 1.06, 0.50, sy + 1.58, ap_z - 1.02, 0.02)
 	for sx: float in [-1.0, 1.0]:
-		# Sculpted curved golden dragon-scroll armrests & carved back-post lotus finials (`07`, `33` — zero blocky slab arms!)
-		k.lathe_at("qb.gilt", Vector2(sx * 1.02, ap_z - 1.22), PackedVector2Array([
-			Vector2(0.12, sy + 2.66), Vector2(0.09, sy + 2.86), Vector2(0.14, sy + 3.00), Vector2(0.04, sy + 3.24), Vector2(0.0, sy + 3.30),
+		# Sculpted curved golden dragon-scroll armrests & carved back-post lotus finials!
+		k.lathe_at("qb.gilt", Vector2(sx * 1.14, ap_z - 1.22), PackedVector2Array([
+			Vector2(0.12, sy + 1.78), Vector2(0.09, sy + 1.94), Vector2(0.14, sy + 2.04), Vector2(0.04, sy + 2.20), Vector2(0.0, sy + 2.26),
 		]), 10)
 		k.tube("qb.gilt", PackedVector3Array([
-			Vector3(sx * 0.96, sy + 1.54, ap_z - 1.18),
-			Vector3(sx * 0.98, sy + 1.46, ap_z - 0.68),
-			Vector3(sx * 0.98, sy + 1.38, ap_z - 0.22),
-			Vector3(sx * 0.95, sy + 1.24, ap_z - 0.10),
+			Vector3(sx * 1.06, sy + 1.48, ap_z - 1.18),
+			Vector3(sx * 1.08, sy + 1.42, ap_z - 0.68),
+			Vector3(sx * 1.08, sy + 1.34, ap_z - 0.22),
+			Vector3(sx * 1.05, sy + 1.22, ap_z - 0.10),
 		]), [0.092, 0.084, 0.078, 0.064], 10, true)
-		k.ball("qb.gilt", Vector3(sx * 0.95, sy + 1.24, ap_z - 0.08), 0.078, 10)
+		k.ball("qb.gilt", Vector3(sx * 1.05, sy + 1.22, ap_z - 0.08), 0.078, 10)
 		for sp_arm: float in [-0.92, -0.58, -0.24]:
-			k.prism("qb.lacq.r", Parts.reg_poly(8, 0.055, 0.0, Vector2(sx * 0.96, ap_z + sp_arm)), sy + 0.84, sy + 1.42)
-	k.sol_box(-1.38, sy, ap_z - 1.44, 1.38, sy + 3.16, ap_z + 0.14)
+			k.prism("qb.lacq.r", Parts.reg_poly(8, 0.055, 0.0, Vector2(sx * 1.06, ap_z + sp_arm)), sy + 0.84, sy + 1.38)
+	k.sol_box(-1.46, sy, ap_z - 1.44, 1.46, sy + 2.38, ap_z + 0.16)
 
 	# --- 5. ALL 8 DISTINCT PRISMARCH THRONE / DAIS ALCOVES ---
 	var seat_degs := [34.0, 70.0, 108.0, 144.0, 216.0, 252.0, 290.0, 326.0]
@@ -747,7 +741,7 @@ static func _build_council_chamber(k: Kit) -> void:
 		k.bx("qb.gilt", -0.09, -0.08, 0.70, 0.09, 0.06, 3.15, 0.01)
 		k.pop()
 
-	# PHYSICALLY CONSISTENT SINGLE-SUN TRUE PRISMATIC RAINBOW SHAFTS STRICTLY ANCHORED INSIDE VISIBLE STAINED-GLASS APERTURES (`05` Rainbow Temple: sapphire-violet + emerald-turquoise + ruby-gold refracted beams + vivid jewel floor caustics!)
+	# PHYSICALLY CONSISTENT SINGLE-SUN TRUE PRISMATIC RAINBOW SHAFTS STRICTLY ANCHORED INSIDE VISIBLE STAINED-GLASS APERTURES (`05` Rainbow Temple: clean center-of-window origins, zero cornice grazing!)
 	var sun_ray := Vector3(0.46, -1.00, 0.20).normalized()
 	var shaft_specs := [[6, "vi"], [7, "tq"]]
 	for ss: Array in shaft_specs:
@@ -756,12 +750,13 @@ static func _build_council_chamber(k: Kit) -> void:
 		var ang := float(sp) * PI * 0.25
 		var dx := sin(ang)
 		var dz := -cos(ang)
-		var top_c := Vector3(dx * (DRUM_R - 0.08), fy + DRUM_Y0 + 2.55, dz * (DRUM_R - 0.08))
+		# Pull beam origin cleanly inside the central stained-glass lancet pane (`DRUM_R - 0.42`, mid-glass height `DRUM_Y0 + 3.05`)!
+		var top_c := Vector3(dx * (DRUM_R - 0.42), fy + DRUM_Y0 + 3.05, dz * (DRUM_R - 0.42))
 		var t_hit := (fy + 0.06 - top_c.y) / sun_ray.y
 		var bot_c := top_c + sun_ray * t_hit
 		var perp := Vector3(-sun_ray.z, 0.0, sun_ray.x).normalized()
-		var w_top := 0.96
-		var w_bot := 1.72
+		var w_top := 0.86
+		var w_bot := 1.66
 		for cross_i in range(2):
 			var sv := perp if cross_i == 0 else Vector3(sun_ray.x, 0.0, sun_ray.z).normalized() * 0.46
 			var nrm := (top_c - bot_c).cross(sv).normalized()
@@ -815,7 +810,7 @@ static func _build_lights(root: Node3D, lights_out: Array) -> void:
 		var ba := float(bi) * PI * 0.5 + PI * 0.25
 		Parts.add_light(root, lights_out, Vector3(cos(ba) * 8.6, fy + 1.8, sin(ba) * 8.6), ember_c, 0.35, 2.4, 9.5, false, 1.72, 0.04)
 
-	# 4. 8 Order-tinted Prismarch Alcove accent pools (bathing each Order dais in its jewel hue!)
+	# 4. 8 Order-tinted Prismarch Alcove accent pools (`spec = 0.0` -> ZERO plastic specular hotspot on alcove back wall in `33`!)
 	var seat_degs := [34.0, 70.0, 108.0, 144.0, 216.0, 252.0, 290.0, 326.0]
 	for sp in range(8):
 		var ord_d: Dictionary = QbMats.ORDERS[sp]
@@ -823,7 +818,7 @@ static func _build_lights(root: Node3D, lights_out: Array) -> void:
 		var col := Color(gv.x, gv.y, gv.z).lerp(warm, 0.34)
 		var ang := deg_to_rad(float(seat_degs[sp]))
 		var pos := Vector3(sin(ang) * 12.2, fy + 3.4, -cos(ang) * 12.2)
-		Parts.add_light(root, lights_out, pos, col, 1.0, 2.4, 10.5, false, 1.72, 0.06)
+		Parts.add_light(root, lights_out, pos, col, 1.0, 2.4, 10.5, false, 1.72, 0.0)
 
 	# 5. Exterior Monumental Night Electrification: Ceremonial Stairs, Podium, Porticos, Xanadui Lintels & Tier Uplights!
 	for side_i in range(4):

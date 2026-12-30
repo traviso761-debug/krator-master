@@ -324,7 +324,7 @@ func setup_qiblai() -> void:
 	var fm := ShaderMaterial.new()
 	fm.shader = _qshader("qb_fire")
 	fm.set_shader_parameter("is_smoke", 0.0)
-	fm.set_shader_parameter("intensity", 3.6)
+	fm.set_shader_parameter("intensity", 2.75)
 	add("qb.flame", {"mat": fm, "lit": 1.0, "cast": false})
 	var smk := ShaderMaterial.new()
 	smk.shader = _qshader("qb_fire")
@@ -425,6 +425,9 @@ func setup_qiblai() -> void:
 		lm.set_shader_parameter("tint", lin(str(lspec[2])))
 		lm.set_shader_parameter("sway", float(lspec[3]))
 		lm.set_shader_parameter("back", float(lspec[4]))
+		lm.set_shader_parameter("night_mix", 0.0)
+		lm.set_shader_parameter("night_dim", 0.56 if str(lspec[0]) == "lf.lotus.blm" else 0.16)
+		_night_mats.append(lm)
 		add(str(lspec[0]), {"mat": lm, "cast": true})
 
 

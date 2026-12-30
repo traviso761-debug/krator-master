@@ -13,12 +13,12 @@ void fragment() {
 	if (k < 0.004) discard;
 	float ux = fract(UV.x);
 	float uy = clamp(UV.y, 0.0, 1.0);
-	float along = smoothstep(0.0, 0.24, uy) * smoothstep(1.0, 0.16, uy);
-	float core_fade = mix(0.84, 0.26, uy);
+	float along = smoothstep(0.0, 0.28, uy) * smoothstep(1.0, 0.18, uy);
+	float core_fade = mix(0.84, 0.24, uy);
 	float across = sin(ux * 3.14159265);
-	across = pow(max(across, 0.0), 3.0);
+	across = pow(max(across, 0.0), 3.6);
 	float vdot = abs(dot(normalize(NORMAL), normalize(VIEW)));
-	float edge = smoothstep(0.20, 0.70, vdot);
+	float edge = smoothstep(0.24, 0.78, vdot);
 	// True prismatic spectral band dispersion + drifting sacred incense dust motes (`05` Rainbow Temple!)
 	float rays = 0.82 + 0.18 * sin(ux * 18.8495 + uy * 2.2);
 	float mote = 0.84 + 0.16 * sin(ux * 37.0 + TIME * 0.45) * cos(uy * 29.0 - TIME * 0.30);

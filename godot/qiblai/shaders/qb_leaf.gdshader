@@ -10,6 +10,8 @@ uniform float pin = 1.0;
 uniform float sway = 0.022;
 uniform float back = 0.42;
 uniform float cut = 0.36;
+uniform float night_mix = 0.0;
+uniform float night_dim = 0.18;
 varying vec3 v_inst_col;
 varying float v_inst_seed;
 
@@ -43,9 +45,10 @@ void fragment() {
 	float edge_round = is_atlas ? (1.0 - smoothstep(0.62 + leaf_n, 1.02 + leaf_n, rd)) : 1.0;
 	float l = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722));
 	vec3 col = mix(vec3(l), t.rgb, sat) * tint * v_inst_col * (0.82 + 0.32 * h1(id + 5.0));
-	ALBEDO = col;
+	// Suppress botanical translucency & overly bright floral night pop cleanly under moonlight (`14` lotus blooms!)
+	ALBEDO = col * mix(1.0, 1.0 - night_dim, night_mix);
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
-	BACKLIGHT = col * back;
+	BACKLIGHT = col * back * (1.0 - night_mix * 0.90);
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.03;
 	ALPHA = t.a * mix(1.0, edge_round, 0.88);
