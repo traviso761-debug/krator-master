@@ -51,11 +51,11 @@ void fragment() {
 	// Outward face glows warmly from sanctuary fires/lamps at night (`04`, `02`); inward face (`06`) settles to realistic subtle sapphire planet-backlight through dark leaded glass!
 	vec3 jewel_day = pow(max(raw, vec3(0.001)), vec3(power_k));
 	vec3 jewel_night_ext = pow(max(raw, vec3(0.001)), vec3(power_k * 1.15)) * vec3(1.18, 0.94, 0.74);
-	vec3 jewel_night_int = pow(max(raw, vec3(0.001)), vec3(power_k * 1.35)) * vec3(0.46, 0.58, 0.88);
+	vec3 jewel_night_int = pow(max(raw, vec3(0.001)), vec3(power_k * 1.18)) * vec3(0.56, 0.72, 1.05);
 	vec3 jewel_night = mix(jewel_night_int, jewel_night_ext, is_exterior);
 	vec3 jewel = mix(jewel_day, jewel_night, night_mix);
 
-	float n_energy = mix(0.15, night_glow, is_exterior);
+	float n_energy = mix(0.38, night_glow, is_exterior);
 	float energy = mix(day_glow, n_energy, night_mix);
 	ALBEDO = mix(vec3(0.014, 0.012, 0.012), raw * mix(0.26, mix(0.06, 0.14, is_exterior), night_mix), glass);
 	EMISSION = jewel * energy * glass * sparkle;

@@ -28,25 +28,28 @@ void vertex() {
 void fragment() {
 	float id = floor(UV.x) + floor(v_inst_seed * 9.0);
 	vec2 u = vec2(clamp(fract(UV.x), 0.014, 0.986), clamp(UV.y, 0.014, 0.986));
-	vec2 c = floor(vec2(h1(id) * grid.x, h1(id + 17.0) * grid.y));
+	bool is_atlas = (grid.x > 1.5 || grid.y > 1.5);
+	vec2 c = is_atlas ? floor(vec2(h1(id) * grid.x, h1(id + 17.0) * grid.y)) : vec2(0.0);
+	// For 1x1 full sprig cards (cherry/violet/broadleaf), mirror half of cards horizontally for lush organic silhouette variety & ZERO cropped floating petals!
+	vec2 su = (!is_atlas && h1(id + 11.0) > 0.5) ? vec2(1.0 - u.x, u.y) : u;
 	vec2 gx = dFdx(vec2(UV.x, UV.y)) / grid;
 	vec2 gy = dFdy(vec2(UV.x, UV.y)) / grid;
 	float far = max(length(gx), length(gy)) * 1024.0;
 	float hold = min(1.0, 14.0 / max(far, 1e-3));
-	vec4 t = textureGrad(alb, (c + u) / grid, gx * hold, gy * hold);
-	// Soft feathered botanical edge breakup rounding outer leaf-card borders (kills rigid alpha-card edges & shiny plastic leaves in `10`, `17`, `29`!)
+	vec4 t = textureGrad(alb, (c + su) / grid, gx * hold, gy * hold);
+	// Soft feathered botanical edge breakup for 3x3 atlas tiles (1x1 branch sprigs already have clean natural organic silhouettes!)
 	float rd = length((u - vec2(0.5)) * vec2(2.02, 1.98));
 	float leaf_n = 0.12 * sin(u.x * 26.0 + id) * cos(u.y * 24.0 - id * 1.7);
-	float edge_round = 1.0 - smoothstep(0.62 + leaf_n, 1.02 + leaf_n, rd);
+	float edge_round = is_atlas ? (1.0 - smoothstep(0.62 + leaf_n, 1.02 + leaf_n, rd)) : 1.0;
 	float l = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722));
-	vec3 col = mix(vec3(l), t.rgb, sat) * tint * v_inst_col * (0.80 + 0.34 * h1(id + 5.0));
+	vec3 col = mix(vec3(l), t.rgb, sat) * tint * v_inst_col * (0.82 + 0.32 * h1(id + 5.0));
 	ALBEDO = col;
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	BACKLIGHT = col * back;
-	ROUGHNESS = 0.93;
-	SPECULAR = 0.04;
+	ROUGHNESS = 0.94;
+	SPECULAR = 0.03;
 	ALPHA = t.a * mix(1.0, edge_round, 0.88);
-	ALPHA_SCISSOR_THRESHOLD = max(cut - 0.14, 0.18);
+	ALPHA_SCISSOR_THRESHOLD = is_atlas ? max(cut - 0.14, 0.18) : 0.38;
 	ALPHA_ANTIALIASING_EDGE = 0.36;
 	ALPHA_TEXTURE_COORDINATE = UV / grid * vec2(textureSize(alb, 0)) * hold;
 }

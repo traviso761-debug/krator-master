@@ -64,11 +64,21 @@ func setup(host: Node3D, base_y: float) -> void:
 		[Vector3(-6.2, base_y + 0.1, 52.5), Vector3(-9.0, base_y + 0.1, 54.0), "town"],
 		[Vector3(14.5, base_y + 0.1, 56.5), Vector3(11.8, base_y + 0.1, 57.5), "monk_green"],
 		[Vector3(-18.5, base_y + 0.1, 57.0),Vector3(-15.0, base_y + 0.1, 58.2),"caravaneer"],
-		# South Cardinal Avenue under Parabolic Arch (visible in shots 10, 11!)
+		# Extra Kora Hero Prayer-Wheel devotees & conversing pilgrim pairs (`03`, `08`, `09`)!
+		[Vector3(-10.8, base_y + 0.1, 61.2),Vector3(-11.4, base_y + 0.1, 63.0),"monk_red"],
+		[Vector3(-13.8, base_y + 0.1, 60.2),Vector3(-14.6, base_y + 0.1, 62.2),"priest"],
+		[Vector3(10.8, base_y + 0.1, 60.4), Vector3(11.6, base_y + 0.1, 62.4), "monk_gold"],
+		[Vector3(-4.0, base_y + 0.1, 57.2), Vector3(-1.2, base_y + 0.1, 58.8), "town"],
+		[Vector3(4.5, base_y + 0.1, 56.0),  Vector3(7.2, base_y + 0.1, 57.6),  "monk_teal"],
+		[Vector3(18.5, base_y + 0.1, 52.0), Vector3(16.0, base_y + 0.1, 54.0), "monk_violet"],
+		# South Cardinal Avenue under Parabolic Arch (lively pilgrimage procession in `10`, `11`!)
 		[Vector3(-2.2, y_pr + 0.1, 198.0),  Vector3(-2.2, y_pr + 0.1, 178.0),  "monk_teal"],
 		[Vector3(2.4, y_pr + 0.1, 192.0),   Vector3(2.4, y_pr + 0.1, 170.0),   "monk_gold"],
 		[Vector3(-3.8, y_pr + 0.1, 184.0),  Vector3(-1.2, y_pr + 0.1, 162.0),  "town"],
 		[Vector3(1.6, y_pr + 0.1, 172.0),   Vector3(1.6, y_pr + 0.1, 152.0),   "priest"],
+		[Vector3(-0.8, y_pr + 0.1, 204.0),  Vector3(-1.4, y_pr + 0.1, 190.0),  "monk_red"],
+		[Vector3(3.4, y_pr + 0.1, 201.0),   Vector3(2.8, y_pr + 0.1, 186.0),   "caravaneer"],
+		[Vector3(-4.2, y_pr + 0.1, 195.0),  Vector3(-3.5, y_pr + 0.1, 181.0),  "monk_violet"],
 		# Saffron Parabolic Gate Approach (SPREAD WIDE ON OPPOSITE FLANKS — ZERO twin-monk stacking column in `18`/`19`!)
 		[Vector3(84.5, y_pr + 0.1, -96.5),  Vector3(90.5, y_pr + 0.1, -102.5), "monk_gold"],
 		[Vector3(99.5, y_pr + 0.1, -87.0),  Vector3(105.5, y_pr + 0.1, -93.0), "monk_red"],

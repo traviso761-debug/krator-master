@@ -123,13 +123,13 @@ func _sync_precinct_lighting(dt: float) -> void:
 	if sky != null and sky.env != null:
 		# Sky-coupled zero-night-glow invariant: volumetric fog NEVER self-emits at night!
 		sky.env.volumetric_fog_emission_energy = 0.0
-		# Crisp cool Himalayan cerulean aerial perspective haze (ZERO chalky grey-brown smog in `01`/`31`!)
+		# Crisp cool Himalayan cerulean aerial perspective by day; subtle planet-lit atmospheric mountain rim at night (kills black cardboard cutouts in `19`/`28` while keeping volumetric_fog_emission_energy == 0.0!)
 		sky.env.fog_enabled = true
 		sky.env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-		sky.env.fog_density = lerpf(0.00024, 0.00018, nf)
-		sky.env.fog_aerial_perspective = lerpf(0.76, 0.08, nf)
-		sky.env.fog_light_color = Color(0.56, 0.74, 0.96).lerp(Color(0.014, 0.026, 0.058), nf)
-		sky.env.fog_light_energy = lerpf(1.02, 0.06, nf)
+		sky.env.fog_density = lerpf(0.00024, 0.00022, nf)
+		sky.env.fog_aerial_perspective = lerpf(0.76, 0.14, nf)
+		sky.env.fog_light_color = Color(0.56, 0.74, 0.96).lerp(Color(0.055, 0.098, 0.195), nf)
+		sky.env.fog_light_energy = lerpf(1.02, 0.32, nf)
 		sky.env.fog_sun_scatter = lerpf(0.14, 0.0, nf)
 		# Soften daytime planet rings so they read as a faint icy atmospheric veil (not airplane contrails in `08`/`10`/`12`/`27`), full luminous silver at night!
 		if sky.get("mat") is ShaderMaterial and sky.get("preset") is Dictionary:
@@ -139,17 +139,17 @@ func _sync_precinct_lighting(dt: float) -> void:
 			var r_scale := lerpf(0.28, 1.0, nf)
 			smat.set_shader_parameter("uGRing", Vector3(float(rc_v[0]), float(rc_v[1]), float(rc_v[2])) * r_scale)
 			var np: Dictionary = (sky.get("preset") as Dictionary).get("night", {})
-			smat.set_shader_parameter("uNightK", Vector3(float(np.get("stars", 1.0)), float(np.get("nebula", 0.55)) * 0.16, float(np.get("galaxy", 0.55)) * 0.16))
-		# VELVETY COOL COBALT GAS-GIANT PLANETSHINE at night: rescues 60-75% #000 shadow crush in `02`/`04`/`14`/`19`/`24`/`28`–`30` so mountains, golden domes & trees read majestically under the huge sunlit giant without washing out white walls!
+			smat.set_shader_parameter("uNightK", Vector3(float(np.get("stars", 1.0)) * 0.86, float(np.get("nebula", 0.55)) * 0.14, float(np.get("galaxy", 0.55)) * 0.14))
+		# CALIBRATED GAS-GIANT PLANETSHINE AT NIGHT: lifts dark foliage, volcanic boulders (`28`), lawns (`19`, `29`), stele/lion (`04`) & mountains cleanly out of `#000` black crush into velvety moonlit sapphire!
 		if nf > 0.01:
-			sky.env.ambient_light_energy = lerpf(0.95, 0.34, nf)
-			sky.env.ambient_light_color = Color(0.20, 0.25, 0.34).lerp(Color(0.14, 0.22, 0.40), nf)
-			sky.env.ambient_light_sky_contribution = lerpf(0.86, 0.06, nf)
-			sky.env.tonemap_exposure = lerpf(1.02, 1.00, nf)
+			sky.env.ambient_light_energy = lerpf(0.95, 0.68, nf)
+			sky.env.ambient_light_color = Color(0.20, 0.25, 0.34).lerp(Color(0.18, 0.27, 0.46), nf)
+			sky.env.ambient_light_sky_contribution = lerpf(0.86, 0.18, nf)
+			sky.env.tonemap_exposure = lerpf(1.02, 1.04, nf)
 			if sky.get("shine") is DirectionalLight3D:
 				var sh := sky.get("shine") as DirectionalLight3D
-				sh.light_energy = lerpf(0.22, 0.30, nf)
-				sh.light_color = Color(0.56, 0.74, 1.0)
+				sh.light_energy = lerpf(0.22, 0.58, nf)
+				sh.light_color = Color(0.60, 0.80, 1.0)
 				sh.shadow_enabled = (nf > 0.08)
 		else:
 			sky.env.tonemap_exposure = 1.02
@@ -177,9 +177,10 @@ func _ready() -> void:
 	_setup_sky_and_roots(Vector2(922.0, 1595.0), 1.72, 16.4, 340.0)
 	if sky != null and sky.env != null:
 		sky.env.volumetric_fog_emission_energy = 0.0
-		sky.env.glow_intensity = 0.28
-		sky.env.glow_bloom = 0.038
-		sky.env.glow_hdr_luminance_cap = 5.0
+		sky.env.glow_intensity = 0.24
+		sky.env.glow_bloom = 0.022
+		sky.env.glow_hdr_threshold = 1.38
+		sky.env.glow_hdr_luminance_cap = 4.2
 		# Grounded interior/exterior contact-shadow SSAO (`05`–`07`, `21`, `33`, `34`) + deep mirror SSR for Lotus Pond & canals (`13`, `14`, `20`, `24`, `32`)!
 		sky.env.ssao_enabled = true
 		sky.env.ssao_radius = 1.45

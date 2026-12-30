@@ -111,7 +111,10 @@ static func _build_garden_wall(k: Kit, oid_a: String, oid_b: String, sp_a: int, 
 				if absf(pi) < 16.0:
 					Parts.framed_jali(k, Vector3(pi + 4.5, 0.82, -0.48), PI, 2.2, 0.96, "qb.jali", "qb.ashlar", 0.14)
 					Parts.framed_jali(k, Vector3(pi + 4.5, 0.82, 0.48), 0.0, 2.2, 0.96, "qb.jali", "qb.ashlar", 0.14)
-					Parts.shrub_tuft(k, "lf.fern", Vector3(pi, 0.02, -0.75), 0.78, pi)
+					Parts.shrub_tuft(k, "lf.fern", Vector3(pi, 0.02, -0.75), 0.86, pi)
+					Parts.shrub_tuft(k, "lf.green", Vector3(pi + 2.2, 0.02, -0.68), 0.72, pi * 1.4)
+				if int(absf(pi)) % 18 == 0:
+					Parts.wall_sconce(k, Vector3(pi, 1.55, -0.56), PI, "qb.lamp")
 			k.sol_box(-H, 0.0, -0.45, H, 2.42, 0.45)
 			k.pop()
 
@@ -391,13 +394,14 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
 	var warm := Color(1.0, 0.80, 0.44)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 3.8, 0.0), warm, 0.0, 5.4, 24.0, false, 1.48)
-	# Subtle warm rockery cascade accent & water-grazing bridge reflection lights (makes golden bridges shimmer across rippled night pond in `14`!)
-	Parts.add_light(nd, lights_out, Vector3(12.8, 1.4, 0.0), Color(0.84, 0.74, 0.56), 0.0, 0.65, 11.0, false, 1.75, 0.15)
-	Parts.add_light(nd, lights_out, Vector3(-11.5, 1.65, 0.0), warm, 0.0, 2.8, 16.0, false, 1.55, 0.45)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 1.65, -11.5), warm, 0.0, 2.8, 16.0, false, 1.55, 0.45)
-	Parts.add_light(nd, lights_out, Vector3(-7.2, 0.92, 5.2), Color(1.0, 0.78, 0.40), 0.0, 1.9, 15.0, false, 1.62, 0.85)
-	Parts.add_light(nd, lights_out, Vector3(5.2, 0.92, -7.2), Color(1.0, 0.78, 0.40), 0.0, 1.9, 15.0, false, 1.62, 0.85)
+	# Shadow-casting downward SpotLight inside the octagonal water pavilion (ZERO fiery orange light bleeding up onto the 8 exterior golden hip roof ribs in `14`!)
+	Parts.add_spot(nd, lights_out, Vector3(0.0, 4.10, 0.0), Vector3(0.0, 0.58, 0.0), warm, 0.0, 6.8, 15.0, 66.0, true)
+	# Subtle warm rockery cascade accent & physically grounded arched bridge lantern pools (`spec = 0.0` -> ZERO floating specular orbs reflecting in the dark foreground water of `14`!)
+	Parts.add_light(nd, lights_out, Vector3(12.8, 1.4, 0.0), Color(0.84, 0.74, 0.56), 0.0, 0.65, 11.0, false, 1.75, 0.0)
+	Parts.add_light(nd, lights_out, Vector3(-11.5, 1.75, 0.0), warm, 0.0, 2.4, 14.0, false, 1.58, 0.0)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 1.75, -11.5), warm, 0.0, 2.4, 14.0, false, 1.58, 0.0)
+	Parts.add_light(nd, lights_out, Vector3(-1.85, 1.15, -18.2), warm, 0.0, 1.6, 10.0, false, 1.68, 0.0)
+	Parts.add_light(nd, lights_out, Vector3(-18.2, 1.15, -1.85), warm, 0.0, 1.6, 10.0, false, 1.68, 0.0)
 	return int(st["tris"])
 
 

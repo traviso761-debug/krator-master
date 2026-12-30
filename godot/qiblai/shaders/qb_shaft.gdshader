@@ -13,16 +13,23 @@ void fragment() {
 	if (k < 0.004) discard;
 	float ux = fract(UV.x);
 	float uy = clamp(UV.y, 0.0, 1.0);
-	float along = smoothstep(0.0, 0.22, uy) * smoothstep(1.0, 0.18, uy);
-	float core_fade = mix(0.78, 0.20, uy);
+	float along = smoothstep(0.0, 0.24, uy) * smoothstep(1.0, 0.16, uy);
+	float core_fade = mix(0.84, 0.26, uy);
 	float across = sin(ux * 3.14159265);
-	across = pow(max(across, 0.0), 3.4);
+	across = pow(max(across, 0.0), 3.0);
 	float vdot = abs(dot(normalize(NORMAL), normalize(VIEW)));
-	float edge = smoothstep(0.18, 0.66, vdot);
-	float rays = 0.84 + 0.16 * sin(ux * 18.8495 + uy * 2.5);
-	float mote = 0.88 + 0.12 * sin(ux * 31.0 + TIME * 0.45) * cos(uy * 23.0 - TIME * 0.30);
+	float edge = smoothstep(0.20, 0.70, vdot);
+	// True prismatic spectral band dispersion + drifting sacred incense dust motes (`05` Rainbow Temple!)
+	float rays = 0.82 + 0.18 * sin(ux * 18.8495 + uy * 2.2);
+	float mote = 0.84 + 0.16 * sin(ux * 37.0 + TIME * 0.45) * cos(uy * 29.0 - TIME * 0.30);
+	vec3 prism_shift = vec3(
+		0.82 + 0.32 * sin(ux * 6.283 + 0.0),
+		0.82 + 0.32 * sin(ux * 6.283 + 2.094),
+		0.82 + 0.32 * sin(ux * 6.283 + 4.188)
+	);
+	vec3 spec_col = mix(beam_color, beam_color * prism_shift * 1.18, 0.42);
 	float a = along * core_fade * across * edge * rays * mote * k;
 	if (a < 0.003) discard;
-	ALBEDO = beam_color * 1.45;
-	ALPHA = clamp(a, 0.0, 0.15);
+	ALBEDO = spec_col * 1.65;
+	ALPHA = clamp(a, 0.0, 0.19);
 }

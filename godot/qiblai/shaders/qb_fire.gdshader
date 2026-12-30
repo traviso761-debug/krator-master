@@ -68,7 +68,7 @@ void fragment() {
 		float rad_d = abs(cx - spine) / max(w_allow, 0.08);
 		float radial = pow(clamp(1.0 - rad_d, 0.0, 1.0), 2.5) * smoothstep(0.86, 0.42, abs(cx));
 		float vfade = smoothstep(0.04, 0.28, uv.y) * pow(1.0 - smoothstep(0.28, 0.94, uv.y), 1.6);
-		float a = clamp(radial * vfade * smoothstep(0.32, 0.82, wisp_n) * view_fade * 0.24, 0.0, 0.24);
+		float a = clamp(radial * vfade * smoothstep(0.28, 0.78, wisp_n) * view_fade * 0.34, 0.0, 0.34);
 		// Tiny glowing amber ember sparks drifting upward in the thermal plume
 		vec2 sp_cell = vec2(uv.x * 9.0 + sin(uv.y * 6.0 - t * 0.7) * 0.6, uv.y * 12.0 - t * 1.6);
 		float sp_id = h21(floor(sp_cell) + vec2(seed * 19.0, pid * 7.0));

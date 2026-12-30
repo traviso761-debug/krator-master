@@ -181,7 +181,7 @@ func setup_qiblai() -> void:
 	add("qb.rock.slate", {"lib": "stone.basalt.polished", "tile": 2.2, "tint": "54585c", "macro_k": 0.52, "nscale": 0.88, "rough_mul": 0.94, "rough_min": 0.86, "spec": 0.10})
 	add("qb.plinth", {"lib": "stone.travertine", "tile": 2.6, "tint": "d8ccb4", "macro_k": 0.48, "nscale": 0.62, "rough_add": 0.24, "rough_min": 0.74, "spec": 0.18})
 	add("qb.sand", {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "d6b48a", "macro_k": 0.55, "nscale": 0.62, "rough_min": 0.70, "spec": 0.22})
-	add("qb.basalt", {"lib": "stone.basalt.polished", "tile": 2.2, "tint": "46484e", "macro_k": 0.35, "nscale": 0.28, "rough_mul": 0.86, "rough_min": 0.68, "spec": 0.22})
+	add("qb.basalt", {"lib": "stone.basalt.polished", "tile": 2.2, "tint": "9aa2ae", "macro_k": 0.42, "nscale": 0.48, "rough_mul": 0.88, "rough_min": 0.72, "spec": 0.18})
 	add("qb.wet", {"lib": "stone.ghat.wet", "tile": 2.0, "tint": "767c76", "macro_k": 0.5, "nscale": 0.85, "rough_mul": 0.38, "rough_min": 0.18, "spec": 0.56})
 	add("qb.marble.w", {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.7, "tint": "eee8dc", "rough_mul": 0.68, "rough_min": 0.48, "nscale": 0.16, "spec": 0.30})
 	add("qb.marble.matte", {"lib": "stone.travertine", "tile": 2.8, "turn_k": 0.5, "tint": "e2d8c4", "rough_mul": 0.94, "rough_min": 0.76, "nscale": 0.38, "spec": 0.15})
@@ -189,7 +189,7 @@ func setup_qiblai() -> void:
 	add("qb.alab", {"lib": "stone.alabaster", "tile": 1.8, "tint": "f2ead6", "rough_mul": 0.65, "nscale": 0.22})
 	add("qb.yeseria", {"lib": "stone.stucco.yeseria", "tile": 1.6, "tint": "ece3cf", "macro_k": 0.22, "nscale": 0.95})
 	add("qb.ganch", {"lib": "plaster.ganch.carved", "tile": 1.8, "tint": "f0e6d2", "macro_k": 0.22, "nscale": 0.92})
-	add("qb.gilt", {"lib": "metal.gold.sheet.beaten", "tile": 1.4, "metal": 0.88, "tint": "f8d062", "rough_mul": 0.65, "rough_add": 0.08, "nscale": 0.32, "macro_k": 0.18})
+	add("qb.gilt", {"lib": "metal.gold.sheet.beaten", "tile": 1.4, "metal": 0.85, "tint": "f4cc5e", "rough_mul": 0.76, "rough_add": 0.12, "rough_min": 0.26, "nscale": 0.34, "macro_k": 0.20})
 	add("qb.gilt.m", {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 0.82, "tint": "ecc052", "rough_mul": 0.75, "rough_add": 0.24, "nscale": 0.28, "macro_k": 0.2})
 	add("qb.copper", {"lib": "metal.copper.weathered.streaked", "tile": 1.8, "metal": 0.78, "tint": "d48454", "rough_mul": 0.78, "nscale": 0.42})
 	add("qb.mantra", {"lib": "metal.copper.mantra", "tile": 1.4, "metal": 0.74, "tint": "e2a458", "rough_mul": 0.62, "nscale": 0.68})
@@ -217,7 +217,7 @@ func setup_qiblai() -> void:
 	add("qb.linen", {"lib": "cloth.cotton.muslin", "tile": 1.2, "tint": "f4eee2", "rough_add": 0.35, "rough_min": 0.94, "spec": 0.04})
 	add("qb.jade.cloth", {"lib": "cloth.cotton.muslin", "tile": 1.2, "tint": "5c9074", "rough_add": 0.32, "rough_min": 0.90, "spec": 0.06})
 	add("qb.azure.cloth", {"lib": "cloth.blanket.azure", "tile": 1.4, "tint": "2c56a8", "rough_add": 0.30, "rough_min": 0.88, "spec": 0.06})
-	add("qb.roof.gilt", {"lib": "roof.scale.gilt", "tile": 0.84, "metal": 0.78, "tint": "eec04a", "rough_mul": 0.66, "nscale": 0.82})
+	add("qb.roof.gilt", {"lib": "roof.scale.gilt", "tile": 0.84, "metal": 0.74, "tint": "e8ba48", "rough_mul": 0.78, "rough_add": 0.12, "rough_min": 0.30, "nscale": 0.82})
 	add("qb.roof.tq", {"lib": "roof.tile.zsolnay.teal", "tile": 0.86, "metal": 0.04, "tint": "1c8682", "rough_mul": 0.72, "rough_min": 0.48, "nscale": 0.82, "spec": 0.34})
 	add("qb.roof.cel", {"lib": "roof.tile.celadon", "tile": 0.86, "metal": 0.08, "tint": "468864", "rough_mul": 0.50, "nscale": 0.84, "spec": 0.52})
 	add("qb.roof.slate", {"lib": "roof.scale.slate", "tile": 0.88, "tint": "445670", "rough_mul": 0.70, "nscale": 0.82})
@@ -403,24 +403,25 @@ func setup_qiblai() -> void:
 	rm.set_shader_parameter("gap", 0.34)
 	add("qb.raked", {"mat": rm})
 
-	# Botanical foliage cards (3x3 atlases, smooth alpha, rich natural Af-lowland Xanadu hues!)
+	# Botanical foliage cards (exact atlas grid per texture: 1x1 full sprig for cherry/violet/broadleaf -> ZERO floating cropped petals in `17`!; 3x3 atlas for ginkgo/white/tea/fern/reed/lotus!)
 	for lspec: Array in [
-		["lf.ginkgo", "card.ginkgo", "e6c446", 0.022, 0.42],
-		["lf.cherry", "card.blossom.cherry", "dc5c68", 0.022, 0.42],
-		["lf.white", "card.blossom.white", "f2eee2", 0.020, 0.42],
-		["lf.green", "card.broadleaf", "48823c", 0.022, 0.38],
-		["lf.cypress", "card.crop.tea", "2e6234", 0.014, 0.32],
-		["lf.willow", "card.broadleaf", "5c9448", 0.028, 0.42],
-		["lf.violet", "card.blossom.cherry", "925ec0", 0.022, 0.40],
-		["lf.tea", "card.crop.tea", "448038", 0.016, 0.35],
-		["lf.fern", "card.fern.porcelain", "448042", 0.018, 0.42],
-		["lf.reed", "card.reed", "628442", 0.030, 0.38],
-		["lf.lotus.pad", "card.lotus", "84a072", 0.004, 0.22],
-		["lf.lotus.blm", "card.lotus.bloom", "f4e6e2", 0.008, 0.38],
+		["lf.ginkgo", "card.ginkgo", "e6c446", 0.022, 0.42, Vector2(3.0, 3.0)],
+		["lf.cherry", "card.blossom.cherry", "e46878", 0.022, 0.44, Vector2(1.0, 1.0)],
+		["lf.white", "card.blossom.white", "f2eee2", 0.020, 0.42, Vector2(3.0, 3.0)],
+		["lf.green", "card.broadleaf", "4c8840", 0.022, 0.40, Vector2(1.0, 1.0)],
+		["lf.cypress", "card.crop.tea", "2e6234", 0.014, 0.32, Vector2(3.0, 3.0)],
+		["lf.willow", "card.broadleaf", "609a4c", 0.028, 0.42, Vector2(1.0, 1.0)],
+		["lf.violet", "card.blossom.cherry", "9e68cc", 0.022, 0.44, Vector2(1.0, 1.0)],
+		["lf.tea", "card.crop.tea", "448038", 0.016, 0.35, Vector2(3.0, 3.0)],
+		["lf.fern", "card.fern.porcelain", "448042", 0.018, 0.42, Vector2(3.0, 3.0)],
+		["lf.reed", "card.reed", "628442", 0.030, 0.38, Vector2(3.0, 3.0)],
+		["lf.lotus.pad", "card.lotus", "84a072", 0.004, 0.22, Vector2(3.0, 3.0)],
+		["lf.lotus.blm", "card.lotus.bloom", "f4e6e2", 0.008, 0.38, Vector2(3.0, 3.0)],
 	]:
 		var lm := ShaderMaterial.new()
 		lm.shader = _qshader("qb_leaf")
 		lm.set_shader_parameter("alb", tex(str(lspec[1]), "albedo"))
+		lm.set_shader_parameter("grid", lspec[5] as Vector2)
 		lm.set_shader_parameter("tint", lin(str(lspec[2])))
 		lm.set_shader_parameter("sway", float(lspec[3]))
 		lm.set_shader_parameter("back", float(lspec[4]))

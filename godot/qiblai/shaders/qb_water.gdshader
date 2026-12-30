@@ -73,11 +73,12 @@ void fragment() {
 	float ndv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 	float fres = clamp(0.04 + 0.96 * pow(1.0 - ndv, 3.8), 0.0, 1.0);
 	vec3 sky_day = mix(vec3(0.05, 0.14, 0.22), vec3(0.40, 0.54, 0.68), clamp(fres * 1.05, 0.0, 1.0));
-	vec3 sky_night = mix(vec3(0.002, 0.004, 0.009), vec3(0.008, 0.015, 0.028), fres);
+	// Authentic planet-lit starry midnight sapphire Fresnel (ZERO glowing neon water AND ZERO dead #000 pit in `24`!)
+	vec3 sky_night = mix(vec3(0.008, 0.016, 0.036), vec3(0.038, 0.068, 0.125), pow(fres, 0.82));
 	vec3 sky_refl = mix(sky_day, sky_night, night_mix);
 
-	vec3 deep = body_col * mix(0.68, 0.08, night_mix);
-	float cl = clarity * mix(0.85, 0.10, night_mix);
+	vec3 deep = body_col * mix(0.68, 0.26, night_mix);
+	float cl = clarity * mix(0.85, 0.22, night_mix);
 	vec3 water_col = mix(deep, under, cl * (1.0 - 0.72 * fres));
 
 	// Streaky falling cascade water sheets & aerated white splash froth by day -> dark moonlit cascade by night (ZERO glowing night waterfall!)

@@ -867,7 +867,7 @@ static func parabolic_voussoir_arch(k: Kit, pos: Vector3, yaw: float, span_half:
 		k.bx(trim_k, px - 1.18, arch_y0 - 0.14, -hd - 0.30, px + 1.18, arch_y0 + 0.12, hd + 0.30, 0.01)
 		k.bx("qb.gilt.m", px - 1.24, arch_y0 + 0.12, -hd - 0.32, px + 1.24, arch_y0 + 0.24, hd + 0.32, 0.01)
 	# Precompute smooth continuous radial curve knots (even segment count -> exact centered keystone!)
-	var n_seg := clampi(segs, 32, 40)
+	var n_seg := clampi(segs, 36, 44)
 	if n_seg % 2 == 1:
 		n_seg += 1
 	var v_in := 0.48
@@ -910,18 +910,39 @@ static func parabolic_voussoir_arch(k: Kit, pos: Vector3, yaw: float, span_half:
 	for ai in range(n_seg):
 		var is_key := (ai == mid_lo or ai == mid_hi)
 		var v_mat := "qb.plinth" if is_key else ("qb.cut.stone" if ai % 2 == 0 else "qb.marble.matte")
-		# Continuous smooth masonry arch voussoir wedge!
+		# 1. Continuous smooth masonry arch core (`-hd..+hd`)!
 		_arch_wedge(k, v_mat, p_in[ai], p_in[ai + 1], p_out[ai + 1], p_out[ai], -hd, hd, false)
-		# Continuous unbroken Order-colored intrados archivolt trim & continuous golden extrados drip moulding!
+		# 2. Raised alternating dressed-stone facade voussoir blocks casting crisp radial shadow joints (strictly flush with smooth intrados/extrados -> ZERO sawtooth overhangs!)
+		if not is_key and ai % 2 == 0 and ai > 1 and ai < n_seg - 2:
+			for fz_v: float in [-1.0, 1.0]:
+				var zv0 := fz_v * hd - (0.065 if fz_v < 0.0 else 0.0)
+				var zv1 := fz_v * hd + (0.065 if fz_v > 0.0 else 0.0)
+				_arch_wedge(k, "qb.ashlar", p_in[ai], p_in[ai + 1], p_out[ai + 1], p_out[ai], zv0, zv1, true)
+		# 3. Continuous unbroken Order-colored intrados archivolt trim & continuous golden extrados drip moulding!
 		_arch_wedge(k, trim_k, p_tr[ai], p_tr[ai + 1], p_in[ai + 1], p_in[ai], -hd - 0.05, hd + 0.05, false)
 		_arch_wedge(k, "qb.gilt.m", p_out[ai], p_out[ai + 1], p_gl[ai + 1], p_gl[ai], -hd - 0.07, hd + 0.07, false)
-	# Sculpted proud beveled central keystone boss crowning the apex cleanly!
-	var ka_in := p_in[mid_lo] - Vector2(0.0, 0.08)
-	var kb_in := p_in[mid_hi + 1] - Vector2(0.0, 0.08)
-	var ka_out := p_out[mid_lo] + Vector2(-0.04, 0.22)
-	var kb_out := p_out[mid_hi + 1] + Vector2(0.04, 0.22)
-	_arch_wedge(k, "qb.plinth", ka_in, kb_in, kb_out, ka_out, -hd - 0.14, hd + 0.14, true)
-	k.bx("qb.gilt", ka_out.x - 0.06, ka_out.y - 0.02, -hd - 0.17, kb_out.x + 0.06, ka_out.y + 0.10, hd + 0.17, 0.01)
+	# Stepped masonry spandrel haunch corbels structurally tying the lower arch extrados flanks into flanking gate towers (`10`, `11`, `18`, `19`)!
+	for sx_h: float in [-1.0, 1.0]:
+		var hx_in := sx_h * (span_half - 0.08)
+		var hx_out := sx_h * (span_half + 1.15)
+		k.bx("qb.ashlar", minf(hx_in, hx_out), arch_y0 + 0.24, -hd - 0.06, maxf(hx_in, hx_out), arch_y0 + arch_rise * 0.42, hd + 0.06, 0.02)
+		k.bx("qb.plinth", minf(hx_in, hx_out) - 0.05, arch_y0 + arch_rise * 0.42, -hd - 0.12, maxf(hx_in, hx_out) + 0.05, arch_y0 + arch_rise * 0.42 + 0.26, hd + 0.12, 0.02)
+	# Sculpted proud beveled central keystone strictly flush on the intrados underside (ZERO white downward block poking through dark teal intrados in `10`/`11`!)
+	# Projects cleanly on front & back facade faces + carved gilded upper crown + forged-bronze underside lantern rosette boss!
+	var ka_in := p_in[mid_lo]
+	var kb_in := p_in[mid_hi + 1]
+	var ka_out := p_out[mid_lo] + Vector2(-0.04, 0.24)
+	var kb_out := p_out[mid_hi + 1] + Vector2(0.04, 0.24)
+	for fz_k: float in [-1.0, 1.0]:
+		var zk0 := fz_k * hd - (0.16 if fz_k < 0.0 else 0.0)
+		var zk1 := fz_k * hd + (0.16 if fz_k > 0.0 else 0.0)
+		_arch_wedge(k, "qb.plinth", ka_in, kb_in, kb_out, ka_out, zk0, zk1, true)
+	k.bx("qb.gilt", ka_out.x - 0.06, ka_out.y - 0.02, -hd - 0.18, kb_out.x + 0.06, ka_out.y + 0.10, hd + 0.18, 0.01)
+	# Ornate forged-bronze lantern suspension rosette seated cleanly on the arch intrados soffit center!
+	var apex_in_y := p_tr[mid_hi].y
+	k.lathe_at("qb.bronze", Vector2(0.0, 0.0), PackedVector2Array([
+		Vector2(0.32, apex_in_y + 0.02), Vector2(0.28, apex_in_y - 0.06), Vector2(0.14, apex_in_y - 0.14), Vector2(0.07, apex_in_y - 0.22),
+	]), 12)
 	k.pop()
 
 
@@ -937,7 +958,7 @@ static func barrel_bridge_arch(k: Kit, pos: Vector3, yaw: float, span_half: floa
 		k.bx("qb.ashlar", px - 0.72, y_spring - 1.35, -hd - 0.15, px + 0.72, y_spring - 0.12, hd + 0.15, 0.03)
 		k.bx("qb.plinth", px - 0.86, y_spring - 0.12, -hd - 0.22, px + 0.86, y_spring + 0.20, hd + 0.22, 0.02)
 		k.bx("b." + oid, px - 0.90, y_spring + 0.20, -hd - 0.24, px + 0.90, y_spring + 0.38, hd + 0.24, 0.01)
-	var n_seg := clampi(segs, 32, 40)
+	var n_seg := clampi(segs, 36, 44)
 	if n_seg % 2 == 1:
 		n_seg += 1
 	var y_base := y_spring + 0.36
@@ -987,22 +1008,30 @@ static func barrel_bridge_arch(k: Kit, pos: Vector3, yaw: float, span_half: floa
 			if absf(sp_b.x - sp_a.x) > 0.02:
 				k.quad("qb.ashlar", Vector3(sp_a.x, sp_a.y, hd - 0.04), Vector3(sp_b.x, sp_b.y, hd - 0.04), Vector3(top_b.x, top_b.y, hd - 0.04), Vector3(top_a.x, top_a.y, hd - 0.04), Vector3.BACK)
 				k.quad("qb.ashlar", Vector3(sp_b.x, sp_b.y, -hd + 0.04), Vector3(sp_a.x, sp_a.y, -hd + 0.04), Vector3(top_a.x, top_a.y, -hd + 0.04), Vector3(top_b.x, top_b.y, -hd + 0.04), Vector3.FORWARD)
-		# 3. Proud sculpted radial archivolt face voussoirs + continuous Order intrados & gilt extrados moldings on both bridge facades!
+		# 3. Bold sculpted alternating radial stone voussoir face blocks with crisp recessed radial reveal joints (`23`, `25`, `26`, `27`!)
+		var is_alt := (ai % 2 == 0)
+		var v_face_mat := "qb.cut.stone" if is_alt else "qb.plinth"
+		var proj_z := 0.28 if is_alt else 0.11
+		var vi_a := p_in[ai].lerp(p_in[ai + 1], 0.05 if is_alt else 0.0)
+		var vi_b := p_in[ai + 1].lerp(p_in[ai], 0.05 if is_alt else 0.0)
+		var vo_a := p_out[ai].lerp(p_out[ai + 1], 0.05 if is_alt else 0.0)
+		var vo_b := p_out[ai + 1].lerp(p_out[ai], 0.05 if is_alt else 0.0)
 		for fz_s: float in [-1.0, 1.0]:
-			var z0_f := fz_s * hd - (0.16 if fz_s < 0.0 else 0.02)
-			var z1_f := fz_s * hd + (0.16 if fz_s > 0.0 else 0.02)
-			_arch_wedge(k, v_mat, p_in[ai], p_in[ai + 1], p_out[ai + 1], p_out[ai], z0_f, z1_f, false)
-			_arch_wedge(k, "b." + oid, p_tr[ai], p_tr[ai + 1], p_in[ai + 1], p_in[ai], z0_f - 0.04, z1_f + 0.04, false)
-			_arch_wedge(k, "qb.gilt.m", p_out[ai], p_out[ai + 1], p_gl[ai + 1], p_gl[ai], z0_f - 0.04, z1_f + 0.04, false)
-	# Sculpted proud bridge keystone boss on both facades
-	var ka_in := p_in[mid_lo] - Vector2(0.0, 0.08)
-	var kb_in := p_in[mid_hi + 1] - Vector2(0.0, 0.08)
-	var ka_out := p_out[mid_lo] + Vector2(-0.04, 0.18)
-	var kb_out := p_out[mid_hi + 1] + Vector2(0.04, 0.18)
+			var z0_f := fz_s * hd - (proj_z if fz_s < 0.0 else 0.02)
+			var z1_f := fz_s * hd + (proj_z if fz_s > 0.0 else 0.02)
+			_arch_wedge(k, v_face_mat, vi_a, vi_b, vo_b, vo_a, z0_f, z1_f, true)
+			_arch_wedge(k, "b." + oid, p_tr[ai], p_tr[ai + 1], p_in[ai + 1], p_in[ai], fz_s * hd - (0.20 if fz_s < 0.0 else 0.02), fz_s * hd + (0.20 if fz_s > 0.0 else 0.02), false)
+			_arch_wedge(k, "qb.gilt.m", p_out[ai], p_out[ai + 1], p_gl[ai + 1], p_gl[ai], fz_s * hd - (0.22 if fz_s < 0.0 else 0.02), fz_s * hd + (0.22 if fz_s > 0.0 else 0.02), false)
+	# Sculpted proud triple-stepped bridge keystone boss on both facades (`23`, `25`, `26`, `27`!)
+	var ka_in := p_in[mid_lo] - Vector2(0.0, 0.04)
+	var kb_in := p_in[mid_hi + 1] - Vector2(0.0, 0.04)
+	var ka_out := p_out[mid_lo] + Vector2(-0.06, 0.24)
+	var kb_out := p_out[mid_hi + 1] + Vector2(0.06, 0.24)
 	for fz_k: float in [-1.0, 1.0]:
-		var zk0 := fz_k * hd - (0.24 if fz_k < 0.0 else 0.02)
-		var zk1 := fz_k * hd + (0.24 if fz_k > 0.0 else 0.02)
-		_arch_wedge(k, "qb.plinth", ka_in, kb_in, kb_out, ka_out, zk0, zk1, true)
+		var zk0 := fz_k * hd - (0.30 if fz_k < 0.0 else 0.02)
+		var zk1 := fz_k * hd + (0.30 if fz_k > 0.0 else 0.02)
+		_arch_wedge(k, "qb.ashlar", ka_in, kb_in, kb_out, ka_out, zk0, zk1, true)
+		k.bx("qb.gilt", ka_out.x - 0.06, ka_out.y - 0.04, zk0 - 0.03, kb_out.x + 0.06, ka_out.y + 0.08, zk1 + 0.03, 0.01)
 	k.pop()
 
 

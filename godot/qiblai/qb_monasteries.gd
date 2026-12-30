@@ -356,9 +356,9 @@ static func _build_cloister_range(k: Kit, cx: float, y0: float, cz: float, run_l
 				k.bx("qb.timber", xa, 0.20, hd - 0.12, xb, 1.24, hd - 0.02, 0.0)
 				k.bx("qb.timber.r", xa, 1.24, hd - 0.16, xb, 1.34, hd - 0.02, 0.0)
 				var mx := (xa + xb) * 0.5
-				# Framed botanical medicine hanging tapestry + wall-mounted wood apothecary herb shelf with celadon jars!
+				# Framed turquoise-and-gold botanical haft-rangi ceramic medallion (NO unbroken Earth-Buddhist wheel!) + wall-mounted wood apothecary herb shelf!
 				k.bx("qb.timber.r", mx - 1.15, 2.05, hd - 0.12, mx + 1.15, 3.65, hd - 0.02, 0.01)
-				k.panel("qb.mural.temple", Vector3(mx + 0.98, 2.18, hd - 0.14), Vector3(mx - 0.98, 2.18, hd - 0.14),
+				k.panel("qb.haft", Vector3(mx + 0.98, 2.18, hd - 0.14), Vector3(mx - 0.98, 2.18, hd - 0.14),
 					Vector3(mx - 0.98, 3.52, hd - 0.14), Vector3(mx + 0.98, 3.52, hd - 0.14), Vector3.FORWARD)
 				k.bx("qb.timber", mx - 1.10, 1.34, hd - 0.42, mx + 1.10, 1.44, hd - 0.04, 0.01)
 				for j_off: float in [-0.72, 0.0, 0.72]:
@@ -371,13 +371,15 @@ static func _build_cloister_range(k: Kit, cx: float, y0: float, cz: float, run_l
 			var ex := sx * (hl - 0.08)
 			k.bx("qb.timber", ex - 0.05, 0.02, -hd + 0.12, ex + 0.05, 1.24, hd - 0.12, 0.0)
 			k.bx("qb.timber.r", ex - 0.07, 1.24, -hd + 0.12, ex + 0.07, 1.34, hd - 0.12, 0.0)
-		# Carved dark-timber doorway architrave trims recessed cleanly flush with wall depth (zero protruding frame mismatch!)
+		# Stepped beveled carved dark-timber doorway architrave trims & gilded corner rosettes (`21`!)
 		for d_frac: float in [0.28, 0.72]:
 			var dx := hl - run_len * d_frac
 			for s: float in [-1.0, 1.0]:
-				k.bx("qb.timber.r", dx + s * 1.66 - 0.11, 0.0, hd - 0.04, dx + s * 1.66 + 0.11, 3.20, hd + 0.68, 0.01)
-			k.bx("qb.timber.r", dx - 1.88, 3.08, hd - 0.06, dx + 1.88, 3.30, hd + 0.70, 0.01)
-			k.bx("qb.gilt.m", dx - 1.80, 3.30, hd - 0.02, dx + 1.80, 3.38, hd + 0.66, 0.01)
+				k.bx("qb.timber.r", dx + s * 1.66 - 0.14, 0.0, hd - 0.08, dx + s * 1.66 + 0.14, 3.26, hd + 0.70, 0.02)
+				k.bx("qb.timber", dx + s * 1.82 - 0.08, 0.0, hd - 0.10, dx + s * 1.82 + 0.08, 3.30, hd + 0.72, 0.015)
+				k.bx("qb.gilt.m", dx + s * 1.74 - 0.11, 3.12, hd - 0.12, dx + s * 1.74 + 0.11, 3.32, hd + 0.04, 0.01)
+			k.bx("qb.timber.r", dx - 1.96, 3.08, hd - 0.10, dx + 1.96, 3.32, hd + 0.72, 0.02)
+			k.bx("qb.gilt.m", dx - 2.00, 3.32, hd - 0.11, dx + 2.00, 3.42, hd + 0.74, 0.015)
 		# 6 Carved Timber Ceiling Cross-Beams seated cleanly INTO both side walls + Warm Frosted Electric Pendant Lamps!
 		for bi in range(6):
 			var bx := -hl + 2.8 + float(bi) * ((run_len - 5.6) / 5.0)
@@ -402,9 +404,9 @@ static func _build_cloister_range(k: Kit, cx: float, y0: float, cz: float, run_l
 			k.bx("qb.timber.r", ex_w - 0.08, 1.34, -1.65, ex_w + 0.08, 4.35, 1.65, 0.02)
 			var px_m := ex_w - esgn * 0.10
 			if esgn < 0.0:
-				k.panel("qb.mural.temple", Vector3(px_m, 1.62, 1.36), Vector3(px_m, 1.62, -1.36), Vector3(px_m, 4.08, -1.36), Vector3(px_m, 4.08, 1.36), n_in)
+				k.panel("qb.damsel", Vector3(px_m, 1.62, 1.36), Vector3(px_m, 1.62, -1.36), Vector3(px_m, 4.08, -1.36), Vector3(px_m, 4.08, 1.36), n_in)
 			else:
-				k.panel("qb.mural.temple", Vector3(px_m, 1.62, -1.36), Vector3(px_m, 1.62, 1.36), Vector3(px_m, 4.08, 1.36), Vector3(px_m, 4.08, -1.36), n_in)
+				k.panel("qb.damsel", Vector3(px_m, 1.62, -1.36), Vector3(px_m, 1.62, 1.36), Vector3(px_m, 4.08, 1.36), Vector3(px_m, 4.08, -1.36), n_in)
 			var t0 := minf(ex_w, ex_w - esgn * 0.84)
 			var t1 := maxf(ex_w, ex_w - esgn * 0.84)
 			k.bx("qb.timber", t0, 0.02, -1.35, t1, 0.96, 1.35, 0.02)
@@ -561,24 +563,25 @@ static func _build_diagonal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 				k.bx("qb.order.blue", rx - 2.06, wing_ry + 1.05, rz - 2.66, rx + 2.06, wing_ry + 1.38, rz + 2.66, 0.01)
 				Parts.gilt_hip_roof(k, rx, wing_ry + 1.4, rz, 4.4, 5.4, 1.15, "qb.roof.slate", 0.35)
 
-		# 2. Towering 5-Tier Banco Toron Spire (cobalt-blue banded, bristling with timber torons, gilt spire!)
+		# 2. Broad 3-Tier Stepped Tibetan-Saffron Banco Toron Archive Stupa Pavilion (wide terraced base, timber torons, flat-eaved slate & gilt canopy + Broken Wheel finial — ZERO minaret silhouette in `18`/`19`!)
 		var tx := 11.4
 		var tz := 13.5
 		var ty := py
-		for tier_v: Array in [[4.2, 3.2], [3.5, 3.0], [2.8, 2.8], [2.1, 2.6], [1.4, 2.2]]:
+		for tier_v: Array in [[5.8, 3.2], [4.5, 2.9], [3.3, 2.6]]:
 			var tw: float = tier_v[0]
 			var th: float = tier_v[1]
 			Parts.battered_cube(k, "qb.banco", tx, ty, tz, tw, th, tw, 0.04)
-			k.bx("qb.order.blue", tx - tw * 0.5 - 0.06, ty + th - 0.42, tz - tw * 0.5 - 0.06, tx + tw * 0.5 + 0.06, ty + th - 0.08, tz + tw * 0.5 + 0.06, 0.01)
+			k.bx("qb.order.blue", tx - tw * 0.5 - 0.06, ty + th - 0.44, tz - tw * 0.5 - 0.06, tx + tw * 0.5 + 0.06, ty + th - 0.08, tz + tw * 0.5 + 0.06, 0.01)
 			for side_t in range(4):
 				var ta := float(side_t) * PI * 0.5
 				k.push(k.at(Vector3(tx, ty + th * 0.48, tz), ta))
-				for u: float in [-tw * 0.28, 0.0, tw * 0.28]:
-					k.bx("qb.timber", u - 0.07, -0.07, tw * 0.45, u + 0.07, 0.07, tw * 0.5 + 0.65, 0.01)
+				for u: float in [-tw * 0.30, 0.0, tw * 0.30]:
+					k.bx("qb.timber", u - 0.08, -0.08, tw * 0.45, u + 0.08, 0.08, tw * 0.5 + 0.62, 0.01)
 				k.pop()
 			ty += th
-		k.taper("qb.gilt", Parts.reg_poly(12, 0.58, 0.0, Vector2(tx, tz)), ty, Parts.reg_poly(12, 0.06, 0.0, Vector2(tx, tz)), ty + 1.85, {"smooth": true})
-		k.ball("qb.gilt", Vector3(tx, ty + 2.0, tz), 0.26, 10)
+		# Broad hipped archive bell canopy & canonical Broken Wheel finial crowning the stepped toron (NOT a slender conical minaret!)
+		var tor_top := Parts.gilt_hip_roof(k, tx, ty, tz, 4.0, 4.0, 1.55, "qb.roof.slate", 0.62)
+		Parts.wheel_finial(k, Vector3(tx, tor_top, tz), 0.0, 0.68)
 
 		# 3. Twin Cylindrical Drum Halls flanking the courtyard with Slate Cones & Glowing Electric Porch Lanterns!
 		for sx: float in [-1.0, 1.0]:
@@ -620,13 +623,15 @@ static func _build_diagonal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 				k.bx("qb.timber.r", rx - 2.65, wing_ry + 2.28, rz - 0.12, rx + 2.65, wing_ry + 2.46, rz + 0.12, 0.01)
 			for sl_x: float in [-2.2, -1.1, 0.0, 1.1, 2.2]:
 				k.bx("qb.timber", rx + sl_x - 0.08, wing_ry + 2.46, -12.2, rx + sl_x + 0.08, wing_ry + 2.58, 13.2, 0.01)
-			# Rich lush canopy of overhanging emerald tea vines & jasmine leaves blanketing the pergola trellis rafters!
-			for vz: float in [-10.8, -7.6, -4.4, -1.2, 2.0, 5.2, 8.4, 11.6]:
+			# Rich lush canopy of overhanging emerald tea vines & jasmine leaves blanketing the pergola trellis rafters (kept cleanly clear of mid-wing celadon hip roof z = -3.7..+4.7 -> ZERO leaves poking through roof tiles in `22`!)
+			for vz: float in [-10.8, -7.6, -4.8, 5.8, 8.6, 11.4]:
 				for vx_v: float in [-1.95, 0.0, 1.95]:
 					var l_key := "lf.tea" if int(absf(vz + vx_v)) % 2 == 0 else "lf.green"
-					Parts.shrub_tuft(k, l_key, Vector3(rx + vx_v, wing_ry + 2.18, vz), 1.68, vz * 0.7 + vx_v)
+					Parts.shrub_tuft(k, l_key, Vector3(rx + vx_v, wing_ry + 2.18, vz), 1.56, vz * 0.7 + vx_v)
 				# Trailing courtyard-edge vines cascading below the trellis eaves!
-				Parts.shrub_tuft(k, "lf.fern", Vector3(rx - sx * 2.35, wing_ry + 1.48, vz), 1.18, vz * 1.1)
+				Parts.shrub_tuft(k, "lf.fern", Vector3(rx - sx * 2.35, wing_ry + 1.48, vz), 1.12, vz * 1.1)
+			# Sweeping overhanging celadon-tiled tea-gallery hip roofs crowning mid-wing terrace (`22` — unmistakably differentiates Green Tea's silhouette from White Hospital `20`!)
+			Parts.gilt_hip_roof(k, rx, wing_ry + 2.52, 0.5, 5.2, 8.4, 1.45, "qb.roof.cel", 0.72)
 			k.bx("qb.plank", rx - 2.0, wing_ry + 0.82, -10.5, rx + 2.0, wing_ry + 0.92, 11.5, 0.01)
 			k.bx("qb.tea", rx - 1.85, wing_ry + 0.92, -10.2, rx + 1.85, wing_ry + 1.18, 11.2, 0.02)
 		# Woven wicker tea-harvest baskets & celadon tea-storage jars along the courtyard picking walk!
@@ -714,6 +719,9 @@ static func _build_diagonal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 				k.bx("qb.gilt", -seg * 0.5, -0.06, -0.05, seg * 0.5, 0.06, 0.05, 0.01)
 				k.pop()
 			k.pop()
+		# Slender gilded polar axis shaft passing mechanically through the glowing celestial core sphere from outer ring to outer ring (`24`!)
+		var ax_dir := Vector3(0.0, 0.76, 0.65).normalized()
+		k.tube("qb.gilt", PackedVector3Array([arm_c - ax_dir * 1.48, arm_c + ax_dir * 1.48]), 0.042, 8, true)
 		k.ball("g.bl", arm_c, 0.24, 10)
 		# East wing roof: Open 4-Column Bronze-and-Lapis Starlight Lantern Cupolas FURNISHED with Brass Celestial Globes & Pedestals!
 		var erx := H - 3.75
@@ -736,16 +744,20 @@ static func _build_diagonal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 		k.bx("t.bl", -8.04, py + 0.12, 1.16, 8.04, py + 0.42, 1.98, 0.01)
 		k.bx("t.bl", -8.04, py + 0.12, 13.22, 8.04, py + 0.42, 14.04, 0.01)
 		k.flat("qb.water.bl", Parts.rect2(-7.50, 1.70, 7.50, 13.50), py + 0.38, true)
-		# Delicate gilded brass submerged astrolabe rings + gentle floating glowing lotus lanterns (NO raw glowing LED hexagons!)
+		# Four warm corner bronze lantern bollards framing the cobalt reflecting pool (`24` -> illuminates water edge & inlaid brass astrolabe rings!)
+		for b_sx: float in [-1.0, 1.0]:
+			for b_sz: float in [1.6, 13.6]:
+				Parts.garden_bollard_lamp(k, Vector3(b_sx * 7.6, py + 0.54, b_sz), 0.0, "qb.star.glow")
+		# Delicate gilded brass astrolabe rings + gentle floating glowing lotus lanterns (NO raw glowing LED hexagons!)
 		var pc := Vector2(0.0, 7.6)
-		k.band("qb.gilt.m", Parts.reg_poly(32, 3.65, 0.0, pc), Parts.reg_poly(32, 3.45, 0.0, pc), py + 0.388, true)
-		k.band("qb.gilt.m", Parts.reg_poly(24, 1.75, 0.0, pc), Parts.reg_poly(24, 1.58, 0.0, pc), py + 0.388, true)
-		k.ball("qb.star.glow", Vector3(pc.x, py + 0.48, pc.y), 0.16, 10)
+		k.band("qb.gilt", Parts.reg_poly(32, 3.72, 0.0, pc), Parts.reg_poly(32, 3.42, 0.0, pc), py + 0.392, true)
+		k.band("qb.gilt", Parts.reg_poly(24, 1.82, 0.0, pc), Parts.reg_poly(24, 1.56, 0.0, pc), py + 0.392, true)
+		k.ball("qb.star.glow", Vector3(pc.x, py + 0.50, pc.y), 0.18, 10)
 		for si in range(6):
 			var sa := float(si) * TAU / 6.0 + 0.3
-			var spt := pc + Vector2(cos(sa) * 3.55, sin(sa) * 3.55)
-			Parts.lotus_pad(k, Vector3(spt.x, py + 0.392, spt.y), 0.28, sa)
-			k.ball("qb.star.glow", Vector3(spt.x, py + 0.46, spt.y), 0.11, 8)
+			var spt := pc + Vector2(cos(sa) * 3.56, sin(sa) * 3.56)
+			Parts.lotus_pad(k, Vector3(spt.x, py + 0.396, spt.y), 0.28, sa)
+			k.ball("qb.star.glow", Vector3(spt.x, py + 0.48, spt.y), 0.13, 8)
 		# Real flat circular V-notched green lotus pads & blue-moon lotus blooms around pool edges!
 		for li in range(16):
 			var a := float(li) * 2.39996
@@ -856,26 +868,23 @@ static func _build_diagonal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 			k.bx("qb.timber.r", wx - 1.50, py + 0.48, bz - 0.72, wx - 1.40, py + 1.26, bz + 0.72, 0.02)
 			k.taper("qb.timber.r", Parts.rect2(wx - 1.52, bz - 0.70, wx - 1.38, bz + 0.70), py + 1.26, Parts.rect2(wx - 1.50, bz - 0.36, wx - 1.40, bz + 0.36), py + 1.46, {"top": true})
 			k.bx("qb.timber.r", wx + 1.38, py + 0.48, bz - 0.72, wx + 1.48, py + 0.86, bz + 0.72, 0.02)
-			# Soft sculpted mattress + plump rounded-end cotton pillows (lathed smooth ellipsoid -> ZERO flat dark-blue end-caps in `21`!) + draped sage quilt with soft folds!
-			k.taper("qb.linen", Parts.rect2(wx - 1.38, bz - 0.72, wx + 1.34, bz + 0.72), py + 0.50, Parts.rect2(wx - 1.30, bz - 0.65, wx + 1.28, bz + 0.65), py + 0.77, {"top": true})
-			for pz_p: float in [-0.33, 0.33]:
-				k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5).scaled(Vector3(1.0, 0.44, 1.0)), Vector3(wx - 1.06, py + 0.80, bz + pz_p)))
-				k.lathe("qb.linen", PackedVector2Array([
-					Vector2(0.0, -0.27), Vector2(0.14, -0.24), Vector2(0.22, -0.14), Vector2(0.24, 0.0),
-					Vector2(0.22, 0.14), Vector2(0.14, 0.24), Vector2(0.0, 0.27),
-				]), 16)
+			# Soft sculpted mattress + smooth flat-bottomed half-dome linen pillows (ny >= 0 everywhere -> ZERO boxy facets & ZERO dark crescent shadow underside in `21`!)
+			k.taper("qb.linen", Parts.rect2(wx - 1.38, bz - 0.72, wx + 1.34, bz + 0.72), py + 0.50, Parts.rect2(wx - 1.32, bz - 0.66, wx + 1.28, bz + 0.66), py + 0.78, {"top": true})
+			var pil_prof := PackedVector2Array([
+				Vector2(0.24, 0.00), Vector2(0.23, 0.04), Vector2(0.18, 0.09), Vector2(0.10, 0.12), Vector2(0.0, 0.13),
+			])
+			for pz_p: float in [-0.32, 0.32]:
+				k.push(Transform3D(Basis.from_scale(Vector3(1.0, 1.0, 1.22)), Vector3(wx - 1.05, py + 0.77, bz + pz_p)))
+				k.lathe("qb.linen", pil_prof, 16)
 				k.pop()
-			# Soft multi-tiered contoured sage-jade quilt draping naturally over mattress sides + subtle draped blanket fold & turned-back white linen sheet!
-			k.taper("qb.jade.cloth", Parts.rect2(wx - 0.56, bz - 0.76, wx + 1.36, bz + 0.76), py + 0.56, Parts.rect2(wx - 0.52, bz - 0.71, wx + 1.32, bz + 0.71), py + 0.82, {"top": false})
-			k.taper("qb.jade.cloth", Parts.rect2(wx - 0.52, bz - 0.71, wx + 1.32, bz + 0.71), py + 0.82, Parts.rect2(wx - 0.40, bz - 0.56, wx + 1.22, bz + 0.56), py + 0.90, {"top": true})
-			k.taper("qb.linen", Parts.rect2(wx - 0.66, bz - 0.74, wx - 0.36, bz + 0.74), py + 0.78, Parts.rect2(wx - 0.60, bz - 0.66, wx - 0.42, bz + 0.66), py + 0.92, {"top": true})
-			# Soft lathed closed-end ochre wool bolster roll (ZERO flat dark circle end-caps in `21`!)
-			k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(wx + 1.04, py + 0.94, bz)))
-			k.lathe("qb.rug.go", PackedVector2Array([
-				Vector2(0.0, -0.58), Vector2(0.085, -0.56), Vector2(0.115, -0.48), Vector2(0.118, 0.0),
-				Vector2(0.115, 0.48), Vector2(0.085, 0.56), Vector2(0.0, 0.58),
-			]), 16)
-			k.pop()
+			# Smooth softly draped sage-jade quilted coverlet (REMOVED corrugated metal-like ridges!) + smooth tucked linen turnover sheet!
+			k.taper("qb.jade.cloth", Parts.rect2(wx - 0.56, bz - 0.78, wx + 1.38, bz + 0.78), py + 0.52, Parts.rect2(wx - 0.50, bz - 0.72, wx + 1.32, bz + 0.72), py + 0.82, {"top": false})
+			k.taper("qb.jade.cloth", Parts.rect2(wx - 0.50, bz - 0.72, wx + 1.32, bz + 0.72), py + 0.82, Parts.rect2(wx - 0.36, bz - 0.56, wx + 1.18, bz + 0.56), py + 0.88, {"top": true})
+			k.taper("qb.linen", Parts.rect2(wx - 0.68, bz - 0.74, wx - 0.36, bz + 0.74), py + 0.78, Parts.rect2(wx - 0.60, bz - 0.68, wx - 0.44, bz + 0.68), py + 0.89, {"top": true})
+			# Smooth cylindrical woven ochre-gold foot bolster seated flush onto quilt with turned cedar end-caps (`21` -> ZERO triangular prism with dark underside!)
+			k.tube("qb.rug.go", PackedVector3Array([Vector3(wx + 1.04, py + 0.90, bz - 0.52), Vector3(wx + 1.04, py + 0.90, bz + 0.52)]), 0.11, 14, true)
+			for b_end: float in [-0.53, 0.53]:
+				k.ball("qb.timber.r", Vector3(wx + 1.04, py + 0.90, bz + b_end), 0.06, 8)
 			# Bedside medicine table with ceramic pitcher, herb cup & woven bedside mat!
 			var sz_st := bz + 1.20
 			k.bx("qb.timber", wx - 1.38, py, sz_st - 0.30, wx - 0.72, py + 0.60, sz_st + 0.30, 0.015)
@@ -942,11 +951,11 @@ static func _build_diagonal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 	var gv: Vector3 = QbMats.ORDERS[sp]["glow"]
 	var ord_col := Color(gv.x, gv.y, gv.z).lerp(Color(1.0, 0.80, 0.44), 0.52)
 	var warm := Color(1.0, 0.80, 0.44)
-	# Downward-aimed front step spotlight (keeps entry stairs warmly lit with ZERO upward light bleeding onto the rooftop wheel finial in `24`/`30`!)
+	# Downward-aimed front step, main hall & portico SpotLights (ZERO fiery orange light bleeding upward through opaque roofs onto exterior golden hip ridges in `30`!)
 	Parts.add_spot(nd, lights_out, Vector3(0.0, py + 4.4, H + 4.2), Vector3(0.0, py, H + 2.4), warm, 0.0, 4.2, 52.0, 11.5, false)
-	Parts.add_light(nd, lights_out, Vector3(0.0, py + 4.0, 6.5), ord_col, 0.0, 3.0, 17.5, false, 1.65)
-	Parts.add_light(nd, lights_out, Vector3(0.0, py + 5.8, -15.5), warm, 2.2, 5.0, 24.0, false, 1.48)
-	Parts.add_light(nd, lights_out, Vector3(0.0, py + 3.4, -7.2), Color(1.0, 0.78, 0.40), 1.4, 3.8, 16.0, false, 1.50)
+	Parts.add_light(nd, lights_out, Vector3(0.0, py + 3.4, 6.5), ord_col, 0.0, 2.8, 16.0, false, 1.65)
+	Parts.add_spot(nd, lights_out, Vector3(0.0, py + 6.4, -15.5), Vector3(0.0, py, -15.5), warm, 2.4, 5.4, 18.0, 68.0, false)
+	Parts.add_spot(nd, lights_out, Vector3(0.0, py + 4.2, -5.8), Vector3(0.0, py, -5.8), Color(1.0, 0.78, 0.40), 1.6, 4.2, 13.0, 64.0, false)
 	if sp == 7:
 		# Place ALL 3 shadow-casting West Wing Patient Ward lights cleanly BELOW the hanging bronze lantern finials (`y = py + 3.55`, hood bottom is `py + 4.11`!) -> ZERO dark oval ceiling beam smudge + crisp lacy jali shadows (`21`)!
 		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 3.55, -8.5), Color(1.0, 0.85, 0.56), 2.4, 4.6, 16.5, true, 1.48, 0.12)
@@ -958,19 +967,19 @@ static func _build_diagonal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 			Parts.add_light(nd, lights_out, Vector3(21.8, py + 3.8, ez_l), Color(1.0, 0.84, 0.56), 2.0, 4.2, 17.0, false, 1.50, 0.12)
 		Parts.add_light(nd, lights_out, Vector3(0.0, py + 1.8, 8.0), Color(0.95, 0.84, 0.62), 0.0, 2.8, 14.0, false, 1.58, 0.10)
 	elif sp == 5:
-		# Soft baffled pool + hero grazing accents on the foreground brass armillary sphere AND slotted brass observatory dome (`24`!)
-		Parts.add_light(nd, lights_out, Vector3(0.0, py + 2.2, 7.6), Color(0.46, 0.72, 1.0), 0.0, 2.8, 18.0, false, 1.62, 0.06)
-		Parts.add_light(nd, lights_out, Vector3(0.0, py + 2.9, -5.8), Color(1.0, 0.78, 0.42), 0.0, 2.8, 16.0, false, 1.62, 0.04)
-		Parts.add_light(nd, lights_out, Vector3(-(H - 3.75) + 2.8, wing_ry + 4.4, 3.8), Color(0.95, 0.86, 0.66), 0.0, 3.8, 18.0, false, 1.54, 0.16)
-		Parts.add_light(nd, lights_out, Vector3(0.0, py + 14.8, -9.8), Color(0.84, 0.90, 1.0), 0.0, 4.6, 22.0, false, 1.52, 0.18)
+		# Soft sapphire courtyard pool illumination + brass armillary & slotted observatory dome grazing accents (`24`!)
+		Parts.add_light(nd, lights_out, Vector3(0.0, py + 2.8, 7.6), Color(0.56, 0.78, 1.0), 0.0, 4.4, 22.0, false, 1.50, 0.14)
+		Parts.add_light(nd, lights_out, Vector3(0.0, py + 2.9, -5.8), Color(1.0, 0.78, 0.42), 0.0, 3.2, 16.0, false, 1.58, 0.04)
+		Parts.add_light(nd, lights_out, Vector3(-(H - 3.75) + 2.8, wing_ry + 4.4, 3.8), Color(0.98, 0.86, 0.62), 0.0, 4.6, 19.0, false, 1.50, 0.18)
+		Parts.add_light(nd, lights_out, Vector3(0.0, py + 14.8, -9.8), Color(0.84, 0.90, 1.0), 0.0, 4.8, 22.0, false, 1.52, 0.18)
 	elif sp == 1:
 		# Warm golden inner threshold + gentle upward grazing spots illuminating Saffron's iconic cobalt-banded parabolic arch crown & twin pylons (`19`!)
-		Parts.add_light(nd, lights_out, Vector3(0.0, py + 3.6, 19.5), Color(1.0, 0.72, 0.32), 0.0, 4.6, 22.0, false, 1.52, 0.08)
-		Parts.add_light(nd, lights_out, Vector3(0.0, py + 4.2, 10.0), Color(1.0, 0.74, 0.34), 0.0, 3.8, 22.0, false, 1.55, 0.08)
+		Parts.add_light(nd, lights_out, Vector3(0.0, py + 3.6, 19.5), Color(1.0, 0.74, 0.36), 0.0, 5.2, 24.0, false, 1.50, 0.08)
+		Parts.add_light(nd, lights_out, Vector3(0.0, py + 4.2, 10.0), Color(1.0, 0.74, 0.34), 0.0, 4.2, 22.0, false, 1.55, 0.08)
 		Parts.add_light(nd, lights_out, Vector3(-10.5, py + 4.5, 4.0), ord_col, 0.0, 3.4, 22.0, false, 1.55, 0.08)
 		for sx_up: float in [-4.8, 4.8]:
-			Parts.add_spot(nd, lights_out, Vector3(sx_up, py + 1.4, H + 5.6), Vector3(sx_up * 0.45, py + 8.6, H + 1.35),
-				Color(1.0, 0.80, 0.46), 0.0, 4.2, 18.0, 44.0, false)
+			Parts.add_spot(nd, lights_out, Vector3(sx_up, py + 1.4, H + 6.2), Vector3(sx_up * 0.35, py + 9.4, H + 1.35),
+				Color(1.0, 0.82, 0.48), 0.0, 8.6, 28.0, 58.0, false)
 		for sx_sc: float in [-18.5, 18.5]:
 			Parts.add_light(nd, lights_out, Vector3(sx_sc, py + 3.5, H + 1.2), Color(1.0, 0.74, 0.34), 0.0, 2.2, 11.5, false, 1.68, 0.06)
 	else:
@@ -1037,7 +1046,8 @@ static func _build_cardinal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 				for bx_v: float in [-11.5, -5.8, 0.0, 5.8, 11.5]:
 					k.taper("qb.ashlar", Parts.rect2(bx_v - 0.65, -0.06, bx_v + 0.65, 0.62), 0.0, Parts.rect2(bx_v - 0.42, -0.06, bx_v + 0.42, 0.34), 5.25, {"top": true})
 				for mx_v: float in [-10.0, -7.2, -4.4, -1.6, 1.6, 4.4, 7.2, 10.0]:
-					k.bx("qb.ashlar", mx_v - 0.72, 5.18, -0.78, mx_v + 0.72, 6.05, 0.14, 0.02)
+					k.bx("qb.ashlar", mx_v - 0.72, 5.18, -0.78, mx_v + 0.72, 5.92, 0.14, 0.035)
+					k.taper("qb.plinth", Parts.rect2(mx_v - 0.78, -0.82, mx_v + 0.78, 0.18), 5.92, Parts.rect2(mx_v - 0.64, -0.68, mx_v + 0.64, 0.04), 6.14, {"top": true})
 				for ls_x: float in [-8.6, -2.9, 2.9, 8.6]:
 					k.bx("qb.ashlar", ls_x - 0.36, 2.35, -0.02, ls_x + 0.36, 4.05, 0.18, 0.01)
 					k.bx("qb.lacq.k", ls_x - 0.11, 2.52, 0.04, ls_x + 0.11, 3.88, 0.22, 0.0)

@@ -352,33 +352,33 @@ func build(host: Node3D) -> void:
 				var cp := nrm * rr_c + tan_v * (s * 22.0)
 				try_add_lot.call("qiblai", "qb_chorten", 0, cp.x, cp.y, a, 0.9, true)
 
-	# --- 3C. DENSE PARTY-WALL NESTED BLOCKS (Prime-hashed varied selection -> ZERO identical side-by-side clones!) ---
+	# --- 3C. DENSE PARTY-WALL NESTED BLOCKS (ZERO blank windowless boxes -> richly articulated Tibetan-Xanadui townhouses, teahouses & bazaars in `01`, `31`, `32`!) ---
 	var ring_rows := [
 		# Inner Rich Ring (inside Inner Ring Wall ±272): dense double-row frontage wrapping the enclosed courtyard gardens!
-		{"half": 242.0, "face_in": true,  "u_max": 224.0, "pool": [
-			["xanadu", "xa_mod_rich", 0], ["xanadu", "xa_saffron_house", 0], ["xanadu", "xa_teahouse", 0],
-			["qiblai", "qb_row_rich", 0], ["xanadu", "xa_shops", 0], ["xanadu", "xa_mod_rich", 1],
-			["xanadu", "xa_granary", 0],  ["xanadu", "xa_mid_b", 0], ["xanadu", "xa_mod_middle", 0]]},
-		{"half": 260.0, "face_in": false, "u_max": 224.0, "pool": [
-			["xanadu", "xa_saffron_house", 0], ["xanadu", "xa_mod_rich", 1], ["xanadu", "xa_mid_b", 0],
-			["xanadu", "xa_teahouse", 0], ["xanadu", "xa_mod_middle", 0], ["qiblai", "qb_row_poor", 0],
-			["xanadu", "xa_granary", 0],  ["xanadu", "xa_shops", 0], ["xanadu", "xa_mod_rich", 0]]},
+		{"half": 242.0, "face_in": true,  "u_max": 226.0, "pool": [
+			["xanadu", "xa_saffron_house", 0], ["xanadu", "xa_teahouse", 0], ["xanadu", "xa_mod_rich", 2],
+			["xanadu", "xa_shops", 0], ["xanadu", "xa_mod_rich", 0], ["xanadu", "xa_mid_b", 0],
+			["xanadu", "xa_mod_middle", 0], ["xanadu", "xa_mod_rich", 1]]},
+		{"half": 260.0, "face_in": false, "u_max": 226.0, "pool": [
+			["xanadu", "xa_saffron_house", 0], ["xanadu", "xa_teahouse", 0], ["xanadu", "xa_mid_b", 0],
+			["xanadu", "xa_shops", 0], ["xanadu", "xa_mod_middle", 0], ["xanadu", "xa_mod_rich", 3],
+			["xanadu", "xa_poor_c", 0], ["xanadu", "xa_mod_rich", 1]]},
 		# Middle Artisan & Merchant Ring (outside Inner Ring Wall ±272 -> Ring Street 332): tightly woven 3-row blocks!
-		{"half": 292.0, "face_in": true,  "u_max": 284.0, "pool": [
-			["xanadu", "xa_saffron_house", 0], ["xanadu", "xa_mod_middle", 0], ["xanadu", "xa_teahouse", 0],
-			["xanadu", "xa_poor_c", 0], ["qiblai", "qb_row_poor", 0], ["xanadu", "xa_shops", 0],
-			["xanadu", "xa_granary", 0], ["xanadu", "xa_mod_poor", 0]]},
-		{"half": 307.0, "face_in": true,  "u_max": 296.0, "pool": [
-			["xanadu", "xa_mod_middle", 0],["xanadu", "xa_saffron_house", 0],["xanadu", "xa_poor_c", 0],
-			["xanadu", "xa_teahouse", 0], ["qiblai", "qb_row_poor", 0], ["xanadu", "xa_mid_b", 0],
-			["xanadu", "xa_workshop", 0], ["xanadu", "xa_mod_poor", 0], ["xanadu", "xa_granary", 0]]},
-		{"half": 322.0, "face_in": false, "u_max": 308.0, "pool": [
+		{"half": 292.0, "face_in": true,  "u_max": 286.0, "pool": [
+			["xanadu", "xa_saffron_house", 0], ["xanadu", "xa_teahouse", 0], ["xanadu", "xa_shops", 0],
+			["xanadu", "xa_mod_middle", 0], ["xanadu", "xa_poor_c", 0], ["xanadu", "xa_poor_b", 0],
+			["xanadu", "xa_mid_b", 0], ["xanadu", "xa_mod_poor", 0]]},
+		{"half": 307.0, "face_in": false, "u_max": 298.0, "pool": [
+			["xanadu", "xa_teahouse", 0], ["xanadu", "xa_saffron_house", 0], ["xanadu", "xa_poor_c", 0],
+			["xanadu", "xa_shops", 0], ["xanadu", "xa_poor_b", 0], ["xanadu", "xa_mid_b", 0],
+			["xanadu", "xa_mod_middle", 0], ["xanadu", "xa_mod_poor", 0]]},
+		{"half": 322.0, "face_in": false, "u_max": 310.0, "pool": [
 			["xanadu", "xa_poor_a", 0], ["xanadu", "xa_mod_poor", 1], ["xanadu", "xa_saffron_house", 0],
-			["xanadu", "xa_mod_middle", 0], ["qiblai", "qb_row_poor", 0], ["xanadu", "xa_workshop", 0],
+			["xanadu", "xa_mod_middle", 0], ["xanadu", "xa_mid_b", 0], ["xanadu", "xa_shops", 0],
 			["xanadu", "xa_poor_c", 0],   ["xanadu", "xa_teahouse", 0], ["xanadu", "xa_poor_b", 0]]},
 		# Outer Wall Quarters (Ring Street 332 <-> Outer Fortified Wall 365): dense terraced artisan quarters!
-		{"half": 344.0, "face_in": true,  "u_max": 334.0, "pool": [
-			["xanadu", "xa_mod_poor", 1], ["qiblai", "qb_row_poor", 0], ["xanadu", "xa_poor_c", 0],
+		{"half": 344.0, "face_in": true,  "u_max": 336.0, "pool": [
+			["xanadu", "xa_mod_poor", 1], ["xanadu", "xa_mid_b", 0], ["xanadu", "xa_poor_c", 0],
 			["xanadu", "xa_poor_a", 0], ["xanadu", "xa_saffron_house", 0], ["xanadu", "xa_mod_poor", 0],
 			["xanadu", "xa_poor_b", 0], ["xanadu", "xa_teahouse", 0]]},
 	]
@@ -412,23 +412,23 @@ func build(host: Node3D) -> void:
 					var w_lot := float(dm[0])
 					var p2 := nrm * half + tan_v * u
 					var ry := (a + PI) if face_in else a
-					if try_add_lot.call(kit, key, v_idx, p2.x, p2.y, ry, 0.55, true):
+					if try_add_lot.call(kit, key, v_idx, p2.x, p2.y, ry, 0.35, true):
 						last_key = key
-						u += w_lot + 1.05
-					elif last_key != "xa_saffron_house" and try_add_lot.call("xanadu", "xa_saffron_house", 0, p2.x, p2.y, ry, 0.45, true):
+						u += w_lot + 0.55
+					elif last_key != "xa_saffron_house" and try_add_lot.call("xanadu", "xa_saffron_house", 0, p2.x, p2.y, ry, 0.30, true):
 						last_key = "xa_saffron_house"
-						u += 15.0
-					elif last_key != "xa_poor_c" and try_add_lot.call("xanadu", "xa_poor_c", 0, p2.x, p2.y, ry, 0.45, true):
+						u += 14.5
+					elif last_key != "xa_poor_c" and try_add_lot.call("xanadu", "xa_poor_c", 0, p2.x, p2.y, ry, 0.30, true):
 						last_key = "xa_poor_c"
-						u += 15.0
-					elif last_key != "xa_mod_poor" and try_add_lot.call("xanadu", "xa_mod_poor", int(abs(slot_i * 3 + side_i)) % 6, p2.x, p2.y, ry, 0.45, true):
+						u += 14.5
+					elif last_key != "xa_mod_poor" and try_add_lot.call("xanadu", "xa_mod_poor", int(abs(slot_i * 3 + side_i)) % 6, p2.x, p2.y, ry, 0.30, true):
 						last_key = "xa_mod_poor"
-						u += 13.0
-					elif last_key != "qb_row_poor" and try_add_lot.call("qiblai", "qb_row_poor", 0, p2.x, p2.y, ry, 0.40, true):
+						u += 12.5
+					elif last_key != "qb_row_poor" and try_add_lot.call("qiblai", "qb_row_poor", 0, p2.x, p2.y, ry, 0.25, true):
 						last_key = "qb_row_poor"
-						u += 8.4
+						u += 7.8
 					else:
-						u += 9.5
+						u += 8.2
 					slot_i += 1
 				else:
 					u += 9.0
@@ -571,6 +571,19 @@ func build(host: Node3D) -> void:
 		k_oil.taper("qb.iron", Parts.reg_poly(12, 1.35, 0.0, Vector2(-526.0, fl_z)), fy_o, Parts.reg_poly(12, 0.58, 0.0, Vector2(-526.0, fl_z)), fy_o + 18.5, {"top": true})
 		Parts.flame_plume(k_oil, Vector3(-526.0, fy_o + 18.5, fl_z), 2.8, 5.2, true)
 		Parts.add_light(oil_root, precinct.lights, Vector3(-526.0, fy_o + 20.5, fl_z), Color(1.0, 0.52, 0.14), 0.0, 9.5, 65.0, false, 1.38, 0.15)
+	# Visible cast-iron surface oil pipeline linking the refinery tank battery straight toward Qiblai's West Gate depot (`01`, `31`!)
+	for pz_pipe: float in [-4.5, 4.5]:
+		k_oil.bx("qb.iron", -518.0, oy + 1.1, pz_pipe - 0.32, -372.0, oy + 1.72, pz_pipe + 0.32, 0.02)
+		for px_sup: float in [-500.0, -470.0, -440.0, -410.0, -382.0]:
+			k_oil.bx("qb.ashlar", px_sup - 0.45, oy - 0.2, pz_pipe - 0.55, px_sup + 0.45, oy + 1.15, pz_pipe + 0.55, 0.01)
+	# Mountain-Fed Elevated Stone Sacred Aqueduct Canal entering Qiblai from the North Himalayan Foothills (hydrological source for Lotus Pond & Chahar-Baghs in `01`, `31`!)
+	var aq_x := 196.0
+	k_oil.bx("qb.ashlar", aq_x - 2.6, BASE_Y - 0.6, -540.0, aq_x + 2.6, BASE_Y + 4.8, -214.0, 0.04)
+	k_oil.bx("qb.wet", aq_x - 2.2, BASE_Y + 4.8, -540.0, aq_x - 1.65, BASE_Y + 5.75, -214.0, 0.02)
+	k_oil.bx("qb.wet", aq_x + 1.65, BASE_Y + 4.8, -540.0, aq_x + 2.2, BASE_Y + 5.75, -214.0, 0.02)
+	k_oil.flat("qb.water.flow", Parts.rect2(aq_x - 1.70, -540.0, aq_x + 1.70, -214.0), BASE_Y + 5.45, true)
+	for aq_z: float in [-520.0, -480.0, -440.0, -400.0, -340.0, -300.0, -255.0]:
+		k_oil.bx("qb.plinth", aq_x - 3.1, BASE_Y - 0.6, aq_z - 1.8, aq_x + 3.1, BASE_Y + 5.1, aq_z + 1.8, 0.03)
 	k_oil.build(oil_root, precinct.mats, static_body, 1)
 
 	var still_y := float(host.call("height_at", -490.0, -12.0))
