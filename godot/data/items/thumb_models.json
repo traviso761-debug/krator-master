@@ -16,7 +16,9 @@
     "jade": "nephrite_weregild_crate",
     "circuit_glass": "etched_logic_circuit_board_case",
     "whale_oil": "ord_beacon_oil_ewer",
-    "ship_timber": "naval_spar_ship_timber_cradle"
+    "ship_timber": "naval_spar_ship_timber_cradle",
+    "yarn": "golden_sea_byssus_skein_bale",
+    "livestock": "ironwood_arena_beast_cage"
   },
   "items": {
     "medkit": "apothecary_antiscurvy_chest",
