@@ -12,6 +12,8 @@ extends RefCounted
 
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
+const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
+const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const XaShapeBody := preload("res://xanadu/xa_shape_body.gd")
 const STILL_SHADER := preload("res://shaders/water_still.gdshader")
 
@@ -20,6 +22,7 @@ const LL_KITS_DIR := "res://data/lower-lake-survey/kits"
 const CUT_META_PATH := "res://data/lower-lake-survey/gihon-cut-ground.json"
 const CUT_BIN_PATH := "res://data/lower-lake-survey/gihon-cut-ground.bin"
 const LAKE_LVL := -780.48
+const HEIR_PAVILION_XZ := Vector2(426.0, 1079.7)
 
 var laid: Dictionary = {}
 var cut_meta: Dictionary = {}
@@ -185,9 +188,65 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	way_lots.append_array(lll)
 	st["ways"] = XsLakeTownBuild.build_ways(parent, ways, h_fn, way_lots)
 	st["lamps"] = _build_street_lamps(parent, laid.get("lamps", []) as Array, h_fn)
+	st["heir_pavilion"] = _build_heirs_pavilion(parent, h_fn)
 	st["build_ms"] = Time.get_ticks_msec() - t0
 	stats = st
 	return st
+
+
+static func heir_pavilion_prop_records(datum_m: float, floor_y: float = NAN) -> Array:
+	var hx := HEIR_PAVILION_XZ.x
+	var hz := HEIR_PAVILION_XZ.y
+	var py := (datum_m + 52.45 if is_nan(floor_y) else floor_y) + 0.03
+	return [
+		{"key": "xanadu_court_peacock_throne", "x": hx + 4.4, "y": py, "z": hz, "ry": -PI * 0.5, "room": "gh.hall.heir", "place": "gh.hall.heir"},
+		{"key": "xanadu_court_council_table", "x": hx - 0.6, "y": py, "z": hz, "ry": PI * 0.5, "room": "gh.hall.heir", "place": "gh.hall.heir"},
+		{"key": "xanadu_common_bench", "x": hx - 1.75, "y": py, "z": hz, "ry": PI * 0.5, "room": "gh.hall.heir", "place": "gh.hall.heir"},
+		{"key": "xanadu_common_bench", "x": hx + 0.55, "y": py, "z": hz, "ry": -PI * 0.5, "room": "gh.hall.heir", "place": "gh.hall.heir"},
+		{"key": "xanadu_court_hearth", "x": hx + 3.2, "y": py, "z": hz - 4.8, "ry": 0.0, "room": "gh.hall.heir", "place": "gh.hall.heir"},
+		{"key": "xanadu_court_hearth", "x": hx - 2.8, "y": py, "z": hz + 4.8, "ry": PI, "room": "gh.hall.heir", "place": "gh.hall.heir"},
+		{"key": "xanadu_court_dowry_chest", "x": hx + 4.4, "y": py, "z": hz + 5.2, "ry": PI, "room": "gh.hall.heir", "place": "gh.hall.heir"},
+		{"key": "xanadu_court_lamp", "x": hx - 4.8, "y": py, "z": hz - 4.4, "ry": 0.0, "room": "gh.hall.heir", "place": "gh.hall.heir"},
+		{"key": "xanadu_court_lamp", "x": hx - 4.8, "y": py, "z": hz + 4.4, "ry": 0.0, "room": "gh.hall.heir", "place": "gh.hall.heir"},
+	]
+
+
+func _build_heirs_pavilion(parent: Node3D, h_fn: Callable) -> int:
+	var hx := HEIR_PAVILION_XZ.x
+	var hz := HEIR_PAVILION_XZ.y
+	var heir_y := float(h_fn.call(hx, hz)) + 0.45
+	var pav_root := Node3D.new()
+	pav_root.name = "HeirsAudiencePavilion"
+	pav_root.position = Vector3(hx, heir_y, hz)
+	pav_root.rotation.y = -PI * 0.5
+	parent.add_child(pav_root)
+	var wall_body := StaticBody3D.new()
+	wall_body.name = "HeirPavilionWalls"
+	pav_root.add_child(wall_body)
+	var mats := XaPbrMaterials.get_palette()
+	var hst := XaInteriorBuilder.build_hall(pav_root, wall_body, {
+		"name": "HeirsPavilion",
+		"origin": Vector3.ZERO,
+		"w": 14.0, "d": 16.0, "h": 6.2, "plinth_depth": 4.8,
+		"cols_x": 4, "cols_z": 4,
+		"back_wall": "north", "step_sides": ["south"], "side_wainscot": true, "roof_tiers": 2,
+		"floor_mat": "marble_floor", "plinth_mat": "ashlar_plinth", "pillar_mat": "marble_wall",
+		"wall_mat": "ganch_plaster", "mural_mat": "temple_mural", "beam_mat": "carved_wood",
+		"soffit_mat": "temple_coffer", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
+		"dado_mat": "yeseria_trim", "carpet_mat": "crimson_carpet",
+	}, mats)
+	var floor_body := XaShapeBody.new()
+	floor_body.name = "HeirPavilionFloor"
+	parent.add_child(floor_body)
+	var fb := BoxShape3D.new()
+	fb.size = Vector3(16.72, 4.86, 14.72)
+	floor_body.call("queue_shape", fb, Transform3D(Basis.IDENTITY, Vector3(hx, heir_y - 2.40, hz)))
+	var sb := BoxShape3D.new()
+	sb.size = Vector3(2.8, 1.2, 5.8)
+	floor_body.call("queue_shape", sb, Transform3D(Basis.IDENTITY, Vector3(hx - 9.2, heir_y - 0.65, hz)))
+	var furn := XaFurnish.new()
+	furn.draw(parent, heir_pavilion_prop_records(_datum_m, heir_y), "HeirPavilionProps")
+	return int(hst.get("meshes", 0))
 
 
 func _build_temple_podium_colliders(parent: Node3D, lots: Array) -> int:

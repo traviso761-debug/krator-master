@@ -1479,6 +1479,10 @@ func _setup_hud() -> void:
 	if region != null and host != null and host.get("ui") != null:
 		air_gauges = preload("res://xanadu/xa_climate_hud.gd").new()
 		air_gauges.call("setup", self, host.get("ui"))
+		(host.get("ui") as KratorHostUI).register_shortcut(
+			"xa_town_trade", "Settlement & Simulation", "Trade at Nearest Town Market", "B", KEY_B,
+			func() -> void: open_nearest_town_trade()
+		)
 	if region == null or OS.get_cmdline_user_args().has("--no-map"):
 		return
 	map_pins = preload("res://xanadu/xa_map_pins.gd").new()
@@ -1533,7 +1537,88 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if map_pins != null and bool(map_pins.call("handle_input", ev)):
 		get_viewport().set_input_as_handled()
 		return
+	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo and (ev as InputEventKey).keycode == KEY_B:
+		if open_nearest_town_trade():
+			get_viewport().set_input_as_handled()
+			return
 	super._unhandled_input(ev)
+
+
+var _open_trade_sim: Node = null
+
+
+func _nearest_mounted_sim() -> Node:
+	if cam == null:
+		return sim
+	var cp := cam.global_position
+	var best: Node = null
+	var bd := 6500.0
+	for m_v: Variant in [erehwon_mount, gihon_mount, qiblai_mount, lightwall_mount]:
+		if m_v == null:
+			continue
+		var m := m_v as RefCounted
+		var s := m.get("sim") as Node
+		if s == null or not is_instance_valid(s) or not s.has_method("shop_record"):
+			continue
+		var d := float(m.call("distance_to", cp))
+		if d < bd:
+			bd = d
+			best = s
+	if strongbow != null and "sim" in strongbow:
+		var sb_s := strongbow.get("sim") as Node
+		if sb_s != null and is_instance_valid(sb_s) and sb_s.has_method("shop_record"):
+			var d_sb := strongbow.global_position.distance_to(cp)
+			if d_sb < bd:
+				bd = d_sb
+				best = sb_s
+	if "gila_mount" in self and get("gila_mount") != null:
+		var gm_l := get("gila_mount") as RefCounted
+		var gl_s := gm_l.get("sim") as Node
+		if gl_s != null and is_instance_valid(gl_s) and gl_s.has_method("shop_record"):
+			var d_gl := float(gm_l.call("distance_to", cp))
+			if d_gl < bd:
+				bd = d_gl
+				best = gl_s
+	if placed_sites_mount != null:
+		for S_v: Variant in (placed_sites_mount.get("sites") as Array):
+			var S: Dictionary = S_v
+			var ps := S.get("sim") as Node
+			var pnd := S.get("node") as Node3D
+			if ps == null or not is_instance_valid(ps) or pnd == null or not is_instance_valid(pnd) or not ps.has_method("shop_record"):
+				continue
+			var d_p := pnd.global_position.distance_to(cp)
+			if d_p < bd:
+				bd = d_p
+				best = ps
+	return best if best != null else sim
+
+
+func open_nearest_town_trade(target_sim: Node = null) -> bool:
+	var s := target_sim if target_sim != null and is_instance_valid(target_sim) else _nearest_mounted_sim()
+	if s == null or not s.has_method("shop_record"):
+		return false
+	var shop: Dictionary = s.call("shop_record")
+	if shop.is_empty():
+		return false
+	_open_trade_sim = s
+	if _trade_win == null:
+		_trade_layer = CanvasLayer.new()
+		_trade_layer.layer = 20
+		add_child(_trade_layer)
+		_trade_win = TradeWindow.new()
+		_trade_layer.add_child(_trade_win)
+		_trade_win.connect("traded", func(kind: String, good: String, n: int, _r: Dictionary) -> void:
+			if _open_trade_sim != null and is_instance_valid(_open_trade_sim):
+				_open_trade_sim.call("book_player_trade", kind, good, n))
+	_trade_win.call("bind", s.get("kmoney"), shop, s.call("get_player_inv"), "player")
+	_trade_win.visible = true
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_trade_win.position = Vector2(maxf(12.0, (vp.x - 660.0) * 0.5), maxf(12.0, (vp.y - 460.0) * 0.5))
+	return true
+
+
+func open_esper_trade() -> void:
+	open_nearest_town_trade()
 
 
 ## the walk and fly step (esper.gd polls W A S D, E Q, Space, Shift): none while the note box is open, so typing a note
@@ -1817,7 +1902,7 @@ func _process(dt: float) -> void:
 		var tt_busy := twins_tubes_mount != null and bool(twins_tubes_mount.call("is_busy"))
 		var lw_busy := lightwall_mount != null and int(lightwall_mount.get("_task")) >= 0
 		var qb_busy := qiblai_mount != null and int(qiblai_mount.get("_task")) >= 0
-		var gh_busy := gihon_mount != null and int(gihon_mount.get("_task")) >= 0
+		var gh_busy := gihon_mount != null and bool(gihon_mount.call("is_busy"))
 		var ks_busy := kirstabal_mount != null and int(kirstabal_mount.get("_task")) >= 0
 		var ld_busy := landing_mount != null and int(landing_mount.get("_task")) >= 0
 		var lv_busy := lower_villages_mount != null and bool(lower_villages_mount.call("is_busy"))
@@ -1838,7 +1923,7 @@ func _process(dt: float) -> void:
 			qb_busy = int(qiblai_mount.get("_task")) >= 0
 		if gihon_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not ks_busy and not ld_busy and not lv_busy:
 			gihon_mount.call("update", cam.global_position)
-			gh_busy = int(gihon_mount.get("_task")) >= 0
+			gh_busy = bool(gihon_mount.call("is_busy"))
 		if kirstabal_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ld_busy and not lv_busy:
 			kirstabal_mount.call("update", cam.global_position)
 			ks_busy = int(kirstabal_mount.get("_task")) >= 0
@@ -1868,6 +1953,8 @@ func _process(dt: float) -> void:
 			longsong_mount.call("update", cam.global_position)
 	if erehwon_mount != null:
 		erehwon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if gihon_mount != null:
+		gihon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if longsong_mount != null:
 		longsong_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position,
 			KInteriorsLight.sun_up(sky.sun))

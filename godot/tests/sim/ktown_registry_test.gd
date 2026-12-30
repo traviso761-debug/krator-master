@@ -28,6 +28,8 @@ const TOWN_WORKS_FILES := [
 	"res://oidong/ov_monastery_sim.gd",
 	"res://gihon/gh_works.gd",
 	"res://gihon/gh_sim.gd",
+	"res://xanadu/xa_placed_city_sim.gd",
+	"res://xanadu/xa_placed_gihon_sim.gd",
 ]
 
 var passed := 0
