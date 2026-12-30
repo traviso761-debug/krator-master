@@ -115,9 +115,8 @@ step: the regions draw what the town pages leave to them".
 
 ### 1d. Kirstabal's lake (the Lower Xanadu Lake)
 
-Eight villages (Ōpal-Māuṭh became Gihon, 2026-11-22), all P5, hub Kirstabal (`ll.<key>`, `T.lowerLake`). Their records and layouts exist in Kirstabal's
-`src/42-ks-ring.js` (`KS_RING.lake`, held equal to the tune by its node test), but they are not drawn: they stand 25-115 km
-off the page (Kirstabal's K6). State: **planned** for all nine.
+Ten shore settlements (Ōpal-Māuṭh became Gihon, 2026-11-22; Shel-Hīru and Shāh-Isṭabal added by the owner, 2026-12-30), all P5, hub Kirstabal (`ll.<key>`, `T.lowerLake`). Their records and layouts exist in Kirstabal's
+`src/42-ks-ring.js` (`KS_RING.lake`, held equal to the tune by its node test), and their Godot open-world shoreline pipeline is `godot/tools/lower_lake_villages_ground.gd` + `settlements/kirstabal/world/lay_lower_villages.js` + `godot/xanadu/xa_lower_villages_mount.gd`.
 
 | Id | Name | px | People | Trade |
 |---|---|---|---|---|
@@ -125,8 +124,10 @@ off the page (Kirstabal's K6). State: **planned** for all nine.
 | `ll.phishari` | Phisharī | 975,1587 | 1,400 | fish |
 | `ll.kako-bagh` | Kāko-Bāgh | 963,1586 | 1,200 | cacao 30 t, fruit 120 t |
 | `ll.rid` | Rīḍ | 948,1589 | 700 | mats 30 t |
+| `ll.shel-hirw` | Shel-Hīru (*Tawn Shel-Hirw*, proposed; `settlements/kirstabal/shel-hirw/PLAN.md`) | 938,1593 | 700 | Kimr-descended glyptodont herding (fodder 40 t, pack-glyptodont stock), fish |
 | `ll.landing` | The Landing (the barges' stop, the portage road's head, on its stone piers) | 932,1600 | 2,500 | portage (no dugouts) |
-| `ll.timbar` | Ṭimbar | 938,1606 | 700 | timber 600 t |
+| `ll.timbar` | Krimsan-Grōbh (*Crimson Grove*, formerly *Ṭimbar*; `settlements/kirstabal/krimsan-grobh/PLAN.md`) | 938,1606 | 2,200 | lacquerware center (timber 600 t, lacquersap 300 kg, damp-cured lacquerware), elaborate temple & public lacquer-panel park, fish |
+| `ll.shahi-istabal` | Shāh-Isṭabal (proposed; `settlements/kirstabal/shahi-istabal/PLAN.md`) | 944,1608 | 2,000 | mixed Xanadu/Dasri royal horse & Crown herds (fodder 120 t, dairy 90 t), fish |
 | `ll.rais-teras` | Rāis-Ṭeras | 967,1606 | 1,000 | grain 300 t |
 | `ll.kattal` | Kaṭal | 979,1605 | 700 | dairy 60 t |
 

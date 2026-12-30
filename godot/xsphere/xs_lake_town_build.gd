@@ -307,6 +307,29 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 				body.add_child(gd_cs)
 				nb += 1
 			continue
+		if bool(L.get("corral", false)):
+			# Enterable paddock fence colliders on 3 sides + flanking front gateposts (leaving +z entrance open)
+			var cw := float(L["w"])
+			var cd := float(L["d"])
+			var ch := maxf(1.4, minf(2.4, y1 - y0))
+			var f_th := 0.55
+			var f_specs: Array = [
+				[Vector3(0.0, y0 + ch * 0.5, -cd * 0.5 + f_th * 0.5), Vector3(cw, ch, f_th)],
+				[Vector3(-cw * 0.5 + f_th * 0.5, y0 + ch * 0.5, 0.0), Vector3(f_th, ch, cd)],
+				[Vector3(cw * 0.5 - f_th * 0.5, y0 + ch * 0.5, 0.0), Vector3(f_th, ch, cd)],
+				[Vector3(-(cw * 0.25 + 1.5), y0 + ch * 0.5, cd * 0.5 - f_th * 0.5), Vector3(maxf(1.0, cw * 0.5 - 3.0), ch, f_th)],
+				[Vector3(cw * 0.25 + 1.5, y0 + ch * 0.5, cd * 0.5 - f_th * 0.5), Vector3(maxf(1.0, cw * 0.5 - 3.0), ch, f_th)],
+			]
+			for fs_v: Variant in f_specs:
+				var fs: Array = fs_v
+				var fc := CollisionShape3D.new()
+				var fb := BoxShape3D.new()
+				fb.size = fs[1] as Vector3
+				fc.shape = fb
+				fc.transform = Transform3D(basis, pos0 + basis * (fs[0] as Vector3))
+				body.add_child(fc)
+				nb += 1
+			continue
 		if bool(L.get("walk_through", false)) and not XaRooms.walkable(str(L.get("key", "")), int(L.get("v", 0))):
 			continue
 		var nr := XaRooms.add_colliders(L, body)
