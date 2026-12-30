@@ -269,8 +269,9 @@ static func _build_kora_arcades_and_gates(k: Kit, _drop: float) -> int:
 			Parts.hanging_lantern(k, Vector3(lx, 6.2, 0.0), 0.9, 1.15, "qb.lamp")
 		k.pop()
 
+		# Move Decree Steles symmetrically wide of the 22-step ceremonial staircase (ZERO blocking of grand stair axis in `03`/`04`!)
 		for sx: float in [-1.0, 1.0]:
-			Parts.script_stele(k, Vector3(sx * 9.6, 0.0, 42.5), sx * -0.22, 1.08)
+			Parts.script_stele(k, Vector3(sx * 16.8, 0.0, 39.0), sx * -0.22, 1.08)
 		k.pop()
 	return pw_cnt
 
@@ -299,9 +300,10 @@ static func _build_avenues(k: Kit, drop: float) -> void:
 		for rz: float in [98.0, 112.0, 178.0, 192.0, 208.0]:
 			for sx: float in [-1.0, 1.0]:
 				Parts.electric_lamp_post(k, Vector3(sx * 6.9, drop + 0.14, rz), 0.0 if sx < 0.0 else PI, 5.1, true)
-		for rz: float in [105.0, 185.0, 202.0]:
+		# Avenue trees placed cleanly clear of monumental parabolic arch pylons at r = 197.0 (ZERO foliage clipping stone piers in `10`/`11`!)
+		for rz: float in [106.0, 182.0, 207.5]:
 			for sx: float in [-1.0, 1.0]:
-				Parts.kerbed_tree(k, Vector3(sx * 8.6, drop + 0.14, rz), rz * 0.1, leaf_by_side[side_i], 6.8, 1.35, true, side_i * 10 + int(rz))
+				Parts.kerbed_tree(k, Vector3(sx * 9.4, drop + 0.14, rz), rz * 0.1, leaf_by_side[side_i], 6.4, 1.25, true, side_i * 10 + int(rz))
 		for rz: float in [114.0, 175.0]:
 			for sx: float in [-1.0, 1.0]:
 				Parts.spoke_banner(k, Vector3(sx * 8.4, drop + 0.14, rz), 0.0, sp, 10.5, 1.8)

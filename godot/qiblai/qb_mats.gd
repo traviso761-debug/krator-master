@@ -17,32 +17,32 @@ const ORDERS := [
 	},
 	{
 		"idx": 1, "id": "sf", "name": "Saffron", "house": "History Monks (Order of Longsong)",
-		"wall": "cc7828", "trim": "2c548c", "band": "1c3a68", "tile": "284e84", "marble": "c48438",
+		"wall": "ba7434", "trim": "2a4e82", "band": "1c3862", "tile": "284e84", "marble": "b87d3c",
 		"glow": Vector3(1.0, 0.66, 0.24), "banner_dev": 1, "device_hex": "2c548c",
 	},
 	{
 		"idx": 2, "id": "go", "name": "Gold", "house": "Yellow Monastery (Order of the Beacon)",
-		"wall": "c4963c", "trim": "8c2820", "band": "5c421a", "tile": "c89c36", "marble": "bc9440",
+		"wall": "b88e42", "trim": "822a22", "band": "563e1c", "tile": "be943c", "marble": "b48c44",
 		"glow": Vector3(1.0, 0.80, 0.32), "banner_dev": 0,
 	},
 	{
 		"idx": 3, "id": "gr", "name": "Green", "house": "Order of Viridian Thought",
-		"wall": "366246", "trim": "cc943a", "band": "1d3c28", "tile": "2b6446", "marble": "366448",
+		"wall": "385c44", "trim": "c48e3c", "band": "1e3828", "tile": "2c5c42", "marble": "385e46",
 		"glow": Vector3(0.46, 0.90, 0.56), "banner_dev": 0,
 	},
 	{
 		"idx": 4, "id": "tq", "name": "Turquoise", "house": "Iridescent Order",
-		"wall": "2e6c6a", "trim": "e2d8c4", "band": "184244", "tile": "247472", "marble": "306e6c",
+		"wall": "2e5e5e", "trim": "dfd5c2", "band": "193c3e", "tile": "246866", "marble": "326262",
 		"glow": Vector3(0.32, 0.88, 0.86), "banner_dev": 0,
 	},
 	{
 		"idx": 5, "id": "bl", "name": "Blue", "house": "Order of the Azure Dream",
-		"wall": "2e487a", "trim": "d4a23c", "band": "192a4c", "tile": "28467c", "marble": "324c7e",
+		"wall": "2e446e", "trim": "cca040", "band": "1a2846", "tile": "284270", "marble": "324872",
 		"glow": Vector3(0.46, 0.66, 1.0), "banner_dev": 0,
 	},
 	{
 		"idx": 6, "id": "vi", "name": "Violet", "house": "Order of the Violet Storm",
-		"wall": "563a62", "trim": "cca040", "band": "34203e", "tile": "50345c", "marble": "5a3e66",
+		"wall": "4c3856", "trim": "c29a42", "band": "2e1e36", "tile": "4a3454", "marble": "523c5c",
 		"glow": Vector3(0.80, 0.54, 1.0), "banner_dev": 0,
 	},
 	{
@@ -196,15 +196,15 @@ func setup_qiblai() -> void:
 	add("qb.bronze", {"lib": "metal.bronze.cast", "tile": 1.4, "metal": 0.82, "tint": "9a7c52", "rough_mul": 0.72, "nscale": 0.38})
 	add("qb.iron", {"lib": "metal.iron.pitted", "tile": 1.4, "metal": 0.85, "tint": "484c52", "rough_mul": 0.82, "nscale": 0.48})
 	add("qb.verd", {"lib": "metal.bronze.verdigris", "tile": 1.8, "metal": 0.45, "tint": "76a89c", "rough_mul": 0.85, "nscale": 0.36})
-	add("qb.timber", {"lib": "wood.cedar.moorish", "tile": 1.8, "tint": "8a5a38", "macro_k": 0.32, "nscale": 0.65, "rough_add": 0.14})
-	add("qb.timber.r", {"lib": "wood.carved.reddish", "tile": 1.6, "tint": "963826", "macro_k": 0.28, "nscale": 0.72, "rough_add": 0.12})
+	add("qb.timber", {"lib": "wood.cedar.moorish", "tile": 1.8, "tint": "7c5234", "macro_k": 0.34, "nscale": 0.68, "rough_add": 0.24, "rough_min": 0.72, "spec": 0.14})
+	add("qb.timber.r", {"lib": "wood.carved.reddish", "tile": 1.6, "tint": "7a3222", "macro_k": 0.32, "nscale": 0.74, "rough_add": 0.28, "rough_min": 0.76, "spec": 0.14})
 	add("qb.lacq.r", {"lib": "wood.lacquer.crimson", "tile": 1.6, "tint": "a2221a", "macro_k": 0.22, "nscale": 0.26, "rough_mul": 0.46, "spec": 0.56})
 	add("qb.lacq.k", {"lib": "wood.lacquer.black", "tile": 1.6, "tint": "282428", "macro_k": 0.22, "nscale": 0.24, "rough_mul": 0.48, "spec": 0.54})
 	add("qb.plank", {"lib": "wood.old_wooden_floor_02", "tile": 2.0, "tint": "9c744c", "macro_k": 0.35, "nscale": 0.58})
 	add("qb.banco", {"lib": "earth.banco", "tile": 2.4, "tint": "c88a56", "macro_k": 0.55, "nscale": 0.78, "rough_add": 0.16})
 	add("qb.soil", {"lib": "ground.dirt", "tile": 1.4, "tint": "7a5a3e", "macro_k": 0.48, "nscale": 0.92, "rough_min": 0.96, "spec": 0.03})
 	add("qb.moss", {"lib": "ground.moss002", "tile": 2.0, "tint": "5a7d3e", "macro_k": 0.72, "nscale": 0.95, "rough_min": 0.90, "spec": 0.05})
-	add("qb.lawn", {"lib": "ground.moss002", "tile": 4.8, "tint": "628442", "macro_k": 0.85, "nscale": 0.86, "rough_min": 0.94, "spec": 0.03})
+	add("qb.lawn", {"lib": "ground.moss002", "tile": 4.8, "tint": "6e8e4c", "macro_k": 0.85, "nscale": 0.86, "rough_min": 0.94, "spec": 0.03})
 	add("qb.terra", {"lib": "earth.banco", "tile": 1.6, "tint": "b46a46", "macro_k": 0.38, "nscale": 0.68, "rough_min": 0.74, "spec": 0.16})
 	add("qb.skin", {"lib": "stone.travertine", "tile": 1.2, "tint": "c99874", "macro_k": 0.14, "nscale": 0.18, "rough_min": 0.66, "spec": 0.20})
 	add("qb.sand.pit", {"lib": "ground.gravel019", "tile": 1.8, "tint": "c6ae84", "macro_k": 0.50, "nscale": 0.88, "rough_min": 0.92, "spec": 0.06})
@@ -245,8 +245,8 @@ func setup_qiblai() -> void:
 	add("qb.court.floor", {
 		"s": "sn_floor", "lib": "stone.travertine", "lib2": "stone.sandstone.ashlar",
 		"tile": 2.6, "slab": Vector2(2.0, 1.4), "pat": 3, "p0": 3.6, "p1": 0.48,
-		"tint": "dfd4be", "tint2": "cfc2aa", "rough_mul": 0.90, "rough_add": 0.12,
-		"joint": 0.014, "joint_metal": 0.0, "joint_col": Vector3(0.18, 0.16, 0.13), "vary": 0.10,
+		"tint": "dfd4be", "tint2": "cfc2aa", "rough_mul": 0.94, "rough_add": 0.18,
+		"joint": 0.014, "joint_metal": 0.0, "joint_col": Vector3(0.18, 0.16, 0.13), "vary": 0.12,
 	})
 	add("qb.temple.floor", {
 		"s": "sn_floor", "lib": "stone.marble.black", "lib2": "stone.marble.calacatta",
@@ -292,12 +292,12 @@ func setup_qiblai() -> void:
 		bm.set_shader_parameter("device_kind", int(ord_d["banner_dev"]))
 		add("bn." + oid, {"mat": bm, "cast": true})
 
-		# Prismatic light shaft (dramatic by day, whisper-soft mystic shimmer at night!)
+		# Prismatic light shaft (dramatic sunlit color beams by day, whisper-soft mystic shimmer at night!)
 		var shm := ShaderMaterial.new()
 		shm.shader = _qshader("qb_shaft")
 		shm.set_shader_parameter("beam_color", (ord_d["glow"] as Vector3).lerp(Vector3(1.0, 0.92, 0.72), 0.25))
-		shm.set_shader_parameter("intensity", 0.44)
-		shm.set_shader_parameter("night_scale", 0.20)
+		shm.set_shader_parameter("intensity", 0.34)
+		shm.set_shader_parameter("night_scale", 0.07)
 		shm.set_shader_parameter("night_mix", 0.0)
 		_shaft_mats.append(shm)
 		add("sh." + oid, {"mat": shm, "lit": 1.0, "cast": false})

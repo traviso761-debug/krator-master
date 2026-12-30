@@ -34,15 +34,18 @@ void fragment() {
 	float far = max(length(gx), length(gy)) * 1024.0;
 	float hold = min(1.0, 14.0 / max(far, 1e-3));
 	vec4 t = textureGrad(alb, (c + u) / grid, gx * hold, gy * hold);
+	// Soft organic radial vignette rounding outer leaf-card borders (kills boxy/hexagonal card edges up close in `10`, `17`!)
+	float rd = length((u - vec2(0.5)) * vec2(1.95, 1.90));
+	float edge_round = 1.0 - smoothstep(0.68, 1.04, rd);
 	float l = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722));
-	vec3 col = mix(vec3(l), t.rgb, sat) * tint * v_inst_col * (0.84 + 0.30 * h1(id + 5.0));
+	vec3 col = mix(vec3(l), t.rgb, sat) * tint * v_inst_col * (0.82 + 0.32 * h1(id + 5.0));
 	ALBEDO = col;
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	BACKLIGHT = col * back;
-	ROUGHNESS = 0.84;
-	SPECULAR = 0.14;
-	ALPHA = t.a;
-	ALPHA_SCISSOR_THRESHOLD = max(cut - 0.22, 0.04);
-	ALPHA_ANTIALIASING_EDGE = 0.22;
+	ROUGHNESS = 0.86;
+	SPECULAR = 0.12;
+	ALPHA = t.a * mix(1.0, edge_round, 0.82);
+	ALPHA_SCISSOR_THRESHOLD = max(cut - 0.14, 0.16);
+	ALPHA_ANTIALIASING_EDGE = 0.32;
 	ALPHA_TEXTURE_COORDINATE = UV / grid * vec2(textureSize(alb, 0)) * hold;
 }

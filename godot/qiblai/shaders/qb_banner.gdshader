@@ -9,23 +9,31 @@ uniform vec3 border_col = vec3(0.85, 0.62, 0.14);
 uniform vec3 band_col = vec3(0.22, 0.06, 0.08);
 uniform vec3 device_col = vec3(0.12, 0.32, 0.65);
 uniform int device_kind = 0;  // 0: 8-spoked wheel emblem, 1: History Monks blue square-in-white, 2: White Lily diamond-petal
-uniform float sway = 0.16;
+uniform float sway = 0.28;
 varying vec2 buv;
+varying float v_fold;
 
 void vertex() {
 	buv = UV;
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float hang = smoothstep(0.05, 0.95, buv.y);
-	float ph = w.x * 0.22 + w.z * 0.19 + TIME * 1.65;
-	float wave = sin(ph + buv.y * 4.2) * 0.65 + 0.35 * sin(ph * 1.8 - buv.x * 3.1 + buv.y * 6.0);
-	VERTEX += NORMAL * (wave * sway * hang);
+	float hang = smoothstep(0.04, 0.96, buv.y);
+	float ph = w.x * 0.22 + w.z * 0.19 + TIME * 1.85;
+	// Supple 3D wind-rippled silk billow + lateral flutter (kills flat cardboard look!)
+	float wave = sin(ph + buv.y * 4.8) * 0.62 + 0.38 * sin(ph * 1.9 - buv.x * 3.8 + buv.y * 7.2);
+	float lat = cos(ph * 1.3 + buv.y * 3.5) * 0.12 * hang;
+	VERTEX += NORMAL * (wave * sway * hang) + vec3(lat, 0.0, 0.0);
+	v_fold = cos(ph + buv.y * 4.8) * 0.5 + 0.5 * cos(buv.x * 9.42 + buv.y * 3.2);
 }
 
 void fragment() {
 	vec2 u = buv;
+	// Graceful swallowtail / pointed temple pennant hem cutout (breaks razor-sharp rectangular board silhouette!)
+	float hem_cut = 0.98 - 0.11 * (1.0 - abs(u.x - 0.5) * 2.0);
+	if (u.y > hem_cut) discard;
 	vec3 tex = texture(alb, u * vec2(2.0, 4.0)).rgb;
 	float l = dot(tex, vec3(0.2126, 0.7152, 0.0722));
-	vec3 col = primary * (0.68 + 0.64 * l);
+	float drape_shade = 0.86 + 0.24 * v_fold;
+	vec3 col = primary * (0.68 + 0.64 * l) * drape_shade;
 
 	// Side gilt borders & bottom dark hem band
 	float edge_x = min(u.x, 1.0 - u.x);

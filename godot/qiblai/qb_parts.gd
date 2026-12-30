@@ -85,10 +85,15 @@ static func gilt_hip_roof(k: Kit, cx: float, y0: float, cz: float, w: float, d: 
 	var top_hd := maxf(0.28, (d - w) * 0.28 if d > w else 0.28)
 	k.taper(roof_key, rect2(cx - hw, cz - hd, cx + hw, cz + hd), y0 + 0.06, rect2(cx - mid_hw, cz - mid_hd, cx + mid_hw, cz + mid_hd), mid_y, {"top": false})
 	k.taper(roof_key, rect2(cx - mid_hw, cz - mid_hd, cx + mid_hw, cz + mid_hd), mid_y, rect2(cx - top_hw, cz - top_hd, cx + top_hw, cz + top_hd), y0 + h, {"top": true})
-	# Gilded ridge beam + corner hip bosses
+	# Gilded ridge beam, 4 raised hip ridge ribs sealing roof hip UV seams (`20`/`22`/`24`/`30`), & corner hip bosses!
 	k.bx("qb.gilt", cx - top_hw - 0.18, y0 + h - 0.02, cz - top_hd - 0.18, cx + top_hw + 0.18, y0 + h + 0.28, cz + top_hd + 0.18, 0.04)
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
+			k.tube("qb.gilt.m", PackedVector3Array([
+				Vector3(cx + sx * (hw - 0.10), y0 + 0.12, cz + sz * (hd - 0.10)),
+				Vector3(cx + sx * mid_hw, mid_y + 0.05, cz + sz * mid_hd),
+				Vector3(cx + sx * top_hw, y0 + h + 0.04, cz + sz * top_hd),
+			]), 0.11, 6, true)
 			k.ball("qb.gilt", Vector3(cx + sx * (hw - 0.12), y0 + 0.26, cz + sz * (hd - 0.12)), 0.16, 10)
 	return y0 + h + 0.28
 
@@ -215,8 +220,11 @@ static func make_rotating_great_wheel(parent: Node3D, mats: QbMats, _body: Stati
 	var k_stat := Kit.new()
 	k_stat.prism("qb.ashlar", reg_poly(8, r * 1.44, PI / 8.0), 0.0, 0.36)
 	k_stat.prism("qb.plinth", reg_poly(8, r * 1.22, PI / 8.0), 0.36, 0.48)
-	k_stat.prism("qb.iron", reg_poly(12, 0.24), 0.44, 0.62, {"smooth": true})
-	k_stat.prism("qb.iron", reg_poly(10, 0.11), 0.44, 0.88, {"smooth": true})
+	# Heavy cast-bronze & iron lotus thrust-bearing pedestal socket anchoring drum solidly to plinth (ZERO hovering gap in `08`!)
+	k_stat.lathe("qb.bronze", PackedVector2Array([
+		Vector2(0.62, 0.46), Vector2(0.54, 0.56), Vector2(0.42, 0.64), Vector2(0.48, 0.72), Vector2(0.28, 0.74),
+	]), 16)
+	k_stat.prism("qb.iron", reg_poly(12, 0.16), 0.44, 0.90, {"smooth": true})
 	# Structural 4-column wooden shrine canopy sheltering outdoor Kora Hero Wheels and bearing the upper iron axle!
 	if with_canopy:
 		var ch := h + 1.55
@@ -384,19 +392,19 @@ static func kerbed_tree(k: Kit, pos: Vector3, yaw := 0.0, leaf_key := "lf.ginkgo
 
 
 static func _leaf_cluster(k: Kit, leaf_key: String, c: Vector3, sz: float, rot0: float) -> void:
-	# 4 softly pitched overlapping frond cards (organic rounded botanical dome from both eye level and aerial!)
-	var hw := sz * 0.48
-	var hh := sz * 0.42
-	for ci in range(4):
-		var a := rot0 + float(ci) * (PI * 0.25)
-		var tilt := 0.34 if (ci % 2 == 0) else -0.28
-		var off := Vector3(cos(a) * sz * 0.08, (float(ci) - 1.5) * sz * 0.04, sin(a) * sz * 0.08)
+	# 6 finer softly pitched layered frond sprays (feathery botanical clusters up close — zero big flat hexagonal cards!)
+	var hw := sz * 0.38
+	var hh := sz * 0.34
+	for ci in range(5):
+		var a := rot0 + float(ci) * (TAU / 5.0)
+		var tilt := 0.36 if (ci % 2 == 0) else -0.28
+		var off := Vector3(cos(a) * sz * 0.14, (float(ci) - 2.0) * sz * 0.05, sin(a) * sz * 0.14)
 		k.push(Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, tilt), c + off))
-		k.panel(leaf_key, Vector3(-hw, -hh * 0.40, 0.0), Vector3(hw, -hh * 0.40, 0.0), Vector3(hw, hh * 0.68, 0.0), Vector3(-hw, hh * 0.68, 0.0), Vector3.BACK)
+		k.panel(leaf_key, Vector3(-hw, -hh * 0.42, 0.0), Vector3(hw, -hh * 0.42, 0.0), Vector3(hw, hh * 0.68, 0.0), Vector3(-hw, hh * 0.68, 0.0), Vector3.BACK)
 		k.pop()
 	# Domed upper canopy cap card
-	k.push(Transform3D(Basis(Vector3.UP, rot0 + 0.4) * Basis(Vector3.RIGHT, -1.28), c + Vector3(0.0, hh * 0.22, 0.0)))
-	k.panel(leaf_key, Vector3(-hw * 0.85, -hw * 0.85, 0.0), Vector3(hw * 0.85, -hw * 0.85, 0.0), Vector3(hw * 0.85, hw * 0.85, 0.0), Vector3(-hw * 0.85, hw * 0.85, 0.0), Vector3.BACK)
+	k.push(Transform3D(Basis(Vector3.UP, rot0 + 0.4) * Basis(Vector3.RIGHT, -1.28), c + Vector3(0.0, hh * 0.24, 0.0)))
+	k.panel(leaf_key, Vector3(-hw * 0.86, -hw * 0.86, 0.0), Vector3(hw * 0.86, -hw * 0.86, 0.0), Vector3(hw * 0.86, hw * 0.86, 0.0), Vector3(-hw * 0.86, hw * 0.86, 0.0), Vector3.BACK)
 	k.pop()
 
 
@@ -651,16 +659,16 @@ static func incense_brazier(k: Kit, pos: Vector3, sc := 1.0, tall_fire := false)
 	])
 	k.lathe("qb.bronze", prof, 14)
 	k.band("qb.gilt.m", reg_poly(14, 0.65 * sc), reg_poly(14, 0.50 * sc), 1.22 * sc, true)
-	# Recessed charred ash pit + craggy glowing coals + translucent curling flames & rising incense smoke!
-	k.flat("qb.ash", reg_poly(12, 0.48 * sc), 1.04 * sc, true)
-	k.taper("qb.ash", reg_poly(10, 0.44 * sc), 1.04 * sc, reg_poly(10, 0.26 * sc), 1.13 * sc, {"top": true})
-	for ci in range(6):
-		var ca := float(ci) * TAU / 6.0 + 0.3
-		var cr := (0.17 if ci % 2 == 0 else 0.10) * sc
-		k.ball("qb.ember", Vector3(cos(ca) * cr, 1.10 * sc, sin(ca) * cr), 0.085 * sc, 6, 0.65)
-	var fw := (0.88 if tall_fire else 0.66) * sc
-	var fh := (1.32 if tall_fire else 0.86) * sc
-	flame_plume(k, Vector3(0.0, 1.08 * sc, 0.0), fw, fh, true)
+	# Sculpted craggy charred cinder mound with recessed glowing embers tucked beneath full curling flame (ZERO flat polygon dots in `08`/`09`!)
+	k.flat("qb.ash", reg_poly(14, 0.48 * sc), 1.02 * sc, true)
+	k.taper("qb.ash", reg_poly(12, 0.44 * sc), 1.02 * sc, reg_poly(12, 0.24 * sc), 1.15 * sc, {"top": true})
+	for ci in range(10):
+		var ca := float(ci) * TAU / 10.0 + 0.25
+		var cr := (0.24 if ci % 2 == 0 else 0.13) * sc
+		k.ball("qb.ash" if ci % 3 == 0 else "qb.ember", Vector3(cos(ca) * cr, (1.07 + 0.04 * sin(ca * 3.0)) * sc, sin(ca) * cr), (0.055 if ci % 2 == 0 else 0.042) * sc, 7, 0.68)
+	var fw := (0.92 if tall_fire else 0.72) * sc
+	var fh := (1.36 if tall_fire else 0.90) * sc
+	flame_plume(k, Vector3(0.0, 1.06 * sc, 0.0), fw, fh, true)
 	k.sol_cyl(Vector3.ZERO, 0.64 * sc, 1.26 * sc)
 	k.pop()
 
@@ -697,30 +705,34 @@ static func parabolic_voussoir_arch(k: Kit, pos: Vector3, yaw: float, span_half:
 		k.bx("qb.plinth", px - 0.78, arch_y0 - 0.38, -depth * 0.60, px + 0.78, arch_y0 - 0.14, depth * 0.60, 0.02)
 		k.bx(trim_k, px - 0.86, arch_y0 - 0.14, -depth * 0.62, px + 0.86, arch_y0 + 0.10, depth * 0.62, 0.01)
 		k.bx("qb.gilt.m", px - 0.88, arch_y0 + 0.08, -depth * 0.63, px + 0.88, arch_y0 + 0.18, depth * 0.63, 0.01)
-	# High-resolution smooth radial voussoir wedge blocks + continuous unbroken gilt extrados & Order intrados moldings!
+	# High-resolution smooth 34-seg true RADIAL stone voussoirs (alternating travertine/limestone + recessed basalt radial mortar joints + proud Keystone!)
+	var n_seg := maxi(segs, 34)
 	var prev_p := Vector3(-span_half, arch_y0, 0.0)
-	for ai in range(1, segs + 1):
-		var u := -1.0 + 2.0 * float(ai) / float(segs)
-		# Cat-parabolic profile with vertical spring tangent feel
+	for ai in range(1, n_seg + 1):
+		var u := -1.0 + 2.0 * float(ai) / float(n_seg)
 		var y_curve := arch_y0 + arch_rise * (1.0 - pow(absf(u), 2.15))
 		var cur_p := Vector3(u * span_half, y_curve, 0.0)
 		var mid := (prev_p + cur_p) * 0.5
 		var slen := prev_p.distance_to(cur_p)
 		var ang := atan2(cur_p.y - prev_p.y, cur_p.x - prev_p.x)
-		var is_key := (ai == int(segs / 2) or ai == int(segs / 2) + 1)
-		var proud := 0.16 if is_key else (0.03 if ai % 2 == 0 else 0.0)
-		var v_h := 0.52 + proud
+		var is_key := (ai == int(n_seg / 2) or ai == int(n_seg / 2) + 1)
+		var proud := 0.20 if is_key else (0.045 if ai % 2 == 0 else 0.0)
+		var v_h := 0.54 + proud
+		var v_mat := "qb.plinth" if is_key else ("qb.cut.stone" if ai % 2 == 0 else "qb.plinth")
 		k.push(Transform3D(Basis(Vector3.BACK, ang), mid))
-		k.bx("qb.ashlar" if ai % 2 == 0 else "qb.cut.stone", -slen * 0.58, -v_h, -depth * 0.5 - proud * 0.4, slen * 0.58, v_h, depth * 0.5 + proud * 0.4, 0.02)
-		k.bx(trim_k, -slen * 0.60, -v_h - 0.08, -depth * 0.54, slen * 0.60, -v_h + 0.06, depth * 0.54, 0.01)
-		k.bx("qb.gilt.m", -slen * 0.62, v_h - 0.04, -depth * 0.55, slen * 0.62, v_h + 0.10, depth * 0.55, 0.01)
+		# Individual radial voussoir wedge block (NO horizontal brick courses smeared across curve!)
+		k.bx(v_mat, -slen * 0.48, -v_h, -depth * 0.5 - proud * 0.45, slen * 0.48, v_h, depth * 0.5 + proud * 0.45, 0.02)
+		# Crisp recessed radial dark mortar joint between every voussoir stone!
+		k.bx("qb.basalt", slen * 0.46, -v_h + 0.03, -depth * 0.48, slen * 0.54, v_h - 0.03, depth * 0.48, 0.0)
+		k.bx(trim_k, -slen * 0.56, -v_h - 0.08, -depth * 0.54, slen * 0.56, -v_h + 0.06, depth * 0.54, 0.01)
+		k.bx("qb.gilt.m", -slen * 0.56, v_h - 0.04, -depth * 0.55, slen * 0.56, v_h + 0.10, depth * 0.55, 0.01)
 		k.pop()
 		prev_p = cur_p
 	k.pop()
 
 
-## True full-depth barrel-vaulted segmental masonry skybridge arch (replaces razor-thin tacked facade strips in Cardinal Monasteries!).
-static func barrel_bridge_arch(k: Kit, pos: Vector3, yaw: float, span_half: float, rise: float, vault_depth: float, oid: String, y_spring := 4.4, segs := 18) -> void:
+## True full-depth 26-seg barrel-vaulted segmental masonry skybridge arch with crisp radial voussoir joints & proud keystone!
+static func barrel_bridge_arch(k: Kit, pos: Vector3, yaw: float, span_half: float, rise: float, vault_depth: float, oid: String, y_spring := 4.4, segs := 26) -> void:
 	k.push(k.at(pos, yaw))
 	var hd := vault_depth * 0.5
 	# Massive stepped stone springer abutments & moulded impost corbels projecting from both flanking towers!
@@ -729,27 +741,28 @@ static func barrel_bridge_arch(k: Kit, pos: Vector3, yaw: float, span_half: floa
 		k.bx("qb.ashlar", px - 0.72, y_spring - 1.35, -hd - 0.15, px + 0.72, y_spring - 0.12, hd + 0.15, 0.03)
 		k.bx("qb.plinth", px - 0.88, y_spring - 0.12, -hd - 0.22, px + 0.88, y_spring + 0.24, hd + 0.22, 0.02)
 		k.bx("b." + oid, px - 0.92, y_spring + 0.24, -hd - 0.24, px + 0.92, y_spring + 0.44, hd + 0.24, 0.01)
-	# Continuous full-depth vaulted stone voussoir barrel spanning the entire bridge depth (`-hd .. +hd`) + proud front/back archivolts!
+	var n_seg := maxi(segs, 26)
 	var prev_p := Vector3(-span_half, y_spring + 0.20, 0.0)
-	for ai in range(1, segs + 1):
-		var u := -1.0 + 2.0 * float(ai) / float(segs)
+	for ai in range(1, n_seg + 1):
+		var u := -1.0 + 2.0 * float(ai) / float(n_seg)
 		var cur_p := Vector3(u * span_half, y_spring + 0.20 + rise * (1.0 - u * u), 0.0)
 		var mid := (prev_p + cur_p) * 0.5
 		var slen := prev_p.distance_to(cur_p)
 		var ang := atan2(cur_p.y - prev_p.y, cur_p.x - prev_p.x)
-		var is_key := (ai == int(segs / 2) or ai == int(segs / 2) + 1)
+		var is_key := (ai == int(n_seg / 2) or ai == int(n_seg / 2) + 1)
+		var v_mat := "qb.cut.stone" if ai % 2 == 0 else "qb.plinth"
 		k.push(Transform3D(Basis(Vector3.BACK, ang), mid))
 		# Full-depth solid masonry vault shell!
-		k.bx("qb.cut.stone" if ai % 2 == 0 else "qb.ashlar", -slen * 0.58, -0.34, -hd, slen * 0.58, 0.46, hd, 0.015)
-		# Deep transverse stone soffit ribs inside the vault (visible looking up through the bridge!)
+		k.bx(v_mat, -slen * 0.54, -0.34, -hd, slen * 0.54, 0.46, hd, 0.015)
 		if ai % 3 == 0:
-			k.bx("qb.ashlar", -slen * 0.22, -0.46, -hd + 0.25, slen * 0.22, -0.30, hd - 0.25, 0.01)
-		# Proud carved stone archivolt & Order/gilt trim on both exposed facades (`±hd`)
+			k.bx("qb.plinth", -slen * 0.22, -0.46, -hd + 0.25, slen * 0.22, -0.30, hd - 0.25, 0.01)
+		# Proud carved radial stone voussoir blocks + recessed dark radial joint lines on both facades (`±hd`)
 		for fz: float in [-hd, hd]:
-			var p_extra := 0.14 if is_key else 0.0
-			k.bx("qb.ashlar", -slen * 0.58, -0.40 - p_extra, fz - 0.24, slen * 0.58, 0.54 + p_extra, fz + 0.24, 0.02)
-			k.bx("b." + oid, -slen * 0.60, -0.46 - p_extra, fz - 0.28, slen * 0.60, -0.36 - p_extra, fz + 0.28, 0.01)
-			k.bx("qb.gilt.m", -slen * 0.60, 0.50 + p_extra, fz - 0.28, slen * 0.60, 0.60 + p_extra, fz + 0.28, 0.01)
+			var p_extra := 0.16 if is_key else (0.035 if ai % 2 == 0 else 0.0)
+			k.bx(v_mat, -slen * 0.47, -0.40 - p_extra, fz - 0.24, slen * 0.47, 0.54 + p_extra, fz + 0.24, 0.02)
+			k.bx("qb.basalt", slen * 0.45, -0.38, fz - 0.22, slen * 0.53, 0.50, fz + 0.22, 0.0)
+			k.bx("b." + oid, -slen * 0.56, -0.46 - p_extra, fz - 0.28, slen * 0.56, -0.36 - p_extra, fz + 0.28, 0.01)
+			k.bx("qb.gilt.m", -slen * 0.56, 0.50 + p_extra, fz - 0.28, slen * 0.56, 0.60 + p_extra, fz + 0.28, 0.01)
 		k.pop()
 		prev_p = cur_p
 	k.pop()

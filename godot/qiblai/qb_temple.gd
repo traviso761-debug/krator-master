@@ -138,8 +138,9 @@ static func _build_podium_and_stairs(k: Kit) -> int:
 			k.bx("qb.gilt.m", minf(sx * x_in, sx * x_out), ph + 0.92, PODIUM_HALF - 0.70, maxf(sx * x_in, sx * x_out), ph + 1.02, PODIUM_HALF, 0.01)
 			k.sol_box(minf(sx * x_in, sx * x_out), ph, PODIUM_HALF - 0.65, maxf(sx * x_in, sx * x_out), ph + 1.05, PODIUM_HALF)
 			pw_cnt += Parts.prayer_wheel_bank(k, Vector3(mid_x, ph, PODIUM_HALF - 1.1), PI, run_w - 0.8, 10, 0.20, 0.66)
-		# Diagonal corner chorten perched on the podium chamfer corner (4 corners)
-		Parts.chorten(k, Vector3(PODIUM_HALF - 4.4, ph, PODIUM_HALF - 4.4), 0.68)
+		# Diagonal corner chorten perched cleanly on a broad centered terrace plinth (clear of the wall corner!)
+		k.prism("qb.ashlar", Parts.reg_poly(8, 2.35, PI / 8.0, Vector2(PODIUM_HALF - 5.1, PODIUM_HALF - 5.1)), ph, ph + 0.34)
+		Parts.chorten(k, Vector3(PODIUM_HALF - 5.1, ph + 0.34, PODIUM_HALF - 5.1), 0.72)
 		k.pop()
 	return pw_cnt
 
@@ -197,13 +198,27 @@ static func _build_exterior_temple(k: Kit) -> void:
 		for lx: float in [-4.2, 0.0, 4.2]:
 			Parts.hanging_lantern(k, Vector3(lx, fy + 6.78, 24.3), 1.15, 1.15, "qb.lamp")
 
-		# Diagonal corner bastion walls closing the outer octagonal shell (connecting (15.5, 22.0) to (22.0, 15.5))
+		# Diagonal corner bastion walls closing the outer octagonal shell (articulated richly — ZERO blank white plaster slab in `03`/`04`!)
 		var da := Vector2(15.5, 22.0)
 		var db := Vector2(22.0, 15.5)
 		k.wall("qb.wash", da, db, 1.2, fy, fy + t1_h, [], {"at": Vector2(40.0, 40.0), "back": true, "backkey": "qb.yeseria"})
-		# Diagonal corner window + tile band
 		var dmid := (da + db) * 0.5
-		Parts.tibetan_window(k, Vector3(dmid.x + 0.05, fy + 3.4, dmid.y + 0.05), PI * 0.25, 1.2, 1.8, "qb.ochre", "qb.win")
+		var dlen := da.distance_to(db)
+		k.push(k.at(Vector3(dmid.x, fy, dmid.y), PI * 0.25))
+		# Ashlar base dado, corner pilasters, upper haft-rangi tile spandrel frieze, maroon twig band, gilt trim & timber rafters!
+		k.bx("qb.ashlar", -dlen * 0.52, 0.0, -0.04, dlen * 0.52, 1.18, 0.24, 0.02)
+		k.bx("qb.haft", -dlen * 0.50, t1_h - 1.55, -0.02, dlen * 0.50, t1_h - 0.55, 0.16, 0.01)
+		k.bx("qb.band", -dlen * 0.52, t1_h - 0.55, -0.04, dlen * 0.52, t1_h + 0.02, 0.34, 0.02)
+		k.bx("qb.gilt.m", -dlen * 0.53, t1_h + 0.02, -0.04, dlen * 0.53, t1_h + 0.18, 0.42, 0.01)
+		for dp_x: float in [-dlen * 0.42, 0.0, dlen * 0.42]:
+			k.taper("qb.ashlar", Parts.rect2(dp_x - 0.36, -0.04, dp_x + 0.36, 0.30), 0.0, Parts.rect2(dp_x - 0.26, -0.04, dp_x + 0.26, 0.20), t1_h - 0.52, {"top": true})
+		for dr_x: float in [-3.4, -1.7, 1.7, 3.4]:
+			k.bx("qb.timber", dr_x - 0.12, t1_h - 0.92, 0.0, dr_x + 0.12, t1_h - 0.52, 0.48, 0.01)
+		# Symmetrical 2x2 pair of recessed Tibetan windows breaking up the diagonal wall rhythmically!
+		for dwx: float in [-2.1, 2.1]:
+			Parts.tibetan_window(k, Vector3(dwx, 1.85, 0.04), 0.0, 1.10, 1.60, "qb.ochre", "qb.win")
+			Parts.tibetan_window(k, Vector3(dwx, 5.25, 0.04), 0.0, 1.10, 1.50, "qb.ochre", "qb.win")
+		k.pop()
 		k.pop()
 
 	# Tier 1 SOLID DOUBLE-FACED Roof Slab (thick closed masonry roof sealing ambulatory airtight against sun & moonlight!)
@@ -220,13 +235,14 @@ static func _build_exterior_temple(k: Kit) -> void:
 			# Stepped corbeled stone corner buttress beneath the pavilion along the outer diagonal wall
 			k.bx("qb.ashlar", px - 2.15, t2_y0 - 1.35, pz - 2.15, px + 2.15, t2_y0, pz + 2.15, 0.04)
 			k.bx("qb.plinth", px - 2.35, t2_y0 - 0.45, pz - 2.35, px + 2.35, t2_y0 + 0.12, pz + 2.35, 0.03)
-			# Corner roof turret base + open gilt-columned pavilion
-			k.bx("qb.redwall", px - 2.05, t2_y0, pz - 2.05, px + 2.05, t2_y0 + 1.15, pz + 2.05, 0.04)
-			k.bx("qb.gilt.m", px - 2.12, t2_y0 + 1.08, pz - 2.12, px + 2.12, t2_y0 + 1.22, pz + 2.12, 0.01)
-			for cx: float in [-1.55, 1.55]:
-				for cz: float in [-1.55, 1.55]:
-					Parts.bracket_column(k, Vector3(px + cx, t2_y0 + 1.2, pz + cz), 3.4, 0.0, "qb.lacq.r", "qb.gilt", 0.18, false)
-			var ptop := Parts.gilt_hip_roof(k, px, t2_y0 + 4.6, pz, 4.2, 4.2, 2.4, "qb.roof.gilt", 0.85)
+			# Corner roof turret base + sturdy fluted stone-and-lacquer columned pavilion with carved balustrade & gilt brackets!
+			k.bx("qb.redwall", px - 2.05, t2_y0, pz - 2.05, px + 2.05, t2_y0 + 1.25, pz + 2.05, 0.04)
+			k.bx("qb.gilt.m", px - 2.14, t2_y0 + 1.18, pz - 2.14, px + 2.14, t2_y0 + 1.32, pz + 2.14, 0.01)
+			for cx: float in [-1.50, 1.50]:
+				for cz: float in [-1.50, 1.50]:
+					Parts.bracket_column(k, Vector3(px + cx, t2_y0 + 1.30, pz + cz), 3.35, 0.0, "qb.lacq.r", "qb.gilt", 0.24, false)
+			k.bx("qb.timber.r", px - 1.92, t2_y0 + 4.35, pz - 1.92, px + 1.92, t2_y0 + 4.68, pz + 1.92, 0.02)
+			var ptop := Parts.gilt_hip_roof(k, px, t2_y0 + 4.65, pz, 4.3, 4.3, 2.45, "qb.roof.gilt", 0.88)
 			k.ball("qb.gilt", Vector3(px, ptop + 0.42, pz), 0.32, 12, 1.4)
 
 	# --- ALL 8 ORDER BANNERS ON THE RAINBOW TEMPLE (each turned strictly toward its own spoke!) ---
@@ -404,11 +420,13 @@ static func _build_council_chamber(k: Kit) -> void:
 		k.sol_box(-1.25, 0.0, -1.25, 1.25, 6.0, 1.25)
 		k.pop()
 
-	# Airtight Coffered Octagonal Ceiling Ring + Thick Overhead Blocking Slab sealing gallery-to-drum perimeter (100% ZERO night leak!)
+	# Airtight Coffered Octagonal Ceiling Ring + Molded Timber-and-Gilt Octagonal Drum Cornice (eliminates jagged ceiling cut in `05`/`06`!)
 	k.band("qb.coffer", _oct_poly(CHAMBER_R + 1.35, PI / 8.0), _oct_poly(DRUM_R - 0.14, PI / 8.0), fy + DRUM_Y0 - 0.08, false)
 	k.band("qb.ashlar", _oct_poly(CHAMBER_R + 1.55, PI / 8.0), _oct_poly(DRUM_R - 0.14, PI / 8.0), fy + DRUM_Y0 + 0.32, true)
-	k.band("qb.gilt.m", _oct_poly(DRUM_R + 0.62, PI / 8.0), _oct_poly(DRUM_R - 0.20, PI / 8.0), fy + DRUM_Y0 - 0.16, false)
-	# Continuous airtight carved crimson-and-gold inner octagonal clerestory drum extending WELL ABOVE ceiling slab (`+1.1 m`)!
+	k.band("qb.timber.r", _oct_poly(DRUM_R + 0.95, PI / 8.0), _oct_poly(DRUM_R - 0.24, PI / 8.0), fy + DRUM_Y0 - 0.14, false)
+	k.band("qb.gilt", _oct_poly(DRUM_R + 0.56, PI / 8.0), _oct_poly(DRUM_R - 0.26, PI / 8.0), fy + DRUM_Y0 - 0.24, false)
+	k.taper("qb.timber.r", _oct_poly(DRUM_R + 0.92, PI / 8.0), fy + DRUM_Y0 - 0.42, _oct_poly(DRUM_R + 0.92, PI / 8.0), fy + DRUM_Y0 - 0.06, {"top": false, "bot": false, "in": true})
+	# Continuous airtight carved crimson-and-gold inner octagonal clerestory drum with 3-bay gilded Decree panels (ZERO blank flat red slabs!)
 	var cl_oct := _oct_poly(CHAMBER_R + 0.65, PI / 8.0)
 	for ci in range(8):
 		var c0 := cl_oct[ci]
@@ -423,10 +441,25 @@ static func _build_council_chamber(k: Kit) -> void:
 		var clen := c0.distance_to(c1)
 		var inner_face := cmid + cnrm * 1.05
 		k.push(k.at(Vector3(inner_face.x, fy + DRUM_Y0 - 0.36, inner_face.y), cyaw))
-		# Deep matte carved timber cove & zellige frieze sealing the wall-to-ceiling seam (ZERO metallic sky-reflection glint!)
+		# Deep matte carved timber cove & zellige frieze sealing the wall-to-ceiling seam!
 		k.bx("qb.timber.r", -clen * 0.48, 0.0, -0.10, clen * 0.48, 0.38, 0.38, 0.02)
 		k.bx("qb.zellige", -clen * 0.46, -0.82, -0.04, clen * 0.46, 0.02, 0.18, 0.01)
 		k.bx("qb.timber.r", -clen * 0.48, -0.98, -0.04, clen * 0.48, -0.80, 0.24, 0.01)
+		# Articulated 3-bay gilded Decree scripture triptych & carved pilasters breaking up the upper crimson bay (`05`/`06`/`07`)!
+		var bay_h := (DRUM_Y0 - GAL_Y) - 1.55
+		var bay_y0 := -bay_h - 0.85
+		for px_c: float in [-clen * 0.34, -clen * 0.14, clen * 0.14, clen * 0.34]:
+			k.bx("qb.timber.r", px_c - 0.16, bay_y0, -0.02, px_c + 0.16, -0.96, 0.22, 0.01)
+			k.bx("qb.gilt.m", px_c - 0.08, bay_y0 + 0.15, 0.18, px_c + 0.08, -1.10, 0.26, 0.0)
+		# Framed central Xanadui maroon-gold Decree plaque + flanking embossed brocade tapestry bays!
+		k.bx("qb.gilt.m", -clen * 0.28, bay_y0 + 0.65, -0.02, clen * 0.28, -1.45, 0.14, 0.01)
+		k.panel("qb.scr.hall", Vector3(-clen * 0.24, bay_y0 + 0.90, 0.16), Vector3(clen * 0.24, bay_y0 + 0.90, 0.16),
+			Vector3(clen * 0.24, -1.70, 0.16), Vector3(-clen * 0.24, -1.70, 0.16), Vector3.BACK)
+		for sx_m: float in [-1.0, 1.0]:
+			k.bx("qb.wheel.broc", sx_m * clen * 0.24 - 0.65, bay_y0 + 0.85, 0.06, sx_m * clen * 0.24 + 0.65, -1.65, 0.14, 0.01)
+		# Solid crimson-timber lower cornice sealing the bottom of the clerestory bay cleanly onto the gallery!
+		k.bx("qb.timber.r", -clen * 0.48, bay_y0 - 0.28, -0.06, clen * 0.48, bay_y0 + 0.06, 0.28, 0.01)
+		k.bx("qb.gilt.m", -clen * 0.46, bay_y0 - 0.34, -0.02, clen * 0.46, bay_y0 - 0.24, 0.30, 0.0)
 		k.pop()
 
 	# --- 3. UPPER SCRIBES' & CLERESTORY GALLERY (+7.4 m) ---
@@ -453,8 +486,8 @@ static func _build_council_chamber(k: Kit) -> void:
 		# Framed openwork jali balustrade parapet (solid carved wood frame rails + depth!)
 		Parts.framed_jali(k, Vector3(0.0, 0.14, 0.0), 0.0, glen * 0.90, 0.96, "qb.jali.wood", "qb.lacq.r", 0.12)
 		k.bx("qb.lacq.r", -glen * 0.48, 1.08, -0.10, glen * 0.48, 1.18, 0.10, 0.02)
-		# Canonical Xanadui Decree syllabary frieze along gallery face!
-		k.panel("qb.scr.frieze", Vector3(-glen * 0.36, -0.32, 0.20), Vector3(glen * 0.36, -0.32, 0.20), Vector3(glen * 0.36, 0.02, 0.20), Vector3(-glen * 0.36, 0.02, 0.20), Vector3.BACK)
+		# Canonical Xanadui Decree syllabary frieze in DARK MAROON-GOLD (`qb.scr.hall`, kills bright white horizontal strip in `05`/`06`/`07`!)
+		k.panel("qb.scr.hall", Vector3(-glen * 0.36, -0.32, 0.20), Vector3(glen * 0.36, -0.32, 0.20), Vector3(glen * 0.36, 0.02, 0.20), Vector3(-glen * 0.36, 0.02, 0.20), Vector3.BACK)
 		k.pop()
 
 	# --- 4. THE 9TH SEAT: SULTAN'S ELEVATED EMPTY THRONE & HONOR APSE (NORTH AXIS, -Z) ---

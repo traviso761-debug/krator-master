@@ -31,21 +31,28 @@ func _compute_mandala_height(x: float, z: float) -> float:
 	var river_e := 1.0 - smoothstep(785.0, 875.0, x)
 	var river_cut := river_w * river_e * -7.5
 
-	# Organic rolling Vale of Xanadu valley hills framing ALL horizons smoothly with terraced foothills & ridgelines!
+	# Monumental Himalayan valley massifs with broad sweeping folded ridges, glacial saddles & terraced foothills
+	# (frequencies strictly below the 8 m terrain Nyquist limit -> ZERO spiky Hershey-kiss sawtooth cones!)
 	var r_e := sqrt(x * x + z * z)
-	# Keep West oilfield flat (x in -640..-390, |z| < 185) and East river channel open — broad gentle valley blend (NO sunken dark crater!)
 	var oil_flat := 1.0 - smoothstep(-650.0, -540.0, x) * (1.0 - smoothstep(-410.0, -365.0, x)) * (1.0 - smoothstep(135.0, 255.0, absf(z)))
 	var river_open := 1.0 - smoothstep(465.0, 535.0, x) * (1.0 - smoothstep(795.0, 885.0, x))
-	var hill_mask := smoothstep(450.0, 950.0, r_e) * oil_flat * river_open
-	var undul := 0.52 + 0.26 * sin(x * 0.0054 + cos(z * 0.0048) * 1.45) + 0.22 * cos(z * 0.0063 - sin(x * 0.0042) * 1.25)
-	var ridges := 0.5 + 0.5 * sin(x * 0.0122 - z * 0.0098 + 0.7) * cos(x * 0.0078 + z * 0.0132)
-	var crag := absf(sin(x * 0.019 + z * 0.015) * cos(x * 0.014 - z * 0.021))
-	# Stepped Himalayan valley agricultural terrace bands on lower foothills (r = 445..680 m)
-	var foot_raw: float = smoothstep(435.0, 720.0, r_e) * oil_flat * river_open * (12.0 + 18.0 * ridges)
-	var foot_terraced: float = floorf(foot_raw / 4.2) * 4.2 + smoothstep(0.0, 0.42, fmod(foot_raw, 4.2) / 4.2) * 4.2
-	var valley_hills: float = hill_mask * (48.0 + 88.0 * undul + 42.0 * ridges + 18.0 * crag) + foot_terraced
-	# Distant far-east hills across the river (x > 820) rise cleanly to frame the eastern horizon!
-	var far_east := smoothstep(820.0, 1180.0, x) * (36.0 + 54.0 * undul + 26.0 * ridges + 14.0 * crag)
+	var hill_mask := smoothstep(460.0, 1020.0, r_e) * oil_flat * river_open
+	var w1 := sin(x * 0.0029 + cos(z * 0.0026) * 1.45)
+	var w2 := cos(z * 0.0034 - sin(x * 0.0024) * 1.25)
+	# Smoothly rounded ridge crests (no sharp cusp kink at zero -> clean glacial ridgelines!)
+	var r_a_raw := absf(sin(x * 0.0042 - z * 0.0035 + w1 * 0.85))
+	var ridge_a := 1.0 - sqrt(r_a_raw * r_a_raw + 0.055)
+	var r_b_raw := absf(cos(x * 0.0068 + z * 0.0056 - w2 * 0.72))
+	var ridge_b := 1.0 - sqrt(r_b_raw * r_b_raw + 0.085)
+	var massif: float = clampf(ridge_a, 0.0, 1.0) * 0.68 + clampf(ridge_b, 0.0, 1.0) * 0.32
+	# Broad geological benching & gentle valley draws (smoothly resolved across 8 m grid cells)
+	var draw_n := 0.5 + 0.5 * sin(x * 0.0095 + z * 0.0082 + w2) * cos(x * 0.0076 - z * 0.0102)
+	var strata_raw: float = hill_mask * (42.0 + 96.0 * massif + 28.0 * (0.5 + 0.5 * w1 * w2) + 16.0 * draw_n)
+	var foot_raw: float = smoothstep(435.0, 740.0, r_e) * oil_flat * river_open * (12.0 + 18.0 * clampf(ridge_a, 0.0, 1.0))
+	var foot_terraced: float = floorf(foot_raw / 4.2) * 4.2 + smoothstep(0.0, 0.45, fmod(foot_raw, 4.2) / 4.2) * 4.2
+	var valley_hills: float = strata_raw + foot_terraced
+	# Distant far-east Himalayan range across Nahr ash-Shalalat (x > 820)
+	var far_east := smoothstep(820.0, 1210.0, x) * (36.0 + 72.0 * massif + 14.0 * draw_n)
 
 	return h + river_cut + valley_hills + far_east
 
@@ -82,15 +89,15 @@ func _sync_precinct_lighting(dt: float) -> void:
 		sky.env.fog_light_color = Color(0.78, 0.83, 0.90).lerp(Color(0.03, 0.05, 0.10), nf)
 		sky.env.fog_light_energy = lerpf(0.92, 0.12, nf)
 		sky.env.fog_sun_scatter = lerpf(0.24, 0.0, nf)
-		# Crisp cinematic night balance: pull down flat cool grey-blue ambient bounce on unlit white plaster (`04`, `16`, `28`, `30`)
-		# so moonlight silhouettes stay dramatic and warm electrified pools & stained glass truly pop!
+		# Crisp cinematic midnight balance: kills unnatural powder-blue dusk glow on unlit white plaster (`09`, `14`, `16`, `24`, `28`, `30`)
+		# so moonlight stays silvery-deep and warm electrified lanterns, braziers & lay hearth windows shine dramatically!
 		if nf > 0.01:
-			sky.env.ambient_light_energy = lerpf(1.0, 0.34, nf)
-			sky.env.ambient_light_color = sky.env.ambient_light_color.lerp(Color(0.055, 0.085, 0.155), nf * 0.72)
-			sky.env.ambient_light_sky_contribution = lerpf(0.88, 0.10, nf)
+			sky.env.ambient_light_energy = lerpf(1.0, 0.16, nf)
+			sky.env.ambient_light_color = sky.env.ambient_light_color.lerp(Color(0.028, 0.044, 0.092), nf * 0.82)
+			sky.env.ambient_light_sky_contribution = lerpf(0.88, 0.06, nf)
 			if sky.get("shine") is DirectionalLight3D:
 				var sh := sky.get("shine") as DirectionalLight3D
-				sh.light_energy = lerpf(sh.light_energy, 0.24, nf * 0.72)
+				sh.light_energy = lerpf(sh.light_energy, 0.15, nf * 0.82)
 				# Cast real Gas Giant night shadows so moonlight NEVER leaks straight through solid Temple roofs or Hospital walls (`06`, `21`)!
 				sh.shadow_enabled = (nf > 0.08)
 		if sky.get("sun") is DirectionalLight3D:
@@ -126,13 +133,44 @@ func _ready() -> void:
 	# 321 x 321 at 8 m cell (exact ±1280 m) aligns Kora (±72/80) & Precinct (±216/232) cleanly on grid lines
 	# while rolling naturally into lush verdant Vale of Xanadu valley hills!
 	build_heightfield_terrain(321, 8.0, Callable(self, "_compute_mandala_height"), "xanadu", -1904.5, {
-		"verdure": 0.90,
-		"desert_variety": 0.06,
-		"slope_soft": 2.2,
+		"verdure": 0.88,
+		"desert_variety": 0.14,
+		"slope_soft": 1.85,
 		"wet_mix": 0.0,
 		"wet_color": Vector3(0.42, 0.56, 0.34),
-		"ground_tint": Vector3(0.78, 0.92, 0.65),
+		"ground_tint": Vector3(0.76, 0.88, 0.62),
 	})
+	# Upgrade Qiblai's mountain walls to real triplanar Himalayan alpine granite, sedimentary strata & high-crest snow dustings
+	# (eliminates smooth pale cream-tuff mountain slopes!)
+	var t_mesh := terrain_root.get_node_or_null("TerrainMesh") as MeshInstance3D
+	if t_mesh != null and t_mesh.material_override is ShaderMaterial:
+		var tmat := t_mesh.material_override as ShaderMaterial
+		var rk_a := KratorCook.image_file("res://data/ground_layers/tex/layer_4_rock_granite.albedo.webp", "albedo", true)
+		var rk_n := KratorCook.image_file("res://data/ground_layers/tex/layer_4_rock_granite.nr.webp", "data", true)
+		var sc_a := KratorCook.image_file("res://data/ground_layers/tex/layer_3_gravel_scree.albedo.webp", "albedo", true)
+		var sc_n := KratorCook.image_file("res://data/ground_layers/tex/layer_3_gravel_scree.nr.webp", "data", true)
+		if rk_a != null:
+			tmat.set_shader_parameter("tex_rock_albedo", ImageTexture.create_from_image(rk_a))
+			tmat.set_shader_parameter("tex_rock_tile", 4.5)
+		if rk_n != null:
+			tmat.set_shader_parameter("tex_rock_nr", ImageTexture.create_from_image(rk_n))
+		if sc_a != null:
+			tmat.set_shader_parameter("tex_scree_albedo", ImageTexture.create_from_image(sc_a))
+		if sc_n != null:
+			tmat.set_shader_parameter("tex_scree_nr", ImageTexture.create_from_image(sc_n))
+		tmat.set_shader_parameter("climate_on", 1.0)
+		tmat.set_shader_parameter("rock_triplanar", 1.0)
+		tmat.set_shader_parameter("strata_k", 0.68)
+		tmat.set_shader_parameter("strata_m", 6.5)
+		tmat.set_shader_parameter("far_rock_a", Vector3(0.16, 0.16, 0.17))
+		tmat.set_shader_parameter("far_rock_b", Vector3(0.27, 0.24, 0.21))
+		tmat.set_shader_parameter("snow_line", -1796.0)
+		tmat.set_shader_parameter("snow_soft", 30.0)
+		tmat.set_shader_parameter("site_h", -1900.0)
+		tmat.set_shader_parameter("site_temp", 11.5)
+		tmat.set_shader_parameter("site_rain", 1250.0)
+		tmat.set_shader_parameter("meadow_var", 0.48)
+		tmat.set_shader_parameter("slope_shift", 0.03)
 
 	city = QbCity.new()
 	city.build(self)

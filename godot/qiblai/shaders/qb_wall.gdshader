@@ -44,20 +44,24 @@ void fragment() {
 	c = mix(c, older * clamp(0.76 + 0.24 * l, 0.68, 1.08), thin * flake);
 
 	float r = texture(rgh, uv).r;
+	// Hand-troweled Himalayan lime-plaster weathering: eave-drip vertical streaks + mineral age variation + lower plinth damp patina!
 	if (pour > 0.0) {
-		float run = dot(textureLod(alb, vec2(uv.x * 0.85 + 0.13, uv.y * 0.055), 1.8).rgb, LUMA) / max(mean_l, 0.05);
-		float fine = dot(textureLod(alb, vec2(uv.x * 2.4, uv.y * 0.10 + 0.4), 1.2).rgb, LUMA) / max(mean_l, 0.05);
-		float wet = smoothstep(0.96, 0.62, run * 0.6 + fine * 0.4 + slow * 0.18) * side * pour;
-		c = mix(c, c * silt * 1.9 + silt * 0.04, wet * 0.42);
-		r = mix(r, 0.96, wet * 0.35);
+		float run = dot(textureLod(alb, vec2(uv.x * 0.85 + 0.13, uv.y * 0.048), 1.6).rgb, LUMA) / max(mean_l, 0.05);
+		float fine = dot(textureLod(alb, vec2(uv.x * 2.6, uv.y * 0.09 + 0.4), 1.1).rgb, LUMA) / max(mean_l, 0.05);
+		float wet = smoothstep(0.98, 0.58, run * 0.6 + fine * 0.4 + slow * 0.22) * side * (pour * 1.35);
+		c = mix(c, c * silt * 1.85 + silt * 0.03, wet * 0.52);
+		r = mix(r, 0.98, wet * 0.45);
 	}
-	// Subtle grounded contact-dirt & moisture patina along low wall courses (y near precinct/kora plinth!)
-	float base_ao = smoothstep(1.25, 0.0, fract(max(UV.y, 0.0) * 0.12) * 8.33) * side * 0.10;
-	c *= (1.0 - base_ao);
+	// Realistic ground-splash mineral grime along lower wall courses (breaks up clinical freshly-3D-printed look!)
+	float h_rel = mod(wpos.y + 1898.4, 9.0);
+	float base_ao = smoothstep(1.65, 0.0, h_rel) * side * 0.16;
+	c = mix(c, c * vec3(0.76, 0.72, 0.64), base_ao);
+	// Micro-grain plaster roughness breakup so sun & lamplight catch natural hand-troweled undulations
+	float micro_r = (l - 1.0) * 0.16 - slow * 0.08 + base_ao * 0.24;
 
 	ALBEDO = c;
 	NORMAL_MAP = texture(nrm, uv).rgb;
-	NORMAL_MAP_DEPTH = nscale;
-	ROUGHNESS = clamp(r * rough_mul + rough_add + thin * flake * 0.18 - slow * 0.05, rough_min, 1.0);
-	SPECULAR = spec;
+	NORMAL_MAP_DEPTH = nscale * 1.45;
+	ROUGHNESS = clamp(r * rough_mul + rough_add + thin * flake * 0.22 + micro_r, max(rough_min, 0.66), 0.98);
+	SPECULAR = min(spec, 0.16);
 }

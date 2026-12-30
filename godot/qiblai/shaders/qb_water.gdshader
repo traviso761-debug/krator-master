@@ -56,30 +56,35 @@ void fragment() {
 	NORMAL_MAP = vec3(clamp(0.5 - g * ripple * dist_fade, 0.0, 1.0), 1.0);
 	NORMAL_MAP_DEPTH = 0.85;
 
-	// Deep translucent pond bed with gentle organic depth gradient & subtle sun caustics
-	float depth_mottle = 0.72 + 0.34 * gn(wp.xz * 0.11);
-	vec2 buv = (p + g * ripple * 0.55) / bed_tile;
+	// Deep translucent pond bed with organic depth absorption & crisp dual-layer sun caustics (NEVER flat pastel paint!)
+	float depth_mottle = 0.58 + 0.48 * (0.5 + 0.5 * gn(wp.xz * 0.085));
+	vec2 buv = (p + g * ripple * 0.65) / bed_tile;
 	vec3 under = texture(bed, buv).rgb * bed_tint * depth_mottle;
-	float cnet = pow(clamp(0.5 + 0.5 * sin((p.x * 4.2 + g.x * 1.8 + TIME * 0.7)) * cos((p.y * 4.4 + g.y * 1.8 - TIME * 0.6)), 0.0, 1.0), 3.6);
-	under *= 0.70 + caustic_k * (1.0 - 0.78 * night_mix) * cnet * 1.15;
+	float c1 = pow(clamp(0.5 + 0.5 * sin(p.x * 4.4 + g.x * 2.2 + TIME * 0.7) * cos(p.y * 4.6 + g.y * 2.2 - TIME * 0.6), 0.0, 1.0), 4.2);
+	float c2 = pow(clamp(0.5 + 0.5 * sin((p.x - p.y) * 3.1 - TIME * 0.5 + g.y * 1.9), 0.0, 1.0), 5.0);
+	under *= 0.62 + caustic_k * (1.0 - 0.76 * night_mix) * (c1 * 1.35 + c2 * 0.85);
 
-	// Realistic Fresnel sky reflection (gleaming azure-gold sky sheen by day, deep velvety indigo mirror by night!)
+	// True optical Fresnel sky/pavilion reflection + glassy clearcoat sheen by day & moonlit dark mirror by night!
 	float ndv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	float fres = clamp(0.04 + 0.96 * pow(1.0 - ndv, 3.6), 0.0, 1.0);
-	vec3 sky_day = mix(vec3(0.30, 0.50, 0.66), vec3(0.68, 0.76, 0.84), clamp(fres * 1.2 + 0.25 * g.x, 0.0, 1.0));
-	vec3 sky_night = vec3(0.014, 0.026, 0.052);
+	float fres = clamp(0.05 + 0.95 * pow(1.0 - ndv, 3.2), 0.0, 1.0);
+	vec3 sky_zen = vec3(0.14, 0.34, 0.56);
+	vec3 sky_hor = vec3(0.76, 0.82, 0.86);
+	vec3 sky_day = mix(sky_zen, sky_hor, clamp(fres * 1.15 + 0.18 * g.x, 0.0, 1.0));
+	vec3 sky_night = vec3(0.012, 0.024, 0.048);
 	vec3 sky_refl = mix(sky_day, sky_night, night_mix);
 
-	vec3 deep = body_col * mix(1.0, 0.42, night_mix);
-	float cl = clarity * mix(1.0, 0.36, night_mix);
-	vec3 water_col = mix(deep, under, cl * (1.0 - 0.62 * fres));
+	vec3 deep = body_col * mix(0.85, 0.36, night_mix);
+	float cl = clarity * mix(1.18, 0.42, night_mix);
+	vec3 water_col = mix(deep, under, cl * (1.0 - 0.58 * fres));
 
 	// Frothy white aerated sparkle when flow is active (waterfalls & spouts!)
 	float flow_spd = length(flow);
-	float foam = clamp(smoothstep(0.25, 0.85, flow_spd) * smoothstep(0.10, 0.65, h0 + 0.35), 0.0, 0.55);
+	float foam = clamp(smoothstep(0.25, 0.85, flow_spd) * smoothstep(0.08, 0.62, h0 + 0.35), 0.0, 0.62);
 
-	ALBEDO = mix(mix(water_col, sky_refl, fres * mix(0.62, 0.44, night_mix)), vec3(0.84, 0.90, 0.92), foam);
-	ROUGHNESS = mix(rough_val, 0.38, foam);
-	SPECULAR = 0.94;
-	METALLIC = 0.06;
+	ALBEDO = mix(mix(water_col, sky_refl, fres * mix(0.74, 0.48, night_mix)), vec3(0.86, 0.92, 0.94), foam);
+	ROUGHNESS = mix(0.022, 0.36, foam);
+	SPECULAR = 1.0;
+	METALLIC = 0.08;
+	CLEARCOAT = mix(0.92, 0.0, foam);
+	CLEARCOAT_ROUGHNESS = 0.035;
 }

@@ -58,25 +58,30 @@ void fragment() {
 	float t = TIME * speed + seed * 17.0;
 	float cx = (uv.x - 0.5) * 2.0;
 
+	float view_fade = smoothstep(0.08, 0.48, abs(dot(normalize(NORMAL), normalize(VIEW))));
+
 	if (is_smoke > 0.5) {
-		// Soft curling translucent incense / fire smoke plume rising gracefully
-		float wisp_n = fbm(vec2(uv.x * 2.8 + sin(uv.y * 4.2 - t * 0.45) * 0.36 + seed * 3.0, uv.y * 2.4 - t * 0.42));
-		float radial = 1.0 - smoothstep(0.14, 0.96, abs(cx) / mix(0.42, 1.0, uv.y));
-		float vfade = smoothstep(0.0, 0.18, uv.y) * (1.0 - smoothstep(0.52, 1.0, uv.y));
-		float a = clamp(radial * vfade * smoothstep(0.24, 0.76, wisp_n) * 0.38, 0.0, 0.44);
-		if (a < 0.015) discard;
-		ALBEDO = mix(vec3(0.46, 0.42, 0.38), vec3(0.72, 0.70, 0.68), uv.y);
+		// Soft curling billowing incense/fire smoke with ZERO hard rectangular card borders!
+		float spine = sin(uv.y * 4.5 - t * 0.45 + seed * 6.28) * 0.22 * uv.y;
+		float wisp_n = fbm(vec2((uv.x - spine) * 3.2 + seed * 3.0, uv.y * 2.6 - t * 0.48));
+		float w_allow = mix(0.24, 0.56, pow(uv.y, 0.75));
+		float rad_d = abs(cx - spine) / max(w_allow, 0.08);
+		float radial = pow(clamp(1.0 - rad_d, 0.0, 1.0), 2.1) * smoothstep(0.92, 0.52, abs(cx));
+		float vfade = smoothstep(0.0, 0.22, uv.y) * pow(1.0 - smoothstep(0.32, 0.96, uv.y), 1.4);
+		float a = clamp(radial * vfade * smoothstep(0.30, 0.80, wisp_n) * view_fade * 0.26, 0.0, 0.28);
+		if (a < 0.01) discard;
+		ALBEDO = mix(vec3(0.40, 0.36, 0.33), vec3(0.64, 0.62, 0.60), uv.y);
 		ALPHA = a;
 	} else {
 		// Organic licking flame silhouette carved by rising turbulent FBM noise!
 		float n1 = fbm(vec2(uv.x * 3.2 + seed * 5.0, uv.y * 2.6 - t * 1.15));
 		float n2 = vn(vec2(uv.x * 6.8 - seed * 3.0, uv.y * 5.4 - t * 1.85));
-		float warp_x = cx + (n1 - 0.5) * (0.42 + 0.52 * uv.y);
+		float warp_x = cx + (n1 - 0.5) * (0.42 + 0.50 * uv.y);
 		// Teardrop flame width tapers organically from ember bed to licking tip
-		float width_prof = mix(0.92, 0.14, pow(uv.y, 0.78)) * (0.82 + 0.34 * n2);
+		float width_prof = mix(0.86, 0.14, pow(uv.y, 0.78)) * (0.82 + 0.34 * n2);
 		float dist = abs(warp_x) / max(width_prof, 0.05);
-		float shape = (1.0 - smoothstep(0.28, 1.04, dist)) * smoothstep(0.0, 0.08, uv.y) * (1.0 - smoothstep(0.56, 1.0, uv.y + (n1 - 0.46) * 0.42));
-		float alpha = clamp(shape * 1.45, 0.0, 0.96);
+		float shape = (1.0 - smoothstep(0.28, 1.0, dist)) * smoothstep(0.0, 0.08, uv.y) * (1.0 - smoothstep(0.54, 0.98, uv.y + (n1 - 0.46) * 0.42));
+		float alpha = clamp(shape * mix(0.55, 1.45, view_fade), 0.0, 0.96);
 		if (alpha < 0.03) discard;
 		float heat = clamp((1.0 - uv.y * 0.84) * (1.0 - dist * 0.48) + (n2 - 0.5) * 0.18, 0.0, 1.0);
 		vec3 col = mix(tip_col, mid_col, smoothstep(0.10, 0.54, heat));

@@ -24,20 +24,20 @@ static func _bake_archetype(k: Kit, mats: QbMats) -> Array:
 	return parts
 
 
-## Organic billowy puff of 5 softly angled leaf/blossom cards around `c` (reads full & leafy from EVERY angle!).
+## Organic billowy puff of 6 finer softly angled leaf/blossom cards around `c` (feathery close-up silhouettes in `17`/`29`!).
 static func _puff(k: Kit, leaf_key: String, c: Vector3, sz: float, seed_f: float) -> void:
-	var hw := sz * 0.50
-	var hh := sz * 0.44
-	for ci in range(4):
-		var a := seed_f + float(ci) * (PI * 0.25)
-		var tilt := 0.42 if (ci % 2 == 0) else -0.34
-		var off := Vector3(cos(a) * sz * 0.08, (float(ci) - 1.5) * sz * 0.05, sin(a) * sz * 0.08)
+	var hw := sz * 0.40
+	var hh := sz * 0.36
+	for ci in range(5):
+		var a := seed_f + float(ci) * (TAU / 5.0)
+		var tilt := 0.40 if (ci % 2 == 0) else -0.32
+		var off := Vector3(cos(a) * sz * 0.14, (float(ci) - 2.0) * sz * 0.05, sin(a) * sz * 0.14)
 		k.push(Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, tilt), c + off))
 		k.panel(leaf_key, Vector3(-hw, -hh * 0.45, 0.0), Vector3(hw, -hh * 0.45, 0.0), Vector3(hw, hh * 0.65, 0.0), Vector3(-hw, hh * 0.65, 0.0), Vector3.BACK)
 		k.pop()
 	# Domed upper foliage cap for rich aerial canopy density
 	k.push(Transform3D(Basis(Vector3.UP, seed_f + 0.5) * Basis(Vector3.RIGHT, -1.25), c + Vector3(0.0, hh * 0.24, 0.0)))
-	k.panel(leaf_key, Vector3(-hw * 0.90, -hw * 0.90, 0.0), Vector3(hw * 0.90, -hw * 0.90, 0.0), Vector3(hw * 0.90, hw * 0.90, 0.0), Vector3(-hw * 0.90, hw * 0.90, 0.0), Vector3.BACK)
+	k.panel(leaf_key, Vector3(-hw * 0.88, -hw * 0.88, 0.0), Vector3(hw * 0.88, -hw * 0.88, 0.0), Vector3(hw * 0.88, hw * 0.88, 0.0), Vector3(-hw * 0.88, hw * 0.88, 0.0), Vector3.BACK)
 	k.pop()
 
 
@@ -166,6 +166,16 @@ static func _make_hill_tree_parts(mats: QbMats, leaf_key: String, h: float, spre
 	return parts
 
 
+## Craggy angular Himalayan cliff boulder outcrop archetype (NON-SHADOW MultiMesh breaking up smooth valley slopes in `01`, `12`, `31`!).
+static func _make_cliff_rock_parts(mats: QbMats) -> Array:
+	var k := Kit.new()
+	Parts.suiseki_boulder(k, Vector3.ZERO, 4.6, 5.2, 9)
+	var parts := _bake_archetype(k, mats)
+	for pd: Dictionary in parts:
+		pd["cast"] = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return parts
+
+
 static func _emit_multimesh(parent: Node3D, nm: String, parts: Array, xforms: Array, colors: Array) -> void:
 	if xforms.is_empty() or parts.is_empty():
 		return
@@ -200,7 +210,7 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 	root.name = "QiblaiLushFlora"
 	flora_parent.add_child(root)
 
-	# 8 detailed foreground archetypes + 4 ultra-fast non-shadow distant hillside forest LOD archetypes!
+	# 8 detailed foreground archetypes + 4 fast hillside forest LODs + 1 mountain cliff outcrop archetype!
 	var arch := {
 		"broadleaf":      _make_canopy_tree_parts(mats, "lf.green",  8.8, 7.2, 11),
 		"ginkgo":         _make_canopy_tree_parts(mats, "lf.ginkgo", 8.2, 6.4, 23),
@@ -213,7 +223,7 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 		"hill_broadleaf": _make_hill_tree_parts(mats, "lf.green",  9.2, 8.2, false),
 		"hill_cypress":   _make_hill_tree_parts(mats, "lf.cypress", 11.2, 4.6, true),
 		"hill_ginkgo":    _make_hill_tree_parts(mats, "lf.ginkgo", 8.6, 7.2, false),
-		"hill_blossom":   _make_hill_tree_parts(mats, "lf.cherry", 8.0, 6.8, false),
+		"cliff_rock":     _make_cliff_rock_parts(mats),
 	}
 	var buckets := {}
 	var cbuckets := {}
@@ -296,6 +306,15 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 		[136.0,  182.0, "ginkgo"],  [182.0,  136.0, "broadleaf"], [140.0,  166.0, "broadleaf"], [166.0,  140.0, "cypress"],
 		[-136.0, 182.0, "violet"],  [-182.0, 136.0, "broadleaf"], [-140.0, 166.0, "broadleaf"], [-166.0, 140.0, "cypress"],
 		[-136.0,-182.0, "white"],   [-182.0,-136.0, "cherry"],    [-140.0,-166.0, "broadleaf"], [-166.0,-140.0, "cypress"],
+		# Outer Precinct Corner Orchard Belts filling remaining dark-green lawn wedges between Groves, Monasteries & Precinct Ring Wall!
+		[152.0, -204.0, "cherry"],  [204.0, -152.0, "ginkgo"],    [122.0, -204.0, "broadleaf"], [204.0, -122.0, "cypress"],
+		[152.0,  204.0, "ginkgo"],  [204.0,  152.0, "broadleaf"], [122.0,  204.0, "cypress"],   [204.0,  122.0, "ginkgo"],
+		[-152.0, 204.0, "violet"],  [-204.0, 152.0, "broadleaf"], [-122.0, 204.0, "cypress"],   [-204.0, 122.0, "violet"],
+		[-152.0,-204.0, "white"],   [-204.0,-152.0, "cherry"],    [-122.0,-204.0, "cypress"],   [-204.0,-122.0, "white"],
+		[74.0,  -152.0, "broadleaf"], [-74.0, -152.0, "broadleaf"], [152.0, -74.0, "broadleaf"], [152.0,  74.0, "broadleaf"],
+		[74.0,   152.0, "broadleaf"], [-74.0,  152.0, "broadleaf"], [-152.0, 74.0, "broadleaf"], [-152.0, -74.0, "broadleaf"],
+		[84.0,   148.0, "ginkgo"],    [-84.0,  148.0, "violet"],    [148.0,  84.0, "ginkgo"],    [-148.0,  84.0, "violet"],
+		[84.0,  -148.0, "cherry"],    [-84.0, -148.0, "white"],     [148.0, -84.0, "cherry"],    [-148.0, -84.0, "white"],
 		# Inner green belts flanking the Cardinal Avenue Enclosure Walls & Shrine Pockets!
 		[22.0, -104.0, "cypress"],  [-22.0, -104.0, "cypress"],  [26.0, -184.0, "cherry"],  [-26.0, -184.0, "white"],
 		[104.0, -22.0, "cypress"],  [104.0,  22.0,  "cypress"],  [184.0, -26.0, "ginkgo"],  [184.0,  26.0,  "ginkgo"],
@@ -324,12 +343,12 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 				0.9 + 0.4 * _hash01(seed_seq + 4), 0.8 + 0.4 * _hash01(seed_seq + 6), sa, 0.0, vary_green.call(seed_seq))
 
 	# 1C. Lush Natural Asymmetric Groves Inside All 4 Corner Meditation Gardens (`(±176, ±176)`)
-	# NE Stone Garden (+176, -176): ORGANIC asymmetric golden ginkgo, crimson cherry & cypress clusters (ZERO ruler-spaced soldier rows!)
+	# NE Stone Garden (+176, -176): Clustered asymmetric golden ginkgo, crimson cherry & cypress corner groves (ZERO even soldier row!)
 	var ne_trees := [
-		[-21.2, -21.8, "ginkgo", 0.96], [-15.8, -22.8, "cherry", 0.78], [-12.2, -21.5, "cypress", 0.92],
-		[-1.5, -22.4, "cherry", 0.88],  [4.2, -21.2, "ginkgo", 0.74],   [8.4, -22.6, "broadleaf", 0.86],
-		[22.4, -9.2, "ginkgo", 0.92],   [21.6, -4.4, "cherry", 0.76],   [22.8, 3.8, "cypress", 0.98],
-		[21.4, 11.2, "cherry", 0.88],   [22.4, 16.8, "ginkgo", 0.82],   [21.8, 21.4, "broadleaf", 0.94],
+		[-22.2, -22.2, "ginkgo", 1.06], [-18.4, -21.2, "cherry", 0.72], [-15.2, -23.0, "cypress", 0.96],
+		[-4.8, -22.4, "broadleaf", 0.94], [-1.2, -21.4, "cherry", 0.76], [7.8, -22.8, "ginkgo", 0.88],
+		[22.4, -10.5, "cypress", 1.02], [21.6, -6.2, "ginkgo", 0.78],   [22.6, 5.4, "cherry", 0.92],
+		[21.4, 9.2, "broadleaf", 0.84], [22.4, 19.2, "ginkgo", 0.98],   [21.2, 22.4, "cherry", 0.72],
 	]
 	for nt: Array in ne_trees:
 		seed_seq += 1
@@ -528,33 +547,64 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 				vary_green.call(seed_seq) if sp_k in ["broadleaf", "cypress"] else vary_bloom.call(seed_seq))
 
 	# ------------------------------------------------------------------
-	# ZONE 5: THICKLY FORESTED ROLLING VALE OF XANADU HILLS (r = 535..1,225 m — ULTRA-FAST LOD MULTIMESH!)
-	# Uses lightweight non-shadow hillside canopy archetypes (~32 tris/tree -> 3,200 dense ridge trees at 35-55+ RTX FPS!)
+	# ZONE 5: COHESIVE HIMALAYAN ALPINE FOREST BANDS & CRAGGY CLIFF OUTCROPS (r = 535..1,225 m — ZERO CONFETTI OR CLIFF-PERCHED TREES!)
+	# Strictly slope-gated & tree-line gated (`elev < 64 m` AND `slope < 0.36`): dense emerald cedar/broadleaf forests hug valley folds & foothills,
+	# leaving the upper stratified granite & snow-dusted Himalayan peaks bold and clean!
 	# ------------------------------------------------------------------
-	for hi in range(3200):
+	for hi in range(5200):
 		seed_seq += 1
 		var ang := _hash01(seed_seq * 3 + 1) * TAU
-		var rad := lerpf(535.0, 1225.0, sqrt(_hash01(seed_seq * 5 + 7)))
+		var rad := lerpf(515.0, 1185.0, sqrt(_hash01(seed_seq * 5 + 7)))
 		var hx := cos(ang) * rad
 		var hz := sin(ang) * rad
-		if absf(hx) > 1240.0 or absf(hz) > 1240.0:
+		if absf(hx) > 1220.0 or absf(hz) > 1220.0:
 			continue
 		if hx > 532.0 and hx < 808.0:
 			continue
-		if hx < -412.0 and hx > -605.0 and absf(hz) < 130.0:
-			continue
-		# Clumped organic mountain forest bands (leaves terraced meadow clearings & rocky ridges breathing naturally!)
-		var grove_n := 0.5 + 0.5 * sin(hx * 0.0085 + cos(hz * 0.0075) * 1.6) * cos(hz * 0.009 - sin(hx * 0.0065) * 1.4)
-		if grove_n < 0.24 and _hash01(seed_seq + 19) > 0.20:
+		if hx < -412.0 and hx > -590.0 and absf(hz) < 118.0:
 			continue
 		var hy := float(host.call("height_at", hx, hz))
 		if hy < -1903.8:
 			continue
+		var elev := hy - (-1900.0)
+		if elev > 64.0:
+			continue
+		# Slope check: NEVER plant upright trees on sheer rock cliffs!
+		var sl_x := absf(float(host.call("height_at", hx + 8.0, hz)) - float(host.call("height_at", hx - 8.0, hz))) / 16.0
+		var sl_z := absf(float(host.call("height_at", hx, hz + 8.0)) - float(host.call("height_at", hx, hz - 8.0))) / 16.0
+		var slope := maxf(sl_x, sl_z)
+		if slope > 0.36:
+			continue
+		# Cohesive valley forest bands (denser in valley draws & gentle lower slopes!)
+		var grove_n := 0.5 + 0.5 * sin(hx * 0.0072 + cos(hz * 0.0064) * 1.7) * cos(hz * 0.0078 - sin(hx * 0.0058) * 1.5)
+		if grove_n < 0.28 and _hash01(seed_seq + 19) > 0.14:
+			continue
 		var pick_r := _hash01(seed_seq + 31)
-		var sp_k := "hill_broadleaf" if pick_r < 0.70 else ("hill_cypress" if pick_r < 0.87 else ("hill_ginkgo" if pick_r < 0.94 else "hill_blossom"))
-		var sc := 1.45 + 1.05 * _hash01(seed_seq + 37)
-		add_inst.call(sp_k, Vector3(hx, hy - 0.65, hz), sc, sc * (0.90 + 0.24 * _hash01(seed_seq + 41)), _hash01(seed_seq) * TAU, 0.03,
-			vary_green.call(seed_seq) if sp_k in ["hill_broadleaf", "hill_cypress"] else vary_bloom.call(seed_seq))
+		# Deep alpine woodland palette: 60% dark broadleaf, 36% alpine cypress, 4% warm valley ginkgo (ZERO magenta/white confetti!)
+		var sp_k := "hill_broadleaf" if pick_r < 0.60 else ("hill_cypress" if pick_r < 0.96 else "hill_ginkgo")
+		var sc := 1.45 + 1.15 * _hash01(seed_seq + 37)
+		var col_f := Color(lerpf(0.68, 1.00, _hash01(seed_seq + 43)), lerpf(0.76, 1.02, _hash01(seed_seq + 47)), lerpf(0.66, 0.92, _hash01(seed_seq + 51)))
+		add_inst.call(sp_k, Vector3(hx, hy - 0.95, hz), sc, sc * (0.92 + 0.24 * _hash01(seed_seq + 41)), _hash01(seed_seq) * TAU, 0.03, col_f)
+
+	# 240 Craggy Himalayan Cliff Rock Outcrops embedded solidly into mid-slope rocky shoulders (NEVER hovering on vertical faces!)
+	for ri_c in range(360):
+		seed_seq += 1
+		var ang_r := _hash01(seed_seq * 7 + 3) * TAU
+		var rad_r := lerpf(570.0, 1170.0, sqrt(_hash01(seed_seq * 11 + 5)))
+		var rx := cos(ang_r) * rad_r
+		var rz := sin(ang_r) * rad_r
+		if absf(rx) > 1190.0 or absf(rz) > 1190.0 or (rx > 520.0 and rx < 820.0):
+			continue
+		var ry := float(host.call("height_at", rx, rz))
+		if ry < -1870.0:
+			continue
+		var rsl := maxf(absf(float(host.call("height_at", rx + 8.0, rz)) - float(host.call("height_at", rx - 8.0, rz))),
+			absf(float(host.call("height_at", rx, rz + 8.0)) - float(host.call("height_at", rx, rz - 8.0)))) / 16.0
+		if rsl < 0.20 or rsl > 0.65:
+			continue
+		var rsc := 1.4 + 2.0 * _hash01(seed_seq + 13)
+		var rcol := Color(lerpf(0.76, 1.02, _hash01(seed_seq + 17)), lerpf(0.75, 1.00, _hash01(seed_seq + 19)), lerpf(0.72, 0.96, _hash01(seed_seq + 23)))
+		add_inst.call("cliff_rock", Vector3(rx, ry - 2.2, rz), rsc, rsc * (0.72 + 0.42 * _hash01(seed_seq + 29)), _hash01(seed_seq) * TAU, 0.06, rcol)
 
 	var total_inst := 0
 	for k_nm: String in arch.keys():

@@ -196,9 +196,9 @@ static func _build_ne_stone(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
 	var warm := Color(1.0, 0.78, 0.44)
 	Parts.add_light(nd, lights_out, Vector3(17.5, 4.0, -17.5), warm, 0.0, 4.8, 26.0, false, 1.50)
-	# Soft wide lantern wash across the raked gravel & weathered suiseki strata (zero clipped rock highlights!)
-	Parts.add_light(nd, lights_out, Vector3(-12.5, 2.6, -9.5), Color(1.0, 0.76, 0.42), 0.0, 2.2, 22.0, false, 1.65)
-	Parts.add_light(nd, lights_out, Vector3(9.5, 2.6, 7.5), Color(1.0, 0.80, 0.46), 0.0, 2.3, 22.0, false, 1.65)
+	# Soft wide lantern wash across the raked gravel & weathered suiseki strata (moved clear of rock #4 tip — ZERO yellow boulder cap in `28`!)
+	Parts.add_light(nd, lights_out, Vector3(-12.5, 2.4, -9.5), Color(1.0, 0.76, 0.42), 0.0, 2.2, 22.0, false, 1.65)
+	Parts.add_light(nd, lights_out, Vector3(13.2, 2.2, 2.5), Color(1.0, 0.78, 0.44), 0.0, 2.1, 22.0, false, 1.65)
 	Parts.add_light(nd, lights_out, Vector3(-3.0, 2.4, 13.5), Color(1.0, 0.74, 0.44), 0.0, 2.1, 20.0, false, 1.65)
 	Parts.add_light(nd, lights_out, Vector3(-16.0, 2.4, 16.0), warm, 0.0, 2.4, 18.0, false, 1.60)
 	return int(st["tris"])
@@ -267,8 +267,9 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 	Parts.hanging_lantern(k, Vector3(0.0, 4.62, 0.0), 0.92, 1.15, "qb.lamp")
 	Parts.incense_brazier(k, Vector3(0.0, 0.58, 0.0), 0.90)
 
-	# 2 Sculpted Walkable Stone Arched Footbridges with Openwork Balustrades, Lotus-Bud Finials & Warm Bridgehead Bollards!
-	for br_yaw: float in [0.0, -PI * 0.5]:
+	# 2 Sculpted Walkable Stone Arched Footbridges connecting the North (0.0) & West (+PI*0.5) Gates cleanly to the Island Pavilion
+	# (LEAVES THE EAST WATERFALL ROCKERY 100% UNOBSTRUCTED — ZERO bridge crashing into waterfall rocks in `13`/`14`!)
+	for br_yaw: float in [0.0, PI * 0.5]:
 		k.push(k.at(Vector3.ZERO, br_yaw))
 		var segs := 10
 		var z0 := -17.6
@@ -413,14 +414,13 @@ static func _build_sw_circle(parent: Node3D, mats: QbMats, _body: StaticBody3D, 
 			k.push(k.at(Vector3(cx, 0.0, cz), a))
 			k.bx("qb.ashlar", -seg_w * 0.5, 0.0, -0.50, seg_w * 0.5, 0.34, 0.50, 0.015)
 			k.bx("qb.soil", -seg_w * 0.48, 0.28, -0.38, seg_w * 0.48, 0.36, 0.38, 0.0, "b")
-			# Soft organic rounded hedge body crowned with continuous lush leafy foliage tufts!
+			# Lush organic multi-clustered leafy labyrinth hedge mounds (kills boxy playdough curb + repetitive star-fern sprinkles in `15`!)
 			k.taper("qb.tea", Parts.rect2(-seg_w * 0.50, -0.40, seg_w * 0.50, 0.40), 0.34,
-				Parts.rect2(-seg_w * 0.48, -0.24, seg_w * 0.48, 0.24), 0.78, {"top": true})
+				Parts.rect2(-seg_w * 0.48, -0.26, seg_w * 0.48, 0.26), 0.72, {"top": true})
 			k.sol_box(-seg_w * 0.5, 0.0, -0.50, seg_w * 0.5, 0.94, 0.50)
-			if si % 2 == 0:
-				Parts.shrub_tuft(k, "lf.tea", Vector3(0.0, 0.66, 0.0), 0.86, a * 1.9)
-			if si % 5 == 0:
-				Parts.shrub_tuft(k, "lf.fern" if ri % 2 == 0 else "lf.violet", Vector3(0.0, 0.86, 0.0), 0.74, a * 2.7)
+			Parts.shrub_tuft(k, "lf.tea" if si % 2 == 0 else "lf.green", Vector3(0.0, 0.62, 0.0), 1.05 + 0.16 * sin(a * 5.0), a * 2.3)
+			if si % 7 == 0 and ri == 1:
+				Parts.shrub_tuft(k, "lf.violet", Vector3(0.0, 0.80, 0.0), 0.72, a * 3.1)
 			k.pop()
 		# Crisp stone threshold piers + pathway lantern bollards cleanly terminating each labyrinth ring opening!
 		for s: float in [-1.0, 1.0]:

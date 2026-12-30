@@ -1,8 +1,9 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
-// QIBLAI PRISMATIC STAINED GLASS (`qb_stained.gdshader` — Pass 4 jewel-lantern upgrade).
-// Sun-drenched jewel transmission by day; rich warm cathedral-jewel lantern glow at night from BOTH inside & outside!
-// Low specular so moonlight NEVER draws a harsh white glare cross across the glass (`06`).
+// QIBLAI PRISMATIC STAINED GLASS (`qb_stained.gdshader` — Pass 5 direction-aware cathedral glass).
+// Sun-drenched jewel transmission by day; at night, OUTWARD-facing facets glow like a radiant prism beacon
+// across Kora Square (`02`, `04`) while INWARD-facing facets inside the Council Chamber (`06`) settle to
+// realistic deep moody moonlit/candlelit stained glass (ZERO midday noon-brightness bug at midnight!).
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 tile_m = vec2(2.4, 2.4);
 uniform bool metres = true;
@@ -10,8 +11,15 @@ uniform vec3 tint = vec3(1.0);
 uniform float power_k = 1.24;
 uniform float lead_cut = 0.055;
 uniform float day_glow = 1.55;
-uniform float night_glow = 1.85;
+uniform float night_glow = 1.65;
 uniform float night_mix = 0.0;
+varying vec3 v_wpos;
+varying vec3 v_wnorm;
+
+void vertex() {
+	v_wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_wnorm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
 
 float h1(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -36,15 +44,23 @@ void fragment() {
 		vn(p + vec2(0.0, 0.12)) - vn(p - vec2(0.0, 0.12))
 	);
 	float sparkle = 0.86 + 0.24 * vn(p * 0.55);
-	// Warm amber-gold cathedral candlelight transmission at night so the lantern drum glows richly from outside (`04`, `02`) & inside (`06`)!
+
+	// Detect exterior view vs interior Council Chamber view (camera outside drum vs inside drum!)
+	float cam_r = length(CAMERA_POSITION_WORLD.xz);
+	float is_exterior = smoothstep(14.0, 22.0, cam_r);
+	// Outward face glows warmly from sanctuary lanterns at night (`04`, `02`); inward face (`06`) drops to rich moonlit jewel tint!
 	vec3 jewel_day = pow(max(raw, vec3(0.001)), vec3(power_k));
-	vec3 jewel_night = pow(max(raw, vec3(0.001)), vec3(power_k * 1.18)) * vec3(1.16, 0.96, 0.82);
+	vec3 jewel_night_ext = pow(max(raw, vec3(0.001)), vec3(power_k * 1.15)) * vec3(1.18, 0.94, 0.76);
+	vec3 jewel_night_int = pow(max(raw, vec3(0.001)), vec3(power_k * 1.28)) * vec3(0.42, 0.48, 0.72);
+	vec3 jewel_night = mix(jewel_night_int, jewel_night_ext, is_exterior);
 	vec3 jewel = mix(jewel_day, jewel_night, night_mix);
-	float energy = mix(day_glow, night_glow, night_mix);
-	ALBEDO = mix(vec3(0.020, 0.018, 0.016), raw * mix(0.22, 0.08, night_mix), glass);
+
+	float n_energy = mix(0.24, night_glow, is_exterior);
+	float energy = mix(day_glow, n_energy, night_mix);
+	ALBEDO = mix(vec3(0.018, 0.016, 0.015), raw * mix(0.24, mix(0.10, 0.14, is_exterior), night_mix), glass);
 	EMISSION = jewel * energy * glass * sparkle;
-	METALLIC = mix(0.55, 0.0, glass);
-	ROUGHNESS = mix(0.52, 0.34, glass);
+	METALLIC = mix(0.52, 0.0, glass);
+	ROUGHNESS = mix(0.52, 0.28, glass);
 	NORMAL_MAP = vec3(0.5 + g * 0.18 * glass, 1.0);
-	SPECULAR = 0.12;
+	SPECULAR = 0.10;
 }

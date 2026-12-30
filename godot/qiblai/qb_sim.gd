@@ -136,7 +136,32 @@ func setup(host: Node3D, base_y: float) -> void:
 	for gw: Array in garden_walkers:
 		_kora_cits.append({"tier": str(gw[2]), "home": gw[0], "work": gw[1]})
 
-	# 6. Outer Lay Ring Avenues & Gate Markets (12 bustling lay townsfolk & merchants!)
+	# 6. Populated Ceremonial Interiors: Quiet Attending Monks in the Grand Prismatic Council Chamber (`05`–`07`)
+	#    & Tending White Lily Healers in the Luminous Patient Ward (`21`)! (Sultan's 9th Seat stays canonically EMPTY!)
+	var y_cc := base_y + 3.62   # Council Chamber floor (-1892.58)
+	var cc_monks := [
+		# Attending Crimson, Gold, Turquoise, Blue, Violet & Green Order monks beside their thrones/prayer wheels!
+		[Vector3(-7.4, y_cc, -6.2), Vector3(-6.2, y_cc, -5.0), "monk_red"],
+		[Vector3(7.6, y_cc, -6.0),  Vector3(6.4, y_cc, -4.8),  "monk_gold"],
+		[Vector3(-10.2, y_cc, 2.2), Vector3(-9.2, y_cc, 1.2),  "monk_violet"],
+		[Vector3(10.2, y_cc, 2.4),  Vector3(9.0, y_cc, 1.4),   "monk_teal"],
+		[Vector3(-5.8, y_cc, 8.8),  Vector3(-4.2, y_cc, 8.2),  "monk_blue"],
+		[Vector3(5.8, y_cc, 8.6),   Vector3(4.4, y_cc, 8.0),   "monk_green"],
+	]
+	for cm: Array in cc_monks:
+		_kora_cits.append({"tier": str(cm[2]), "home": cm[0], "work": cm[1], "interior_y": y_cc})
+
+	# White Lily Hospital West Patient Ward (-116, -116 rotated +45°, local aisle x = -19.2, z = -10..+10 -> world coords!)
+	var wh_basis := Basis(Vector3.UP, atan2(116.0, 116.0))
+	var wh_orig := Vector3(-116.0, y_pr + 0.92, -116.0)
+	for wi_h: Array in [[Vector3(-19.4, 0.0, -7.5), Vector3(-19.4, 0.0, -2.5), "priest"],
+		[Vector3(-19.2, 0.0, 1.0), Vector3(-19.2, 0.0, 6.5), "priest"],
+		[Vector3(-19.6, 0.0, 8.0), Vector3(-19.6, 0.0, 12.0), "town"]]:
+		var wp0 := wh_orig + wh_basis * (wi_h[0] as Vector3)
+		var wp1 := wh_orig + wh_basis * (wi_h[1] as Vector3)
+		_kora_cits.append({"tier": str(wi_h[2]), "home": wp0, "work": wp1, "interior_y": y_pr + 0.92})
+
+	# 7. Outer Lay Ring Avenues & Gate Markets (12 bustling lay townsfolk & merchants!)
 	for side_i in range(4):
 		var b := Basis(Vector3.UP, float(side_i) * PI * 0.5)
 		for mi in range(3):
@@ -181,47 +206,54 @@ func _spawn_robed_pilgrims(host: Node3D, mats: QbMats) -> void:
 		var robe_k := str(st[0])
 		var shawl_k := str(st[1])
 		var hat_k := str(st[2])
-		# Graceful flared monastic chuba robe with organic waist cinch & wider draped hem (not a rigid pawn!)
-		var robe_prof := PackedVector2Array([
-			Vector2(0.36, 0.01), Vector2(0.31, 0.34), Vector2(0.24, 0.86),
-			Vector2(0.20, 1.00), Vector2(0.25, 1.28), Vector2(0.22, 1.38), Vector2(0.085, 1.44),
+		# Graceful articulated humanoid monk / healer / pilgrim silhouette (pleated skirt, cinched waist, slanted shoulder stole, bent arms, dark hair crown — ZERO Playmobil cones!)
+		# Pleated lower monastic skirt with subtle vertical fold silhouette
+		var skirt_prof := PackedVector2Array([
+			Vector2(0.30, 0.01), Vector2(0.26, 0.30), Vector2(0.21, 0.68), Vector2(0.16, 0.92),
 		])
-		k.lathe(robe_k, robe_prof, 12)
-		# Asymmetrical draped monastic kasaya mantle over left shoulder + woven waist sash
-		k.push(Transform3D(Basis(Vector3.BACK, 0.14), Vector3(-0.02, 0.0, 0.0)))
-		k.taper(shawl_k, Parts.reg_poly(12, 0.26), 0.96, Parts.reg_poly(12, 0.23), 1.36, {"top": true})
-		k.pop()
-		k.prism("qb.gilt.m", Parts.reg_poly(12, 0.235), 0.92, 1.00)
-		# Sleeved arms angled naturally (holding walking staff / brass prayer wheel / warm night lantern!)
+		k.lathe(robe_k, skirt_prof, 12)
+		# Tailored upper tunic torso widening cleanly at the shoulders & tapering to neck
+		var torso_prof := PackedVector2Array([
+			Vector2(0.165, 0.92), Vector2(0.195, 1.12), Vector2(0.235, 1.32), Vector2(0.185, 1.40), Vector2(0.068, 1.44),
+		])
+		k.lathe(robe_k, torso_prof, 12)
+		# Woven gilt waist sash + asymmetrical slanted monastic kasaya shawl draped diagonally across chest & left shoulder!
+		k.prism("qb.gilt.m", Parts.reg_poly(12, 0.185), 0.89, 0.97)
+		k.tube(shawl_k, PackedVector3Array([
+			Vector3(-0.17, 1.38, 0.02), Vector3(-0.12, 1.24, 0.15), Vector3(0.04, 1.08, 0.18), Vector3(0.17, 0.96, 0.06),
+		]), [0.085, 0.095, 0.090, 0.075], 8, true)
+		k.tube(shawl_k, PackedVector3Array([
+			Vector3(-0.17, 1.38, -0.02), Vector3(-0.10, 1.22, -0.15), Vector3(0.06, 1.06, -0.16), Vector3(0.17, 0.96, -0.06),
+		]), [0.082, 0.090, 0.085, 0.072], 8, true)
+		# Articulated bent sleeved arms in natural ritual posture (praying palms or holding staff/lantern — ZERO blocky rectangles!)
 		for sx: float in [-1.0, 1.0]:
-			k.tube(robe_k, PackedVector3Array([
-				Vector3(sx * 0.21, 1.32, -0.01),
-				Vector3(sx * 0.24, 1.08, 0.08),
-				Vector3(sx * 0.18, 0.96, 0.22),
-			]), [0.072, 0.064, 0.050], 6, true)
-			k.ball("qb.skin", Vector3(sx * 0.18, 0.96, 0.24), 0.048, 6)
-		# Slender neck, sculpted head & organic hair/ceremonial headgear
-		k.prism("qb.skin", Parts.reg_poly(8, 0.058), 1.41, 1.50, {"smooth": true})
-		k.ball("qb.skin", Vector3(0.0, 1.58, 0.01), 0.112, 8, 1.12)
+			var elbow := Vector3(sx * 0.25, 1.12, 0.05)
+			var hand := Vector3(sx * (0.20 if (bool(st[3]) and sx > 0.0) or (bool(st[4]) and sx < 0.0) else 0.07), 1.06, 0.21)
+			k.tube(robe_k, PackedVector3Array([Vector3(sx * 0.20, 1.33, 0.0), elbow, hand]), [0.065, 0.056, 0.044], 6, true)
+			k.ball("qb.skin", hand + Vector3(0.0, 0.0, 0.03), 0.040, 6)
+		# Natural slender neck, sculpted head, dark hair crown & subtle monastic cap/traveler hat!
+		k.prism("qb.skin", Parts.reg_poly(8, 0.048), 1.42, 1.50, {"smooth": true})
+		k.ball("qb.skin", Vector3(0.0, 1.57, 0.01), 0.098, 10, 1.14)
+		k.ball("qb.lacq.k", Vector3(0.0, 1.61, -0.02), 0.094, 8, 1.02)
 		if t_key.begins_with("monk_"):
-			# Softly curved Himalayan monastic pandit hood/cap (organic silhouette!)
+			# Soft folded Himalayan scholar cowl cap (lower, dignified silhouette — not a pointy gnome cone!)
 			var hood_prof := PackedVector2Array([
-				Vector2(0.125, 1.62), Vector2(0.132, 1.69), Vector2(0.095, 1.78), Vector2(0.032, 1.83), Vector2(0.0, 1.85),
+				Vector2(0.105, 1.62), Vector2(0.112, 1.68), Vector2(0.088, 1.74), Vector2(0.035, 1.77), Vector2(0.0, 1.78),
 			])
 			k.lathe(hat_k, hood_prof, 10)
-		else:
-			# Wide-brimmed Xanadu woven traveler hat
+		elif t_key == "town" or t_key == "caravaneer":
 			var hat_prof := PackedVector2Array([
-				Vector2(0.24, 1.65), Vector2(0.13, 1.69), Vector2(0.10, 1.77), Vector2(0.0, 1.79),
+				Vector2(0.22, 1.64), Vector2(0.11, 1.68), Vector2(0.085, 1.74), Vector2(0.0, 1.76),
 			])
 			k.lathe(hat_k, hat_prof, 10)
-		# Pilgrim walking staff (right hand) or brass hand prayer wheel / lantern (left hand)
+		# Slender walking staff (right hand) or delicate hanging brass lantern (left hand)
 		if bool(st[3]):
-			k.prism("qb.timber", Parts.reg_poly(6, 0.022, 0.0, Vector2(0.24, 0.26)), 0.0, 1.78)
-			k.ball("qb.gilt", Vector3(0.24, 1.82, 0.26), 0.042, 6)
+			k.prism("qb.timber", Parts.reg_poly(6, 0.018, 0.0, Vector2(0.22, 0.24)), 0.0, 1.76)
+			k.ball("qb.gilt", Vector3(0.22, 1.79, 0.24), 0.034, 6)
 		if bool(st[4]):
-			k.ball("qb.lamp", Vector3(-0.22, 0.90, 0.30), 0.068, 6)
-			k.prism("qb.bronze", Parts.reg_poly(6, 0.05, 0.0, Vector2(-0.22, 0.30)), 0.96, 1.00)
+			k.prism("qb.iron", Parts.reg_poly(6, 0.008, 0.0, Vector2(-0.20, 0.26)), 0.90, 1.05)
+			k.ball("qb.lamp", Vector3(-0.20, 0.85, 0.26), 0.056, 6)
+			k.prism("qb.bronze", Parts.reg_poly(6, 0.042, 0.0, Vector2(-0.20, 0.26)), 0.90, 0.93)
 		var tmp := Node3D.new()
 		k.build(tmp, mats, null, 1)
 		var parts_arr: Array = []
@@ -241,12 +273,15 @@ func _spawn_robed_pilgrims(host: Node3D, mats: QbMats) -> void:
 		var p1: Vector3 = it["work"]
 		var phase := fposmod(float(i) * 0.37, 1.0)
 		var pos := p0.lerp(p1, phase)
-		# Ground accurately on Kora / Precinct / Monastery Plinth surface (feet flush on stone — ZERO floating!)
-		var gy := float(host.call("surface_height_at", pos.x, pos.z))
-		if absf(pos.y - gy) < 1.35:
-			pos.y = maxf(pos.y - 0.10, gy)
+		# Ground accurately on Interior floor (Council Chamber / Hospital Ward) OR Kora / Precinct / Monastery Plinth!
+		if it.has("interior_y"):
+			pos.y = float(it["interior_y"])
 		else:
-			pos.y = gy
+			var gy := float(host.call("surface_height_at", pos.x, pos.z))
+			if absf(pos.y - gy) < 1.35:
+				pos.y = maxf(pos.y - 0.10, gy)
+			else:
+				pos.y = gy
 		var dir := (p1 - p0)
 		dir.y = 0.0
 		var ry := atan2(dir.x, dir.z) if dir.length() > 0.05 else 0.0

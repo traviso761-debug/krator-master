@@ -183,30 +183,42 @@ func _build_outer_mandala_streets_and_inner_wall(host: Node3D, parent: Node3D, p
 		Parts.add_light(root, lights_out, b * Vector3(0.0, 7.4, 324.0), warm, 0.0, 6.4, 46.0, false, 1.42)
 		Parts.add_light(root, lights_out, b * Vector3(0.0, 9.5, 365.0), Color(1.0, 0.78, 0.42), 0.0, 7.8, 48.0, false, 1.38)
 		for u_l: float in [-245.0, -145.0, -68.0, 68.0, 145.0, 245.0]:
-			Parts.add_light(root, lights_out, b * Vector3(u_l, 7.2, 246.0), amber, 0.0, 4.4, 44.0, false, 1.48)
+			Parts.add_light(root, lights_out, b * Vector3(u_l, 7.2, 246.0), amber, 0.0, 5.8, 48.0, false, 1.44)
 		for u_l2: float in [-295.0, -165.0, 165.0, 295.0]:
-			Parts.add_light(root, lights_out, b * Vector3(u_l2, 7.8, 314.0), amber, 0.0, 4.6, 48.0, false, 1.48)
+			Parts.add_light(root, lights_out, b * Vector3(u_l2, 7.8, 314.0), amber, 0.0, 6.0, 52.0, false, 1.44)
+		# Warm golden night wash on outer corner watch bastions (`±362, ±362`) so the outer mandala silhouette shines in `02`!
+		Parts.add_light(root, lights_out, b * Vector3(362.0, 16.0, 362.0), Color(1.0, 0.80, 0.44), 0.0, 7.2, 46.0, false, 1.42)
 
-	# 4. Continuous Extramural Trade Roads Extending Gracefully Into the Valley + Stone Mountain Aqueduct Feeding the City!
-	#    (ZERO abruptly amputated road stubs outside the outer gates!)
-	# East Pilgrim Ghat Way -> Nahr ash-Shalalat River + parallel turquoise stone irrigation canal!
-	k.flat("qb.kora.floor", Parts.rect2(374.0, -5.5, 526.0, 5.5), 0.07, true)
+	# 4. Continuous Extramural Trade Roads Hugging Terrain Smoothly (ZERO floating pale rectangular hill spots or diamond strips in `01`/`31`!)
+	# East Pilgrim Ghat Way -> Nahr ash-Shalalat River (warm cobbled road + stone kerbs + parallel turquoise mountain canal!)
+	k.flat("qb.ave.floor", Parts.rect2(374.0, -5.6, 526.0, 5.6), 0.07, true)
+	k.bx("qb.plinth", 374.0, 0.0, -6.1, 526.0, 0.26, -5.5, 0.01)
+	k.bx("qb.plinth", 374.0, 0.0, 5.5, 526.0, 0.26, 6.1, 0.01)
 	k.bx("qb.wet", 365.0, -0.05, 11.2, 530.0, 0.55, 14.8, 0.02)
 	k.flat("qb.water.flow", Parts.rect2(365.5, 11.7, 529.5, 14.3), 0.42, true)
-	# West Caravan Road linking West Outer Gate cleanly into the structured Qiblai Oilfield!
-	k.flat("qb.ave.floor", Parts.rect2(-595.0, -5.2, -374.0, 5.2), 0.06, true)
+	# West Caravan Road + dark gravel industrial spur tracks linking the West Gate into the Qiblai Oilfield (NO stark concrete pad!)
+	k.flat("qb.ave.floor", Parts.rect2(-590.0, -5.2, -374.0, 5.2), 0.06, true)
+	for spur_x: float in [-460.0, -518.0, -576.0]:
+		k.flat("qb.ave.floor", Parts.rect2(spur_x - 2.6, -102.0, spur_x + 2.6, 98.0), 0.05, true)
 	for wx_l: float in [-410.0, -455.0, -505.0, -555.0]:
 		Parts.electric_lamp_post(k, Vector3(wx_l, 0.06, 6.2), PI, 4.8, false)
-	# Tapering South & North Valley Trade Roads following terrain smoothly toward foothills!
+	# Terrain-conforming vertex-sloped South & North Valley Trade Roads (terminating cleanly at a Wayside Chorten Terrace at r = 490 m!)
 	for dir_s: float in [-1.0, 1.0]:
-		for seg_r in range(14):
-			var z0 := dir_s * (374.0 + float(seg_r) * 28.0)
-			var z1 := dir_s * (374.0 + float(seg_r + 1) * 28.0)
-			var w_r := lerpf(5.0, 2.2, float(seg_r) / 14.0)
-			var za := minf(z0, z1)
-			var zb := maxf(z0, z1)
-			var y_r := float(host.call("height_at", 0.0, (za + zb) * 0.5)) - BASE_Y + 0.09
-			k.quad("qb.ave.floor" if seg_r < 8 else "qb.plinth", Vector3(-w_r, y_r, za), Vector3(w_r, y_r, za), Vector3(w_r, y_r, zb), Vector3(-w_r, y_r, zb), Vector3.UP)
+		for seg_r in range(11):
+			var z0 := dir_s * (374.0 + float(seg_r) * 10.5)
+			var z1 := dir_s * (374.0 + float(seg_r + 1) * 10.5)
+			var w0 := lerpf(5.2, 3.2, float(seg_r) / 11.0)
+			var w1 := lerpf(5.2, 3.2, float(seg_r + 1) / 11.0)
+			var y0 := float(host.call("height_at", 0.0, z0)) - BASE_Y + 0.14
+			var y1 := float(host.call("height_at", 0.0, z1)) - BASE_Y + 0.14
+			if dir_s > 0.0:
+				k.quad("qb.ave.floor", Vector3(-w0, y0, z0), Vector3(w0, y0, z0), Vector3(w1, y1, z1), Vector3(-w1, y1, z1), Vector3.UP)
+			else:
+				k.quad("qb.ave.floor", Vector3(-w1, y1, z1), Vector3(w1, y1, z1), Vector3(w0, y0, z0), Vector3(-w0, y0, z0), Vector3.UP)
+		var ch_z := dir_s * 494.0
+		var ch_y := float(host.call("height_at", 0.0, ch_z)) - BASE_Y
+		Parts.chorten(k, Vector3(8.5 * dir_s, ch_y, ch_z), 0.92)
+		Parts.chorten(k, Vector3(-8.5 * dir_s, ch_y, ch_z), 0.92)
 
 	k.build(root, pr_mats, Parts.make_body(root, "OuterStreetCol"), 1)
 
@@ -393,19 +405,28 @@ func build(host: Node3D) -> void:
 					var kit := str(pick[0])
 					var key := str(pick[1])
 					var v_idx := int(pick[2])
+					# Cycle through 6 genuinely distinct modular Xanadu architectural variants (kills identical white-cube clones in `01`, `31`, `32`!)
+					if key in ["xa_mod_rich", "xa_mod_middle", "xa_mod_poor"]:
+						v_idx = int(abs(ri * 11 + side_i * 7 + slot_i * 5)) % 6
 					var dm: Array = dims_of.call(key)
 					var w_lot := float(dm[0])
 					var p2 := nrm * half + tan_v * u
 					var ry := (a + PI) if face_in else a
-					if try_add_lot.call(kit, key, v_idx, p2.x, p2.y, ry, 0.45, true):
+					if try_add_lot.call(kit, key, v_idx, p2.x, p2.y, ry, 0.55, true):
 						last_key = key
-						u += w_lot + 0.85
-					elif try_add_lot.call("xanadu", "xa_mod_poor", 1, p2.x, p2.y, ry, 0.40, true):
+						u += w_lot + 1.05
+					elif last_key != "xa_saffron_house" and try_add_lot.call("xanadu", "xa_saffron_house", 0, p2.x, p2.y, ry, 0.45, true):
+						last_key = "xa_saffron_house"
+						u += 15.0
+					elif last_key != "xa_poor_c" and try_add_lot.call("xanadu", "xa_poor_c", 0, p2.x, p2.y, ry, 0.45, true):
+						last_key = "xa_poor_c"
+						u += 15.0
+					elif last_key != "xa_mod_poor" and try_add_lot.call("xanadu", "xa_mod_poor", int(abs(slot_i * 3 + side_i)) % 6, p2.x, p2.y, ry, 0.45, true):
 						last_key = "xa_mod_poor"
-						u += 12.8
-					elif try_add_lot.call("qiblai", "qb_row_poor", 0, p2.x, p2.y, ry, 0.35, true):
+						u += 13.0
+					elif last_key != "qb_row_poor" and try_add_lot.call("qiblai", "qb_row_poor", 0, p2.x, p2.y, ry, 0.40, true):
 						last_key = "qb_row_poor"
-						u += 8.0
+						u += 8.4
 					else:
 						u += 9.5
 					slot_i += 1
@@ -475,11 +496,15 @@ func build(host: Node3D) -> void:
 	}
 	placed_lots = lots + venue_lots + [saf_lot]
 
-	# 3G. GPU-Instanced MultiMesh Lush Vale of Xanadu Flora (~2,200+ trees & shrubs in ~14 draw calls!)
+	# 3G. Batched Lay-Quarter Architectural Life: Upgrade ALL native kit glass windows to varied night-lit `qb.win`
+	#     + lively timber-and-cloth merchant bazaar awnings & low courtyard walls across the Lay Rings (`02`, `16`, `24`, `30`, `32`)!
+	_build_lay_quarter_life_and_windows(town_root, interiors_root, precinct.mats, lots)
+
+	# 3H. GPU-Instanced MultiMesh Lush Vale of Xanadu Flora & Mountain Cliff Outcrops!
 	var flora_res: Dictionary = QbFlora.build_all(host, flora_root, precinct.mats, QbPrecinct.Y_PRECINCT, garden_lots, placed_boxes)
 	(host.get("stats") as Dictionary)["trees"] = int(flora_res.get("trees", 0))
 
-	# 4. Qiblai Oilfield Industrial Guild Compound outside the West Gate (timber derricks, oil seep cisterns, refinery sheds & barrel yards!)
+	# 4. Qiblai Oilfield Industrial Guild Quarter outside West Gate (ZERO stark concrete pads — dark earth tracks, derricks, brick stills, cooperage sheds & barrel stacks!)
 	var oil_root := Node3D.new()
 	oil_root.name = "QiblaiOilfield"
 	town_root.add_child(oil_root)
@@ -487,15 +512,20 @@ func build(host: Node3D) -> void:
 	var m_slate := mats["slate_wall"] as Material
 	var m_bronze := mats["bronze_trim"] as Material
 	var m_sand := mats["sandstone_ashlar"] as Material
-	# Low sandstone Oil-Guild enclosure wall, warm compacted earth yard apron & twin pitched refinery cooperage sheds framing the West industrial yard!
 	var oy := float(host.call("height_at", -500.0, 0.0))
-	_add_pbr_box(oil_root, static_body, "OilYardApron", Vector3(-512.0, oy - 0.16, 0.0), Vector3(174.0, 0.36, 248.0), m_sand, 0.0, 0.0, false)
-	_add_pbr_box(oil_root, static_body, "OilYardWall_N", Vector3(-515.0, oy + 1.3, -125.0), Vector3(170.0, 2.6, 1.4), m_sand)
-	_add_pbr_box(oil_root, static_body, "OilYardWall_S", Vector3(-515.0, oy + 1.3, 125.0), Vector3(170.0, 2.6, 1.4), m_sand)
-	_add_pbr_box(oil_root, static_body, "OilYardWall_W", Vector3(-600.0, oy + 1.3, 0.0), Vector3(1.4, 2.6, 250.0), m_sand)
-	for sh_z: float in [-22.0, 22.0]:
-		_add_pbr_box(oil_root, static_body, "RefineryShed_%.0f" % sh_z, Vector3(-428.0, oy + 3.2, sh_z), Vector3(22.0, 6.4, 12.0), m_sand)
-		_add_pbr_box(oil_root, static_body, "RefineryRoof_%.0f" % sh_z, Vector3(-428.0, oy + 6.9, sh_z), Vector3(23.5, 1.2, 13.5), m_slate)
+	# Low battered dry-stone enclosure walls + clustered cooperage/boiler sheds & brick still chimneys!
+	_add_pbr_box(oil_root, static_body, "OilYardWall_N", Vector3(-510.0, oy + 1.1, -112.0), Vector3(156.0, 2.2, 1.2), m_sand)
+	_add_pbr_box(oil_root, static_body, "OilYardWall_S", Vector3(-510.0, oy + 1.1, 112.0), Vector3(156.0, 2.2, 1.2), m_sand)
+	_add_pbr_box(oil_root, static_body, "OilYardWall_W", Vector3(-588.0, oy + 1.1, 0.0), Vector3(1.2, 2.2, 224.0), m_sand)
+	for sh_spec: Array in [[-428.0, -24.0, 20.0, 11.0], [-428.0, 24.0, 20.0, 11.0], [-490.0, 48.0, 18.0, 10.0], [-544.0, -44.0, 18.0, 10.0]]:
+		var sx_o := float(sh_spec[0])
+		var sz_o := float(sh_spec[1])
+		var sw_o := float(sh_spec[2])
+		var sd_o := float(sh_spec[3])
+		var sy_o := float(host.call("height_at", sx_o, sz_o))
+		_add_pbr_box(oil_root, static_body, "RefineryShed_%.0f_%.0f" % [sx_o, sz_o], Vector3(sx_o, sy_o + 2.8, sz_o), Vector3(sw_o, 5.6, sd_o), m_sand)
+		_add_pbr_box(oil_root, static_body, "RefineryRoof_%.0f_%.0f" % [sx_o, sz_o], Vector3(sx_o, sy_o + 6.0, sz_o), Vector3(sw_o + 1.4, 1.1, sd_o + 1.4), m_slate)
+		_add_pbr_box(oil_root, static_body, "RefineryChimney_%.0f_%.0f" % [sx_o, sz_o], Vector3(sx_o - sw_o * 0.35, sy_o + 7.4, sz_o), Vector3(1.8, 7.6, 1.8), m_slate)
 	for di in range(6):
 		var dx := -460.0 - float(di % 3) * 58.0
 		var dz := -90.0 + float(int(di / 3)) * 125.0 + float(di % 2) * 28.0
@@ -543,3 +573,53 @@ func build(host: Node3D) -> void:
 		Vector3(-238.0, BASE_Y, -14.0),
 	])
 	host.call("add_caravan_train", "bactrian-camel", 4, 5.5, qb_pts, 1.35)
+
+
+## Upgrade native glass windows across ALL placed lay-quarter kit buildings to hour-coupled varied warm hearth light (`qb.win`)
+## + dress the Lay Ring Streets with lively 4-post woven-cloth bazaar awnings, crates & warm street life (`02`, `16`, `24`, `30`, `32`)!
+func _build_lay_quarter_life_and_windows(town_root: Node3D, parent: Node3D, pr_mats: QbMats, _lots: Array) -> void:
+	var win_mat: Material = pr_mats.mat("qb.win")
+	if win_mat != null and town_root != null:
+		var stack: Array = [town_root]
+		var lit_batches := 0
+		while not stack.is_empty():
+			var nd: Node = stack.pop_back() as Node
+			if nd == null:
+				continue
+			for ch in nd.get_children():
+				stack.append(ch)
+			if nd is MultiMeshInstance3D:
+				var mmi := nd as MultiMeshInstance3D
+				var nm_lo := mmi.name.to_lower()
+				if nm_lo.contains("water") or nm_lo.contains("garden"):
+					continue
+				var is_win := nm_lo.ends_with("_imap")
+				if not is_win and mmi.multimesh != null and mmi.multimesh.mesh != null and mmi.multimesh.mesh.get_surface_count() > 0:
+					var sm: Material = mmi.material_override if mmi.material_override != null else mmi.multimesh.mesh.surface_get_material(0)
+					if sm is BaseMaterial3D:
+						var bm := sm as BaseMaterial3D
+						if bm.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and bm.next_pass != null:
+							is_win = true
+				if is_win:
+					mmi.material_override = win_mat
+					lit_batches += 1
+		print("QbCity: upgraded %d native lay-quarter glass batches to hour-coupled warm night windows" % lit_batches)
+
+	# Batched lively 4-post timber-and-cloth merchant bazaar awnings & wooden cargo stalls along outer Ring Streets & Cross-Streets!
+	var root := Node3D.new()
+	root.name = "LayQuarterBazaarLife"
+	root.position = Vector3(0.0, BASE_Y, 0.0)
+	parent.add_child(root)
+	var k := Kit.new()
+	var cloth_k := ["qb.rug.cr", "qb.rug.go", "qb.azure.cloth", "qb.jade.cloth"]
+	for side_i in range(4):
+		var yaw := float(side_i) * PI * 0.5
+		k.push(k.at(Vector3.ZERO, yaw))
+		# Bustling colorful woven merchant stalls framing Ring Street 230, Inner Ring Street 282 & Outer Ring Street 332!
+		for mk_u: float in [-162.0, -78.0, -44.0, 44.0, 78.0, 162.0]:
+			var ci := int(abs(side_i * 7 + int(mk_u)))
+			Parts.market_awning(k, Vector3(mk_u, 0.06, 226.4), 0.0, 4.4, 2.6, cloth_k[ci % 4])
+			Parts.market_awning(k, Vector3(mk_u + 12.0, 0.06, 286.6), PI, 4.6, 2.6, cloth_k[(ci + 1) % 4])
+			Parts.market_awning(k, Vector3(mk_u - 10.0, 0.06, 328.0), 0.0, 4.4, 2.6, cloth_k[(ci + 2) % 4])
+		k.pop()
+	k.build(root, pr_mats, Parts.make_body(root, "BazaarCol"), 1)
