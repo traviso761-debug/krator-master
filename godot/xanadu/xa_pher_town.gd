@@ -27,20 +27,20 @@ var _step := 4.0
 
 var stats := {}
 
-## the systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3; the Phēr scope's "Heir's North-Shore Bonded Customs
+## the systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3; the Phēr scope's "North-Shore Bonded Customs
 ## Harbour" and "Lake-Smuggler Boathouses"), from pieces Phēr already draws (so in whichever pack it loads). Not in
 ## town-laid.json (export_godot_lake_towns.js writes that): added on load by add_venues, here and in xa_pher_mount.gd, so the
 ## town, the mount's keep-outs and terrain cut, and the tests all see the same lots. Sites clear every laid lot by 1 m and the
 ## ways by 2 m (freesite search on town-laid.json, 2026-12-15); y in metres over the lake, as the laid lots':
 ##   the bonded warehouse (a fondaco stand-in: Xanadu's warehouse) up the harbour slope east of the Customs House and the
 ##     fair warehouses, its own solo plinth turned to the lake (xs_lake_plinths), footprint ground 5.7..9.6 m
-##   the smuggler's boathouse (Xanadu's boatshed, as the headland slips) alone on the east cove's far shore past the Heir's
+##   the smuggler's boathouse (Xanadu's boatshed, as the headland slips) alone on the east cove's far shore past the Governor's
 ##     Water-Stair, off every lane, its slip into the lake like the headland sheds (water lot, back 1.5 m, front -0.9 m)
 ## Phēr has no sim (pher.gd walks a crowd only): the venue kind rides on each lot for a later sim to take.
 const VENUE_LOTS := [
 	{"id": "pher:venue:bonded", "kit": "xanadu", "key": "xa_warehouse", "v": 0, "x": 126.0, "z": -24.0, "ry": 0.0, "y": 8.2,
 		"w": 30.0, "d": 20.0, "h": 11.0, "kind": "work", "quarter": "harbour", "venue": "bonded_warehouse",
-		"why": "the Heir's Bonded Warehouse (goods under the Customs House's seal until duty is paid)"},
+		"why": "the North-Shore Bonded Warehouse (goods under the Customs House's seal until duty is paid)"},
 	{"id": "pher:venue:smuggler", "kit": "xanadu", "key": "xa_boatshed", "v": 1, "x": 440.0, "z": 9.0, "ry": 0.395, "y": 1.25,
 		"w": 18.0, "d": 20.0, "h": 9.0, "kind": "work", "quarter": "pilgrims", "water": true, "venue": "smuggler_cellar",
 		"why": "a lake-smuggler's boathouse (fermented drink run round the dry monastic shores)"},

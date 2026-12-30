@@ -676,7 +676,7 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
   economy on the sim]:
   - **Erewhon's lake** is narrower and in the valley's middle, an Atitlán shore of bays and headlands round a long isle (scale
     model 5.1 edit 7 re-run). **Erehwon** stands on its south shore.
-  - **Phēr**, the north shore's fair town (6,000), is seated by **the Sultan's heir**. It stands by the Swīṭ Siṭrīm, "sweet stream",
+  - **Phēr**, the north shore's fair town (6,000), is the provincial governor's seat of Nōrth-Shor (P7). It stands by the Swīṭ Siṭrīm, "sweet stream",
     with a harbour under the wall and the fair ground on the rim (`settlements/pher/PLAN.md`).
   - **Thalaba** moved up to the bench at the mouth of Godshearth (2,400), with **Ōlḍ-Thalaba**, a fishing village of 600, on its
     old shore. Its road to Phēr goes up the Qol valley (about 105 km), with a mule path straight down the scarp. A small **Dalab
@@ -691,10 +691,10 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
     forward post for the Lizard-country expeditions. It **assays and smelts** the March's ore to bullion. It holds enough
     powder for a few cannon, but **its musketeers are hired from the north** (Izani, Yuni and the Crater's free companies), paid by
     the Treasury (`settlements/strongwall/PLAN.md`).
-  - **Gihon**, at the Opal River's mouth on the Lower Xanadu Lake (where the fishing village of Ōpal-Māuṭh stood), is **the Lower
-    Lake's garrison town** (8,500) and **the seat of the Sultan's Mint**. Inside its slate-walled square stands a second walled
-    square, **the forbidden city**: the garrison fortress, the **Mint** that strikes the qud, the **assessors** who take the Sultan's
-    Fifth of the gold and the opals where they come down (the bullion from Strongwall, the opal down the gorge from Lāiṭwāl),
+  - **Gihon**, at the Opal River's mouth on the Lower Xanadu Lake (where the fishing village of Ōpal-Māuṭh stood), is **the domain of
+    the Sultan's heir** (the owner, 2026-12-29: moved from Phēr), **the Lower Lake's garrison town** (8,500), and **the seat of the
+    Sultan's Mint**. Inside its slate-walled square stands a second walled square, **the forbidden city**: the **Heir's palace and court**,
+    the garrison fortress, the **Mint** that strikes the qud, the **assessors** who take the Sultan's Fifth of the gold and the opals where they come down (the bullion from Strongwall, the opal down the gorge from Lāiṭwāl),
     the treasury, and **the Golden Tears' head house** (the owner, 2026-11-17: "Move HQ, keep a court"; "Assay at Strongwall,
     mint at Gihon"). Its temple of the Decree is dressed in gold and opal. The White and the Violet orders keep daughter houses
     there. The capital's citadel keeps the Treasury and a small **court mint** for the court's own coin (the owner, 2026-11-22).

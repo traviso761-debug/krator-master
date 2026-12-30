@@ -1,8 +1,10 @@
-# Gihon: the garrison town at the Opal River's mouth (site plan, 2026-11-22)
+# Gihon: Domain of the Sultan's Heir, Lower-Lake Garrison & Sultan's Mint (site plan, 2026-11-22; updated 2026-12-29)
 
 The owner's brief of 2026-11-17 (below) designates Ōpal-Māuṭh, a fishing village of 1,200 on the Lower Xanadu Lake's south
 shore, as **Gihon**: a town of 8,500, the Lower Lake's garrison town and the Golden Tears' home, with a walled forbidden city
-inside it. This file is the site plan (G0) and the record of the steps G1-G3. Everything not from the owner, the lore or the
+inside it. On **2026-12-29**, the owner designated **Gihon (rather than Phēr) as the Sultan's heir's domain**: the Heir's princely
+court and audience palace stand inside Gihon's Forbidden City, presiding over the Lower-Lake garrison, the Sultan's Mint, and
+the Fifth Assessors. This file is the site plan (G0) and the record of the steps G1-G3. Everything not from the owner, the lore or the
 tune is *proposed*.
 
 ## The owner's words (2026-11-17)
@@ -66,7 +68,7 @@ in gold and opals), **the Golden Tears' home** and the market where the gorge's 
 | Record | Who | People |
 |---|---|---|
 | `xan.gihon` (the town) | the harbour and river people (bargemen, fishers, the boatyard), the warehouses and the bazaar, the crafts (goldsmiths' and lapidaries' row, smiths, potters, rope makers), the caravan trade from the gorge and the Strongwall road, the temple's priests, households, servants, the poor | **7,060** |
-| `xan.gihon.fort` (the forbidden city) | **the garrison** of the Lower Lake (about 600: the Sultan's regulars and **60 hired musketeers**, paid as Strongwall's are), **the Mint** (the Master of the Mint's moneyers, the die cutters, the weighers: about 60), **the assessors** (the Fifth's valuers and clerks: about 60), **the treasury's** keepers and guard, the commandant's household, servants | **1,000** |
+| `xan.gihon.fort` (the forbidden city) | **the Sultan's Heir and princely court** (2026-12-29: Gihon is the Heir's domain), **the garrison** of the Lower Lake (about 600: the Sultan's regulars and **60 hired musketeers**, paid as Strongwall's are), **the Mint** (the Master of the Mint's moneyers, the die cutters, the weighers: about 60), **the assessors** (the Fifth's valuers and clerks: about 60), **the treasury's** keepers and guard, the commandant's household, servants | **1,000** |
 | `tears.gihon` | **the Golden Tears' head house** inside the forbidden city: the house's masters, its counting rooms, its armoury for the expeditions | **160** |
 | `qb.white.gihon` | **the White Monastery's daughter house** (Qiblai's white) | **140** |
 | `xan.gihon.violet` | **the Violet Storm's daughter house** (the Tempest's: monks of sword and bow) | **140** |
@@ -92,6 +94,7 @@ the outer grid in its **south-east quarter, on the rise above the river** where 
 (*proposed*; question 2). Its wall is the **Xanadui fort asset**'s (`kits/xanadu/src/80f-xa-fort-data.js`, `80g-xa-fort.js`:
 taller curtains, flanking towers, a gate works at each of its two gates), and its own moat. Inside, on an axis from its north
 gate (onto the town's east-west avenue) to its south gate (onto the river road):
+- the **Palace & Audience Pavilion of the Sultan's Heir** (the Heir's princely court, divan, and residence inside the Forbidden City);
 - the **Hall of the Mint** (the striking floor, the furnaces, the die room), its yard walled;
 - the **assessors' hall** (the Fifth's valuers: the gold weighed, the opals graded), facing the Mint across the yard;
 - the **treasury** (strong rooms, the coin and the opal Fifth kept until the convoy to the capital);

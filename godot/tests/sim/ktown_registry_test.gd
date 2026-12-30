@@ -26,6 +26,8 @@ const TOWN_WORKS_FILES := [
 	"res://xanadu/xa_placed_erehwon_sim.gd",
 	"res://oidong/ov_monastery_econ.gd",
 	"res://oidong/ov_monastery_sim.gd",
+	"res://gihon/gh_works.gd",
+	"res://gihon/gh_sim.gd",
 ]
 
 var passed := 0
@@ -248,6 +250,33 @@ func _esper(reg: RefCounted) -> void:
 		not (rifle_iz["refused"] as Array).is_empty(), str(rifle_iz["refused"]))
 
 
+## Gihon's works (gihon/gh_works.gd LINES): every line passes the Xanadu Sultanate's gate, every good is kept, priced
+## and weighed, and foreign cultural monopolies (Laitwal's moonglass kiln) are refused under Xanadu
+func _gihon(reg: RefCounted) -> void:
+	var w: Dictionary = (load("res://gihon/gh_works.gd") as GDScript).get_script_constant_map()
+	var at := {"region": w["POLITY"], "techs": reg.call("techs", w["POLITY"])}
+	var bad: Array = []
+	var a_hand := {}
+	for key: String in w["LINES"]:
+		var got: Dictionary = KTownLines.place(reg, at, w["LINES"][key], w["NAMES"])
+		bad.append_array(got["refused"])
+		for ln: Dictionary in got["lines"]:
+			for g: String in (ln["rc"]["out"] as Dictionary):
+				a_hand[g] = float(ln["rc"]["out"][g]) * float(ln["nominal"]) / float(ln["posts"])
+				if not (w["GOODS"] as Array).has(g) or not (w["PRICE"] as Dictionary).has(g) or not (w["KG_M3"] as Dictionary).has(g):
+					bad.append("%s makes %s" % [key, g])
+			for i: String in (ln["rc"]["in"] as Dictionary):
+				if i != "water" and not Array(i.split("|")).any(func(x: String) -> bool:
+						return (w["GOODS"] as Array).has(x) and (w["PRICE"] as Dictionary).has(x) and (w["KG_M3"] as Dictionary).has(x)):
+					bad.append("%s takes %s" % [key, i])
+	ok("gihon: its Mint, fishery, bakery, forge and looms pass Xanadu's gate, every good priced and weighed", bad.is_empty(), str(bad))
+	ok("gihon: a water-driven Mint press hand strikes 2.58 kg of coin an hour and a baker bakes 7.0 kg of bread",
+		near(float(a_hand.get("coin", 0.0)), 2.58, 0.02) and near(float(a_hand.get("bread", 0.0)), 7.0, 0.02), str(a_hand))
+	var moon_gh: Dictionary = KTownLines.place(reg, at, [["moonglass", 2, "moonglass_kiln", "hand"]])
+	ok("gihon (neg): Xanadu's Mint cannot fire Laitwal's moonglass (imports it from Lightwall)",
+		not (moon_gh["refused"] as Array).is_empty(), str(moon_gh["refused"]))
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
 	_loj_twenny(reg)
@@ -257,6 +286,7 @@ func _initialize() -> void:
 	_skywatch(reg)
 	_esper(reg)
 	_battered_port(reg)
+	_gihon(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")
 	ok("registry: its own checks pass (ids, loops, held techs, mass, inputs)", bad.is_empty(), "%d: %s" % [bad.size(), str(bad.slice(0, 8))])

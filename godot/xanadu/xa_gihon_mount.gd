@@ -1,5 +1,5 @@
 extends RefCounted
-## Full Canonical Gihon (`sgihon00001`, Lower Lake Garrison City & Sultan's Mint, 1,060 m Chiang Mai wall
+## Full Canonical Gihon (`sgihon00001`, Domain of the Sultan's Heir, Lower Lake Garrison City & Sultan's Mint, 1,060 m Chiang Mai wall
 ## + 300 m Forbidden City + 12 chahar-bagh gardens + Lake Qiblai harbour & mole) mounted in the 1:20 drawn
 ## Xanadu Sphere open world (`res://xanadu_open.tscn --drawn`):
 ##   - Wraps `xa_gihon_town.gd` (`gihon-laid.json` + `gihon-cut-ground.{bin,json}`) matching `xa_erehwon_city_mount.gd`;

@@ -1720,8 +1720,18 @@ classified into one of the hand-off's three kinds (*a real sim*, *a crowd with a
 | **Warden** | `godot/warden/wd_sim.gd` (178 lines) | **a crowd with a small ledger** | 24 `KratorSimCrowd` two-waypoint walkers across three cliff benches, a raid-alarm retreat toggle, and a 4-pot zero-sum `ledger` float loop ticked every few real seconds. |
 | **Lizardmen** | `godot/lizardmen/lz_sim_layer.gd` (205 lines) | **a crowd with a small ledger** | 16-26 `KratorSimCrowd` caste walkers, a `south_integration_sim.json` format check, canoe/barge tag metadata, a Chimes war-band toggle, and a 4-pot zero-sum `allotment_tons` float loop (no coin by Lizardman taboo, and no embodied allotments, carriers or containers). |
 
-None of the eight is a real sim yet; **stopped here to ask the owner** which of the eight should become full sims on `krator/sim/town/` and
-`registry.json`, and which should wait as thin layers.
+None of the eight was a real sim when surveyed; the owner then chose five (**Gihon**, **Qiblai**, **Lightwall**, **Strongbow**, and
+**Lizardman town**) to become full embodied sims on `krator/sim/town/` and `registry.json` with lively comparative-advantage trade,
+and moved the Sultan's Heir's domain from Phēr to Gihon:
+
+- **Gihon** (`godot/gihon/gh_works.gd`, `godot/gihon/gh_sim.gd`, `godot/gihon/gh_city.gd`, `godot/gihon.gd`, `godot/tests/sim/adapters/gihon.gd`,
+  2026-12-29): Reworked Gihon (rather than Phēr) as the Sultan's Heir's domain across lore, settlement plans, character tier labels, open-world
+  metadata, and a walk-in World-PBR `HeirsAudiencePavilion` inside the Forbidden City. Promoted `gh_sim.gd` onto `KTownLines` (`POLITY = "xanadu"`:
+  water-driven `coin`, `goldwork`, `fish`, `salted_fish`, `flour`, `bread`, `tools`, `dyed_cloth`, `brocade`), drawn `KTownStore` containers,
+  `KTownCarry` porters, `KTownGovern`, `KTownSpoil`, `KTownBooks`, `KTownMoney` (`KMoney` + `KTrade`), `KTownNeeds`, `KTownTask`, `KTownWalk`,
+  `KMover`, `KSeats`, `KSimNames`, and `KBeast` pack-glyptodont trains, trading with Lower Lake hamlets, Erehwon, Lightwall, and Qiblai/Theodiga.
+  10-day `town_audit --town=gihon --days=10 --no-crowd`: **25 passed, 0 failed, 0 missing** (84 citizens, 20 households, 14.2% walk share, 2,511 meals,
+  210 purchases, 42 convoys in/trades, 162 porter trips, 0 `"mem" is null`); `gihon_test.gd` 14/0; `ktown_registry_test.gd` 67/0.
 
 ## 6. Keeping it from drifting again
 

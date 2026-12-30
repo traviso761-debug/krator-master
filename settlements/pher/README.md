@@ -1,7 +1,7 @@
 # settlements/pher: Phēr, the north shore's fair
 
-The town of 6,000 on the north shore of Erewhon's caldera lake: the lake's northern hub and the seat of Nōrth-Shor (P7),
-held by the Sultan's heir. `PLAN.md` is the plan and the owner's answers. This folder is the town on `core/city` (steps P3-P8),
+The town of 6,000 on the north shore of Erewhon's caldera lake: the lake's northern hub and the provincial governor's seat of Nōrth-Shor (P7)
+(2026-12-29: the Sultan's heir's domain moved to Gihon). `PLAN.md` is the plan and the owner's answers. This folder is the town on `core/city` (steps P3-P8),
 drawn with the Xanadu kit on Xanadu's page, as Qiblai's city is.
 
 - `targets/town/89zp-ph-site.js` (`[G data]`): the ground and the plan (step P8, the owner's fifth round, 2026-11-17:

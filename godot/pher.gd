@@ -4,7 +4,7 @@ extends "res://xanadu/xa_scene_base.gd"
 ## drawn open-world terrain cutout (`res://data/pher/town-ground.{json,bin}`), complete with:
 ##   - Lower Main Square (North-Shore Fair Ground, Daily Bazaar, Cacao Houses, Oil-Licence Dynamo,
 ##     Three Harbour Quays, Ghat, Dugout Beach, Strand Bridge, Tithe Granaries & Caravanserai);
-##   - Upper Main Square (Provincial Citadel of the Sultan's Heir, Ceremonial Palace Gate,
+##   - Upper Main Square (Provincial Citadel of the Governor of North-Shor, Ceremonial Palace Gate,
 ##     Temple of the Decree, Walled Rill Garden, Guard Barracks, & Thalaba Road Bridge);
 ##   - Lamp-Lit Climbing Avenue (`117` Oil-Licence electric streetlamps), `795` painted Atitlán &
 ##     slope-sunk/terraced Xanadu houses, Swīṭ Siṭrīm stream ribbon, harbour fleet, `XsLakeFlora`,

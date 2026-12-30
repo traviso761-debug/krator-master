@@ -48,7 +48,7 @@ The Sultanate's settlements as the tune holds them (people are the tune's), with
 | `s4zvgepuru` | **Theodiga**, seat of P2 | 908,1535 | 6,000 | town (Ancient arcology and town) | **in progress** | `kits/ancients --target theodiga-today` (merged); T-econ-2 on `claude/theodiga-floorplan`, 1 ahead |
 | `sfgtxw10kr` | **Strongbow** (the Royal Opal Gate) | 1001,1596 | 4,000 | town (Ancient cliff arcology, the lift) | **in progress** | `settlements/strongbow` on `claude/keen-swanson-68a311`, 34 ahead, unmerged |
 | `sl758m2396` | **Kirstabal**, seat of P5 | 989,1600 | 3,000 | town (barge port) | **in progress** | page merged (`dist/kirstabal.html`); K5 on `claude/kirstabal-plan-3bc37d`, 1 ahead; K6 (the lake's villages on the open world) open |
-| `xan.pher` | **Phēr**, seat of P7 (the heir) | 843,1491 | 6,000 | town (lake hub) | **in progress** | page merged; P6-P7 on `claude/pher-plan-55d3f2`, 1 ahead |
+| `xan.pher` | **Phēr**, seat of P7 (North-Shore Governor; Heir's domain moved to **Gihon** 2026-12-29) | 843,1491 | 6,000 | town (lake hub) | **in progress** | page merged; P6-P7 on `claude/pher-plan-55d3f2`, 1 ahead |
 | `slaitwal0001` | **Lāiṭwāl** (the Light Wall), seat of P6 | 1028,1653 | 5,000 | town (half Glaziers) | **in progress** | page merged; 3 ahead on `claude/lightwall-50feb4` |
 | `xan.thalaba` | **Thalaba** | 840,1463 | 2,400 | town | **in progress** | page merged; T6 (the expedition road) on `claude/thalaba-plan-a99fd7`, 4 ahead |
 | `sxan7r1sln` | **Strongwall** (the Master of Mines' fort), seat of P4 | 912,1640 | 250 | fort | **in progress** | `PLAN.md` merged; the fort asset F1-F4 on `claude/strongwall-plan-c1ee33`, 1 ahead; no page (S1 open) |

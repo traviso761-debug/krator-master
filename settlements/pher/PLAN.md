@@ -15,7 +15,7 @@ is surveyed on the re-run model. The wadi is now 60 km west and plays no part he
 - the town on **two levels**;
 - a **headland and a cove** for the harbour;
 - a **small stream** for the town;
-- the seat held by **a member of the Sultan's family**: **the heir** (the owner, 2026-11-16, question 9);
+- the seat held by **a provincial governor of Nōrth-Shor** (updated 2026-12-29: the owner moved **the Sultan's heir's domain** from Phēr to **Gihon**);
 - **every proposed addition** to the economy;
 - a **new open-world region north of Erewhon's** that also holds Thalaba;
 - the road **up the Qol Siṭrīm's valley**;
@@ -144,7 +144,7 @@ and its warp. These things depend on it:
 | **The boat people** | ~800 | Crews of the launches and cargo boats based at Phēr: the cross-lake run's six carriers, the two market-boat rounds, the pilgrims' launches to Grēṭ-Āil, the passenger launches of the north shore. Caulkers, sailmakers and a repair slip (the hulls are laid down at Boṭ-Yārḍ, across the lake) |
 | **The fair's people** | ~1,100 | Brokers, warehousemen, porters, the fish market's sellers and salters, the weighmasters; the cacao and silk buyers from the north-shore towns; inns for the fair's crowds |
 | **The road's people** | ~350 | Muleteers and carters on the Thalaba road (the tune's six carriers), farriers, harness makers, the caravanserai's keepers, the granary men |
-| **The Sultan's people** | ~350 | **The governor of Nōrth-Shor, the Sultan's heir** (the owner, 2026-11-16), and the governor's household; the tax and dues clerks (section 4); the harbour master; the customs launch; the generator's keepers and lamplighters; a small watch (~60) |
+| **The Sultan's people** | ~350 | **The governor of Nōrth-Shor** (2026-12-29: the Sultan's heir's domain moved to Gihon) and the governor's household; the tax and dues clerks (section 4); the harbour master; the customs launch; the generator's keepers and lamplighters; a small watch (~60) |
 | **The temples' people** | ~150 | A temple of the Decree; a house of the Azure Dream where the pilgrims to Grēṭ-Āil wait for the launch (*proposed*) |
 | **The rest** | ~1,050 | Craftsmen, servants, gardeners of the wall's terraces, the rim's market gardeners |
 
