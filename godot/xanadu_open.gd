@@ -1567,7 +1567,7 @@ func _nearest_mounted_sim() -> Node:
 	if strongbow != null and "sim" in strongbow:
 		var sb_s := strongbow.get("sim") as Node
 		if sb_s != null and is_instance_valid(sb_s) and sb_s.has_method("shop_record"):
-			var d_sb := strongbow.global_position.distance_to(cp)
+			var d_sb := float(strongbow.call("distance_to", cp)) if strongbow.has_method("distance_to") else strongbow.global_position.distance_to(cp)
 			if d_sb < bd:
 				bd = d_sb
 				best = sb_s
@@ -1959,6 +1959,8 @@ func _process(dt: float) -> void:
 		qiblai_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if lightwall_mount != null:
 		lightwall_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if strongbow != null:
+		strongbow.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if longsong_mount != null:
 		longsong_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position,
 			KInteriorsLight.sun_up(sky.sun))
@@ -2134,8 +2136,8 @@ func _next_batch_job() -> void:
 					var q: Array = j[key]
 					var s3: Vector3 = strongbow.transform * Vector3(float(q[0]), float(q[1]), float(q[2]))
 					j[key] = [s3.x, s3.y, s3.z]
-			if not bool(strongbow.get("built")) and strongbow.is_inside_tree():
-				strongbow.call("build_now")
+			if strongbow.is_inside_tree():
+				strongbow.call("mount_now")
 		# "lw_frame": true: eye and at in Lāitwāl's frame (xanadu/xa_lightwall_mount.gd: origin at shifted bench seat)
 		if bool(j.get("lw_frame", false)) and lightwall_mount != null:
 			var lwx: Transform3D = lightwall_mount.get("xf")

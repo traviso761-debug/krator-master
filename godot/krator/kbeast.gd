@@ -195,7 +195,9 @@ static func on_road(b: Dictionary, at: Vector2, ahead: Vector2, dir: Vector2, on
 	var ph: float = float(b.get("bm_ph", float(o.get("seed", 0)) * 2.399))
 	ph += dt * 0.11
 	b["bm_ph"] = ph
-	var side: float = KEEP_RIGHT_M + DRIFT_M * (0.65 * sin(ph) + 0.35 * sin(ph * 2.3 + 1.7))
+	var kr: float = float(o.get("keep_right", KEEP_RIGHT_M))
+	var dr: float = float(o.get("drift", DRIFT_M))
+	var side: float = kr + dr * (0.65 * sin(ph) + 0.35 * sin(ph * 2.3 + 1.7))
 	var here := at + right * side
 	if not (b.get("bm_p") is Vector2) or (b["bm_p"] as Vector2).distance_to(here) > LOST_M or dt > LAPSE_S:
 		place(b, here, atan2(dir.x, dir.y))

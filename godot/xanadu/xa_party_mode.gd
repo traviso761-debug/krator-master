@@ -927,10 +927,10 @@ func start_game(rec: Dictionary) -> void:
 	game = rec
 	# the town she is in is up before she is stood in it (else it would come up round her)
 	KWorkers.settle_headless()
-	for k: String in ["erehwon_mount", "longsong_mount"]:
+	for k: String in ["erehwon_mount", "longsong_mount", "gihon_mount", "qiblai_mount", "lightwall_mount", "strongbow"]:
 		var mt: Variant = scene.get(k)
-		if mt is RefCounted and float((mt as RefCounted).call("distance_to", (scene.get("walker") as Node3D).global_position)) < 900.0:
-			(mt as RefCounted).call("mount_now")
+		if mt is Object and (mt as Object).has_method("distance_to") and float((mt as Object).call("distance_to", (scene.get("walker") as Node3D).global_position)) < 900.0:
+			(mt as Object).call("mount_now")
 	session = KGameSession.new()
 	add_child(session)
 	if not bool(session.call("setup", self, rec)):

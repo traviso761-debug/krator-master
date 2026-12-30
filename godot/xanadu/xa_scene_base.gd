@@ -564,7 +564,7 @@ func step_caravan_trains(dt: float) -> void:
 			if road_dir.length_squared() < 1e-6:
 				road_dir = Vector2(0.0, 1.0)
 			var st: Dictionary = KBeast.on_road(beasts[bi] as Dictionary, smp["pos"], ahd["pos"], road_dir, dt > 0.0, maxf(dt, 0.0), pace,
-				{"len": blen, "seed": bi + 1})
+				{"len": blen, "seed": bi + 1, "keep_right": float(tr.get("keep_right", KBeast.KEEP_RIGHT_M)), "drift": float(tr.get("drift", KBeast.DRIFT_M))})
 			var p2: Vector2 = st["pos"]
 			var yaw_b := float(st["yaw"])
 			var rig: Dictionary = rigs[bi]

@@ -24,7 +24,11 @@ const SbHuman := preload("res://strongbow/sb_human.gd")
 const SbRefit := preload("res://strongbow/sb_refit.gd")
 const SbHomes := preload("res://strongbow/sb_homes.gd")
 const SbRooms := preload("res://strongbow/sb_rooms.gd")
+const PlacedStrongbowSim := preload("res://xanadu/xa_placed_strongbow_sim.gd")
 const CASE := "res://data/world-oidong-highrift/places/sfgtxw10kr-arcology/world.json"
+const SIM_ON_WORKER := ["climate", "nav", "lots", "gathering", "people_open", "depots", "containers_open",
+	"containers", "keeps", "people", "posts", "seats", "stocks", "accounts", "ledger", "clock", "supply", "warm"]
+const FLOORS := ["StepColliders", "RefitColliders"]
 const FACE_OUT := 26.0                # the design's foot line this far out: its face stands just before the drawn one
 const ROCK_TINT := Color(0.80, 0.80, 0.84)   # its basalt toward the drawn scarp's, over the ends' taper
 const FOOT_Y := 760.0
@@ -37,6 +41,9 @@ var arcology: Node3D = null            # the design (KratorWorld.build's root), 
 var refit: Node3D = null               # the lifts, halls, caravan and line on it (sb_refit.gd)
 var homes: Node3D = null               # the houses, whole (sb_homes.gd); null without the kit's pack
 var rooms: Node3D = null                # the arcology's own storeys (sb_rooms.gd)
+var sim: Node3D = null                  # PlacedStrongbowSim (xanadu/xa_placed_strongbow_sim.gd)
+var crowd: Node3D = null                # KratorSimCrowd (mode = "strongbow")
+var people: Node3D = null               # StrongbowPeople persistent child node
 var houses: Array = []                 # the houses standing: plot, floor level (sb_human.gd, design metres)
 var design_k := 0.69
 var design_z := 0.0
@@ -49,7 +56,13 @@ var drop_r := 16000.0
 var built := false
 ## driven by the camera (xanadu_open's _process); a headless run builds with build_now
 var auto := DisplayServer.get_name() != "headless"
+var with_sim := not OS.get_cmdline_user_args().has("--no-strongbow-sim")
+var with_crowd := DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--no-crowd")
 var report := {"mounted": 0, "dropped": 0, "build_ms": 0}
+var _sim_task := -1
+var _dress := -1
+var _sim_new: Node3D = null
+var _sim_steps: Array = []
 
 
 ## set the frame: the foot (scene frame), the way into the face, the foot's and the lip's drawn heights
@@ -255,9 +268,12 @@ func _lay_bay(rg: RefCounted) -> void:
 		W2[j * nx + nx - 1] = 0.0
 	var ax := Vector2(transform.basis.x.x, transform.basis.x.z)
 	var az := Vector2(transform.basis.z.x, transform.basis.z.z)
+	_mount_xf = transform
 	bay = rg.call("add_shape", {"c": foot, "ax": ax, "az": az, "gx0": gx0, "gz0": gz0, "cell": BAY_CELL, "nx": nx, "nz": nz,
 		"H": H, "W": W2, "x0": -FACE_FROM.x, "x1": FACE_FROM.y, "z0": -300.0, "z1": 300.0, "margin": 0.0, "id": "strongbow.bay"})
 
+
+var _mount_xf := Transform3D.IDENTITY
 
 ## the open world's ground in the builder's frame: under the town the laid ground itself (its own 5 m grid, on any thread), past it
 ## the ground read for the worker, or the region's
@@ -270,7 +286,7 @@ func height_at(x: float, z: float) -> float:
 			var H: PackedFloat32Array = bay["H"]
 			var b := int(bz) * bn + int(bx)
 			var u := bx - floorf(bx)
-			return lerpf(lerpf(H[b], H[b + 1], u), lerpf(H[b + bn], H[b + bn + 1], u), bz - floorf(bz)) - transform.origin.y
+			return lerpf(lerpf(H[b], H[b + 1], u), lerpf(H[b + bn], H[b + bn + 1], u), bz - floorf(bz)) - _mount_xf.origin.y
 	if not _hg.is_empty():
 		var fx := (x - HG_X0) / HG_CELL
 		var fz := (z - HG_Z0) / HG_CELL
@@ -281,8 +297,8 @@ func height_at(x: float, z: float) -> float:
 			var tz := fz - float(j)
 			var k := j * _hg_n.x + i
 			return lerpf(lerpf(_hg[k], _hg[k + 1], tx), lerpf(_hg[k + _hg_n.x], _hg[k + _hg_n.x + 1], tx), tz)
-	var w := transform * Vector3(x, 0.0, z)
-	return float(region.call("height_at", w.x, w.z)) - transform.origin.y
+	var w := _mount_xf * Vector3(x, 0.0, z)
+	return float(region.call("height_at", w.x, w.z)) - _mount_xf.origin.y
 
 
 ## what the town stands on: the ground, or the design's own scree where it lies over it (once built; its houses open in it)
@@ -307,6 +323,7 @@ var _hg_part := PackedFloat32Array()
 
 ## reads for up to budget_ms (0: all of it); true once the grid is whole
 func prefetch_ground(budget_ms := 0.0) -> bool:
+	_mount_xf = transform
 	if not _hg.is_empty():
 		return true
 	var n := Vector2i(int((HG_X.y - HG_X.x) / HG_CELL) + 1, int((HG_Z.y - HG_Z.x) / HG_CELL) + 1)
@@ -325,6 +342,28 @@ func prefetch_ground(budget_ms := 0.0) -> bool:
 ## a point of the builder's frame in the scene frame (tests, shots)
 func to_scene(p: Vector3) -> Vector3:
 	return transform * p
+
+
+## distance from a world/local camera or walker point to Strongbow's foot (HANDOFF-STRONGBOW-INTERIOR §11.7)
+func distance_to(p_global: Vector3) -> float:
+	return (global_transform * Vector3(0.0, FOOT_Y, 120.0)).distance_to(p_global)
+
+
+func mount_now() -> void:
+	if _task >= 0:
+		KWorkers.join(_task)
+		_task = -1
+		if _holder != null and not is_inside_tree():
+			_holder.add_child(self)
+		_open_hill()
+	if not built:
+		build_now()
+	if with_sim:
+		if people == null:
+			_start_sim()
+		else:
+			_sim_awake(true)
+		_sim_now()
 
 
 func build_now() -> void:
@@ -395,6 +434,12 @@ func build_now() -> void:
 	(report["metrics"] as Dictionary).merge(refit.get("metrics") as Dictionary, true)
 	if is_inside_tree():
 		_open_hill()
+		if with_sim:
+			if people == null:
+				_start_sim()
+			else:
+				_sim_awake(true)
+			_sim_now()
 	print("xa_strongbow_mount: Strongbow built at %.0f, %.0f (foot %.0f m, lip %.0f m: %.0f m of face) in %d ms: %s" % [
 		foot.x, foot.y, foot_h, lip_h, lip_h - foot_h, int(report["build_ms"]), str(report["metrics"])])
 
@@ -509,7 +554,18 @@ func step_caravan_trains(dt: float) -> void:
 func drop() -> void:
 	if not built:
 		return
+	if _dress >= 0:
+		KWorkers.join(_dress)
+		_dress = -1
+	if _sim_task >= 0:
+		KWorkers.join(_sim_task)
+		_sim_task = -1
+	_sim_steps.clear()
+	_sim_new = null
+	_sim_awake(false)
 	for c in get_children():
+		if c == people:
+			continue
 		c.queue_free()
 	arcology = null
 	refit = null
@@ -536,7 +592,20 @@ func update(cam_global: Vector3) -> void:
 		_task = -1
 		_holder.add_child(self)
 		_open_hill()
+		if with_sim:
+			if people == null:
+				_start_sim()
+			else:
+				_sim_awake(true)
 		print("xa_strongbow_mount: Strongbow mounted (built on a worker in %d ms)" % int(report.get("build_ms", 0)))
+		return
+	if _sim_task >= 0:
+		if KWorkers.pump(_sim_task):
+			KWorkers.join(_sim_task)
+			_sim_task = -1
+		return
+	if built and not _sim_steps.is_empty():
+		_run_sim_steps(1)
 		return
 	if not is_inside_tree():
 		return
@@ -549,3 +618,111 @@ func update(cam_global: Vector3) -> void:
 		_task = KWorkers.track(WorkerThreadPool.add_task(build_now, false, "strongbow"), "strongbow")
 	elif built and d > drop_r:
 		drop()
+
+
+func _start_sim() -> void:
+	if homes == null or (homes.get("lots") as Array).is_empty():
+		return
+	people = Node3D.new()
+	people.name = "StrongbowPeople"
+	add_child(people)
+	var cr: Node3D = null
+	if with_crowd and KratorSimCrowd.has_character_pieces():
+		cr = KratorSimCrowd.new()
+		cr.name = "StrongbowSimCrowd"
+		cr.set("mode", "strongbow")
+		cr.set("ground_fn", Callable(self, "land_at"))
+		cr.set("cloth_hero_dist", 0.0)
+	_sim_new = PlacedStrongbowSim.new()
+	_sim_new.name = "StrongbowSim"
+	_sim_new.set("budget_ms", PlacedStrongbowSim.TICK_MS)
+	var day := 30.0
+	var hour := 9.5
+	var host := get_parent()
+	while host != null and not ("sky" in host and host.get("sky") != null):
+		host = host.get_parent()
+	if host != null:
+		day = float((host.get("sky") as Object).get("day"))
+		hour = float((host.get("sky") as Object).get("hour"))
+		if host.has_method("open_nearest_town_trade") and _sim_new.has_signal("trade_requested"):
+			var h_ref := host
+			var s_ref := _sim_new
+			_sim_new.connect("trade_requested", func(_pid: String) -> void: h_ref.call("open_nearest_town_trade", s_ref))
+	var a: Array = PlacedStrongbowSim.adapt_from_mount(self)
+	var on_worker: Array = []
+	for st: Array in _sim_new.call("setup_steps", a[0], a[1], day, hour, cr):
+		if SIM_ON_WORKER.has(str(st[0])):
+			on_worker.append(st)
+			continue
+		if str(st[0]) == "caravans":
+			_sim_steps.append(func() -> void: people.add_child(_sim_new))
+		_sim_steps.append(_sim_new.call.bind("run_step", st))
+	_sim_steps.append(func() -> void:
+		if cr != null:
+			people.add_child(cr)
+		crowd = cr
+		sim = _sim_new
+		_sim_new = null
+		_tell_floors())
+	_mount_xf = transform
+	_sim_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(_sim_new, on_worker), false, "strongbow city people"), "strongbow city people")
+	if cr != null:
+		_dress = KWorkers.track(WorkerThreadPool.add_task(KratorSimCrowd.prewarm.bind(_sim_new.call("pool_specs")), false, "strongbow city clothes"), "strongbow city clothes")
+
+
+func _sim_worker(sm: Node3D, steps: Array) -> void:
+	for st: Array in steps:
+		sm.call("run_step", st)
+
+
+func _run_sim_steps(n: int) -> void:
+	for _k in range(mini(n, _sim_steps.size())):
+		if _sim_steps.size() == 1 and _dress >= 0:
+			return
+		var t := Time.get_ticks_usec()
+		(_sim_steps.pop_front() as Callable).call()
+		report["sim_step_ms_max"] = maxf(float(report.get("sim_step_ms_max", 0.0)), (Time.get_ticks_usec() - t) / 1000.0)
+	if sim != null and _sim_steps.is_empty():
+		report["sim"] = sim.call("city_report")
+
+
+func _sim_now() -> void:
+	if _dress >= 0:
+		KWorkers.join(_dress)
+		_dress = -1
+	if _sim_task >= 0:
+		KWorkers.join(_sim_task)
+		_sim_task = -1
+	_run_sim_steps(_sim_steps.size())
+
+
+func _tell_floors() -> void:
+	if sim == null or not built:
+		return
+	var out := {}
+	for b: Node in find_children("*", "CollisionObject3D", true, false):
+		if people != null and people.is_ancestor_of(b):
+			out[(b as CollisionObject3D).get_rid()] = true
+		elif not FLOORS.has(str(b.name)):
+			out[(b as CollisionObject3D).get_rid()] = true
+	sim.set("not_floor", out)
+
+
+func _sim_awake(on: bool) -> void:
+	if people == null:
+		return
+	if on:
+		_tell_floors()
+	people.visible = on
+	people.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+func tick(dt: float, day: float, hour: float, cam: Vector3) -> void:
+	if _dress >= 0 and KWorkers.pump(_dress):
+		KWorkers.join(_dress)
+		_dress = -1
+	if _dress < 0 and _sim_task < 0 and built and _sim_steps.size() == 1:
+		_run_sim_steps(1)
+	if sim == null or not built or not is_instance_valid(sim) or people == null or not people.visible:
+		return
+	sim.call("tick_frame", dt, day, hour, people.global_transform.affine_inverse() * cam)
