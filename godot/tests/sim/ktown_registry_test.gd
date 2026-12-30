@@ -36,6 +36,8 @@ const TOWN_WORKS_FILES := [
 	"res://xanadu/xa_placed_lightwall_sim.gd",
 	"res://strongbow/sb_works.gd",
 	"res://xanadu/xa_placed_strongbow_sim.gd",
+	"res://lizardmen/lz_works.gd",
+	"res://lizardmen/lz_town_sim.gd",
 ]
 
 var passed := 0
@@ -372,6 +374,35 @@ func _strongbow(reg: RefCounted) -> void:
 		not (rifle_sb["refused"] as Array).is_empty(), str(rifle_sb["refused"]))
 
 
+## East Coil Lizardman towns (lizardmen/lz_works.gd LINES — Tuatara & Komodo): non-ferrous copper/tin/bronze,
+## solar salt pans, shore weirs, grain/orchard terraces, reed mats, cordage and tar-poultice pass `lizardmen`'s gate,
+## while ferrous `metal_2` bloomery iron smelting is refused
+func _lizardmen(reg: RefCounted) -> void:
+	var w: Dictionary = (load("res://lizardmen/lz_works.gd") as GDScript).get_script_constant_map()
+	var at := {"region": w["POLITY"], "techs": reg.call("techs", w["POLITY"])}
+	var bad: Array = []
+	var a_hand := {}
+	for key: String in w["LINES"]:
+		var got: Dictionary = KTownLines.place(reg, at, w["LINES"][key], w["NAMES"])
+		bad.append_array(got["refused"])
+		for ln: Dictionary in got["lines"]:
+			for g: String in (ln["rc"]["out"] as Dictionary):
+				a_hand[g] = float(ln["rc"]["out"][g]) * float(ln["nominal"]) / float(ln["posts"])
+				if not (w["GOODS"] as Array).has(g) or not (w["PRICE"] as Dictionary).has(g) or not (w["KG_M3"] as Dictionary).has(g):
+					bad.append("%s makes %s" % [key, g])
+			for i: String in (ln["rc"]["in"] as Dictionary):
+				if i != "water" and not Array(i.split("|")).any(func(x: String) -> bool:
+						return (w["GOODS"] as Array).has(x) and (w["PRICE"] as Dictionary).has(x) and (w["KG_M3"] as Dictionary).has(x)):
+					bad.append("%s takes %s" % [key, i])
+	ok("lizardmen (tuatara & komodo): non-ferrous bronze, copper/tin diggings, shore weirs, salt pans and bakehouses pass Lizardmen's gate, every good priced and weighed",
+		bad.is_empty(), str(bad))
+	ok("lizardmen: a bronze smith forges tools and a bakehouse hand bakes 7.0 kg of bread an hour",
+		float(a_hand.get("tools", 0.0)) > 0.05 and near(float(a_hand.get("bread", 0.0)), 7.0, 0.02), str(a_hand))
+	var iron_lz: Dictionary = KTownLines.place(reg, at, [["iron", 2, "bloomery", "hand"]])
+	ok("lizardmen (neg): non-ferrous Lizardmen (`metal: 1`) are refused `metal_2` ferrous bloomery iron smelting",
+		not (iron_lz["refused"] as Array).is_empty(), str(iron_lz["refused"]))
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
 	_loj_twenny(reg)
@@ -385,6 +416,7 @@ func _initialize() -> void:
 	_qiblai(reg)
 	_lightwall(reg)
 	_strongbow(reg)
+	_lizardmen(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")
 	ok("registry: its own checks pass (ids, loops, held techs, mass, inputs)", bad.is_empty(), "%d: %s" % [bad.size(), str(bad.slice(0, 8))])

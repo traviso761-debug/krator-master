@@ -44,6 +44,7 @@ const XaKirstabalMount := preload("res://xanadu/xa_kirstabal_mount.gd")
 const XaLandingMount := preload("res://xanadu/xa_landing_mount.gd")
 const XaLowerVillagesMount := preload("res://xanadu/xa_lower_villages_mount.gd")
 const XaPlacedSitesMount := preload("res://xanadu/xa_placed_sites_mount.gd")
+const XaLizardTownMount := preload("res://xanadu/xa_lizard_town_mount.gd")
 const XaTownLods := preload("res://xanadu/xa_town_lods.gd")
 const XaTwins := preload("res://xanadu/xa_twins.gd")
 const XaTwinsTubesMount := preload("res://xanadu/xa_twins_tubes_mount.gd")
@@ -136,6 +137,8 @@ var kirstabal_mount: RefCounted = null    # Kirstabal fortified lakeside town & 
 var landing_mount: RefCounted = null      # The Landing relocated to the real drawn Lake Qiblai outlet (xanadu/xa_landing_mount.gd)
 var lower_villages_mount: RefCounted = null # 7 remaining T.lowerLake villages + Jāl on Lake Qiblai (xanadu/xa_lower_villages_mount.gd)
 var placed_sites_mount: RefCounted = null # Greater Xanadu's already-built places: Esper with its sim, Mantis, Solta, Ranger HQ, wayhouses, camps, roads (xanadu/xa_placed_sites_mount.gd)
+var tuatara_mount: RefCounted = null      # East Coil Lizardman volcanic-savanna & copper town (`szv27b2reu`, xanadu/xa_lizard_town_mount.gd)
+var komodo_mount: RefCounted = null       # East Coil Lizardman cassiterite-tin & Eastern Terminal Sea town (`spnqhezhiw`, xanadu/xa_lizard_town_mount.gd)
 var town_lods: RefCounted = null          # Horizon-ring pre-baked settlement LOD shells (xanadu/xa_town_lods.gd)
 var _hold_all_towns := false              # --mount-all-towns / "mount_all_towns": true keeps all 32 basin settlements mounted
 var _all_towns_mounted := false
@@ -335,6 +338,10 @@ func _setup_life() -> void:
 			landing_mount.call("keep_plants", flora)
 		if lower_villages_mount != null:
 			lower_villages_mount.call("keep_plants", flora)
+		if tuatara_mount != null:
+			tuatara_mount.call("keep_plants", flora)
+		if komodo_mount != null:
+			komodo_mount.call("keep_plants", flora)
 		if placed_sites_mount != null:
 			placed_sites_mount.call("keep_plants", flora)
 			overland_trails.merge(placed_sites_mount.call("road_bins"))
@@ -566,6 +573,8 @@ func _setup_world() -> void:
 	# so `stream_runs()` breaks `xd.river.18` cleanly at the curved shoreline and `_update_water()` draws it.
 	if drawn and not OS.get_cmdline_user_args().has("--no-lightwall"):
 		metrics["lightwall_cove"] = XaLightwallMount.register_cove(region)
+	if drawn and not OS.get_cmdline_user_args().has("--no-komodo") and not OS.get_cmdline_user_args().has("--no-lizard-towns"):
+		metrics["komodo_cove"] = XaLizardTownMount.register_komodo_cove(region)
 	# THE RIVERS' BEDS (krator/xa_region_ground.gd carve_rivers): after the dam, the sites and the pools are in, before the first look
 	if drawn:
 		var t_rv := Time.get_ticks_msec()
@@ -743,6 +752,28 @@ func _setup_world() -> void:
 				extra_cuts.append_array(lvc)
 		else:
 			lower_villages_mount = null
+	if drawn and not OS.get_cmdline_user_args().has("--no-tuatara") and not OS.get_cmdline_user_args().has("--no-lizard-towns"):
+		tuatara_mount = XaLizardTownMount.new()
+		if not _batch_jobs.is_empty():
+			tuatara_mount.set("auto", false)
+		if bool(tuatara_mount.call("setup", region, anchor, "tuatara", XaLizardTownMount.TUATARA_PIN_KEY, XaLizardTownMount.TUATARA_DEFAULT_SPHERE, towns_table)):
+			metrics["tuatara"] = tuatara_mount.get("stats")
+			var tuc: Dictionary = tuatara_mount.get("cut_record")
+			if not tuc.is_empty():
+				extra_cuts.append(tuc)
+		else:
+			tuatara_mount = null
+	if drawn and not OS.get_cmdline_user_args().has("--no-komodo") and not OS.get_cmdline_user_args().has("--no-lizard-towns"):
+		komodo_mount = XaLizardTownMount.new()
+		if not _batch_jobs.is_empty():
+			komodo_mount.set("auto", false)
+		if bool(komodo_mount.call("setup", region, anchor, "komodo", XaLizardTownMount.KOMODO_PIN_KEY, XaLizardTownMount.KOMODO_DEFAULT_SPHERE, towns_table)):
+			metrics["komodo"] = komodo_mount.get("stats")
+			var kmc: Dictionary = komodo_mount.get("cut_record")
+			if not kmc.is_empty():
+				extra_cuts.append(kmc)
+		else:
+			komodo_mount = null
 	_wlap("mounts (pher, thalaba, erehwon, caves, south, lightwall, twins tubes, lower lake)")
 	# GREATER XANADU'S ALREADY-BUILT PLACES (PLAN-SE-EXPANSION.md, "The placed sites"): after the stations' frames, whose boxes
 	# their cuts keep out of. --no-placed-sites off
@@ -1553,7 +1584,7 @@ func _nearest_mounted_sim() -> Node:
 	var cp := cam.global_position
 	var best: Node = null
 	var bd := 6500.0
-	for m_v: Variant in [erehwon_mount, gihon_mount, qiblai_mount, lightwall_mount]:
+	for m_v: Variant in [erehwon_mount, gihon_mount, qiblai_mount, lightwall_mount, tuatara_mount, komodo_mount]:
 		if m_v == null:
 			continue
 		var m := m_v as RefCounted
@@ -1571,14 +1602,6 @@ func _nearest_mounted_sim() -> Node:
 			if d_sb < bd:
 				bd = d_sb
 				best = sb_s
-	if "gila_mount" in self and get("gila_mount") != null:
-		var gm_l := get("gila_mount") as RefCounted
-		var gl_s := gm_l.get("sim") as Node
-		if gl_s != null and is_instance_valid(gl_s) and gl_s.has_method("shop_record"):
-			var d_gl := float(gm_l.call("distance_to", cp))
-			if d_gl < bd:
-				bd = d_gl
-				best = gl_s
 	if placed_sites_mount != null:
 		for S_v: Variant in (placed_sites_mount.get("sites") as Array):
 			var S: Dictionary = S_v
@@ -1951,6 +1974,11 @@ func _process(dt: float) -> void:
 			placed_sites_mount.call("update", cam.global_position)
 		if longsong_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			longsong_mount.call("update", cam.global_position)
+		var lz_wait := lt_busy or ph_busy or tb_busy or er_busy or ci_busy or ss_busy or tt_busy or lw_busy or qb_busy or gh_busy or ks_busy or ld_busy or lv_busy
+		if tuatara_mount != null and not lz_wait and not (komodo_mount != null and bool(komodo_mount.call("is_busy"))):
+			tuatara_mount.call("update", cam.global_position)
+		if komodo_mount != null and not lz_wait and not (tuatara_mount != null and bool(tuatara_mount.call("is_busy"))):
+			komodo_mount.call("update", cam.global_position)
 	if erehwon_mount != null:
 		erehwon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if gihon_mount != null:
@@ -1961,6 +1989,10 @@ func _process(dt: float) -> void:
 		lightwall_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if strongbow != null:
 		strongbow.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if tuatara_mount != null:
+		tuatara_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if komodo_mount != null:
+		komodo_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if longsong_mount != null:
 		longsong_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position,
 			KInteriorsLight.sun_up(sky.sun))
@@ -2004,7 +2036,7 @@ func _process(dt: float) -> void:
 
 
 func _any_mounted_crowd_dressing() -> bool:
-	for m_v: Variant in [erehwon_mount, gihon_mount, qiblai_mount, lightwall_mount, strongbow]:
+	for m_v: Variant in [erehwon_mount, gihon_mount, qiblai_mount, lightwall_mount, strongbow, tuatara_mount, komodo_mount]:
 		if m_v == null:
 			continue
 		var cr := (m_v as Object).get("crowd") as Node3D
@@ -2152,6 +2184,32 @@ func _next_batch_job() -> void:
 				var slw2: Vector3 = lwx * Vector3(float(wlw2[0]), 0.0, float(wlw2[1]))
 				j["walk_pos"] = [slw2.x, slw2.z]
 			lightwall_mount.call("mount_now")
+		if bool(j.get("tuatara_frame", false)) and tuatara_mount != null:
+			var tux: Transform3D = tuatara_mount.get("xf")
+			for key_tu: String in ["eye", "at", "eye_agl", "at_agl"]:
+				if j.has(key_tu):
+					var qtu: Array = j[key_tu]
+					var agl_tu: bool = key_tu.ends_with("_agl")
+					var stu3: Vector3 = tux * Vector3(float(qtu[0]), 0.0 if agl_tu else float(qtu[1]), float(qtu[2]))
+					j[key_tu] = [stu3.x, float(qtu[1]) if agl_tu else stu3.y, stu3.z]
+			if j.has("walk_pos"):
+				var wtu2: Array = j["walk_pos"]
+				var stu2: Vector3 = tux * Vector3(float(wtu2[0]), 0.0, float(wtu2[1]))
+				j["walk_pos"] = [stu2.x, stu2.z]
+			tuatara_mount.call("mount_now")
+		if bool(j.get("komodo_frame", false)) and komodo_mount != null:
+			var kmx: Transform3D = komodo_mount.get("xf")
+			for key_km: String in ["eye", "at", "eye_agl", "at_agl"]:
+				if j.has(key_km):
+					var qkm: Array = j[key_km]
+					var agl_km: bool = key_km.ends_with("_agl")
+					var skm3: Vector3 = kmx * Vector3(float(qkm[0]), 0.0 if agl_km else float(qkm[1]), float(qkm[2]))
+					j[key_km] = [skm3.x, float(qkm[1]) if agl_km else skm3.y, skm3.z]
+			if j.has("walk_pos"):
+				var wkm2: Array = j["walk_pos"]
+				var skm2: Vector3 = kmx * Vector3(float(wkm2[0]), 0.0, float(wkm2[1]))
+				j["walk_pos"] = [skm2.x, skm2.z]
+			komodo_mount.call("mount_now")
 		# "oh_frame": "<biome>/<station>": eye and at in that station's page frame (xanadu/xa_oh_sites.gd: the station's own
 		# builder's metres and heights; the testbed manifest's views), turned into the scene frame by the station node's transform
 		if j.has("oh_frame") and oh_sites != null:
@@ -2711,6 +2769,12 @@ func _step_mount_all_queue(per_frame: int = 2) -> void:
 			"lightwall":
 				if lightwall_mount != null:
 					lightwall_mount.call("mount_now")
+			"tuatara":
+				if tuatara_mount != null:
+					tuatara_mount.call("mount_now")
+			"komodo":
+				if komodo_mount != null:
+					komodo_mount.call("mount_now")
 			"south":
 				if south_sites_mount != null:
 					south_sites_mount.call("mount_now", k)

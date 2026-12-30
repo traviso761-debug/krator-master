@@ -10,6 +10,7 @@ extends Node
 ##     Bulwark/Line-Warrior war-band up-gorge toward Chimes Station #6).
 
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const LzTownSim := preload("res://lizardmen/lz_town_sim.gd")
 
 var town_key := "gila"
 var population := 3000
@@ -30,6 +31,8 @@ var allotment_tons := {
 var initial_allot_sum := 0.0
 var south_sim_loaded := false
 
+var host_ref: Node3D = null
+var town_sim: Node3D = null
 var crowd: KratorSimCrowd = null
 var surge_warband: KratorSimCrowd = null
 var caiman_mega_mats: Dictionary = {}
@@ -52,6 +55,7 @@ static func apply_vessel_tags(node: Node, vessel_id: String, hull_kind := "raft"
 
 
 func setup(host: Node3D, town_doc: Dictionary, mega_mats: Dictionary = {}) -> void:
+	host_ref = host
 	town_key = str(town_doc.get("key", "gila"))
 	population = int(town_doc.get("people", 3000))
 	caiman_mega_mats = mega_mats
@@ -65,50 +69,31 @@ func setup(host: Node3D, town_doc: Dictionary, mega_mats: Dictionary = {}) -> vo
 	for v: Variant in allotment_tons.values():
 		initial_allot_sum += float(v)
 
+	if town_sim != null and is_instance_valid(town_sim):
+		town_sim.free()
+		town_sim = null
+
 	# Embodied rigged Lizardman caste citizens (`0` box NPCs, `0` box carts, `0` woven cloth, `0` iron weapons!)
+	var c: KratorSimCrowd = null
 	if bool(host.get("enable_crowd")) and KratorSimCrowdScript.has_character_pieces():
-		var c := KratorSimCrowdScript.new()
+		c = KratorSimCrowdScript.new()
 		c.name = "LizardmanCasteCrowd"
 		c.mode = "esper"
 		c.ground_fn = Callable(host, "height_at")
 		c.set("cloth_hero_dist", 0.0)
-
-		var lz_tiers := [
-			"skink_forager", "iguana_fisher", "calamine_crucible_founder",
-			"gila_venom_spitter", "atlatl_dart_skirmisher", "basilisk_stalker",
-			"ge_halberd_phalanx", "komodo_juggernaut", "tuatara_crest_priest",
-		]
-		var n_npc := 26 if population >= 1500 else 16
-		var specs: Array[Dictionary] = []
-		for i: int in range(n_npc):
-			var ang := float(i) * TAU / float(n_npc)
-			var r0 := 48.0 + float(i % 4) * 26.0
-			var hx := cos(ang) * r0
-			var hz := sin(ang) * r0
-			var hy := float(host.call("height_at", hx, hz))
-			var wx := cos(ang + 0.9) * 18.0
-			var wz := sin(ang + 0.9) * 18.0
-			var wy := float(host.call("height_at", wx, wz))
-			specs.append({
-				"id": "LZ_%s_%02d" % [town_key, i],
-				"people": "lizardmen",
-				"tier": lz_tiers[i % lz_tiers.size()],
-				"body": "mpfb_male",
-				"seed": 7400 + i * 53,
-				"ferrous_weapons": 0,
-				"cloth_banners": 0,
-				"schedules": {
-					"day": [
-						KratorSimCrowdScript._wp(Vector3(hx, hy + 0.2, hz), 3.0),
-						KratorSimCrowdScript._wp(Vector3(wx, wy + 0.2, wz), 3.5),
-					],
-				},
-			})
-		c.set("spawn_specs", specs)
-		c.set("spawn_batch_per_frame", 4)
 		(host.get("people_root") as Node3D).add_child(c)
 		crowd = c
 		host.set("crowd", c)
+
+	if not (town_doc.get("lots", []) as Array).is_empty():
+		var a: Array = LzTownSim.adapt_town_doc(town_doc, Callable(host, "height_at"))
+		var ts := LzTownSim.new()
+		ts.name = "LzTownSim"
+		ts.town_key = town_key
+		ts.draw_containers_in_scene = false
+		add_child(ts)
+		ts.setup_simulation(a[0], a[1], 30.0, 8.0, c)
+		town_sim = ts
 
 	# West Coil Allotment Sledge/Beast Train along the straight ley way (`0` commercial `V.roads`!)
 	var outer_r := float(town_doc.get("outer_r", 150.0))
@@ -173,12 +158,16 @@ func step_sim(dt: float, sky_hour: float, cam_pos: Vector3) -> void:
 	_acc += dt
 	if surge_warband != null and is_instance_valid(surge_warband) and surge_warband.visible:
 		surge_warband.call("step_crowd", dt, sky_hour, 0.0, cam_pos)
+	if town_sim != null and is_instance_valid(town_sim):
+		var d_now := 30.0
+		if host_ref != null and host_ref.get("sky") != null and host_ref.get("sky").get("day") != null:
+			d_now = float(host_ref.get("sky").get("day"))
+		town_sim.call("tick_frame", dt, d_now, sky_hour, cam_pos)
 	if _acc >= 4.0:
 		_acc -= 4.0
 		allot_deliveries += 1
 		var qs := ["wet1", "wet2", "dry1", "dry2"]
 		coil_quarter = qs[allot_deliveries % qs.size()]
-		# Zero-residual Allotment + Kula-like Coil Gift circulation (outward bronze bells <-> inward bone crests)
 		var d_food := 6.5 if coil_quarter.begins_with("wet") else -6.5
 		allotment_tons["grain"] = float(allotment_tons["grain"]) + d_food
 		allotment_tons["salt_evaporites"] = float(allotment_tons["salt_evaporites"]) - d_food
@@ -188,6 +177,10 @@ func step_sim(dt: float, sky_hour: float, cam_pos: Vector3) -> void:
 
 
 func get_autarky_report() -> Dictionary:
+	if town_sim != null and is_instance_valid(town_sim):
+		var tr: Dictionary = town_sim.call("get_autarky_report")
+		tr["south_sim_loaded"] = south_sim_loaded
+		return tr
 	var s := 0.0
 	for v: Variant in allotment_tons.values():
 		s += float(v)
