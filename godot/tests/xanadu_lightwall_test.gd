@@ -184,6 +184,16 @@ func _run() -> void:
 	ok("keep_plants blocks inside town & negative allows 2.1 km outside", tb.size() > 50000 and bin_in and not bin_out,
 		"bins=%d in=%s out=%s" % [tb.size(), str(bin_in), str(bin_out)])
 
+	# Verify mounted full embodied PlacedLightwallSim on KTown*
+	var sim_lw: Node3D = lw.get("sim")
+	lw.call("tick", 0.25, 30.0, 10.5, anchor.global_transform * (lw.get("xf") as Transform3D) * Vector3(0.0, datum_m + 5.0, -200.0))
+	var km_lw: RefCounted = sim_lw.get("kmoney") if sim_lw != null else null
+	var lr_lw: Dictionary = sim_lw.call("get_ledger_report") if sim_lw != null else {}
+	var ma_lw: Array = (km_lw.call("check") as Array) if km_lw != null else ["no_kmoney"]
+	ok("PlacedLightwallSim mounted with >= 600 embodied citizens, KMoney & balanced ledger",
+		sim_lw != null and (sim_lw.get("citizens") as Array).size() >= 600 and bool(lr_lw.get("ok", false)) and ma_lw.is_empty(),
+		"cits=%d ledger=%s money_bad=%s" % [(sim_lw.get("citizens") as Array).size() if sim_lw != null else 0, str(lr_lw), str(ma_lw)])
+
 	# Verify mount_r / drop_r lifecycle
 	var mount_r := float(lw.get("mount_r"))
 	var drop_r := float(lw.get("drop_r"))
@@ -191,5 +201,7 @@ func _run() -> void:
 	lw.call("update", c_g)
 	ok("stays mounted inside mount_r (%.0f m)" % mount_r, lw.get("node") != null, "")
 	lw.call("update", c_g + Vector3(drop_r + 1200.0, 0.0, 0.0))
-	ok("drops past drop_r (%.0f m)" % drop_r, lw.get("node") == null and int((lw.get("stats") as Dictionary).get("dropped", 0)) == 1,
+	var ppl_lw: Node3D = lw.get("people")
+	ok("drops past drop_r (%.0f m) and puts LightwallPeople to sleep without losing sim books" % drop_r,
+		lw.get("node") == null and int((lw.get("stats") as Dictionary).get("dropped", 0)) == 1 and ppl_lw != null and not ppl_lw.visible,
 		str(lw.get("stats")))

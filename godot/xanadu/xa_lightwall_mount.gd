@@ -10,6 +10,7 @@ extends RefCounted
 
 const KWorkers := preload("res://krator/kworkers.gd")
 const XaLightwallTown := preload("res://xanadu/xa_lightwall_town.gd")
+const PlacedLightwallSim := preload("res://xanadu/xa_placed_lightwall_sim.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 
 const LAID_PATH := "res://data/lightwall/town-laid.json"
@@ -27,6 +28,9 @@ const COVE_A := 960.0
 const COVE_B := 225.0
 const COVE_DEPTH := 5.5
 const COVE_SEED := 2.4
+const SIM_ON_WORKER := ["climate", "nav", "lots", "gathering", "people_open", "depots", "containers_open",
+	"containers", "keeps", "people", "posts", "seats", "stocks", "accounts", "ledger", "clock", "supply", "warm"]
+const FLOORS := ["PlinthColliders", "LaitwalAssayFloor"]
 
 
 ## Register Lāitwāl's Sinter Lake cove as a native organic `xa_region_ground` lake
@@ -93,14 +97,22 @@ var warm_r := 0.0
 
 var town: RefCounted = null
 var node: Node3D = null
+var sim: Node3D = null
+var crowd: Node3D = null
+var people: Node3D = null
 var keep_bins := {}
 var cut_record: Dictionary = {}
 var auto := DisplayServer.get_name() != "headless"
+var with_sim := not OS.get_cmdline_user_args().has("--no-lightwall-sim")
+var with_crowd := DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--no-crowd")
 var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0}
 
 var _city: KratorMultikitCity = null
 var _all_proto_lots: Array = []
 var _task := -1
+var _dress := -1
+var _sim_new: Node3D = null
+var _sim_steps: Array = []
 var _warm_failed := false
 var _failed := false
 var _job: Dictionary = {}
@@ -230,12 +242,15 @@ func keep_plants(flora: Object) -> void:
 	tb.merge(keep_bins)
 
 
+func height_in_town_frame(x: float, z: float) -> float:
+	if region == null:
+		return float(town.call("height_at", x, z)) if town != null else datum_m
+	var s := xf * Vector3(x, 0.0, z)
+	return float(region.call("height_at", s.x, s.z))
+
+
 func _height_fn() -> Callable:
-	var xf_l := xf
-	var rg := region
-	return func(x: float, z: float) -> float:
-		var s := xf_l * Vector3(x, 0.0, z)
-		return float(rg.call("height_at", s.x, s.z))
+	return Callable(self, "height_in_town_frame")
 
 
 func _centre_global() -> Vector3:
@@ -251,6 +266,10 @@ func distance_to(cam_global: Vector3) -> float:
 	return _centre_global().distance_to(cam_global)
 
 
+func is_busy() -> bool:
+	return _task >= 0 or _sim_steps.size() > 1
+
+
 func update(cam_global: Vector3) -> void:
 	if holder == null or not holder.is_inside_tree() or laid.is_empty():
 		return
@@ -264,6 +283,10 @@ func update(cam_global: Vector3) -> void:
 		node = null
 		town = null
 		stats["dropped"] = int(stats["dropped"]) + 1
+		_sim_awake(false)
+		return
+	if _task < 0 and not _sim_steps.is_empty():
+		_run_sim_steps(1)
 	if _task >= 0:
 		if not KWorkers.pump(_task):
 			return
@@ -291,12 +314,16 @@ func _make_city() -> KratorMultikitCity:
 func mount_now() -> void:
 	if holder == null or laid.is_empty():
 		return
+	if node != null:
+		_sim_now()
+		return
 	if _task >= 0:
 		KWorkers.join(_task)
 		_task = -1
 		_finish()
-	if node != null:
-		return
+		if node != null:
+			_sim_now()
+			return
 	if _city == null:
 		_city = _make_city()
 	var nd := Node3D.new()
@@ -305,6 +332,7 @@ func mount_now() -> void:
 	_job = {"node": nd, "t0": Time.get_ticks_msec()}
 	_build_worker(_job)
 	_finish()
+	_sim_now()
 
 
 func _warm_worker(J: Dictionary) -> void:
@@ -327,6 +355,10 @@ func _build_worker(J: Dictionary) -> void:
 func _finish() -> void:
 	if _job.is_empty():
 		return
+	if bool(_job.get("sim", false)):
+		stats["sim_worker_ms"] = Time.get_ticks_msec() - int(_job["t0"])
+		_job = {}
+		return
 	if bool(_job.get("warm", false)):
 		_city = _job.get("city")
 		if _city == null:
@@ -342,12 +374,127 @@ func _finish() -> void:
 		push_warning("xa_lightwall_mount: Laitwal did not build")
 		_job = {}
 		return
-	node = _job["node"] as Node3D
-	town = _job["town"] as RefCounted
+	var J := _job
+	_job = {}
+	node = J["node"] as Node3D
+	town = J["town"] as RefCounted
 	XaLightwallTown.add_lamp_lights(node, laid, _height_fn())
 	holder.add_child(node)
 	stats["mounted"] = int(stats["mounted"]) + 1
-	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
+	stats["build_ms"] = Time.get_ticks_msec() - int(J["t0"])
 	stats["built"] = (town.get("stats") as Dictionary).duplicate()
 	print("xa_lightwall_mount: Laitwal mounted in %d ms: %s" % [int(stats["build_ms"]), str(stats["built"])])
-	_job = {}
+	if with_sim:
+		if people == null:
+			_start_sim()
+		else:
+			_sim_awake(true)
+
+
+func _start_sim() -> void:
+	people = Node3D.new()
+	people.name = "LightwallPeople"
+	people.transform = xf
+	holder.add_child(people)
+	var cr: Node3D = null
+	if with_crowd and KratorSimCrowd.has_character_pieces():
+		cr = KratorSimCrowd.new()
+		cr.name = "LightwallSimCrowd"
+		cr.set("mode", "lightwall")
+		cr.set("ground_fn", Callable(self, "height_in_town_frame"))
+		cr.set("cloth_hero_dist", 0.0)
+	_sim_new = PlacedLightwallSim.new()
+	_sim_new.name = "LightwallSim"
+	_sim_new.set("budget_ms", PlacedLightwallSim.TICK_MS)
+	var day := 30.0
+	var hour := 9.5
+	var host := holder.get_parent()
+	while host != null and not ("sky" in host and host.get("sky") != null):
+		host = host.get_parent()
+	if host != null:
+		day = float((host.get("sky") as Object).get("day"))
+		hour = float((host.get("sky") as Object).get("hour"))
+		if host.has_method("open_nearest_town_trade") and _sim_new.has_signal("trade_requested"):
+			var h_ref := host
+			var s_ref := _sim_new
+			_sim_new.connect("trade_requested", func(_pid: String) -> void: h_ref.call("open_nearest_town_trade", s_ref))
+	var a: Array = PlacedLightwallSim.adapt(laid, Callable(self, "height_in_town_frame"))
+	var on_worker: Array = []
+	for st: Array in _sim_new.call("setup_steps", a[0], a[1], day, hour, cr):
+		if SIM_ON_WORKER.has(str(st[0])):
+			on_worker.append(st)
+			continue
+		if str(st[0]) == "caravans":
+			_sim_steps.append(func() -> void: people.add_child(_sim_new))
+		_sim_steps.append(_sim_new.call.bind("run_step", st))
+	_sim_steps.append(func() -> void:
+		if cr != null:
+			people.add_child(cr)
+		crowd = cr
+		sim = _sim_new
+		_sim_new = null
+		_tell_floors())
+	_job = {"sim": true, "t0": Time.get_ticks_msec()}
+	_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(_sim_new, on_worker), false, "lightwall city people"), "lightwall city people")
+	if cr != null:
+		_dress = KWorkers.track(WorkerThreadPool.add_task(KratorSimCrowd.prewarm.bind(_sim_new.call("pool_specs")), false, "lightwall city clothes"), "lightwall city clothes")
+
+
+func _sim_worker(sm: Node3D, steps: Array) -> void:
+	for st: Array in steps:
+		sm.call("run_step", st)
+
+
+func _run_sim_steps(n: int) -> void:
+	for _k in range(mini(n, _sim_steps.size())):
+		if _sim_steps.size() == 1 and _dress >= 0:
+			return
+		var t := Time.get_ticks_usec()
+		(_sim_steps.pop_front() as Callable).call()
+		stats["sim_step_ms_max"] = maxf(float(stats.get("sim_step_ms_max", 0.0)), (Time.get_ticks_usec() - t) / 1000.0)
+	if sim != null and _sim_steps.is_empty():
+		stats["sim"] = sim.call("city_report")
+
+
+func _sim_now() -> void:
+	if _dress >= 0:
+		KWorkers.join(_dress)
+		_dress = -1
+	if _task >= 0:
+		KWorkers.join(_task)
+		_task = -1
+		_finish()
+	_run_sim_steps(_sim_steps.size())
+
+
+func _tell_floors() -> void:
+	if sim == null or node == null:
+		return
+	var out := {}
+	for b: Node in node.find_children("*", "CollisionObject3D", true, false):
+		if not FLOORS.has(str(b.name)):
+			out[(b as CollisionObject3D).get_rid()] = true
+	if people != null:
+		for b2: Node in people.find_children("*", "CollisionObject3D", true, false):
+			out[(b2 as CollisionObject3D).get_rid()] = true
+	sim.set("not_floor", out)
+
+
+func _sim_awake(on: bool) -> void:
+	if people == null:
+		return
+	if on:
+		_tell_floors()
+	people.visible = on
+	people.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+func tick(dt: float, day: float, hour: float, cam: Vector3) -> void:
+	if _dress >= 0 and KWorkers.pump(_dress):
+		KWorkers.join(_dress)
+		_dress = -1
+	if _dress < 0 and _task < 0 and node != null and _sim_steps.size() == 1:
+		_run_sim_steps(1)
+	if sim == null or node == null or not is_instance_valid(sim) or not people.visible:
+		return
+	sim.call("tick_frame", dt, day, hour, people.global_transform.affine_inverse() * cam)

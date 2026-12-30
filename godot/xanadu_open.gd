@@ -1900,7 +1900,7 @@ func _process(dt: float) -> void:
 		var ci_busy := caves_of_ice_mount != null and int(caves_of_ice_mount.get("_task")) >= 0
 		var ss_busy := south_sites_mount != null and int(south_sites_mount.get("_task")) >= 0
 		var tt_busy := twins_tubes_mount != null and bool(twins_tubes_mount.call("is_busy"))
-		var lw_busy := lightwall_mount != null and int(lightwall_mount.get("_task")) >= 0
+		var lw_busy := lightwall_mount != null and bool(lightwall_mount.call("is_busy"))
 		var qb_busy := qiblai_mount != null and bool(qiblai_mount.call("is_busy"))
 		var gh_busy := gihon_mount != null and bool(gihon_mount.call("is_busy"))
 		var ks_busy := kirstabal_mount != null and int(kirstabal_mount.get("_task")) >= 0
@@ -1908,7 +1908,7 @@ func _process(dt: float) -> void:
 		var lv_busy := lower_villages_mount != null and bool(lower_villages_mount.call("is_busy"))
 		if lightwall_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			lightwall_mount.call("update", cam.global_position)
-			lw_busy = int(lightwall_mount.get("_task")) >= 0
+			lw_busy = bool(lightwall_mount.call("is_busy"))
 		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			erehwon_mount.call("update", cam.global_position)
 			er_busy = bool(erehwon_mount.call("is_busy"))
@@ -1957,6 +1957,8 @@ func _process(dt: float) -> void:
 		gihon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if qiblai_mount != null:
 		qiblai_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if lightwall_mount != null:
+		lightwall_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if longsong_mount != null:
 		longsong_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position,
 			KInteriorsLight.sun_up(sky.sun))
@@ -2137,11 +2139,16 @@ func _next_batch_job() -> void:
 		# "lw_frame": true: eye and at in Lāitwāl's frame (xanadu/xa_lightwall_mount.gd: origin at shifted bench seat)
 		if bool(j.get("lw_frame", false)) and lightwall_mount != null:
 			var lwx: Transform3D = lightwall_mount.get("xf")
-			for key: String in ["eye", "at"]:
+			for key: String in ["eye", "at", "eye_agl", "at_agl"]:
 				if j.has(key):
 					var q: Array = j[key]
-					var s3: Vector3 = lwx * Vector3(float(q[0]), float(q[1]), float(q[2]))
-					j[key] = [s3.x, s3.y, s3.z]
+					var agl_lw: bool = key.ends_with("_agl")
+					var s3: Vector3 = lwx * Vector3(float(q[0]), 0.0 if agl_lw else float(q[1]), float(q[2]))
+					j[key] = [s3.x, float(q[1]) if agl_lw else s3.y, s3.z]
+			if j.has("walk_pos"):
+				var wlw2: Array = j["walk_pos"]
+				var slw2: Vector3 = lwx * Vector3(float(wlw2[0]), 0.0, float(wlw2[1]))
+				j["walk_pos"] = [slw2.x, slw2.z]
 			lightwall_mount.call("mount_now")
 		# "oh_frame": "<biome>/<station>": eye and at in that station's page frame (xanadu/xa_oh_sites.gd: the station's own
 		# builder's metres and heights; the testbed manifest's views), turned into the scene frame by the station node's transform
