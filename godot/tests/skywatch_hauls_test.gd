@@ -23,7 +23,9 @@ const ON_FOOT := 1.0             # how much of a way over the water nobody is as
 # of the carts sent for goods, the share that finds none, at the most (somebody else may have taken them since)
 const FOR_NOTHING := 0.15
 const TO_AND_FRO := 3            # loads of one good that go from one depot to another and as many back again, at the most
-const BROUGHT := 6               # loads brought to the dock in the day, at the least
+const BROUGHT := 6               # loads brought to the dock in the day, at the least,
+const CARRIED := 3               # and loads the porters carry in from the carts: they sleep through midday, and what comes then its drover unloads
+const HANDS_FREE := 10           # minutes that a porter stands about at the dock while a load on a cart waits for hands, at the most
 
 var fails := 0
 var town: Node3D
@@ -164,10 +166,13 @@ func _through_a_day() -> void:
 	var nothing := 0
 	var most := 0
 	var brought := 0
+	var came := {}               # cart -> [minutes it stood at the dock with a porter free, loads carried in before it came]
 	for minute: int in MINUTES:
 		sim.call("step_minutes", 1.0)
 		var standing: Array[Vector3] = []
 		var at_dock := 0
+		var carried := int((sim.get("metrics") as Dictionary).get("cart_loads_carried", 0))
+		var hands := (sim.call("_porters") as Array).any(func(i: int) -> bool: return cits[i]["act"] == "WORK" and str(cits[i].get("porter_state", "")) == "rest" and not cits[i]["moving"])
 		for k: int in carts.size():
 			var ct: Dictionary = carts[k]
 			var at: Vector3 = ct["pos"]
@@ -181,6 +186,14 @@ func _through_a_day() -> void:
 				loads[from_to] = int(loads.get(from_to, 0)) + 1
 			if state != "to_dropoff" and str(before[0]) == "to_dropoff" and str(before[1]) == DOCK:
 				brought += 1
+			if state == "unloading":
+				if str(before[0]) != "unloading":
+					came[k] = [0, carried]
+				came[k][0] += int(hands)
+			elif came.has(k):
+				if carried == int(came[k][1]) and int(came[k][0]) > HANDS_FREE:
+					bad("a load is carried in when there is a porter free for it", "%s stood %d minutes beside one" % [ct["id"], came[k][0]])
+				came.erase(k)
 			was[k] = [state, str(ct["dst_id"]), str(ct["good"])]
 			var who := "%s at %02d:%02d, %s" % [ct["id"], int(fposmod(float(sim.get("sim_minute")) / 60.0, 24.0)), int(fposmod(float(sim.get("sim_minute")), 60.0)), _at(at)]
 			if bool(ct["moving"]):
@@ -226,5 +239,6 @@ func _through_a_day() -> void:
 			fro = back
 			said = ": %d loads %s, and %d back" % [loads[key], key, loads["%s > %s: %s" % [b, a, key.get_slice(": ", 1)]]]
 	ok("nothing is carted to and fro between two depots" + said, fro <= TO_AND_FRO)
-	ok("and the dock gets what it wants: %d loads brought to it, and %d carried in from the carts by the porters" % [brought, int((sim.get("metrics") as Dictionary).get("cart_loads_carried", 0))],
-		brought >= BROUGHT and int((sim.get("metrics") as Dictionary).get("cart_loads_carried", 0)) >= BROUGHT)
+	var in_hand := int((sim.get("metrics") as Dictionary).get("cart_loads_carried", 0))
+	ok("and the dock gets what it wants: %d loads brought to it, and %d carried in from the carts by the porters" % [brought, in_hand], brought >= BROUGHT and in_hand >= CARRIED)
+	none("a load is carried in when there is a porter free for it")

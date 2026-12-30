@@ -15,6 +15,8 @@ var jumps := []
 var near := {}
 var spins := []
 var drove := 0.0
+var hour := []                           # the hour under way: [minutes gone, minutes driven in it, minutes the carts had waited when it began]
+var worst := 0.0                         # of what they drive in an hour, the share they stand and wait, at the most
 var apron := 0
 var trains := {}
 var solid := {}                          # what was driven through: once for each thing and each vehicle
@@ -27,6 +29,7 @@ func _run() -> void:
 		sim.call("jump_to_clock", 45.0, from)
 		sim.call("step_minutes", 1.0)
 		var had := float(sim.get("metrics").get("carts_held_min", 0.0))
+		hour = [0.0, 0.0, had]
 		_watch(960.0)
 		# (they go out one after another, as they do of a morning)
 		for cv: Dictionary in sim.get("caravans"):
@@ -38,7 +41,10 @@ func _run() -> void:
 	ok("none turns on the spot, or swings round at once", spins.is_empty(), "%d times%s" % [spins.size(), ": " + _worst(spins).replace(" m, ", " degrees, ") if not spins.is_empty() else ""])
 	ok("caravans were seen to come in, stand and go", trains.has("inbound") and trains.has("trading") and trains.has("outbound"), str(trains.keys()))
 	ok("no two are in each other", near.is_empty(), "%d pairs%s" % [near.size(), ": " + "; ".join(near.values().slice(0, 9)) if not near.is_empty() else ""])
-	ok("a cart is on its way, more than it waits", drove > 3600.0 * SEC and held < drove * 0.15, "%.0f minutes driven, %.0f waited" % [drove, held])
+	# (at the one pace all twenty-two are on the road together for hours, some 24,000 minutes of it here, where they once drove 110: a caravan
+	# goes before them, and one going over a crossing. Such hours cost them a fifth of their time; a jam has cost them a third and more)
+	ok("a cart is on its way, more than it waits", drove > 3600.0 * SEC and held < drove * 0.25, "%.0f minutes driven, %.0f waited" % [drove, held])
+	ok("and they get stuck in no jam", worst < 0.6, "they wait %.0f %% of the worst hour" % (worst * 100.0))
 	ok("the freight apron has no more carts than bays", apron <= 4, "%d at the most" % apron)
 	_caravan_ways()
 	ok("none goes through a wall, a hillside or water", solid.is_empty(), "%d places%s" % [solid.size(), ": " + "; ".join(solid.values().slice(0, 9)) if not solid.is_empty() else ""])
@@ -118,9 +124,16 @@ func _watch(seconds: float) -> void:
 		var there := 0
 		for c: Dictionary in sim.get("carts"):
 			drove += LOOK * SEC if c["moving"] else 0.0
+			hour[1] += LOOK * SEC if c["moving"] else 0.0
 			var p: Vector3 = c["pos"]
 			there += int(not c["moving"] and p.x > -33.0 and p.x < -9.0 and p.z < 103.0)
 		apron = maxi(apron, there)
+		hour[0] += LOOK * SEC
+		if hour[0] >= 60.0:
+			var waited := float(sim.get("metrics").get("carts_held_min", 0.0))
+			if hour[1] > 300.0:                 # (five of them on the road all the hour: one that waits for a caravan is no jam)
+				worst = maxf(worst, (waited - hour[2]) / hour[1])
+			hour = [0.0, 0.0, waited]
 		if n % 5 == 0:
 			for c: Dictionary in sim.get("carts"):
 				_through(c["id"], c["pos"], float(c["yaw"]))

@@ -228,7 +228,9 @@ const TURNS_IN_M := 24.0                    # one with less than this of its way
 const CROSSING_M := 7.5                     # a crossing of roads reaches so far from its middle
 const WAGON_ROUND_M := 3.0                  # ... and so much further, for who comes up to it, where a caravan turns off
 const BAY_ROW := 18                         # so many bays in a row by the road at a shop or a field
-const DOCK_BAYS := 4                        # as many carts as a yard that is closed in holds (_yard_open); no more are sent there
+const DOCK_BAYS := 4                        # as many carts as the freight apron holds
+const YARD_HOLDS := {"sw_mesa_cliff_vault": DOCK_BAYS, "sw_town_windmill": 4, "sw_almanac_print_shop": 3, "sw_nw_cedar_camp": 4,
+	"sw_south_wayfarer_inn": 3, "sw_yak_switch_corral": 3}      # as many carts as a yard holds that has few bays (_yard_open); no more are sent there
 static var DRIVE_HELD_MIN: float = KGamePace.game_min(48.0)    # one waits this long for what stands in its way, and then squeezes by
 const DRAWN_ON_M := 200.0                   # what drives nearer to the viewer than this is put on its way in every frame
 const WAGON_GAP_M := 10.0                   # a caravan's wagons, one behind another on the road,
@@ -8388,18 +8390,18 @@ func _yard_of(pid: String) -> String:
 	return DOCK if str(_generic_bay_frame(pid).get("road_id", "")).begins_with("undercroft") else pid
 
 
-## whether a cart may be sent from `src` to `dst`: not to a yard that is closed in (the freight apron, the windmill's roadside, the
-## print shop's forecourt, the cedar camp, the inn by the highway) when as many are there, or on the way, as it holds (the handcarts that wait at the print
-## shop have room there besides)
+## whether a cart may be sent from `src` to `dst`: not to a yard with few bays (the freight apron, the windmill's roadside, the print
+## shop's forecourt, the cedar camp, the inn by the highway, the yaks' corral) when as many are there, or on the way, as it holds (the
+## handcarts that wait at the print shop have room there besides)
 func _yard_open(ct: Dictionary, src: String, dst: String) -> bool:
-	for yard: String in [DOCK, "sw_town_windmill", "sw_almanac_print_shop", "sw_nw_cedar_camp", "sw_south_wayfarer_inn"]:
+	for yard: String in YARD_HOLDS:
 		if _yard_of(src) != yard and _yard_of(dst) != yard:
 			continue
 		var n: int = 0
 		for o: Dictionary in carts:
 			if not is_same(o, ct) and (_yard_of(str(o.get("bay_pid", ""))) == yard or (str(o["state"]) == "to_pickup" and _yard_of(str(o["dst_id"])) == yard) or (_waits_to_leave(o) and _yard_of(str(o.get("place_id", ""))) == yard)):
 				n += 1
-		if n >= (3 if yard in ["sw_almanac_print_shop", "sw_south_wayfarer_inn"] else DOCK_BAYS):
+		if n >= int(YARD_HOLDS[yard]):
 			return false
 	return true
 
