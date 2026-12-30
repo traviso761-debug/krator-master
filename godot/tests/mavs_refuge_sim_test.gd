@@ -59,8 +59,47 @@ func _run() -> void:
 	var noon_bad: int = sim.off_bed_sleepers()
 	ok("Midday (12:12) night-watch shift off_bed_sleepers == 0", noon_bad == 0, "off_bed=%d" % noon_bad)
 
-	# Complete 2 full days (total 2,880 simulated minutes) + exercise player market barter!
-	sim.step_minutes(1320.0)
+	# Complete 2 full days (total 2,880 simulated minutes), auditing the last 360 min (18:12 -> 00:12) minute-by-minute
+	# so every canopy porter leg (delivery, fetch, meal, sleep, return) is verified to stay on the walk graph!
+	sim.step_minutes(960.0)
+	var porter_leg_samples: int = 0
+	var porter_routed_legs: int = 0
+	var porter_worst_off: float = 0.0
+	var porter_worst_info: String = ""
+	var walk_g: RefCounted = sim.get("walk")
+	var walk_pos: PackedVector3Array = walk_g.get("pos") if walk_g != null else PackedVector3Array()
+	for _pm: int in range(360):
+		sim.step_minutes(1.0)
+		for pt: Dictionary in sim.canopy_porters:
+			var leg_d: Dictionary = pt.get("leg", {})
+			if leg_d.is_empty() or not bool(pt.get("moving", false)):
+				continue
+			porter_leg_samples += 1
+			var ppos: Vector3 = pt["pos"] as Vector3
+			if pt.has("plan"):
+				porter_routed_legs += 1
+			if walk_g != null and not walk_pos.is_empty():
+				var ni: int = int(walk_g.call("nearest_cached", ppos, [], 6.0))
+				var d_w: float = ppos.distance_to(walk_pos[ni]) if ni >= 0 else INF
+				if d_w > porter_worst_off:
+					porter_worst_off = d_w
+					porter_worst_info = "%s phase=%s pos=%s node=%s" % [str(pt["id"]), str(leg_d.get("phase", "")), str(ppos.snapped(Vector3.ONE * 0.1)), str(walk_pos[ni].snapped(Vector3.ONE * 0.1))]
+	ok("Canopy porters walk every leg on the walk graph (never straight through empty air)",
+		porter_leg_samples > 0 and porter_routed_legs == porter_leg_samples and porter_worst_off < 45.0,
+		"samples=%d routed=%d worst_off=%.1f m (%s)" % [porter_leg_samples, porter_routed_legs, porter_worst_off, porter_worst_info])
+	# Negative: a straight-line air midpoint between a porter's lift top and a distant hold across the canopy is off the walk graph
+	var neg_air_off: float = 0.0
+	if walk_g != null and not walk_pos.is_empty() and not sim.canopy_porters.is_empty():
+		var top0: Vector3 = (sim.canopy_porters[0]["path"] as PackedVector3Array)[0]
+		for hid_n: Variant in sim.holds.keys():
+			var hp_n: Vector3 = (sim.holds[hid_n] as Dictionary)["pos"] as Vector3
+			var dist_n: float = top0.distance_to(hp_n)
+			if dist_n >= 100.0 and dist_n <= 320.0:
+				var mid_n: Vector3 = top0.lerp(hp_n, 0.5)
+				var mni: int = int(walk_g.call("nearest_cached", mid_n, [], 6.0))
+				neg_air_off = maxf(neg_air_off, mid_n.distance_to(walk_pos[mni]) if mni >= 0 else INF)
+	ok("NEG straight-line air midpoint between lift top and distant hold (<=320 m) is caught off the walk graph",
+		neg_air_off >= 45.0, "worst straight-air midpoint %.1f m off graph" % neg_air_off)
 	# Lamp oil is priced at the 20% Yuni Concession discount (1.50 -> 1.20 T/kg) and then scaled by the same
 	# 72h-EMA scarcity multiplier as every good (and a 1.06 bad-news bias when one is fresh), so 2 kg costs
 	# 2.40 T only at equilibrium stock. Rebuild the expected discounted price from the sim's own stock figures.
