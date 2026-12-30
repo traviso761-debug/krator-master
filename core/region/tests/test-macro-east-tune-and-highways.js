@@ -109,7 +109,16 @@ function checkXanaduLoreUpdates(valley, xanTune) {
     ['scrap', 'rarities'].every(g => sbDev.works.some(w => (w.out || []).indexOf(g) >= 0));
   const thBench = ['th.bench', 'th.aisdrai', 'th.notch', 'qb.viridian', 'sviridvill01']
     .every(id => !!valley.settlements.find(s => s.id === id));
-  return gihonHeir && gihonCrafts && qb18k && westOil && lwOk && sbOk && thBench;
+  const llNew = ['ll.shel-hirw', 'll.shahi-istabal', 'll.timbar']
+    .every(id => !!valley.settlements.find(s => s.id === id)) &&
+    (valley.settlements.find(s => s.id === 'll.timbar') || {}).people === 2200;
+  const dalabHub = valley.settlements.find(s => s.id === 'dalab.thalaba');
+  const devThal = valley.settlements.find(s => s.id === 'devisers.thalaba');
+  const bioHubOk = !!dalabHub && !!devThal &&
+    ['inferior_biogel', 'genecraft', 'medicine', 'herbs', 'wax', 'hearthseed']
+      .every(g => dalabHub.works.some(w => (w.out || []).indexOf(g) >= 0)) &&
+    ['instruments', 'candles'].every(g => devThal.works.some(w => (w.out || []).indexOf(g) >= 0));
+  return gihonHeir && gihonCrafts && qb18k && westOil && lwOk && sbOk && thBench && llNew && bioHubOk;
 }
 {
   const sbTot = byId.sfgtxw10kr.people + byId['devisers.strongbow'].people + byId['horns.strongbow'].people;

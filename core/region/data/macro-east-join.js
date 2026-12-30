@@ -48,6 +48,7 @@ var MACRO_EAST_TUNE = (function () {
     'kerosene', 'petrol', 'lubricant', 'explosives', 'powder',
     'glass', 'moonglass', 'lenses', 'pottery', 'ceramics', 'brick', 'casks', 'joinery',
     'books', 'paper', 'almanacs', 'candles', 'medicine', 'opium',
+    'inferior_biogel', 'genecraft', 'instruments',
     'goldwork', 'wheels', 'arms', 'coin', 'lacquer', 'lacquerware',
     'cacaocake', 'wine', 'cookingoil', 'spirits', 'dye', 'reliquaries'
   ];
@@ -187,6 +188,36 @@ var MACRO_EAST_TUNE = (function () {
           alias: 'km.tawn-geid',
           name: 'Tawn Geid & Hall of Heroes Keeper Village',
           people: 500, x: p.x, z: p.z
+        });
+      }
+      if (s.id === 'dalab.thalaba') {
+        const scD = s.scale || 50;
+        const rD = (perYr, crew) => perYr / (Math.max(1, Math.round(crew / scD)) * scD * 365 * 12);
+        return Object.assign({}, s, {
+          alias: 'thalaba_dalab',
+          name: 'The Dalab Trade Mission & Bio-Hub at Thalaba (The Green Bench & House of the Radiating Eye)',
+          start: Object.assign({}, s.start, {
+            inferior_biogel: 2400, genecraft: 360, medicine: 900, herbs: 1800, wax: 1400, hearthseed: 18
+          }),
+          works: (s.works || []).concat([
+            { id: 'dalab.thalaba.biogel', kind: 'biogel-vat-hall', name: 'Sulfur-Fed Vat-Biogel Fermentation Hall (8 celadon tuns)', crew: scD, out: ['inferior_biogel'], rate: rD(18000, scD), cap: 26000 },
+            { id: 'dalab.thalaba.genecraft', kind: 'coldchain-pack', name: 'Dalab Cold-Chain Genecraft & Hormone Dispensary Line', crew: scD, out: ['genecraft'], rate: rD(2400, scD), cap: 4500 },
+            { id: 'dalab.thalaba.medicine', kind: 'healers-hall', name: 'Healers\' Hall & Alpine Apothecary', crew: scD, out: ['medicine'], rate: rD(6500, scD), cap: 10000 },
+            { id: 'dalab.thalaba.herbs', kind: 'gene-garden', name: '38 °C Heated Godshearth Thermosynthetic Gene-Garden', crew: scD, out: ['herbs'], rate: rD(14000, scD), cap: 20000 },
+            { id: 'dalab.thalaba.wax', kind: 'hearth-wax-shed', name: 'Godshearth Hearth-Wax & Seed-Vault Sorting Shed', crew: scD, out: ['wax'], rate: rD(8000, scD), cap: 14000 },
+            { id: 'dalab.thalaba.hearthseed', kind: 'seed-vault', name: 'Subterranean Highland Seed Bank & Jar #217 Nursery', crew: scD, out: ['hearthseed'], rate: rD(40, scD), cap: 160 }
+          ])
+        });
+      }
+      if (s.id === 'devisers.thalaba') {
+        const scDv = s.scale || 50;
+        const rDv = (perYr, crew) => perYr / (Math.max(1, Math.round(crew / scDv)) * scDv * 365 * 12);
+        return Object.assign({}, s, {
+          start: Object.assign({}, s.start, { instruments: 280, candles: 480 }),
+          works: (s.works || []).concat([
+            { id: 'devisers.thalaba.instruments', kind: 'devisers-bench', name: 'Rare Devisers\' Expedition Head brass & moonglass instrument hall', crew: scDv, out: ['instruments'], rate: rDv(1800, scDv), cap: 3600 },
+            { id: 'devisers.thalaba.candles', kind: 'wax-works', name: 'Thalaba Devisers\' hearth-wax lamp & candle shop', crew: scDv, out: ['candles'], rate: rDv(3200, scDv), cap: 5400 }
+          ])
         });
       }
       return s;
@@ -530,7 +561,13 @@ var MACRO_EAST_TUNE = (function () {
     settlements.forEach(s => { byId[s.id] = s; });
 
     // Merge goods cleanly
-    const goods = Object.assign({}, Vgx.goods);
+    const goods = Object.assign({}, Vgx.goods, {
+      inferior_biogel: { unit: 'kg', kg_m3: 1040 },
+      genecraft: { unit: 'kg', kg_m3: 820 },
+      instruments: { unit: 'kg', kg_m3: 1200 },
+      medicine: { unit: 'kg', kg_m3: 650 },
+      herbs: { unit: 'kg', kg_m3: 240 }
+    });
     [Vseb.goods, Vdb.goods, Vea.goods, Veh0.goods, Vtr.goods].forEach(gt => {
       Object.keys(gt).forEach(g => {
         if (goods[g] && unitEquiv(goods[g].unit) !== unitEquiv(gt[g].unit)) {
@@ -587,6 +624,27 @@ var MACRO_EAST_TUNE = (function () {
       }
       return r;
     });
+    // Wire Thalaba's 8-Zone Dalab Bio-Hub (`dalab.thalaba`) & Rare Devisers' Hall (`devisers.thalaba`) special goods
+    // (`inferior_biogel`, `genecraft`, `medicine`, `herbs`, `wax`, `hearthseed`, `instruments`, `candles`) into Thalaba -> Phēr -> Erehwon!
+    const addRoadExpect = (rid, targetId, expAdd, fromId, extraGoods) => {
+      const rd = gxRoads.find(x => x.id === rid);
+      if (!rd) return;
+      if (fromId && extraGoods && rd.goods && Array.isArray(rd.goods[fromId])) {
+        extraGoods.forEach(g => { if (rd.goods[fromId].indexOf(g) < 0) rd.goods[fromId].push(g); });
+      }
+      rd.expect = Object.assign({}, rd.expect);
+      rd.expect[targetId] = Object.assign({}, rd.expect[targetId], expAdd);
+    };
+    addRoadExpect('dalab.sell.thalaba', 'xan.thalaba',
+      { inferior_biogel: 42, genecraft: 5.5, medicine: 15, herbs: 24, wax: 20, hearthseed: 0.10 });
+    addRoadExpect('devisers.sell.thalaba', 'xan.thalaba',
+      { instruments: 4.2, candles: 7.5 });
+    addRoadExpect('road.pher-thalaba', 'xan.pher',
+      { inferior_biogel: 36, genecraft: 4.8, medicine: 12, herbs: 16, wax: 18, instruments: 3.4, candles: 5.0 },
+      'xan.thalaba', ['inferior_biogel', 'genecraft', 'medicine', 'herbs', 'wax', 'hearthseed', 'instruments', 'candles']);
+    addRoadExpect('lake.cross', 's57bkv9741',
+      { inferior_biogel: 28, genecraft: 3.8, medicine: 9, wax: 14, instruments: 2.5 },
+      'xan.pher', ['inferior_biogel', 'genecraft', 'medicine', 'herbs', 'wax', 'hearthseed', 'instruments', 'candles']);
 
     const transfers = (Vgx.transfers || []).map(tr => Object.assign({}, tr, {
       from: rehomeId(tr.from),
