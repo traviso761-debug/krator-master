@@ -1734,18 +1734,68 @@ classified into one of the hand-off's three kinds (*a real sim*, *a crowd with a
 | **Warden** | `godot/warden/wd_sim.gd` (178 lines) | **a crowd with a small ledger** | 24 `KratorSimCrowd` two-waypoint walkers across three cliff benches, a raid-alarm retreat toggle, and a 4-pot zero-sum `ledger` float loop ticked every few real seconds. |
 | **Lizardmen** | `godot/lizardmen/lz_sim_layer.gd` (205 lines) | **a crowd with a small ledger** | 16-26 `KratorSimCrowd` caste walkers, a `south_integration_sim.json` format check, canoe/barge tag metadata, a Chimes war-band toggle, and a 4-pot zero-sum `allotment_tons` float loop (no coin by Lizardman taboo, and no embodied allotments, carriers or containers). |
 
-None of the eight was a real sim when surveyed; the owner then chose five (**Gihon**, **Qiblai**, **Lightwall**, **Strongbow**, and
-**Lizardman town**) to become full embodied sims on `krator/sim/town/` and `registry.json` with lively comparative-advantage trade,
-and moved the Sultan's Heir's domain from Phēr to Gihon:
+None of the eight was a real sim when surveyed; the owner then directed twelve open-world settlements across Greater Xanadu, SE Basins,
+and the Eastern Highlands (**Gihon**, **Qiblai**, **Lightwall**, **Strongbow**, **Tuatara**, **Komodo**, **Shel-Hīru**, **Shāh-Isṭabal**,
+**Krimsan-Grōbh**, **Thalaba & the Dalab Trade Mission Bio-Hub**, **Darling**, and **Guari**) to become full embodied sims on
+`krator/sim/town/` (`xanadu/xa_placed_city_sim.gd`) and `registry.json` with lively comparative-advantage trade, moved the Sultan's Heir's
+domain from Phēr to Gihon, merged `sweet-hypatia` (`bedf9c3dee`), `30e76a0ba0` (`9529b39e54`), and `c8e3c1cc55` (`eb2fdd09fd`), and tuned
+the 7-region macro economy and consolidated terrain-routed highway network (`baa58c58d2`):
 
-- **Gihon** (`godot/gihon/gh_works.gd`, `godot/gihon/gh_sim.gd`, `godot/gihon/gh_city.gd`, `godot/gihon.gd`, `godot/tests/sim/adapters/gihon.gd`,
-  2026-12-29): Reworked Gihon (rather than Phēr) as the Sultan's Heir's domain across lore, settlement plans, character tier labels, open-world
-  metadata, and a walk-in World-PBR `HeirsAudiencePavilion` inside the Forbidden City. Promoted `gh_sim.gd` onto `KTownLines` (`POLITY = "xanadu"`:
-  water-driven `coin`, `goldwork`, `fish`, `salted_fish`, `flour`, `bread`, `tools`, `dyed_cloth`, `brocade`), drawn `KTownStore` containers,
-  `KTownCarry` porters, `KTownGovern`, `KTownSpoil`, `KTownBooks`, `KTownMoney` (`KMoney` + `KTrade`), `KTownNeeds`, `KTownTask`, `KTownWalk`,
-  `KMover`, `KSeats`, `KSimNames`, and `KBeast` pack-glyptodont trains, trading with Lower Lake hamlets, Erehwon, Lightwall, and Qiblai/Theodiga.
-  10-day `town_audit --town=gihon --days=10 --no-crowd`: **25 passed, 0 failed, 0 missing** (84 citizens, 20 households, 14.2% walk share, 2,511 meals,
-  210 purchases, 42 convoys in/trades, 162 porter trips, 0 `"mem" is null`); `gihon_test.gd` 14/0; `ktown_registry_test.gd` 67/0.
+- **Gihon** (`b155b7ccaf` — `gihon/gh_works.gd`, `xanadu/xa_placed_city_sim.gd`, `xanadu/xa_placed_gihon_sim.gd`, `xanadu/xa_gihon_mount.gd`,
+  `tests/sim/adapters/gihon_city.gd`, 2026-12-29/30): Reworked Gihon (rather than Phēr) as the Sultan's Heir's domain & royal Mint seat
+  mounted directly on `res://xanadu_open.tscn --drawn` (`sgihon00001`). Runs water-driven `coin`, `goldwork`, `fish`, `salted_fish`, `flour`,
+  `bread`, `tools`, `dyed_cloth`, and `brocade` under `POLITY = "xanadu"`, with `ErGoods` drawn containers, `KSeats`, `KPerson`, `KMoney`,
+  `KTrade`, harbour barges, and `pack-glyptodont` `KBeast` trains. 10-day `town_audit --town=gihon_city --days=10` (and standalone `--town=gihon`):
+  **25 passed, 0 failed, 0 missing**.
+- **Qiblai** (`3cc7eee302` — `qiblai/qb_works.gd`, `xanadu/xa_placed_qiblai_sim.gd`, `xanadu/xa_qiblai_mount.gd`, `tests/sim/adapters/qiblai.gd`,
+  2026-12-30): Mounted Eight-Spoke Mandala & Yuni West Oilfield `LC-06` (`skm4jjo2vl`, census 18,000) on `res://xanadu_open.tscn --drawn` under
+  dual polities (`"qiblai"` Saffron Spoke printing presses, chandleries, goldsmiths, looms & bakeries + `"yuni"` deep-drilling pumpjacks &
+  kerosene/petrol refinery). 10-day `town_audit --town=qiblai --days=10`: **25 passed, 0 failed, 0 missing**.
+- **Lightwall / Lāitwāl** (`6a09b552c7` — `lightwall/lw_works.gd`, `xanadu/xa_placed_lightwall_sim.gd`, `xanadu/xa_lightwall_mount.gd`,
+  `tests/sim/adapters/lightwall.gd`, 2026-12-30): Mounted 4-Band Glazier Cliff-Wall & Sinter-Lake Bench Town (`slaitwal0001`, census 5,000) on
+  `res://xanadu_open.tscn --drawn` under `POLITY = "laitwal"` (`opal_mine`, culturally exclusive `moonglass`, crown `glass`, water-driven `lenses`,
+  bench farms, and Sinter Lake fishery; **estimate for owner review:** `opal_mine`). 10-day `town_audit --town=lightwall --days=10`:
+  **25 passed, 0 failed, 0 missing**.
+- **Strongbow** (`967949687f`, w/ `sweet-hypatia` `bedf9c3dee` — `strongbow/sb_works.gd`, `xanadu/xa_placed_strongbow_sim.gd`,
+  `xanadu/xa_strongbow_mount.gd`, `tests/sim/adapters/strongbow.gd`, 2026-12-30): Mounted Arcology Foot & T1–T3 Oidong Scarp Salvage Hub
+  (`sfgtxw10kr`, census 7,000: 6,660 townsfolk + 40 T3 Rare Devisers + 300 Brotherhood of the Two Horns) on `res://xanadu_open.tscn --drawn`
+  with single intact South Breach entry and `salvage`, `iron_scrap`, `tools`, cooperage, joinery, ring farms, and bakeries. 10-day
+  `town_audit --town=strongbow --days=10`: **25 passed, 0 failed, 0 missing**.
+- **Tuatara & Komodo** (`4bb0ae6686` — `lizardmen/lz_works.gd`, `lizardmen/lz_town_sim.gd`, `xanadu/xa_lizard_towns_mount.gd`,
+  `tests/sim/adapters/{tuatara,komodo}.gd`, 2026-12-30): Mounted East Coil Lizardman copper diggings (`szv27b2reu` Tuatara, census 3,000) and
+  tin placers & shore weirs (`spnqhezhiw` Komodo, census 3,000) on `res://xanadu_open.tscn --drawn` instead of Gila, strictly under
+  `POLITY = "lizardmen"` (`metal: 1` non-ferrous copper/tin/bronze, `solar_salt` evaporite pans, reed mats, tar-poultice, `coil_tally`
+  coinless allotment accounts, and `rift-pack-hexapod` `Slot_Tack_LizBronzeCradle` `KBeast` Coil-Gift carriers; **estimate for owner review:**
+  `solar_salt`). 10-day `town_audit --town=tuatara --days=10` and `--town=komodo --days=10`: **25 passed, 0 failed, 0 missing** each.
+- **Shel-Hīru, Shāh-Isṭabal & Krimsan-Grōbh** (`898f9f1192`, merged from `30e76a0ba0` — `xanadu/xa_lower_lake_works.gd`, `xanadu/xa_lower_lake_sim.gd`,
+  `xanadu/xa_lower_lake_mount.gd`, `tests/sim/adapters/{shel_hiru,shah_istabal,krimsan_grobh}.gd`, 2026-12-30): Rebaked 10-settlement
+  `godot/data/lower-lake/` pack and mounted Kimr-descended glyptodont-herding `Shel-Hīru` (`shel-hirw`, pop. 700, `XaKimrPueblo`),
+  tri-cultural `Shāh-Isṭabal` (`shahi-istabal`, pop. 2,000, Crown + East Bowl Dasri + West Free Dasri royal stud/dairy), and redesigned
+  lacquerware center `Krimsan-Grōbh` (`timbar`, pop. 2,200, 16-panel `XaLacquerPark`, `xa_temple_palopo`, `Sekriḍ` `monk_crimson`) on
+  `res://xanadu_open.tscn --drawn`. 10-day `town_audit` on `shel_hiru`, `shah_istabal`, and `krimsan_grobh`: **25 passed, 0 failed, 0 missing** each.
+- **Thalaba & Dalab Trade Mission Bio-Hub** (`53baaa7516`, merged from `c8e3c1cc55` — `thalaba_dalab/td_works.gd`, `thalaba_dalab/td_sim_layer.gd`,
+  `thalaba_dalab/td_open_mount.gd`, `xanadu/xa_placed_thalaba_sim.gd`, `xanadu/xa_thalaba_mount.gd`, `tests/sim/adapters/thalaba.gd`, 2026-12-30):
+  Mounted the 8-Zone Dalab Bio-Hub onto Thalaba's East Bench `(412, datum_m + 9, 96)` on `res://xanadu_open.tscn --drawn` (`shvo49k0y2`, census 2,424),
+  suppressing legacy `dalab` shells and uniting `"xanadu"` (Salphar *calcaroni* sulfur kilns, 3 Circular Stone Threshing Floors, spring orchards,
+  Rare Devisers' `instruments` hall) with `"dalab"` (`biogel` -> `inferior-biogel`, `genecraft`, `poultice` -> `medicine`, `herbs`, `hearthseed`,
+  `hearth-wax`, 6 `3.8 m` `mpfb_giant` guards, live `KMods` Flesh-Shaper clinic, and `dalab-lizard` `KBeast` trains). 10-day
+  `town_audit --town=thalaba --days=10`: **25 passed, 0 failed, 0 missing**.
+- **Darling** (`8db4a3fb90` — `kits/abyss-salvage/src/65y-yuni-scrap.js`, `kyrene_fall/kf_darling.gd`, `kyrene_fall/kf_darling_works.gd`,
+  `kyrene_fall/kf_darling_sim.gd`, `se_basins/sb_kyrene_host.gd`, `tests/sim/adapters/darling.gd`, 2026-12-30): Sculpted multi-storey circular
+  scrap Ranger HQ (`ysc_rangers_hall`), added 3D `grain` & `sweet-potato` crop beds and salvaged Ancient atmospheric condensers/flumes across
+  End-Cap Hulk steps 4..10 growing `60.4%` (`~2/3`) of Darling's food locally, and mounted the `POLITY = "yuni"` `KTown*` sim (`yuni_scrip`
+  `KMoney`, `bactrian-camel` `Slot_Tack_YuniGuild` `KBeast` caravans) on `res://se_basins_open.tscn`. 10-day `town_audit --town=darling --days=10`:
+  **25 passed, 0 failed, 0 missing** (620 embodied / 2,000 census, 7.8% walk share, 13,215.6 kg produced, 5,896.4 kg / 9,770.3 kg = 60.4% local food).
+- **Guari** (`b26307ca25` — `guari/gu_works.gd`, `guari/gu_sim.gd`, `guari.gd`, `ehighlands_open.gd`, `tests/sim/adapters/guari.gd`, 2026-12-30):
+  Mounted Tiguantin's highland capital (`guari`, census 8,516 at +3,503.4 m) on `res://ehighlands.tscn` and standalone `res://guari.tscn` under
+  `POLITY = "guari"` (puna `snowpotato` & `grain` terraces, backstrap looms & yungas dyeing, royal silver parting & `silverwork`, blowpipe
+  copper/bronze foundries, stone `qollqa` depots, `tiguantin`/`izani` `KPerson` kinship names, `khipu_tribute` `KMoney`, and `llama`
+  `Slot_Tack_GuariPack` / `Slot_Tack_DoubleDarkOffering` `KBeast` trains). 10-day `town_audit --town=guari --days=10`: **25 passed, 0 failed,
+  0 missing** (840 embodied / 8,516 census, 7.9% walk share, 21,211.4 kg produced, 80 caravan trades, 642 porter trips).
+- **Registry Fifth Check & 7-Region Macro Trade/Highways** (`baa58c58d2`, 2026-12-30): `ktown_registry_test.gd` now verifies **36** migrated town
+  scripts (`91 passed, 0 failed`, 0 inline rate violations), and `core/region/data/macro-east-join.js` + `openworld/macro-highways.json` +
+  `godot/data/sim/macro_east_trade_and_highways.json` balance 528 settlements (~677k people across 7 equalized urban+rural regions) over 120 days
+  (`36/36` `test-macro-east-tune-and-highways.js`) with consolidated terrain-routed highways and Rift/Catch Ex-Ancient vs. underground Line rules.
 
 ## 6. Keeping it from drifting again
 

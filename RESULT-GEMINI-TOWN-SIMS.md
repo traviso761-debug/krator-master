@@ -1,96 +1,61 @@
-# Result — Gemini Town Sims onto Shared Recipes & `KBeast` (2026-12-29)
+# Result — Gemini Open-World Town Sims, Shared Registry & 7-Region Economy/Highways (2026-12-30)
 
-Branch: `gemini/town-sims` (worktree `C:\Users\travi\Documents\krator-gemini-town-sims`, cut from `claude/town-audit-adapters-c95cc8` at `ec2522de05`, not pushed and not merged).
+Branch: `gemini/town-sims` (worktree `C:\Users\travi\Documents\krator-gemini-town-sims`, not pushed).
 
-## 1. What Was Done (Commits in Order)
+## 1. Summary of Deliverables
 
-1. **`cde76f42e1` — Mav's Refuge (`godot/mavs_refuge/`)**
-   - Authored plain-data `godot/mavs_refuge/mr_works.gd` and migrated `mr_sim_layer.gd` onto `KTownLines` (`place`, `come_due`, `held`, `run`, `govern_view`) gated by `beast_riders` (`spider_silk`) for the Confederacy's works and `yuni` (`chemistry_3`) for Yuni Oil Lease IV's prism-oil refinery.
-   - Added 13 intermediate and gathered goods previously missing from Mav's Refuge (`grain`, `flour`, `bread`, `fruit`, `fodder`, `livestock`, `raw_hides`, `leather`, `bone`, `fuelwood`, `charcoal`, `timber`, `tanbark`), drew bounded roadside convoy yards (`hold_yard_*`) within 9 m of each stop clear of roads and crops, added 20 canopy porters with reserved larder shelves and central canopy beds, assigned valley-gorge fungus hands by routed lift walk and Enclave workers to nearby Lease IV beds, and walked `livestock` on the hoof rather than in crates.
-   - Moved Mav's Refuge pack convoys (`mr_sim_layer.gd`), root/valley pasture herds (`mr_fauna_stations.gd`), and nomad moot tethered ground mounts (`mr_nomad_camp.gd`, flyers left alone) onto `KBeast` (`on_road`, `graze`, `go`, `lie`, `legs`) with measured spine pack heights (`_back_y`).
-   - Added `_mavs_refuge(reg)` positive and negative checks to `godot/tests/sim/ktown_registry_test.gd` and visually inspected 6 noon RTX Vulkan Forward+ screenshots of yards, moving/staged trains, pastures, nomad mounts, and Crown stalls.
+1. **Initial Handoff (`HANDOFF-GEMINI-TOWN-SIMS-2026-12-29.md`)**:
+   - Migrated **Mav's Refuge** (`cde76f42e1`), **Skywatch** (`2dd6d243ac`), and **Esper** (`33e839f82a`) onto `godot/krator/sim/registry.json` (`KTownLines`) + `KBeast`.
+   - Added TECH-TREE §6.4's fifth check (`check_town_source` / `check_town_files`) in `godot/krator/sim/town/ktown_registry.gd` and `godot/tests/sim/ktown_registry_test.gd` (`91 passed, 0 failed` across **36** `TOWN_WORKS_FILES`).
+2. **Upstream Branch Merges**:
+   - `claude/merge-1205` (`c24350509f`)
+   - `origin/claude/sweet-hypatia-i1m6hs` (`bedf9c3dee`) — Strongbow single intact breach entry & stand-in scarp rulings
+   - `30e76a0ba0` (`9529b39e54`) — Lower Lake `Shel-Hīru`, `Shāh-Isṭabal` & `Krimsan-Grōbh`
+   - `c8e3c1cc55` (`eb2fdd09fd`) — `origin/thalaba-dalab-biohub` 8-Zone Dalab Trade Mission & Bio-Hub + 12 Xanadu landmark plans
+3. **12 Full Embodied Open-World `KTown*` Settlement Simulations (`25/25` on 10-Day `town_audit.gd`)**:
+   Every settlement below is mounted at 1:1 scale on its real open-world scene, streams & ticks within a `4.0 ms` frame budget on `godot/xanadu/xa_placed_city_sim.gd`, gates every workshop/field on `registry.json` via `KTownLines`, stores goods in drawn `KTownStore` containers (`0` assumed holdings), moves goods via carriers & `KBeast` pack trains/barges, runs `KMoney` + `KTrade` + `KTownGovern` + `KTownSpoil` + `KTownBooks`, passes **10-day `town_audit.gd --days=10` (`25 passed, 0 failed, 0 missing`, `0` `"mem" is null`)**, passes its open-world mount test, and was visually verified via **noon RTX open-world screenshots**:
 
-2. **`2dd6d243ac` — Skywatch (`godot/skywatch/`)**
-   - Authored plain-data `godot/skywatch/sw_works.gd` (`POLITY := "jimjam"`) and migrated Skywatch's 38 works places in `sw_sim_layer.gd` alone onto `KTownLines` (`place`, `come_due`, `run`, `govern_view`), removing every inline `"recipe"` rate and input/output dictionary from `_register_all_places()` while leaving the rest of the 12k-line file untouched.
-   - Preserved kg <-> unit conversion through `SkywatchItemCatalog`, section-capacity clamping (`_hold_room`), either-or input binding to each place's drawn container sections, and Jimjam's `instruments_2` tech gate (mounting imported Roketstad `lens-blanks` and `precision-parts` passes; grinding raw lens blanks at `instruments_3` is refused).
-   - Added `_skywatch(reg)` positive and negative checks to `godot/tests/sim/ktown_registry_test.gd`.
+| # | Settlement | Open-World Host | Polity & Key Chains / Special Features | 10-Day `town_audit` | Commit |
+|---|---|---|---|---|---|
+| 1 | **Gihon** (`sgihon00001`, Sultan's Heir's domain) | `res://xanadu_open.tscn --drawn` | `"xanadu"`: Reworked as Sultan's Heir's domain & royal Mint (`coin`, `goldwork`, `brocade`, `fish`, `salted-fish`, `bread`, `tools`); harbour barges + `pack-glyptodont` trains | **25 / 0 / 0** (`--town=gihon_city` & `--town=gihon`) | `b155b7ccaf` |
+| 2 | **Qiblai** (`skm4jjo2vl`, pop. 18,000) | `res://xanadu_open.tscn --drawn` | `"qiblai"` + `"yuni"`: Eight-Spoke Mandala (`books`, `candles`, `goldwork`, `cloth`, `bread`, `tools`) + Yuni West Oilfield `LC-06` (`crude-oil`, `kerosene`, `petrol`) | **25 / 0 / 0** (`--town=qiblai`) | `3cc7eee302` |
+| 3 | **Lightwall / Lāitwāl** (`slaitwal0001`, pop. 5,000) | `res://xanadu_open.tscn --drawn` | `"laitwal"`: 4-Band Glazier Cliff-Wall & Sinter-Lake Bench (`opal`, culturally exclusive `moonglass`, `glass`, water-driven `lenses`, `fish`, `bread`) | **25 / 0 / 0** (`--town=lightwall`) | `6a09b552c7` |
+| 4 | **Strongbow** (`sfgtxw10kr`, pop. 7,000) | `res://xanadu_open.tscn --drawn` | `"xanadu"`: Arcology Foot & T1–T3 Salvage Hub w/ `sweet-hypatia` (`scrap`, `iron`, `tools`, `barrels`, `furniture`, `dyed-cloth`, `bread`) | **25 / 0 / 0** (`--town=strongbow`) | `967949687f` |
+| 5 | **Tuatara** (`szv27b2reu`, pop. 3,000) | `res://xanadu_open.tscn --drawn` | `"lizardmen"` (`metal: 1`): East Coil non-ferrous copper/bronze diggings, `solar_salt`, shore weirs, `coil_tally` coinless allotment accounts, `rift-pack-hexapod` trains | **25 / 0 / 0** (`--town=tuatara`) | `4bb0ae6686` |
+| 6 | **Komodo** (`spnqhezhiw`, pop. 3,000) | `res://xanadu_open.tscn --drawn` | `"lizardmen"` (`metal: 1`): Mounted alongside Tuatara instead of Gila; East Coil tin placers, bronze smithing, sea weirs, reed mats & tar-poultice | **25 / 0 / 0** (`--town=komodo`) | `4bb0ae6686` |
+| 7 | **Shel-Hīru** (`shel-hirw`, pop. 700) | `res://xanadu_open.tscn --drawn` | `"xanadu"`: Kimr-descended glyptodont-herding pueblo (`XaKimrPueblo`, `fodder`, `leather`, `tack`, `cheese`, `bread`) | **25 / 0 / 0** (`--town=shel_hiru`) | `898f9f1192` |
+| 8 | **Shāh-Isṭabal** (`shahi-istabal`, pop. 2,000) | `res://xanadu_open.tscn --drawn` | `"xanadu"`: Tri-cultural Crown + East Bowl Dasri + West Free Dasri royal horse & herds town (`fodder`, `milk`, `cheese`, `butter`, `tack`, `tools`, `bread`) | **25 / 0 / 0** (`--town=shah_istabal`) | `898f9f1192` |
+| 9 | **Krimsan-Grōbh** (`timbar`, pop. 2,200) | `res://xanadu_open.tscn --drawn` | `"xanadu"`: Redesigned Lower Lake lacquerware center w/ 16-panel `XaLacquerPark`, `xa_temple_palopo` & `Sekriḍ` `monk_crimson` (`lacquersap`, `lacquer`, `lacquerware`, `ship-timber`, `cacaocake`, `fish`) | **25 / 0 / 0** (`--town=krimsan_grobh`) | `898f9f1192` |
+| 10 | **Thalaba & Dalab Bio-Hub** (`shvo49k0y2`, pop. 2,424) | `res://xanadu_open.tscn --drawn` | `"xanadu"` + `"dalab"`: 8-Zone Bio-Hub on Thalaba's East Bench (`inferior-biogel`, `genecraft`, `medicine`, `herbs`, `hearthseed`, `hearth-wax`, 6 `3.8 m` `mpfb_giant`s, live `KMods` Flesh-Shaper clinic) + Salphar `sulfur`, 3 Threshing Floors & Rare Devisers' `instruments` | **25 / 0 / 0** (`--town=thalaba`) | `53baaa7516` |
+| 11 | **Darling** (`kf-darling`, pop. 2,000) | `res://se_basins_open.tscn` | `"yuni"`: Multi-storey circular scrap Ranger HQ (`ysc_rangers_hall`), 3D `grain` & `sweet-potato` crops + salvaged Ancient condensers/flumes on End-Cap Hulk steps 4..10 growing **60.4% (~2/3)** of food locally, Breakers' Yard `scrap`/`iron`/`tools`, `bactrian-camel` (`Slot_Tack_YuniGuild`) caravans | **25 / 0 / 0** (`--town=darling`) | `8db4a3fb90` |
+| 12 | **Guari** (`guari`, pop. 8,516, +3,503.4 m) | `res://ehighlands.tscn` & `res://guari.tscn` | `"guari"`: Puna `snowpotato` & `grain` terraces, backstrap looms & yungas `dyed-cloth`/`clothes`, royal silver parting & `silverwork`, blowpipe copper/`bronze`/`tools`, kaolin `pottery`, stone `qollqa`s, `tiguantin`/`izani` `KPerson` names, `khipu_tribute` `KMoney`, `llama` caravans | **25 / 0 / 0** (`--town=guari`) | `b26307ca25` |
 
-3. **`33e839f82a` — Esper (`godot/esper/`)**
-   - Replaced Esper's private `_place_lines`, `_worker_rec`, `_split_hands`, `held`, `_produce_hour`, and `_govern_hour` logic in `godot/esper/es_sim_layer.gd` with shared `KTownLines` (`place`, `come_due`, `held`, `run`, `govern_view`), keeping `func _produce_hour()` inside `_slice` (`H2`) and achieving exact line-for-line 10-day `town_audit` parity before and after.
-   - Moved Esper's caravan pack dromedaries (`_update_camels`) onto `KBeast` (`on_road`, `go`, `lie`, with `terrain_h` on `es_ground.gd`), standing still when the clock is held and holding `>= 5.0 m` sequential headway (`min_camel_sep = 5.00 m >= 4.8 m`).
-   - Added `_esper(reg)` positive and negative checks to `godot/tests/sim/ktown_registry_test.gd` and visually inspected noon RTX Vulkan Forward+ screenshots of the north-track camel train on `KBeast`, the caravan halt outside the North Gate, and the open market's stalls and sacks.
-
-4. **`57f30dae7f` — Fifth Registry Check (`godot/krator/sim/town/ktown_registry.gd`, `godot/tests/sim/ktown_registry_test.gd`)**
-   - Implemented TECH-TREE §6.4's fifth check (`check_town_source` and `check_town_files`): no migrated town script (`TOWN_WORKS_FILES`, 15 scripts across all migrated towns) may state its own production rate, time (`per_hr`, `per_hour`, `rate_kg_hr`, `min`, `hold_h`, etc.), inline `"recipe": {...}` map, or `KTownWork.recipe(...)` call for any recipe or made good in `registry.json` (including local aliases in `NAMES`, while allowing gathered-only non-recipe draws such as `water`).
-   - Verified all 15 migrated town files pass (`0` violations) and added negative test cases that fail as required (`ktown_registry_test`: `64 passed, 0 failed`).
-
-5. **Classification of Remaining 8 Towns (`godot/krator/sim/RECONCILE.md`) & This Report**
-   - Classified **Ys, Gihon, Qiblai, Strongbow, Lightwall, Deep Ward, Warden, Lizardmen** in `RECONCILE.md` and stopped to ask the owner which should become full sims.
-
----
-
-## 2. Ten-Day `town_audit` Lines (Before & After) and Companion Checks
-
-Every run below was executed through `python tools/harness.py lock` and verified free of `"mem" is null` (`0` occurrences).
-
-### Mav's Refuge (`--town=mavs_refuge --days=10`)
-- **Before**: `town_audit mavs_refuge: 22 passed, 3 failed, 0 missing`
-  - `walking: 9.6%`; `127155 citizens' meals, 135900 drinks`; `28989 kg made, 1542 kg spoiled, 1746 convoy deliveries, 147 porter deliveries, 9080 stall sales`
-  - Failed: `C9 meals (215)`, `C11 stacked (77281)`, `G1 ungoverned (1: prism_resin 598 to 4254 kg)`
-- **After**: **`town_audit mavs_refuge: 25 passed, 0 failed, 0 missing`**
-  - `walking: 12.4%`; `131117 citizens' meals, 132979 drinks`; `30352 kg made, 2350 kg spoiled, 224 kg beast feed, 153 kg wear; 1032 convoy deliveries, 1018 porter deliveries, 5841 stall sales`; `4424 lift rides, 0 route failures`
-- **Companion suites**: `mavs_refuge_sim_test` `14/0`, `mavs_refuge_test` `40/0`, `mavs_refuge_society_party_test` `10/0`, `kbeast_test` `29/0`.
-
-### Skywatch (`--town=skywatch --days=10`, works-only scope)
-- **Before**: `town_audit skywatch: 18 passed, 5 failed, 2 missing`
-  - `walking: 14.6%`; `720 citizens, 14462 meals (276 eaten out), 14918 drinks, 30943 errands, 320 bags home; 221 porter hauls, 1218 cart deliveries, 127 caravan trades, 0 route failures`
-  - Failed: `C7 work (4)`, `C9 meals (2)`, `I2 teleport (55)`, `I5 cart over (323)`, `G1 ungoverned (1: qiviut_wool 33 to 138)`
-- **After**: **`town_audit skywatch: 19 passed, 4 failed, 2 missing`**
-  - `walking: 14.6%`; `720 citizens, 14462 meals (281 eaten out), 14904 drinks, 39318 errands, 325 bags home; 165 porter hauls, 1047 cart deliveries, 127 caravan trades, 0 route failures`
-  - **`I5 cart over` improved from 323 failures to PASS**; remaining non-works failures: `C7 work (17)`, `C9 meals (2)`, `I2 teleport (56)`, `G1 ungoverned (3)`.
-- **Companion suites**: `skywatch_sim_audit_test` (`--days=2`) **`44 passed, 0 failed`**; `skywatch_test` passed all 15 simulation assertions (`0.00000` goods/money residuals, `0` container overflows, `0.00` optics & almanacs under 36 h blockade; 1 pre-existing non-sim `wind_astrolabes` single-frame wheel-rotation check in `sw_celestial.gd` failed).
-
-### Esper (`--town=esper --days=10`)
-- **Before**: `town_audit esper: 24 passed, 1 failed, 0 missing`
-  - `walking: 12.8%`; `755 citizens, 138 households, 26789 meals, 40691 drinks, 1147 purchases, 5 doles, 0 hungry`; `20 caravan trades, 2424 carried loads (39144 kg), 884 porter trips`
-  - Failed: `C6a stuck walking (20)` (20 lancers walking back to `es.lot.0` at 174 min after day 38's far raid all-clear; allowed in `esper_sim_audit_test.gd`)
-- **After**: **`town_audit esper: 24 passed, 1 failed, 0 missing`** *(identical line for line)*
-  - `walking: 12.8%`; `755 citizens, 138 households, 26789 meals, 40691 drinks, 1147 purchases, 5 doles, 0 hungry`; `20 caravan trades, 2424 carried loads (39144 kg), 884 porter trips`
-  - Failed: `C6a stuck walking (20)` (same 20 lancers on day 38 09:01)
-- **Companion suites**: `esper_sim_audit_test` (`--no-desert --days=2`) **`24 passed, 0 failed`**; `esper_test` **`56 passed, 0 failed`** (`min_camel_sep = 5.00 m >= 4.8 m`); `ktown_registry_test` **`64 passed, 0 failed`**.
+4. **7-Region Economic Tune & Consolidated Terrain-Routed Highway Network (`baa58c58d2`)**:
+   - Tuned **528 settlements** (~677,000 combined urban + `prov.*` rural/nomad population) across **Greater Xanadu**, **SE Basins**, **SE Desert**, **East Badlands**, **East Abyss**, **Eastern Highlands**, and **The Tiers**, incorporating all lore updates, Gihon as Sultan's Heir's domain, Lower Lake (`Shel-Hīru`, `Shāh-Isṭabal`, `Krimsan-Grōbh`), Thalaba & Dalab Bio-Hub special goods (`inferior_biogel`, `genecraft`, `medicine`, `herbs`, `hearthseed`, `wax`, `instruments`), Darling (~2/3 local End-Cap Hulk food), Hullfall (W9), Yuni City, Guari, Lizardman strict autarky, nomad tribes, and outlaw bands.
+   - Verified 120-day live 7-region mass-conservation simulation and comparative-advantage trade (`core/region/tests/test-macro-east-tune-and-highways.js`: **`36 passed, 0 failed`**).
+   - Generated consolidated, terrain-routed modern & Ex-Ancient highway networks (`openworld/macro-highways.json`, `godot/data/sim/macro_east_trade_and_highways.json`, `openworld/ancient-roads-draft.json`): Tier 1 (`7.5–9.0 m`) > Tier 2 (`4.5–6.0 m`) > Tier 3 (`2.5–3.5 m`), Yuni pass highway routed via waystations, Trickster's House -> Verge terrain-following, parallel corridors consolidated, and Rift/Catch surface Ex-Ancient alignments strictly limited to `Strongbow <-> Theodiga` (partly maintained), `-> the Pile` (very ruined), and `Shelf -> Chimes / Hub 02` (all other Rift/Catch Ancient transit underground through the Line).
 
 ---
 
-## 3. New `"basis": "estimate"` Recipes & `gathered` Entries for Owner Review
+## 2. `"basis": "estimate"` Recipes & `gathered` Entries in `godot/krator/sim/registry.json` for Owner Review
 
-Added to `godot/krator/sim/registry.json` (`check()` passes with 0 errors):
+All `registry.json` integrity checks (`ktown_registry_test.gd`: **`91 passed, 0 failed`**) pass with `0` errors:
 
-| Recipe / Entry | Town | Inputs -> Outputs (kg) | `min` / `hold_h` | Station & Gate |
+| Recipe / Entry | Used By | Inputs -> Outputs (kg) | `min` / `hold_h` | Station & Gate |
 |---|---|---|---|---|
+| `opal_mine` | Lightwall | *(seam cutting)* -> `opal` 1.0 | 600 min | `mine_face`, `extraction_2` |
+| `solar_salt` | Tuatara & Komodo | `water` 8.0 -> `salt` 1.0 | 30 min | `evaporation_pan` / `field`, `extraction_1` |
 | `dyed_silk` | Mav's Refuge | `spider-silk\|silk-cloth` 1.0, `siphon-wax\|dye-tropical` 0.25, `fuelwood` 0.5, `water` 4.0 -> `dyed-silk` 1.0 | 30 min, 24 h hold | `dye_vat`, `textiles_1` |
 | `charcoal_wood` | Skywatch | *(forest felling + clamp)* -> `charcoal` 1.0 | 15 min | `charcoal_clamp`, `extraction_1` |
 | `birch_tar_wood` | Skywatch | *(bark stripping + retort)* -> `pitch-tar` 1.0 | 36 min | `tar_kiln`, `chemistry_1` |
 | `tandoor_bread` | Skywatch | `flour` 1.0, `water` 0.6, `salt` 0.02, `charcoal` 0.35 -> `flatbread` 1.3 | 12 min | `hearth` / `bread_oven`, `food_1` |
 | `samovar_chai` | Skywatch | `tea\|herbs` 0.03, `water` 1.0, `charcoal` 0.1 -> `chai` 1.0 | 12 min | `hearth` / `kitchen`, `food_1` |
 | `pass_arrack` | Skywatch | `grain` 2.0, `fruit` 1.5, `water` 4.0, `charcoal` 1.0 -> `spirits` 1.0 | 60 min | `pot_still`, `food_2` |
-| `tar_poultice` | Skywatch | `herbs` 0.5, `pitch-tar` 0.4, `salt` 0.1 -> `poultice` 1.0 | 60 min | `apothecary_bench`, `medicine_1` |
+| `tar_poultice` | Skywatch, Lizardmen | `herbs` 0.5, `pitch-tar` 0.4, `salt` 0.1 -> `poultice` 1.0 | 60 min | `apothecary_bench`, `medicine_1` |
 | `cotton_cloth` | Skywatch | `cotton` 1.2 -> `cloth` 1.0 | 600 min | `loom`, `textiles_2` |
-| `bronze_tools` | Skywatch | `bronze` 1.15, `charcoal` 0.9, `pitch-tar` 0.1 -> `tools` 1.0 | 360 min | `forge`, `metal_2` |
+| `bronze_tools` | Skywatch, Lizardmen | `bronze` 1.2, `charcoal` 1.0, `pitch-tar` 0.1 -> `tools` 1.0 | 360 min | `forge`, `metal_1` |
 | `brass_optics_cast` | Skywatch | `bronze` 0.7, `lens-blanks` 0.35, `charcoal` 0.5 -> `instruments` 1.0 | 60 min | `clockmaker_bench` / `forge`, `instruments_2` |
 | `optics_fitted` | Skywatch | `lens-blanks` 0.4, `precision-parts` 0.4, `bronze` 0.3 -> `instruments` 1.0 | 60 min | `clockmaker_bench`, `instruments_2` |
 | `almanacs_folio` | Skywatch | `palm-folio` 1.1, `charcoal` 0.1 -> `books` 1.0 | 45 min | `print_press` / `scribe_desk`, `paper_2` |
 | `almanacs_observatory` | Skywatch | `palm-folio` 1.0, `lens-blanks\|precision-parts` 0.15 -> `books` 1.0 | 60 min | `print_press` / `scribe_desk`, `instruments_2` |
 | `gathered`: `lens-blanks`, `palm-folio`, `precision-parts` | Skywatch | Imported Roketstad optical/escapement blanks & Jimjam palm-paper reams | — | `gathered` list |
-
----
-
-## 4. What Is Open (Decision Needed from the Owner)
-
-1. **Which of the 8 remaining thin town layers should become full sims?**
-   None of the eight towns without an adapter is a real sim today (classified in `godot/krator/sim/RECONCILE.md`):
-   - **Ys** (`godot/ys/ys_sim_layer.gd`): *a crowd with a small ledger* (780 static citizen records, a 6-hour setup-only 9-good float loop, and `KratorSimCrowd` waypoint loops).
-   - **Gihon** (`godot/gihon/gh_sim.gd`), **Qiblai** (`godot/qiblai/qb_sim.gd`), **Strongbow** (`godot/strongbow/sb_sim.gd`), **Lightwall** (`godot/lightwall/lw_sim.gd`), **Warden** (`godot/warden/wd_sim.gd`), **Lizardmen** (`godot/lizardmen/lz_sim_layer.gd`): *a crowd with a small ledger* (16–40 `KratorSimCrowd` two-waypoint walkers and a 4-pot zero-sum float loop).
-   - **Deep Ward** (`godot/deep_ward/dw_sim.gd` + `dw_life.gd`): *a replay of a precomputed 91-day macro fleet-and-ledger table* (`KCAMP.fleetWorld` over `golden-tide.json`) paired with decorative crowd/fauna loops.
-2. **Pre-existing non-works items left untouched by rule:**
-   - Skywatch's non-works `town_audit` checks (`C7`, `C9`, `I2`, `G1` on imported `qiviut_wool` / `cotton_bale` / `ancient_salvage`) and `sw_celestial.gd`'s single-frame `wind_astrolabes` rotation threshold (`0.0014 < 0.002 rad`), left untouched per *"do its works alone, touch nothing else in it"*.
-   - Esper's day-38 `C6a` in `town_audit.gd` (the 20 lancers walking home from a far raid all-clear at `174 min`, which `esper_sim_audit_test.gd` explicitly exempts).
