@@ -27,13 +27,13 @@ static func column(k: Kit, p: Vector3, h: float, r := 0.28, style := "verd", sol
 		q.bx("sb.trav", -b, 0.0, -b, b, 0.28, b, 0.015, "b")
 		q.bx("sb.brz", -r * 1.12, 0.28, -r * 1.12, r * 1.12, 0.40, r * 1.12, 0.008)
 		if style == "girder":
-			# Dressed H-girder encased in bronze straps
-			q.bx(sk, -r * 0.85, 0.40, -r * 0.22, r * 0.85, h - 0.36, r * 0.22, 0.006)
-			q.bx(sk, -r * 0.22, 0.40, -r * 0.85, r * 0.22, h - 0.36, r * 0.85, 0.006)
-			var nb := maxi(2, int(h / 1.4))
+			# Dressed H-girder encased in sleek riveted bronze collar straps (flush structural bands, not coat-rack shelves!)
+			q.bx(sk, -r * 0.72, 0.40, -r * 0.24, r * 0.72, h - 0.36, r * 0.24, 0.006)
+			q.bx(sk, -r * 0.24, 0.40, -r * 0.72, r * 0.24, h - 0.36, r * 0.72, 0.006)
+			var nb := maxi(2, int(h / 2.2))
 			for i in range(1, nb):
 				var yy := 0.40 + (h - 0.76) * float(i) / float(nb)
-				q.bx("sb.brz", -r * 0.96, yy - 0.04, -r * 0.96, r * 0.96, yy + 0.04, r * 0.96, 0.005)
+				q.bx("sb.brz", -r * 0.78, yy - 0.04, -r * 0.78, r * 0.78, yy + 0.04, r * 0.78, 0.004)
 		else:
 			# Verdigris copper drum or white Ancient drum with cast bronze hoop bands
 			q.lathe(sk, PackedVector2Array([V2(r, 0.40), V2(r, h - 0.36)]), 16)
@@ -106,12 +106,12 @@ static func lantern(k: Kit, p: Vector3, hang_h := 0.85, kind := "flame") -> Vect
 	return p + Vector3(0.0, -0.16, 0.0)
 
 
-## Wall-mounted Last Lamp / bracketed iron-and-bronze oil lantern on a stone or girder wall.
+## Wall-mounted Last Lamp / bracketed iron-and-bronze oil lantern (non-shadow-casting bracket so zero vertical shadow stripes!).
 static func wall_lamp(k: Kit, p: Vector3, yaw: float, kind := "flame") -> Vector3:
 	k.push(k.at(p, yaw))
-	k.bx("sb.iron", -0.05, -0.12, -0.02, 0.05, 0.22, 0.03, 0.005)
-	k.tube("sb.iron", PackedVector3Array([Vector3(0, 0.14, 0.02), Vector3(0, 0.18, 0.42), Vector3(0, 0.08, 0.42)]), 0.015, 6)
-	k.tube("sb.iron", PackedVector3Array([Vector3(0, -0.06, 0.02), Vector3(0, 0.16, 0.28)]), 0.012, 5)
+	k.bx("sb.brz.l", -0.05, -0.12, -0.02, 0.05, 0.22, 0.03, 0.005)
+	k.tube("sb.brz.l", PackedVector3Array([Vector3(0, 0.14, 0.02), Vector3(0, 0.18, 0.42), Vector3(0, 0.08, 0.42)]), 0.015, 6)
+	k.tube("sb.brz.l", PackedVector3Array([Vector3(0, -0.06, 0.02), Vector3(0, 0.16, 0.28)]), 0.012, 5)
 	k.pop()
 	var dir := Vector3(sin(yaw), 0.0, cos(yaw))
 	return lantern(k, p + dir * 0.42 + Vector3(0.0, -0.18, 0.0), 0.0, kind)
@@ -192,33 +192,58 @@ static func assay_balance(k: Kit, p: Vector3, yaw: float, tilt := 0.05) -> void:
 		var py := 1.16 + s * dy
 		var top_y := 1.56 + s * dy
 		var px := s * 0.40
+		# Translate cleanly to pan centre px before lathing so each pan hangs squarely under its 3 chains!
+		k.push(k.at(Vector3(px, 0.0, 0.0)))
 		k.lathe("sb.brz", PackedVector2Array([V2(0.0, py), V2(0.15, py + 0.02), V2(0.16, py + 0.05), V2(0.14, py + 0.05), V2(0.0, py + 0.015)]), 14)
+		if s < 0.0:
+			k.lathe("sb.gilt", PackedVector2Array([V2(0.0, py + 0.02), V2(0.045, py + 0.02), V2(0.042, py + 0.08), V2(0.015, py + 0.10), V2(0.0, py + 0.11)]), 10)
+		else:
+			k.bx("sb.anc.dark", -0.055, py + 0.02, -0.055, 0.055, py + 0.11, 0.055, 0.01)
+		k.pop()
 		for ci in 3:
 			var a := float(ci) * TAU / 3.0
 			k.tube("sb.cable", PackedVector3Array([Vector3(px, top_y, 0.0), Vector3(px + cos(a) * 0.14, py + 0.04, sin(a) * 0.14)]), 0.005, 4)
-	# Brass counterweights on one pan, salvage chunk on the other
-	k.lathe("sb.gilt", PackedVector2Array([V2(0.0, 1.18 - dy), V2(0.045, 1.18 - dy), V2(0.042, 1.24 - dy), V2(0.015, 1.26 - dy), V2(0.0, 1.27 - dy)]), 10)
-	k.bx("sb.anc.dark", 0.34, 1.18 + dy, -0.05, 0.46, 1.27 + dy, 0.06, 0.01)
 	k.pop()
 
 
-## Glowing brick-and-bronze assay furnace with hood and chimney stack (Assay Hall).
+## Open-hearth brick-and-iron Assay Furnace with real arched firebox, glowing coals, crucible & riveted chimney hood.
 static func assay_furnace(k: Kit, p: Vector3, yaw: float) -> Vector3:
 	k.push(k.at(p, yaw))
-	k.bx("sb.sand", -0.85, 0.0, -0.68, 0.85, 1.05, 0.68, 0.02, "b")
-	k.bx("sb.iron", -0.90, 1.05, -0.72, 0.90, 1.14, 0.72, 0.01)
-	# Firebox cavity with glowing coals
-	k.bx("sb.char", -0.52, 0.45, 0.36, 0.52, 0.95, 0.66, 0.0)
-	k.bx("sb.coals", -0.44, 0.46, 0.42, 0.44, 0.62, 0.67, 0.01)
-	# Tapered copper-and-iron fume hood rising into ceiling
-	var b0 := PackedVector2Array([V2(-0.88, -0.70), V2(0.88, -0.70), V2(0.88, 0.70), V2(-0.88, 0.70)])
-	var b1 := PackedVector2Array([V2(-0.32, -0.32), V2(0.32, -0.32), V2(0.32, 0.32), V2(-0.32, 0.32)])
-	k.taper("sb.girder", b0, 1.65, b1, 2.85, {"top": false, "bot": false})
-	k.prism("sb.girder", b1, 2.85, 4.45, {"top": false})
-	k.sol_box(-0.90, 0.0, -0.72, 0.90, 2.6, 0.72)
+	# Stone plinth + back & side masonry piers forming a genuine open firebox mouth facing +z!
+	k.bx("sb.sand", -0.92, 0.0, -0.72, 0.92, 0.48, 0.72, 0.018, "b")
+	k.bx("sb.sand", -0.92, 0.48, -0.72, 0.92, 1.32, -0.18, 0.015)          # back refractory wall
+	k.bx("sb.sand", -0.92, 0.48, -0.22, -0.52, 1.32, 0.72, 0.015)          # left hearth jamb
+	k.bx("sb.sand", 0.52, 0.48, -0.22, 0.92, 1.32, 0.72, 0.015)            # right hearth jamb
+	k.bx("sb.sand", -0.92, 1.12, -0.22, 0.92, 1.36, 0.72, 0.015)           # hearth lintel
+	k.bx("sb.brz", -0.96, 1.32, -0.76, 0.96, 1.40, 0.76, 0.008)            # cast bronze hearth cornice
+	# Soot-darkened inner firebox chamber + 3D heaped charcoal & glowing ember chunks + iron grate bars!
+	k.bx("sb.char", -0.52, 0.48, -0.18, 0.52, 1.12, 0.52, 0.0)
+	k.bx("sb.coals", -0.44, 0.49, 0.02, 0.44, 0.60, 0.50, 0.025)
+	for ci in 6:
+		var cx := lerpf(-0.34, 0.34, float(ci) / 5.0)
+		var cz := 0.18 + float(ci % 2) * 0.16
+		var ch := 0.14 + float((ci * 3) % 3) * 0.06
+		k.bx("sb.coals" if ci % 2 == 0 else "sb.char", cx - 0.11, 0.56, cz - 0.10, cx + 0.11, 0.56 + ch, cz + 0.10, 0.035)
+	for gi in 5:
+		var gx := lerpf(-0.40, 0.40, float(gi) / 4.0)
+		k.bx("sb.brz", gx - 0.015, 0.50, 0.58, gx + 0.015, 0.86, 0.63, 0.002)
+	# Assay crucible sitting right on the hearth apron + iron tongs
+	k.push(k.at(Vector3(0.68, 1.40, 0.35)))
+	k.lathe("sb.brz", PackedVector2Array([V2(0.0, 0.0), V2(0.07, 0.0), V2(0.09, 0.14), V2(0.075, 0.14), V2(0.05, 0.02), V2(0.0, 0.02)]), 12)
+	k.pop()
+	# Tapered iron-and-bronze fume hood with riveted bronze straps & wide cast-bronze ceiling collar flange!
+	var b0 := PackedVector2Array([V2(-0.92, -0.72), V2(0.92, -0.72), V2(0.92, 0.72), V2(-0.92, 0.72)])
+	var b1 := PackedVector2Array([V2(-0.34, -0.34), V2(0.34, -0.34), V2(0.34, 0.34), V2(-0.34, 0.34)])
+	k.taper("sb.iron", b0, 1.62, b1, 2.95, {"top": false, "bot": false})
+	k.bx("sb.brz", -0.95, 1.56, -0.75, 0.95, 1.65, 0.75, 0.008)
+	k.bx("sb.brz", -0.66, 2.24, -0.56, 0.66, 2.32, 0.56, 0.006)
+	k.bx("sb.brz", -0.38, 2.92, -0.38, 0.38, 3.00, 0.38, 0.006)
+	k.prism("sb.iron", b1, 2.95, 4.95, {"top": false})
+	k.bx("sb.brz", -0.56, 4.46, -0.56, 0.56, 4.64, 0.56, 0.012)            # wide bronze ceiling chimney collar!
+	k.sol_box(-0.94, 0.0, -0.74, 0.94, 2.6, 0.74)
 	k.pop()
 	var dir := Vector3(sin(yaw), 0.0, cos(yaw))
-	return p + dir * 0.85 + Vector3(0.0, 0.72, 0.0)
+	return p + dir * 0.78 + Vector3(0.0, 0.82, 0.0)
 
 
 ## Museum / Guild vitrine cabinet with bronze grille bars and display shelf (Vitrines wedge 9).
@@ -346,13 +371,67 @@ static func hinge_pair(k: Kit, p: Vector3, yaw: float) -> void:
 	k.put(nm, k.at(p, yaw))
 
 
-## Inverted washed glazed cup on a plain wooden table (HANDOFF §10: inside the intact white stack that did not burn).
+## Plain wooden table inside the intact white stack (holds the single interactive inverted celadon cup from LIES!).
 static func inverted_cup_table(k: Kit, p: Vector3) -> void:
-	trestle_table(k, p, 0.25, 1.35, 0.72, 0.76, "sb.timber", true)
-	k.push(k.at(p + Vector3(0.18, 0.76, -0.06)))
-	# Cup placed UPSIDE DOWN — washed, rim touching the boards
-	k.lathe("sb.cup", PackedVector2Array([V2(0.048, 0.0), V2(0.046, 0.048), V2(0.032, 0.078), V2(0.0, 0.080)]), 14)
+	trestle_table(k, p, 0.25, 1.30, 0.70, 0.76, "sb.timber", true)
+
+
+## Grounded Scrap Xanadu bazaar market stall with 4 distinct merchandise layouts (bowls, cloth bolts, brassware, spice chests).
+static func bazaar_stall(k: Kit, p: Vector3, yaw: float, awning := "sb.stripe", rug := "sb.rug", variant := 0) -> Vector3:
+	k.push(k.at(p, yaw))
+	var v := variant % 4
+	var w_st := 1.85 if v % 2 == 0 else 1.58
+	var h_f := 2.88 if v % 2 == 0 else 2.66
+	k.bx(rug, -w_st - 0.18, 0.0, -1.55, w_st + 0.18, 0.025, 1.55, 0.004)
+	for sx: float in [-w_st + 0.18, w_st - 0.18]:
+		for sz: float in [-1.05, 1.05]:
+			k.bx("sb.wood.d", sx - 0.055, 0.0, sz - 0.055, sx + 0.055, h_f - 0.28 if sz < 0.0 else h_f, sz + 0.055, 0.005, "b")
+	# Sloped woven cloth awning with bronze tie-bars
+	k.bx(awning, -w_st, h_f - 0.26, -1.25, w_st, h_f - 0.10, 1.35, 0.015)
+	k.bx("sb.brz", -w_st - 0.03, h_f - 0.32, 1.15, w_st + 0.03, h_f - 0.24, 1.24, 0.004)
+	# Solid timber market counter + distinct merchandise per variant!
+	k.bx("sb.wood" if v != 2 else "sb.timber", -w_st + 0.28, 0.0, 0.35, w_st - 0.28, 0.86, 1.02, 0.01, "b")
+	k.bx("sb.wood.d", -w_st + 0.22, 0.86, 0.30, w_st - 0.22, 0.92, 1.08, 0.008)
+	if v == 0:
+		# Potter's stall: nested celadon bowls & tall glazed amphorae
+		for bi in 4:
+			k.push(k.at(Vector3(-0.95 + float(bi) * 0.42, 0.92, 0.68)))
+			k.lathe("sb.cup", PackedVector2Array([V2(0, 0), V2(0.08, 0), V2(0.11, 0.11), V2(0.095, 0.11), V2(0, 0.018)]), 10)
+			k.pop()
+		k.push(k.at(Vector3(0.95, 0.92, 0.68)))
+		k.lathe("sb.teal", PackedVector2Array([V2(0, 0), V2(0.12, 0), V2(0.18, 0.22), V2(0.08, 0.40), V2(0.11, 0.46), V2(0, 0.46)]), 12)
+		k.pop()
+	elif v == 1:
+		# Cloth & silk draper: stacked bolts of maroon, indigo, brocade & cholet stripe fabric!
+		var bolts := ["sb.red", "sb.ind", "sb.stripe", "sb.ochre", "sb.broc"]
+		for bi in 5:
+			var bx0 := -1.05 + float(bi) * 0.48
+			k.bx(bolts[bi], bx0, 0.92, 0.44, bx0 + 0.38, 1.12 + float(bi % 2) * 0.14, 0.94, 0.025)
+	elif v == 2:
+		# Brassmith & Salvage broker: gleaming bronze kettles, brass balance weights & iron lockboxes
+		for bi in 3:
+			k.push(k.at(Vector3(-0.85 + float(bi) * 0.56, 0.92, 0.68)))
+			k.lathe("sb.brz", PackedVector2Array([V2(0, 0), V2(0.11, 0), V2(0.16, 0.14), V2(0.12, 0.28), V2(0.06, 0.34), V2(0, 0.36)]), 12)
+			k.pop()
+		k.bx("sb.iron", 0.55, 0.92, 0.46, 1.15, 1.24, 0.92, 0.01)
+	else:
+		# Spice & Tea merchant: open wooden spice boxes heaped with ochre/red/green spices + stacked crates
+		var spices := ["sb.ochre", "sb.red", "sb.leaf", "sb.sand"]
+		for bi in 4:
+			var bx0 := -1.12 + float(bi) * 0.58
+			k.bx("sb.timber", bx0, 0.92, 0.46, bx0 + 0.48, 1.08, 0.92, 0.008)
+			k.bx(spices[bi], bx0 + 0.04, 1.04, 0.50, bx0 + 0.44, 1.13, 0.88, 0.02)
+	k.sol_box(-w_st, 0.0, -1.08, w_st, 1.2, 1.08)
 	k.pop()
+	var d := Vector3(sin(yaw), 0.0, cos(yaw))
+	var r := Vector3(cos(yaw), 0.0, -sin(yaw))
+	if v == 0 or v == 3:
+		bean_sack(k, p - r * 1.15 - d * 0.35, yaw + 0.4, 0.92)
+		strongbox(k, p + r * 1.05 - d * 0.40, yaw - 0.3, 0.72, 0.46, 0.46)
+	else:
+		strongbox(k, p - r * 1.05 - d * 0.35, yaw + 0.2, 0.82, 0.50, 0.52)
+		rope_coil(k, p + r * 1.10 - d * 0.45, yaw + 0.6, "sb.rope.m" if v == 1 else "sb.rope.y")
+	return lantern(k, p + d * 0.72 + Vector3(0.0, h_f - 0.56, 0.0), 0.30, "flame")
 
 
 ## Chalk tally / rhyme mark drawn on a dark ruin wall (Burned Run: I, II, III warning marks left by earlier licensed salvagers).

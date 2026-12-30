@@ -37,7 +37,7 @@ const SPEC := {
 	"sb.gilt":      {"lib": "metal.gilt.leaf", "tile": 1.3, "metal": 0.78, "tint": "e2be84", "gain": 0.92, "sat": 0.78, "rough_mul": 0.72, "rough_add": 0.14, "nscale": 0.28, "macro_k": 0.35},
 	"sb.girder":    {"lib": "metal.iron.pitted", "tile": 1.6, "metal": 0.55, "tint": "46585c", "gain": 0.85, "sat": 0.45, "rough_mul": 0.78, "nscale": 0.45},
 	"sb.cable":     {"lib": "metal.pewter", "tile": 0.5, "metal": 0.72, "tint": "8a9096", "rough_mul": 0.62, "nscale": 0.35, "cast": false},
-	"sb.iron":      {"both": true, "lib": "metal.iron.pitted", "tile": 1.0, "metal": 0.72, "tint": "545050", "gain": 0.85, "nscale": 0.70, "macro_k": 0.30},
+	"sb.iron":      {"both": true, "lib": "metal.iron.pitted", "tile": 1.0, "metal": 0.62, "tint": "928e92", "gain": 1.25, "rough_mul": 0.58, "nscale": 0.62, "macro_k": 0.30},
 	"sb.silver":    {"both": true, "lib": "metal.pewter", "tile": 0.8, "metal": 0.85, "tint": "dde2e6", "gain": 1.35, "rough_mul": 0.55, "nscale": 0.18},
 
 	# ---- Xanadu patterns (ceilings, dadoes, carpets, banners)
@@ -55,17 +55,18 @@ const SPEC := {
 	"sb.rope.m":    {"lib": "fibre.rope", "tile": 0.30, "tint": "7e2620", "sat": 0.85, "nscale": 1.1, "spec": 0.18},   # maroon hauling rope
 	"sb.rope.y":    {"lib": "fibre.rope", "tile": 0.30, "tint": "342c28", "sat": 0.25, "nscale": 1.1, "spec": 0.18},   # black yak hair (King's Rope)
 
-	# ---- Wood & stone floors
-	"sb.wood":      {"lib": "wood.cedar.moorish", "tile": 1.5, "tint": "9c6c4a", "gain": 0.92, "rough_mul": 0.75, "nscale": 0.45, "macro_k": 0.25},
-	"sb.wood.d":    {"lib": "wood.carved.reddish", "tile": 1.4, "tint": "7a4834", "gain": 0.85, "rough_mul": 0.72, "nscale": 0.50, "macro_k": 0.25},
+	# ---- Wood & stone floors (clean oiled timber for benches/tables/handrails; carved moorish only for accent panels!)
+	"sb.wood":      {"lib": "wood.timber", "tile": 1.6, "tint": "9e724a", "gain": 0.92, "rough_mul": 0.74, "nscale": 0.45, "macro_k": 0.25},
+	"sb.wood.d":    {"lib": "wood.plank.smoked", "tile": 1.5, "tint": "5e4230", "gain": 0.88, "rough_mul": 0.72, "nscale": 0.48, "macro_k": 0.25},
+	"sb.wood.carve":{"lib": "wood.cedar.moorish", "tile": 1.5, "tint": "9c6c4a", "gain": 0.92, "rough_mul": 0.75, "nscale": 0.45, "macro_k": 0.25},
 	"sb.timber":    {"lib": "wood.timber", "tile": 1.6, "tint": "ccb492", "gain": 1.05, "rough_mul": 0.82, "nscale": 0.55},    # new swept planks
 	"sb.beam":      {"lib": "wood.beam", "tile": 1.5, "tint": "785e4c", "gain": 0.78, "rough_mul": 0.85, "nscale": 0.65},
 	"sb.trav":      {"lib": "stone.travertine", "tile": 2.4, "tint": "e6dcc8", "macro_k": 0.42, "nscale": 0.48},
 	"sb.sand":      {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "d6c2a2", "macro_k": 0.45, "nscale": 0.55},
-	"sb.flag":      {"s": "sn_floor", "lib": "stone.flag.basalt", "lib2": "stone.travertine", "tile": 2.4, "slab": Vector2(1.5, 1.1), "tint": "b4aaa0", "rough_mul": 0.85, "vary": 0.22, "joint": 0.018, "joint_metal": 0.0, "joint_col": Vector3(0.02, 0.02, 0.02)},
-	"sb.f.board":   {"s": "sn_floor", "lib": "wood.timber", "tile": 1.6, "slab": Vector2(0.26, 3.2), "grain": 1.0, "tint": "8a6a50", "gain": 0.90, "rough_mul": 0.68, "rough_add": 0.06, "vary": 0.26, "joint": 0.007, "joint_metal": 0.0, "joint_col": Vector3(0.008, 0.006, 0.005)},
-	"sb.f.trav":    {"s": "sn_floor", "lib": "stone.travertine", "lib2": "stone.marble.calacatta", "tile": 2.4, "slab": Vector2(1.6, 1.2), "tint": "e6dcc8", "rough_mul": 0.68, "vary": 0.14, "joint": 0.012, "joint_metal": 0.0, "joint_col": Vector3(0.06, 0.055, 0.048)},
-	"sb.f.court":   {"s": "sn_floor", "lib": "stone.flag.basalt", "lib2": "stone.sandstone.ashlar", "tile": 2.4, "slab": Vector2(1.4, 1.0), "tint": "b8b0a4", "rough_mul": 0.92, "vary": 0.24, "joint": 0.022, "joint_metal": 0.0, "joint_col": Vector3(0.025, 0.025, 0.022)},
+	"sb.flag":      {"lib": "stone.flag.basalt", "tile": 2.4, "tint": "9e968e", "rough_mul": 0.96, "rough_add": 0.08, "nscale": 0.75, "macro_k": 0.48},
+	"sb.f.board":   {"s": "sn_floor", "lib": "wood.timber", "tile": 1.6, "slab": Vector2(0.26, 3.2), "grain": 1.0, "tint": "8a6a50", "gain": 0.90, "rough_mul": 0.74, "rough_add": 0.08, "vary": 0.26, "joint": 0.005, "joint_metal": 0.0, "joint_col": Vector3(0.02, 0.015, 0.012)},
+	"sb.f.trav":    {"s": "sn_floor", "lib": "stone.travertine", "lib2": "stone.marble.calacatta", "tile": 2.4, "slab": Vector2(1.6, 1.2), "tint": "e6dcc8", "rough_mul": 0.78, "rough_add": 0.06, "vary": 0.12, "joint": 0.005, "joint_metal": 0.0, "joint_col": Vector3(0.32, 0.28, 0.24)},
+	"sb.f.court":   {"lib": "stone.flag.basalt", "tile": 2.6, "tint": "8c867e", "rough_mul": 0.96, "rough_add": 0.08, "nscale": 0.72, "macro_k": 0.52},
 	"sb.f.white":   {"s": "sn_floor", "lib": "metal.ancient.white.macro", "tile": 2.4, "slab": Vector2(1.2, 1.2), "tint": "f0ede4", "rough_mul": 0.52, "vary": 0.05, "joint": 0.008, "joint_metal": 0.0, "joint_col": Vector3(0.18, 0.18, 0.18)},
 	"sb.soil":      {"lib": "ground.fellfield.fines", "tile": 2.0, "tint": "6a5440", "nscale": 0.90, "macro_k": 0.50},
 	"sb.leaf":      {"s": "sn_leaf", "lib": "card.crop.greens", "pin": 1.0, "back": 0.55, "tint": "7ea664"},
@@ -77,7 +78,7 @@ const SPEC := {
 	"sb.char":      {"lib": "wood.tarred", "tile": 1.5, "tint": "3a3432", "sat": 0.22, "nscale": 1.05, "macro_k": 0.45, "rough_add": 0.14},
 	"sb.ash":       {"lib": "ground.cinder", "tile": 2.2, "tint": "5c5652", "sat": 0.18, "nscale": 0.95, "macro_k": 0.55, "rough_add": 0.15},
 	"sb.crust":     {"lib": "wood.plank.smoked", "tile": 1.4, "tint": "5c4e44", "sat": 0.35, "nscale": 1.05, "macro_k": 0.45, "rough_add": 0.12},
-	"sb.f.ash":     {"s": "sn_floor", "lib": "ground.cinder", "lib2": "wall.limewash.scorched", "tile": 2.4, "slab": Vector2(1.8, 1.8), "tint": "524c48", "rough_mul": 0.98, "vary": 0.32, "joint": 0.012, "joint_metal": 0.0, "joint_col": Vector3(0.01, 0.01, 0.01)},
+	"sb.f.ash":     {"lib": "ground.cinder", "tile": 2.4, "tint": "524c48", "sat": 0.20, "rough_mul": 0.98, "rough_add": 0.10, "nscale": 0.92, "macro_k": 0.55},
 	"sb.rock":      {"lib": "rock.sandstone.red", "tile": 4.0, "tint": "a6684c", "nscale": 0.85, "macro_k": 0.55},
 	"sb.mill":      {"lib": "stone.tuff.hewn", "tile": 1.2, "tint": "a49c92", "nscale": 0.85, "macro_k": 0.35},
 
@@ -156,13 +157,16 @@ static func materials(m: RefCounted) -> void:
 	hp.set_shader_parameter("nrm", m.call("tex", "metal.ancient.white.macro", "normal"))
 	m.call("add", "sb.handprints", {"mat": hp, "gi": Color(0.58, 0.52, 0.48)})
 
-	# 6. Canonical Xanadui abugida signs via SbiScript (ZERO English/Latin letters!)
+	# 6. Canonical Xanadui abugida signs via SbiScript (ZERO English/Latin letters; unique text per door!)
 	var sign_defs := {
-		"sb.sign.devisers": ["Rer Ḍiwāijarāl", "Saṭrāṅbo · Ṭīr Ṭhrī", "lacquer"],
-		"sb.sign.licence":  ["Lāisens Geṭ", "Sulṭān Phibth", "lacquer"],
-		"sb.sign.register": ["Rejisṭar", "Weṭāl · Mārkāl", "plaster"],
-		"sb.sign.bazaar":   ["Saṭrāṅbo Bajār", "Ṭol · Liphṭ · Āse", "lacquer"],
-		"sb.sign.lastlamp": ["Lāsṭ Lamp", "Na-Lāiṭ Biyānḍ", "bronze"],
+		"sb.sign.devisers":        ["Rer Ḍiwāijarāl", "Saṭrāṅbo · Ṭīr Ṭhrī", "lacquer"],
+		"sb.sign.licence":         ["Lāisens Geṭ", "Sulṭān Phibth", "lacquer"],
+		"sb.sign.register":        ["Rejisṭar", "Weṭāl · Mārkāl", "lacquer"],
+		"sb.sign.bazaar":          ["Saṭrāṅbo Bajār", "Ṭol · Liphṭ · Āse", "lacquer"],
+		"sb.sign.lastlamp":        ["Lāsṭ Lamp", "Na-Lāiṭ Biyānḍ", "bronze"],
+		"sb.sign.lastlamp.t3":     ["Ṭīr Ṭhrī Lāsṭ", "Guṭeḍ Riṅ · Na-Oyal", "bronze"],
+		"sb.sign.lastlamp.cellar": ["Barnḍ Ran", "Ṭū Ḍram · Bīwer Phlor", "bronze"],
+		"sb.sign.lastlamp.term":   ["Krašḍ Enḍ", "Ḍeḍ Lāin · Šiphṭiṅ Rib", "bronze"],
 	}
 	for k: String in sign_defs:
 		var def: Array = sign_defs[k]
@@ -170,17 +174,18 @@ static func materials(m: RefCounted) -> void:
 		m.call("add", k, {"mat": sm, "gi": Color(0.35, 0.28, 0.20), "cast": false})
 
 
-## Drive hour-dependent shaders: frost tide retreats by noon, creeps back out at night; stained glass warms in late sun
+## Drive hour-dependent shaders: frost tide retreats by noon, creeps back out at night; stained glass darkens cleanly at night!
 static func update_hour(hour: float, tenth_mirror := false) -> void:
 	if frost_floor_mat != null:
-		# Morning mirror beam (7..12) + afternoon west sun (13..18) pulls frost back to 1.65 m; night creeps to 4.55 m
 		var warm_day := smoothstep(6.8, 11.8, hour) * (1.0 - smoothstep(17.5, 21.0, hour))
 		var r := lerpf(4.55, 1.65, warm_day)
 		frost_floor_mat.set_shader_parameter("frost_r", r)
 		frost_floor_mat.set_shader_parameter("tenth_ring", 1.0 if tenth_mirror else 0.0)
+	var day_k := smoothstep(5.8, 8.2, hour) * (1.0 - smoothstep(17.5, 19.5, hour))
 	if stained_lobby_mat != null:
 		var west_sun := smoothstep(12.2, 15.5, hour) * (1.0 - smoothstep(18.0, 19.8, hour))
-		stained_lobby_mat.set_shader_parameter("sun_glow", lerpf(0.06, 0.65, west_sun))
+		stained_lobby_mat.set_shader_parameter("sun_glow", lerpf(0.0, 0.58, west_sun))
+		stained_lobby_mat.set_shader_parameter("day_lit", lerpf(0.14, 1.0, day_k))
 	if stained_dome_mat != null:
-		var day_k := smoothstep(5.8, 8.2, hour) * (1.0 - smoothstep(17.5, 19.5, hour))
-		stained_dome_mat.set_shader_parameter("sun_glow", lerpf(0.04, 0.36, day_k))
+		stained_dome_mat.set_shader_parameter("sun_glow", lerpf(0.0, 0.34, day_k))
+		stained_dome_mat.set_shader_parameter("day_lit", lerpf(0.18, 1.0, day_k))

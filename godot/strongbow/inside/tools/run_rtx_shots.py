@@ -9,8 +9,12 @@ GODOT_DIR = os.path.join(REPO, "godot")
 
 BEFORE_DIR = r"C:\Users\travi\.gemini\antigravity\brain\936f6cea-deef-4f9b-90d3-d22926dc445d\scratch\strongbow_before"
 PASS1_DIR = r"C:\Users\travi\.gemini\antigravity\brain\936f6cea-deef-4f9b-90d3-d22926dc445d\scratch\strongbow_pass1"
+PASS2_DIR = r"C:\Users\travi\.gemini\antigravity\brain\936f6cea-deef-4f9b-90d3-d22926dc445d\scratch\strongbow_pass2"
+PASS3_DIR = r"C:\Users\travi\.gemini\antigravity\brain\936f6cea-deef-4f9b-90d3-d22926dc445d\scratch\strongbow_pass3"
 os.makedirs(BEFORE_DIR, exist_ok=True)
 os.makedirs(PASS1_DIR, exist_ok=True)
+os.makedirs(PASS2_DIR, exist_ok=True)
+os.makedirs(PASS3_DIR, exist_ok=True)
 
 env = os.environ.copy()
 env["KRATOR_COOK"] = "0"
@@ -39,13 +43,17 @@ if mode in ("all", "before"):
     if rc_b != 0:
         rc_all = rc_b
 
-if mode in ("all", "pass1"):
-    print("\n=== PASS 1 AFTER + DAY/DUSK/NIGHT SHOTS (strongbow_inside.tscn) ===", flush=True)
+if mode in ("all", "pass1", "pass1_and_perf", "pass2", "pass2_and_perf", "pass3", "pass3_and_perf"):
+    is_p3 = mode in ("pass3", "pass3_and_perf")
+    is_p2 = mode in ("pass2", "pass2_and_perf")
+    out_dir = PASS3_DIR if is_p3 else (PASS2_DIR if is_p2 else PASS1_DIR)
+    tag = "PASS 3" if is_p3 else ("PASS 2" if is_p2 else "PASS 1")
+    print(f"\n=== {tag} AFTER + DAY/DUSK/NIGHT SHOTS (strongbow_inside.tscn) ===", flush=True)
     with open(os.path.join(GODOT_DIR, "strongbow", "inside", "views.json"), "r", encoding="utf-8") as f:
         views = json.load(f)
     for v in views:
-        v["out"] = os.path.join(PASS1_DIR, os.path.basename(v["out"]))
-    batch_path = os.path.join(PASS1_DIR, "_batch_pass1.json")
+        v["out"] = os.path.join(out_dir, os.path.basename(v["out"]))
+    batch_path = os.path.join(out_dir, "_batch_shots.json")
     with open(batch_path, "w", encoding="utf-8") as f:
         json.dump(views, f, indent=2)
     cmd_p1 = [
@@ -57,13 +65,13 @@ if mode in ("all", "pass1"):
         r = subprocess.run(cmd_p1, cwd=REPO, env=env, timeout=300)
         rc_p1 = r.returncode
     except subprocess.TimeoutExpired:
-        print("PASS1 TIMEOUT after 300s!", flush=True)
+        print(f"{tag} TIMEOUT after 300s!", flush=True)
         rc_p1 = 124
-    print(f"PASS1_RC={rc_p1}", flush=True)
+    print(f"{tag}_RC={rc_p1}", flush=True)
     if rc_p1 != 0:
         rc_all = rc_p1
 
-if mode in ("all", "perf"):
+if mode in ("all", "perf", "pass1_and_perf", "pass2_and_perf", "pass3_and_perf"):
     print("\n=== RTX 5060 REAL FPS / DRAW CALLS / VRAM PROBE ===", flush=True)
     cmd_perf = [
         GODOT, "--rendering-driver", "vulkan", "--audio-driver", "Dummy",

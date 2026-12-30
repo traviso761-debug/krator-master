@@ -8,6 +8,7 @@ uniform vec3 tint_b : source_color = vec3(0.18, 0.62, 0.60);     // glazed Xanad
 uniform float mix_b = 0.5;                                       // 0 = sand, 1 = teal, 0.5 = patchwork
 uniform float alpha_base = 0.34;
 uniform float sun_glow = 0.35;                                   // modulated by hour!
+uniform float day_lit = 1.0;                                     // darkens glass cleanly at night!
 uniform vec2 pane_size = vec2(1.1, 1.4);
 
 varying vec3 lp;
@@ -33,7 +34,7 @@ void fragment() {
 	float fres = (1.0 - ndv) * (1.0 - ndv);
 
 	vec3 bronze_bar = vec3(0.18, 0.14, 0.09);
-	ALBEDO = mix(glass_col, bronze_bar, bar);
+	ALBEDO = mix(glass_col * clamp(day_lit, 0.10, 1.0), bronze_bar, bar);
 	ALPHA = mix(clamp(alpha_base + fres * 0.36, 0.14, 0.88), 1.0, bar);
 	ROUGHNESS = mix(0.08, 0.42, bar);
 	METALLIC = mix(0.05, 0.72, bar);

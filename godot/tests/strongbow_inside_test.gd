@@ -53,11 +53,11 @@ func _run_checks() -> void:
 	ok("zero English Label3D nodes in 3D world", labels.is_empty(), "found %d Label3Ds" % labels.size())
 	# Canonical Xanadui abugida sign textures generated with normal maps
 	var sign_ok := true
-	for sk: String in ["sb.sign.devisers", "sb.sign.licence", "sb.sign.register", "sb.sign.bazaar", "sb.sign.lastlamp"]:
+	for sk: String in ["sb.sign.devisers", "sb.sign.licence", "sb.sign.register", "sb.sign.bazaar", "sb.sign.lastlamp", "sb.sign.lastlamp.t3", "sb.sign.lastlamp.cellar", "sb.sign.lastlamp.term"]:
 		var m: Variant = mats.call("mat", sk)
 		if not (m is StandardMaterial3D) or (m as StandardMaterial3D).albedo_texture == null or (m as StandardMaterial3D).normal_texture == null:
 			sign_ok = false
-	ok("all 5 canonical Xanadui abugida plaques have albedo + normal maps", sign_ok)
+	ok("all 8 canonical Xanadui abugida plaques have albedo + normal maps", sign_ok)
 
 	# Geometry & collider sanity per zone
 	for id: String in SbiPlan.ORDER:

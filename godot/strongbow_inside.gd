@@ -28,6 +28,7 @@ var _lit_h := -1.0
 var _near_t := 0.0
 var _bounce: RefCounted = null         # bn_bounce.gd 6-GI cap
 var _hand_lamp: OmniLight3D = null     # player's carried oil lantern / cold moonglass lamp in dark delves
+var _batch_hand_lamp := false          # set per-shot in views.json for dark Burned Run / Crushed End delve views
 
 
 func _init() -> void:
@@ -168,8 +169,16 @@ func _tick_clock(dt: float) -> void:
 	for id: String in zones:
 		if (zones[id] as Node3D).visible:
 			(zones[id] as Node3D).call("at_hour", d, sim_hour)
-	if sky != null and sky.env != null and sky.env.background_mode == Environment.BG_SKY and _cli_hour < 0.0:
-		sky.hour = sim_hour
+	if sky != null and sky.env != null and sky.env.background_mode == Environment.BG_SKY:
+		if _cli_hour < 0.0:
+			sky.hour = sim_hour
+			sky._update()
+		# True night discipline: when sun is down (d -> 0), drop exterior sky ambient & sun cleanly so flame lanterns lead!
+		sky.env.ambient_light_energy = lerpf(0.05, 0.78, d)
+		if sky.sun != null:
+			sky.sun.visible = (d > 0.05) and (active == "t3" or active == "lobby")
+		if sky.shine != null:
+			sky.shine.visible = false
 
 
 func _enter(id: String, now := false) -> void:
@@ -288,20 +297,21 @@ func _process(dt: float) -> void:
 func _tick_hand_lamp() -> void:
 	if _hand_lamp == null or cam == null:
 		return
-	var in_dark := (active == "burned" or active == "terminus") and _batch_jobs.is_empty()
+	var in_dark := ((active == "burned" or active == "terminus") and _batch_jobs.is_empty()) or _batch_hand_lamp
 	_hand_lamp.visible = in_dark
 	if not in_dark:
 		return
-	_hand_lamp.global_position = cam.global_position + cam.global_basis.x * 0.32 - Vector3(0, 0.25, 0) - cam.global_basis.z * 0.35
+	_hand_lamp.global_position = cam.global_position + cam.global_basis.x * 0.35 - Vector3(0, 0.22, 0) - cam.global_basis.z * 0.45
 	var cold := delve != null and bool(delve.call("using_cold_lamp"))
 	var fk := float(delve.get("lamp_flame_k")) if delve != null else 1.0
 	if cold:
 		_hand_lamp.light_color = Color(0.68, 0.90, 1.0)
 		_hand_lamp.light_energy = 1.9
 	else:
-		var flick := 0.92 + 0.08 * sin(float(Time.get_ticks_msec()) * 0.014)
+		var flick := 1.0 if _batch_hand_lamp else (0.92 + 0.08 * sin(float(Time.get_ticks_msec()) * 0.014))
 		_hand_lamp.light_color = Color(1.0, 0.68, 0.32).lerp(Color(0.45, 0.56, 0.85), clampf(1.0 - fk, 0.0, 0.75))
-		_hand_lamp.light_energy = 1.75 * fk * flick
+		_hand_lamp.omni_range = 22.0 if _batch_hand_lamp else 14.0
+		_hand_lamp.light_energy = (4.2 if _batch_hand_lamp else 1.85) * fk * flick
 
 
 func _tick_body(dt: float) -> void:
@@ -321,6 +331,19 @@ func _tick_prompt(dt: float) -> void:
 
 
 func _on_batch_hook(j: Dictionary) -> void:
+	var zid := str(j.get("zone", ""))
+	if zid != "" and frames.has(zid) and not bool(j.get("_world_xf", false)):
+		var f: Transform3D = frames[zid]
+		if j.has("eye"):
+			var e: Array = j["eye"]
+			var ew := f * Vector3(float(e[0]), float(e[1]), float(e[2]))
+			j["eye"] = [ew.x, ew.y, ew.z]
+		if j.has("at"):
+			var a: Array = j["at"]
+			var aw := f * Vector3(float(a[0]), float(a[1]), float(a[2]))
+			j["at"] = [aw.x, aw.y, aw.z]
+		j["_world_xf"] = true
+	_batch_hand_lamp = bool(j.get("hand_lamp", false))
 	if j.has("hour"):
 		sim_hour = float(j["hour"])
 		_cli_hour = -1.0
@@ -328,8 +351,19 @@ func _on_batch_hook(j: Dictionary) -> void:
 		if not has_method("do_" + d.get_slice("=", 0)):
 			set_flag(d)
 	super._on_batch_hook(j)
+	if zid != "" and zones.has(zid):
+		_enter(zid, true)
 	for _i in 3:
 		_lit_t = 0.0
 		_tick_clock(0.0)
 	if j.has("hour") and sky != null:
 		sky.hour = float(j["hour"])
+		sky._update()
+		var dk := day_k(float(j["hour"]))
+		if sky.env != null and sky.env.background_mode == Environment.BG_SKY:
+			sky.env.ambient_light_energy = lerpf(0.05, 0.78, dk)
+			if sky.sun != null:
+				sky.sun.visible = (dk > 0.05) and (zid == "t3" or zid == "lobby")
+			if sky.shine != null:
+				sky.shine.visible = false
+	_tick_hand_lamp()

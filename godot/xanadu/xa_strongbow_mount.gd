@@ -391,7 +391,7 @@ func build_now() -> void:
 		inside.name = "GrandInterior"
 		inside.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, FOOT_Y, 0.0))
 		add_child(inside)
-		inside.call("configure", k, float(sb_lip_y) - FOOT_Y, design_z)
+		inside.call("configure", k, float(sb_lip_y) - FOOT_Y, design_z, "t3,burned")
 		inside.call("build_mounted", _world_scene(), _inside_kept)
 		report["inside"] = inside.get("stats")
 	var t4 := Time.get_ticks_msec()

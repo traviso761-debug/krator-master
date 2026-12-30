@@ -167,7 +167,7 @@ static func _draw_path(img: Image, hgt: PackedFloat32Array, path_str: String, or
 				idx += 2
 			elif cmd == "L" and idx + 1 < toks.size():
 				var p := off + Vector2(float(toks[idx]), float(toks[idx + 1])) * sc
-				_seg(img, hgt, cur, p, 1.6 * sc, col, elev)
+				_seg(img, hgt, cur, p, 2.2 * sc, col, elev)
 				cur = p
 				idx += 2
 			elif cmd == "Q" and idx + 3 < toks.size():
@@ -178,7 +178,7 @@ static func _draw_path(img: Image, hgt: PackedFloat32Array, path_str: String, or
 					var u := float(st) / 5.0
 					var om := 1.0 - u
 					var pt := p0 * (om * om) + qp * (2.0 * om * u) + ep * (u * u)
-					_seg(img, hgt, cur, pt, 1.6 * sc, col, elev)
+					_seg(img, hgt, cur, pt, 2.2 * sc, col, elev)
 					cur = pt
 				idx += 4
 			else:
@@ -246,26 +246,26 @@ static func xanadui_sign_mat(line1: String, line2 := "", scheme := "lacquer") ->
 		return _cache[key]
 	var w := 768
 	var h := 320 if line2 != "" else 224
-	var bg := Color(0.14, 0.17, 0.24)
-	var border := Color(0.76, 0.60, 0.26)
-	var ink := Color(0.92, 0.85, 0.68)
-	var accent := Color(0.84, 0.56, 0.20)
-	var metal := 0.28
-	var rough := 0.46
+	var bg := Color(0.11, 0.14, 0.22)
+	var border := Color(0.90, 0.72, 0.34)
+	var ink := Color(0.98, 0.92, 0.72)
+	var accent := Color(0.94, 0.66, 0.26)
+	var metal := 0.24
+	var rough := 0.42
 	if scheme == "bronze":
-		bg = Color(0.18, 0.24, 0.21)
-		border = Color(0.78, 0.62, 0.34)
-		ink = Color(0.86, 0.72, 0.42)
-		accent = Color(0.68, 0.82, 0.76)
-		metal = 0.62
-		rough = 0.38
+		bg = Color(0.13, 0.20, 0.18)
+		border = Color(0.92, 0.76, 0.42)
+		ink = Color(0.98, 0.88, 0.56)
+		accent = Color(0.76, 0.92, 0.84)
+		metal = 0.52
+		rough = 0.36
 	elif scheme == "plaster":
-		bg = Color(0.86, 0.80, 0.68)
-		border = Color(0.56, 0.20, 0.15)
-		ink = Color(0.20, 0.12, 0.11)
-		accent = Color(0.66, 0.22, 0.14)
+		bg = Color(0.88, 0.82, 0.70)
+		border = Color(0.58, 0.18, 0.14)
+		ink = Color(0.14, 0.08, 0.07)
+		accent = Color(0.70, 0.20, 0.12)
 		metal = 0.0
-		rough = 0.82
+		rough = 0.78
 	var img := Image.create(w, h, true, Image.FORMAT_RGBA8)
 	var hgt := PackedFloat32Array()
 	hgt.resize(w * h)
@@ -292,6 +292,9 @@ static func xanadui_sign_mat(line1: String, line2 := "", scheme := "lacquer") ->
 			var dy := (hgt[mini(h - 1, py + 1) * w + px] - hgt[maxi(0, py - 1) * w + px]) * 2.2
 			var n := Vector3(-dx, -dy, 1.0).normalized()
 			nimg.set_pixel(px, py, Color(n.x * 0.5 + 0.5, n.y * 0.5 + 0.5, n.z * 0.5 + 0.5, 1.0))
+	# Flip Y so k.panel's UV (v=0 at bottom, v=1 at top) renders Xanadui script 100% right-side up!
+	img.flip_y()
+	nimg.flip_y()
 	img.generate_mipmaps()
 	nimg.generate_mipmaps()
 	var sm := StandardMaterial3D.new()

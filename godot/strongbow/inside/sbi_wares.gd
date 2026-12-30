@@ -114,7 +114,8 @@ static func draw(id: String, k: Kit) -> void:
 		"bean_ration":
 			k.lathe("sb.sack", PackedVector2Array([Vector2(0, 0), Vector2(0.11, 0.02), Vector2(0.12, 0.14), Vector2(0.05, 0.24), Vector2(0, 0.26)]), 10)
 		"glaze_cup":
-			k.lathe("sb.cup", PackedVector2Array([Vector2(0, 0), Vector2(0.036, 0), Vector2(0.050, 0.07), Vector2(0.044, 0.07), Vector2(0.030, 0.012), Vector2(0, 0.012)]), 14)
+			# Inverted washed celadon cup — rim resting cleanly on the boards!
+			k.lathe("sb.cup", PackedVector2Array([Vector2(0.048, 0.0), Vector2(0.046, 0.050), Vector2(0.032, 0.078), Vector2(0.0, 0.080)]), 16)
 		"silver_ewer":
 			k.lathe("sb.silver", PackedVector2Array([Vector2(0, 0), Vector2(0.11, 0), Vector2(0.16, 0.16), Vector2(0.08, 0.30), Vector2(0.10, 0.38), Vector2(0.06, 0.42), Vector2(0, 0.40)]), 16)
 		"gihon_bullion":

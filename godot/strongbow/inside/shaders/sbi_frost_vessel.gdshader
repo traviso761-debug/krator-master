@@ -31,18 +31,23 @@ void vertex() {
 
 void fragment() {
 	vec2 uv = UV * 1.4;
-	vec3 metal_base = texture(alb, uv).rgb * vec3(0.76, 0.80, 0.84);
-	// Thick rime crust thicker on horizontal ledges & lower belly, thinner along crisp vertical seams
-	float rime_n = n3(lp * 3.8) * 0.65 + n3(lp * 11.5) * 0.35;
+	// Machined Ancient pale-titanium casing with dark vertical panel flutes & horizontal instrument grooves!
+	float flute = smoothstep(0.86, 0.96, abs(sin(atan(lp.z, lp.x) * 8.0)));
+	float band = smoothstep(0.90, 0.98, abs(sin(lp.y * 9.5)));
+	float seam = max(flute * 0.45, band * 0.55);
+	vec3 metal_base = texture(alb, uv).rgb * mix(vec3(0.54, 0.60, 0.66), vec3(0.26, 0.30, 0.35), seam);
+	// Thick rime crust thicker on horizontal ledges & lower belly, thinner along crisp vertical seams (never blows out!)
+	float rime_n = n3(lp * 4.2) * 0.62 + n3(lp * 13.0) * 0.38;
 	float up_bias = clamp(ln.y * 0.5 + 0.5, 0.0, 1.0);
-	float frost = clamp(smoothstep(0.24, 0.68, rime_n + up_bias * 0.28 + 0.22), 0.38, 0.96);
-	float cryst = smoothstep(0.80, 0.96, n3(lp * 28.0));
+	float lower_k = smoothstep(2.1, 0.15, lp.y) * 0.25;
+	float frost = clamp(smoothstep(0.34, 0.76, rime_n + up_bias * 0.22 + lower_k) * (1.0 - seam * 0.65), 0.18, 0.78);
+	float cryst = smoothstep(0.82, 0.96, n3(lp * 30.0));
 
-	vec3 rime_col = mix(vec3(0.78, 0.86, 0.92), vec3(0.95, 0.98, 1.0), cryst * 0.5 + up_bias * 0.3);
+	vec3 rime_col = mix(vec3(0.62, 0.72, 0.80), vec3(0.80, 0.88, 0.94), cryst * 0.45 + up_bias * 0.25);
 	ALBEDO = mix(metal_base, rime_col, frost);
-	METALLIC = mix(0.55, 0.04, frost);
-	ROUGHNESS = mix(0.32, mix(0.46, 0.22, cryst), frost);
-	SPECULAR = 0.52;
+	METALLIC = mix(0.68, 0.08, frost);
+	ROUGHNESS = mix(mix(0.28, 0.55, seam), mix(0.52, 0.26, cryst), frost);
+	SPECULAR = 0.48;
 	NORMAL_MAP = texture(nrm, uv).rgb;
-	NORMAL_MAP_DEPTH = mix(0.35, 0.20, frost);
+	NORMAL_MAP_DEPTH = mix(0.45, 0.26, frost);
 }

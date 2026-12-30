@@ -73,25 +73,25 @@ void fragment() {
 		}
 		chalk = max(chalk, ring_k * 0.55);
 	}
-	stone = mix(stone, vec3(0.86, 0.84, 0.78), chalk);
+	stone = mix(stone, vec3(0.92, 0.90, 0.84), chalk * 0.92);
 	sr = mix(sr, 0.94, chalk);
 
-	// Hour-driven crystalline frost tide (noisy organic rime edge + solid frozen core around vessel plinth)
+	// Hour-driven crystalline frost tide (matte icy blue-silver rime that preserves stone joints & never blooms into a white pancake!)
 	float fn1 = n2(lp.xz * 2.2) * 0.34 + n2(lp.xz * 6.8) * 0.14;
 	float edge_r = max(frost_r, frost_min_r) + (fn1 - 0.24) * 0.55;
 	float frost_mask = 1.0 - smoothstep(edge_r - 0.38, edge_r + 0.12, r);
 	float core_frost = 1.0 - smoothstep(frost_min_r - 0.15, frost_min_r + 0.25, r);
-	float frost = clamp(max(frost_mask * 0.86, core_frost), 0.0, 1.0);
+	float frost = clamp(max(frost_mask * 0.72, core_frost * 0.85), 0.0, 0.88);
 	// Dry damp-dust halo just outside the retreating frost margin (dusty drain stays dry!)
-	float damp = smoothstep(edge_r - 0.05, edge_r + 0.12, r) * (1.0 - smoothstep(edge_r + 0.12, edge_r + 0.55, r)) * 0.22;
+	float damp = smoothstep(edge_r - 0.05, edge_r + 0.12, r) * (1.0 - smoothstep(edge_r + 0.12, edge_r + 0.55, r)) * 0.26;
 
-	float sparkle = smoothstep(0.82, 0.98, n2(lp.xz * 24.0)) * frost;
-	vec3 frost_col = mix(vec3(0.76, 0.84, 0.89), vec3(0.92, 0.96, 0.99), core_frost * 0.6 + sparkle * 0.4);
+	float sparkle = smoothstep(0.84, 0.98, n2(lp.xz * 26.0)) * frost;
+	vec3 frost_col = mix(vec3(0.58, 0.68, 0.76), vec3(0.76, 0.84, 0.90), core_frost * 0.45 + sparkle * 0.35);
 
-	ALBEDO = mix(stone * (1.0 - damp * 0.35), frost_col, frost);
-	ROUGHNESS = mix(mix(sr, 0.55, damp), mix(0.36, 0.18, sparkle), frost);
+	ALBEDO = mix(stone * (1.0 - damp * 0.38), frost_col * (0.86 + 0.14 * (1.0 - joint)), frost);
+	ROUGHNESS = mix(mix(sr, 0.55, damp), mix(0.48, 0.24, sparkle), frost);
 	METALLIC = 0.0;
-	SPECULAR = mix(0.32, 0.58, frost);
+	SPECULAR = mix(0.32, 0.48, frost);
 	NORMAL_MAP = texture(nrm, uv).rgb;
-	NORMAL_MAP_DEPTH = mix(0.24, 0.12, frost);
+	NORMAL_MAP_DEPTH = mix(0.26, 0.18, frost);
 }

@@ -33,13 +33,13 @@ const KEYS := ["brz", "wood", "iron", "parch"]
 const NOTES := [
 	{
 		"id": "brn.cup", "kind": "look", "name": "The Inverted Cup",
-		"p": Vector3(0.18, -5.05, -0.06), "reach": 2.8, "say": "Examine the inverted cup on the table",
+		"p": Vector3(1.55, -5.05, 0.85), "reach": 2.8, "say": "Examine the inverted cup on the table",
 		"title": "Washed Clean and Set Upside Down",
 		"body": "One thin celadon tea cup, washed and inverted on clean boards so no dust can settle inside it. Every gallery outside this white column burned down to iron hinges eight hundred years ago; in here the paint has not even blistered.",
 	},
 	{
 		"id": "brn.ring", "kind": "look", "name": "The Round Ring on the Floor",
-		"p": Vector3(-1.35, -5.82, 0.85), "reach": 2.8, "say": "Look at the faint ring on the white floor",
+		"p": Vector3(-1.05, -5.82, 1.45), "reach": 2.8, "say": "Look at the faint ring on the white floor",
 		"title": "Where Something Round Once Stood",
 		"body": "A pale circular scar two metres across on the spotless Ancient floor, matching the rim of the frosted vessel upstairs in the Hall of the Device. Nobody in the Register writes down which floor it was lifted from.",
 	},
@@ -73,7 +73,7 @@ const NOTES := [
 ## Taking the Gihon Hoard adds 14.5 + 42.0 + 22.0 + 12.0 = 90.5 kg to the player's pack (total > 160 kg!),
 ## which GUARANTEES breaking the 95 kg Charred Crust Span if the player walks back the way they came!
 const LIES := [
-	["glaze_cup", -0.28, -5.14, 0.68, 35.0, "a washed celadon cup beside the inverted one"],
+	["glaze_cup", 1.68, -5.14, 0.82, 35.0, "the washed inverted celadon cup on the table"],
 	["silver_ewer", -19.15, -37.67, -4.85, 22.0, "a heavy Gihon silver ewer (14.5 kg)"],
 	["gihon_bullion", -19.02, -37.67, -4.18, 85.0, "a sealed Gihon bullion box (42 kg — breaks charred floors!)"],
 	["bronze_standard", -18.88, -37.67, -3.55, 140.0, "a cast bronze refuge standard (22 kg)"],
@@ -155,32 +155,73 @@ static func build(z: Node3D) -> void:
 	k.tube("sb.rope.y", PackedVector3Array([Vector3(0.0, 0.55, -2.15), Vector3(0.0, 0.18, -1.65), Vector3(0.0, -18.65, -0.40)]), 0.028, 7)
 	k.pop()
 
-	# ---- SWEPT TIMBER PLANK BRIDGE (z = +25.0 -> +3.0, y = -5.90 m) ----
-	k.sb("sb.timber", -1.25, y_br - 0.24, 3.0, 1.25, y_br, 25.2, 0.01)
+	# ---- SWEPT TIMBER PLANK BRIDGE (z = +24.80 -> +3.0, y = -5.90 m, meets Cellar threshold plate with ZERO Z-fighting!) ----
+	k.sb("sb.timber", -1.25, y_br - 0.24, 3.0, 1.25, y_br, 24.80, 0.01)
 	# Supporting iron girders slung beneath the plank bridge
 	for sx: float in [-1.05, 1.05]:
-		k.bx("sb.girder", sx - 0.08, y_br - 0.55, 3.0, sx + 0.08, y_br - 0.24, 24.9, 0.005)
-	# Safety guide cable rails along both sides of the bridge
-	J.cable_rail(k, Vector3(-1.18, y_br, 3.2), Vector3(-1.18, y_br, 24.8), 1.02, true)
-	J.cable_rail(k, Vector3(1.18, y_br, 3.2), Vector3(1.18, y_br, 24.8), 1.02, true)
+		k.bx("sb.girder", sx - 0.08, y_br - 0.55, 3.0, sx + 0.08, y_br - 0.24, 24.6, 0.005)
+	# Safety guide cable rails stopping cleanly inside the burned drum (z = 3.2..24.1 — never poking into Cellar doorway!)
+	J.cable_rail(k, Vector3(-1.18, y_br, 3.2), Vector3(-1.18, y_br, 24.1), 1.02, true)
+	J.cable_rail(k, Vector3(1.18, y_br, 3.2), Vector3(1.18, y_br, 24.1), 1.02, true)
+	# Motivated hanging brass oil lanterns along the plank bridge (pushed clear of Cellar doorway so zero clip in 12!) + scorched beams & abyss fill!
+	var br_l0 := J.lantern(k, Vector3(0.0, y_br + 2.25, 21.8), 0.48, "flame")
+	var br_l1 := J.lantern(k, Vector3(0.0, y_br + 2.25, 12.6), 0.48, "flame")
+	var br_l2 := J.lantern(k, Vector3(0.0, y_br + 2.25, 4.1), 0.48, "flame")
+	z.call("lit", z.call("omni", br_l0, Color(1.0, 0.70, 0.36), 2.2, 18.0, {"att": 1.32}), "always")
+	z.call("lit", z.call("omni", br_l1, Color(1.0, 0.66, 0.32), 2.4, 24.0, {"att": 1.28}), "always")
+	z.call("lit", z.call("omni", br_l2, Color(1.0, 0.72, 0.38), 2.0, 18.0, {"att": 1.32}), "always")
+	# Charred cross-cleats & uneven patched planks along bridge edges + scorched abyss trusses visible around the well!
+	for pti in 5:
+		var ptz := 5.5 + float(pti) * 3.8
+		k.bx("sb.char", -1.24, y_br, ptz - 0.14, 1.24, y_br + 0.024, ptz + 0.14, 0.004)
+	for bz: float in [8.0, 14.0, 19.5]:
+		for bsx: float in [-1.0, 1.0]:
+			k.bx("sb.char", bsx * 4.2, y_br - 0.35, bz - 0.18, bsx * 24.5, y_br + 0.05, bz + 0.18, 0.012)
+			k.bx("sb.girder", bsx * 6.5, y_br - 3.4, bz - 0.16, bsx * 24.5, y_br - 3.0, bz + 0.16, 0.01)
+			k.bx("sb.scorch", bsx * 11.0, y_br + 1.8, bz - 1.2, bsx * 24.5, y_br + 2.3, bz + 1.2, 0.02)
 
-	# ---- THE INTACT 6-FLOOR WHITE ANCIENT STACK (r = 3.0 m, DID NOT BURN!) ----
-	# Clean pale outer wall from ash floor (-19.79) to drum lid (-3.18), with top door at z=+3.0 (y=-5.90) & bottom door at z=+3.0 (y=-19.79)
-	var st_r := 3.05
-	var st_segs := 16
-	for si in st_segs:
-		var a0 := TAU * float(si) / float(st_segs)
-		var a1 := TAU * float(si + 1) / float(st_segs)
-		var am := (a0 + a1) * 0.5
-		var p0 := Vector2(cos(a0) * st_r, sin(a0) * st_r)
-		var p1 := Vector2(cos(a1) * st_r, sin(a1) * st_r)
-		var seg_l := p0.distance_to(p1)
-		var ops: Array = []
-		if absf(sin(am) - 1.0) < 0.06 and absf(cos(am)) < 0.22:
-			# Open top entry from plank bridge AND bottom exit onto ash floor!
-			ops.append({"s": seg_l * 0.5, "w": 1.15, "h": 2.35, "y": y_br, "head": "flat"})
-			ops.append({"s": seg_l * 0.5, "w": 1.15, "h": 2.35, "y": y_fl40, "head": "flat"})
-		k.wall("sb.anc", p0, p1, 0.26, y_fl40, y_lid40, ops, {"at": Vector2.ZERO, "back": true, "backkey": "sb.anc", "revkey": "sb.anc.dark"})
+	# ---- THE INTACT 6-FLOOR WHITE ANCIENT STACK (r = 3.05 m, DID NOT BURN!) ----
+	# Built as ONE smooth continuous 24-segment curved cylinder (`104..436 deg`) + ONE flat front doorway chord (`76..104 deg`) -> ZERO vertical facet Z-fighting!
+	var st_r := 3.08
+	var st_ri := 2.84
+	var st_n := 24
+	var a_start := deg_to_rad(104.0)
+	var a_end := deg_to_rad(436.0)
+	var r_out0 := PackedVector3Array()
+	var r_out1 := PackedVector3Array()
+	var r_in0 := PackedVector3Array()
+	var r_in1 := PackedVector3Array()
+	for si in st_n + 1:
+		var a := lerpf(a_start, a_end, float(si) / float(st_n))
+		r_out0.append(Vector3(cos(a) * st_r, y_fl40, sin(a) * st_r))
+		r_out1.append(Vector3(cos(a) * st_r, y_lid40, sin(a) * st_r))
+		r_in0.append(Vector3(cos(a) * st_ri, y_fl40, sin(a) * st_ri))
+		r_in1.append(Vector3(cos(a) * st_ri, y_lid40, sin(a) * st_ri))
+	k.sheet("sb.anc", [r_out0, r_out1], false, 1.0)
+	k.sheet("sb.anc", [r_in0, r_in1], false, -1.0)
+	# Colliders along the curved wall
+	for si in 12:
+		var a0 := lerpf(a_start, a_end, float(si) / 12.0)
+		var a1 := lerpf(a_start, a_end, float(si + 1) / 12.0)
+		k.sol_hull(PackedVector3Array([
+			Vector3(cos(a0) * st_ri, y_fl40, sin(a0) * st_ri), Vector3(cos(a1) * st_ri, y_fl40, sin(a1) * st_ri),
+			Vector3(cos(a0) * st_r, y_fl40, sin(a0) * st_r), Vector3(cos(a1) * st_r, y_fl40, sin(a1) * st_r),
+			Vector3(cos(a0) * st_ri, y_lid40, sin(a0) * st_ri), Vector3(cos(a1) * st_ri, y_lid40, sin(a1) * st_ri),
+			Vector3(cos(a0) * st_r, y_lid40, sin(a0) * st_r), Vector3(cos(a1) * st_r, y_lid40, sin(a1) * st_r),
+		]))
+	# Single clean front doorway chord (`76..104 deg`) with top & bottom portals!
+	var dp0 := Vector2(cos(deg_to_rad(76.0)) * st_r, sin(deg_to_rad(76.0)) * st_r)
+	var dp1 := Vector2(cos(deg_to_rad(104.0)) * st_r, sin(deg_to_rad(104.0)) * st_r)
+	var dp_l := dp0.distance_to(dp1)
+	k.wall("sb.anc", dp0, dp1, 0.24, y_fl40, y_lid40, [
+		{"s": dp_l * 0.5, "w": 1.20, "h": 2.35, "y": y_br, "head": "flat"},
+		{"s": dp_l * 0.5, "w": 1.20, "h": 2.35, "y": y_fl40, "head": "flat"},
+	], {"at": Vector2.ZERO, "back": true, "backkey": "sb.anc", "revkey": "sb.anc.dark"})
+	# Flush recessed Ancient ceiling light medallion inside the spotless white stack top (motivates stack_l!)
+	k.push(k.at(Vector3(0.0, y_lid40 - 0.04, 1.15)))
+	k.lathe("sb.anc.dark", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.42, 0.0), Vector2(0.42, 0.04), Vector2(0.0, 0.04)]), 16)
+	k.lathe("sb.opal", PackedVector2Array([Vector2(0.0, -0.02), Vector2(0.32, -0.02), Vector2(0.32, 0.0), Vector2(0.0, 0.0)]), 16)
+	k.pop()
 
 	# Spotless top floor inside white stack (y = -5.90 m, opening for spiral stair on the east half!)
 	k.arc("sb.f.white", Vector2.ZERO, 0.0, 2.85, deg_to_rad(10.0), deg_to_rad(195.0), y_br, 0.22, 10, {"under": "sb.anc"})
@@ -192,14 +233,20 @@ static func build(z: Node3D) -> void:
 	var s_rise := (y_br - y_fl40) / float(n_steps)
 	var s_dth := deg_to_rad(15.0)
 	k.helix("sb.f.white", Vector2.ZERO, 0.62, 2.72, y_fl40, deg_to_rad(205.0), s_dth, s_rise, n_steps, {"thick": 0.24, "nose": "sb.anc.dark", "per": 2})
-	# Wooden table & washed inverted celadon cup + vessel scar ring on the white stack top floor!
-	J.inverted_cup_table(k, Vector3(0.0, y_br, 0.72))
-	k.push(k.at(Vector3(-1.35, y_br + 0.015, 0.85)))
-	k.lathe("sb.anc.dark", PackedVector2Array([Vector2(0.88, 0.0), Vector2(0.95, 0.0), Vector2(0.95, 0.012), Vector2(0.88, 0.012)]), 20)
+	# Wooden table (cleanly clear of central pillar!) holding the single washed inverted celadon pickup cup + vessel scar ring!
+	J.inverted_cup_table(k, Vector3(1.55, y_br, 0.85))
+	k.push(k.at(Vector3(-1.05, y_br + 0.012, 1.45)))
+	k.lathe("sb.anc.dark", PackedVector2Array([Vector2(0.54, 0.0), Vector2(0.60, 0.0), Vector2(0.60, 0.010), Vector2(0.54, 0.010)]), 24)
 	k.pop()
-	# Barred stair door leading up to the leaning neck (sealed!)
-	k.push(k.at(Vector3(0.0, y_br, -2.55), 0.0))
-	k.bx("sb.iron", -0.75, 0.0, -0.06, 0.75, 2.15, 0.06, 0.008)
+	# Sleek bronze stair curb & rail around the spiral stair drop-off edge (cleanly finishes the floor edge!)
+	J.cable_rail(k, Vector3(-2.65, y_br, -0.35), Vector3(-0.62, y_br, -0.10), 0.94, false)
+	J.cable_rail(k, Vector3(0.62, y_br, 0.12), Vector3(2.65, y_br, 0.44), 0.94, false)
+	# Recessed bolted iron bulkhead hatch leading up to the leaning neck (sealed, framed cleanly into the white wall!)
+	k.push(k.at(Vector3(0.0, y_br, -2.62), 0.0))
+	k.bx("sb.anc.dark", -0.86, 0.0, -0.14, 0.86, 2.24, 0.06, 0.015)
+	k.bx("sb.iron", -0.70, 0.08, 0.04, 0.70, 2.12, 0.10, 0.008)
+	for hbi in 3:
+		k.bx("sb.brz", -0.76, 0.52 + float(hbi) * 0.58, 0.09, 0.76, 0.60 + float(hbi) * 0.58, 0.15, 0.004)
 	k.pop()
 
 	# Collapsed charred gallery stubs, mud walls & 42 PAIRS OF BURNT IRON DOOR HINGES in the upper ash!
@@ -247,16 +294,16 @@ static func build(z: Node3D) -> void:
 		return true, {"sub": "climb out with your haul", "reach": 3.2})
 
 	# ================================================================== 2. LOWER BURNED DRUM 4.1 (y = -38.47 .. -21.87)
-	# Outer drum shell & ceiling lid
-	k.prism("sb.scorch", drum_poly, y_fl41 - 4.2, y_lid41, {"top": false, "bot": false, "in": true, "smooth": true})
+	# Outer drum shell & ceiling lid (outer r=24.9 wall stops cleanly at y_fl41 - 0.55 = -39.02 m, giving +0.61 m headroom above T2's ring!)
+	k.prism("sb.scorch", drum_poly, y_fl41 - 0.55, y_lid41, {"top": false, "bot": false, "in": true, "smooth": true})
 	k.flat("sb.scorch", drum_poly, y_lid41, false)
 	for si in 32:
 		var a0 := TAU * float(si) / 32.0
 		var a1 := TAU * float(si + 1) / 32.0
 		k.sol_hull(PackedVector3Array([
-			Vector3(cos(a0) * r_drum, y_fl41 - 4.2, sin(a0) * r_drum), Vector3(cos(a1) * r_drum, y_fl41 - 4.2, sin(a1) * r_drum),
+			Vector3(cos(a0) * r_drum, y_fl41 - 0.55, sin(a0) * r_drum), Vector3(cos(a1) * r_drum, y_fl41 - 0.55, sin(a1) * r_drum),
 			Vector3(cos(a0) * r_drum, y_lid41, sin(a0) * r_drum), Vector3(cos(a1) * r_drum, y_lid41, sin(a1) * r_drum),
-			Vector3(cos(a0) * (r_drum + 0.6), y_fl41 - 4.2, sin(a0) * (r_drum + 0.6)), Vector3(cos(a1) * (r_drum + 0.6), y_fl41 - 4.2, sin(a1) * (r_drum + 0.6)),
+			Vector3(cos(a0) * (r_drum + 0.6), y_fl41 - 0.55, sin(a0) * (r_drum + 0.6)), Vector3(cos(a1) * (r_drum + 0.6), y_fl41 - 0.55, sin(a1) * (r_drum + 0.6)),
 		]))
 
 	# 2a. Central Rope Landing Hearth (`brn.low_land`, r <= 8.6 m, solid pale Ancient concrete hub!)
@@ -266,15 +313,15 @@ static func build(z: Node3D) -> void:
 	k.lathe("sb.ash", PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.4, 0.0), Vector2(1.1, 0.22), Vector2(0.0, 0.28)]), 14)
 	k.pop()
 
-	# 2b. Deep 4 m Ash Pit floor beneath the Charred Crust Span (y = -42.47 m) + climb-out ladder so player NEVER softlocks!
-	var y_pit := y_fl41 - 4.0
-	k.arc("sb.f.ash", Vector2.ZERO, 8.4, 17.8, deg_to_rad(55.0), deg_to_rad(125.0), y_pit, 0.45, 10, {"under": "sb.scorch"})
-	# Climb-out wooden ladder on the Hearth face of the pit (x = 0, z = +8.55, y = y_pit -> y_fl41)
+	# 2b. Deep 2.5 m Ash Pit floor beneath the Charred Crust Span (y = -40.97 m, clears T2 ceiling cleanly!) + climb-out ladder so player NEVER softlocks!
+	var y_pit := y_fl41 - 2.5
+	k.arc("sb.f.ash", Vector2.ZERO, 8.4, 17.8, deg_to_rad(55.0), deg_to_rad(125.0), y_pit, 0.35, 10, {"under": "sb.scorch"})
+	# Climb-out wooden ladder on the Hearth face of the pit (x = 0, z = +8.75, y = y_pit -> y_fl41)
 	k.push(k.at(Vector3(0.0, y_pit, 8.75), 0.0))
 	for sx: float in [-0.32, 0.32]:
-		k.bx("sb.timber", sx - 0.04, 0.0, -0.05, sx + 0.04, 4.15, 0.05, 0.005)
-	for ri in 12:
-		k.bx("sb.timber", -0.32, 0.32 * float(ri + 1), -0.03, 0.32, 0.32 * float(ri + 1) + 0.06, 0.03, 0.004)
+		k.bx("sb.timber", sx - 0.04, 0.0, -0.05, sx + 0.04, 2.65, 0.05, 0.005)
+	for ri in 8:
+		k.bx("sb.timber", -0.32, 0.30 * float(ri + 1), -0.03, 0.32, 0.30 * float(ri + 1) + 0.06, 0.03, 0.004)
 	k.pop()
 	z.call("use", Vector3(0.0, y_pit + 1.2, 9.1), "Climb ladder back to the Hearth", func(_c: Dictionary) -> bool:
 		var h: Node = z.get("host")
@@ -293,10 +340,12 @@ static func build(z: Node3D) -> void:
 	if z.get("host") != null and z.get("host").get("delve") != null:
 		z.get("host").get("delve").call("register_crust_visual", "brn_charred_span", crust_node, Vector3(0.0, y_pit + 0.15, 10.6), "burned")
 
-	# Chalk Rhyme Mark I beside the Hearth end of the Charred Span!
-	k.bx("sb.anc.conc", -2.7, y_fl41, 7.8, -2.15, y_fl41 + 2.8, 8.6, 0.02, "b")
-	k.sol_box(-2.7, y_fl41, 7.8, -2.15, y_fl41 + 2.8, 8.6)
-	J.chalk_mark(k, Vector3(-2.14, y_fl41 + 1.35, 8.2), PI * 0.5, 1)
+	# Chalk Rhyme Mark I pier seated 100% INSIDE the solid Hearth concrete (z = 7.1..7.9 -> ZERO pit overhang!) + real resting brass delve lantern!
+	k.bx("sb.anc.conc", -2.7, y_fl41, 7.1, -2.15, y_fl41 + 2.8, 7.9, 0.02, "b")
+	k.sol_box(-2.7, y_fl41, 7.1, -2.15, y_fl41 + 2.8, 7.9)
+	J.chalk_mark(k, Vector3(-2.14, y_fl41 + 1.35, 7.5), PI * 0.5, 1)
+	var mk1_o := J.lantern(k, Vector3(-1.78, y_fl41 + 0.14, 7.55), 0.0, "flame")
+	z.call("lit", z.call("omni", mk1_o + Vector3(0.0, 0.35, 0.0), Color(1.0, 0.68, 0.32), 2.2, 18.0, {"att": 1.32}), "always")
 
 	# 2d. Outer Ring Floor of Lower Drum 4.1 (r = 15.2..24.8, wedges 7..27: landing apron + Stale Gallery + Refuge Vault + Stone Rib Return!)
 	k.arc("sb.f.ash", Vector2.ZERO, 15.0, r_drum, _wrad(7.0), _wrad(14.0), y_fl41, 0.55, 16, {"under": "sb.scorch"})
@@ -326,8 +375,8 @@ static func build(z: Node3D) -> void:
 			ops.append({"s": p0.distance_to(p1) * 0.5, "w": 3.2, "h": 3.6, "y": y_fl41, "head": "flat"})
 		var wk := "sb.anc.conc" if wi >= 19 else "sb.mud"
 		k.wall(wk, p0, p1, 0.42, y_fl41, y_fl41 + 4.4, ops, {"at": _p2(20.0, _wdeg(wi)), "back": true, "backkey": "sb.scorch"})
-	# Ceiling over the outer ring galleries (y = y_fl41 + 4.4 m)
-	k.arc("sb.scorch", Vector2.ZERO, 15.0, r_drum, _wrad(7.5), _wrad(26.5), y_fl41 + 4.45, 0.35, 32, {"under": "sb.anc.conc", "solid": false})
+	# Ceiling over the outer ring galleries (smooth scorched ceiling underside — NO concrete wall tie-rod holes on ceiling!)
+	k.arc("sb.scorch", Vector2.ZERO, 15.0, r_drum, _wrad(7.5), _wrad(26.5), y_fl41 + 4.45, 0.35, 32, {"under": "sb.scorch", "solid": false})
 
 	# Chalk Rhyme Mark II at the mouth of the Stale Gallery!
 	J.chalk_mark(k, Vector3(-4.2, y_fl41 + 1.40, 17.6), deg_to_rad(140.0), 2)
@@ -344,19 +393,37 @@ static func build(z: Node3D) -> void:
 		{"s": vp0.distance_to(vp1) * 0.5, "w": 2.2, "h": 2.8, "y": y_fl41, "head": "flat"}
 	], {"at": _p2(19.5, _wdeg(16.0)), "back": true, "backkey": "sb.scorch", "revkey": "sb.iron"})
 
-	# Surviving glowing Ancient ceiling strip right over the Refuge Hoard!
-	k.push(k.at(vault_c + Vector3(0.0, 4.05, 0.0), -_wrad(16.0)))
-	k.bx("sb.anc.glow", -0.22, -0.04, -3.2, 0.22, 0.04, 3.2, 0.0)
+	# Surviving glowing Ancient ceiling strip framed inside a recessed metal troffer right over the Refuge Hoard!
+	k.push(k.at(vault_c + Vector3(0.0, 4.18, 0.0), -_wrad(16.0)))
+	k.bx("sb.anc.dark", -0.34, -0.10, -3.38, 0.34, 0.16, 3.38, 0.008)
+	k.bx("sb.anc.glow", -0.22, -0.12, -3.22, 0.22, -0.04, 3.22, 0.0)
 	k.pop()
-	var strip_l: Light3D = z.call("omni", vault_c + Vector3(0.0, 3.45, 0.0), Color(0.56, 0.90, 0.96), 3.6, 15.0, {"shadow": true, "att": 1.30, "name": "SurvivingAncientStrip"})
+	# Soft shadowless cool sea-green glow (no detached circular shadow disc under the table!)
+	var strip_l: Light3D = z.call("omni", vault_c + Vector3(0.0, 3.45, 0.0), Color(0.58, 0.90, 0.96), 3.4, 15.5, {"shadow": false, "att": 1.25, "name": "SurvivingAncientStrip"})
 	z.call("lit", strip_l, "always")
 
-	# Refuge Hoard staging table, strongboxes, refuge crates & stacked barrels!
+	# Rich Gihon Refuge Hoard: staging table, stacked iron-bound bullion strongboxes, supply crates, bean sacks & rolled banners!
 	J.trestle_table(k, vault_c, -_wrad(16.0), 2.4, 1.0, 0.80, "sb.wood.d")
 	J.strongbox(k, _p3(21.4, _wdeg(15.2), y_fl41), -_wrad(15.2), 1.15, 0.64, 0.66)
+	J.strongbox(k, _p3(21.4, _wdeg(15.2), y_fl41 + 0.66), -_wrad(15.2) + 0.12, 0.92, 0.54, 0.52)
 	J.strongbox(k, _p3(21.6, _wdeg(16.9), y_fl41), -_wrad(16.9), 1.05, 0.58, 0.60)
+	J.strongbox(k, _p3(18.0, _wdeg(16.8), y_fl41), -_wrad(16.8) + 0.25, 0.95, 0.56, 0.58)
+	# Stacked wooden refuge supply crates & bronze-banded amphorae / chests lining the vault walls
+	for ci in 4:
+		var cw := 14.7 + float(ci) * 0.85
+		var cp := _p3(22.4, _wdeg(cw), y_fl41)
+		k.push(k.at(cp, -_wrad(cw) + 0.15 * float(ci)))
+		k.bx("sb.timber", -0.48, 0.0, -0.38, 0.48, 0.72, 0.38, 0.01, "b")
+		k.bx("sb.iron", -0.50, 0.14, -0.40, 0.50, 0.20, 0.40, 0.002)
+		k.bx("sb.iron", -0.50, 0.54, -0.40, 0.50, 0.60, 0.40, 0.002)
+		if ci % 2 == 0:
+			k.bx("sb.timber", -0.38, 0.72, -0.32, 0.38, 1.28, 0.32, 0.008, "b")
+		k.sol_box(-0.50, 0.0, -0.40, 0.50, 1.28, 0.40)
+		k.pop()
 	J.bean_sack(k, _p3(17.4, _wdeg(15.0), y_fl41), 0.5)
 	J.bean_sack(k, _p3(17.6, _wdeg(15.5), y_fl41), 1.7)
+	J.bean_sack(k, _p3(17.2, _wdeg(16.2), y_fl41), 2.4)
+	J.rope_coil(k, _p3(18.2, _wdeg(15.3), y_fl41), 0.8, "sb.rope.m")
 
 	# ---- 2f. THE BARRED STONE RIB RETURN DOOR (wedge 18.6: barred from outside, unlatched from inside the Vault!) ----
 	var rb_deg := _wdeg(18.6)
@@ -392,14 +459,12 @@ static func build(z: Node3D) -> void:
 
 	# ================================================================== 3. ATMOSPHERIC LIGHTING & BOUNCE (DARK RUIN DISCIPLINE!)
 	# Subtle pale bounce inside the intact white stack top (contrast against soot outside!)
-	var stack_l: Light3D = z.call("omni", Vector3(0.0, y_br + 2.15, 0.0), Color(0.88, 0.90, 0.94), 1.05, 8.5, {"att": 1.45})
+	var stack_l: Light3D = z.call("omni", Vector3(0.0, y_br + 2.15, 0.0), Color(0.88, 0.90, 0.94), 1.10, 8.5, {"att": 1.45})
 	z.call("lit", stack_l, "always")
-	# Very dim cool-ash shaft spill down from the cellar breach & fire-breached floor hole so silhouettes read in screenshots!
-	var well_l: Light3D = z.call("omni", Vector3(0.0, y_br + 1.4, 15.0), Color(0.95, 0.72, 0.42), 1.35, 19.0, {"att": 1.35})
-	z.call("lit", well_l, "always")
-	var hearth_l: Light3D = z.call("omni", Vector3(0.0, y_fl41 + 4.8, 7.2), Color(0.82, 0.76, 0.68), 1.45, 18.0, {"att": 1.35})
+	# Very dim cool-ash shaft spill down from the fire-breached floor hole + warm-umber abyss bounce so silhouettes read clearly!
+	var hearth_l: Light3D = z.call("omni", Vector3(0.0, y_fl41 + 5.2, 9.5), Color(0.84, 0.74, 0.62), 1.65, 24.0, {"att": 1.32})
 	z.call("lit", hearth_l, "always")
-	var ash_l: Light3D = z.call("omni", Vector3(2.5, y_fl40 + 4.5, 9.5), Color(0.80, 0.74, 0.66), 1.15, 22.0, {"att": 1.40})
+	var ash_l: Light3D = z.call("omni", Vector3(2.5, y_fl40 + 5.0, 9.5), Color(0.82, 0.72, 0.60), 1.45, 24.0, {"att": 1.35})
 	z.call("lit", ash_l, "always")
 
 	# Two clean power-of-two VoxelGI boxes (Upper Drum 4.0 + Lower Drum 4.1)
