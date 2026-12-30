@@ -38,6 +38,8 @@ const TOWN_WORKS_FILES := [
 	"res://xanadu/xa_placed_strongbow_sim.gd",
 	"res://lizardmen/lz_works.gd",
 	"res://lizardmen/lz_town_sim.gd",
+	"res://xanadu/xa_lower_lake_works.gd",
+	"res://xanadu/xa_lower_lake_sim.gd",
 ]
 
 var passed := 0
@@ -403,6 +405,35 @@ func _lizardmen(reg: RefCounted) -> void:
 		not (iron_lz["refused"] as Array).is_empty(), str(iron_lz["refused"]))
 
 
+## Lower Lake towns & pueblos (xanadu/xa_lower_lake_works.gd LINES — Shel-Hīru, Shāh-Isṭabal, Krimsan-Grōbh & shore villages):
+## lacquer tapping/refining/lacquerware (`lacquerware_vale`), royal stud fodder & dairy, glyptodont harness & farriery,
+## cacao garden, reed mats, shore fisheries and bakehouses pass `xanadu`'s gate, while non-vale polities are refused `lacquer_yard`
+func _lower_lake(reg: RefCounted) -> void:
+	var w: Dictionary = (load("res://xanadu/xa_lower_lake_works.gd") as GDScript).get_script_constant_map()
+	var at := {"region": w["POLITY"], "techs": reg.call("techs", w["POLITY"])}
+	var bad: Array = []
+	var a_hand := {}
+	for key: String in w["LINES"]:
+		var got: Dictionary = KTownLines.place(reg, at, w["LINES"][key], w["NAMES"])
+		bad.append_array(got["refused"])
+		for ln: Dictionary in got["lines"]:
+			for g: String in (ln["rc"]["out"] as Dictionary):
+				a_hand[g] = float(ln["rc"]["out"][g]) * float(ln["nominal"]) / float(ln["posts"])
+				if not (w["GOODS"] as Array).has(g) or not (w["PRICE"] as Dictionary).has(g) or not (w["KG_M3"] as Dictionary).has(g):
+					bad.append("%s makes %s" % [key, g])
+			for i: String in (ln["rc"]["in"] as Dictionary):
+				if i != "water" and not Array(i.split("|")).any(func(x: String) -> bool:
+						return (w["GOODS"] as Array).has(x) and (w["PRICE"] as Dictionary).has(x) and (w["KG_M3"] as Dictionary).has(x)):
+					bad.append("%s takes %s" % [key, i])
+	ok("lower lake (shel-hiru, shah-istabal, krimsan-grobh): lacquerware, royal stud dairy, glyptodont tack, fishery and bakehouses pass Xanadu's gate, every good priced and weighed",
+		bad.is_empty(), str(bad))
+	ok("lower lake: Krimsan-Grobh lacquer room crafts lacquerware and shore bakehouses bake 7.0 kg of bread an hour",
+		float(a_hand.get("lacquerware", 0.0)) > 0.02 and near(float(a_hand.get("bread", 0.0)), 7.0, 0.02), str(a_hand))
+	var lac_gu: Dictionary = KTownLines.place(reg, {"region": "guari", "techs": reg.call("techs", "guari")}, w["LINES"]["lacquer_yard"], w["NAMES"])
+	ok("lower lake (neg): Guari without `lacquerware_vale` is refused Krimsan-Grobh's lacquer room",
+		not (lac_gu["refused"] as Array).is_empty(), str(lac_gu["refused"]))
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
 	_loj_twenny(reg)
@@ -417,6 +448,7 @@ func _initialize() -> void:
 	_lightwall(reg)
 	_strongbow(reg)
 	_lizardmen(reg)
+	_lower_lake(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")
 	ok("registry: its own checks pass (ids, loops, held techs, mass, inputs)", bad.is_empty(), "%d: %s" % [bad.size(), str(bad.slice(0, 8))])

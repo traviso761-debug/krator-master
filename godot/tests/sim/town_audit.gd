@@ -47,6 +47,12 @@ const ADAPTERS := {
 	"strongbow": "res://tests/sim/adapters/strongbow.gd",
 	"tuatara": "res://tests/sim/adapters/tuatara.gd",
 	"komodo": "res://tests/sim/adapters/komodo.gd",
+	"shel_hiru": "res://tests/sim/adapters/shel_hiru.gd",
+	"shel-hirw": "res://tests/sim/adapters/shel_hiru.gd",
+	"shah_istabal": "res://tests/sim/adapters/shah_istabal.gd",
+	"shahi-istabal": "res://tests/sim/adapters/shah_istabal.gd",
+	"krimsan_grobh": "res://tests/sim/adapters/krimsan_grobh.gd",
+	"timbar": "res://tests/sim/adapters/krimsan_grobh.gd",
 }
 const RULES := ["P1 pace", "H1 day fixed", "H2 two clocks", "C1 teleport", "C6a stuck walking", "C6b walking share", "C7 work",
 	"C8 off bed", "C8 housed past beds", "C9 meals", "C10 seats", "C11 stacked", "I1 lost", "I2 teleport", "I3 used remote",

@@ -102,8 +102,8 @@ func _phase_setup() -> void:
 		return
 	var vs: Array = lvm.get("villages") as Array
 	var laid: Dictionary = lvm.get("laid")
-	var want_n := int(laid.get("count", 8))
-	ok("all Lower Lake settlements loaded (%d >= 8)" % want_n, want_n >= 8 and vs.size() == want_n, "count=%d" % vs.size())
+	var want_n := int(laid.get("count", 10))
+	ok("all 10 Lower Lake settlements loaded (%d == 10)" % want_n, want_n == 10 and vs.size() == 10, "count=%d" % vs.size())
 	ok("wet_hits == 0 in laid data", int(laid.get("wet_hits", -1)) == 0, "wet_hits=%d" % int(laid.get("wet_hits", -1)))
 	ok("all %d settlement cut_records registered" % want_n, (lvm.get("cut_records") as Array).size() == want_n)
 
@@ -131,7 +131,7 @@ func _phase_setup() -> void:
 	ok("negative: 'Lake village · Phisharī' absent when lower_villages_mount is null", _has_view(pois_off, "Lake village · Phisharī").is_empty())
 
 	var lods_n := int((lvm.get("stats") as Dictionary).get("lods_loaded", 0))
-	ok("horizon LOD meshes loaded (>= 8)", lods_n >= 8, "lods=%d/%d" % [lods_n, want_n])
+	ok("horizon LOD meshes loaded (10/10)", lods_n == 10, "lods=%d/%d" % [lods_n, want_n])
 
 	# Mount all settlements cleanly (drop_r huge during test so _process does not drop them)
 	for V_v: Variant in vs:
@@ -183,4 +183,16 @@ func _phase_mount() -> void:
 	ok("moored boats placed", boats_tot >= 15, "boats=%d" % boats_tot)
 	ok("0 ConcavePolygonShape3D trimesh colliders", tri_tot == 0, "trimesh=%d" % tri_tot)
 	ok("0 untextured opaque StandardMaterial3D surfaces", untex_tot == 0, "untex=%d" % untex_tot)
-	ok("all loaded horizon LOD meshes hidden while mounted", lod_hidden == lod_present and lod_present >= 8, "hidden=%d/%d" % [lod_hidden, lod_present])
+	ok("all loaded horizon LOD meshes hidden while mounted", lod_hidden == lod_present and lod_present == 10, "hidden=%d/%d" % [lod_hidden, lod_present])
+
+	# Tick all mounted Lower Lake sims once on the open world and verify Shel-Hīru, Shāh-Isṭabal & Krimsan-Grōbh
+	lvm.call("tick", 0.25, 30.0, 11.0, Vector3.ZERO)
+	for vkey: String in ["shel-hirw", "shahi-istabal", "timbar"]:
+		var V_t: Dictionary = lvm.call("village_of", vkey)
+		var sm: Node = V_t.get("sim")
+		var cits_n := (sm.get("citizens") as Array).size() if sm != null else 0
+		var led_ok := bool((sm.call("get_ledger_report") as Dictionary).get("ok", false)) if sm != null else false
+		var mon_ok := ((sm.get("kmoney") as RefCounted).call("check") as Array).is_empty() if sm != null else false
+		ok("%s embodied open-world sim live, balanced & solvent" % vkey,
+			sm != null and cits_n >= 120 and led_ok and mon_ok,
+			"citizens=%d ledger=%s money=%s" % [cits_n, led_ok, mon_ok])

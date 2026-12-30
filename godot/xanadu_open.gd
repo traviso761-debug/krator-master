@@ -1613,6 +1613,17 @@ func _nearest_mounted_sim() -> Node:
 			if d_p < bd:
 				bd = d_p
 				best = ps
+	if lower_villages_mount != null:
+		for LV_v: Variant in (lower_villages_mount.get("villages") as Array):
+			var LV: Dictionary = LV_v
+			var lvs := LV.get("sim") as Node
+			var lvnd := LV.get("node") as Node3D
+			if lvs == null or not is_instance_valid(lvs) or lvnd == null or not is_instance_valid(lvnd) or not lvs.has_method("shop_record"):
+				continue
+			var d_lv := lvnd.global_position.distance_to(cp)
+			if d_lv < bd:
+				bd = d_lv
+				best = lvs
 	return best if best != null else sim
 
 
@@ -1993,6 +2004,8 @@ func _process(dt: float) -> void:
 		tuatara_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if komodo_mount != null:
 		komodo_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if lower_villages_mount != null:
+		lower_villages_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if longsong_mount != null:
 		longsong_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position,
 			KInteriorsLight.sun_up(sky.sun))
