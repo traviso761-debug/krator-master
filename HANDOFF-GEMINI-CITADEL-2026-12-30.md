@@ -55,23 +55,25 @@ cd godot/citadel/tools && CITADEL_RAW=<raw> python3 make_walk.py && CITADEL_RAW=
 python3 godot/citadel/tools/all_tests.py ways week
 ```
 
-## 4. Tests: where they stand
+## 4. Tests: where they stand (30 December, on the state that is in the repo)
 
-| Test | Last run | Result | Since then |
-|---|---|---|---|
-| compile (370 scripts and shaders) | 30 Dec | all | |
-| plan | 30 Dec | 33 passed, 0 failed | |
-| words | 29 Dec, evening | 34, 0 | mirrors and road (no words changed) |
-| ways, and the simulation on paper | 29 Dec, evening | 5, 0 and 11, 0 | |
-| walk | 29 Dec, night | 5, 0 | **two checks added and never run**: a body on each of the 194 places of the list, and the list and map clicked for real; a day's changes to rooms |
-| hill | 29 Dec, noon | 11, 1 | the failure was the test's own and is corrected; the crossing, the crops and the eastern road changed |
-| doors, hand | 29 Dec, night | 13, 0 and 35, 0 | a day's changes to rooms |
-| mount (the seam) | 29 Dec, night | 28, 0 | one check added |
-| sound | 28 Dec | 39, 0 | the town's people, new falls of water |
-| the full week | 28 Dec | 20, 1 | a missing line of talk, since written |
-| town audit | 27 Dec | 25, 0 | |
+| Test | Result |
+|---|---|
+| compile (370 scripts and shaders) | all |
+| plan | 33 passed, 0 failed |
+| words (every note, every thing) | 34, 0 |
+| hill (roads, waters, steps, crops, the town's people) | 12, 0 |
+| walk (floors, rails, links, 1,495 things within reach, 189 places) | 6, 1: of the 189 places one stood in a pier of the Dome (`dome.hall`); it has been moved, and the test has to say so once more |
+| ways (the walk graph against the solids) | 5, 0 |
+| doors | 13, 0 |
+| hand (use, read, open, take) | 35, 0 |
+| mount (the seam with the open world, against a stand-in) | 29, 0 |
+| sound | 39, 0 |
+| the full week, 333 people | 24, 0 |
+| town audit, seven days | 25, 0 |
 
-`python3 godot/citadel/tools/all_tests.py` runs them all. Do that first.
+`python3 godot/citadel/tools/all_tests.py` runs them all, two at a time (about 17 minutes on four cores), and prints what failed; with names it runs only those, `--help` lists them. They are not in the
+nightly list of `tools/test_all.py`. A test of one zone (`--zones=dome`) says "no way leads there" of every room, because the way in is through the rest of the house.
 
 ## 5. Changed in code, not yet seen in a picture: look at these first
 
@@ -160,5 +162,5 @@ white in mourning); the narrator of all the notes, a valuer from the pawn-house 
 
 **Corrections to what I told you on the way:** the hill has eleven banks, not ten. The small door to the Sultan's lattice was never blocked; my measurement took its closed leaf for a wall. The
 company at the gate is the Gate Company, not one "of the parasol". 333 people live and work here, not 303. The octagon went from 5,428 to 3,624 draw calls, not from 11,300. The kitchen's "dead
-grill" was a black cloth with thirty-one knives that one could not see. Two people do turn the great wheel with a hand on the rail. That all places in the list can be stood on was proved for the old ones; 85 have
-been moved since. The "brick-like steps" in the southern hill were my own sampling, not your data.
+grill" was a black cloth with thirty-one knives that one could not see. Two people do turn the great wheel with a hand on the rail. That all places in the list can be stood on
+was not so: when it was tested at last, two of the 189 (the Room of Tea, the Hall of Feasts) were wrong, and have been moved. The "brick-like steps" in the southern hill were my own sampling, not your data.
