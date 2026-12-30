@@ -165,7 +165,7 @@ static func join(begun: Dictionary, mid: Dictionary, to: Vector3, yaws: Array) -
 				break
 			for y: float in yaws:
 				var w: Dictionary = between(_flat(at[i]), yaw[i], _flat(to), y)
-				var cost: float = float(w["len"]) + SPARE * (cum[-1] - cum[i])
+				var cost: float = float(w["len"]) + SPARE * (cum[-1] - cum[i]) + (2.5 if cos(y - yaw[i]) < 0.0 else 0.0)
 				if cost < least:
 					least = cost
 					turn_in = w
