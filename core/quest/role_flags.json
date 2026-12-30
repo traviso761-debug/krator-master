@@ -1,0 +1,178 @@
+[
+  {
+    "id": "origin.fulcrum_sibling",
+    "kind": "origin",
+    "title": "Sibling of Fulcrum",
+    "summary": "PC backstory origin: raised beside the arcology's Steward-line; Sanctum attendants recognize the family tie.",
+    "source": {"origin": "fulcrum_sibling"},
+    "sites": ["fulcrum-sanctum"],
+    "default": false,
+    "mutually_exclusive_with": ["origin.xanadu_noble", "origin.lake_boatman", "origin.glazier_apprentice", "origin.wibhar_weaver", "origin.qori_mason"],
+    "refs": ["docs/xanadu-landmark-plans/spec_core_quest_role_flags.md"]
+  },
+  {
+    "id": "quest.strongbow_messenger",
+    "kind": "quest",
+    "title": "Strongbow's Sworn Messenger",
+    "summary": "Conferred when carrying a sealed dispatch from Strongbow's garrison or banner-office.",
+    "source": {"quest_id": "q-strongbow-dispatch", "status": ["active", "done"], "min_step": 0},
+    "sites": ["strongbow", "gihon-forbidden-mint", "lightwall-glazier-temple", "sekrid-crimson-monastery"],
+    "default": false,
+    "refs": ["godot/xanadu/xa_strongbow_mount.gd", "docs/xanadu-landmark-plans/spec_core_quest_role_flags.md"]
+  },
+  {
+    "id": "origin.xanadu_noble",
+    "kind": "origin",
+    "title": "House of the Sultanate",
+    "summary": "PC backstory origin: recognized member of a noble Xanadui house entitled to aristocratic salons and court audiences.",
+    "source": {"origin": "xanadu_noble"},
+    "sites": ["gihon-forbidden-mint", "maiti-phauntan-bathhouse", "gardans-brait-megalith", "wibhar-silk-guildhall", "pher-fairground", "qoqo-confectionery", "orchard-ciderhouse"],
+    "default": false,
+    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.lake_boatman", "origin.glazier_apprentice", "origin.wibhar_weaver", "origin.qori_mason"],
+    "refs": ["docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md", "docs/xanadu-landmark-plans/plan_maiti_phauntan_bathhouse.md"]
+  },
+  {
+    "id": "origin.glazier_apprentice",
+    "kind": "origin",
+    "title": "Glazier Kiln-Initiate",
+    "summary": "PC backstory origin: trained in Tungang-Xanadu optical glassmaking and prism-sighting.",
+    "source": {"origin": "glazier_apprentice"},
+    "sites": ["lightwall-glazier-temple", "gardans-brait-megalith"],
+    "default": false,
+    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.lake_boatman", "origin.wibhar_weaver", "origin.qori_mason"],
+    "refs": ["docs/xanadu-landmark-plans/plan_lightwall_glazier_temple.md", "docs/xanadu-landmark-plans/plan_gardans_brait_megalith_shrine.md"]
+  },
+  {
+    "id": "origin.lake_boatman",
+    "kind": "origin",
+    "title": "Lake Erehwon Oarsman",
+    "summary": "PC backstory origin: seasoned launch crew from the Ring-and-Lake ferries.",
+    "source": {"origin": "lake_boatman"},
+    "sites": ["landing-dockyards", "sinyuas-rilz-reed-shrine"],
+    "default": false,
+    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.glazier_apprentice", "origin.wibhar_weaver", "origin.qori_mason"],
+    "refs": ["docs/xanadu-landmark-plans/plan_landing_dockyards.md"]
+  },
+  {
+    "id": "origin.wibhar_weaver",
+    "kind": "origin",
+    "title": "Wibhar Silk-Loom Journeyman",
+    "summary": "PC backstory origin: sworn journeyman of the Wibhar Silk Weaver & Clothier's Guild.",
+    "source": {"origin": "wibhar_weaver"},
+    "sites": ["wibhar-silk-guildhall"],
+    "default": false,
+    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.glazier_apprentice", "origin.lake_boatman", "origin.qori_mason"],
+    "refs": ["docs/xanadu-landmark-plans/plan_wibhar_silk_guildhall.md"]
+  },
+  {
+    "id": "origin.qori_mason",
+    "kind": "origin",
+    "title": "Qori Quarry Sculptor",
+    "summary": "PC backstory origin: trained basalt carver of Qori's sculptors' colony.",
+    "source": {"origin": "qori_mason"},
+    "sites": ["qori-quarry-colony"],
+    "default": false,
+    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.glazier_apprentice", "origin.lake_boatman", "origin.wibhar_weaver"],
+    "refs": ["docs/xanadu-landmark-plans/plan_qori_quarry_colony.md"]
+  },
+  {
+    "id": "quest.gihon_heir_summons",
+    "kind": "quest",
+    "title": "Heir's Palace Summons",
+    "summary": "Conferred by receiving a sealed audience warrant from the Sultan's Heir at Gihon.",
+    "source": {"quest_id": "q-gihon-heir-summons", "status": ["active", "done"], "min_step": 0},
+    "sites": ["gihon-forbidden-mint", "maiti-phauntan-bathhouse", "gardans-brait-megalith", "wibhar-silk-guildhall", "landing-dockyards"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md"]
+  },
+  {
+    "id": "quest.gihon_mint_auditor",
+    "kind": "quest",
+    "title": "Imperial Mint Assay Warrant",
+    "summary": "Conferred when commissioned to audit silver bullion purity and die tallies inside the Gihon Mint.",
+    "source": {"quest_id": "q-gihon-mint-audit", "status": ["active", "done"], "min_step": 0},
+    "sites": ["gihon-forbidden-mint"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md"]
+  },
+  {
+    "id": "event.gihon_mint_seal_verified",
+    "kind": "event",
+    "title": "Assayer's Countermark Verified",
+    "summary": "Earned in-world by balancing the Assay Hall bullion scales and striking a verified test planchet.",
+    "source": {"event": "gihon_mint_seal_verified"},
+    "sites": ["gihon-forbidden-mint"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md"]
+  },
+  {
+    "id": "event.gihon_mint_fugitive",
+    "kind": "event",
+    "title": "Mint Precinct Violator",
+    "summary": "Conferred if caught tampering with bullion dies or unsealed coin chests inside Gihon's Forbidden City.",
+    "source": {"event": "gihon_mint_fugitive"},
+    "sites": ["gihon-forbidden-mint"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md"]
+  },
+  {
+    "id": "quest.landing_harbor_manifest",
+    "kind": "quest",
+    "title": "Landing Customs Manifest",
+    "summary": "Conferred by carrying a sealed harbor bullion/cargo manifest from The Landing dockyards.",
+    "source": {"quest_id": "q-landing-manifest", "status": ["active", "done"], "min_step": 0},
+    "sites": ["landing-dockyards", "gihon-forbidden-mint"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_landing_dockyards.md"]
+  },
+  {
+    "id": "quest.maiti_noble_invitation",
+    "kind": "quest",
+    "title": "Maiti-Phauntan Retreat Pass",
+    "summary": "Conferred by an aristocratic guest invitation to the upper sinter-terrace thermal suites.",
+    "source": {"quest_id": "q-maiti-retreat-pass", "status": ["active", "done"], "min_step": 0},
+    "sites": ["maiti-phauntan-bathhouse"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_maiti_phauntan_bathhouse.md"]
+  },
+  {
+    "id": "event.orchard_laureate",
+    "kind": "event",
+    "title": "Orchard Pomegranate Laureate",
+    "summary": "Earned in-world by winning a 3-round -sin/-se Xanadui poetry duel at Orchard Ciderhouse.",
+    "source": {"event": "orchard_won_poetry_duel"},
+    "sites": ["orchard-ciderhouse", "maiti-phauntan-bathhouse", "gihon-forbidden-mint", "wibhar-silk-guildhall"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_orchard_ciderhouse.md"]
+  },
+  {
+    "id": "quest.gardans_station_watcher",
+    "kind": "quest",
+    "title": "Shrine Ephemeris Watcher",
+    "summary": "Conferred by accepting the Senior Keeper's request to log a live overhead Station transit across the Triplets.",
+    "source": {"quest_id": "q-gardans-station-log", "status": ["active", "done"], "min_step": 0},
+    "sites": ["gardans-brait-megalith"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_gardans_brait_megalith_shrine.md"]
+  },
+  {
+    "id": "event.gardans_water_arbitrator",
+    "kind": "event",
+    "title": "Spring-Head Weir Arbitrator",
+    "summary": "Earned in-world by physically shifting the bronze Spring-Head Rill Water-Weir Gate at Gardans-Brait.",
+    "source": {"event": "gardans_water_weir_shifted"},
+    "sites": ["gardans-brait-megalith"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_gardans_brait_megalith_shrine.md"]
+  },
+  {
+    "id": "event.devisers_proven_ally",
+    "kind": "event",
+    "title": "Rare Devisers Proven Ally",
+    "summary": "Earned in-world by proving loyalty to the Rare Devisers guild in Erewhon.",
+    "source": {"event": "devisers_proven_ally"},
+    "sites": ["rare-devisers-quarter", "sekrid-crimson-monastery"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_sekrid_crimson_monastery.md"]
+  }
+]

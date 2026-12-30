@@ -1,0 +1,52 @@
+[
+  {
+    "gate_id": "gardans.station_ephemeris_gloss",
+    "site": "gardans-brait-megalith",
+    "target_npc_or_prop": "npc:senior_keeper",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.gardans_station_watcher", "origin.glazier_apprentice"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "keeper_ephemeris_watcher",
+      "unlocks_activities": ["meridian_alidade_sighting", "station_transit_log"],
+      "unlocks_doors": ["keeper_ephemeris_study"]
+    },
+    "fallback": {
+      "dialogue_key": "keeper_generic_traveler",
+      "behavior": "Reverent generic explanation of the three standing stones for passing orchard travelers; study and alidade log remain private."
+    }
+  },
+  {
+    "gate_id": "gardans.villa_coded_letter",
+    "site": "gardans-brait-megalith",
+    "target_npc_or_prop": "npc:villa_steward",
+    "category": "dialogue_and_activity",
+    "requires_any": ["origin.xanadu_noble", "quest.gihon_heir_summons"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "steward_noble_correspondence",
+      "unlocks_activities": ["villa_samovar_coded_letter"],
+      "unlocks_doors": ["villa_private_loggia"]
+    },
+    "fallback": {
+      "dialogue_key": "steward_generic_traveler",
+      "behavior": "Polite gardener small talk about apricots, bees, and seasonal irrigation; coded Heir correspondence remains sealed."
+    }
+  },
+  {
+    "gate_id": "gardans.water_weir_reaction",
+    "site": "gardans-brait-megalith",
+    "target_npc_or_prop": "npc:orchard_villager",
+    "category": "dialogue",
+    "requires_all": ["event.gardans_water_arbitrator"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "villager_weir_shifted_reaction",
+      "unlocks_activities": []
+    },
+    "fallback": {
+      "dialogue_key": "villager_generic_orchard",
+      "behavior": "Baseline generic remarks on dry-season rills, apricot harvest, and the overhead Station's glow."
+    }
+  }
+]

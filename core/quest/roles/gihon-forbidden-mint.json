@@ -1,0 +1,52 @@
+[
+  {
+    "gate_id": "gihon.heir_private_audience",
+    "site": "gihon-forbidden-mint",
+    "target_npc_or_prop": "npc:heir_chamberlain",
+    "category": "dialogue_and_activity",
+    "requires_any": ["origin.xanadu_noble", "quest.gihon_heir_summons", "event.orchard_laureate", "event.gihon_mint_seal_verified"],
+    "forbids": ["event.gihon_mint_fugitive"],
+    "when_active": {
+      "dialogue_key": "chamberlain_audience_grant",
+      "unlocks_activities": ["heir_pavilion_audience", "privy_court_briefing"],
+      "unlocks_doors": ["heir_inner_screen"]
+    },
+    "fallback": {
+      "dialogue_key": "chamberlain_generic_traveler",
+      "behavior": "Ceremonial polite dismissal directing ordinary travelers to the public Mint Assay Court and outer bazaar."
+    }
+  },
+  {
+    "gate_id": "gihon.mint_bullion_audit",
+    "site": "gihon-forbidden-mint",
+    "target_npc_or_prop": "npc:master_assayer",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.gihon_mint_auditor", "quest.landing_harbor_manifest"],
+    "forbids": ["event.gihon_mint_fugitive"],
+    "when_active": {
+      "dialogue_key": "assayer_bullion_audit",
+      "unlocks_activities": ["bullion_vault_ledger", "test_planchet_strike"],
+      "unlocks_doors": ["bullion_vault_grille"]
+    },
+    "fallback": {
+      "dialogue_key": "assayer_generic_visitor",
+      "behavior": "Generic Mint guard reminder that bullion vaults are sealed; ordinary visitors use the public coin-exchange counter."
+    }
+  },
+  {
+    "gate_id": "gihon.askari_garrison_dispatch",
+    "site": "gihon-forbidden-mint",
+    "target_npc_or_prop": "npc:garrison_captain",
+    "category": "dialogue",
+    "requires_all": ["quest.strongbow_messenger"],
+    "forbids": ["event.gihon_mint_fugitive"],
+    "when_active": {
+      "dialogue_key": "captain_strongbow_dispatch",
+      "unlocks_activities": ["garrison_seal_handover"]
+    },
+    "fallback": {
+      "dialogue_key": "captain_generic_gate_check",
+      "behavior": "Standard outer-gate askari greeting and road-safety reminder for unflagged passersby."
+    }
+  }
+]
