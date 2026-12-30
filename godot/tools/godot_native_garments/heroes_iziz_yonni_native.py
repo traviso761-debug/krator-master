@@ -807,16 +807,28 @@ def build_yonni_maiden_for_sex(s: str) -> List[Dict[str, Any]]:
         with_tassets=True,
         tasset_paint=p_gold,
     )
-    items.append(_c(cid, f"yom_{s}_maiden_tassets", "Layered Solar-Gold Scale Tassets & Ivory-Plum Pleated Skirt", "legs", tr_l + skirts, legged=True))
+    tassets_ent = _c(cid, f"yom_{s}_maiden_tassets", "Layered Solar-Gold Scale Tassets & Ivory-Plum Pleated Skirt", "legs", tr_l + skirts, legged=True)
+    items.append(tassets_ent)
     items.append(_c(cid, f"yom_{s}_maiden_sabatons", "Laminar Gold Greaves & Amethyst-Plum War-Sabatons", "feet", bt_f))
 
     # --- BACK: Floor-Sweeping Gold-Brocade & Deep Amethyst-Plum Royal War-Cloak (#4 & #1) ---
+    # Clear both `torso_ent` and `tassets_ent` via `natural_drape=True` with `cloth = None` (`KCharCape` sheet sim,
+    # whose 4 mm backstop keeps the cloak outside her golden scale skirt while eliminating the 1.57 m cumulative flare).
+    maiden_cape = lib.dorsal_cloth_cape(
+        f"yom_{s}_maiden_cloak",
+        torso_ent,
+        p_brocade,
+        z_hem=core.ANKLE + 0.04,
+        under_ents=[tassets_ent],
+        natural_drape=True,
+    )
+    maiden_cape[0].cloth = None
     items.append(_c(
         cid,
         f"yom_{s}_maiden_cloak",
         "Floor-Sweeping Solar-Gold & Amethyst-Plum Dyad War-Cloak",
         "back",
-        lib.dorsal_cloth_cape(f"yom_{s}_maiden_cloak", torso_ent, p_brocade, z_hem=core.ANKLE + 0.04),
+        maiden_cape,
     ))
     return items
 

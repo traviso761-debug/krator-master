@@ -726,7 +726,15 @@ def dorsal_pack_pad(
     return pad, outer_center
 
 
-def dorsal_cloth_cape(gid: str, torso_ent: Optional[Dict[str, Any]], paint_cape: Any, z_hem: Optional[float] = None) -> List[Part]:
+def dorsal_cloth_cape(
+    gid: str,
+    torso_ent: Optional[Dict[str, Any]],
+    paint_cape: Any,
+    z_hem: Optional[float] = None,
+    *,
+    under_ents: Optional[Sequence[Dict[str, Any]]] = None,
+    natural_drape: bool = False,
+) -> List[Part]:
     """Scapula-clear monotonic posterior cloth cape (`slot='back'`, `<36mm` Gate 5B, Gate 5D clean)."""
     zb = float(z_hem) if z_hem is not None else (core.KNEE + 0.05)
     pt = cape(f"{gid}_cape", zb, paint_cape, ease=0.024, flare=0.11, rows=28, n=38, stiff=0.88, back_push=0.0)
@@ -734,68 +742,169 @@ def dorsal_cloth_cape(gid: str, torso_ent: Optional[Dict[str, Any]], paint_cape:
     z_sh_lo = core.SHOULDER - 0.180
     z_cr = core.CROTCH
 
-    if torso_ent is not None and "glb" in torso_ent:
-        tglb = GODOT_CHAR_DIR / torso_ent["glb"]
-        if tglb.exists():
-            tj, tb = glbio.read_glb(tglb.read_bytes())
-            pr_t = tj["meshes"][0]["primitives"][0]
-            Pt = arms2.from_gl(glbio.accessor(tj, tb, pr_t["attributes"]["POSITION"]).astype(np.float64))
-            Tt = glbio.accessor(tj, tb, pr_t["indices"]).reshape(-1, 3)
-            va, vb, vc = Pt[Tt[:, 0]], Pt[Tt[:, 1]], Pt[Tt[:, 2]]
-            t_surf = np.vstack([Pt, (va + vb + vc) / 3.0, 0.5 * (va + vb), 0.5 * (vb + vc), 0.5 * (vc + va)])
-            tb_pts = t_surf[(t_surf[:, 1] > 0.035) & (np.abs(t_surf[:, 0]) <= 0.155)]
-            if len(tb_pts):
-                for k in range(R_p):
-                    z_r = float(pt.P[k, :, 2].mean())
-                    w_top_keep = float(np.clip((core.SHOULDER - 0.014 - z_r) / 0.014, 0.0, 1.0))
-                    if w_top_keep > 0.02 and z_r >= z_sh_lo - 0.015:
-                        w_lo = 1.0 if z_r >= z_sh_lo else max(0.0, (z_r - (z_sh_lo - 0.015)) / 0.015)
-                        w_u = w_top_keep * w_lo
-                        y_row = pt.P[k, :, 1].copy()
-                        for j in range(C_p):
-                            px, py, pz = float(pt.P[k, j, 0]), float(pt.P[k, j, 1]), float(pt.P[k, j, 2])
-                            near_tb = tb_pts[(np.abs(tb_pts[:, 0] - px) <= 0.020) & (np.abs(tb_pts[:, 2] - pz) <= 0.016)]
-                            if len(near_tb):
-                                y_tb = float(np.percentile(near_tb[:, 1], 95))
-                                y_row[j] = (1.0 - w_u) * py + w_u * (y_tb + 0.0085)
-                        if C_p >= 6:
-                            y_sm = y_row.copy()
-                            y_sm[1:-1] = 0.60 * y_row[1:-1] + 0.20 * (y_row[:-2] + y_row[2:])
-                            y_row = y_sm
-                        pt.P[k, :, 1] = y_row
+    if natural_drape:
+        # Optional natural vertical drape & full-height under-garment clearance (gated behind `natural_drape=True` so the
+        # other ~70 callers of `dorsal_cloth_cape` keep their exact existing geometry):
+        # 1. Resamples `R_p` to <= 34 rows so `KCharCape` (`kchar_cape.gd:110`, which rejects `vl.size() > 48`) simulates
+        #    full-length capes as live 2D Verlet cloth sheets instead of leaving `52..56`-row grids frozen as boards.
+        # 2. Clears both `torso_ent` and any `under_ents` (e.g. tassets / scale skirts) down the entire back.
+        # 3. Anchors below-crotch flare to `y_at_cr` rather than cumulatively adding `0.088 * t_low` onto `pt.P[k - 1]`
+        #    every row (which otherwise compounds to 1.5-1.6 m behind ankle-length cloaks).
+        if R_p > 34:
+            t_src = np.linspace(0.0, 1.0, R_p)
+            t_dst = np.linspace(0.0, 1.0, 34)
+            P_res = np.zeros((34, C_p, 3), dtype=pt.P.dtype)
+            for cj in range(C_p):
+                for ax_i in range(3):
+                    P_res[:, cj, ax_i] = np.interp(t_dst, t_src, pt.P[:, cj, ax_i])
+            pt.P = P_res
+            if isinstance(getattr(pt, "groups", None), list) and len(pt.groups) == R_p:
+                idx_g = np.clip(np.rint(t_dst * (R_p - 1)).astype(int), 0, R_p - 1)
+                pt.groups = [pt.groups[int(ii)] for ii in idx_g]
+            R_p = 34
 
-    for k in range(2, R_p):
-        z_r = float(pt.P[k, :, 2].mean())
-        if z_sh_lo < z_r <= core.SHOULDER - 0.040:
-            dz_k = max(0.015, float(pt.P[k - 1, :, 2].mean()) - z_r)
-            mid_step = 0.145 * dz_k
-            for j in range(C_p):
-                ax = abs(float(pt.P[k, j, 0]))
-                max_in = mid_step if ax <= 0.082 else (mid_step + 0.012 * min(1.0, (ax - 0.082) / 0.040))
-                if pt.P[k, j, 1] < pt.P[k - 1, j, 1] - max_in:
-                    pt.P[k, j, 1] = pt.P[k - 1, j, 1] - max_in
+        surf_chunks: List[np.ndarray] = []
+        for ent_u in ([torso_ent] + list(under_ents or [])):
+            if ent_u is None or "glb" not in ent_u:
+                continue
+            uglb = GODOT_CHAR_DIR / ent_u["glb"]
+            if not uglb.exists():
+                continue
+            uj, ub = glbio.read_glb(uglb.read_bytes())
+            pr_u = uj["meshes"][0]["primitives"][0]
+            Pu = arms2.from_gl(glbio.accessor(uj, ub, pr_u["attributes"]["POSITION"]).astype(np.float64))
+            Tu = glbio.accessor(uj, ub, pr_u["indices"]).reshape(-1, 3)
+            va, vb, vc = Pu[Tu[:, 0]], Pu[Tu[:, 1]], Pu[Tu[:, 2]]
+            u_surf = np.vstack([Pu, (va + vb + vc) / 3.0, 0.5 * (va + vb), 0.5 * (vb + vc), 0.5 * (vc + va)])
+            rear_u = u_surf[u_surf[:, 1] > 0.020]
+            if len(rear_u):
+                surf_chunks.append(rear_u)
 
-    glute_m = (np.abs(core.CO[:, 0]) <= 0.14) & (np.abs(core.CO[:, 2] - z_cr) <= 0.045) & (core.CO[:, 1] > 0.04)
-    y_glute = float(core.CO[glute_m, 1].max()) if glute_m.any() else 0.140
-    y_target_cr = y_glute + 0.086
-    k_anchor = 0
-    for k in range(R_p):
-        if float(pt.P[k, :, 2].mean()) >= z_sh_lo:
-            k_anchor = k
-    y_anchor = pt.P[k_anchor, :, 1].copy()
-    z_anchor = float(pt.P[k_anchor, :, 2].mean())
+        if surf_chunks:
+            tb_all = np.vstack(surf_chunks)
+            tb_tree = cKDTree(tb_all[:, [0, 2]])
+            extra_low = 0.010 if under_ents else 0.0
+            for k in range(1, R_p):
+                z_r = float(pt.P[k, :, 2].mean())
+                w_top_keep = float(np.clip((core.SHOULDER - 0.014 - z_r) / 0.016, 0.0, 1.0))
+                if w_top_keep <= 0.02:
+                    continue
+                y_row = pt.P[k, :, 1].copy()
+                y_req_floor = pt.P[k, :, 1].copy()
+                for j in range(C_p):
+                    px, py, pz = float(pt.P[k, j, 0]), float(pt.P[k, j, 1]), float(pt.P[k, j, 2])
+                    d_n, i_n = tb_tree.query([px, pz], k=min(32, len(tb_all)))
+                    near_idx = np.atleast_1d(i_n)[np.atleast_1d(d_n) <= 0.040]
+                    if len(near_idx):
+                        pad_y = 0.011 + (0.016 + extra_low) * min(1.0, max(0.0, (core.SHOULDER - 0.040 - pz) / 0.42))
+                        y_tb = float(np.percentile(tb_all[near_idx, 1], 97)) + pad_y
+                        y_target = (1.0 - w_top_keep) * py + w_top_keep * y_tb
+                        if y_target > y_row[j]:
+                            y_row[j] = y_target
+                            y_req_floor[j] = y_target - 0.002
+                if C_p >= 6:
+                    for _ in range(2):
+                        y_sm = y_row.copy()
+                        y_sm[1:-1] = 0.60 * y_row[1:-1] + 0.20 * (y_row[:-2] + y_row[2:])
+                        y_row = np.maximum(y_sm, y_req_floor)
+                pt.P[k, :, 1] = y_row
 
-    for k in range(k_anchor + 1, R_p):
-        z_r = float(pt.P[k, :, 2].mean())
-        if z_r >= z_cr:
-            t_mid = float(np.clip((z_anchor - z_r) / max(z_anchor - z_cr, 1e-6), 0.0, 1.0))
-            y_ramp = y_anchor + np.maximum(0.032, y_target_cr - y_anchor) * (t_mid ** 1.08)
-            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_ramp)
-        else:
-            t_low = min(1.0, (z_cr - z_r) / 0.65)
-            y_cr_row = np.maximum(pt.P[k - 1, :, 1], y_target_cr)
-            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_cr_row + 0.088 * t_low)
-        pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], pt.P[k - 1, :, 1] + 0.0022)
+        for k in range(2, R_p):
+            z_r = float(pt.P[k, :, 2].mean())
+            if z_sh_lo < z_r <= core.SHOULDER - 0.040:
+                dz_k = max(0.015, float(pt.P[k - 1, :, 2].mean()) - z_r)
+                mid_step = 0.145 * dz_k
+                for j in range(C_p):
+                    ax = abs(float(pt.P[k, j, 0]))
+                    max_in = mid_step if ax <= 0.082 else (mid_step + 0.012 * min(1.0, (ax - 0.082) / 0.040))
+                    if pt.P[k, j, 1] < pt.P[k - 1, j, 1] - max_in:
+                        pt.P[k, j, 1] = pt.P[k - 1, j, 1] - max_in
+
+        glute_m = (np.abs(core.CO[:, 0]) <= 0.14) & (np.abs(core.CO[:, 2] - z_cr) <= 0.045) & (core.CO[:, 1] > 0.04)
+        y_glute = float(core.CO[glute_m, 1].max()) if glute_m.any() else 0.140
+        y_target_cr = y_glute + 0.032
+        k_anchor = 0
+        for k in range(R_p):
+            if float(pt.P[k, :, 2].mean()) >= z_sh_lo:
+                k_anchor = k
+        y_anchor = pt.P[k_anchor, :, 1].copy()
+        z_anchor = float(pt.P[k_anchor, :, 2].mean())
+        y_at_cr = np.maximum(y_anchor, y_target_cr)
+
+        for k in range(k_anchor + 1, R_p):
+            z_r = float(pt.P[k, :, 2].mean())
+            if z_r >= z_cr:
+                t_mid = float(np.clip((z_anchor - z_r) / max(z_anchor - z_cr, 1e-6), 0.0, 1.0))
+                y_ramp = y_anchor + np.maximum(0.016, y_target_cr - y_anchor) * (t_mid ** 1.05)
+                pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_ramp)
+                y_at_cr = np.maximum(pt.P[k, :, 1], y_target_cr)
+            else:
+                t_low = min(1.0, (z_cr - z_r) / 0.65)
+                pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_at_cr + 0.022 * t_low)
+            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], pt.P[k - 1, :, 1] + 0.0006)
+    else:
+        if torso_ent is not None and "glb" in torso_ent:
+            tglb = GODOT_CHAR_DIR / torso_ent["glb"]
+            if tglb.exists():
+                tj, tb = glbio.read_glb(tglb.read_bytes())
+                pr_t = tj["meshes"][0]["primitives"][0]
+                Pt = arms2.from_gl(glbio.accessor(tj, tb, pr_t["attributes"]["POSITION"]).astype(np.float64))
+                Tt = glbio.accessor(tj, tb, pr_t["indices"]).reshape(-1, 3)
+                va, vb, vc = Pt[Tt[:, 0]], Pt[Tt[:, 1]], Pt[Tt[:, 2]]
+                t_surf = np.vstack([Pt, (va + vb + vc) / 3.0, 0.5 * (va + vb), 0.5 * (vb + vc), 0.5 * (vc + va)])
+                tb_pts = t_surf[(t_surf[:, 1] > 0.035) & (np.abs(t_surf[:, 0]) <= 0.155)]
+                if len(tb_pts):
+                    for k in range(R_p):
+                        z_r = float(pt.P[k, :, 2].mean())
+                        w_top_keep = float(np.clip((core.SHOULDER - 0.014 - z_r) / 0.014, 0.0, 1.0))
+                        if w_top_keep > 0.02 and z_r >= z_sh_lo - 0.015:
+                            w_lo = 1.0 if z_r >= z_sh_lo else max(0.0, (z_r - (z_sh_lo - 0.015)) / 0.015)
+                            w_u = w_top_keep * w_lo
+                            y_row = pt.P[k, :, 1].copy()
+                            for j in range(C_p):
+                                px, py, pz = float(pt.P[k, j, 0]), float(pt.P[k, j, 1]), float(pt.P[k, j, 2])
+                                near_tb = tb_pts[(np.abs(tb_pts[:, 0] - px) <= 0.020) & (np.abs(tb_pts[:, 2] - pz) <= 0.016)]
+                                if len(near_tb):
+                                    y_tb = float(np.percentile(near_tb[:, 1], 95))
+                                    y_row[j] = (1.0 - w_u) * py + w_u * (y_tb + 0.0085)
+                            if C_p >= 6:
+                                y_sm = y_row.copy()
+                                y_sm[1:-1] = 0.60 * y_row[1:-1] + 0.20 * (y_row[:-2] + y_row[2:])
+                                y_row = y_sm
+                            pt.P[k, :, 1] = y_row
+
+        for k in range(2, R_p):
+            z_r = float(pt.P[k, :, 2].mean())
+            if z_sh_lo < z_r <= core.SHOULDER - 0.040:
+                dz_k = max(0.015, float(pt.P[k - 1, :, 2].mean()) - z_r)
+                mid_step = 0.145 * dz_k
+                for j in range(C_p):
+                    ax = abs(float(pt.P[k, j, 0]))
+                    max_in = mid_step if ax <= 0.082 else (mid_step + 0.012 * min(1.0, (ax - 0.082) / 0.040))
+                    if pt.P[k, j, 1] < pt.P[k - 1, j, 1] - max_in:
+                        pt.P[k, j, 1] = pt.P[k - 1, j, 1] - max_in
+
+        glute_m = (np.abs(core.CO[:, 0]) <= 0.14) & (np.abs(core.CO[:, 2] - z_cr) <= 0.045) & (core.CO[:, 1] > 0.04)
+        y_glute = float(core.CO[glute_m, 1].max()) if glute_m.any() else 0.140
+        y_target_cr = y_glute + 0.086
+        k_anchor = 0
+        for k in range(R_p):
+            if float(pt.P[k, :, 2].mean()) >= z_sh_lo:
+                k_anchor = k
+        y_anchor = pt.P[k_anchor, :, 1].copy()
+        z_anchor = float(pt.P[k_anchor, :, 2].mean())
+
+        for k in range(k_anchor + 1, R_p):
+            z_r = float(pt.P[k, :, 2].mean())
+            if z_r >= z_cr:
+                t_mid = float(np.clip((z_anchor - z_r) / max(z_anchor - z_cr, 1e-6), 0.0, 1.0))
+                y_ramp = y_anchor + np.maximum(0.032, y_target_cr - y_anchor) * (t_mid ** 1.08)
+                pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_ramp)
+            else:
+                t_low = min(1.0, (z_cr - z_r) / 0.65)
+                y_cr_row = np.maximum(pt.P[k - 1, :, 1], y_target_cr)
+                pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_cr_row + 0.088 * t_low)
+            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], pt.P[k - 1, :, 1] + 0.0022)
 
     z_lim = float(core.J("Spine1")[2]) - 0.030
     r_spine = int(np.argmin(np.abs(pt.P[:, :, 2].mean(axis=1) - z_lim)))

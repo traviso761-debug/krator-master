@@ -7700,6 +7700,7 @@
    "slot": "head",
    "glb": "pieces/mpfb_male/chn_m_almua_mariner_bork.glb",
    "culture": "chichani",
+   "_body": "mpfb_male",
    "covers_hair": true,
    "crease_uv2": true,
    "edge_bevel": 0.0062,
@@ -7739,6 +7740,7 @@
    "slot": "torso",
    "glb": "pieces/mpfb_male/chn_m_almua_kaftan.glb",
    "culture": "chichani",
+   "_body": "mpfb_male",
    "tucks": true,
    "hem": 0.0,
    "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADzzAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwA8AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////////////8DAAACzP////////f//////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA////////////////////////////////////////////////////fxhGkCYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAMAAAAAAAAAAP/////DAwAAAAAAAAAAAAD/////AwAA////////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////P9/AADw////LzsAAAAAAAAAAAAAAAAAAPD//////////////////////////////////////////////////////w/////////////////w8/////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwP////8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMMw8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAD8AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////////////8DAAABzP////////7/////////////////////////////////////////////////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8////////////////////////////////////////////////////S5IIlgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAA8P///z88AAAAAAAAAAAAAPz///8PAAD8//////+/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz////z//8CAMD///9/3AAAAAAAAAAAAAAAAAAAwP//////////////////////////////////////////////////////w///////////////Dz8PAADw////D8D//wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAwAAAAAPz/////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw8w==",
@@ -7785,6 +7787,7 @@
    "slot": "gloves",
    "glb": "pieces/mpfb_male/chn_m_almua_rigger_cuffs.glb",
    "culture": "chichani",
+   "_body": "mpfb_male",
    "hide_parts": [
     "Human.fingernails"
    ],
@@ -7796,15 +7799,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00072,
-    0.00142,
-    0.00181
+    0.00064,
+    0.00132,
+    0.0018
    ],
    "mip_var_hi": [
-    0.00203,
+    0.00204,
     0.00207,
-    0.00209,
-    0.0021
+    0.0021,
+    0.00211
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -7825,72 +7828,93 @@
   },
   {
    "id": "chn_m_almua_salvar",
-   "name": "Striped Almua Maritime \u015ealvar & Kaftan Skirt",
+   "name": "Striped Almua Maritime Shalvar & Kaftan Skirt",
    "slot": "legs",
    "glb": "pieces/mpfb_male/chn_m_almua_salvar.glb",
    "culture": "chichani",
+   "_body": "mpfb_male",
    "cloth": {
     "chains": [
      {
       "parent": "Hips",
       "pts": [
-       1025,
-       1131,
-       1343,
-       1555,
-       1873
+       527,
+       633,
+       845,
+       1057,
+       1375
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9438
-        ],
-        [
          "RightUpLeg",
-         0.0286
+         0.4502
         ],
         [
          "LeftUpLeg",
-         0.0275
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.839
+         0.4101
         ],
         [
-         "LeftUpLeg",
-         0.0838
+         "LeftLeg",
+         0.0832
         ],
         [
-         "RightUpLeg",
-         0.0772
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.4088
-        ],
-        [
-         "RightUpLeg",
-         0.3334
-        ],
-        [
-         "LeftUpLeg",
-         0.2578
+         "RightLeg",
+         0.0564
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.5267
+         0.4364
         ],
         [
          "LeftUpLeg",
-         0.4733
+         0.423
+        ],
+        [
+         "LeftLeg",
+         0.0858
+        ],
+        [
+         "RightLeg",
+         0.0547
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.4629
+        ],
+        [
+         "LeftUpLeg",
+         0.3983
+        ],
+        [
+         "LeftLeg",
+         0.0808
+        ],
+        [
+         "RightLeg",
+         0.058
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.468
+        ],
+        [
+         "LeftUpLeg",
+         0.3935
+        ],
+        [
+         "LeftLeg",
+         0.0799
+        ],
+        [
+         "RightLeg",
+         0.0587
         ]
        ],
        [
@@ -7916,59 +7940,71 @@
      {
       "parent": "Hips",
       "pts": [
-       1028,
-       1134,
-       1346,
-       1558,
-       1876
+       530,
+       636,
+       848,
+       1060,
+       1378
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9442
+         "LeftUpLeg",
+         0.8064
         ],
         [
-         "LeftUpLeg",
-         0.0541
+         "LeftLeg",
+         0.1637
         ],
         [
          "RightUpLeg",
-         0.0017
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.8355
+         0.0266
         ],
         [
-         "LeftUpLeg",
-         0.162
-        ],
-        [
-         "RightUpLeg",
-         0.0025
+         "RightLeg",
+         0.0033
         ]
        ],
        [
         [
          "LeftUpLeg",
-         0.5371
+         0.8182
         ],
         [
-         "Hips",
-         0.4618
+         "LeftLeg",
+         0.166
         ],
         [
          "RightUpLeg",
-         0.001
+         0.014
+        ],
+        [
+         "RightLeg",
+         0.0018
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.8299
+        ],
+        [
+         "LeftLeg",
+         0.1684
+        ],
+        [
+         "RightUpLeg",
+         0.0015
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8313
+        ],
+        [
+         "LeftLeg",
+         0.1687
         ]
        ],
        [
@@ -7986,43 +8022,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1031,
-       1137,
-       1349,
-       1561,
-       1879
+       533,
+       639,
+       851,
+       1063,
+       1381
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9321
+         "LeftUpLeg",
+         0.8472
         ],
         [
-         "LeftUpLeg",
-         0.0679
+         "LeftLeg",
+         0.1528
         ]
        ],
        [
         [
-         "Hips",
-         0.758
+         "LeftUpLeg",
+         0.8669
         ],
         [
-         "LeftUpLeg",
-         0.242
+         "LeftLeg",
+         0.1331
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.8472
+        ],
+        [
+         "LeftLeg",
+         0.1528
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.8472
+        ],
+        [
+         "LeftLeg",
+         0.1528
         ]
        ],
        [
@@ -8040,43 +8084,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1034,
-       1140,
-       1352,
-       1564,
-       1882
+       536,
+       642,
+       854,
+       1066,
+       1384
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.8969
+         "LeftUpLeg",
+         0.8781
         ],
         [
-         "LeftUpLeg",
-         0.1031
+         "LeftLeg",
+         0.1219
         ]
        ],
        [
         [
-         "Hips",
-         0.7506
+         "LeftUpLeg",
+         0.8669
         ],
         [
-         "LeftUpLeg",
-         0.2494
+         "LeftLeg",
+         0.1331
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.8669
+        ],
+        [
+         "LeftLeg",
+         0.1331
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.8669
+        ],
+        [
+         "LeftLeg",
+         0.1331
         ]
        ],
        [
@@ -8094,43 +8146,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1037,
-       1143,
-       1355,
-       1567,
-       1885
+       539,
+       645,
+       857,
+       1069,
+       1387
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.8837
+         "LeftUpLeg",
+         0.9211
         ],
         [
-         "LeftUpLeg",
-         0.1163
+         "LeftLeg",
+         0.0789
         ]
        ],
        [
         [
-         "Hips",
-         0.7249
+         "LeftUpLeg",
+         0.9295
         ],
         [
-         "LeftUpLeg",
-         0.2751
+         "LeftLeg",
+         0.0705
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.9295
+        ],
+        [
+         "LeftLeg",
+         0.0705
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.9295
+        ],
+        [
+         "LeftLeg",
+         0.0705
         ]
        ],
        [
@@ -8148,43 +8208,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1040,
-       1146,
-       1358,
-       1570,
-       1888
+       542,
+       648,
+       860,
+       1072,
+       1390
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.87
+         "LeftUpLeg",
+         0.9293
         ],
         [
-         "LeftUpLeg",
-         0.13
+         "LeftLeg",
+         0.0707
         ]
        ],
        [
         [
-         "Hips",
-         0.6148
+         "LeftUpLeg",
+         0.9274
         ],
         [
-         "LeftUpLeg",
-         0.3852
+         "LeftLeg",
+         0.0726
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.9274
+        ],
+        [
+         "LeftLeg",
+         0.0726
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.9274
+        ],
+        [
+         "LeftLeg",
+         0.0726
         ]
        ],
        [
@@ -8202,43 +8270,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1043,
-       1149,
-       1361,
-       1573,
-       1891
+       545,
+       651,
+       863,
+       1075,
+       1393
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.8944
+         "LeftUpLeg",
+         0.9379
         ],
         [
-         "LeftUpLeg",
-         0.1056
+         "LeftLeg",
+         0.0621
         ]
        ],
        [
         [
-         "Hips",
-         0.6718
+         "LeftUpLeg",
+         0.9379
         ],
         [
-         "LeftUpLeg",
-         0.3282
+         "LeftLeg",
+         0.0621
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.9379
+        ],
+        [
+         "LeftLeg",
+         0.0621
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.9379
+        ],
+        [
+         "LeftLeg",
+         0.0621
         ]
        ],
        [
@@ -8256,43 +8332,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1046,
-       1152,
-       1364,
-       1576,
-       1894
+       548,
+       654,
+       866,
+       1078,
+       1396
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9092
+         "LeftUpLeg",
+         0.9632
         ],
         [
-         "LeftUpLeg",
-         0.0908
+         "LeftLeg",
+         0.0368
         ]
        ],
        [
         [
-         "Hips",
-         0.8641
+         "LeftUpLeg",
+         0.9632
         ],
         [
-         "LeftUpLeg",
-         0.1359
+         "LeftLeg",
+         0.0368
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.9632
+        ],
+        [
+         "LeftLeg",
+         0.0368
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.9632
+        ],
+        [
+         "LeftLeg",
+         0.0368
         ]
        ],
        [
@@ -8310,63 +8394,79 @@
      {
       "parent": "Hips",
       "pts": [
-       1049,
-       1155,
-       1367,
-       1579,
-       1897
+       551,
+       657,
+       869,
+       1081,
+       1399
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9834
-        ],
-        [
          "LeftUpLeg",
-         0.0144
+         0.8868
         ],
         [
          "RightUpLeg",
-         0.0022
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.9422
+         0.0764
         ],
         [
-         "LeftUpLeg",
-         0.0506
+         "LeftLeg",
+         0.0339
         ],
         [
-         "RightUpLeg",
-         0.0072
+         "RightLeg",
+         0.0029
         ]
        ],
        [
         [
          "LeftUpLeg",
-         0.8047
-        ],
-        [
-         "Hips",
-         0.159
+         0.8959
         ],
         [
          "RightUpLeg",
-         0.0363
+         0.0673
+        ],
+        [
+         "LeftLeg",
+         0.0342
+        ],
+        [
+         "RightLeg",
+         0.0026
         ]
        ],
        [
         [
          "LeftUpLeg",
-         0.9724
+         0.9201
         ],
         [
          "RightUpLeg",
-         0.0276
+         0.0431
+        ],
+        [
+         "LeftLeg",
+         0.0352
+        ],
+        [
+         "RightLeg",
+         0.0016
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.9385
+        ],
+        [
+         "LeftLeg",
+         0.0339
+        ],
+        [
+         "RightUpLeg",
+         0.0266
         ]
        ],
        [
@@ -8388,59 +8488,75 @@
      {
       "parent": "Hips",
       "pts": [
-       1053,
-       1159,
-       1371,
-       1583,
-       1901
+       555,
+       661,
+       873,
+       1085,
+       1403
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9726
-        ],
-        [
          "RightUpLeg",
-         0.0264
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.8992
-        ],
-        [
-         "RightUpLeg",
-         0.0982
+         0.9032
         ],
         [
          "LeftUpLeg",
-         0.0026
+         0.06
+        ],
+        [
+         "RightLeg",
+         0.0345
+        ],
+        [
+         "LeftLeg",
+         0.0023
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.789
-        ],
-        [
-         "Hips",
-         0.1886
+         0.9175
         ],
         [
          "LeftUpLeg",
-         0.0224
+         0.0457
+        ],
+        [
+         "RightLeg",
+         0.0351
+        ],
+        [
+         "LeftLeg",
+         0.0017
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.9864
+         0.9376
+        ],
+        [
+         "RightLeg",
+         0.0358
         ],
         [
          "LeftUpLeg",
-         0.0136
+         0.0256
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.952
+        ],
+        [
+         "RightLeg",
+         0.0344
+        ],
+        [
+         "LeftUpLeg",
+         0.0131
         ]
        ],
        [
@@ -8462,43 +8578,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1056,
-       1162,
-       1374,
-       1586,
-       1904
+       558,
+       664,
+       876,
+       1088,
+       1406
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9043
+         "RightUpLeg",
+         0.9688
         ],
         [
-         "RightUpLeg",
-         0.0957
+         "RightLeg",
+         0.0312
         ]
        ],
        [
         [
-         "Hips",
-         0.8527
+         "RightUpLeg",
+         0.9688
         ],
         [
-         "RightUpLeg",
-         0.1473
+         "RightLeg",
+         0.0312
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9632
+        ],
+        [
+         "RightLeg",
+         0.0368
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9632
+        ],
+        [
+         "RightLeg",
+         0.0368
         ]
        ],
        [
@@ -8516,43 +8640,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1059,
-       1165,
-       1377,
-       1589,
-       1907
+       561,
+       667,
+       879,
+       1091,
+       1409
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.8945
+         "RightUpLeg",
+         0.9379
         ],
         [
-         "RightUpLeg",
-         0.1055
+         "RightLeg",
+         0.0621
         ]
        ],
        [
         [
-         "Hips",
-         0.6733
+         "RightUpLeg",
+         0.9379
         ],
         [
-         "RightUpLeg",
-         0.3267
+         "RightLeg",
+         0.0621
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9379
+        ],
+        [
+         "RightLeg",
+         0.0621
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9379
+        ],
+        [
+         "RightLeg",
+         0.0621
         ]
        ],
        [
@@ -8570,43 +8702,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1062,
-       1168,
-       1380,
-       1592,
-       1910
+       564,
+       670,
+       882,
+       1094,
+       1412
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.8685
+         "RightUpLeg",
+         0.9293
         ],
         [
-         "RightUpLeg",
-         0.1315
+         "RightLeg",
+         0.0707
         ]
        ],
        [
         [
-         "Hips",
-         0.5997
+         "RightUpLeg",
+         0.9274
         ],
         [
-         "RightUpLeg",
-         0.4003
+         "RightLeg",
+         0.0726
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9274
+        ],
+        [
+         "RightLeg",
+         0.0726
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9274
+        ],
+        [
+         "RightLeg",
+         0.0726
         ]
        ],
        [
@@ -8624,43 +8764,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1065,
-       1171,
-       1383,
-       1595,
-       1913
+       567,
+       673,
+       885,
+       1097,
+       1415
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.8898
+         "RightUpLeg",
+         0.9211
         ],
         [
-         "RightUpLeg",
-         0.1102
+         "RightLeg",
+         0.0789
         ]
        ],
        [
         [
-         "Hips",
-         0.6004
+         "RightUpLeg",
+         0.9295
         ],
         [
-         "RightUpLeg",
-         0.3996
+         "RightLeg",
+         0.0705
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9295
+        ],
+        [
+         "RightLeg",
+         0.0705
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9295
+        ],
+        [
+         "RightLeg",
+         0.0705
         ]
        ],
        [
@@ -8678,43 +8826,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1068,
-       1174,
-       1386,
-       1598,
-       1916
+       570,
+       676,
+       888,
+       1100,
+       1418
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.892
+         "RightUpLeg",
+         0.9378
         ],
         [
-         "RightUpLeg",
-         0.108
+         "RightLeg",
+         0.0622
         ]
        ],
        [
         [
-         "Hips",
-         0.7381
+         "RightUpLeg",
+         0.9378
         ],
         [
-         "RightUpLeg",
-         0.2619
+         "RightLeg",
+         0.0622
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9057
+        ],
+        [
+         "RightLeg",
+         0.0943
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9057
+        ],
+        [
+         "RightLeg",
+         0.0943
         ]
        ],
        [
@@ -8732,43 +8888,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1071,
-       1177,
-       1389,
-       1601,
-       1919
+       573,
+       679,
+       891,
+       1103,
+       1421
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9295
+         "RightUpLeg",
+         0.9057
         ],
         [
-         "RightUpLeg",
-         0.0705
+         "RightLeg",
+         0.0943
         ]
        ],
        [
         [
-         "Hips",
-         0.784
+         "RightUpLeg",
+         0.9057
         ],
         [
-         "RightUpLeg",
-         0.216
+         "RightLeg",
+         0.0943
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9057
+        ],
+        [
+         "RightLeg",
+         0.0943
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.8778
+        ],
+        [
+         "RightLeg",
+         0.1222
         ]
        ],
        [
@@ -8786,51 +8950,63 @@
      {
       "parent": "Hips",
       "pts": [
-       1074,
-       1180,
-       1392,
-       1604,
-       1922
+       576,
+       682,
+       894,
+       1106,
+       1424
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9435
+         "RightUpLeg",
+         0.872
         ],
         [
-         "RightUpLeg",
-         0.0554
+         "RightLeg",
+         0.1093
         ],
         [
          "LeftUpLeg",
-         0.001
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.8427
+         0.0156
         ],
         [
-         "RightUpLeg",
-         0.1564
+         "LeftLeg",
+         0.0032
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.6401
+         0.8841
         ],
         [
-         "Hips",
-         0.3599
+         "RightLeg",
+         0.1108
+        ],
+        [
+         "LeftUpLeg",
+         0.0042
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.8886
+        ],
+        [
+         "RightLeg",
+         0.1114
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8886
+        ],
+        [
+         "RightLeg",
+         0.1114
         ]
        ],
        [
@@ -8874,23 +9050,23 @@
     ]
    },
    "legged": true,
-   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDPAPMMAwAAAAAAAAAAAAABAP////////8DAAAAwP3//////////////////////////////////////////////////8//PwAAAAD/////////////////////////////////////////////////////////////////////////////////////////////////////AMDP888/AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAADwA8AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/////////////////AwAAAAAAAAAA/P////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMM8A8wwDAAAAAAAAAAAAgADA////////PwAAAADs///////////////////////////////////////////////////////////////////////////P/////wMAAADw//////////////////////////////////////////////////////////////////////////////////////////////////////////8DAD///////POPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAA8A/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////wAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAw==",
-   "hides": 2990,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP3/DwAA9/8DAAAAAPz//w8AMDP//////////////////////////////////////////8//PwAAAAD8////////////////////////////////////////////////////////////////////////////////////////////////////AMDP888/AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAADwA8AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/////////////////AwAAAAAAAAAA/P////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA//8AALD/PwAAAADA////////AAAz8//////////////////////////////////////////////////////////////P/////wMAAADA//////////////////////////////////////////////////////////////////////////////////////////////////////////8DAD///////POPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAA8A/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////wAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAw==",
+   "hides": 2854,
    "hide_by": "rays",
    "crease_uv2": true,
-   "edge_bevel": 0.0057,
+   "edge_bevel": 0.0059,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00214,
-    0.00348,
-    0.00402
+    0.00166,
+    0.00253,
+    0.00313
    ],
    "mip_var_hi": [
-    0.0043,
-    0.00444,
-    0.00449,
-    0.00451
+    0.00337,
+    0.00348,
+    0.00353,
+    0.00356
    ],
    "detail_layer": 4,
    "detail_scale": [
@@ -8910,6 +9086,7 @@
    "slot": "feet",
    "glb": "pieces/mpfb_male/chn_m_almua_harbour_boots.glb",
    "culture": "chichani",
+   "_body": "mpfb_male",
    "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAPD///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////////////////////////////////////////////////////////////////////////////////////////////////////D/z/////////////////////////////////////////////////////////////////////////////////////////////////////////////PwAAAAAAAAAAAAAA/P////////////////////////////////////////////////////////////////////////////////////////8/AAAAAAAAAAAAAAAA/P//////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P///////////////////////z8AAAAAAAAAAAAAAPz///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////////////////A///////////////////////////////////////////////////////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAAAP///////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
    "hides": 4288,
    "hide_by": "rays",
@@ -8951,6 +9128,7 @@
    "slot": "back",
    "glb": "pieces/mpfb_male/chn_m_almua_chart_case.glb",
    "culture": "chichani",
+   "_body": "mpfb_male",
    "crease_uv2": true,
    "edge_bevel": 0.0067,
    "mesh_tangents": true,
@@ -42985,6 +43163,7 @@
    "slot": "head",
    "glb": "pieces/mpfb_female/chn_f_almua_mariner_bork.glb",
    "culture": "chichani",
+   "_body": "mpfb_female",
    "covers_hair": true,
    "crease_uv2": true,
    "edge_bevel": 0.0062,
@@ -43024,6 +43203,7 @@
    "slot": "torso",
    "glb": "pieces/mpfb_female/chn_f_almua_kaftan.glb",
    "culture": "chichani",
+   "_body": "mpfb_female",
    "tucks": true,
    "hem": 0.0,
    "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////8//////8AAAAAAAAAAwD/M88D/z////+D//////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA////////////////////////////////////////////////////PwBEACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////8DAAAAAAAAAAAAAAD/////AwAA////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////P8/AADw////DzMAAAAAAAAAAAAAAAAAAPD//////////////////////////////////////////////////////w8P8////////////8OA8Pz/DwADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwP////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////8//////8AAAAAAAAAA8A/z/PD//P//D/3//////////////////////////P//////z9///z//////////////////////////////////////////////////////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8////////////////////////////////////////////////////A4AIAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P///z8AAAAAAAAAAAAAAPz///8PAAD8//////8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz////z//8AAMD///8/zAAAAAAAAAAAAAAAAAAAwP//////////////////////////////////////////////////////wzD///////////8/DAQPAADA//8AAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAPz/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwMw==",
@@ -43070,6 +43250,7 @@
    "slot": "gloves",
    "glb": "pieces/mpfb_female/chn_f_almua_rigger_cuffs.glb",
    "culture": "chichani",
+   "_body": "mpfb_female",
    "hide_parts": [
     "Human.fingernails"
    ],
@@ -43081,15 +43262,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00081,
-    0.00133,
-    0.00179
+    0.00074,
+    0.00152,
+    0.00189
    ],
    "mip_var_hi": [
     0.00203,
     0.00207,
-    0.0021,
-    0.00211
+    0.00211,
+    0.00213
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -43110,62 +43291,51 @@
   },
   {
    "id": "chn_f_almua_salvar",
-   "name": "Striped Almua Maritime \u015ealvar & Kaftan Skirt",
+   "name": "Striped Almua Maritime Shalvar & Kaftan Skirt",
    "slot": "legs",
    "glb": "pieces/mpfb_female/chn_f_almua_salvar.glb",
    "culture": "chichani",
+   "_body": "mpfb_female",
    "cloth": {
     "chains": [
      {
       "parent": "Hips",
       "pts": [
-       1025,
-       1131,
-       1343,
-       1555,
-       1873
+       527,
+       633,
+       845,
+       1057,
+       1375
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9439
-        ],
-        [
          "LeftUpLeg",
-         0.0291
+         0.5211
         ],
         [
          "RightUpLeg",
-         0.0271
+         0.4789
         ]
        ],
        [
         [
-         "Hips",
-         0.8389
-        ],
-        [
          "LeftUpLeg",
-         0.0871
+         0.529
         ],
         [
          "RightUpLeg",
-         0.0741
+         0.471
         ]
        ],
        [
         [
-         "Hips",
-         0.3539
-        ],
-        [
          "LeftUpLeg",
-         0.3272
+         0.5089
         ],
         [
          "RightUpLeg",
-         0.3189
+         0.4911
         ]
        ],
        [
@@ -43180,12 +43350,20 @@
        ],
        [
         [
+         "LeftLeg",
+         0.2937
+        ],
+        [
          "LeftUpLeg",
-         0.5549
+         0.2612
+        ],
+        [
+         "RightLeg",
+         0.2405
         ],
         [
          "RightUpLeg",
-         0.4451
+         0.2046
         ]
        ]
       ]
@@ -43193,47 +43371,67 @@
      {
       "parent": "Hips",
       "pts": [
-       1028,
-       1134,
-       1346,
-       1558,
-       1876
+       530,
+       636,
+       848,
+       1060,
+       1378
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9442
-        ],
-        [
          "LeftUpLeg",
-         0.0523
+         0.937
         ],
         [
          "RightUpLeg",
-         0.0036
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.8354
-        ],
-        [
-         "LeftUpLeg",
-         0.1644
+         0.063
         ]
        ],
        [
         [
          "LeftUpLeg",
-         0.6427
+         0.9985
         ],
         [
-         "Hips",
-         0.3572
+         "RightUpLeg",
+         0.0015
         ]
        ],
+       [
+        [
+         "LeftUpLeg",
+         0.9998
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         1.0
+        ]
+       ],
+       [
+        [
+         "LeftLeg",
+         0.5293
+        ],
+        [
+         "LeftUpLeg",
+         0.4707
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       533,
+       639,
+       851,
+       1063,
+       1381
+      ],
+      "bw": [
        [
         [
          "LeftUpLeg",
@@ -43245,47 +43443,11 @@
          "LeftUpLeg",
          1.0
         ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       1031,
-       1137,
-       1349,
-       1561,
-       1879
-      ],
-      "bw": [
-       [
-        [
-         "Hips",
-         0.9321
-        ],
-        [
-         "LeftUpLeg",
-         0.0679
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.7179
-        ],
-        [
-         "LeftUpLeg",
-         0.2821
-        ]
        ],
        [
         [
          "LeftUpLeg",
-         0.8566
-        ],
-        [
-         "Hips",
-         0.1434
+         1.0
         ]
        ],
        [
@@ -43309,47 +43471,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1034,
-       1140,
-       1352,
-       1564,
-       1882
+       536,
+       642,
+       854,
+       1066,
+       1384
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.8969
+         "LeftUpLeg",
+         0.9903
         ],
         [
-         "LeftUpLeg",
-         0.1031
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.7506
-        ],
-        [
-         "LeftUpLeg",
-         0.2494
+         "LeftLeg",
+         0.0097
         ]
        ],
        [
         [
          "LeftUpLeg",
-         0.8566
+         0.9903
         ],
         [
-         "Hips",
-         0.1434
+         "LeftLeg",
+         0.0097
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.9903
+        ],
+        [
+         "LeftLeg",
+         0.0097
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.9903
+        ],
+        [
+         "LeftLeg",
+         0.0097
         ]
        ],
        [
@@ -43367,47 +43533,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1037,
-       1143,
-       1355,
-       1567,
-       1885
+       539,
+       645,
+       857,
+       1069,
+       1387
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.8837
+         "LeftUpLeg",
+         0.9554
         ],
         [
-         "LeftUpLeg",
-         0.1163
+         "LeftLeg",
+         0.0446
         ]
        ],
        [
         [
          "LeftUpLeg",
-         0.6842
+         0.9554
         ],
         [
-         "Hips",
-         0.3158
+         "LeftLeg",
+         0.0446
         ]
        ],
        [
         [
          "LeftUpLeg",
-         0.8808
+         0.9554
         ],
         [
-         "Hips",
-         0.1192
+         "LeftLeg",
+         0.0446
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.9554
+        ],
+        [
+         "LeftLeg",
+         0.0446
         ]
        ],
        [
@@ -43425,47 +43595,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1040,
-       1146,
-       1358,
-       1570,
-       1888
+       542,
+       648,
+       860,
+       1072,
+       1390
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.87
+         "LeftUpLeg",
+         0.9479
         ],
         [
-         "LeftUpLeg",
-         0.13
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.6691
-        ],
-        [
-         "LeftUpLeg",
-         0.3309
+         "LeftLeg",
+         0.0521
         ]
        ],
        [
         [
          "LeftUpLeg",
-         0.8106
+         0.9479
         ],
         [
-         "Hips",
-         0.1894
+         "LeftLeg",
+         0.0521
         ]
        ],
        [
         [
          "LeftUpLeg",
-         1.0
+         0.9487
+        ],
+        [
+         "LeftLeg",
+         0.0513
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.9487
+        ],
+        [
+         "LeftLeg",
+         0.0513
         ]
        ],
        [
@@ -43483,47 +43657,21 @@
      {
       "parent": "Hips",
       "pts": [
-       1043,
-       1149,
-       1361,
-       1573,
-       1891
+       545,
+       651,
+       863,
+       1075,
+       1393
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.8944
+         "LeftUpLeg",
+         0.9522
         ],
         [
-         "LeftUpLeg",
-         0.1056
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.6961
-        ],
-        [
-         "LeftUpLeg",
-         0.3039
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.8062
-        ],
-        [
-         "Hips",
-         0.1938
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         1.0
+         "LeftLeg",
+         0.0478
         ]
        ],
        [
@@ -43535,53 +43683,67 @@
          "LeftLeg",
          0.0478
         ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.9522
+        ],
+        [
+         "LeftLeg",
+         0.0478
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.9522
+        ],
+        [
+         "LeftLeg",
+         0.0478
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.7598
+        ],
+        [
+         "LeftLeg",
+         0.2402
+        ]
        ]
       ]
      },
      {
       "parent": "Hips",
       "pts": [
-       1046,
-       1152,
-       1364,
-       1576,
-       1894
+       548,
+       654,
+       866,
+       1078,
+       1396
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.944
+         "LeftUpLeg",
+         0.9779
         ],
         [
-         "LeftUpLeg",
-         0.056
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.8366
-        ],
-        [
-         "LeftUpLeg",
-         0.1634
+         "LeftLeg",
+         0.0221
         ]
        ],
        [
         [
          "LeftUpLeg",
-         0.8414
+         0.9779
         ],
         [
-         "Hips",
-         0.1586
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         1.0
+         "LeftLeg",
+         0.0221
         ]
        ],
        [
@@ -43593,75 +43755,25 @@
          "LeftLeg",
          0.0174
         ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       1049,
-       1155,
-       1367,
-       1579,
-       1897
-      ],
-      "bw": [
-       [
-        [
-         "Hips",
-         0.9831
-        ],
-        [
-         "LeftUpLeg",
-         0.0148
-        ],
-        [
-         "RightUpLeg",
-         0.0021
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.9716
-        ],
-        [
-         "LeftUpLeg",
-         0.0275
-        ]
        ],
        [
         [
          "LeftUpLeg",
-         0.8267
-        ],
-        [
-         "Hips",
-         0.1582
-        ],
-        [
-         "RightUpLeg",
-         0.0151
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.9914
-        ],
-        [
-         "RightUpLeg",
-         0.0086
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.9895
+         0.9826
         ],
         [
          "LeftLeg",
-         0.0096
+         0.0174
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.7735
+        ],
+        [
+         "LeftLeg",
+         0.2265
         ]
        ]
       ]
@@ -43669,77 +43781,77 @@
      {
       "parent": "Hips",
       "pts": [
-       1053,
-       1159,
-       1371,
-       1583,
-       1901
+       551,
+       657,
+       869,
+       1081,
+       1399
       ],
       "bw": [
        [
         [
-         "Hips",
+         "LeftUpLeg",
+         0.9303
+        ],
+        [
+         "RightUpLeg",
+         0.0523
+        ],
+        [
+         "LeftLeg",
+         0.0165
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.9495
+        ],
+        [
+         "RightUpLeg",
+         0.0332
+        ],
+        [
+         "LeftLeg",
+         0.0168
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
          0.9631
         ],
         [
-         "RightUpLeg",
-         0.0356
+         "LeftLeg",
+         0.0184
         ],
         [
-         "LeftUpLeg",
-         0.0013
+         "RightUpLeg",
+         0.0182
         ]
        ],
        [
         [
-         "Hips",
-         0.9724
+         "LeftUpLeg",
+         0.9729
+        ],
+        [
+         "LeftLeg",
+         0.0185
         ],
         [
          "RightUpLeg",
-         0.0252
-        ],
-        [
-         "LeftUpLeg",
-         0.0023
+         0.0084
         ]
        ],
        [
         [
-         "RightUpLeg",
-         0.7578
-        ],
-        [
-         "Hips",
-         0.1874
-        ],
-        [
          "LeftUpLeg",
-         0.0548
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.9543
+         0.9804
         ],
         [
-         "LeftUpLeg",
-         0.0457
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.9667
-        ],
-        [
-         "LeftUpLeg",
-         0.0237
-        ],
-        [
-         "RightLeg",
-         0.0094
+         "LeftLeg",
+         0.0187
         ]
        ]
       ]
@@ -43747,47 +43859,115 @@
      {
       "parent": "Hips",
       "pts": [
-       1056,
-       1162,
-       1374,
-       1586,
-       1904
+       555,
+       661,
+       873,
+       1085,
+       1403
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9613
+         "RightUpLeg",
+         0.9043
         ],
         [
-         "RightUpLeg",
-         0.0387
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.8527
+         "LeftUpLeg",
+         0.0786
         ],
         [
-         "RightUpLeg",
-         0.1473
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.8142
+         "RightLeg",
+         0.0157
         ],
         [
-         "Hips",
-         0.1858
+         "LeftLeg",
+         0.0014
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9023
+        ],
+        [
+         "LeftUpLeg",
+         0.0805
+        ],
+        [
+         "RightLeg",
+         0.0157
+        ],
+        [
+         "LeftLeg",
+         0.0014
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9175
+        ],
+        [
+         "LeftUpLeg",
+         0.0638
+        ],
+        [
+         "RightLeg",
+         0.0175
+        ],
+        [
+         "LeftLeg",
+         0.0012
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9364
+        ],
+        [
+         "LeftUpLeg",
+         0.0449
+        ],
+        [
+         "RightLeg",
+         0.0178
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9579
+        ],
+        [
+         "LeftUpLeg",
+         0.0234
+        ],
+        [
+         "RightLeg",
+         0.0183
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       558,
+       664,
+       876,
+       1088,
+       1406
+      ],
+      "bw": [
+       [
+        [
+         "RightUpLeg",
+         0.9829
+        ],
+        [
+         "RightLeg",
+         0.0171
         ]
        ],
        [
@@ -43799,53 +43979,57 @@
          "RightLeg",
          0.0171
         ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9829
+        ],
+        [
+         "RightLeg",
+         0.0171
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9829
+        ],
+        [
+         "RightLeg",
+         0.0171
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7938
+        ],
+        [
+         "RightLeg",
+         0.2062
+        ]
        ]
       ]
      },
      {
       "parent": "Hips",
       "pts": [
-       1059,
-       1165,
-       1377,
-       1589,
-       1907
+       561,
+       667,
+       879,
+       1091,
+       1409
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.8945
+         "RightUpLeg",
+         0.9533
         ],
         [
-         "RightUpLeg",
-         0.1055
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.6885
-        ],
-        [
-         "RightUpLeg",
-         0.3115
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.8156
-        ],
-        [
-         "Hips",
-         0.1844
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         1.0
+         "RightLeg",
+         0.0467
         ]
        ],
        [
@@ -43857,53 +44041,87 @@
          "RightLeg",
          0.0467
         ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9533
+        ],
+        [
+         "RightLeg",
+         0.0467
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9533
+        ],
+        [
+         "RightLeg",
+         0.0467
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7837
+        ],
+        [
+         "RightLeg",
+         0.2163
+        ]
        ]
       ]
      },
      {
       "parent": "Hips",
       "pts": [
-       1062,
-       1168,
-       1380,
-       1592,
-       1910
+       564,
+       670,
+       882,
+       1094,
+       1412
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.8685
+         "RightUpLeg",
+         0.949
         ],
         [
-         "RightUpLeg",
-         0.1315
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.627
-        ],
-        [
-         "RightUpLeg",
-         0.373
+         "RightLeg",
+         0.051
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.9003
+         0.949
         ],
         [
-         "Hips",
-         0.0997
+         "RightLeg",
+         0.051
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9497
+        ],
+        [
+         "RightLeg",
+         0.0503
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9497
+        ],
+        [
+         "RightLeg",
+         0.0503
         ]
        ],
        [
@@ -43921,47 +44139,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1065,
-       1171,
-       1383,
-       1595,
-       1913
+       567,
+       673,
+       885,
+       1097,
+       1415
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.8898
+         "RightUpLeg",
+         0.9564
         ],
         [
-         "RightUpLeg",
-         0.1102
+         "RightLeg",
+         0.0436
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.725
+         0.9564
         ],
         [
-         "Hips",
-         0.275
+         "RightLeg",
+         0.0436
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.8523
+         0.9564
         ],
         [
-         "Hips",
-         0.1477
+         "RightLeg",
+         0.0436
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9564
+        ],
+        [
+         "RightLeg",
+         0.0436
         ]
        ],
        [
@@ -43979,47 +44201,51 @@
      {
       "parent": "Hips",
       "pts": [
-       1068,
-       1174,
-       1386,
-       1598,
-       1916
+       570,
+       676,
+       888,
+       1100,
+       1418
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.892
+         "RightUpLeg",
+         0.9904
         ],
         [
-         "RightUpLeg",
-         0.108
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.7381
-        ],
-        [
-         "RightUpLeg",
-         0.2619
+         "RightLeg",
+         0.0096
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.8121
+         0.9904
         ],
         [
-         "Hips",
-         0.1879
+         "RightLeg",
+         0.0096
         ]
        ],
        [
         [
          "RightUpLeg",
-         1.0
+         0.9904
+        ],
+        [
+         "RightLeg",
+         0.0096
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9904
+        ],
+        [
+         "RightLeg",
+         0.0096
         ]
        ],
        [
@@ -44037,41 +44263,29 @@
      {
       "parent": "Hips",
       "pts": [
-       1071,
-       1177,
-       1389,
-       1601,
-       1919
+       573,
+       679,
+       891,
+       1103,
+       1421
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9295
-        ],
-        [
          "RightUpLeg",
-         0.0705
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.784
-        ],
-        [
-         "RightUpLeg",
-         0.216
+         1.0
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.8252
-        ],
+         1.0
+        ]
+       ],
+       [
         [
-         "Hips",
-         0.1748
+         "RightUpLeg",
+         1.0
         ]
        ],
        [
@@ -44095,53 +44309,41 @@
      {
       "parent": "Hips",
       "pts": [
-       1074,
-       1180,
-       1392,
-       1604,
-       1922
+       576,
+       682,
+       894,
+       1106,
+       1424
       ],
       "bw": [
        [
         [
-         "Hips",
-         0.9436
-        ],
-        [
          "RightUpLeg",
-         0.0513
+         0.908
         ],
         [
          "LeftUpLeg",
-         0.0051
-        ]
-       ],
-       [
-        [
-         "Hips",
-         0.8426
-        ],
-        [
-         "RightUpLeg",
-         0.1534
-        ],
-        [
-         "LeftUpLeg",
-         0.004
+         0.092
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.6264
-        ],
-        [
-         "Hips",
-         0.3509
+         0.9758
         ],
         [
          "LeftUpLeg",
-         0.0227
+         0.0242
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9647
+        ],
+        [
+         "LeftUpLeg",
+         0.0353
         ]
        ],
        [
@@ -44152,8 +44354,12 @@
        ],
        [
         [
+         "RightLeg",
+         0.5404
+        ],
+        [
          "RightUpLeg",
-         1.0
+         0.4596
         ]
        ]
       ]
@@ -44187,23 +44393,23 @@
     ]
    },
    "legged": true,
-   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDfA/8/PwAAAAEAAAAAA8wDAP////////8D/D8A8P///////////////////////////////////////////////////8//PwAAAMD/////////////////////////////////////////////////////////////////////////////////////////////////////AMDP/8//L8MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAA7AAAAAADAADwA8AMAAAAAMAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////////////////AwAAAAAAAAAA/P////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMO8D/z8/AAAAAgAAAMAA8wDA////////P8D/AwD////////////////////////////////////////////////////////////////////////////P/////wMAAAD8//////////////////////////////////////////////////////////////////////////////////////////////////////////8DAD////////P/xzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAADAAAHAPAAAAAAAwAA8A/AAAAAAADAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz//////////////////wAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAw==",
-   "hides": 3124,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0zPwAAAAAAAAAAAAAAAP//z8Pw//8DAAAAAPz//////////////////////////////////////////////////8//PwAAAAD/////////////////////////////////////////////////////////////////////////////////////////////////////AMDP/8//L8MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAA7AAAAAADAADwA8AMAAAAAMAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////////////////AwAAAAAAAAAA/P////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADjM/AAAAAAAAAAAAAADA//88DP//PwAAAADA///////////////////////////////////////////////////////////////////////////P/////wMAAADw//////////////////////////////////////////////////////////////////////////////////////////////////////////8DAD////////P/xzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAADAAAHAPAAAAAAAwAA8A/AAAAAAADAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz//////////////////wAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAw==",
+   "hides": 3010,
    "hide_by": "rays",
    "crease_uv2": true,
-   "edge_bevel": 0.0057,
+   "edge_bevel": 0.0059,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00223,
-    0.00371,
-    0.00426
+    0.00173,
+    0.00273,
+    0.00333
    ],
    "mip_var_hi": [
-    0.00448,
-    0.0046,
-    0.00464,
-    0.00465
+    0.00358,
+    0.00369,
+    0.00375,
+    0.00376
    ],
    "detail_layer": 4,
    "detail_scale": [
@@ -44223,6 +44429,7 @@
    "slot": "feet",
    "glb": "pieces/mpfb_female/chn_f_almua_harbour_boots.glb",
    "culture": "chichani",
+   "_body": "mpfb_female",
    "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzMzxM//////////8AAAAAAAAAAAAAAPD///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////////////////////////////////////////////////////////////////////////////////////////////////////D/z/////////////////////////////////////////////////////////////////////////////////////////////////////////////PwAAAAAAAAAAAAAA/P////////////////////////////////////////////////////////////////////////////////////////8/AAAAAAAAAAAAAAAA/P//////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDPDw/j//////////////////z8AAAAAAAAAAAAAAPz///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////////////////A///////////////////////////////////////////////////////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAAAP///////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
    "hides": 4254,
    "hide_by": "rays",
@@ -44264,6 +44471,7 @@
    "slot": "back",
    "glb": "pieces/mpfb_female/chn_f_almua_chart_case.glb",
    "culture": "chichani",
+   "_body": "mpfb_female",
    "crease_uv2": true,
    "edge_bevel": 0.0067,
    "mesh_tangents": true,
