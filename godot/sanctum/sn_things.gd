@@ -65,7 +65,11 @@ class Cut:
 
 
 ## stuffs that are no part of any thing's shape (a leaf is a picture on a card, and what would be outlined is the card)
+static var thin := PackedStringArray()      # (another building's names for the same: how its keys of water, light and shade begin)
 static func _air(key: String) -> bool:
+	for q: String in thin:
+		if key.begins_with(q):
+			return true
 	return key.begins_with("water") or key.begins_with("mist") or key.begins_with("shaft") or key == "glass" or key.begins_with(foliage)
 
 
@@ -111,7 +115,12 @@ static func cut(z: Node3D) -> void:
 					for w in range(lo.z, hi.z + 1):
 						(cells.get_or_add(Vector3i(x, y, w), []) as Array).append(bs.size())
 			bs.append([b, c])
-	var k: RefCounted = z.get("k")
+	for k: RefCounted in (z.call("kits") if z.has_method("kits") else [z.get("k")]):      # (a zone may be drawn into several: a storey that can be put away whole)
+		_cut_kit(k, cells, bs)
+	z.set("cuts", cuts)
+
+
+static func _cut_kit(k: RefCounted, cells: Dictionary, bs: Array) -> void:
 	var bufs: Dictionary = k.get("bufs")
 	for key: String in bufs:
 		if _air(key):
@@ -152,7 +161,6 @@ static func cut(z: Node3D) -> void:
 					_cut_part(parts[nm], t, bs[e][0], bs[e][1])
 				else:
 					(bs[e][1] as Cut).parts.append([nm, t])
-	z.set("cuts", cuts)
 
 
 static func _cut_part(p: RefCounted, t: Transform3D, b: AABB, c: Cut) -> void:
@@ -230,15 +238,30 @@ static func shapes(z: Node3D, id: String, lift := Vector3.ZERO) -> Array:      #
 			out.append(Highlight.cut_ready(c.v, ix, stands))
 		for q: Array in c.parts:
 			for tail: String in ["", "_lit"]:
-				var n := z.get_node_or_null(NodePath(("P_" + str(q[0]) + tail).validate_node_name())) as MultiMeshInstance3D
-				if n != null:
-					out.append([n.multimesh.mesh, stands * (q[1] as Transform3D)])
+				var m: Mesh = _meshes(z).get(("P_" + str(q[0]) + tail).validate_node_name())
+				if m != null:
+					out.append([m, stands * (q[1] as Transform3D)])
 	for q: Array in (boxes(str(z.get("id"))).get(id, []) as Array):
 		var b := box(q)
 		for t: Array in standing(z):
 			if b.encloses(t[0]):
 				out.append(t[1])
 	return out
+
+
+## the mesh of every part a zone was built of, by its node's name. (A zone whose meshes are cut between several boxes of light has one node a box,
+## "P_cup_r0", "P_cup_r1"; and a storey of its own hangs under a node of its own)
+static func _meshes(z: Node3D) -> Dictionary:
+	if not z.has_meta("part_meshes"):
+		var by := {}
+		for n: Node in z.find_children("P_*", "MultiMeshInstance3D", true, false):
+			var nm := str(n.name)
+			var cut_ := nm.rfind("_r")
+			if cut_ > 0 and nm.substr(cut_ + 2).is_valid_int():
+				by.get_or_add(nm.left(cut_), (n as MultiMeshInstance3D).multimesh.mesh)
+			by[nm] = (n as MultiMeshInstance3D).multimesh.mesh
+		z.set_meta("part_meshes", by)
+	return z.get_meta("part_meshes")
 
 
 ## what stands in a zone as a thing of its own: [its box, a Node3D or [Mesh, Transform3D]]

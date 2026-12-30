@@ -49,6 +49,7 @@ const XaTwins := preload("res://xanadu/xa_twins.gd")
 const XaTwinsTubesMount := preload("res://xanadu/xa_twins_tubes_mount.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const KRockStream := preload("res://krator/rocks/krock_stream.gd")
+const CdPlace := preload("res://citadel/cd_place.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
 const WeatherControl := preload("res://krator/weather_control.gd")
@@ -128,6 +129,7 @@ var thalaba_mount: RefCounted = null   # Thalaba's mount on the spring bench (xa
 var viridian_mount: RefCounted = null  # Misṭ-Gārḍan, the tea Order's head house and estate (xanadu/xa_viridian_mount.gd)
 var erehwon_mount: RefCounted = null   # Erehwon City's hybrid capital mount (xanadu/xa_erehwon_city_mount.gd)
 var longsong_mount: RefCounted = null  # Longsong, the monastery and its people (xanadu/xa_longsong_mount.gd)
+var citadel_mount: RefCounted = null   # the citadel's own scene in its midst (citadel/cd_mount.gd; --citadel)
 var caves_of_ice_mount: RefCounted = null # Self-contained relocatable Caves of Ice mount (xanadu/xa_caves_of_ice_mount.gd)
 var south_sites_mount: RefCounted = null  # Lake Erehwon islands & south-shore rim sites (xanadu/xa_south_sites_mount.gd)
 var qiblai_mount: RefCounted = null       # Qiblai mandala city on Lake Qiblai outlet south bank (xanadu/xa_qiblai_mount.gd)
@@ -317,6 +319,8 @@ func _setup_life() -> void:
 			erehwon_mount.call("keep_plants", flora)
 		if longsong_mount != null:
 			longsong_mount.call("keep_plants", flora)
+		if citadel_mount != null:
+			citadel_mount.call("keep_plants", flora)
 		if caves_of_ice_mount != null:
 			caves_of_ice_mount.call("keep_plants", flora)
 		if south_sites_mount != null:
@@ -644,6 +648,17 @@ func _setup_world() -> void:
 			metrics["longsong"] = longsong_mount.get("stats")
 		else:
 			longsong_mount = null
+	# THE CITADEL OF EREHWON (2026-12-26, citadel/cd_mount.gd): the Sultan's palace of its own scene (citadel.tscn) in the place of the
+	# one the town was laid out with. --citadel on (off by default); its cut comes after the town's
+	if drawn and CdPlace.on() and erehwon_mount != null:
+		citadel_mount = (load("res://citadel/cd_mount.gd") as GDScript).new()
+		if not _batch_jobs.is_empty():
+			citadel_mount.set("auto", false)
+		if bool(citadel_mount.call("setup", region, anchor, self, erehwon_mount)):
+			metrics["citadel"] = citadel_mount.get("stats")
+			extra_cuts.append(citadel_mount.get("cut_record"))
+		else:
+			citadel_mount = null
 	if drawn and not OS.get_cmdline_user_args().has("--no-caves-of-ice"):
 		caves_of_ice_mount = XaCavesOfIceMount.new()
 		if not _batch_jobs.is_empty():
@@ -1598,7 +1613,9 @@ func _rebase_locals() -> void:
 	if party_mode != null and bool(party_mode.call("fighting")):
 		return                                    # (not under a fight: its blows and fallen are in this frame)
 	var eye: Vector3 = cam.global_position
-	var delta: Vector3 = region.call("maybe_rebase", eye)
+	var delta: Vector3 = citadel_mount.call("hold_still", eye) if citadel_mount != null else Vector3.ZERO   # (its origin is brought to the citadel once, on the road there)
+	if delta == Vector3.ZERO:
+		delta = region.call("maybe_rebase", eye)
 	if delta == Vector3.ZERO:
 		return
 	walker.global_position += delta
@@ -1806,7 +1823,10 @@ func _process(dt: float) -> void:
 	var ls_busy := longsong_mount != null and bool(longsong_mount.call("is_busy"))
 	if ls_busy:
 		longsong_mount.call("update", cam.global_position)
-	if not _hold_all_towns and not prewarm_busy and not ls_busy:
+	var cd_busy := citadel_mount != null and bool(citadel_mount.call("is_busy"))
+	if cd_busy and not _hold_all_towns:
+		citadel_mount.call("update", cam.global_position)
+	if not _hold_all_towns and not prewarm_busy and not ls_busy and not cd_busy:
 		# busy while a town builds on its worker or is still being added over frames (its staged add: a half-added town waits for no one)
 		var lt_busy := lake_towns != null and bool(lake_towns.call("is_busy"))
 		var ph_busy := pher_mount != null and int(pher_mount.get("_task")) >= 0
@@ -1866,6 +1886,8 @@ func _process(dt: float) -> void:
 			placed_sites_mount.call("update", cam.global_position)
 		if longsong_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			longsong_mount.call("update", cam.global_position)
+		if citadel_mount != null and not (lt_busy or ph_busy or tb_busy or er_busy or ci_busy or ss_busy or tt_busy or lw_busy or qb_busy or gh_busy or ks_busy or ld_busy or lv_busy):
+			citadel_mount.call("update", cam.global_position)
 	if erehwon_mount != null:
 		erehwon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if longsong_mount != null:
@@ -2092,6 +2114,12 @@ func _next_batch_job() -> void:
 				var sv2: Vector3 = vx * Vector3(float(wv2[0]), 0.0, float(wv2[1]))
 				j["walk_pos"] = [sv2.x, sv2.z]
 			viridian_mount.call("mount_now")
+		if bool(j.get("citadel_frame", false)) and citadel_mount != null:   # (eye and at in the citadel's plan, citadel/PLAN.md)
+			for key_p: String in ["eye", "at"]:
+				if j.has(key_p):
+					var sp3: Vector3 = (citadel_mount.get("xf") as Transform3D) * Vector3(float(j[key_p][0]), float(j[key_p][1]), float(j[key_p][2]))
+					j[key_p] = [sp3.x, sp3.y, sp3.z]
+			citadel_mount.call("mount_now")
 		if bool(j.get("erehwon_frame", false)) and erehwon_mount != null:
 			var ex: Transform3D = erehwon_mount.get("xf")
 			for key_e: String in ["eye", "at"]:
@@ -2354,6 +2382,8 @@ func _next_batch_job() -> void:
 			erehwon_mount.call("mount_now")
 		if longsong_mount != null and float(longsong_mount.call("distance_to", cam.global_position)) < float(longsong_mount.get("mount_r")):
 			longsong_mount.call("mount_now")
+		if citadel_mount != null and float(citadel_mount.call("distance_to", cam.global_position)) < float(citadel_mount.call("near_r")):
+			citadel_mount.call("mount_now")
 		if caves_of_ice_mount != null and float(caves_of_ice_mount.call("distance_to", cam.global_position)) < float(caves_of_ice_mount.get("mount_r")):
 			caves_of_ice_mount.call("mount_now")
 		if south_sites_mount != null:
@@ -2584,6 +2614,8 @@ func _step_mount_all_queue(per_frame: int = 2) -> void:
 			"erehwon":
 				if erehwon_mount != null:
 					erehwon_mount.call("mount_now")
+				if citadel_mount != null:
+					citadel_mount.call("mount_now")
 			"caves_of_ice":
 				if caves_of_ice_mount != null:
 					caves_of_ice_mount.call("mount_now")

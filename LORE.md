@@ -613,6 +613,39 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
 - **Lower Lake lacquer center — Krimsan-Grōbh (*Crimson Grove*, formerly the timber landing *Timbar*; `ll.timbar`, px 938,1606 on the SW shore, ~2,200 people)** [the owner, 2026-12-30; `settlements/kirstabal/krimsan-grobh/PLAN.md`]:
   redesigned from a modest logging shore into the Scarp's great **lacquerware center**, where fine cedar timber cores and tapped *vale-lacquer* sap are damp-cured in lakeside workshops alongside Erehwon's capital quarter. Famous across the Sultanate for its **elaborate gilded Temple of the Decree** and its **public Lacquer-Panel Park** — formal water-garden promenades lined with rain-eaved ceremonial galleries displaying exquisite oxblood-crimson, midnight-azure, and gold-inlaid lacquer panels reflecting Lake Qiblai.
 - **Origins:** the Xanadui likely descend from **Theodiga**, the Ancient dam arcology at the valley mouth that harnessed the cascade (§4). *Xanadu*, *Alph* and the *Caves of Ice* are Ancient names, taken from Coleridge's *Kubla Khan*. [the owner, Oct 2026]
+- **History: the two kingdoms, the invasion and the Sultanate** [the owner, 2026-12-27; what is not the owner's is marked *proposed*].
+  - **The two kingdoms.** After the Cataclysm the peoples of **Theodiga** and **Strongbow** dispersed to the countryside and
+    founded the kingdoms of **Gihon** and **Erewhon**, which feuded now and then but mostly lived in peace.
+  - **The Lizardman invasion, about 800 years before the present**, was the greatest crisis the peoples of the Rift ever
+    faced. It essentially broke the Kingdom of Gihon and killed its kings. It took the combined forces of the kingdom of
+    Erewhon, of the eight Orders that would become the Prismarchy, **and of the Black Ninth**, to turn it back (§6.20).
+  - **The first Sultan.** In its wake the king of Erewhon, **Samyu I of House Kolariji**, was proclaimed Sultan of all Xanadu.
+  - **Oidong.** The History Monks had mobilised great resources and manpower from the northern lands to save the kingdom, and
+    were rewarded with **the title to the Oidong Valley in perpetuity**, to steward its resources on the Sultan's behalf. It
+    suited them well: they already had an outpost there, monitoring extraplanar anomalies (§6.15).
+  - **Qiblai and the Prismarchy** were established after the invasion, to safeguard the eastern frontier.
+  - **The Black Ninth** (*Balāk Nāinth*), the ninth Order, had a theological falling out with the other eight, who proclaimed
+    it heretical and anathema. It has been an intermittent thorn in the Sultanate's side ever since: at times persecuted to
+    non-existence, but always re-forming, above all when discontent rises. It has assassinated several Sultans, most
+    infamously **Andhoni III, poisoned at his son's wedding party in the Pleasure Dome**. Its latest re-forming is the band in
+    the Dry Hollow (BF-11; `kits/xanadu/PLAN-BANDITS.md`, `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md`).
+  - **Other notable Sultans.** **Samyu V**, whose skill at the dulcimer was said to be second only to the Damsel's own;
+    **Davit II**, the philosopher-Sultan; **Nathan IV**, who destroyed a Lizardman fortress near Kold-Lod and opened the gold
+    mines there to more permanent exploitation; **Danyu, "the Gardener"**, who planted orchards throughout Xanadu, a favoured
+    patron of the Green Order. (Before them, already on record: **Rishtowar VII**, who died on the Rift floor about 400 years
+    ago, §6.20.)
+  - *Proposed* (the citadel's build, `godot/citadel/PLAN.md`, "The house of Kolariji"), to join this to what was on record:
+    - **The citadel as it stands is 194 years old, and Nathan IV built it with Kold-Lod's first gold.** He is the
+      great-great-great-grandson of Rishtowar VII who won the eastern Rift floor back about 200 years ago (§6.20). The house
+      counts its reigns from its own foundation: the present one is its seventeenth, and long before it there were others.
+    - Of the seventeen, Nathan IV is the first, Danyu the sixth, Samyu V the seventh, Andhoni III the ninth (he died 88 years
+      ago) and Davit II the twelfth. The rest have no names on record.
+    - **The Dome is black and white because it is in mourning.** It was painted in every colour until the wedding, and nobody
+      has ever given the order to stop.
+    - **The chair of Gihon** stands empty in the Hall of the Decree. Before every audience the usher asks three times whether
+      anybody has come for it.
+    - *Samyu Kolariji* reads as *Samuel Coleridge*, worn down like the rest of the Song. The Monks, who keep the poem with its
+      author's name, can hear it, and say nothing.
 - **The faith: the Decree (*Ḍikrī*) and the Broken Wheel** [the owner, 2026-11-11; the detail is *proposed*:
   `kits/qiblai/PLAN.md` section 2a].
   - **Scripture.** It is *Kubla Khan*, kept by **sound alone** since the Latin letters were lost. The temple grammarians'
@@ -799,7 +832,7 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
     (`core/region/KEEPWELL-SCOPE.md`). The chapterhouses share one body with each host's accents (`core/hall/PLAN-CHAPTERHOUSES.md`).
   - Main monastery is **Longsong**, in the Oidong Valley east of Xanadu (owner, 2026-10-15; an older note put Oidong far south over the outer wall). The Ear is at Yuni.
   - Rumored to have techniques to speed up and slow down time. Some say they can travel in time; authorially they cannot.
-- **Origins and history (owner, 2026-10-15).** Believed to have formed from a commune of scholars who secluded themselves before the Cataclysm; they, and they alone, might know exactly what happened, or once did. The Order of Historians emerged after the Cataclysm and shared preserved knowledge with the peoples of the crater, determined that the mistakes of the past not be repeated. Their original monastery, in the eastern highlands of the Inner Rim, was destroyed when the Lesser Throne erupted and formed a second volcano east of the Throne; many of the oldest archives and the rarest preserved and salvaged technology were lost with it. The Order then moved its headquarters to the Oidong Valley, farther from geopolitical and geological threats; that it put them closer to the Lizardmen, whose effect on the space-time continuum seemed increasingly worrisome, was a bonus. Chapterhouses across Krator; a secondary monastery and de facto operational command at **Keepwell** at Talia in the Izani Empire. Friendly with the Geomancers of Yuni; colder but cordial with the Genepriests of Dalab. Over time they embraced contemplative practice as the key to knowing when and how a Historian should act, hence "History Monks".
+- **Origins and history (owner, 2026-10-15).** Believed to have formed from a commune of scholars who secluded themselves before the Cataclysm; they, and they alone, might know exactly what happened, or once did. The Order of Historians emerged after the Cataclysm and shared preserved knowledge with the peoples of the crater, determined that the mistakes of the past not be repeated. Their original monastery, in the eastern highlands of the Inner Rim, was destroyed when the Lesser Throne erupted and formed a second volcano east of the Throne; many of the oldest archives and the rarest preserved and salvaged technology were lost with it. The Order then moved its headquarters to the Oidong Valley, farther from geopolitical and geological threats; that it put them closer to the Lizardmen, whose effect on the space-time continuum seemed increasingly worrisome, was a bonus. **Oidong is theirs by title**: they had an outpost there already, monitoring extraplanar anomalies, when they raised resources and manpower in the northern lands to save the kingdom of Erewhon from the Lizardmen, about 800 years ago, and the first Sultan gave them the valley in perpetuity, to steward on his behalf (the owner, 2026-12-27; §6.13). Chapterhouses across Krator; a secondary monastery and de facto operational command at **Keepwell** at Talia in the Izani Empire. Friendly with the Geomancers of Yuni; colder but cordial with the Genepriests of Dalab. Over time they embraced contemplative practice as the key to knowing when and how a Historian should act, hence "History Monks".
 - **Longsong at Oidong** is a training, research, archival and containment facility. Keepwell sends its most promising operatives, proven in the field, to learn the Order's more secretive techniques and relics. It holds the Order's archives and its most powerful technology, much of which it seeks out so it does not fall into the wrong hands, and some of which may not be safe for even the wisest to use. Built in the Xanadu style with the chapterhouses' own forms (drum halls under tile cones, the parabolic gate, the toron spire, the Order's blue) to the overall effect of the Potala: one complex of 400 x 400 m, a walled lower ward with farms and gardens at its foot, a main mass on the rock, the founders' tombs in its red upper palace, vaults for relics, a closed ward for people and a sealed library of forbidden records (the blueprint: `settlements/longsong/`).
 - **The forbidden depths and the Procrastinator (owner, 2026-10-19).** Longsong's decor is as if Buddhist monks ran the SCP Foundation: a register of what the Order holds (designation, class, procedure), seals and plaques on every sealed door. In the forbidden lower depths of the monastery lie many artifacts, among them one resembling a gigantic prayer wheel with glowing glyphs, **the Procrastinator**: the Monks are known to be able to speed up and slow down time, and this device keeps several malign entities and objects sealed by slowing their time down to a virtual standstill. Only the eldest monks know the full extent of what it protects them from. Other Monks, it is said, practise a Kung Fu that is fast as lightning... and there are rumours of more advanced techniques. (The build: `settlements/longsong`, on its own rock over the Longsong stream at px 954,1296; the register's seven named seals and its blank eighth are in `src/40-ls-plan.js`.)
 - **Language.** The Historians keep the most careful English in the crater, in a rounded book hand, with a little Xanadui from Oidong (*sar*, dental th) and Xanadu's evidence grammar as margin marks: seen, said, and (their own) inferred. They keep Coleridge's *Kubla Khan*, which the Sultanate's names come from. `lore/tongues-of-krator.html` [the owner, Oct 2026]
@@ -1135,6 +1168,10 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
 - **The reliquaries.** They build great **cyclopean reliquaries** (the Xanadui call them temples), store strange
   constructions in them, and otherwise leave them alone. The Monks' sages sense **recursive distortions of spacetime**
   coming from them, growing stronger over the centuries, to an unknown end.
+- **The great invasion, about 800 years ago** [the owner, 2026-12-27]. They came up out of the Rift, broke the Kingdom of Gihon
+  and killed its kings. The kingdom of Erewhon, the eight Orders that would become the Prismarchy and the Black Ninth turned
+  them back together, with the History Monks' help from the north; the Sultanate, Qiblai and the Monks' title to Oidong all
+  date from it (§6.13).
 - **Rishtowar VII's expedition, about 400 years ago.** The Sultan of Xanadu's army, with hired Yuni riflemen and shielded
   Izani auxiliaries, found a large village laid out as a spiral round a central hall, with egg nurseries beside bloated,
   sickly-looking Lizardmen. As the Lizardmen were killed, the vanguard felt premonitions of fear, longing and stranger
@@ -1731,6 +1768,8 @@ Rule: a building never names a culture. Its sockets (awning, banner, flag, emble
 - **The Talovolci** (§6.21): the Empire's loans *Emparos* and *comandaros* are proposed; their clans, chiefs and the ceremonial rites at Daridel are open.
 - Who lives in the NW bay and the badlands? (The southern highlands are the Talovolci's, §6.21.) Which tribes, human and therian, live in Korona, and what are their home tongues?
 - The Eternal State (§6.19): the capital's name and its arcology's (it stands round Fulcrum, 5.1 px 409,621: the owner, 2026-11-12), what the Eternians call it and its arcology (the owner calls the arcology the Sanctum); the Eternian tongue's proposals (the signs from icons, the Valley march dialect, the Paper speech's levels, the Yusar's words, Matok's words; settled 2026-10-23: the Heirs' English and the forbidden letters, the five dialects, Hayrant on the Outer Wall like Ainu, Farside's clicks from over the sea, the Yusar's avoidance speech, the dam basins' traders' argot); the kingdom's population; who the visitors at Farport are, what they want and what tongue gave Farside its clicks; the Yusar's (the cybernetics tribe's, at Carcosa and Henge) own customs beyond their speech; the Yeti Kingdom (*Khaay Qantïr*) beyond `biomes/nwouterwall/PLAN.md`: its clans, its High Chief's line, its war with the State; whether the Republic's polygon really reaches px 226; and what the Heirs' Clock says against Jimjam's Long Count.
+- **The Sultanate's history** (§6.13, 2026-12-27): which of the two arcologies' peoples founded which kingdom; what the Black Ninth
+  and the eight fell out over; what the Monks do with Oidong's resources beyond keeping them; the name of the present Sultan.
 - **The missing Heir** (§6.19, 2026-12-25; tentative): where the child went and why, and whether they live. **The Heir who answered
   petitions** (§6.19; tentative): what made them erratic, and who answers next. **The State's decline** (§6.19; tentative): how far
   it has gone, and what would stop it.

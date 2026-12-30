@@ -51,6 +51,14 @@ static func model_path(id: String) -> String:
 	return glb if glb.begins_with("res://") else MODEL_ROOT + glb
 
 
+## lets go of the models kept so far (a scene that goes calls this: what a script keeps would outlive the renderer at exit). They are made again when asked for
+static func forget() -> void:
+	for id: String in _templates:
+		if _templates[id] is Node3D:
+			(_templates[id] as Node3D).free()
+	_templates.clear()
+
+
 ## the item has a model to draw: a glb, or one KItemModels builds
 static func has_model(id: String) -> bool:
 	return model_path(id) != "" or KItemModels.has(id)

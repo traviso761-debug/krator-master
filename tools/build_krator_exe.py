@@ -37,6 +37,7 @@ as well as `godot --path godot res://gallery.tscn -- <flag>` and `res://characte
     Krator.exe --ehighlands     -> Eastern Highlands Plateau Open World (`res://ehighlands.tscn`)
     Krator.exe --greater-xanadu -> Greater Xanadu (`res://xanadu_open.tscn -- --drawn`)
     Krator.exe --xanadu         -> Greater Xanadu (`res://xanadu_open.tscn -- --drawn`)
+    Krator.exe --citadel        -> The Citadel of Erehwon (`res://citadel.tscn`)
     Krator.exe --catch-bowl     -> Catch & Bowl Open World (`res://catch_bowl.tscn`)
     Krator.exe --guari          -> Guari Silver-Assay Capital (`res://guari.tscn`)
     Krator.exe --viejo          -> Tiguantin Viejo Archive Monastery (`res://tiguantin_viejo.tscn`)
@@ -95,6 +96,7 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--greater-xanadu": ("res://xanadu_open.tscn", ["--drawn"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
     "--xanadu": ("res://xanadu_open.tscn", ["--drawn"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
     "--xanadu-01": ("res://xanadu_open.tscn", ["--drawn"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
+    "--citadel": ("res://citadel.tscn", [], "The Citadel of Erehwon — Sultan's Palace, Throne Complex, Harem & City"),
     "--ehighlands": ("res://ehighlands.tscn", [], "Eastern Highlands Plateau (`e highlands` Open World)"),
     "--guari": ("res://guari.tscn", [], "Guari — Silver-Assay Plateau Capital"),
     "--viejo": ("res://tiguantin_viejo.tscn", [], "Tiguantin Viejo — Archive Monastery & Cloud Saddle"),
