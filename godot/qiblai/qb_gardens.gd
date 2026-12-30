@@ -3,14 +3,15 @@ extends RefCounted
 ## Walkable 54 x 54 m (2,916 m^2) walled sanctuary gardens at the 4 corners of Qiblai's Sacred Precinct `(±176, ±176)`,
 ## each fusing the colors, stone/tile palettes, waterworks, and color-matched flora (always in proper stone-kerbed
 ## soil beds!) of its two neighboring cardinal monasteries:
-##   0 NE (+176, -176): Stone Garden (Crimson & Gold) — raked mineral gravel (`qb_rake`), standing moss-rimmed rocks,
-##                      crimson/gold lanterns, angled elevated contemplation pavilion.
+##   0 NE (+176, -176): Stone Garden (Crimson & Gold) — raked mineral gravel (`qb_rake`), craggy multi-lobe suiseki
+##                      mountain boulders in organic moss collars, low garden lanterns, angled contemplation pavilion.
 ##   1 SE (+176, +176): Lotus Water Garden (Gold & Turquoise) — stepped turquoise-tiled lotus reflecting pools,
-##                      2 walkable stone arched footbridges, water spillway with wet splash stone, gold-eaved water pavilion.
-##   2 SW (-176, +176): Walking Circle Garden (Turquoise & Violet) — concentric stone meditation labyrinth,
-##                      recessed curving stone benches, glazed turquoise/violet ceramic planters, low lantern bollards.
-##   3 NW (-176, -176): Grove of Cells (Violet & Crimson) — shaded grove of 8 walkable stone-and-timber hermitage
-##                      meditation cells with jali lattice screens, mossy footpaths, spring rill & bell pavilion.
+##                      clustered circular V-notched lotus pads & blooms, organic marsh reed clusters, 2 walkable
+##                      openwork-balustrade stone arched footbridges, wet spillway, gold-eaved water pavilion.
+##   2 SW (-176, +176): Walking Circle Garden (Turquoise & Violet) — matte-marble concentric stone meditation
+##                      labyrinth with continuous curved hedge rings, carved benches, glazed urns & uplit chorten.
+##   3 NW (-176, -176): Grove of Cells (Violet & Crimson) — clear central circular spring & bronze bell pavilion,
+##                      8 walkable timber-framed hermitage cells with lotus roof finials, outer perimeter grove.
 
 const Kit := preload("res://sanctum/sn_kit.gd")
 const QbMats := preload("res://qiblai/qb_mats.gd")
@@ -48,16 +49,14 @@ static func build_all(parent: Node3D, mats: QbMats, body: StaticBody3D, y_precin
 	return {"tris": total_tris, "count": 4, "area_each_m2": GARDEN_W * GARDEN_W, "walk_probes": walk_probes}
 
 
-## Shared walled perimeter for any corner garden: twin open inward-facing gateways (open sides specified by gate_dirs: ["N","S","E","W"]).
+## Shared walled perimeter for any corner garden: twin open inward-facing gateways.
 static func _build_garden_wall(k: Kit, oid_a: String, oid_b: String, sp_a: int, sp_b: int, open_sides: Array) -> void:
 	var H := GARDEN_HALF
-	# Walkable perimeter stone terrace floor under the whole garden + grounded ashlar plinth skirt (-0.40..0.0)
 	var sq := Parts.rect2(-H, -H, H, H)
 	k.prism("qb.plinth", sq, -0.40, 0.0, {"top": false})
 	k.flat("qb.court.floor", sq, 0.0, true)
 	k.sol_floor(sq, 0.0, 1.4)
 
-	# 4 walls: N (-Z), E (+X), S (+Z), W (-X)
 	var sides := [
 		["N", Vector2(-H, -H), Vector2(H, -H), Vector2(0.0, -1.0), oid_a],
 		["E", Vector2(H, -H), Vector2(H, H), Vector2(1.0, 0.0), oid_b],
@@ -76,7 +75,6 @@ static func _build_garden_wall(k: Kit, oid_a: String, oid_b: String, sp_a: int, 
 		var dir := (p1 - p0).normalized()
 		var yaw := atan2(out_n.x, out_n.y)
 		if is_open:
-			# Two wall segments leaving a 6.4 m wide ceremonial garden gateway in the middle!
 			var half_len := GARDEN_HALF - 3.2
 			for e: float in [-1.0, 1.0]:
 				var c2 := mid + dir * (e * (3.2 + half_len * 0.5))
@@ -84,9 +82,11 @@ static func _build_garden_wall(k: Kit, oid_a: String, oid_b: String, sp_a: int, 
 				k.bx("qb.wash", -half_len * 0.5, 0.0, -0.45, half_len * 0.5, 2.25, 0.45, 0.02)
 				k.bx("b." + oid, -half_len * 0.5, 1.65, -0.50, half_len * 0.5, 2.02, 0.50, 0.01)
 				k.bx("qb.ashlar", -half_len * 0.5 - 0.1, 2.25, -0.56, half_len * 0.5 + 0.1, 2.42, 0.56, 0.02)
+				# Wall piers breaking up perimeter wall rhythm
+				for pi: float in [-half_len * 0.25, half_len * 0.25]:
+					k.bx("qb.ashlar", pi - 0.28, 0.0, -0.54, pi + 0.28, 2.46, 0.54, 0.02)
 				k.sol_box(-half_len * 0.5, 0.0, -0.45, half_len * 0.5, 2.42, 0.45)
 				k.pop()
-			# Gate piers + gilt finials + pair of neighboring Order banners + gate lanterns!
 			k.push(k.at(Vector3(mid.x, 0.0, mid.y), yaw))
 			for sx: float in [-1.0, 1.0]:
 				k.bx("qb.ashlar", sx * 3.6 - 0.55, 0.0, -0.75, sx * 3.6 + 0.55, 3.25, 0.75, 0.03)
@@ -94,7 +94,6 @@ static func _build_garden_wall(k: Kit, oid_a: String, oid_b: String, sp_a: int, 
 				k.ball("qb.gilt", Vector3(sx * 3.6, 3.52, 0.0), 0.28, 10)
 				k.sol_box(sx * 3.6 - 0.55, 0.0, -0.75, sx * 3.6 + 0.55, 3.25, 0.75)
 				Parts.spoke_banner(k, Vector3(sx * 5.2, 0.0, 1.2), 0.0, sp_a if sx < 0.0 else sp_b, 7.2, 1.4)
-			# Timber gate lintel & glazed mini-canopy over garden threshold
 			Parts.gilt_hip_roof(k, 0.0, 3.28, 0.0, 8.2, 2.2, 1.35, "qb.roof.gilt", 0.55)
 			Parts.hanging_lantern(k, Vector3(0.0, 3.22, 0.0), 0.58, 0.92, "qb.lamp")
 			k.pop()
@@ -103,10 +102,11 @@ static func _build_garden_wall(k: Kit, oid_a: String, oid_b: String, sp_a: int, 
 			k.bx("qb.wash", -H, 0.0, -0.45, H, 2.25, 0.45, 0.02)
 			k.bx("b." + oid, -H, 1.65, -0.50, H, 2.02, 0.50, 0.01)
 			k.bx("qb.ashlar", -H - 0.1, 2.25, -0.56, H + 0.1, 2.42, 0.56, 0.02)
+			for pi: float in [-18.0, -9.0, 0.0, 9.0, 18.0]:
+				k.bx("qb.ashlar", pi - 0.30, 0.0, -0.55, pi + 0.30, 2.48, 0.55, 0.02)
 			k.sol_box(-H, 0.0, -0.45, H, 2.42, 0.45)
 			k.pop()
 
-	# 4 corner stone piers with gilt finials
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			k.bx("qb.ashlar", sx * H - 0.8, 0.0, sz * H - 0.8, sx * H + 0.8, 3.1, sz * H + 0.8, 0.04)
@@ -115,17 +115,16 @@ static func _build_garden_wall(k: Kit, oid_a: String, oid_b: String, sp_a: int, 
 
 
 ## ---------------------------------------------------------------- NE: STONE GARDEN (Crimson & Gold)
-static func _build_ne_stone(parent: Node3D, mats: QbMats, body: StaticBody3D, origin: Vector3, lights_out: Array) -> int:
+static func _build_ne_stone(parent: Node3D, mats: QbMats, _body: StaticBody3D, origin: Vector3, lights_out: Array) -> int:
 	var nd := Node3D.new()
 	nd.name = "Garden_NE_Stone"
 	nd.position = origin
 	parent.add_child(nd)
 
 	var k := Kit.new()
-	# NE corner opens inward on South (+Z) and West (-X)
 	_build_garden_wall(k, "cr", "go", 0, 2, ["S", "W"])
 
-	# Central Raked Mineral Gravel Basin (30 x 30 m, centered at (-2, 2) so NE pavilion sits in the back corner!)
+	# Central Raked Mineral Gravel Basin (30 x 30 m, centered at (-2, 2))
 	var gc := Vector2(-2.0, 2.0)
 	var gh := 15.0
 	k.bx("qb.ashlar", gc.x - gh - 0.6, 0.0, gc.y - gh - 0.6, gc.x + gh + 0.6, 0.30, gc.y - gh, 0.02)
@@ -134,7 +133,7 @@ static func _build_ne_stone(parent: Node3D, mats: QbMats, body: StaticBody3D, or
 	k.bx("qb.ashlar", gc.x + gh, 0.0, gc.y - gh, gc.x + gh + 0.6, 0.30, gc.y + gh, 0.02)
 	k.flat("qb.raked", Parts.rect2(gc.x - gh, gc.y - gh, gc.x + gh, gc.y + gh), 0.14, true)
 
-	# 5 Sculptural Standing Rock Formations in mossy rings (matched identically to qb_rake.gdshader uniforms!)
+	# 5 Craggy Multi-Lobe Weathered Suiseki Mountain Boulders in organic mossy rings (synced to qb_rake.gdshader!)
 	var rocks := [
 		Vector3(-9.5, -5.5, 2.3),
 		Vector3(-5.2, -9.2, 1.5),
@@ -146,30 +145,15 @@ static func _build_ne_stone(parent: Node3D, mats: QbMats, body: StaticBody3D, or
 	if rake_mat != null:
 		var r_arr: Array[Vector3] = []
 		for rk: Vector3 in rocks:
-			r_arr.append(Vector3(rk.x, rk.y, rk.z))   # SnKit.flat assigns UV = (x, +z)
+			r_arr.append(Vector3(rk.x, rk.y, rk.z))
 		rake_mat.set_shader_parameter("rocks", r_arr)
 		rake_mat.set_shader_parameter("rock_n", r_arr.size())
 
 	for ri in range(rocks.size()):
 		var rk: Vector3 = rocks[ri]
 		var r_rad := rk.z
-		# Mossy collar mound seated cleanly on gravel
-		k.taper("qb.moss", Parts.reg_poly(14, r_rad * 1.14, float(ri) * 0.4, Vector2(rk.x, rk.y)), 0.12,
-			Parts.reg_poly(14, r_rad * 0.88, float(ri) * 0.4 + 0.2, Vector2(rk.x, rk.y)), 0.36, {"smooth": true})
-		# Sculpted asymmetric multi-stone garden triad (tall leaning monolith + 2 companion shoulder stones!)
-		var h_rock := r_rad * (1.28 if ri % 2 == 0 else 1.62)
-		var lean := Vector2(cos(float(ri) * 1.7) * 0.38, sin(float(ri) * 1.7) * 0.38)
-		k.taper("qb.basalt", Parts.reg_poly(7, r_rad * 0.62, float(ri) * 0.9, Vector2(rk.x, rk.y)), 0.14,
-			Parts.reg_poly(7, r_rad * 0.22, float(ri) * 0.9 + 0.45, Vector2(rk.x, rk.y) + lean), 0.14 + h_rock, {"top": true})
-		# Secondary companion stone leaning off opposite side
-		var c1 := Vector2(rk.x, rk.y) - lean * 1.45
-		k.taper("qb.sand", Parts.reg_poly(6, r_rad * 0.46, float(ri) * 1.3, c1), 0.14,
-			Parts.reg_poly(6, r_rad * 0.20, float(ri) * 1.3 + 0.3, c1 - lean * 0.4), 0.14 + h_rock * 0.56, {"top": true})
-		# Third low recumbent anchor stone
-		var c2 := Vector2(rk.x - lean.y * 1.35, rk.y + lean.x * 1.35)
-		k.taper("qb.basalt", Parts.reg_poly(6, r_rad * 0.38, float(ri) * 2.1, c2), 0.14,
-			Parts.reg_poly(6, r_rad * 0.26, float(ri) * 2.1 + 0.2, c2), 0.14 + h_rock * 0.34, {"top": true})
-		k.sol_cyl(Vector3(rk.x, 0.14, rk.y), r_rad * 0.85, h_rock)
+		var h_rock := r_rad * (1.28 if ri % 2 == 0 else 1.58)
+		Parts.suiseki_boulder(k, Vector3(rk.x, 0.0, rk.y), r_rad, h_rock, ri + 3)
 
 	# Elevated Angled Crimson-and-Gold Contemplation Pavilion in the NE back corner (+17.5, -17.5)
 	k.push(k.at(Vector3(17.5, 0.0, -17.5), -PI * 0.25))
@@ -185,38 +169,53 @@ static func _build_ne_stone(parent: Node3D, mats: QbMats, body: StaticBody3D, or
 	Parts.wheel_finial(k, Vector3(0.0, ptop, 0.0), 0.0, 0.85)
 	Parts.hanging_lantern(k, Vector3(0.0, 4.72, 0.0), 0.88, 1.05, "qb.lamp")
 	Parts.stone_bench(k, Vector3(0.0, 0.95, -2.6), 0.0, 4.2)
+	Parts.incense_brazier(k, Vector3(0.0, 0.95, 2.6), 0.78)
 	k.pop()
 
-	# Perimeter Kerbed Soil Beds with Golden Ginkgo & Crimson Blossom Trees + Crimson/Gold Lantern Bollards!
+	# Perimeter Kerbed Soil Beds with Golden Ginkgo, Crimson Blossom & Sacred Cypress Trees + Viewing Benches!
 	for ti in range(5):
-		var u := -18.0 + float(ti) * 8.5
-		Parts.kerbed_tree(k, Vector3(u, 0.0, -22.2), float(ti), "lf.ginkgo" if ti % 2 == 0 else "lf.cherry", 6.8, 1.6, true, ti + 11)
-		Parts.kerbed_tree(k, Vector3(22.2, 0.0, -u), float(ti) + 1.2, "lf.cherry" if ti % 2 == 0 else "lf.ginkgo", 6.6, 1.6, true, ti + 23)
-	for lx: float in [-18.5, 14.5]:
-		for lz: float in [-14.5, 18.5]:
-			Parts.garden_bollard_lamp(k, Vector3(lx, 0.0, lz), 0.0, "g.go" if lx > 0.0 else "g.cr")
+		var u := -18.5 + float(ti) * 8.4
+		if ti == 2:
+			Parts.cypress_tree(k, Vector3(u, 0.0, -22.2), 8.2, true, ti + 5)
+		else:
+			Parts.kerbed_tree(k, Vector3(u, 0.0, -22.2), float(ti), "lf.ginkgo" if ti % 2 == 0 else "lf.cherry", 6.8, 1.6, true, ti + 11)
+		if ti == 1:
+			Parts.cypress_tree(k, Vector3(22.2, 0.0, -u), 8.0, true, ti + 19)
+		else:
+			Parts.kerbed_tree(k, Vector3(22.2, 0.0, -u), float(ti) + 1.2, "lf.cherry" if ti % 2 == 0 else "lf.ginkgo", 6.6, 1.6, true, ti + 23)
+	Parts.stone_bench(k, Vector3(-19.8, 0.0, 12.0), PI * 0.5, 3.2)
+	Parts.stone_bench(k, Vector3(6.0, 0.0, 20.5), PI, 3.2)
+
+	# 8 Low Carved Stone Garden Lanterns grazing the raked mineral gravel waves at night!
+	var bollard_pts := [
+		Vector3(-18.2, 0.0, -13.6), Vector3(-2.0, 0.0, -14.2), Vector3(14.2, 0.0, -13.6),
+		Vector3(-18.2, 0.0, 2.0),   Vector3(14.2, 0.0, 2.0),
+		Vector3(-18.2, 0.0, 18.2),  Vector3(-2.0, 0.0, 18.4),  Vector3(14.2, 0.0, 18.2),
+	]
+	for bi in range(bollard_pts.size()):
+		Parts.garden_bollard_lamp(k, bollard_pts[bi], float(bi) * 0.5, "g.go" if bi % 2 == 0 else "g.cr")
 
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
 	var warm := Color(1.0, 0.78, 0.42)
-	Parts.add_light(nd, lights_out, Vector3(17.5, 4.0, -17.5), warm, 0.0, 4.5, 22.0, false, 1.5)
-	Parts.add_light(nd, lights_out, Vector3(-8.0, 2.4, -6.0), Color(1.0, 0.56, 0.34), 0.0, 2.6, 18.0, false, 1.6)
-	Parts.add_light(nd, lights_out, Vector3(6.0, 2.4, 5.0), Color(1.0, 0.80, 0.38), 0.0, 2.6, 18.0, false, 1.6)
-	Parts.add_light(nd, lights_out, Vector3(-16.0, 2.2, 16.0), warm, 0.0, 2.4, 16.0, false, 1.6)
+	Parts.add_light(nd, lights_out, Vector3(17.5, 4.0, -17.5), warm, 0.0, 6.2, 26.0, false, 1.45)
+	Parts.add_light(nd, lights_out, Vector3(-9.0, 1.8, -6.0), Color(1.0, 0.68, 0.36), 0.0, 4.2, 20.0, false, 1.50)
+	Parts.add_light(nd, lights_out, Vector3(6.0, 1.8, 4.5), Color(1.0, 0.82, 0.42), 0.0, 4.4, 22.0, false, 1.48)
+	Parts.add_light(nd, lights_out, Vector3(-3.0, 1.7, 11.5), Color(1.0, 0.72, 0.40), 0.0, 3.8, 20.0, false, 1.52)
+	Parts.add_light(nd, lights_out, Vector3(-16.0, 2.4, 16.0), warm, 0.0, 3.4, 18.0, false, 1.55)
 	return int(st["tris"])
 
 
 ## ---------------------------------------------------------------- SE: LOTUS WATER GARDEN (Gold & Turquoise)
-static func _build_se_lotus(parent: Node3D, mats: QbMats, body: StaticBody3D, origin: Vector3, lights_out: Array) -> int:
+static func _build_se_lotus(parent: Node3D, mats: QbMats, _body: StaticBody3D, origin: Vector3, lights_out: Array) -> int:
 	var nd := Node3D.new()
 	nd.name = "Garden_SE_LotusWater"
 	nd.position = origin
 	parent.add_child(nd)
 
 	var k := Kit.new()
-	# SE corner opens inward on North (-Z) and West (-X)
 	_build_garden_wall(k, "go", "tq", 2, 4, ["N", "W"])
 
-	# Sweeping Turquoise-Tiled Lotus Reflecting Pool (34 x 34 m) with darkened wet splash kerbs!
+	# Sweeping Turquoise-Tiled Lotus Reflecting Pool (34 x 34 m) with darkened wet splash kerbs
 	var ph := 17.0
 	for sx: float in [-1.0, 1.0]:
 		k.bx("qb.wet", -ph - 0.8, 0.0, sx * (ph + 0.4) - 0.4, ph + 0.8, 0.48, sx * (ph + 0.4) + 0.4, 0.03)
@@ -224,10 +223,9 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, body: StaticBody3D, or
 		k.bx("t.tq", -ph - 0.84, 0.14, sx * (ph + 0.4) - 0.44, ph + 0.84, 0.38, sx * (ph + 0.4) + 0.44, 0.01)
 	k.flat("qb.water.tq", Parts.rect2(-ph, -ph, ph, ph), 0.34, true)
 
-	# Stepped Upper Water Spillway Terrace on East edge (+14.5, 0) pouring into the lotus pool over wet stone!
+	# Stepped Upper Water Spillway Terrace on East edge (+14.5, 0) pouring into the lotus pool over wet stone
 	k.bx("qb.wet", 13.4, 0.0, -5.5, 17.8, 1.35, 5.5, 0.03)
 	k.flat("qb.water.flow", Parts.rect2(14.0, -4.8, 17.2, 4.8), 1.28, true)
-	# Sloped carved stone water chute cascading into the main basin
 	k.quad("qb.water.flow", Vector3(13.4, 1.26, -3.4), Vector3(13.4, 1.26, 3.4), Vector3(12.2, 0.34, 3.4), Vector3(12.2, 0.34, -3.4), Vector3(-0.7, 0.7, 0.0))
 	k.bx("qb.wet", 12.1, 0.0, -3.8, 13.5, 1.38, -3.4, 0.02)
 	k.bx("qb.wet", 12.1, 0.0, 3.4, 13.5, 1.38, 3.8, 0.02)
@@ -242,17 +240,15 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, body: StaticBody3D, or
 		var a := PI / 8.0 + float(ci) * PI * 0.25
 		Parts.bracket_column(k, Vector3(cos(a) * 4.8, 0.56, sin(a) * 4.8), 4.1, -a, "qb.lacq.r", "qb.gilt", 0.20, true)
 	k.flat("qb.coffer", Parts.reg_poly(8, 5.0, PI / 8.0), 4.64, false)
-	# Sweeping octagonal golden pavilion roof!
 	k.taper("qb.roof.gilt", Parts.reg_poly(8, 6.4, PI / 8.0), 4.66, Parts.reg_poly(8, 3.4, PI / 8.0), 6.25, {"top": false})
 	k.taper("qb.roof.gilt", Parts.reg_poly(8, 3.4, PI / 8.0), 6.25, Parts.reg_poly(8, 0.35, PI / 8.0), 7.65, {"top": true})
 	Parts.wheel_finial(k, Vector3(0.0, 7.65, 0.0), 0.0, 0.92)
 	Parts.hanging_lantern(k, Vector3(0.0, 4.62, 0.0), 0.92, 1.15, "qb.lamp")
 	Parts.incense_brazier(k, Vector3(0.0, 0.56, 0.0), 0.88)
 
-	# 2 Sculpted Walkable Stone Arched Footbridges (from North and West pool banks onto the central island!)
+	# 2 Sculpted Walkable Stone Arched Footbridges with Openwork Balustrades, Lotus-Bud Finials & Warm Bridgehead Bollards!
 	for br_yaw: float in [0.0, -PI * 0.5]:
 		k.push(k.at(Vector3.ZERO, br_yaw))
-		# Bridge spans z = -17.6 to z = -5.6 (length 12.0 m, arch crown at z = -11.6, y = 1.45 m)
 		var segs := 10
 		var z0 := -17.6
 		var z1 := -5.6
@@ -268,38 +264,76 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, body: StaticBody3D, or
 			var pitch := atan2(yb - ya, dz)
 			var slen := Vector2(dz, yb - ya).length() + 0.08
 			k.push(Transform3D(Basis(Vector3.RIGHT, -pitch), Vector3(0.0, ym, (za + zb) * 0.5)))
+			# Arched stone bridge deck
 			k.bx("qb.ashlar", -1.45, -0.26, -slen * 0.5, 1.45, 0.02, slen * 0.5, 0.02)
+			# Openwork carved stone balustrades: low kerb + slender balusters + curved handrail + gilt lotus-bud finials!
 			for sx: float in [-1.0, 1.0]:
-				k.bx("qb.plinth", sx * 1.32 - 0.12, 0.02, -slen * 0.5, sx * 1.32 + 0.12, 0.78, slen * 0.5, 0.02)
-				k.bx("qb.gilt.m", sx * 1.32 - 0.14, 0.78, -slen * 0.5, sx * 1.32 + 0.14, 0.86, slen * 0.5, 0.01)
+				var rx := sx * 1.32
+				k.bx("qb.plinth", rx - 0.12, 0.02, -slen * 0.5, rx + 0.12, 0.20, slen * 0.5, 0.01)
+				k.bx("qb.ashlar", rx - 0.10, 0.72, -slen * 0.5, rx + 0.10, 0.84, slen * 0.5, 0.01)
+				k.bx("qb.gilt.m", rx - 0.12, 0.84, -slen * 0.5, rx + 0.12, 0.89, slen * 0.5, 0.01)
+				for bz_off: float in [-slen * 0.26, slen * 0.26]:
+					k.bx("qb.ashlar", rx - 0.06, 0.18, bz_off - 0.06, rx + 0.06, 0.74, bz_off + 0.06, 0.01)
+				if si % 2 == 0:
+					# Carved newel post with golden lotus-bud finial
+					k.bx("qb.ashlar", rx - 0.12, 0.02, -slen * 0.45, rx + 0.12, 0.94, -slen * 0.25, 0.01)
+					k.ball("qb.gilt", Vector3(rx, 1.04, -slen * 0.35), 0.095, 8, 1.35)
 			k.sol_box(-1.45, -0.26, -slen * 0.5, 1.45, 0.02, slen * 0.5)
 			k.pop()
-		# Bridge entry lantern posts
+		# Warm bridgehead bollards on both shore and island landings!
 		for sx: float in [-1.0, 1.0]:
-			Parts.garden_bollard_lamp(k, Vector3(sx * 1.75, 0.0, -18.2), 0.0, "qb.lamp")
+			Parts.garden_bollard_lamp(k, Vector3(sx * 1.85, 0.0, -18.2), 0.0, "qb.lamp")
+			Parts.garden_bollard_lamp(k, Vector3(sx * 1.65, 0.56, -5.5), 0.0, "g.go")
 		k.pop()
 
-	# Lush Floating Lotus Pads (`lf.lotus.pad`) & Lotus Blooms (`lf.lotus.blm`) + Reeds (`lf.reed`) around the pool!
-	for li in range(52):
-		var a := float(li) * 2.39996   # Golden angle distribution across the pool!
-		var rr := 7.2 + sqrt(float(li) / 52.0) * 8.6
-		var lx := cos(a) * rr
-		var lz := sin(a) * rr
-		if (absf(lx) < 2.2 and lz < 0.0) or (absf(lz) < 2.2 and lx < 0.0) or lx > 11.4:
-			continue
-		var pad_r := 0.55 + 0.25 * fposmod(sin(float(li) * 7.3), 1.0)
-		k.quad("lf.lotus.pad", Vector3(lx - pad_r, 0.37, lz - pad_r), Vector3(lx + pad_r, 0.37, lz - pad_r),
-			Vector3(lx + pad_r, 0.37, lz + pad_r), Vector3(lx - pad_r, 0.37, lz + pad_r), Vector3.UP)
-		if li % 2 == 0:
-			Parts.shrub_tuft(k, "lf.lotus.blm", Vector3(lx + 0.12, 0.38, lz - 0.08), 0.62, a)
-	# Pond-edge reeds rooted in wet border corners
-	for ri in range(16):
-		var t := -14.5 + float(ri) * 1.9
-		Parts.shrub_tuft(k, "lf.reed", Vector3(t, 0.32, 16.1), 1.45, float(ri) * 0.7)
-		if absf(t) > 6.0:
-			Parts.shrub_tuft(k, "lf.reed", Vector3(16.1, 0.32, t), 1.45, float(ri) * 1.1)
+	# Organic Clusters of Real Flat Circular V-Notched Green Lotus Pads (`Parts.lotus_pad`) & Pink/White Lotus Blooms!
+	var lotus_clusters := [
+		Vector2(-10.8, 9.5), Vector2(-6.5, 12.8), Vector2(-12.5, 3.8),
+		Vector2(6.8, 11.4),  Vector2(10.5, 7.2),  Vector2(2.6, 13.8),
+		Vector2(9.2, -9.8),  Vector2(4.8, -12.6), Vector2(-9.6, -10.4),
+		Vector2(-13.8, -5.6), Vector2(9.8, 2.2),  Vector2(-4.2, 8.8),
+		Vector2(8.4, -4.6),  Vector2(-12.2, 13.0),
+	]
+	for ci in range(lotus_clusters.size()):
+		var cc: Vector2 = lotus_clusters[ci]
+		var n_pads := 5 + (ci % 3)
+		for pi in range(n_pads):
+			var a := float(pi) * 2.39996 + float(ci) * 1.1
+			var dist := 0.45 + sqrt(float(pi) / float(n_pads)) * 2.15
+			var px := cc.x + cos(a) * dist
+			var pz := cc.y + sin(a) * dist
+			if absf(px) > 15.8 or absf(pz) > 15.8 or (px > 10.8 and absf(pz) < 5.6):
+				continue
+			if (absf(px) < 2.2 and pz < -4.8) or (absf(pz) < 2.2 and px < -4.8) or Vector2(px, pz).length() < 6.8:
+				continue
+			var pad_r := 0.24 + 0.14 * fposmod(sin(float(ci * 13 + pi * 7)) * 43.1, 1.0)
+			Parts.lotus_pad(k, Vector3(px, 0.358, pz), pad_r, a * 1.7)
+			if pi % 2 == 0 and pi < 4:
+				Parts.shrub_tuft(k, "lf.lotus.blm", Vector3(px + cos(a) * 0.10, 0.365, pz + sin(a) * 0.10), 0.50 + 0.12 * float(pi % 2), a)
 
-	# 4 Corner Kerbed Soil Planters with Golden Ginkgo & White Blossom Trees + Perimeter Bollard Lamps
+	# 6 Organic Asymmetric Marsh Reed Clusters tucked into pool corners & flanking spillway (zero soldier rows!)
+	var reed_clusters := [
+		[Vector2(-15.6, 15.4), 7, 1.65],
+		[Vector2(-6.2, 15.8),  5, 1.35],
+		[Vector2(14.8, 15.2),  8, 1.75],
+		[Vector2(15.6, 7.6),   6, 1.45],
+		[Vector2(15.4, -7.8),  6, 1.50],
+		[Vector2(14.4, -15.4), 6, 1.30],
+	]
+	for rci in range(reed_clusters.size()):
+		var rc: Array = reed_clusters[rci]
+		var rpos: Vector2 = rc[0]
+		var rcnt: int = int(rc[1])
+		var base_sz: float = float(rc[2])
+		for ri in range(rcnt):
+			var ra := float(ri) * 2.1 + float(rci) * 1.3
+			var rr := 0.35 + float(ri) * 0.34
+			var rx := clampf(rpos.x + cos(ra) * rr, -16.4, 16.4)
+			var rz := clampf(rpos.y + sin(ra) * rr, -16.4, 16.4)
+			var rsz := base_sz * (0.68 + 0.45 * fposmod(sin(float(rci * 17 + ri * 11)) * 31.7, 1.0))
+			Parts.shrub_tuft(k, "lf.reed", Vector3(rx, 0.30, rz), rsz, ra)
+
+	# 4 Corner Kerbed Soil Planters with Organic Golden Ginkgo & White Blossom Trees + Perimeter Bollard Lamps
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			Parts.kerbed_tree(k, Vector3(sx * 21.8, 0.0, sz * 21.8), sx * sz, "lf.ginkgo" if sx * sz > 0.0 else "lf.white", 7.0, 1.65, true, int((sx + 2.0) * 5.0 + sz))
@@ -308,69 +342,79 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, body: StaticBody3D, or
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
 	var warm := Color(1.0, 0.80, 0.44)
 	var tq := Color(0.24, 0.88, 0.86)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 3.8, 0.0), warm, 0.0, 5.4, 24.0, false, 1.45)
-	Parts.add_light(nd, lights_out, Vector3(13.0, 1.8, 0.0), tq, 0.0, 3.6, 18.0, false, 1.55)
-	Parts.add_light(nd, lights_out, Vector3(-11.5, 2.2, 0.0), warm, 0.0, 3.2, 18.0, false, 1.6)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 2.2, -11.5), warm, 0.0, 3.2, 18.0, false, 1.6)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 3.8, 0.0), warm, 0.0, 5.8, 26.0, false, 1.45)
+	Parts.add_light(nd, lights_out, Vector3(13.0, 1.8, 0.0), tq, 0.0, 3.8, 19.0, false, 1.55)
+	Parts.add_light(nd, lights_out, Vector3(-11.5, 2.3, 0.0), warm, 0.0, 3.6, 19.0, false, 1.55)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 2.3, -11.5), warm, 0.0, 3.6, 19.0, false, 1.55)
 	return int(st["tris"])
 
 
 ## ---------------------------------------------------------------- SW: WALKING CIRCLE GARDEN (Turquoise & Violet)
-static func _build_sw_circle(parent: Node3D, mats: QbMats, body: StaticBody3D, origin: Vector3, lights_out: Array) -> int:
+static func _build_sw_circle(parent: Node3D, mats: QbMats, _body: StaticBody3D, origin: Vector3, lights_out: Array) -> int:
 	var nd := Node3D.new()
 	nd.name = "Garden_SW_WalkingCircle"
 	nd.position = origin
 	parent.add_child(nd)
 
 	var k := Kit.new()
-	# SW corner opens inward on North (-Z) and East (+X)
 	_build_garden_wall(k, "tq", "vi", 4, 6, ["N", "E"])
 
-	# Concentric Stone Meditation Labyrinth (3 kerbed circular planting rings with staggered walkable gaps!)
-	k.flat("qb.marble.w", Parts.reg_poly(48, 21.2), 0.018, true)
+	# Matte-finish travertine/marble meditation labyrinth floor (rough 0.66: zero blinding aerial sun glare!)
+	k.flat("qb.marble.matte", Parts.reg_poly(48, 21.6), 0.018, true)
 	var ring_rs := [7.5, 13.0, 18.5]
 	var gap_angs := [0.0, PI * 0.85, PI * 1.55]
 	for ri in range(3):
 		var rr: float = ring_rs[ri]
 		var ga: float = gap_angs[ri]
-		var segs := 28
-		# Inlaid color border ring on the stone path
+		var segs := 44   # High-density smoothly curved joined rings (zero rectangular brick gaps!)
 		var mk := "m.tq" if ri % 2 == 0 else "m.vi"
-		k.band(mk, Parts.reg_poly(48, rr - 1.0), Parts.reg_poly(48, rr - 1.45), 0.024, true)
+		k.band(mk, Parts.reg_poly(48, rr - 1.0), Parts.reg_poly(48, rr - 1.48), 0.024, true)
+		var open_half := 2.45 / rr
 		for si in range(segs):
 			var a := float(si) * TAU / float(segs)
 			var da := absf(wrapf(a - ga, -PI, PI))
-			if da < 2.6 / rr:
+			if da < open_half:
 				continue
 			var cx := sin(a) * rr
 			var cz := cos(a) * rr
-			var seg_w := (TAU * rr / float(segs)) * 0.96
+			# Slight 12% overlap on each arc chord fuses consecutive kerb & clipped hedge segments seamlessly!
+			var seg_w := (TAU * rr / float(segs)) * 1.12
 			k.push(k.at(Vector3(cx, 0.0, cz), a))
-			# Kerbed raised stone soil bed + lush clipped hedge & alternating ferns
-			k.bx("qb.ashlar", -seg_w * 0.5, 0.0, -0.52, seg_w * 0.5, 0.38, 0.52, 0.02)
-			k.bx("qb.soil", -seg_w * 0.45, 0.32, -0.40, seg_w * 0.45, 0.40, 0.40, 0.0, "b")
-			k.bx("qb.tea", -seg_w * 0.46, 0.38, -0.40, seg_w * 0.46, 0.96, 0.40, 0.06)
-			k.sol_box(-seg_w * 0.5, 0.0, -0.52, seg_w * 0.5, 0.96, 0.52)
-			if si % 3 == 0:
-				Parts.shrub_tuft(k, "lf.fern", Vector3(0.0, 0.94, 0.0), 0.85, a)
+			k.bx("qb.ashlar", -seg_w * 0.5, 0.0, -0.50, seg_w * 0.5, 0.36, 0.50, 0.015)
+			k.bx("qb.soil", -seg_w * 0.48, 0.30, -0.38, seg_w * 0.48, 0.38, 0.38, 0.0, "b")
+			k.taper("qb.tea", Parts.rect2(-seg_w * 0.50, -0.40, seg_w * 0.50, 0.40), 0.36,
+				Parts.rect2(-seg_w * 0.48, -0.28, seg_w * 0.48, 0.28), 0.94, {"top": true})
+			k.sol_box(-seg_w * 0.5, 0.0, -0.50, seg_w * 0.5, 0.94, 0.50)
+			if si % 4 == 0:
+				Parts.shrub_tuft(k, "lf.fern" if ri % 2 == 0 else "lf.violet", Vector3(0.0, 0.90, 0.0), 0.72, a)
 			k.pop()
-		# Low pathway lantern bollards flanking each labyrinth ring opening!
+		# Crisp stone threshold piers + pathway lantern bollards cleanly terminating each labyrinth ring opening!
 		for s: float in [-1.0, 1.0]:
-			var ba := ga + s * (2.9 / rr)
+			var pa := ga + s * (open_half + 0.30 / rr)
+			k.push(k.at(Vector3(sin(pa) * rr, 0.0, cos(pa) * rr), pa))
+			k.bx("qb.ashlar", -0.32, 0.0, -0.56, 0.32, 0.98, 0.56, 0.02)
+			k.ball("qb.gilt", Vector3(0.0, 1.12, 0.0), 0.14, 8)
+			k.pop()
+			var ba := ga + s * (open_half + 0.95 / rr)
 			Parts.garden_bollard_lamp(k, Vector3(sin(ba) * rr, 0.0, cos(ba) * rr), ba, "g.tq" if ri % 2 == 0 else "g.vi")
+
+	# 4 Inner-Ring Stone Meditation Benches nestled peacefully inside the labyrinth walk
+	for bi in range(4):
+		var ba := float(bi) * PI * 0.5 + PI * 0.25
+		Parts.stone_bench(k, Vector3(sin(ba) * 10.2, 0.0, cos(ba) * 10.2), ba + PI, 2.4)
 
 	# Central Sanctuary Chorten on stepped turquoise & violet plinth
 	k.prism("qb.ashlar", Parts.reg_poly(12, 3.6), 0.0, 0.36)
-	Parts.chorten(k, Vector3(0.0, 0.36, 0.0), 1.05, "b.vi")
+	k.band("t.tq", Parts.reg_poly(12, 3.65), Parts.reg_poly(12, 3.10), 0.38, true)
+	Parts.chorten(k, Vector3(0.0, 0.36, 0.0), 1.08, "b.vi")
 
-	# 4 Recessed Curving Stone Meditation Benches & Glazed Turquoise/Violet Ceramic Planters in corners!
+	# 4 Recessed Curving Corner Stone Meditation Benches & Glazed Turquoise/Violet Ceramic Planters
 	for ci in range(4):
 		var ca := float(ci) * PI * 0.5 + PI * 0.25
 		var dist := 22.8
 		var bx := sin(ca) * dist
 		var bz := cos(ca) * dist
 		Parts.stone_bench(k, Vector3(bx, 0.0, bz), ca + PI, 3.4)
-		# Glazed ceramic urn planters flanking each bench
 		for s: float in [-1.0, 1.0]:
 			var ea := ca + s * 0.14
 			var ux := sin(ea) * 21.8
@@ -382,32 +426,32 @@ static func _build_sw_circle(parent: Node3D, mats: QbMats, body: StaticBody3D, o
 			Parts.shrub_tuft(k, "lf.violet" if ck == "qb.ceramic.vi" else "lf.white", Vector3(0.0, 0.86, 0.0), 1.05, ea)
 			k.sol_cyl(Vector3.ZERO, 0.62, 0.96)
 			k.pop()
-		# Corner shade tree in stone-kerbed soil bed
-		Parts.kerbed_tree(k, Vector3(sin(ca) * 28.0 * 0.82, 0.0, cos(ca) * 28.0 * 0.82), ca, "lf.violet" if ci % 2 == 0 else "lf.green", 6.6, 1.45, true, ci + 41)
+		Parts.kerbed_tree(k, Vector3(sin(ca) * 22.9, 0.0, cos(ca) * 22.9), ca, "lf.violet" if ci % 2 == 0 else "lf.green", 6.6, 1.45, true, ci + 41)
 
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
-	var warm := Color(1.0, 0.78, 0.46)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 4.4, 0.0), warm, 0.0, 4.5, 22.0, false, 1.5)
-	Parts.add_light(nd, lights_out, Vector3(13.0, 2.2, 0.0), Color(0.24, 0.86, 0.86), 0.0, 2.8, 18.0, false, 1.6)
-	Parts.add_light(nd, lights_out, Vector3(-13.0, 2.2, 0.0), Color(0.68, 0.42, 1.0), 0.0, 2.8, 18.0, false, 1.6)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 2.2, -14.0), warm, 0.0, 2.8, 18.0, false, 1.6)
+	var warm := Color(1.0, 0.80, 0.44)
+	# Warm chorten spire uplight + ring accent lights
+	Parts.add_light(nd, lights_out, Vector3(0.0, 4.8, 0.0), warm, 0.0, 5.6, 24.0, false, 1.45)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 8.2, 0.0), Color(1.0, 0.86, 0.50), 0.0, 3.8, 16.0, false, 1.55)
+	Parts.add_light(nd, lights_out, Vector3(13.0, 2.2, 0.0), Color(0.24, 0.86, 0.86), 0.0, 3.2, 18.0, false, 1.55)
+	Parts.add_light(nd, lights_out, Vector3(-13.0, 2.2, 0.0), Color(0.68, 0.42, 1.0), 0.0, 3.2, 18.0, false, 1.55)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 2.2, -14.0), warm, 0.0, 3.2, 18.0, false, 1.55)
 	return int(st["tris"])
 
 
 ## ---------------------------------------------------------------- NW: GROVE OF CELLS (Violet & Crimson)
-static func _build_nw_grove(parent: Node3D, mats: QbMats, body: StaticBody3D, origin: Vector3, lights_out: Array) -> int:
+static func _build_nw_grove(parent: Node3D, mats: QbMats, _body: StaticBody3D, origin: Vector3, lights_out: Array) -> int:
 	var nd := Node3D.new()
 	nd.name = "Garden_NW_GroveOfCells"
 	nd.position = origin
 	parent.add_child(nd)
 
 	var k := Kit.new()
-	# NW corner opens inward on South (+Z) and East (+X)
 	_build_garden_wall(k, "vi", "cr", 6, 0, ["S", "E"])
 
-	# Mossy garden floor surround & central stone footpaths
+	# Mossy garden floor surround & central stone footpaths (completely clear central sightline!)
 	k.flat("qb.moss", Parts.rect2(-25.5, -25.5, 25.5, 25.5), 0.012, true)
-	k.flat("qb.court.floor", Parts.reg_poly(24, 11.2), 0.022, true)
+	k.flat("qb.court.floor", Parts.reg_poly(24, 11.4), 0.022, true)
 	k.quad("qb.court.floor", Vector3(-1.8, 0.024, 10.5), Vector3(1.8, 0.024, 10.5), Vector3(1.8, 0.024, 26.5), Vector3(-1.8, 0.024, 26.5), Vector3.UP)
 	k.quad("qb.court.floor", Vector3(10.5, 0.024, -1.8), Vector3(26.5, 0.024, -1.8), Vector3(26.5, 0.024, 1.8), Vector3(10.5, 0.024, 1.8), Vector3.UP)
 
@@ -417,22 +461,24 @@ static func _build_nw_grove(parent: Node3D, mats: QbMats, body: StaticBody3D, or
 	k.taper("qb.ashlar", Parts.reg_poly(20, 4.4), 0.0, Parts.reg_poly(20, 4.2), 0.48, {"top": false})
 	k.band("qb.wet", Parts.reg_poly(20, 4.25), Parts.reg_poly(20, 3.65), 0.48, true)
 	k.flat("qb.water.clear", Parts.reg_poly(20, 3.72), 0.38, true)
+	# Small bronze spring lotus spout in center of reflecting basin
+	k.lathe("qb.bronze", PackedVector2Array([Vector2(0.35, 0.25), Vector2(0.18, 0.65), Vector2(0.28, 0.85), Vector2(0.08, 1.05)]), 12)
 	k.sol_cyl(Vector3.ZERO, 4.25, 0.50)
 
-	# Bronze Bell Pavilion just North of the spring pool (0, -7.2)
+	# Bronze Bell Pavilion just North of the spring pool (0, -7.2) — framed completely unobstructed!
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -7.2)))
 	k.bx("qb.ashlar", -2.5, 0.0, -2.5, 2.5, 0.38, 2.5, 0.03)
 	k.sol_box(-2.5, 0.0, -2.5, 2.5, 0.38, 2.5)
 	for sx: float in [-1.9, 1.9]:
 		for sz: float in [-1.9, 1.9]:
 			Parts.bracket_column(k, Vector3(sx, 0.38, sz), 3.3, 0.0, "qb.lacq.r", "qb.gilt", 0.15, true)
-	Parts.gilt_hip_roof(k, 0.0, 3.68, 0.0, 4.8, 4.8, 1.75, "qb.roof.gilt", 0.65)
-	# Suspended Cast-Bronze Temple Bell
+	var btop := Parts.gilt_hip_roof(k, 0.0, 3.68, 0.0, 4.8, 4.8, 1.85, "qb.roof.gilt", 0.65)
+	Parts.wheel_finial(k, Vector3(0.0, btop, 0.0), 0.0, 0.58)
 	k.lathe("qb.bronze", PackedVector2Array([Vector2(0.08, 3.45), Vector2(0.28, 3.10), Vector2(0.54, 2.15), Vector2(0.64, 1.85), Vector2(0.56, 1.82)]), 16)
 	Parts.hanging_lantern(k, Vector3(0.0, 3.62, 1.55), 0.68, 0.85, "qb.lamp")
 	k.pop()
 
-	# 8 Walkable Stone-and-Timber Hermitage Meditation Cells arrayed in a quiet ring (R = 16.5 m)
+	# 8 Upgraded Walkable Stone-and-Timber Hermitage Meditation Cells arrayed in a quiet ring (R = 16.5 m)
 	for ci in range(8):
 		var a := (float(ci) + 0.5) * TAU / 8.0
 		var cx := sin(a) * 16.5
@@ -440,43 +486,68 @@ static func _build_nw_grove(parent: Node3D, mats: QbMats, body: StaticBody3D, or
 		var cyaw := atan2(-cx, -cz)   # Facing inward toward the central spring pool!
 		var oid := "vi" if ci % 2 == 0 else "cr"
 		k.push(k.at(Vector3(cx, 0.0, cz), cyaw))
-		# Stone floor slab (+0.26 m, 3.8 x 3.8 m)
-		k.bx("qb.ashlar", -1.95, 0.0, -1.95, 1.95, 0.26, 1.95, 0.02)
-		k.sol_box(-1.95, 0.0, -1.95, 1.95, 0.26, 1.95)
-		# Back solid wall + twin side walls with carved timber jali lattice screens!
-		k.bx("qb.wash", -1.85, 0.26, -1.85, 1.85, 3.15, -1.50, 0.02)
-		k.sol_box(-1.85, 0.26, -1.85, 1.85, 3.15, -1.50)
+		# Stepped stone floor slab (+0.28 m, 3.9 x 3.9 m) + low entry threshold step
+		k.bx("qb.ashlar", -1.95, 0.0, -1.95, 1.95, 0.28, 1.95, 0.02)
+		k.bx("qb.plinth", -1.05, 0.0, 1.95, 1.05, 0.14, 2.38, 0.01)
+		k.sol_box(-1.95, 0.0, -1.95, 1.95, 0.28, 1.95)
+		# 4 Dark Carved Timber Structural Corner Posts & Stepped Eaves Brackets!
+		for px: float in [-1.84, 1.84]:
+			for pz: float in [-1.84, 1.84]:
+				k.bx("qb.timber", px - 0.13, 0.28, pz - 0.13, px + 0.13, 3.16, pz + 0.13, 0.01)
+				k.bx("qb.timber.r", px - 0.22, 2.88, pz - 0.22, px + 0.22, 3.14, pz + 0.22, 0.01)
+		# Solid back limewash wall + twin side walls with carved wood jali screens
+		k.bx("qb.wash", -1.72, 0.28, -1.85, 1.72, 3.12, -1.52, 0.02)
+		k.sol_box(-1.72, 0.28, -1.85, 1.72, 3.12, -1.52)
 		for side: float in [-1.0, 1.0]:
-			k.bx("qb.wash", side * 1.68 - 0.16, 0.26, -1.55, side * 1.68 + 0.16, 1.15, 1.65, 0.02)
-			k.bx("qb.timber", side * 1.68 - 0.14, 1.15, 1.45, side * 1.68 + 0.14, 3.15, 1.72, 0.02)
-			k.quad("qb.jali.wood", Vector3(side * 1.68, 1.15, -1.45), Vector3(side * 1.68, 1.15, 1.45), Vector3(side * 1.68, 2.95, 1.45), Vector3(side * 1.68, 2.95, -1.45), Vector3(-side, 0.0, 0.0))
-			k.sol_box(side * 1.68 - 0.16, 0.26, -1.55, side * 1.68 + 0.16, 3.15, 1.65)
-		# Front open doorway framed by Order-colored band & cedar lintel
-		k.bx("b." + oid, -1.92, 2.75, -1.92, 1.92, 3.16, 1.92, 0.01)
-		Parts.gilt_hip_roof(k, 0.0, 3.16, 0.0, 4.1, 4.1, 1.35, "qb.roof.slate" if oid == "vi" else "qb.roof.gilt", 0.55)
-		# Interior carved stone meditation plinth + warm hanging hermitage lantern!
-		k.bx("qb.timber", -0.78, 0.26, -1.25, 0.78, 0.66, -0.35, 0.02)
-		k.bx("w." + oid, -0.68, 0.66, -1.18, 0.68, 0.76, -0.42, 0.02)
-		Parts.hanging_lantern(k, Vector3(0.0, 3.12, 0.35), 0.72, 0.72, "qb.lamp.in")
+			k.bx("qb.wash", side * 1.70 - 0.14, 0.28, -1.55, side * 1.70 + 0.14, 1.15, 1.65, 0.02)
+			k.bx("qb.timber", side * 1.70 - 0.11, 1.12, -1.55, side * 1.70 + 0.11, 1.24, 1.65, 0.01)
+			k.quad("qb.jali.wood", Vector3(side * 1.70, 1.24, -1.52), Vector3(side * 1.70, 1.24, 1.52), Vector3(side * 1.70, 2.94, 1.52), Vector3(side * 1.70, 2.94, -1.52), Vector3(-side, 0.0, 0.0))
+			k.sol_box(side * 1.70 - 0.14, 0.28, -1.55, side * 1.70 + 0.14, 3.12, 1.65)
+		# Framed recessed front doorway with dark timber jambs, lintel beam & Order frieze!
+		for sx: float in [-1.0, 1.0]:
+			k.bx("qb.wash", sx * 1.38 - 0.36, 0.28, 1.56, sx * 1.38 + 0.36, 2.86, 1.84, 0.01)
+			k.bx("qb.timber.r", sx * 0.96 - 0.09, 0.28, 1.52, sx * 0.96 + 0.09, 2.66, 1.90, 0.01)
+		k.bx("qb.timber.r", -1.10, 2.62, 1.50, 1.10, 2.86, 1.94, 0.01)
+		k.bx("b." + oid, -1.96, 2.86, -1.96, 1.96, 3.18, 1.96, 0.01)
+		# Refined overhanging pitched hip roof with delicate turned golden lotus lantern finial (zero chunky roof box!)
+		k.bx("qb.timber", -2.35, 3.14, -2.35, 2.35, 3.26, 2.35, 0.01)
+		var rmat := "qb.roof.slate" if oid == "vi" else "qb.roof.gilt"
+		k.taper(rmat, Parts.rect2(-2.55, -2.55, 2.55, 2.55), 3.24, Parts.rect2(-1.25, -1.25, 1.25, 1.25), 3.92, {"top": false})
+		k.taper(rmat, Parts.rect2(-1.25, -1.25, 1.25, 1.25), 3.92, Parts.rect2(-0.18, -0.18, 0.18, 0.18), 4.62, {"top": true})
+		k.lathe("qb.gilt", PackedVector2Array([Vector2(0.24, 4.60), Vector2(0.14, 4.82), Vector2(0.22, 4.98), Vector2(0.05, 5.38), Vector2(0.0, 5.45)]), 10)
+		# Interior meditation plinth, Order cushion & warm glowing doorway/interior lantern!
+		k.bx("qb.timber", -0.82, 0.28, -1.25, 0.82, 0.68, -0.35, 0.02)
+		k.bx("w." + oid, -0.70, 0.68, -1.18, 0.70, 0.78, -0.42, 0.02)
+		Parts.hanging_lantern(k, Vector3(0.0, 2.62, 1.32), 0.36, 0.72, "qb.lamp")
+		Parts.hanging_lantern(k, Vector3(0.0, 3.08, -0.15), 0.65, 0.72, "qb.lamp.in")
 		k.pop()
 
-	# 12 Shade Trees in Kerbed Soil Beds creating the Quiet Grove canopy!
+	# Perimeter Grove Canopy: Trees placed STRICTLY on the outer ring (R = 22.8 m, ZERO central axis or SE approach obstruction!)
 	for ti in range(12):
-		var ta := float(ti) * TAU / 12.0 + 0.25
-		var rr := 22.8 if ti % 2 == 0 else 11.4
-		var tx := sin(ta) * rr
-		var tz := cos(ta) * rr
-		if (absf(tx) < 3.4 and tz > 4.0) or (absf(tz) < 3.4 and tx > 4.0) or (absf(tx) < 4.5 and tz < -4.0 and tz > -10.5):
+		var ta := float(ti) * TAU / 12.0 + 0.26
+		var tx := sin(ta) * 22.8
+		var tz := cos(ta) * 22.8
+		# Keep South (+Z), East (+X) gate approaches, SE diagonal sightline (+X,+Z) & West spring rill wide open!
+		if (absf(tx) < 4.8 and tz > 12.0) or (absf(tz) < 4.8 and tx > 12.0) or (absf(tz) < 3.6 and tx < -12.0) or (tx > 10.0 and tz > 10.0):
 			continue
-		Parts.kerbed_tree(k, Vector3(tx, 0.0, tz), ta, "lf.cherry" if ti % 3 == 0 else ("lf.violet" if ti % 3 == 1 else "lf.green"), 7.4, 1.45, true, ti + 61)
+		if ti % 3 == 2:
+			Parts.cypress_tree(k, Vector3(tx, 0.0, tz), 8.6, true, ti + 61)
+		else:
+			Parts.kerbed_tree(k, Vector3(tx, 0.0, tz), ta, "lf.cherry" if ti % 3 == 0 else "lf.violet", 7.4, 1.45, true, ti + 61)
+	# Extra quiet back-grove cherry tree framing the NW rear corner behind the Bell Pavilion
+	Parts.kerbed_tree(k, Vector3(-18.5, 0.0, -18.5), 0.8, "lf.cherry", 7.8, 1.45, true, 97)
+
+	# 8 Low Pathway Lantern Bollards ringing the central spring court + benches overlooking the water!
 	for bi in range(4):
 		var ba := float(bi) * PI * 0.5 + PI * 0.25
-		Parts.garden_bollard_lamp(k, Vector3(sin(ba) * 9.6, 0.0, cos(ba) * 9.6), ba, "g.vi" if bi % 2 == 0 else "g.cr")
+		Parts.garden_bollard_lamp(k, Vector3(sin(ba) * 7.8, 0.0, cos(ba) * 7.8), ba, "g.vi" if bi % 2 == 0 else "g.cr")
+		Parts.stone_bench(k, Vector3(sin(ba) * 9.8, 0.0, cos(ba) * 9.8), ba + PI, 2.6)
 
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
 	var warm := Color(1.0, 0.78, 0.44)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 3.6, -7.2), warm, 0.0, 4.2, 20.0, false, 1.55)
-	Parts.add_light(nd, lights_out, Vector3(-14.0, 2.6, -8.0), Color(0.76, 0.46, 1.0), 0.0, 2.8, 18.0, false, 1.6)
-	Parts.add_light(nd, lights_out, Vector3(14.0, 2.6, -8.0), Color(1.0, 0.48, 0.36), 0.0, 2.8, 18.0, false, 1.6)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 2.4, 14.0), warm, 0.0, 2.8, 18.0, false, 1.6)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 3.8, -7.2), warm, 0.0, 5.2, 24.0, false, 1.50)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 2.2, 0.0), Color(0.88, 0.74, 0.96), 0.0, 3.6, 18.0, false, 1.55)
+	Parts.add_light(nd, lights_out, Vector3(-14.5, 2.8, -7.5), Color(0.86, 0.62, 1.0), 0.0, 3.8, 20.0, false, 1.55)
+	Parts.add_light(nd, lights_out, Vector3(14.5, 2.8, -7.5), Color(1.0, 0.60, 0.42), 0.0, 3.8, 20.0, false, 1.55)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 2.6, 14.5), warm, 0.0, 3.8, 20.0, false, 1.55)
 	return int(st["tris"])

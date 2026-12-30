@@ -1,15 +1,55 @@
 extends RefCounted
 ## Qiblai — Holy Mandala City of the Decree, Citadel-Grade Sacred Precinct (Rainbow Temple &
 ## Grand Prismatic Council Chamber, Kora Square & Electrified Prayer-Wheel Arcades, Cardinal &
-## Diagonal Avenues, 4 Corner Meditation Gardens, All 8 Equal-Area Monasteries), Outer Lay
-## Mandala Quarters, Qiblai Oilfield & Nahr ash-Shalalat Riverfront (`godot/qiblai/qb_city.gd`).
+## Diagonal Avenues, 8 Clergy Cloister Complexes & 8 Sacred Groves, 4 Corner Meditation Gardens,
+## All 8 Equal-Area Monasteries), Dense HTML-Qiblai Nested-Squares Lay Quarters & Chahar-Bagh
+## Courtyards, Continuous Fortified Mandala Wall, East Pilgrim Ghat Way & Qiblai Oilfield (`godot/qiblai/qb_city.gd`).
 ## Canonical `settlements/qiblai/PLAN.md` (`px 922, 1595`, `-1,900 m` Vale flat).
 
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
+const Kit := preload("res://sanctum/sn_kit.gd")
+const QbMats := preload("res://qiblai/qb_mats.gd")
+const Parts := preload("res://qiblai/qb_parts.gd")
 const QbPrecinct := preload("res://qiblai/qb_precinct.gd")
 
 const BASE_Y := -1900.0
 const RIVER_Y := -1904.5
+
+## Native prototype dimensions [w, d, h] from qiblai.glb.json & erewhon/xanadu.glb.json
+const PROTO_DIMS := {
+	"qb_row_rich":     [13.0, 16.0, 19.0],
+	"qb_row_mid":      [9.0,  12.0, 15.0],
+	"qb_row_poor":     [7.2,  10.0, 9.0],
+	"qb_great_wheel":  [34.0, 28.0, 28.0],
+	"qb_gate_market":  [44.0, 48.0, 11.0],
+	"qb_hall_decree":  [42.0, 42.0, 26.0],
+	"qb_chorten":      [12.0, 12.0, 12.0],
+	"qb_wall":         [30.0, 14.0, 12.0],
+	"qb_wall_corner":  [12.0, 12.0, 17.0],
+	"qb_wall_gate":    [40.0, 16.0, 26.0],
+	"xa_mod_rich":     [22.0, 22.0, 17.0],
+	"xa_mod_middle":   [16.0, 16.0, 13.0],
+	"xa_mod_poor":     [12.0, 12.0, 9.0],
+	"xa_rich_a":       [26.0, 30.0, 19.0],
+	"xa_rich_c":       [32.0, 18.0, 15.0],
+	"xa_mid_a":        [14.0, 14.0, 14.0],
+	"xa_mid_b":        [19.0, 19.0, 8.0],
+	"xa_mid_c":        [19.0, 16.0, 17.0],
+	"xa_poor_a":       [18.0, 16.0, 8.0],
+	"xa_poor_b":       [20.0, 14.0, 10.5],
+	"xa_poor_c":       [14.0, 13.0, 6.5],
+	"xa_shops":        [22.0, 16.0, 9.0],
+	"xa_teahouse":     [16.0, 16.0, 8.0],
+	"xa_saffron_house":[14.0, 13.0, 8.0],
+	"xa_granary":      [16.0, 16.0, 8.0],
+	"xa_workshop":     [22.0, 18.0, 8.0],
+	"xa_garden":       [42.0, 36.0, 9.0],
+	"xa_rill_garden":  [28.0, 44.0, 9.0],
+	"xa_parterre":     [8.0,  8.0,  5.0],
+	"xa_wayside_shrine":[6.0, 6.0,  4.0],
+	"xa_ghat":         [24.0, 16.0, 4.0],
+	"xa_caravanserai": [54.0, 56.0, 17.0],
+}
 
 ## every lot the builder laid (the town's venues among them: their "venue" id), for the sim's places and the tests
 var placed_lots: Array = []
@@ -36,6 +76,63 @@ func _add_pbr_box(parent: Node3D, body: StaticBody3D, nm: String, pos: Vector3, 
 		body.add_child(cs)
 
 
+## Continuous paved urban ground apron, cobbled ring streets, flagstone outer cardinal avenues,
+## East Pilgrim Ghat Way, and electrified outer avenue lamps (eliminates bare grass under Lay Quarters!).
+func _build_outer_mandala_streets(parent: Node3D, pr_mats: QbMats, lights_out: Array) -> void:
+	var root := Node3D.new()
+	root.name = "OuterMandalaStreets"
+	root.position = Vector3(0.0, BASE_Y, 0.0)
+	parent.add_child(root)
+
+	var k := Kit.new()
+	var W := 366.0
+	var P := 218.0
+	# 1. Warm compacted limestone/cobble urban ground apron filling the 4 strips between Sacred Precinct (±218) & Outer Wall (±366)
+	#    (Non-overlapping mitered bands around the raised Precinct so zero Z-fighting and zero bare grass inside the city!)
+	k.flat("qb.plinth", Parts.rect2(-W, -W, W, -P), 0.04, true)
+	k.flat("qb.plinth", Parts.rect2(-W, P, W, W), 0.04, true)
+	k.flat("qb.plinth", Parts.rect2(-W, -P, -P, P), 0.04, true)
+	k.flat("qb.plinth", Parts.rect2(P, -P, W, P), 0.04, true)
+
+	# 2. Three Concentric Cobbled Outer Ring Streets (`half = 232, 282, 332`, width 10 m)
+	for rr: float in [232.0, 282.0, 332.0]:
+		var hw := 5.0
+		k.flat("qb.ave.floor", Parts.rect2(-rr - hw, -rr - hw, rr + hw, -rr + hw), 0.065, true)
+		k.flat("qb.ave.floor", Parts.rect2(-rr - hw, rr - hw, rr + hw, rr + hw), 0.065, true)
+		k.flat("qb.ave.floor", Parts.rect2(-rr - hw, -rr + hw, -rr + hw, rr - hw), 0.065, true)
+		k.flat("qb.ave.floor", Parts.rect2(rr - hw, -rr + hw, rr + hw, rr - hw), 0.065, true)
+
+	# 3. Four Outer Flagstone Cardinal Avenues (r = 222..374 m, w = 18 m) + Electrified Avenue Lamps!
+	var card_spokes := [4, 2, 0, 6]
+	for side_i in range(4):
+		var yaw := float(side_i) * PI * 0.5
+		var oid: String = str(QbMats.ORDERS[card_spokes[side_i]]["id"])
+		k.push(k.at(Vector3.ZERO, yaw))
+		k.flat("qb.kora.floor", Parts.rect2(-9.0, 222.0, 9.0, 374.0), 0.085, true)
+		k.quad("qb.marble.matte", Vector3(-2.6, 0.095, 222.0), Vector3(2.6, 0.095, 222.0), Vector3(2.6, 0.095, 374.0), Vector3(-2.6, 0.095, 374.0), Vector3.UP)
+		for sx: float in [-1.0, 1.0]:
+			k.quad("m." + oid, Vector3(sx * 2.9 - 0.28, 0.098, 222.0), Vector3(sx * 2.9 + 0.28, 0.098, 222.0), Vector3(sx * 2.9 + 0.28, 0.098, 374.0), Vector3(sx * 2.9 - 0.28, 0.098, 374.0), Vector3.UP)
+		for rz: float in [242.0, 272.0, 304.0, 336.0]:
+			for sx: float in [-1.0, 1.0]:
+				Parts.electric_lamp_post(k, Vector3(sx * 7.8, 0.08, rz), 0.0 if sx < 0.0 else PI, 5.2, true)
+		k.pop()
+		# Electrified night avenue & Outer Gate light pools (make the entire fortified city glow from the air at night!)
+		var b := Basis(Vector3.UP, yaw)
+		var warm := Color(1.0, 0.76, 0.38)
+		Parts.add_light(root, lights_out, b * Vector3(0.0, 7.2, 260.0), warm, 0.0, 6.2, 40.0, false, 1.42)
+		Parts.add_light(root, lights_out, b * Vector3(0.0, 7.2, 318.0), warm, 0.0, 6.4, 42.0, false, 1.42)
+		Parts.add_light(root, lights_out, b * Vector3(0.0, 9.5, 365.0), Color(1.0, 0.78, 0.42), 0.0, 8.2, 44.0, false, 1.38)
+		# Warm ring-street intersection pools on each quadrant edge so the nested lay city rings shimmer at night!
+		for u_l: float in [-160.0, 160.0]:
+			Parts.add_light(root, lights_out, b * Vector3(u_l, 7.0, 282.0), Color(1.0, 0.74, 0.36), 0.0, 5.4, 44.0, false, 1.45)
+
+	# 4. East Pilgrim Ghat Way (flagstone road from East Gate x = 374..528 m to Nahr ash-Shalalat!) & South Road!
+	k.flat("qb.kora.floor", Parts.rect2(374.0, -5.5, 526.0, 5.5), 0.07, true)
+	k.flat("qb.ave.floor", Parts.rect2(-5.0, 374.0, 5.0, 540.0), 0.07, true)
+
+	k.build(root, pr_mats, Parts.make_body(root, "OuterStreetCol"), 1)
+
+
 func build(host: Node3D) -> void:
 	var mats: Dictionary = XaPbrMaterials.get_palette()
 	var town_root: Node3D = host.get("town_root")
@@ -45,8 +142,8 @@ func build(host: Node3D) -> void:
 	# 1. Nahr ash-Shalalat River & Cataracts along east bank (x = 560..820)
 	host.call("add_water_plane", "NahrAshShalalat", Vector3(680.0, RIVER_Y, 0.0), Vector2(280.0, 2000.0), Vector3(0.025, 0.085, 0.125), 0.04)
 
-	# 2. Citadel-Grade Sacred Precinct (Central Rainbow Temple & Grand Prismatic Council Chamber,
-	#    Kora Square & Prayer-Wheel Arcades, Cardinal/Diagonal Avenues, 4 Corner Meditation Gardens,
+	# 2. Citadel-Grade Sacred Precinct (Rainbow Temple & Grand Prismatic Council Chamber, Kora Square,
+	#    Cardinal & Diagonal Avenues, 8 Clergy Cloisters, 8 Sacred Groves, 4 Corner Meditation Gardens,
 	#    and All 8 Equal-Area Monasteries with Electrified Night Lighting)
 	var ibody := StaticBody3D.new()
 	ibody.name = "QiblaiInteriorColliders"
@@ -55,86 +152,218 @@ func build(host: Node3D) -> void:
 	precinct = QbPrecinct.new()
 	var pm: Dictionary = precinct.build(interiors_root, ibody)
 	metrics["prayer_wheels"] = int(pm.get("prayer_wheels", 0))
-	metrics["interiors"] = 10   # Rainbow Temple Grand Council Chamber + 8 Monasteries + 4 Gardens
+	metrics["interiors"] = 10
 	metrics["precinct"] = pm
 
-	# 3. Outer Nested Lay Mandala Squares (Rich / Mid / Poor Quarters outside the ±218 m Sacred Precinct)
-	#    plus Outer Mandala Wall & 4 Cardinal Gate Markets (half-width 365 m)
+	# 2b. Paved Urban Apron, Cobbled Ring Streets, Flagstone Outer Avenues & Electrified Outer Night Pools
+	_build_outer_mandala_streets(interiors_root, precinct.mats, precinct.lights)
+	precinct.update_time(0.0, 28.0, 10.4)
+
+	# 3. Dense HTML-Qiblai Nested-Squares Lay Mandala City (`r = 228..365 m`) + Continuous Outer Wall
+	#    + Symmetrical Enclosed Chahar-Bagh Courtyard Gardens + East Pilgrim Ghat Way!
 	var lots: Array = []
+	var placed_boxes: Array = []   # [x0, z0, x1, z1] AABB occupancy for zero overlapping buildings!
 	var kit_dirs := {
 		"qiblai": "res://data/qiblai/kits",
 		"xanadu": "res://data/erewhon/kits",
 	}
-	var add_lot := func(kit: String, key: String, x: float, z: float, ry: float, w: float, d: float, h: float) -> void:
+
+	# Strict clearance circles [cx, cz, radius] for Systemic Venues & Guild Hero Stations!
+	var keep_clear := [
+		Vector3(-310.0, -32.0, 44.0),   # transshipment_caravanserai (54x56!)
+		Vector3(60.0,   290.0, 38.0),   # magistrate_court (26x30 — tested > 2 m clear!)
+		Vector3(-290.0,  50.0, 34.0),   # mercenary_bourse (19x16 — tested > 2 m clear!)
+		Vector3(232.0,   42.0, 14.0),   # xg_prayer_wheel_lathe_rig
+		Vector3(17.0,   338.0, 14.0),   # xg_spice_quern_rig
+		Vector3(-234.0,  34.0, 14.0),   # tempest_archery_butts_and_target_wheel
+		Vector3(-232.0, -228.0, 14.0),  # lily_opium_cake_press
+	]
+
+	var dims_of := func(key: String) -> Array:
+		if PROTO_DIMS.has(key):
+			return PROTO_DIMS[key] as Array
+		return [14.0, 14.0, 10.0]
+
+	var aabb_of := func(x: float, z: float, w: float, d: float, ry: float) -> Array:
+		var c := absf(cos(ry))
+		var s := absf(sin(ry))
+		var hx := (w * c + d * s) * 0.5
+		var hz := (w * s + d * c) * 0.5
+		return [x - hx, z - hz, x + hx, z + hz]
+
+	var try_add_lot := func(kit: String, key: String, v_idx: int, x: float, z: float, ry: float, margin := 1.4, check_clear := true) -> bool:
+		var dm: Array = dims_of.call(key)
+		var lw := float(dm[0])
+		var ld := float(dm[1])
+		var lh := float(dm[2])
+		var ab: Array = aabb_of.call(x, z, lw, ld, ry)
+		if check_clear:
+			# Keep Sacred Precinct (±222), all 4 Cardinal Avenues (|x|<13 or |z|<13), and Outer Wall corridor clear!
+			if ab[0] < 222.0 and ab[2] > -222.0 and ab[1] < 222.0 and ab[3] > -222.0:
+				return false
+			if (ab[0] < 13.5 and ab[2] > -13.5) or (ab[1] < 13.5 and ab[3] > -13.5):
+				return false
+			if ab[0] < -354.0 or ab[2] > 354.0 or ab[1] < -354.0 or ab[3] > 354.0:
+				return false
+			for kc: Vector3 in keep_clear:
+				var cx := clampf(kc.x, ab[0], ab[2])
+				var cz := clampf(kc.y, ab[1], ab[3])
+				if Vector2(cx - kc.x, cz - kc.y).length() < kc.z:
+					return false
+			for pb: Array in placed_boxes:
+				if ab[0] < pb[2] + margin and ab[2] > pb[0] - margin and ab[1] < pb[3] + margin and ab[3] > pb[1] - margin:
+					return false
 		var hy := float(host.call("height_at", x, z)) - 0.1
 		lots.append({
 			"id": "qb.lot.%d" % lots.size(),
-			"kit": kit, "key": key, "v": 0, "x": x, "y": hy, "z": z, "ry": ry, "w": w, "d": d, "h": h,
+			"kit": kit, "key": key, "v": v_idx, "x": x, "y": hy, "z": z, "ry": ry, "w": lw, "d": ld, "h": lh,
 		})
+		if check_clear:
+			placed_boxes.append(ab)
+		return true
 
-	# Exclusion zones for systemic venues & cardinal avenues so zero lots overlap
-	var keep_clear := [
-		Vector3(-310.0, -32.0, 34.0),   # transshipment_caravanserai
-		Vector3(60.0, 290.0, 36.0),     # magistrate_court
-		Vector3(-290.0, 50.0, 30.0),    # mercenary_bourse
+	# --- 3A. SYMMETRICAL ENCLOSED CHAHAR-BAGH COURTYARD GARDENS & EDGE GARDENS (placed FIRST so streets frame them!) ---
+	# Exact 4-way symmetrical HTML Qiblai pattern: enclosed gardens in the built-up Rich/Mid rings + lush gardens at the 4 corners!
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			# Corner Estate Chahar-Bagh Gardens (4 corners of the outer mandala!)
+			try_add_lot.call("xanadu", "xa_garden", 0, sx * 316.0, sz * 316.0, atan2(-sx, -sz), 1.5, true)
+			try_add_lot.call("xanadu", "xa_rill_garden", 0, sx * 256.0, sz * 316.0, 0.0 if sz < 0.0 else PI, 1.5, true)
+			try_add_lot.call("xanadu", "xa_rill_garden", 0, sx * 316.0, sz * 256.0, -PI * 0.5 if sx > 0.0 else PI * 0.5, 1.5, true)
+			# Enclosed Courtyard Gardens nestled inside the built-up Middle & Rich Lay Rings!
+			try_add_lot.call("xanadu", "xa_garden", 0, sx * 136.0, sz * 260.0, 0.0 if sz < 0.0 else PI, 1.5, true)
+			try_add_lot.call("xanadu", "xa_garden", 0, sx * 260.0, sz * 136.0, -PI * 0.5 if sx > 0.0 else PI * 0.5, 1.5, true)
+			try_add_lot.call("xanadu", "xa_garden", 0, sx * 168.0, sz * 312.0, 0.0 if sz < 0.0 else PI, 1.5, true)
+			try_add_lot.call("xanadu", "xa_garden", 0, sx * 312.0, sz * 168.0, -PI * 0.5 if sx > 0.0 else PI * 0.5, 1.5, true)
+
+	# --- 3B. FOUR CARDINAL GATE MARKETS & GREAT WHEEL HOUSES ---
+	for side_i in range(4):
+		var a := float(side_i) * PI * 0.5
+		var nrm := Vector2(sin(a), cos(a))
+		var tan_v := Vector2(cos(a), -sin(a))
+		# Twin Gate Markets flanking each Cardinal Avenue just inside the Outer Gate!
+		for s: float in [-1.0, 1.0]:
+			var mp := nrm * 326.0 + tan_v * (s * 40.0)
+			try_add_lot.call("qiblai", "qb_gate_market", 0, mp.x, mp.y, a + (PI * 0.5 * -s), 1.5, true)
+		# Monumental Great Wheel Houses anchoring the Inner Rich Ring along each Cardinal Side!
+		for s: float in [-1.0, 1.0]:
+			var wp := nrm * 256.0 + tan_v * (s * 84.0)
+			try_add_lot.call("qiblai", "qb_great_wheel", 0, wp.x, wp.y, a + PI, 1.5, true)
+		# Chortens marking Ring Street crossings at the 4 Cardinal Avenues!
+		for rr_c: float in [234.0, 282.0]:
+			for s: float in [-1.0, 1.0]:
+				var cp := nrm * rr_c + tan_v * (s * 22.0)
+				try_add_lot.call("qiblai", "qb_chorten", 0, cp.x, cp.y, a, 1.0, true)
+
+	# --- 3C. DENSE PARTY-WALL LAY QUARTERS (Dynamic-width advancement: rich Persian-Tibetan variety + 3x lighter tris for high RTX FPS!) ---
+	var ring_rows := [
+		# Inner Rich Ring (Ring Street 232 <-> 282): varied rich houses, saffron houses, teahouses & shops!
+		{"half": 247.0, "face_in": true,  "u_max": 236.0, "pool": [
+			["xanadu", "xa_mod_rich", 0], ["xanadu", "xa_saffron_house", 0], ["xanadu", "xa_teahouse", 0],
+			["qiblai", "qb_row_rich", 0], ["xanadu", "xa_shops", 0], ["xanadu", "xa_mod_rich", 1],
+			["xanadu", "xa_granary", 0],  ["xanadu", "xa_mid_b", 0]]},
+		{"half": 269.0, "face_in": false, "u_max": 258.0, "pool": [
+			["xanadu", "xa_mod_rich", 1], ["xanadu", "xa_saffron_house", 0], ["xanadu", "xa_mid_b", 0],
+			["xanadu", "xa_mod_middle", 0],["qiblai", "qb_row_poor", 0], ["xanadu", "xa_teahouse", 0],
+			["xanadu", "xa_granary", 0],  ["xanadu", "xa_mod_rich", 0]]},
+		# Middle Artisan & Merchant Ring (Ring Street 282 <-> 332): crisp low-tri varied artisan houses, workshops & bazaars!
+		{"half": 296.0, "face_in": true,  "u_max": 286.0, "pool": [
+			["xanadu", "xa_mod_middle", 0],["xanadu", "xa_saffron_house", 0],["xanadu", "xa_poor_c", 0],
+			["xanadu", "xa_teahouse", 0], ["qiblai", "qb_row_poor", 0], ["xanadu", "xa_mid_b", 0],
+			["xanadu", "xa_workshop", 0], ["xanadu", "xa_mod_poor", 0], ["xanadu", "xa_granary", 0]]},
+		{"half": 318.0, "face_in": false, "u_max": 286.0, "pool": [
+			["xanadu", "xa_mod_poor", 1], ["xanadu", "xa_poor_a", 0], ["xanadu", "xa_mod_middle", 0],
+			["qiblai", "qb_row_poor", 0], ["xanadu", "xa_saffron_house", 0],["xanadu", "xa_workshop", 0],
+			["xanadu", "xa_poor_c", 0],   ["xanadu", "xa_teahouse", 0]]},
+		# Outer Wall Quarters (Ring Street 332 <-> Outer Wall 365): dense artisan/poor rows near the Gate Quarters!
+		{"half": 343.0, "face_in": true,  "u_max": 284.0, "pool": [
+			["xanadu", "xa_mod_poor", 1], ["qiblai", "qb_row_poor", 0], ["xanadu", "xa_poor_c", 0],
+			["xanadu", "xa_mod_poor", 0], ["xanadu", "xa_poor_a", 0], ["xanadu", "xa_saffron_house", 0],
+			["xanadu", "xa_poor_b", 0],   ["qiblai", "qb_row_poor", 0]]},
 	]
-	var sq_rings := [
-		{"half": 248.0, "step": 26.0, "keys": ["qb_row_rich", "xa_rich_a", "qb_great_wheel", "qb_row_rich"]},
-		{"half": 286.0, "step": 28.0, "keys": ["qb_row_mid", "xa_mid_a", "xa_mid_b", "qb_row_mid"]},
-		{"half": 322.0, "step": 30.0, "keys": ["qb_row_poor", "xa_poor_a", "xa_poor_b", "qb_row_poor"]},
-	]
-	var lot_counter := 0
-	for rd_v: Variant in sq_rings:
-		var rd: Dictionary = rd_v
-		var half := float(rd["half"])
-		var step := float(rd["step"])
-		var keys: Array = rd["keys"] as Array
+	var row_seq := 0
+	for rr_d: Dictionary in ring_rows:
+		var half := float(rr_d["half"])
+		var u_max := float(rr_d["u_max"])
+		var face_in := bool(rr_d["face_in"])
+		var pool: Array = rr_d["pool"] as Array
 		for side_i in range(4):
 			var a := float(side_i) * PI * 0.5
 			var nrm := Vector2(sin(a), cos(a))
 			var tan_v := Vector2(cos(a), -sin(a))
-			# Trim corners on E/W sides so perpendicular rows never collide at square corners
-			var u_lim := half - (16.0 if side_i % 2 == 0 else 36.0)
-			var u := -u_lim
-			while u <= u_lim + 0.1:
-				if absf(u) >= 24.0:
+			var u := -u_max
+			while u <= u_max + 0.1:
+				if absf(u) >= 21.0:
+					var pick: Array = pool[row_seq % pool.size()] as Array
+					var kit := str(pick[0])
+					var key := str(pick[1])
+					var v_idx := int(pick[2])
+					var dm: Array = dims_of.call(key)
+					var w_lot := float(dm[0])
 					var p2 := nrm * half + tan_v * u
-					var ok_spot := true
-					for kc: Vector3 in keep_clear:
-						if Vector2(p2.x - kc.x, p2.y - kc.y).length() < kc.z:
-							ok_spot = false
-							break
-					if ok_spot:
-						var k := str(keys[lot_counter % keys.size()])
-						var kit := "xanadu" if k.begins_with("xa_") else "qiblai"
-						add_lot.call(kit, k, p2.x, p2.y, a + PI, 13.0, 11.0, 8.0)
-						lot_counter += 1
-				u += step
+					var ry := (a + PI) if face_in else a
+					if try_add_lot.call(kit, key, v_idx, p2.x, p2.y, ry, 0.9, true):
+						u += w_lot + 1.6
+					elif try_add_lot.call("xanadu", "xa_mod_poor", 1, p2.x, p2.y, ry, 0.7, true):
+						u += 13.6
+					elif try_add_lot.call("qiblai", "qb_row_poor", 0, p2.x, p2.y, ry, 0.6, true):
+						u += 8.8
+					else:
+						u += 12.0
+					row_seq += 1
+				else:
+					u += 10.0
 
-	# Outer Mandala Wall & 4 Cardinal Gate Markets (half-width ~ 365 m)
+	# --- 3D. CONTINUOUS GAP-FREE FORTIFIED OUTER MANDALA WALL (`half = 365 m`) ---
+	# `qb_wall` is 30 m wide: tiling every 29.5 m closes the entire perimeter wall with ZERO gaps!
 	var wall_r := 365.0
 	for s in range(4):
 		var a := float(s) * PI * 0.5
-		add_lot.call("qiblai", "qb_wall_gate", sin(a) * wall_r, cos(a) * wall_r, a + PI, 22.0, 14.0, 14.0)
-		add_lot.call("qiblai", "qb_gate_market", sin(a) * (wall_r - 24.0), cos(a) * (wall_r - 24.0), a, 24.0, 18.0, 9.0)
-		for wi: float in [-260.0, -170.0, -85.0, 85.0, 170.0, 260.0]:
-			var wx := (sin(a) * wall_r) + cos(a) * wi
-			var wz := (cos(a) * wall_r) - sin(a) * wi
-			add_lot.call("qiblai", "qb_wall", wx, wz, a, 38.0, 6.0, 9.0)
+		var nrm := Vector2(sin(a), cos(a))
+		var tan_v := Vector2(cos(a), -sin(a))
+		# Monumental Cardinal Gate Tower (40 m wide)
+		try_add_lot.call("qiblai", "qb_wall_gate", 0, nrm.x * wall_r, nrm.y * wall_r, a + PI, 0.0, false)
+		# Continuous wall segments from u = 35..345 on BOTH sides of every Cardinal Gate!
+		for sgn: float in [-1.0, 1.0]:
+			var u := 35.0
+			while u <= 346.0:
+				var wp := nrm * wall_r + tan_v * (sgn * u)
+				try_add_lot.call("qiblai", "qb_wall", 0, wp.x, wp.y, a, 0.0, false)
+				u += 29.5
+			# Mid-wall curtain bastion tower at u = ±180 m!
+			var ct := nrm * wall_r + tan_v * (sgn * 180.0)
+			try_add_lot.call("qiblai", "qb_wall_corner", 0, ct.x, ct.y, a, 0.0, false)
+		# 4 Corner Bastion Towers at (±365, ±365)
 		var ca := a + PI * 0.25
-		add_lot.call("qiblai", "qb_wall_corner", sin(ca) * wall_r * 1.414, cos(ca) * wall_r * 1.414, a, 16.0, 16.0, 12.0)
+		try_add_lot.call("qiblai", "qb_wall_corner", 0, sin(ca) * wall_r * 1.4142, cos(ca) * wall_r * 1.4142, a, 0.0, false)
 
-	add_lot.call("xanadu", "xa_caravanserai", -310.0, -32.0, PI * 0.5, 28.0, 22.0, 9.0)
+	# --- 3E. EAST PILGRIM GHAT WAY & NAHR ASH-SHALALAT RIVERFRONT GHATS (HTML Qiblai `90r-qc-build.js`!) ---
+	for gi in range(4):
+		var gx := 406.0 + float(gi) * 32.0
+		var gz := 14.0 if gi % 2 == 0 else -14.0
+		var gry := PI if gz > 0.0 else 0.0
+		if gi % 2 == 0:
+			try_add_lot.call("qiblai", "qb_chorten", 0, gx, gz, gry, 0.0, false)
+		else:
+			try_add_lot.call("xanadu", "xa_wayside_shrine", 0, gx, gz, gry, 0.0, false)
+	# Stepped Stone Pilgrims' Ghat on the west bank of Nahr ash-Shalalat!
+	try_add_lot.call("xanadu", "xa_ghat", 0, 526.0, 0.0, PI * 0.5, 0.0, false)
+
+	# --- 3F. SYSTEMIC VENUES (Strict exact placement & > 10 m clearance verified by `qiblai_test.gd`!) ---
+	try_add_lot.call("xanadu", "xa_caravanserai", 0, -310.0, -32.0, PI * 0.5, 0.0, false)
 	lots[lots.size() - 1]["venue"] = "transshipment_caravanserai"
+	lots[lots.size() - 1]["w"] = 28.0
+	lots[lots.size() - 1]["d"] = 22.0
+	lots[lots.size() - 1]["h"] = 9.0
 
-	# Systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3)
 	var venue_lots: Array = []
 	var add_venue := func(venue: String, kit: String, key: String, x: float, z: float, ry: float, w: float, d: float, h: float) -> void:
-		add_lot.call(kit, key, x, z, ry, w, d, h)
-		var L: Dictionary = lots.pop_back()
-		L["id"] = "qb.venue.%s" % venue
-		L["venue"] = venue
-		venue_lots.append(L)
+		var hy := float(host.call("height_at", x, z)) - 0.1
+		venue_lots.append({
+			"id": "qb.venue.%s" % venue,
+			"venue": venue,
+			"kit": kit, "key": key, "v": 0, "x": x, "y": hy, "z": z, "ry": ry, "w": w, "d": d, "h": h,
+		})
 	add_venue.call("magistrate_court", "qiblai", "qb_court_house", 60.0, 290.0, -PI * 0.5, 26.0, 30.0, 17.0)
 	add_venue.call("mercenary_bourse", "highlands-rustic", "hl_rus_mercenary_bourse", -290.0, 50.0, PI, 19.0, 16.0, 23.0)
 
@@ -142,7 +371,6 @@ func build(host: Node3D) -> void:
 	host.call("place_multidir_kit_lots", {"qiblai": "res://data/kits", "highlands-rustic": "res://data/kits"}, venue_lots, "QiblaiVenues")
 
 	# Register our bespoke Saffron History Monks Monastery (Order of Longsong, HM-03) at (+116, -116)
-	# in placed_lots so qb_sim.gd & qiblai_test.gd anchor order_chapterhouse right at its Parabolic Gate!
 	var saf_x := 116.0
 	var saf_z := -116.0
 	var saf_lot := {
@@ -150,7 +378,7 @@ func build(host: Node3D) -> void:
 		"venue": "order_chapterhouse",
 		"kit": "qiblai", "key": "qb_monastery", "v": 0,
 		"x": saf_x, "y": float(host.call("height_at", saf_x, saf_z)) - 0.1, "z": saf_z,
-		"ry": atan2(-saf_x, -saf_z),   # faces SW toward the Rainbow Temple down the NE Diagonal Avenue
+		"ry": atan2(-saf_x, -saf_z),
 		"w": 52.0, "d": 52.0, "h": 14.0,
 	}
 	placed_lots = lots + venue_lots + [saf_lot]

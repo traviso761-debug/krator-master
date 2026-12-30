@@ -321,48 +321,181 @@ static func kerbed_tree(k: Kit, pos: Vector3, yaw := 0.0, leaf_key := "lf.ginkgo
 		base_y = 0.24
 
 	# Tapered trunk with root flare seated solidly into soil
-	var trunk_h := h * 0.56
-	var r0 := clampf(h * 0.042, 0.16, 0.32)
-	var lean_x := sin(float(seed_i) * 1.9) * 0.25
-	var lean_z := cos(float(seed_i) * 2.3) * 0.25
+	var trunk_h := h * 0.48
+	var r0 := clampf(h * 0.040, 0.15, 0.30)
+	var lean_x := sin(float(seed_i) * 1.9) * 0.24
+	var lean_z := cos(float(seed_i) * 2.3) * 0.24
 	k.tube("qb.bark", PackedVector3Array([
 		Vector3(0.0, base_y - 0.15, 0.0),
-		Vector3(lean_x * 0.3, base_y + trunk_h * 0.45, lean_z * 0.3),
+		Vector3(lean_x * 0.35, base_y + trunk_h * 0.48, lean_z * 0.35),
 		Vector3(lean_x, base_y + trunk_h, lean_z),
-	]), [r0 * 1.35, r0 * 0.85, r0 * 0.56], 8, true)
+	]), [r0 * 1.4, r0 * 0.86, r0 * 0.56], 8, true)
 	k.sol_cyl(Vector3(0.0, base_y, 0.0), r0 * 1.2, trunk_h)
 
-	# 5 radiating primary boughs + layered angled botanical leaf-card fans
+	# 7 radiating primary & sub-boughs + multi-tiered organic layered leaf-frond dome (zero boxy silhouettes!)
 	var crown_c := Vector3(lean_x, base_y + trunk_h, lean_z)
-	for bi in range(5):
-		var a := float(bi) * TAU / 5.0 + float(seed_i) * 0.73
-		var reach := h * (0.30 + 0.08 * fposmod(sin(float(seed_i * 7 + bi * 13)), 1.0))
-		var rise := h * (0.24 + 0.12 * float(bi % 2))
+	for bi in range(7):
+		var a := float(bi) * TAU / 7.0 + float(seed_i) * 0.73
+		var jitter := fposmod(sin(float(seed_i * 11 + bi * 17)) * 43758.5, 1.0)
+		var reach := h * (0.24 + 0.14 * jitter)
+		var rise := h * (0.18 + 0.18 * (0.5 + 0.5 * sin(float(bi) * 2.1 + float(seed_i))))
 		var tip := crown_c + Vector3(cos(a) * reach, rise, sin(a) * reach)
-		var mid := crown_c.lerp(tip, 0.52) + Vector3(0.0, 0.25, 0.0)
-		k.tube("qb.bark", PackedVector3Array([crown_c - Vector3(0.0, 0.22, 0.0), mid, tip]), [r0 * 0.48, r0 * 0.30, r0 * 0.12], 6, true)
-		_leaf_cluster(k, leaf_key, tip, h * 0.34, a)
-		_leaf_cluster(k, leaf_key, mid + Vector3(0.0, 0.35, 0.0), h * 0.28, a + 0.8)
-	# Upper apical crown bough
-	var apex := crown_c + Vector3(0.0, h * 0.38, 0.0)
+		var mid := crown_c.lerp(tip, 0.54) + Vector3(0.0, 0.28, 0.0)
+		k.tube("qb.bark", PackedVector3Array([crown_c - Vector3(0.0, 0.20, 0.0), mid, tip]), [r0 * 0.46, r0 * 0.28, r0 * 0.10], 6, true)
+		_leaf_cluster(k, leaf_key, tip, h * (0.26 + 0.08 * jitter), a)
+		if bi % 2 == 0:
+			var sub := mid + Vector3(cos(a + 0.55) * reach * 0.45, h * 0.14, sin(a + 0.55) * reach * 0.45)
+			_leaf_cluster(k, leaf_key, sub, h * 0.24, a + 1.1)
+	# Layered organic upper dome (central apex + 3 slightly offset upper crown puffs)
+	var apex := crown_c + Vector3(0.0, h * 0.42, 0.0)
 	k.tube("qb.bark", PackedVector3Array([crown_c, apex]), [r0 * 0.42, r0 * 0.14], 6, true)
-	_leaf_cluster(k, leaf_key, apex, h * 0.36, float(seed_i) * 1.1)
+	_leaf_cluster(k, leaf_key, apex, h * 0.30, float(seed_i) * 1.1)
+	for ui in range(3):
+		var ua := float(ui) * TAU / 3.0 + float(seed_i) * 0.9
+		_leaf_cluster(k, leaf_key, crown_c + Vector3(cos(ua) * h * 0.14, h * 0.33, sin(ua) * h * 0.14), h * 0.26, ua + 0.6)
 	k.pop()
 
 
 static func _leaf_cluster(k: Kit, leaf_key: String, c: Vector3, sz: float, rot0: float) -> void:
-	# 3 crossed curved-pitch botanical cards (rich full volume from every angle, zero boxiness)
-	var hw := sz * 0.52
-	var hh := sz * 0.48
-	for ci in range(3):
-		var a := rot0 + float(ci) * (PI / 3.0)
-		var tilt := 0.22 if ci == 0 else (-0.18 if ci == 1 else 0.12)
-		k.push(Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, tilt), c))
-		k.panel(leaf_key, Vector3(-hw, -hh * 0.45, 0.0), Vector3(hw, -hh * 0.45, 0.0), Vector3(hw, hh * 0.75, 0.0), Vector3(-hw, hh * 0.75, 0.0), Vector3.BACK)
+	# 4 softly pitched overlapping frond cards (organic rounded botanical dome from both eye level and aerial!)
+	var hw := sz * 0.48
+	var hh := sz * 0.42
+	for ci in range(4):
+		var a := rot0 + float(ci) * (PI * 0.25)
+		var tilt := 0.34 if (ci % 2 == 0) else -0.28
+		var off := Vector3(cos(a) * sz * 0.08, (float(ci) - 1.5) * sz * 0.04, sin(a) * sz * 0.08)
+		k.push(Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, tilt), c + off))
+		k.panel(leaf_key, Vector3(-hw, -hh * 0.40, 0.0), Vector3(hw, -hh * 0.40, 0.0), Vector3(hw, hh * 0.68, 0.0), Vector3(-hw, hh * 0.68, 0.0), Vector3.BACK)
 		k.pop()
-	# Horizontal canopy fan for overhead aerial view richness
-	k.push(Transform3D(Basis(Vector3.UP, rot0 + 0.4) * Basis(Vector3.RIGHT, -1.22), c + Vector3(0.0, hh * 0.25, 0.0)))
-	k.panel(leaf_key, Vector3(-hw * 0.9, -hw * 0.9, 0.0), Vector3(hw * 0.9, -hw * 0.9, 0.0), Vector3(hw * 0.9, hw * 0.9, 0.0), Vector3(-hw * 0.9, hw * 0.9, 0.0), Vector3.BACK)
+	# Domed upper canopy cap card
+	k.push(Transform3D(Basis(Vector3.UP, rot0 + 0.4) * Basis(Vector3.RIGHT, -1.28), c + Vector3(0.0, hh * 0.22, 0.0)))
+	k.panel(leaf_key, Vector3(-hw * 0.85, -hw * 0.85, 0.0), Vector3(hw * 0.85, -hw * 0.85, 0.0), Vector3(hw * 0.85, hw * 0.85, 0.0), Vector3(-hw * 0.85, hw * 0.85, 0.0), Vector3.BACK)
+	k.pop()
+
+
+## Slender sacred Himalayan cypress tree for the mandala commons & gardens (with optional stone kerb).
+static func cypress_tree(k: Kit, pos: Vector3, h := 8.5, with_kerb := true, seed_i := 0) -> void:
+	k.push(Transform3D(Basis.IDENTITY, pos))
+	var by := 0.0
+	if with_kerb:
+		var kr := 1.05
+		k.bx("qb.ashlar", -kr, 0.0, -kr, kr, 0.30, kr, 0.02)
+		k.bx("qb.soil", -kr + 0.22, 0.24, -kr + 0.22, kr - 0.22, 0.32, kr - 0.22, 0.0)
+		by = 0.26
+	k.taper("qb.bark", reg_poly(8, 0.20), by - 0.1, reg_poly(8, 0.07), by + h * 0.72, {"smooth": true})
+	# Layered tapered dark-green organic cypress tiers
+	var tiers := 6
+	for ti in range(tiers):
+		var t0 := float(ti) / float(tiers)
+		var y0 := by + h * (0.14 + t0 * 0.76)
+		var rad := (0.95 - t0 * 0.72) * (h / 8.0)
+		var rot := float(seed_i) * 0.7 + float(ti) * 0.6
+		k.taper("qb.tea", reg_poly(9, rad * 1.05, rot), y0, reg_poly(9, rad * 0.42, rot + 0.25), y0 + h * 0.21, {"top": true})
+	k.sol_cyl(Vector3.ZERO, 0.45, h * 0.6)
+	k.pop()
+
+
+## Flat circular notched green floating lotus pad resting right on water surface (`y_water + 0.018`).
+static func lotus_pad(k: Kit, pos: Vector3, r := 0.32, yaw := 0.0) -> void:
+	var pts := PackedVector2Array([Vector2.ZERO])
+	var segs := 12
+	var notch := 0.34   # Classic V-notch cleft on one side
+	for si in range(segs + 1):
+		var a := yaw + notch + (TAU - 2.0 * notch) * (float(si) / float(segs))
+		var rr := r * (0.96 + 0.05 * sin(float(si) * 2.3))
+		pts.append(Vector2(cos(a) * rr, sin(a) * rr))
+	k.push(Transform3D(Basis.IDENTITY, pos))
+	k.flat("qb.lotus.pad", pts, 0.0, true)
+	k.pop()
+
+
+## Craggy, weathered multi-lobe mountain garden boulder (`suiseki`) with tilted strata & mossy crevices.
+static func suiseki_boulder(k: Kit, pos: Vector3, rad: float, h_main: float, seed_i := 0) -> void:
+	k.push(Transform3D(Basis.IDENTITY, pos))
+	# Organic irregular mossy island collar
+	var moss_pts := PackedVector2Array()
+	var moss_top := PackedVector2Array()
+	for mi in range(16):
+		var a := TAU * float(mi) / 16.0
+		var w := 1.0 + 0.14 * sin(a * 3.0 + float(seed_i)) + 0.08 * cos(a * 5.0 - float(seed_i) * 1.7)
+		moss_pts.append(Vector2(cos(a) * rad * 1.15 * w, sin(a) * rad * 1.15 * w))
+		moss_top.append(Vector2(cos(a) * rad * 0.88 * w, sin(a) * rad * 0.88 * w))
+	k.taper("qb.moss", moss_pts, 0.11, moss_top, 0.34, {"smooth": true})
+
+	# 4 interlocked craggy tilted rock lobes (irregular stepped strata profile, zero rigid pyramid symmetry!)
+	var lobe_specs := [
+		[Vector2(0.0, 0.0), 0.60, h_main, 0.24, 0.14, "qb.basalt"],
+		[Vector2(0.46, 0.22), 0.44, h_main * 0.64, -0.18, 0.22, "qb.sand"],
+		[Vector2(-0.42, 0.28), 0.38, h_main * 0.46, -0.14, -0.18, "qb.basalt"],
+		[Vector2(-0.18, -0.44), 0.36, h_main * 0.34, 0.16, -0.12, "qb.plinth"],
+	]
+	for li in range(lobe_specs.size()):
+		var ls: Array = lobe_specs[li]
+		var off: Vector2 = (ls[0] as Vector2) * rad
+		var lrad := float(ls[1]) * rad
+		var lh := float(ls[2])
+		var tx := float(ls[3])
+		var tz := float(ls[4])
+		var mat_k: String = str(ls[5])
+		var rot := float(seed_i) * 1.3 + float(li) * 1.7
+		var p0 := PackedVector2Array()
+		var p1 := PackedVector2Array()
+		var p2 := PackedVector2Array()
+		for vi in range(9):
+			var a := rot + TAU * float(vi) / 9.0
+			var j0 := 0.82 + 0.32 * fposmod(sin(float(seed_i * 7 + li * 13 + vi * 5)) * 91.3, 1.0)
+			var j1 := 0.78 + 0.34 * fposmod(cos(float(seed_i * 5 + li * 11 + vi * 7)) * 73.1, 1.0)
+			p0.append(off + Vector2(cos(a) * lrad * j0, sin(a) * lrad * j0))
+			p1.append(off + Vector2(tx * lh * 0.45, tz * lh * 0.45) + Vector2(cos(a + 0.15) * lrad * 0.82 * j1, sin(a + 0.15) * lrad * 0.82 * j1))
+			p2.append(off + Vector2(tx * lh * 0.85, tz * lh * 0.85) + Vector2(cos(a + 0.32) * lrad * 0.34 * j0, sin(a + 0.32) * lrad * 0.34 * j0))
+		k.taper(mat_k, p0, 0.14, p1, 0.14 + lh * 0.54, {"top": false})
+		k.taper(mat_k, p1, 0.14 + lh * 0.54, p2, 0.14 + lh, {"top": true})
+	k.sol_cyl(Vector3(0.0, 0.14, 0.0), rad * 0.85, h_main)
+	k.pop()
+
+
+## Wall-mounted bronze electrified sconce lantern (extends outward along +Z in local frame).
+static func wall_sconce(k: Kit, pos: Vector3, yaw := 0.0, glow_key := "qb.lamp") -> void:
+	k.push(k.at(pos, yaw))
+	k.bx("qb.iron", -0.10, -0.16, -0.02, 0.10, 0.16, 0.08, 0.01)
+	k.bx("qb.bronze", -0.04, -0.03, 0.08, 0.04, 0.04, 0.42, 0.01)
+	k.lathe_at("qb.bronze", Vector2(0.0, 0.38), PackedVector2Array([Vector2(0.06, 0.18), Vector2(0.24, 0.06), Vector2(0.16, 0.02)]), 10)
+	k.ball(glow_key, Vector3(0.0, -0.10, 0.38), 0.16, 10, 1.15)
+	k.ball("qb.gilt", Vector3(0.0, -0.28, 0.38), 0.045, 8)
+	k.pop()
+
+
+## Architectural articulation along any long exterior monastery wall face (+Z outward):
+## rhythmic stone pilasters, cream plinth dado, recessed Tibetan clerestory windows or blind arches,
+## bracketed dark-timber cornice & warm wall sconces!
+static func articulate_wall_run(k: Kit, pos: Vector3, yaw: float, length: float, h: float, oid: String, with_windows := true) -> void:
+	k.push(k.at(pos, yaw))
+	var hl := length * 0.5
+	# Cream dressed-stone ground dado course + molded base lip
+	k.bx("qb.ashlar", -hl, 0.0, -0.04, hl, 1.05, 0.14, 0.02)
+	k.bx("qb.plinth", -hl, 1.05, -0.02, hl, 1.22, 0.18, 0.01)
+	# Dark carved timber eaves bracket band beneath the wall coping
+	k.bx("qb.timber.r", -hl, h - 0.85, -0.02, hl, h - 0.52, 0.22, 0.02)
+	var bays := maxi(3, int(round(length / 5.4)))
+	var bay_w := length / float(bays)
+	for bi in range(bays + 1):
+		var px := -hl + float(bi) * bay_w
+		# Crisp projecting cream ashlar pilaster with capital & base block (breaks up monotony!)
+		k.bx("qb.ashlar", px - 0.34, 0.0, -0.04, px + 0.34, h - 0.45, 0.24, 0.02)
+		k.bx("qb.gilt.m", px - 0.38, h - 0.62, -0.04, px + 0.38, h - 0.42, 0.28, 0.01)
+		# Carved timber rafter bracket tails under cornice
+		if bi < bays:
+			var mx := px + bay_w * 0.5
+			for r_off: float in [-bay_w * 0.28, 0.0, bay_w * 0.28]:
+				k.bx("qb.timber", mx + r_off - 0.10, h - 0.96, 0.02, mx + r_off + 0.10, h - 0.72, 0.34, 0.01)
+			if with_windows and h >= 4.4:
+				tibetan_window(k, Vector3(mx, h * 0.54, 0.04), 0.0, 0.96, 1.28, "tr." + oid, "qb.win")
+			else:
+				# Recessed blind ornamental frame with embossed Order glazed tile inset
+				k.bx("qb.ashlar", mx - 1.15, 1.55, 0.01, mx + 1.15, h - 1.25, 0.12, 0.01)
+				k.bx("t." + oid, mx - 0.92, 1.78, 0.02, mx + 0.92, h - 1.48, 0.15, 0.01)
+			if bi % 2 == 0:
+				wall_sconce(k, Vector3(px, 3.05, 0.24), 0.0, "qb.lamp")
 	k.pop()
 
 

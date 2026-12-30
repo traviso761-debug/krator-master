@@ -3,13 +3,15 @@ extends RefCounted
 ## Builds Qiblai's entire Citadel-grade Sacred Precinct onto `res://qiblai.tscn`:
 ##   1. Central Rainbow Temple & Grand Prismatic Council Chamber (`qb_temple.gd`)
 ##   2. Kora Square & Cardinal/Diagonal Processional Avenues (`qb_kora_avenues.gd`)
-##   3. All 4 Corner Meditation Gardens (`qb_gardens.gd`)
-##   4. All 8 Great Monasteries with programmatic square-footage parity (`qb_monasteries.gd`)
+##   3. Sacred Precinct Commons: Paved Apron, Enclosure Walls, 8 Clergy Cloisters, 8 Sacred Groves (`qb_commons.gd`)
+##   4. All 4 Corner Meditation Gardens (`qb_gardens.gd`)
+##   5. All 8 Great Monasteries with programmatic square-footage parity (`qb_monasteries.gd`)
 ## Manages real-time rotation of hero Great Prayer Wheels & smooth hour-coupled night electrification.
 
 const QbMats := preload("res://qiblai/qb_mats.gd")
 const QbTemple := preload("res://qiblai/qb_temple.gd")
 const QbKoraAvenues := preload("res://qiblai/qb_kora_avenues.gd")
+const QbCommons := preload("res://qiblai/qb_commons.gd")
 const QbGardens := preload("res://qiblai/qb_gardens.gd")
 const QbMonasteries := preload("res://qiblai/qb_monasteries.gd")
 
@@ -38,6 +40,7 @@ func build(parent: Node3D, body: StaticBody3D) -> Dictionary:
 
 	var m_temple := QbTemple.build(root, mats, body, Y_KORA, lights, wheels)
 	var m_kora := QbKoraAvenues.build(root, mats, body, Y_KORA, Y_PRECINCT, lights, wheels)
+	var m_commons := QbCommons.build(root, mats, body, Y_PRECINCT, lights)
 	var m_gardens := QbGardens.build_all(root, mats, body, Y_PRECINCT, lights)
 	var m_mon := QbMonasteries.build_all(root, mats, body, Y_PRECINCT, lights, wheels)
 
@@ -47,14 +50,15 @@ func build(parent: Node3D, body: StaticBody3D) -> Dictionary:
 	all_probes.append_array(m_gardens.get("walk_probes", []) as Array)
 	all_probes.append_array(m_mon.get("walk_probes", []) as Array)
 
-	var total_tris := int(m_temple["tris"]) + int(m_kora["tris"]) + int(m_gardens["tris"]) + int(m_mon["tris"])
-	var total_pw := int(m_temple["prayer_wheels"]) + int(m_kora["prayer_wheels"]) + int(m_mon["prayer_wheels"])
+	var total_tris := int(m_temple["tris"]) + int(m_kora["tris"]) + int(m_commons["tris"]) + int(m_gardens["tris"]) + int(m_mon["tris"])
+	var total_pw := int(m_temple["prayer_wheels"]) + int(m_kora["prayer_wheels"]) + int(m_commons.get("prayer_wheels", 0)) + int(m_mon["prayer_wheels"])
 
 	metrics = {
 		"build_ms": Time.get_ticks_msec() - t0,
 		"tris": total_tris,
 		"temple_tris": int(m_temple["tris"]),
 		"kora_avenues_tris": int(m_kora["tris"]),
+		"commons_tris": int(m_commons["tris"]),
 		"gardens_tris": int(m_gardens["tris"]),
 		"monasteries_tris": int(m_mon["tris"]),
 		"prayer_wheels": total_pw,
