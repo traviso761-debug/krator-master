@@ -326,21 +326,25 @@ var SE_BASINS_TUNE = (function () {
       const works = [
         { id: P.id + '.market', kind: 'market', name: P.name + ' market', crew: Math.max(sc, Math.round(P.people * 0.08)), out: [], rate: 0 }
       ];
+      let lDayEff = 0, storeEff = 15, fodEff = 0;
       if (P.well) {
-        const [lDay, store] = P.well;
+        const [rawLDay, store] = P.well;
+        storeEff = Math.min(store || 15, 15);
+        lDayEff = Math.min(rawLDay, Math.max(4000, Math.ceil(P.people * ((diet.water || 15) + 3) * 1.2)));
         const wc = Math.max(sc, Math.round(P.people * 0.06));
         works.push({
           id: P.id + '.well', kind: 'well', name: P.name + ' wells & condensers',
-          crew: wc, out: ['water'], rate: rate(lDay * yr, wc, sc), cap: lDay * store,
-          site: { kind: 'aquifer', amount: lDay * store, regen: lDay }
+          crew: wc, out: ['water'], rate: rate(lDayEff * yr, wc, sc), cap: lDayEff * storeEff,
+          site: { kind: 'aquifer', amount: lDayEff * storeEff, regen: lDayEff }
         });
       }
       if (P.fodder) {
+        fodEff = Math.min(P.fodder, Math.max(800, Math.ceil(P.people * 2.0)));
         const fc = Math.max(sc, Math.round(P.people * 0.08));
         works.push({
           id: P.id + '.fodder', kind: 'fodder-yard', name: P.name + ' fodder pens',
-          crew: fc, out: ['fodder'], rate: rate(P.fodder * yr, fc, sc), cap: P.fodder * 60,
-          site: { kind: 'reeds', amount: P.fodder * 60, regen: P.fodder }
+          crew: fc, out: ['fodder'], rate: rate(fodEff * yr, fc, sc), cap: fodEff * 15,
+          site: { kind: 'reeds', amount: fodEff * 15, regen: fodEff }
         });
       }
       (P.extraWorks || []).forEach(ew => {
@@ -376,8 +380,8 @@ var SE_BASINS_TUNE = (function () {
         start.tea = Math.ceil(P.people * diet.tea * 38);
         start.candles = 200;
       }
-      if (P.well) start.water = P.well[0] * 10;
-      if (P.fodder) start.fodder = P.fodder * 15;
+      if (P.well) start.water = lDayEff * (storeEff - 1);
+      if (P.fodder) start.fodder = fodEff * 14;
       Object.keys(P.make || {}).forEach(g => {
         if (P.id === 'sc3dsw9tjl' && g === 'grain') return; // preserve Darling's 24-day grain trigger so ~1/3 grain imports flow immediately
         start[g] = Math.max(start[g] || 0, Math.round(P.make[g] * 0.14));

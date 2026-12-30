@@ -310,7 +310,7 @@ T.valley=function(o){o=o||{};const K=o.scale==null?25:o.scale,yr=365,days=o.days
    warehouse (the pool's `start`) comes with it, since that stock is the Dasri caravan masters' and they keep it at
    Jabal. The home legs are re-measured from Jabal's real position rather than the pool's declared 0 km. */
 T.join=function(CV,o){o=o||{};
- const B=T.valley({scale:CV.scale==null?25:Math.min(25,CV.scale),days:o.days,gxPlaced:!!o.gxPlaced});
+ const B=T.valley({scale:o.scale!=null?o.scale:(CV.scale==null?25:Math.min(25,CV.scale)),days:o.days,gxPlaced:!!o.gxPlaced});
  const JABAL='sa5o6dvjdv',POOL='gate.dasri';
  const V=Object.assign({},CV);
  V.goods=Object.assign({},CV.goods,T.goods);

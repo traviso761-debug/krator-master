@@ -3,8 +3,9 @@
 // and Strict Ex-Ancient Surface vs. Underground `Line` Transit Network:
 //   1. `greater_xanadu`  (Xanadu Sultanate, Oidong/Longsong, Catch/Twins, Bowl + GX Placed, Stalker Gate, West Rift, Lizardmen)
 //   2. `se_basins`       (Kyrene's Fall / Darling `kf-darling`, Ostrukh-on-Water, Spindle Fan, Pit-Head 04, Sill, Ricochet)
-//   3. `sedesert`        (W8, W4, W5 / Wadi Winda, Shade, Wāhat al-Shamal, W2, Cline, Shamal & Winda nomads, BF-12, BF-05)
-//   4. `e_badlands`      (Upper Verge, W6, W3, W1, Rifar al-Dhahab, Rifar al-Qasr, East-of-Jabal & Danakil nomads, BF-18, BF-19)
+//   3. `sedesert`        (W9 Hullfall, W8 Mulberry, W6 Wagonhold, W4 Riceford, W3 Saltcross, W1 Starfall, W2 Horsewell,
+//                         W5 Windrock / Wadi Winda, Shade, Wāhat al-Shamal, Cline, Shamal & Winda nomads, BF-12, BF-05)
+//   4. `e_badlands`      (Upper Verge, Rifar al-Dhahab, Rīfar al-Qaṣr, Wādī al-Ṣakhr, Rīfar al-Milḥ, East-of-Jabal & Danakil nomads, BF-18, BF-19)
 //   5. `east_abyss`      (Yuni, Locus, Lower Verge, Bissa, Downback, Upsprings, Sista Riba, Quintagon, Sfenops, Liikofi,
 //                         Tafidda, Middle Tabisti, Slice, Furrow, Mungo, Reed + Floating Reed-Lake villages, BF-14)
 //   6. `e_highlands`     (Guari, Umapampa, Kallpamarca, Qoripata, Chakipunku, Tiguantin Viejo, 5 Hill Talei towns,
@@ -33,13 +34,13 @@ var MACRO_EAST_TUNE = (function () {
 
   // Canonical primary vs. manufactured good classification for comparative-advantage verification
   M.PRIMARY_GOODS = [
-    'grain', 'sweet_potato', 'produce', 'fish', 'shrimp', 'fruit', 'dates', 'figs', 'nut',
-    'meat', 'dairy', 'cheese', 'honey', 'cacao', 'tea', 'coffee', 'saffron', 'fodder', 'beasts', 'mounts',
-    'wool', 'fibre', 'mats', 'hides', 'feathers', 'silk', 'latex', 'lacquersap',
-    'salt', 'soda', 'potash', 'saltpeter', 'nitre', 'gypsum', 'lime', 'sulfur',
+    'grain', 'potato', 'sweet_potato', 'produce', 'fungus', 'fish', 'shrimp', 'eggs', 'fruit', 'dates', 'figs', 'nut',
+    'meat', 'dairy', 'cheese', 'honey', 'herbs', 'cacao', 'tea', 'coffee', 'saffron', 'fodder', 'beasts', 'mounts',
+    'wool', 'fibre', 'mats', 'hides', 'ivory', 'feathers', 'silk', 'latex', 'lacquersap',
+    'salt', 'soda', 'potash', 'saltpeter', 'nitre', 'gypsum', 'lime', 'sulfur', 'ice', 'peat', 'slate', 'obsidian',
     'resin', 'dragon_resin', 'frankincense', 'wax', 'machine_wax', 'hearthseed',
-    'timber', 'charcoal', 'copper', 'coppersalt', 'tin', 'iron_ore', 'goldore', 'gold', 'silver',
-    'opal', 'crystal', 'pearls', 'scrap', 'alloy', 'petroleum', 'bitumen'
+    'timber', 'charcoal', 'copper', 'coppersalt', 'tin', 'iron_ore', 'goldore', 'gold', 'silver', 'rareearths',
+    'opal', 'crystal', 'pearls', 'scrap', 'salvage', 'alloy', 'petroleum', 'bitumen'
   ];
 
   M.MANUFACTURED_GOODS = [
@@ -70,6 +71,20 @@ var MACRO_EAST_TUNE = (function () {
   }
 
   /**
+   * Returns the complete set of autarkic Lizardman Coil settlement IDs (including planned sites such as Caiman & Draco).
+   */
+  M.lizardIdSet = function (V) {
+    const set = new Set(LZ_TUNE.places.map(p => p.key));
+    if (Array.isArray(LZ_TUNE.plannedPlaces)) {
+      LZ_TUNE.plannedPlaces.forEach(p => set.add(p.key));
+    }
+    ((V && V.settlements) || []).forEach(s => {
+      if (s && (s.faction === 'lizardmen' || /^lz\./.test(s.id))) set.add(s.id);
+    });
+    return set;
+  };
+
+  /**
    * Composes all 7 regional economies into one unified valley spec `V` ready for `H.simValley(V)`.
    */
   M.valley = function (Px, Pl, o) {
@@ -80,7 +95,7 @@ var MACRO_EAST_TUNE = (function () {
       throw new Error('MACRO_EAST_TUNE: all regional tune modules must be loaded');
     }
 
-    // 1. Base Greater Xanadu + West Rift + Catch + Bowl (+ GX Placed) + Stalker + Lizardmen
+    // 1. Base Greater Xanadu + West Rift + Catch + Bowl (+ GX Placed) + Stalker + Lizardmen (incl. planned Caiman, Draco, 6.5k Tubes, etc.)
     const Vgx = SOUTH_JOIN.valley(Px, Pl, {
       scale: o.gxScale == null ? 250 : o.gxScale,
       lsScale: o.lsScale == null ? 50 : o.lsScale,
@@ -88,11 +103,94 @@ var MACRO_EAST_TUNE = (function () {
       townScale: 100,
       villageScale: 50,
       bulkScale: 500,
+      lzScale: o.lzScale == null ? 150 : o.lzScale,
+      lzBulk: o.lzBulk == null ? 300 : o.lzBulk,
+      bowlScale: o.bowlScale == null ? 100 : o.bowlScale,
+      plannedSites: o.plannedSites !== false,
       gxPlaced: true,
       allot: o.allot !== false,
       raids: o.raids === false ? false : { offMap: false }
     });
     Vgx.settlements.forEach(s => { s.region = s.region || 'greater_xanadu'; });
+
+    // Reconcile West-Rift Dalab, Tungang 50/50 Dual Arcologies, Fellgang & Kimr pins/populations to west_rift_sites.json
+    // (carving Kouldmauf, Chimsfod, Silbabruk, Kopafol, Benchhold & Sautgeit out of wr.basin, and Skalphorn/Kraghoul/Sunstep
+    // out of wr.fells, so zero people are double-counted while standalone test-wr-fellgangs.js / test-five-tunes.js stay untouched!)
+    Vgx.settlements = Vgx.settlements.map(s => {
+      if (s.id === 'dalab.shelf') {
+        const p = M.px(461.43, 1160.39);
+        return Object.assign({}, s, {
+          alias: 'sw96wqyc7j',
+          name: 'Shelf (Station #2 50/50 Dalab Surface Apron & L1-L2 Entrance Biogel Courts)',
+          people: 3500, x: p.x, z: p.z
+        });
+      }
+      if (s.id === 'dalab.ledge') {
+        return Object.assign({}, s, {
+          alias: 'sxyznayzgc',
+          name: 'Ledge (Station #4 50/50 Dalab Shore/Head, L1-L2 Entrance Vats & Gene Bank)',
+          people: 5000
+        });
+      }
+      if (s.id === 'tg.fower') {
+        const k = 5000 / 1500;
+        const st = {};
+        Object.keys(s.start || {}).forEach(g => { st[g] = Math.ceil(s.start[g] * k); });
+        const wks = (s.works || []).map(w => w.rate > 0 ? Object.assign({}, w, { rate: w.rate * k }) : w);
+        return Object.assign({}, s, {
+          alias: 'loj.fower',
+          name: 'Loj Fower (Tungang 50/50 Arcology Interior & 1.3 km Multi-Beast Cliff Lifts at Ledge)',
+          people: 5000, start: st, works: wks
+        });
+      }
+      if (s.id === 'wr.nulab') {
+        return Object.assign({}, s, {
+          alias: 'ssk1wsnjjd',
+          name: 'Nulab (Dalab Great Lake Breadbasket, Copper Works & Two Horns Embassy)',
+          people: 10000
+        });
+      }
+      if (s.id === 'wr.basin') {
+        return Object.assign({}, s, {
+          name: 'Great Lake Basin Countryside (SD1-SD2 Mound-Hundred KHAMLET Villages)',
+          people: 48400
+        });
+      }
+      if (s.id === 'dalab.skarn') {
+        const k = 475 / 400;
+        const st = {};
+        Object.keys(s.start || {}).forEach(g => { st[g] = Math.ceil(s.start[g] * k); });
+        return Object.assign({}, s, {
+          alias: 'sd3.skarnpit',
+          name: 'Skarnpit (Dalab High Contact-Skarn Mining Hamlet & Giant Sledgeway)',
+          people: 475, start: st
+        });
+      }
+      if (s.id === 'wr.barricade') {
+        const p = M.px(283, 1341);
+        return Object.assign({}, s, {
+          alias: 'fg.barricade',
+          name: 'Barricade (Firebliss Pass-Wall Pueblo over Gate & Live River Culvert)',
+          x: p.x, z: p.z
+        });
+      }
+      if (s.id === 'wr.coppersmiths') {
+        const p = M.px(320, 1248);
+        return Object.assign({}, s, { alias: 'fg.coppersmiths', x: p.x, z: p.z });
+      }
+      if (s.id === 'wr.fells') {
+        return Object.assign({}, s, { people: 1450 });
+      }
+      if (s.id === 'gate.kimr') {
+        const p = M.px(383, 1478);
+        return Object.assign({}, s, {
+          alias: 'km.tawn-geid',
+          name: 'Tawn Geid & Hall of Heroes Keeper Village',
+          people: 500, x: p.x, z: p.z
+        });
+      }
+      return s;
+    });
 
     // 2. Load the other 6 regions
     const Vseb = SE_BASINS_TUNE.valley({ scale: o.basinScale == null ? 50 : o.basinScale });
@@ -191,15 +289,16 @@ var MACRO_EAST_TUNE = (function () {
       const eats = Object.assign({
         grain: 152 * D, fruit: 12 * D, meat: 16 * D, salt: 5.5 * D, tea: 1.2 * D, tools: 0.85 * D, cloth: 0.9 * D, water: 12
       }, extraDiet || {});
-      const start = { water: pop * 200, fodder: pop * 120 };
+      const start = { water: pop * 22 * 14, fodder: pop * 2 * 14 };
       Object.keys(eats).forEach(g => {
+        if (g === 'water') return;
         const buf = ((g === 'tools' || g === 'cloth') && role !== 'town' && !(makeMap && makeMap[g])) ? 30 : 380;
         start[g] = Math.ceil(pop * eats[g] * buf);
       });
       const works = [
         { id: id + '.market', kind: 'market', name: name + ' market', crew: sc, out: [], rate: 0 },
-        { id: id + '.well', kind: 'well', name: name + ' spring & cisterns', crew: sc, out: ['water'], rate: rateGx(pop * 25 * 365, sc), cap: pop * 600, site: { kind: 'aquifer', amount: pop * 600, regen: pop * 25 } },
-        { id: id + '.fodder', kind: 'pasture', name: name + ' pasture & fodder', crew: sc, out: ['fodder'], rate: rateGx(pop * 12 * 365, sc), cap: pop * 400, site: { kind: 'pasture', amount: pop * 400, regen: pop * 12 } }
+        { id: id + '.well', kind: 'well', name: name + ' spring & cisterns', crew: sc, out: ['water'], rate: rateGx(pop * 22 * 365, sc), cap: pop * 22 * 15, site: { kind: 'aquifer', amount: pop * 22 * 15, regen: pop * 22 } },
+        { id: id + '.fodder', kind: 'pasture', name: name + ' pasture & fodder', crew: sc, out: ['fodder'], rate: rateGx(pop * 2 * 365, sc), cap: pop * 2 * 15, site: { kind: 'pasture', amount: pop * 2 * 15, regen: pop * 2 } }
       ];
       Object.keys(makeMap || {}).forEach(g => {
         const perYr = makeMap[g];
@@ -210,9 +309,42 @@ var MACRO_EAST_TUNE = (function () {
       return { id, name, region: 'greater_xanadu', role, faction, people: pop, x: pt.x, z: pt.z, scale: sc, eats, keepDays: 18, start, works };
     };
 
+    // Zero-metal Kimr pueblo constructor (`04-KIMR-PUEBLOS-AND-HALL-GODOT.md` §1.1: 0.00 metalness everywhere; obsidian/bone tools & sewn hides)
+    const mkKimrPin = (id, name, role, px, py, pop, sc, makeMap) => {
+      const pt = M.px(px, py);
+      const rateKm = (perYr, crew) => perYr / (Math.max(1, Math.round(crew / sc)) * sc * 365 * 12);
+      const eats = { grain: 138 * D, meat: 56 * D, fruit: 10 * D, salt: 5.5 * D, water: 10 };
+      const start = { water: pop * 20 * 14, fodder: pop * 2 * 14 };
+      Object.keys(eats).forEach(g => {
+        if (g === 'water') return;
+        start[g] = Math.ceil(pop * eats[g] * 380);
+      });
+      const works = [
+        { id: id + '.kiva', kind: 'market', name: name + ' kiva court & plinth stores', crew: sc, out: [], rate: 0 },
+        { id: id + '.well', kind: 'well', name: name + ' mesa cisterns', crew: sc, out: ['water'], rate: rateKm(pop * 20 * 365, sc), cap: pop * 20 * 15, site: { kind: 'aquifer', amount: pop * 20 * 15, regen: pop * 20 } },
+        { id: id + '.fodder', kind: 'pasture', name: name + ' graben browse', crew: sc, out: ['fodder'], rate: rateKm(pop * 2 * 365, sc), cap: pop * 2 * 15, site: { kind: 'pasture', amount: pop * 2 * 15, regen: pop * 2 } }
+      ];
+      Object.keys(makeMap || {}).forEach(g => {
+        const perYr = makeMap[g];
+        const wc = Math.max(sc, Math.round(pop * 0.14));
+        works.push({ id: id + '.' + g, kind: g + '-works', name: name + ' ' + g, crew: wc, out: [g], rate: rateKm(perYr, wc), cap: Math.max(3000, Math.round(perYr * 1.2)) });
+        start[g] = Math.max(start[g] || 0, Math.round(perYr * 0.18));
+      });
+      return { id, name, region: 'greater_xanadu', role, faction: 'kimr', people: pop, x: pt.x, z: pt.z, scale: sc, eats, keepDays: 18, start, works };
+    };
+
     const gxExtraSetts = [
       mkGxPin('siridesc0001', 'Rēnbō-Phāl (Head Monastery of the Iridescent Order, Qiblai\'s Turquoise Great Monastery)', 'xanadu', 'hamlet', 1016, 1655, 300, 25,
         { glass: 18000, lenses: 1200, books: 650, fruit: 48000, grain: 52000 }),
+      mkGxPin('sxanwestroad01', 'Wesṭ-Rōḍ (West-Road Foothill Orchard Village & Caravan Halt)', 'xanadu', 'hamlet', 778, 1479, 400, 25,
+        { fruit: 96000, grain: 125000, timber: 34000 }),
+      mkGxPin('sxanrimfarm01', 'Rim-Phārm (Barāiṭ Ḍrāi Rim-Plain Farm Village)', 'xanadu', 'hamlet', 795, 1482, 240, 25,
+        { grain: 142000, fruit: 24000 }),
+      Object.assign(
+        mkGxPin('slonhq0jgv', 'Loj Nahn / The Pile (Station #9 Cube Tungang Arcology Hold)', 'tungang', 'town', 720, 1567, 1000, 25,
+          { bronze: 22000, tools: 26000, scrap: 38000, alloy: 16000, grain: 140000 }),
+        { alias: 'tg.nahn' }
+      ),
       mkGxPin('se51vill001', 'Inland Village West of Phish-Mārkit', 'xanadu', 'hamlet', 795, 1504, 900, 25,
         { grain: 285000, fruit: 64000, timber: 45000 }),
       mkGxPin('se51h0011', 'Farming Hamlet West of Phish-Mārkit', 'xanadu', 'hamlet', 793, 1501, 260, 25,
@@ -242,7 +374,63 @@ var MACRO_EAST_TUNE = (function () {
       mkGxPin('swardsunsh01', 'Sun-Shelf (Eastern Warden Tribe Capital on Gila-Wall Bench)', 'warden', 'town', 674, 1602, 2600, 50,
         { grain: 460000, tools: 34000, cloth: 30000, pottery: 26000, salt: 85000, meat: 62000 }),
       mkGxPin('swardspire01', 'Spire-Ledge (Easternmost Warden Tribe Bench Market & Rim Hoist)', 'warden', 'hamlet', 708, 1598, 900, 25,
-        { grain: 195000, timber: 54000, charcoal: 44000, hides: 20000, wool: 22000 })
+        { grain: 195000, timber: 54000, charcoal: 44000, hides: 20000, wool: 22000 }),
+
+      // Planned Dalab & 50/50 Tungang Dual-Arcology Settlements (`02-NEW-DALAB-SETTLEMENTS-GODOT.md` & `west_rift_sites.json`)
+      Object.assign(
+        mkGxPin('tg.tuu', 'Loj Tuu (Tungang 50/50 Arcology Interior & Climbing Spiral Bores at Shelf)', 'tungang', 'town', 461.43, 1160.39, 3500, 50,
+          { rareearths: 5200, tin: 18000, iron: 28000, scrap: 34000, tools: 22000, grain: 380000, meat: 75000 }),
+        { parent: 'dalab.shelf' }
+      ),
+      mkGxPin('sd2.kouldmauf', 'Kouldmauf (West-Lake Kould Riba Grain-Barge & Drovers Salt Market Town)', 'dalab', 'town', 434, 1355, 3100, 50,
+        { grain: 720000, fish: 95000, pottery: 46000, cloth: 26000, tools: 18000, meat: 68000 }),
+      mkGxPin('sd2.chimsfod', 'Chimsfod (Chimes Riba Gorge-Head Ford, Copper & Gold Crucible Smelter Town)', 'dalab', 'town', 460, 1380, 2900, 50,
+        { copper: 72000, gold: 2200, bronze: 22000, tools: 26000, grain: 540000, fish: 72000, meat: 62000 }),
+      mkGxPin('sd2.silbabruk', 'Silbabruk (Big Silba Bruk Silver-Lead Cupellation, Mist-Tea & Orchard Town)', 'dalab', 'town', 462, 1366, 2400, 50,
+        { silver: 5400, tea: 32000, fruit: 98000, pottery: 28000, cloth: 20000, grain: 450000, meat: 52000 }),
+      mkGxPin('sd2.kopafol', 'Kopafol (SW Skarn-Foot Copper, Sulfur & Iron Roasting/Smelting Town)', 'dalab', 'town', 436, 1375, 2200, 50,
+        { copper: 64000, iron: 52000, sulfur: 32000, tools: 26000, grain: 410000, meat: 48000 }),
+      mkGxPin('sd2.benchhold', 'Benchhold (Warm +932 m Chimes Shelf Frontier Hub & Station-6 Salvage Base)', 'dalab', 'hamlet', 476, 1389, 900, 25,
+        { grain: 230000, fruit: 52000, timber: 48000, scrap: 28000, meat: 24000 }),
+      mkGxPin('nd3.borgeit', 'Borgeit (Rift-Line North Portal Customs & Rare-Earth / Crucible Transfer Fort)', 'dalab', 'hamlet', 457, 1165, 800, 25,
+        { iron: 28000, timber: 38000, grain: 155000, meat: 22000 }),
+      mkGxPin('nd3.salpita', 'Salpita (Crest Road Tunnel North-Approach Saltpeter & Iron Fort)', 'dalab', 'hamlet', 482, 1192, 700, 25,
+        { saltpeter: 38000, iron: 26000, grain: 135000, meat: 20000 }),
+      mkGxPin('sd1.sautgeit', 'Sautgeit (Crest Road Tunnel +5,580 m South-Portal Avalanche Guardhouse)', 'dalab', 'hamlet', 477, 1245, 100, 25,
+        { grain: 24000, meat: 6000 }),
+
+      // Planned Fellgang Western Raider Pueblos (`05-FELLGANG-VILLAGES-CAMPS-AND-PUEBLOS-GODOT.md` §2.2)
+      mkGxPin('fg.skalphorn', 'Skalphorn (Central Kopa-Rim Fellgang-Kimr Raider Pueblo)', 'wildcat', 'hamlet', 405, 1471, 650, 25,
+        { meat: 44000, hides: 20000, scrap: 18000, grain: 125000 }),
+      Object.assign(
+        mkGxPin('skraghoul001', 'Kraghoul (SW Labyrinth-Saddle Hybrid Pueblo & Dalab-Giant Exile Haven)', 'wildcat', 'hamlet', 372, 1514, 500, 25,
+          { meat: 38000, hides: 18000, obsidian: 14000, wool: 16000, grain: 98000 }),
+        { alias: 'fg.kraghoul' }
+      ),
+
+      // Planned Kimr Sanctuary Ring & 8 Pueblos (`04-KIMR-PUEBLOS-AND-HALL-GODOT.md` §2 — strictly 0.00 metalness)
+      mkKimrPin('km.vigil', 'Causeway Vigil (Nine Vigil Lodges at the Hall of Heroes Way Out)', 'hamlet', 365, 1474, 250, 25,
+        { grain: 48000, meat: 22000, hides: 8000, ivory: 3200 }),
+      mkKimrPin('km.east-watch', 'East Watch (Hall of Heroes Gorge Lock & Sole External Barter Ground)', 'hamlet', 386, 1473, 150, 25,
+        { grain: 28000, meat: 14000, hides: 6000, gold: 800 }),
+      mkKimrPin('km.north-toe', 'North Toe (Hall of Heroes Spring Megafauna Herd-Counters)', 'hamlet', 370, 1466, 100, 25,
+        { grain: 20000, meat: 12000, hides: 5000 }),
+      mkKimrPin('km.k1', 'K1 Tawn Leig Geid (Gate-Lake Kimr Great House & 9 Knob Hamlets)', 'village', 318, 1466, 1900, 50,
+        { grain: 310000, meat: 145000, hides: 36000, ivory: 12000, wool: 22000 }),
+      mkKimrPin('km.k2', 'K2 Tawn Shwfl (Shovel-Tusker Kimr Great House & 7 Knob Hamlets)', 'village', 308, 1514, 1600, 50,
+        { grain: 260000, meat: 125000, hides: 32000, ivory: 14000 }),
+      mkKimrPin('km.k3', 'K3 Tawn Padyg (Sacred Aurochs Rite Kimr Great House & 8 Knob Hamlets)', 'village', 251, 1483, 1700, 50,
+        { grain: 275000, meat: 140000, hides: 34000, ivory: 11000, wool: 18000 }),
+      mkKimrPin('km.k4', 'K4 Tawn Ffair (Firebliss-Gorge Kimr Great House & 6 Knob Hamlets)', 'village', 279, 1415, 1400, 50,
+        { grain: 225000, meat: 108000, hides: 26000, obsidian: 22000 }),
+      mkKimrPin('km.k5', 'K5 Tawn Wo\'r (Northern Lake-N Kimr Lesser Pueblo & 5 Knob Hamlets)', 'hamlet', 237, 1418, 1100, 50,
+        { grain: 180000, meat: 92000, hides: 24000, ivory: 9500, wool: 16000 }),
+      mkKimrPin('km.k6', 'K6 Tawn Rog (Artificial Plinth Kimr Lesser Pueblo & 5 Knob Hamlets)', 'hamlet', 292, 1478, 1100, 50,
+        { grain: 180000, meat: 90000, hides: 22000, ivory: 8000 }),
+      mkKimrPin('km.k7', 'K7 Tawn Nob (Knob-Garden Kimr Lesser Pueblo Feeding Hall Keepers)', 'hamlet', 338, 1495, 1200, 50,
+        { grain: 210000, meat: 98000, hides: 24000, fruit: 32000 }),
+      mkKimrPin('km.k8', 'K8 Tawn Sawt (South-Lake Kimr Lesser Pueblo incl. Seasonal Tawn Teibl)', 'hamlet', 259, 1550, 1000, 50,
+        { grain: 165000, meat: 84000, hides: 20000, ivory: 8500 })
     ];
 
     // 3. Re-home `crown.yuni` and `gate.yuni` onto real `ss0il0ejb7` (Yuni) and `gate.geomancers` onto `sx4srhrf5g` (Locus)!
@@ -280,7 +468,24 @@ var MACRO_EAST_TUNE = (function () {
     if (clash.length) {
       throw new Error('MACRO_EAST_TUNE: duplicate settlement IDs across regions: ' + clash.join(', '));
     }
-    const settlements = baseSetts.concat(allNewSetts);
+    const settlements = baseSetts.concat(allNewSetts).map(s => {
+      if (!(s.people > 0) || !Array.isArray(s.works)) return s;
+      const wIdx = s.works.findIndex(w => Array.isArray(w.out) && w.out.length === 1 && w.out[0] === 'water' && !w.batch && w.cap > s.people * 450);
+      if (wIdx < 0) return s;
+      const sc = s.scale || Vgx.scale || 250;
+      const lDay = Math.max(25000, Math.ceil(s.people * (((s.eats && s.eats.water) || 15) + 5) * 1.3));
+      const oldW = s.works[wIdx];
+      const eff = Math.max(1, Math.round((oldW.crew || sc) / sc)) * sc;
+      const newW = Object.assign({}, oldW, {
+        rate: (lDay * 365) / (eff * 365 * 12),
+        cap: lDay * 15,
+        site: oldW.site ? Object.assign({}, oldW.site, { amount: lDay * 15, regen: lDay }) : undefined
+      });
+      const newWorks = s.works.slice();
+      newWorks[wIdx] = newW;
+      const newStart = Object.assign({}, s.start, { water: Math.max((s.start && s.start.water) || 0, lDay * 14) });
+      return Object.assign({}, s, { works: newWorks, start: newStart });
+    });
     const byId = {};
     settlements.forEach(s => { byId[s.id] = s; });
 
@@ -378,10 +583,19 @@ var MACRO_EAST_TUNE = (function () {
     };
 
     const interRegionalRoads = [
-      // Extended Greater Xanadu 5.1 pins: Iridescent Monastery, 3 inland village triads, Sunstep Bench & 5 Warden Tribe towns
+      // Extended Greater Xanadu 5.1 pins: Iridescent Monastery, West-Road & Rim-Farm (H6), Loj Nahn (The Pile), 3 inland triads, Sunstep & 5 Warden towns
       mkBridge('road.gx.iridesc.lightwall', 'siridesc0001', 'slaitwal0001', 2, 14000,
         ['glass', 'lenses', 'books', 'fruit'], ['grain', 'fish', 'salt', 'tools', 'tea'],
         { siridesc0001: { salt: 4, tools: 2 }, slaitwal0001: { books: 1, fruit: 18 } }),
+      mkBridge('road.gx.westroad.rimfarm', 'sxanwestroad01', 'sxanrimfarm01', 2, 14000,
+        ['fruit', 'timber', 'grain'], ['salt', 'tools', 'cloth'],
+        { sxanwestroad01: { salt: 5, tools: 2 } }),
+      mkBridge('road.gx.rimfarm.fish', 'sxanrimfarm01', 'lk.fish-market', 3, 18000,
+        ['grain', 'fruit', 'timber'], ['fish', 'salt', 'tools', 'cloth', 'pottery'],
+        { sxanrimfarm01: { salt: 8, tools: 4 }, 'lk.fish-market': { grain: 75, fruit: 25 } }),
+      mkBridge('road.warden.spire.pile', 'swardspire01', 'slonhq0jgv', 2, 16000,
+        ['grain', 'fruit', 'timber', 'charcoal', 'tea', 'salt'], ['bronze', 'tools', 'scrap', 'alloy'],
+        { swardspire01: { bronze: 5, tools: 6 }, slonhq0jgv: { fruit: 14, charcoal: 16, salt: 10, tea: 2 } }),
       mkBridge('road.gx.v1.h11', 'se51h0011', 'se51vill001', 2, 12000, ['grain', 'fruit'], ['salt', 'tools', 'cloth'], {}),
       mkBridge('road.gx.v1.h12', 'se51h0012', 'se51vill001', 2, 12000, ['meat', 'dairy', 'wool', 'hides'], ['grain', 'salt', 'tools', 'cloth'], {}),
       mkBridge('road.gx.v1.fish', 'se51vill001', 'lk.fish-market', 3, 18000, ['grain', 'fruit', 'timber', 'meat', 'wool'], ['fish', 'salt', 'tools', 'pottery'],
@@ -411,6 +625,80 @@ var MACRO_EAST_TUNE = (function () {
         ['wool', 'hides', 'scrap'], ['salt', 'iron', 'tools'], {}),
       mkBridge('road.warden.spire.marchw', 'swardspire01', 'march.w', 2, 14000,
         ['timber', 'charcoal', 'hides'], ['salt', 'tools'], {}),
+
+      // Planned Dalab Mound-Hundred Towns, Chimes-Shelf Frontier, Bore Forts & 50/50 Loj Tuu Entrance Bazaar
+      mkBridge('road.dalab.tuu.shelf', 'tg.tuu', 'dalab.shelf', 3, 20000,
+        ['rareearths', 'tin', 'iron', 'scrap', 'tools'], ['grain', 'salt', 'cloth', 'pottery'],
+        { 'dalab.shelf': { rareearths: 3, tin: 10, tools: 6 }, 'tg.tuu': { salt: 16, cloth: 6 } }),
+      mkBridge('road.dalab.borgeit.shelf', 'nd3.borgeit', 'dalab.shelf', 2, 14000,
+        ['iron', 'timber'], ['grain', 'salt', 'cloth', 'tools', 'pottery'],
+        { 'nd3.borgeit': { salt: 8, tools: 3, cloth: 3 } }),
+      mkBridge('road.dalab.salpita.shelf', 'nd3.salpita', 'dalab.shelf', 2, 14000,
+        ['saltpeter', 'iron'], ['grain', 'salt', 'cloth', 'tools'],
+        { 'nd3.salpita': { salt: 6, tools: 3, cloth: 3 }, 'dalab.shelf': { saltpeter: 14 } }),
+      mkBridge('road.dalab.sautgeit.salpita', 'sd1.sautgeit', 'nd3.salpita', 1, 10000,
+        ['meat'], ['grain', 'salt', 'tools', 'cloth'], {}),
+      mkBridge('road.dalab.sautgeit.ledge', 'sd1.sautgeit', 'dalab.ledge', 1, 10000,
+        ['meat'], ['grain', 'fish', 'salt', 'cloth', 'tools'], {}),
+      mkBridge('road.dalab.drovers.kouldmauf', 'wr.drovers', 'sd2.kouldmauf', 3, 22000,
+        ['salt', 'meat', 'hides', 'wool'], ['grain', 'pottery', 'fish', 'cloth', 'tools'],
+        { 'sd2.kouldmauf': { salt: 35, wool: 10 }, 'wr.drovers': { grain: 45, pottery: 6 } }),
+      mkBridge('road.dalab.kouldmauf.nulab', 'sd2.kouldmauf', 'wr.nulab', 4, 24000,
+        ['grain', 'fish', 'pottery', 'salt'], ['iron', 'tools', 'tea', 'cloth'],
+        { 'wr.nulab': { fish: 22, pottery: 14 }, 'sd2.kouldmauf': { iron: 10, tea: 5 } }),
+      mkBridge('road.dalab.kouldmauf.ledge', 'sd2.kouldmauf', 'dalab.ledge', 3, 20000,
+        ['grain', 'pottery', 'cloth'], ['bronze', 'tools', 'salt', 'fish'],
+        { 'dalab.ledge': { pottery: 10, grain: 80 } }),
+      mkBridge('road.dalab.skarn.kopafol', 'dalab.skarn', 'sd2.kopafol', 2, 16000,
+        ['copper', 'iron'], ['grain', 'salt', 'cloth', 'tools'],
+        { 'sd2.kopafol': { copper: 14, iron: 12 } }),
+      mkBridge('road.dalab.kopafol.nulab', 'sd2.kopafol', 'wr.nulab', 4, 22000,
+        ['copper', 'iron', 'sulfur', 'tools'], ['grain', 'salt', 'cloth', 'tea', 'pottery'],
+        { 'wr.nulab': { copper: 24, sulfur: 12 }, 'sd2.kopafol': { salt: 16, cloth: 6, tea: 4 } }),
+      mkBridge('road.dalab.silbabruk.nulab', 'sd2.silbabruk', 'wr.nulab', 3, 20000,
+        ['silver', 'tea', 'fruit', 'pottery'], ['salt', 'iron', 'tools', 'cloth'],
+        { 'wr.nulab': { silver: 4, fruit: 25 }, 'sd2.silbabruk': { salt: 16, tools: 6 } }),
+      mkBridge('road.dalab.chimsfod.nulab', 'sd2.chimsfod', 'wr.nulab', 4, 24000,
+        ['copper', 'gold', 'bronze', 'tools', 'fish'], ['grain', 'salt', 'cloth', 'tea', 'pottery'],
+        { 'wr.nulab': { bronze: 8, copper: 20 }, 'sd2.chimsfod': { salt: 18, cloth: 8, pottery: 8 } }),
+      mkBridge('road.dalab.silbabruk.chimsfod', 'sd2.silbabruk', 'sd2.chimsfod', 2, 16000,
+        ['tea', 'fruit', 'silver', 'pottery'], ['bronze', 'tools', 'fish', 'salt'], {}),
+      mkBridge('road.dalab.benchhold.chimsfod', 'sd2.benchhold', 'sd2.chimsfod', 2, 16000,
+        ['fruit', 'timber', 'scrap', 'grain'], ['salt', 'tools', 'cloth', 'bronze', 'pottery'],
+        { 'sd2.benchhold': { salt: 6, tools: 4, cloth: 3 }, 'sd2.chimsfod': { timber: 16, scrap: 10 } }),
+
+      // Planned Fellgang Raider Arc & Kimr Labyrinth Pueblos (strictly zero-metal Kimr barter via East Watch!)
+      mkBridge('road.fg.wildcat.skalphorn', 'fg.skalphorn', 'wr.wildcat', 2, 14000,
+        ['meat', 'hides', 'scrap'], ['salt', 'tools', 'grain', 'obsidian'],
+        { 'fg.skalphorn': { tools: 2, salt: 4 } }),
+      mkBridge('road.fg.skalphorn.kraghoul', 'skraghoul001', 'fg.skalphorn', 2, 14000,
+        ['obsidian', 'hides', 'wool', 'meat'], ['salt', 'tools', 'grain'],
+        { skraghoul001: { tools: 2, salt: 3 } }),
+      mkBridge('road.km.eastwatch.wildcat', 'km.east-watch', 'wr.wildcat', 2, 14000,
+        ['ivory', 'hides', 'gold', 'wool'], ['salt', 'obsidian'],
+        { 'wr.wildcat': { gold: 1, hides: 6 }, 'km.east-watch': { salt: 6 } }),
+      mkBridge('road.km.eastwatch.tawngeid', 'km.east-watch', 'gate.kimr', 2, 14000,
+        ['salt', 'obsidian'], ['ivory', 'meat', 'hides', 'grain'], {}),
+      mkBridge('road.km.northtoe.tawngeid', 'km.north-toe', 'gate.kimr', 1, 10000,
+        ['meat', 'hides'], ['grain', 'salt'], {}),
+      mkBridge('road.km.vigil.tawngeid', 'km.vigil', 'gate.kimr', 2, 12000,
+        ['ivory', 'hides'], ['grain', 'meat', 'salt'], {}),
+      mkBridge('road.km.k7.tawngeid', 'km.k7', 'gate.kimr', 2, 14000,
+        ['meat', 'grain', 'hides', 'fruit'], ['salt', 'obsidian'], {}),
+      mkBridge('road.km.k1.vigil', 'km.k1', 'km.vigil', 2, 16000,
+        ['ivory', 'hides', 'meat', 'wool'], ['salt', 'obsidian'], {}),
+      mkBridge('road.km.k4.k1', 'km.k4', 'km.k1', 2, 14000,
+        ['obsidian', 'hides'], ['salt', 'grain', 'ivory'], {}),
+      mkBridge('road.km.k5.k4', 'km.k5', 'km.k4', 2, 12000,
+        ['ivory', 'hides', 'wool'], ['salt', 'grain', 'obsidian'], {}),
+      mkBridge('road.km.k6.k1', 'km.k6', 'km.k1', 2, 14000,
+        ['meat', 'hides', 'ivory'], ['salt', 'obsidian'], {}),
+      mkBridge('road.km.k3.k6', 'km.k3', 'km.k6', 2, 14000,
+        ['meat', 'hides', 'ivory', 'wool'], ['salt', 'obsidian'], {}),
+      mkBridge('road.km.k2.k7', 'km.k2', 'km.k7', 2, 14000,
+        ['ivory', 'hides'], ['salt', 'grain', 'fruit'], {}),
+      mkBridge('road.km.k8.k2', 'km.k8', 'km.k2', 2, 12000,
+        ['ivory', 'meat', 'hides'], ['salt', 'obsidian'], {}),
 
       // GX (Eidolon, Esper, Jabal, Stalker Gate) <-> SE Desert, East Badlands & East Abyss
       mkBridge('road.link.eidolon.w5', 'skz25tuq0w', 'sq11desertw5', 4, 26000,
@@ -446,8 +734,14 @@ var MACRO_EAST_TUNE = (function () {
         ['sulfur', 'timber', 'wool'], ['salt', 'dates', 'tools', 'cloth', 'kerosene'],
         { 'eb.rifar_qasr': { salt: 14, dates: 18, tools: 4 } }),
       mkBridge('road.link.w1.birsakhr', 'sq11desertw1', 'sbirsakhr1', 2, 14000,
-        ['grain', 'nut', 'charcoal', 'wool'], ['fish', 'mats', 'salt'],
+        ['saltpeter', 'iron', 'grain', 'nut', 'charcoal', 'wool'], ['fish', 'mats', 'salt'],
         { sbirsakhr1: { grain: 85, nut: 12 }, sq11desertw1: { fish: 22, mats: 8, salt: 14 } }),
+      mkBridge('road.link.hullfall.chakipunku', 'sq11desertw9', 'sguarichaki1', 3, 20000,
+        ['alloy', 'scrap', 'tools', 'iron', 'arms'], ['nitre', 'salt', 'tea', 'cloth', 'honey'],
+        { sguarichaki1: { tools: 8, alloy: 12, iron: 6 }, sq11desertw9: { salt: 10, tea: 3, cloth: 4 } }),
+      mkBridge('road.link.w3.chakipunku', 'sq11desertw3', 'sguarichaki1', 3, 18000,
+        ['salt', 'sulfur', 'hides'], ['tea', 'cloth', 'honey', 'grain'],
+        { sq11desertw3: { tea: 3, cloth: 4 }, sguarichaki1: { salt: 35 } }),
       mkBridge('road.link.dhahab.mungo', 's729bdsrtd', 's4xb8r0vmy', 3, 18000,
         ['gold', 'copper', 'timber', 'charcoal'], ['grain', 'fish', 'dates', 'tools', 'cloth', 'kerosene'],
         { s729bdsrtd: { fish: 24, dates: 22, tools: 6, cloth: 6, kerosene: 4 } }),
@@ -520,7 +814,7 @@ var MACRO_EAST_TUNE = (function () {
       .concat(interRegionalRoads);
 
     // 5. Strict Guardrails: ZERO commercial roads touching Lizardmen OR hidden Hub 01!
-    const lzIds = new Set(LZ_TUNE.places.map(p => p.key));
+    const lzIds = M.lizardIdSet({ settlements });
     const hub01Id = STALKER_TUNE.hub.id;
     roads.forEach(r => {
       const eps = Array.isArray(r.stops) ? r.stops : [r.from, r.to];
@@ -540,9 +834,10 @@ var MACRO_EAST_TUNE = (function () {
       { id: 'BF-07', campId: 'sbf07launch1', name: 'The Tin-Skulls (Unit Zero-Nine\'s Launch Arcology Bandits)', region: 'greater_xanadu', px: 1119, py: 1402, people: 140 },
       { id: 'BF-06', campId: 'sbf06slot001', name: 'The Glass-Eaters (Cracked Davo\'s Naphtha-Still Raiders)', region: 'greater_xanadu', px: 1382, py: 1128, people: 130 },
       { id: 'BF-08', campId: 'sbf08bowl001', neckCampId: 'sbf08neck001', name: 'Fellgang War-Packs (Wildcat\'s Pack at Cat\'s Bowl & Hornbairns at The Neck)', region: 'greater_xanadu', px: 432, py: 1428, neckPx: [391, 1472], people: 420 },
-      { id: 'BF-11', campId: 'sbf11ninth01', name: 'The Black Ninth (Shadow Abbot\'s Heretic Ninth-Spoke Hold)', region: 'greater_xanadu', px: 1038, py: 1552, people: 160 },
+      { id: 'BF-09', campId: 'cthonos.scalded', name: 'The Scalded Brotherhood (Half-Lung\'s Cthonos Fumarole Lava-Tube Outlaws)', region: 'greater_xanadu', px: 526, py: 1503, people: 85 },
+      { id: 'BF-11', campId: 'sbf11ninth01', name: 'The Black Ninth (Shadow Abbot\'s Heretic Ninth-Spoke Monastery in the Dry Hollow)', region: 'greater_xanadu', px: 1038, py: 1552, people: 110 },
       { id: 'BF-13', campId: 'sbf13coil001', name: 'The Goldclaws (Recurrent Interdictor\'s Ravine Detachment)', region: 'greater_xanadu', px: 942, py: 1623, people: 180 },
-      { id: 'BF-15', campId: 'oidong.left_behind', name: 'The Left-Behind (Oidong High-Pass Deserters)', region: 'greater_xanadu', px: 1148, py: 1618, people: 110 },
+      { id: 'BF-15', campId: 'godshearth.left_behind', name: 'The Left-Behind (Touchstone\'s Stranded Deviser Crew at Godshearth Cut End)', region: 'greater_xanadu', px: 836, py: 1368, people: 32 },
       { id: 'BF-05.qaht', campId: 'BF-05.qaht', name: 'The Bani Qaht (Esper\'s Broken-Hill Raider Sub-Camp)', region: 'greater_xanadu', px: 1040.9, py: 1080.4, people: 48 },
       // Region 6: Eastern Highlands
       { id: 'BF-20', campId: 'eh.bandits.contraband', name: 'Condor-Crag Contrabandistas (Prohibition Spirits Smugglers & Gorge Brigands)', region: 'e_highlands', px: 1068, py: 972, people: 145 }
@@ -572,6 +867,7 @@ var MACRO_EAST_TUNE = (function () {
       outlawRegistry: outlawRegistry,
       nomadRegistry: nomadRegistry,
       darlingFoodSpec: SE_BASINS_TUNE.darlingFoodSpec,
+      hullfallSpec: DESERT_BADLANDS_TUNE.hullfallSpec,
       heirDomain: XAN_TUNE.heirDomain,
       tunes: [
         'EAST_RIFT', 'CATCH_TUNE', 'BOWL_TUNE', 'STALKER_TUNE', 'WR_TUNE', 'LZ_TUNE',
@@ -588,7 +884,7 @@ var MACRO_EAST_TUNE = (function () {
    * Strictly monotonic width & surface quality: Tier 1 > Tier 2 > Tier 3; 0 roads touching Lizardmen or Hub 01; 1 connected component across all major settlements.
    */
   M.buildHighwayNetwork = function (V) {
-    const lzIds = new Set(LZ_TUNE.places.map(p => p.key));
+    const lzIds = M.lizardIdSet(V);
     const hub01Id = STALKER_TUNE.hub.id;
     const byId = {};
     (V.settlements || []).forEach(s => { byId[s.id] = s; });
@@ -600,7 +896,7 @@ var MACRO_EAST_TUNE = (function () {
       'ss0il0ejb7', 'sx4srhrf5g', 'sduqx62i09', 'eb.upper_verge',
       'sn98ob5duu', 'sdi0nzz51a', 'stafidda01',
       's5p5j083tj', 'soksvzt1h9',
-      'dalab.blakhed', 'dalab.nulab', 'dalab.shelf', 'tg.ledge'
+      'wr.blakhed', 'wr.nulab', 'dalab.shelf', 'dalab.ledge'
     ]);
 
     const tierMeta = {
@@ -627,59 +923,34 @@ var MACRO_EAST_TUNE = (function () {
       return 2.5;
     };
 
+    const yuniWayhouseSet = new Set([
+      'gate.w5', 'gate.w4', 'gate.w3', 'gate.w2', 'gate.w1',
+      'sz85a8i5js', 'gate.e1', 'gate.ne1', 'gate.ne2', 'gate.se1', 'gate.se2'
+    ]);
+
     const classifyNode = s => {
       if (!s) return 3;
       if (s.people >= 5000 || strategicTier1Hubs.has(s.id)) return 1;
-      if (s.people >= 1000 || /^(sz85a8i5js|sq80bzd7ep|sq11desertw7|sxan7r1sln|xan\.tempest|qb\.viridian|s2o8f4p123|slfozs6c7z|swahatsham|sq11desertw6|sq11desertw1|sloomspindle01|sfq3p8chah|sr72acbono)$/.test(s.id)) return 2;
+      if (s.people >= 1000 || yuniWayhouseSet.has(s.id) || /^(sz85a8i5js|sq80bzd7ep|sq11desertw7|sq11desertw9|sq11desertw4|slonhq0jgv|sxan7r1sln|xan\.tempest|qb\.viridian|s2o8f4p123|slfozs6c7z|swahatsham|sq11desertw6|sq11desertw1|sloomspindle01|sloomcradle01|sostrukhyuni01|seb\.scarppass|sfq3p8chah|sr72acbono)$/.test(s.id)) return 2;
       return 3;
     };
 
-    // Explicit Tier 1 Imperial / Inter-Regional Trunk Backbone ensuring all 7 regional capitals & >= 5,000 cities form a connected Tier 1 spine
-    const explicitTrunks = [
-      ['hwy.t1.erehwon_qiblai', 's57bkv9741', 'skm4jjo2vl', 9.0, 'Imperial Cataracts Trunk'],
-      ['hwy.t1.erehwon_theodiga', 's57bkv9741', 's4zvgepuru', 8.5, 'Upper Alph & Vale Imperial Highway'],
-      ['hwy.t1.theodiga_qiblai', 's4zvgepuru', 'skm4jjo2vl', 8.5, 'Lower Alph & Mandala Trunk'],
-      ['hwy.t1.erehwon_pher', 's57bkv9741', 'xan.pher', 8.0, 'Caldera Shore & Cross-Lake Ferry Trunk'],
-      ['hwy.t1.qiblai_landing_gihon', 'skm4jjo2vl', 'xan.gihon', 8.5, 'Lower Lake & Heir\'s Mint Trunk'],
-      ['hwy.t1.gihon_lightwall', 'xan.gihon', 'slaitwal0001', 8.0, 'Opal Gorge Royal Highway'],
-      ['hwy.t1.qiblai_strongbow', 'skm4jjo2vl', 'sfgtxw10kr', 8.5, 'Scarp & Royal Lift Trunk'],
-      ['hwy.t1.theodiga_strongbow', 's4zvgepuru', 'sfgtxw10kr', 8.5, 'Refurbished Ex-Ancient Scarp Trunk'],
-      ['hwy.t1.erehwon_blakhed', 's57bkv9741', 'dalab.blakhed', 7.8, 'Great Caravan North-Rim Trunk'],
-      ['hwy.t1.blakhed_nulab', 'dalab.blakhed', 'dalab.nulab', 7.8, 'South Dalab Rim Highway'],
-      ['hwy.t1.nulab_ledge', 'dalab.nulab', 'tg.ledge', 7.6, 'Dalab-Ledge Rim Highway'],
-      ['hwy.t1.nulab_shelf', 'dalab.nulab', 'dalab.shelf', 7.8, 'Dalab-Shelf Arcology Trunk'],
-      ['hwy.t1.strongbow_mantis', 'sfgtxw10kr', 'slw9dufqfs', 7.8, 'Catch-Godsgate-Mantis Caravan Trunk'],
-      ['hwy.t1.mantis_jabal', 'slw9dufqfs', 'sa5o6dvjdv', 8.2, 'Bowl South-Shore Trunk'],
-      ['hwy.t1.mantis_eidolon', 'slw9dufqfs', 'skz25tuq0w', 8.0, 'West-Bowl & Arckibuz Trunk'],
-      ['hwy.t1.eidolon_upperverge', 'skz25tuq0w', 'eb.upper_verge', 8.0, 'Imperial High-Desert Highway (via W8 & W4)'],
-      ['hwy.t1.upper_lower_verge', 'eb.upper_verge', 'sduqx62i09', 8.0, 'Verge Cataract Hoist & Switchback Trunk'],
-      ['hwy.t1.verge_locus', 'sduqx62i09', 'sx4srhrf5g', 8.5, 'Geomancers\' Refinery Highway'],
-      ['hwy.t1.locus_yuni', 'sx4srhrf5g', 'ss0il0ejb7', 9.0, 'Grade 1 Yuni-Locus Emirate Trunk'],
-      ['hwy.t1.jabal_yuni', 'sa5o6dvjdv', 'ss0il0ejb7', 8.0, 'Jabal-Upsprings-Yuni Caravan Trunk'],
-      ['hwy.t1.verge_tafidda', 'sduqx62i09', 'stafidda01', 7.8, 'Southern East-Abyss Levee Trunk'],
-      ['hwy.t1.tafidda_liikofi', 'stafidda01', 'sdi0nzz51a', 8.0, 'Middle East-Abyss Tabisti Trunk'],
-      ['hwy.t1.liikofi_sfenops', 'sdi0nzz51a', 'sn98ob5duu', 8.0, 'Northern East-Abyss Delta Trunk'],
-      ['hwy.t1.eidolon_guari', 'skz25tuq0w', 's5p5j083tj', 7.8, 'Tiguantin Plateau Royal Spine (via Qoripata)'],
-      ['hwy.t1.sfenops_coyote', 'sn98ob5duu', 'soksvzt1h9', 7.5, 'Abyss-Tiers Staircase Trunk (via Furrow)']
-    ];
-
     const edgeMap = new Map();
+    const lockedPairs = new Set();
     const pairKey = (a, b) => a < b ? (a + '|' + b) : (b + '|' + a);
 
-    const addEdge = (id, a, b, forcedTier, forcedWidth, label) => {
-      if (!byId[a] || !byId[b] || a === b) return;
-      if (lzIds.has(a) || lzIds.has(b) || a === hub01Id || b === hub01Id) return;
+    const makeEdgeRec = (id, a, b, forcedTier, forcedWidth, label) => {
+      if (!byId[a] || !byId[b] || a === b) return null;
+      if (lzIds.has(a) || lzIds.has(b) || a === hub01Id || b === hub01Id) return null;
       const A = byId[a], B = byId[b];
-      if (A.faction === 'gate' || B.faction === 'gate' || A.people <= 0 || B.people <= 0) return;
-      // Exclude non-road pure water rounds or internal 0-km counting-house links if another edge covers them
-      const pk = pairKey(a, b);
+      if (A.faction === 'gate' || B.faction === 'gate' || A.people <= 0 || B.people <= 0) return null;
       const tA = classifyNode(A), tB = classifyNode(B);
       const tier = forcedTier || Math.max(tA, tB);
       const minPop = Math.min(A.people, B.people), maxPop = Math.max(A.people, B.people);
       const width_m = forcedWidth || widthForTier(tier, minPop, maxPop);
       const km = Math.max(1, Math.round(Math.hypot(A.x - B.x, A.z - B.z) / 1000 * 1.22 * 10) / 10);
       const meta = tierMeta[tier];
-      const rec = {
+      return {
         id: id,
         name: label || (A.name.split(' (')[0] + ' <-> ' + B.name.split(' (')[0]),
         from: a,
@@ -696,35 +967,204 @@ var MACRO_EAST_TUNE = (function () {
         from_px: M.unPx(A.x, A.z),
         to_px: M.unPx(B.x, B.z)
       };
+    };
+
+    const putEdge = (rec, lockIt) => {
+      if (!rec) return;
+      const pk = pairKey(rec.from, rec.to);
       const prev = edgeMap.get(pk);
       if (!prev || rec.tier < prev.tier || (rec.tier === prev.tier && rec.width_m > prev.width_m)) {
         edgeMap.set(pk, rec);
       }
+      if (lockIt) lockedPairs.add(pk);
     };
 
-    explicitTrunks.forEach(([id, a, b, w, lbl]) => addEdge(id, a, b, 1, w, lbl));
-
-    // Derive Tier 2 & Tier 3 roads from all valley trade/tithe/caravan routes across all 7 regions
-    (V.roads || []).forEach(r => {
-      if (Array.isArray(r.stops) && r.stops.length >= 2) {
-        for (let i = 0; i < r.stops.length - 1; i++) {
-          addEdge('hwy.leg.' + r.id + '.' + i, r.stops[i], r.stops[i + 1], null, null, null);
-        }
-      } else if (r.from && r.to) {
-        addEdge('hwy.' + r.id, r.from, r.to, null, null, null);
+    const addChain = (prefix, tier, width, label, stops) => {
+      const valid = stops.filter(id => byId[id] && byId[id].people > 0 && byId[id].faction !== 'gate' && !lzIds.has(id) && id !== hub01Id);
+      for (let i = 0; i < valid.length - 1; i++) {
+        putEdge(makeEdgeRec(prefix + '.' + i, valid[i], valid[i + 1], tier, width, label), true);
       }
-    });
+    };
 
-    // Connect any parent-linked settlement (e.g. fort/monastery/house/village whose parent is in the valley) if not yet linked
+    // 1. Explicit Tier 1 Imperial & Inter-Regional Trunk Chains (stepping sequentially through real waystations & towns!)
+    addChain('hwy.t1.xan_spine', 1, 8.5, 'Upper & Lower Alph Imperial Highway',
+      ['xan.pher', 's57bkv9741', 's4zvgepuru', 'skm4jjo2vl', 'll.landing', 'xan.gihon', 'slaitwal0001']);
+    addChain('hwy.t1.theodiga_strongbow', 1, 8.5, 'Refurbished Ex-Ancient Scarp Trunk',
+      ['s4zvgepuru', 'sfgtxw10kr']);
+    addChain('hwy.t1.north_rim', 1, 7.8, 'Great Caravan Rim & Warden-Bench Trunk',
+      ['s57bkv9741', 'march.w', 'se51vill001', 'swardspire01', 'swardsunsh01', 'swardvent001', 'swardheave01', 'swardcleft01', 'ssunstep0001', 'wr.blakhed', 'wr.nulab', 'dalab.ledge', 'sd1.sautgeit', 'nd3.salpita', 'dalab.shelf']);
+    addChain('hwy.t1.catch_godsgate', 1, 7.8, 'Catch-Godsgate-Mantis Caravan Trunk',
+      ['sfgtxw10kr', 'scatchlasso01', 's2o8f4p123', 'scatcharfwai01', 'scatchkolli01', 'godsgate.babalhawa', 'scyeauyek7', 'slw9dufqfs']);
+    addChain('hwy.t1.bowl_south', 1, 8.2, 'Bowl South-Shore & Eidolon Trunk',
+      ['skz25tuq0w', 'slw9dufqfs', 'sa5o6dvjdv', 'supspring1', 'ss0il0ejb7']);
+    addChain('hwy.t1.yuni_emirate', 1, 8.8, 'Grade 1 Yuni-Locus-Verge Emirate Trunk',
+      ['ss0il0ejb7', 'sdownback1', 'sx4srhrf5g', 'syuninrth1', 'sduqx62i09', 'eb.upper_verge']);
+    addChain('hwy.t1.high_desert', 1, 8.0, 'Imperial High-Desert Oasis Highway',
+      ['skz25tuq0w', 'sq11desertw7', 'sq11desertw8', 'sq11desertw4', 'sq11desertw6', 'eb.upper_verge']);
+    addChain('hwy.t1.tiguantin', 1, 7.8, 'Tiguantin Plateau Royal Spine',
+      ['skz25tuq0w', 'stalei000003', 'sguariqorip1', 's5p5j083tj']);
+    addChain('hwy.t1.east_abyss_tiers', 1, 7.8, 'East-Abyss & Tiers Staircase Trunk',
+      ['sduqx62i09', 'sr72acbono', 'stafidda01', 'sdi0nzz51a', 'sn98ob5duu', 's2iq6zqe2x', 's7ci2atl8h', 'tiers.yut_terrace', 'tiers.upper_lake', 'soksvzt1h9']);
+
+    // 2. Explicit Tier 2 Regional & Mountain-Pass Waystation Chains
+    // Yuni Mountain Highway over the Stalker Range following EVERY measured waystation (West Trunk -> Ranger HQ -> High Wayhouse fork -> NE Loom & SE Slabfield/Darling)
+    addChain('hwy.t2.yuni_pass_west', 2, 5.5, 'Yuni-Vapora West Mountain Trunk (Wayhouses 5..1)',
+      ['supspring1', 'gate.w5', 'gate.w4', 'gate.w3', 'gate.w2', 'gate.w1', 'sz85a8i5js', 'gate.e1']);
+    addChain('hwy.t2.yuni_pass_se', 2, 5.2, 'Yuni-Kyrene South-East Pass Branch (Slabfield Wayhouse -> Darling -> Ostrukh)',
+      ['gate.e1', 'gate.se1', 'gate.se2', 'seb.nomads.slab', 'sc3dsw9tjl', 'seb.scarppass', 'sostrukhyuni01']);
+    addChain('hwy.t2.yuni_pass_ne', 2, 4.8, 'Yuni-Loom North-East Pass Branch (Loom Wayhouse -> Weavers\' Cradle)',
+      ['gate.e1', 'gate.ne1', 'gate.ne2', 'sloomcradle01', 'sloomspindle01']);
+    addChain('hwy.t2.guari_north', 2, 5.5, 'Guari-Viejo-Kallpamarca-Umapampa Puna Highway',
+      ['s5p5j083tj', 'sguariviejo1', 'sguarikallp1', 'sguariumapa1']);
+    addChain('hwy.t2.hounds_road', 2, 5.0, 'Hounds\' Road & Outland Frontier Way',
+      ['soksvzt1h9', 'sekx18xkrz', 'sthegate', 'tiers.howl']);
+    addChain('hwy.t2.outland_sill', 2, 4.8, 'Outland Flank & Sam-Lok Sill Road',
+      ['sekx18xkrz', 'sljo3qlbvn', 'sfq3p8chah', 'sloomspindle01']);
+    addChain('hwy.t2.dalab_basin', 2, 5.5, 'Dalab Great Lake Bailiwick Ring',
+      ['dalab.ledge', 'sd2.kouldmauf', 'wr.nulab', 'sd2.kopafol']);
+    addChain('hwy.t2.dalab_chimes', 2, 5.2, 'Silbabruk-Chimsfod-Benchhold Frontier Road',
+      ['wr.nulab', 'sd2.silbabruk', 'sd2.chimsfod', 'sd2.benchhold']);
+    addChain('hwy.t2.kimr_labyrinth', 2, 4.8, 'Labyrinth Great-House Pueblo Spine',
+      ['gate.kimr', 'km.k7', 'km.k2', 'km.k8']);
+
+    // Multi-day commercial trade contracts that skip intermediate wayhouses for fodder accounting; their physical roads ARE the chains above
+    const skipTradeChords = new Set([
+      'road.link.yuni.darling', 'road.link.rangerhq.darling', 'road.link.gate.sill',
+      'caravan.great', 'caravan.geomancer', 'caravan.yuniguild', 'caravan.train',
+      'order.gjar-longsong', 'road.seb.ostrukh.darling', 'road.seb.spindle.darling',
+      'road.tr.hounds.howl', 'road.tr.plumecamp.mires', 'caravan.rangers.west', 'caravan.rangers.ne', 'caravan.rangers.se'
+    ]);
+
+    // Co-located district/ring/guildhouse sub-nodes (< 3 px from host) only take a single local spur to their host city
+    const subNodeHost = {};
     (V.settlements || []).forEach(s => {
       if (!s.people || s.faction === 'gate' || lzIds.has(s.id) || s.id === hub01Id) return;
-      if (s.parent && byId[s.parent] && !lzIds.has(s.parent)) {
-        addEdge('hwy.spur.' + s.id, s.id, s.parent, null, null, null);
+      if (/\.ring$|\.hamlet\.|^horns\.|^tears\.|^devisers\.|^salvagers\.|^qb\.order$|^yuni\.waita_valley$|^locus\.starfish_fields$|^mn\.estates$|\.goldanda$|\.geo$|^tg\.tuu$|^tg\.fower$|^wr\.travellers$|^dalab\.blakhed$/.test(s.id)) {
+        let bestH = s.parent && byId[s.parent] ? s.parent : null;
+        if (!bestH) {
+          let bd = 12000;
+          (V.settlements || []).forEach(o => {
+            if (o.id === s.id || !o.people || o.faction === 'gate' || lzIds.has(o.id) || o.id === hub01Id) return;
+            if (/\.ring$|\.hamlet\.|^horns\.|^tears\.|^devisers\.|^salvagers\./.test(o.id)) return;
+            const d = Math.hypot(s.x - o.x, s.z - o.z);
+            if (d < bd) { bd = d; bestH = o.id; }
+          });
+        }
+        if (bestH) subNodeHost[s.id] = bestH;
       }
     });
 
-    // Connect any remaining unlinked human/non-Lizardman settlement (e.g. West Rift standalone holds/villages) to its nearest regional peer
+    const candidates = [];
+    (V.roads || []).forEach(r => {
+      if (skipTradeChords.has(r.id)) return;
+      if (Array.isArray(r.stops) && r.stops.length >= 2) {
+        for (let i = 0; i < r.stops.length - 1; i++) {
+          const rec = makeEdgeRec('hwy.leg.' + r.id + '.' + i, r.stops[i], r.stops[i + 1], null, null, null);
+          if (rec) candidates.push(rec);
+        }
+      } else if (r.from && r.to) {
+        const rec = makeEdgeRec('hwy.' + r.id, r.from, r.to, null, null, null);
+        if (rec) candidates.push(rec);
+      }
+    });
+
+    (V.settlements || []).forEach(s => {
+      if (!s.people || s.faction === 'gate' || lzIds.has(s.id) || s.id === hub01Id) return;
+      const host = subNodeHost[s.id] || (s.parent && byId[s.parent] && !lzIds.has(s.parent) ? s.parent : null);
+      if (host) {
+        const rec = makeEdgeRec('hwy.spur.' + s.id, s.id, host, 3, null, null);
+        if (rec) candidates.push(rec);
+      }
+    });
+
+    // Sort candidates shortest-first & highest-tier-first so local chains form before redundant long parallel chords
+    candidates.sort((a, b) => a.km - b.km || a.tier - b.tier || a.id.localeCompare(b.id));
+
+    // Helper: current graph shortest path distance between `u` and `v`
+    const buildAdjDist = () => {
+      const g = {};
+      edgeMap.forEach(e => {
+        (g[e.from] = g[e.from] || []).push([e.to, e.km]);
+        (g[e.to] = g[e.to] || []).push([e.from, e.km]);
+      });
+      return g;
+    };
+
+    const graphPathKm = (g, src, dst, limitKm) => {
+      if (!g[src] || !g[dst]) return Infinity;
+      const dist = { [src]: 0 };
+      const q = [src];
+      while (q.length) {
+        let bi = 0;
+        for (let i = 1; i < q.length; i++) if (dist[q[i]] < dist[q[bi]]) bi = i;
+        const u = q.splice(bi, 1)[0];
+        const du = dist[u];
+        if (u === dst) return du;
+        if (du > limitKm) continue;
+        const nbs = g[u] || [];
+        for (let i = 0; i < nbs.length; i++) {
+          const v = nbs[i][0], w = nbs[i][1];
+          const nd = du + w;
+          if (nd <= limitKm && (dist[v] === undefined || nd < dist[v])) {
+            dist[v] = nd;
+            q.push(v);
+          }
+        }
+      }
+      return Infinity;
+    };
+
     const activeNodes = (V.settlements || []).filter(s => s.people > 0 && s.faction !== 'gate' && !lzIds.has(s.id) && s.id !== hub01Id);
+    const mainNodes = activeNodes.filter(s => !subNodeHost[s.id]);
+
+    // Consolidate parallel/nearly-touching edges: reject chords where an existing path or intermediate settlement lies right along the same corridor
+    candidates.forEach(rec => {
+      const pk = pairKey(rec.from, rec.to);
+      if (edgeMap.has(pk)) {
+        putEdge(rec, false);
+        return;
+      }
+      // Sub-nodes only attach to their immediate host city (never launch long duplicate cross-country lines)
+      if ((subNodeHost[rec.from] && subNodeHost[rec.from] !== rec.to) ||
+          (subNodeHost[rec.to] && subNodeHost[rec.to] !== rec.from)) {
+        return;
+      }
+      const A = byId[rec.from], B = byId[rec.to];
+      const dAB = Math.hypot(A.x - B.x, A.z - B.z);
+      if (dAB > 18000) {
+        // 1. Check if another main settlement `W` sits inside the narrow lune/corridor between A and B (`d(A,W)+d(W,B) <= 1.24 * d(A,B)`)
+        const ux = (B.x - A.x) / dAB, uz = (B.z - A.z) / dAB;
+        let hasMidStop = false;
+        for (let i = 0; i < mainNodes.length; i++) {
+          const W = mainNodes[i];
+          if (W.id === rec.from || W.id === rec.to) continue;
+          const proj = (W.x - A.x) * ux + (W.z - A.z) * uz;
+          if (proj <= 0.08 * dAB || proj >= 0.92 * dAB) continue;
+          const perp = Math.abs((W.x - A.x) * (-uz) + (W.z - A.z) * ux);
+          const dAW = Math.hypot(W.x - A.x, W.z - A.z);
+          const dWB = Math.hypot(B.x - W.x, B.z - W.z);
+          if (perp < Math.min(52000, 0.28 * dAB) && (dAW + dWB) <= 1.32 * dAB) {
+            hasMidStop = true;
+            // Route through W instead of laying a parallel bypass beside W!
+            const r1 = makeEdgeRec(rec.id + '.a', rec.from, W.id, rec.tier, null, null);
+            const r2 = makeEdgeRec(rec.id + '.b', W.id, rec.to, rec.tier, null, null);
+            const gNow = buildAdjDist();
+            if (r1 && graphPathKm(gNow, r1.from, r1.to, r1.km * 1.58) === Infinity) putEdge(r1, false);
+            const gNow2 = buildAdjDist();
+            if (r2 && graphPathKm(gNow2, r2.from, r2.to, r2.km * 1.58) === Infinity) putEdge(r2, false);
+            break;
+          }
+        }
+        if (hasMidStop) return;
+      }
+      // 2. Check existing graph stretch: if `u` and `v` are already connected within `<= 1.58x` road km, consolidate onto that trunk!
+      const gNow = buildAdjDist();
+      const existingKm = graphPathKm(gNow, rec.from, rec.to, rec.km * 1.58);
+      if (existingKm <= rec.km * 1.58) return;
+
+      putEdge(rec, false);
+    });
+
     const adj = {};
     activeNodes.forEach(s => { adj[s.id] = []; });
     Array.from(edgeMap.values()).forEach(e => {
@@ -756,18 +1196,28 @@ var MACRO_EAST_TUNE = (function () {
     let comps = findComponents();
     while (comps.length > 1) {
       comps.sort((a, b) => b.length - a.length);
-      const mainSet = new Set(comps[0]);
       const sub = comps[1];
       let bestA = null, bestB = null, bestD = Infinity;
       sub.forEach(idA => {
         const A = byId[idA];
         comps[0].forEach(idB => {
+          if (subNodeHost[idB]) return;
           const B = byId[idB];
           const d = Math.hypot(A.x - B.x, A.z - B.z);
           if (d < bestD) { bestD = d; bestA = idA; bestB = idB; }
         });
       });
-      addEdge('hwy.connect.' + bestA, bestA, bestB, null, null, null);
+      if (!bestB) {
+        sub.forEach(idA => {
+          const A = byId[idA];
+          comps[0].forEach(idB => {
+            const B = byId[idB];
+            const d = Math.hypot(A.x - B.x, A.z - B.z);
+            if (d < bestD) { bestD = d; bestA = idA; bestB = idB; }
+          });
+        });
+      }
+      putEdge(makeEdgeRec('hwy.connect.' + bestA, bestA, bestB, null, null, null), false);
       adj[bestA].push(bestB);
       adj[bestB].push(bestA);
       comps = findComponents();
@@ -1130,7 +1580,7 @@ var MACRO_EAST_TUNE = (function () {
    * - Zero roads touching Lizardmen or Hub 01
    */
   M.validateHighwayHierarchy = function (hwyNet, V) {
-    const lzIds = new Set(LZ_TUNE.places.map(p => p.key));
+    const lzIds = M.lizardIdSet(V);
     const hub01Id = STALKER_TUNE.hub.id;
     const edges = (hwyNet && hwyNet.edges) || [];
     const bad = [];
@@ -1193,7 +1643,7 @@ var MACRO_EAST_TUNE = (function () {
    *   and net importers of primary staples/raw inputs!
    */
   M.analyzeComparativeAdvantage = function (V, books) {
-    const lzIds = new Set(LZ_TUNE.places.map(p => p.key));
+    const lzIds = M.lizardIdSet(V);
     const primSet = new Set(M.PRIMARY_GOODS);
     const mfgSet = new Set(M.MANUFACTURED_GOODS);
 
@@ -1228,8 +1678,8 @@ var MACRO_EAST_TUNE = (function () {
         /^horns\.|^tears\.|^devisers\.|^salvagers\./.test(s.id);
       if (isCountingHouse) return;
 
-      const isProvOrRing = /^prov\.|\.ring$/.test(s.id);
-      const isIndustrialHub = /^(geo\.oilfield|dalab\.shelf|dalab\.skarn|sc3dsw9tjl|eb\.upper_verge)$/.test(s.id);
+      const isProvOrRing = /^prov\.|\.ring$|^km\./.test(s.id);
+      const isIndustrialHub = /^(geo\.oilfield|dalab\.shelf|dalab\.skarn|sc3dsw9tjl|eb\.upper_verge|sq11desertw9|slonhq0jgv)$/.test(s.id);
       const isUrban = !isProvOrRing && (s.people >= 1500 || s.role === 'city' || isIndustrialHub);
       const isRuralOrNomad = !isUrban && (s.people < 1500 || isProvOrRing || s.role === 'hamlet' || s.role === 'village' || s.role === 'nomad');
 
@@ -1290,7 +1740,7 @@ var MACRO_EAST_TUNE = (function () {
     const hwy = runRes.highways || M.buildHighwayNetwork(V);
     const anc = runRes.ancient || M.buildAncientTransit();
     const comp = M.analyzeComparativeAdvantage(V, books);
-    const lzIds = new Set(LZ_TUNE.places.map(p => p.key));
+    const lzIds = M.lizardIdSet(V);
 
     const cleanNum = v => {
       const n = Number(v);
@@ -1366,6 +1816,18 @@ var MACRO_EAST_TUNE = (function () {
           ranger_hq: SE_BASINS_TUNE.darlingFoodSpec.rangerHq,
           exports: topGoods(darlingB.exported),
           imports: topGoods(darlingB.imported)
+        },
+        hullfall: {
+          id: 'sq11desertw9',
+          alias: 'hullfall',
+          pop: (V.settlements.find(s => s.id === 'sq11desertw9') || {}).people || 700,
+          px: [1204, 901],
+          crater_diameter_m: DESERT_BADLANDS_TUNE.hullfallSpec.craterDiameterM,
+          overhangs: DESERT_BADLANDS_TUNE.hullfallSpec.overhangCount,
+          dust_devils_peace_pact: DESERT_BADLANDS_TUNE.hullfallSpec.dustDevilsPeacePact,
+          saltpeter_supplier: DESERT_BADLANDS_TUNE.hullfallSpec.saltpeterSupplier,
+          exports: topGoods((books['sq11desertw9'] || {}).exported),
+          imports: topGoods((books['sq11desertw9'] || {}).imported)
         }
       },
       ledger_balance: {

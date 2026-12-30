@@ -159,12 +159,15 @@ function checkDarlingSpec(valley, darlingSpec) {
     V.darlingFoodSpec);
 }
 
-// ---- 5. Lizardmen East & West Coils Autarky + Nomad Tribes & Bandit Bands Across Regions ----
+// ---- 5. Lizardmen East & West Coils Autarky (incl. Caiman, Draco & 6,500-pop Tubes) + Nomad Tribes & Bandit Bands Across Regions ----
 function checkActorsAndAutarky(valley) {
-  const lzIds = new Set(LZ_TUNE.places.map(p => p.key));
+  const lzIds = MACRO_EAST_TUNE.lizardIdSet(valley);
   const basilisk = valley.settlements.find(s => s.id === 'basilisk');
   const tuatara  = valley.settlements.find(s => s.id === 'tuatara');
   const komodo   = valley.settlements.find(s => s.id === 'komodo');
+  const tubes    = valley.settlements.find(s => s.id === 'tubes');
+  const caiman   = valley.settlements.find(s => s.id === 'lz.caiman');
+  const draco    = valley.settlements.find(s => s.id === 'lz.draco');
   const roadTouch = valley.roads.some(r => {
     const eps = Array.isArray(r.stops) ? r.stops : [r.from, r.to];
     return eps.some(ep => lzIds.has(ep));
@@ -175,15 +178,17 @@ function checkActorsAndAutarky(valley) {
     ['greater_xanadu', 'se_basins', 'sedesert', 'e_badlands', 'east_abyss', 'e_highlands', 'tiers']
       .every(reg => (valley.outlawRegistry || []).some(o => o.region === reg));
   return !!basilisk && basilisk.people === 30000 && !!tuatara && tuatara.people === 3000 &&
-    !!komodo && komodo.people === 3000 && !roadTouch && !coinTouch && nomadsOk && outlawsOk;
+    !!komodo && komodo.people === 3000 && !!tubes && tubes.people === 6500 &&
+    !!caiman && caiman.people === 450 && !!draco && draco.people === 400 &&
+    !roadTouch && !coinTouch && nomadsOk && outlawsOk;
 }
 {
-  T.ok('Lizardmen East & West Coils (Basilisk 30k, Tuatara 3k, Komodo 3k, Western Coil) keep strict autarky (0 human roads, 0 coin), and nomad tribes + outlaw bands span all 7 regions',
+  T.ok('Lizardmen East & West Coils (Basilisk 30k, Tuatara 3k, Komodo 3k, The Tubes 6.5k, Caiman 450, Draco 400, Narrows Slips, Cataract-Foot, Garth-Placer) keep strict autarky (0 human roads, 0 coin), and nomad tribes + outlaw bands span all 7 regions',
     checkActorsAndAutarky(V),
-    'nomadBands=' + V.nomadRegistry.length + ', outlawBands=' + V.outlawRegistry.length);
-  T.neg('any commercial road touching a Lizardman Coil settlement or missing regional outlaw coverage fails',
+    'Caiman=' + byId['lz.caiman'].people + ', Draco=' + byId['lz.draco'].people + ', Tubes=' + byId.tubes.people + ', nomadBands=' + V.nomadRegistry.length + ', outlawBands=' + V.outlawRegistry.length);
+  T.neg('any commercial road touching a Lizardman Coil settlement (including Caiman or Draco) or missing regional outlaw coverage fails',
     checkActorsAndAutarky,
-    Object.assign({}, V, { roads: V.roads.concat([{ id: 'bad.lz', from: 'tuatara', to: 's57bkv9741' }]) }),
+    Object.assign({}, V, { roads: V.roads.concat([{ id: 'bad.lz.caiman', from: 'lz.caiman', to: 'sd2.benchhold' }]) }),
     V);
 }
 
@@ -208,18 +213,136 @@ function checkYuniAndScaleModelPins(valley, sitesDoc) {
   const fullPins = [
     'siridesc0001', 'se51vill001', 'se51vill002', 'se51vill003', 'ssunstep0001',
     'swardcleft01', 'swardheave01', 'swardvent001', 'swardsunsh01', 'swardspire01',
-    'sloomcradle01', 'seb.white_loom', 'sekx18xkrz', 'sljo3qlbvn', 'sq11korn5'
+    'sloomcradle01', 'seb.white_loom', 'sekx18xkrz', 'sljo3qlbvn', 'sq11korn5',
+    'sxanwestroad01', 'sxanrimfarm01', 'slonhq0jgv'
   ].every(id => !!valley.settlements.find(s => s.id === id));
   return noOffMapYuni && yuniCanon && guariOk && sitesHasYuni && fullPins;
 }
 {
   const sitesDoc = JSON.parse(rd('openworld/SITES.json'));
-  T.ok('Yuni City (ss0il0ejb7, 10,000 LORE canon + Waita Riba breadbasket) replaces off-map pools, is registered in openworld/SITES.json, aligns Locus (2,650) & Verge (8,000 dual city), and covers all scale-model 5.1 pins (Iridescent Monastery, 3 inland triads, 5 Warden towns, Coyote mires/plume-camp, Loom Cradle)',
+  T.ok('Yuni City (ss0il0ejb7, 10,000 LORE canon + Waita Riba breadbasket) replaces off-map pools, is registered in openworld/SITES.json, aligns Locus (2,650) & Verge (8,000 dual city), and covers all scale-model 5.1 & sphere pins (Iridescent Monastery, West-Road & Rim-Farm, Loj Nahn / The Pile, 3 inland triads, 5 Warden towns, Coyote mires/plume-camp, Loom Cradle)',
     checkYuniAndScaleModelPins(V, sitesDoc),
-    'Yuni=' + byId.ss0il0ejb7.people + ' (+Waita ' + byId['yuni.waita_valley'].people + '), Locus=' + byId.sx4srhrf5g.people + ', Verge=' + (byId.sduqx62i09.people + byId['eb.upper_verge'].people));
+    'Yuni=' + byId.ss0il0ejb7.people + ' (+Waita ' + byId['yuni.waita_valley'].people + '), Locus=' + byId.sx4srhrf5g.people + ', Verge=' + (byId.sduqx62i09.people + byId['eb.upper_verge'].people) + ', LojNahn=' + byId.slonhq0jgv.people);
   T.neg('a valley where Yuni City (ss0il0ejb7) fell off the tune or off openworld/SITES.json is rejected',
     x => checkYuniAndScaleModelPins(x.V, x.S),
     { V: { settlements: V.settlements.filter(s => s.id !== 'ss0il0ejb7') }, S: sitesDoc },
+    { V: V, S: sitesDoc });
+}
+
+// ---- 5c. W9 Hullfall (`sq11desertw9` / `hullfall`, px 1204, 901, pop 700) & Canonical W1..W8 Desert Villages ----
+function checkHullfallAndDesertVillages(valley, sitesDoc) {
+  const hf = valley.settlements.find(s => s.id === 'sq11desertw9');
+  const spec = valley.hullfallSpec;
+  if (!hf || !spec) return false;
+  const [px, py] = MACRO_EAST_TUNE.unPx(hf.x, hf.z);
+  const hfOk = hf.alias === 'hullfall' && hf.people === 700 && hf.region === 'sedesert' &&
+    px === 1204 && py === 901 && spec.craterDiameterM === 1800 && spec.overhangCount === 16 &&
+    spec.dustDevilsPeacePact === 'BF-12' && spec.saltpeterSupplier === 'sq11desertw1' &&
+    ['alloy', 'scrap', 'tools', 'iron', 'arms'].every(g => hf.works.some(w => (w.out || []).indexOf(g) >= 0));
+
+  const hasCraterGapRoads = ['sq11desertw3', 'sq11desertw4', 'sq11desertw6', 'sguarichaki1']
+    .every(nb => valley.roads.some(r => (r.from === 'sq11desertw9' && r.to === nb) || (r.to === 'sq11desertw9' && r.from === nb)));
+
+  const canonVillages = [
+    ['sq11desertw1', 'starfall', 450],
+    ['sq11desertw2', 'horsewell', 450],
+    ['sq11desertw3', 'saltcross', 480],
+    ['sq11desertw4', 'riceford', 950],
+    ['sq11desertw5', 'windrock', 450],
+    ['sq11desertw6', 'wagonhold', 1100],
+    ['sq11desertw8', 'mulberry', 1800]
+  ].every(([id, alias, pop]) => {
+    const s = valley.settlements.find(x => x.id === id);
+    return !!s && s.alias === alias && s.people === pop;
+  });
+
+  const w1Saltpeter = !!(valley.settlements.find(x => x.id === 'sq11desertw1') || { works: [] }).works
+    .some(w => (w.out || []).indexOf('saltpeter') >= 0);
+  const sitesHasHullfall = !!(sitesDoc && sitesDoc.sites && sitesDoc.sites.sq11desertw9 &&
+    sitesDoc.sites.sq11desertw9.page === 'kits/hullfall');
+  return hfOk && hasCraterGapRoads && canonVillages && w1Saltpeter && sitesHasHullfall;
+}
+{
+  const sitesDoc = JSON.parse(rd('openworld/SITES.json'));
+  T.ok('W9 Hullfall (sq11desertw9 / hullfall, px 1204, 901, pop 700 in the 1.8 km Station Tooth crater) & canonical W1..W8 desert villages (Starfall, Horsewell, Saltcross, Riceford, Windrock, Wagonhold, Mulberry) are tuned, connected through crater-gap roads, and registered in openworld/SITES.json',
+    checkHullfallAndDesertVillages(V, sitesDoc),
+    'Hullfall=' + byId.sq11desertw9.people + ' @ (1204,901), Starfall=' + byId.sq11desertw1.people + ', Saltcross=' + byId.sq11desertw3.people + ', Riceford=' + byId.sq11desertw4.people + ', Wagonhold=' + byId.sq11desertw6.people + ', Mulberry=' + byId.sq11desertw8.people);
+  T.neg('a valley missing W9 Hullfall (sq11desertw9) or its Starfall saltpeter / crater-gap roads is rejected',
+    x => checkHullfallAndDesertVillages(x.V, x.S),
+    { V: Object.assign({}, V, { settlements: V.settlements.filter(s => s.id !== 'sq11desertw9') }), S: sitesDoc },
+    { V: V, S: sitesDoc });
+}
+
+// ---- 5d. Planned Dalab, Lizardman (`Caiman`, `Draco`, etc.), Fellgang & Kimr West-Rift Settlements (`west_rift_sites.json`) ----
+function checkPlannedDalabAndLizardSites(valley, sitesDoc) {
+  const mustLizard = [
+    ['lz.caiman', 506, 1431, 450],
+    ['lz.draco', 584, 1523, 400],
+    ['lz.narrows-ne', 645, 1518, 160],
+    ['lz.narrows-sw', 615, 1536, 160],
+    ['lz.cataract-foot', 864, 1594, 520],
+    ['lz.garth-placer', 791, 1603, 450],
+    ['tubes', 608, 1547, 6500]
+  ];
+  const lizOk = mustLizard.every(([id, px, py, pop]) => {
+    const s = valley.settlements.find(x => x.id === id);
+    if (!s || s.faction !== 'lizardmen' || s.people !== pop) return false;
+    const [sx, sy] = MACRO_EAST_TUNE.unPx(s.x, s.z);
+    return Math.abs(sx - px) < 0.05 && Math.abs(sy - py) < 0.05;
+  });
+
+  // 50/50 Dual-Culture Arcologies: Shelf (3,500 Dalab + 3,500 Loj Tuu = 7,000) & Ledge (5,000 Dalab + 5,000 Loj Fower = 10,000)
+  const shelfDal = valley.settlements.find(x => x.id === 'dalab.shelf');
+  const shelfTuu = valley.settlements.find(x => x.id === 'tg.tuu');
+  const ledgeDal = valley.settlements.find(x => x.id === 'dalab.ledge');
+  const ledgeFow = valley.settlements.find(x => x.id === 'tg.fower');
+  const nulab    = valley.settlements.find(x => x.id === 'wr.nulab');
+  const skarnpit = valley.settlements.find(x => x.id === 'dalab.skarn');
+  if (!shelfDal || !shelfTuu || !ledgeDal || !ledgeFow || !nulab || !skarnpit) return false;
+  const dualOk = shelfDal.people === 3500 && shelfTuu.people === 3500 &&
+    ledgeDal.people === 5000 && ledgeFow.people === 5000 &&
+    nulab.people === 10000 && skarnpit.people === 475;
+
+  const mustDalab = [
+    ['sd2.kouldmauf', 434, 1355, 3100],
+    ['sd2.chimsfod', 460, 1380, 2900],
+    ['sd2.silbabruk', 462, 1366, 2400],
+    ['sd2.kopafol', 436, 1375, 2200],
+    ['sd2.benchhold', 476, 1389, 900],
+    ['nd3.borgeit', 457, 1165, 800],
+    ['nd3.salpita', 482, 1192, 700],
+    ['sd1.sautgeit', 477, 1245, 100]
+  ];
+  const dalabOk = mustDalab.every(([id, px, py, pop]) => {
+    const s = valley.settlements.find(x => x.id === id);
+    if (!s || s.faction !== 'dalab' || s.people !== pop) return false;
+    const [sx, sy] = MACRO_EAST_TUNE.unPx(s.x, s.z);
+    return Math.abs(sx - px) < 0.05 && Math.abs(sy - py) < 0.05;
+  });
+
+  const mustWestRift = [
+    ['fg.skalphorn', 650], ['skraghoul001', 500],
+    ['gate.kimr', 500], ['km.vigil', 250], ['km.east-watch', 150], ['km.north-toe', 100],
+    ['km.k1', 1900], ['km.k2', 1600], ['km.k3', 1700], ['km.k4', 1400],
+    ['km.k5', 1100], ['km.k6', 1100], ['km.k7', 1200], ['km.k8', 1000]
+  ].every(([id, pop]) => {
+    const s = valley.settlements.find(x => x.id === id);
+    return !!s && s.people === pop;
+  });
+
+  const sitesRegistered = ['lz.caiman', 'lz.draco', 'lz.cataract-foot', 'sd2.kouldmauf', 'sd2.chimsfod', 'sd2.silbabruk', 'sd2.kopafol', 'sd2.benchhold', 'fg.skalphorn', 'skraghoul001']
+    .every(id => !!(sitesDoc && sitesDoc.sites && sitesDoc.sites[id]));
+
+  return lizOk && dualOk && dalabOk && mustWestRift && sitesRegistered;
+}
+{
+  const sitesDoc = JSON.parse(rd('openworld/SITES.json'));
+  T.ok('all planned Lizardman (Caiman, Draco, 6.5k The Tubes, Narrows NE/SW Slips, Cataract-Foot, Garth-Placer), Dalab (Kouldmauf, Chimsfod, Silbabruk, Kopafol, Benchhold, Borgeit, Salpita, Sautgeit, Skarnpit 475, 50/50 Shelf+Loj Tuu 7k, 50/50 Ledge+Loj Fower 10k, Nulab 10k), Fellgang (Skalphorn, Kraghoul), and Kimr (K1..K8 + Hall ring 12k) settlements are tuned, single-counted, and registered in openworld/SITES.json',
+    checkPlannedDalabAndLizardSites(V, sitesDoc),
+    'Caiman=450, Draco=400, Kouldmauf=3100, Chimsfod=2900, Silbabruk=2400, Kopafol=2200, Benchhold=900, Shelf=3500+3500, Ledge=5000+5000, Kimr=12000');
+  T.neg('a valley missing Caiman (lz.caiman), Draco (lz.draco), or Dalab\'s Mound-Hundred towns (sd2.kouldmauf) fails planned settlement verification',
+    x => checkPlannedDalabAndLizardSites(x.V, x.S),
+    { V: Object.assign({}, V, { settlements: V.settlements.filter(s => s.id !== 'lz.caiman' && s.id !== 'sd2.kouldmauf') }), S: sitesDoc },
     { V: V, S: sitesDoc });
 }
 
@@ -264,6 +387,24 @@ console.log(DAYS + '-day 7-region macro simulation in ' + elapsed + 's: ' + S.or
 }
 
 {
+  const hfB = books['sq11desertw9'];
+  const checkHfLive = b => !!b &&
+    (b.imported.charcoal || 0) > 5000 &&
+    (b.imported.saltpeter || 0) > 2000 &&
+    (b.imported.grain || 0) > 5000 &&
+    ((b.exported.alloy || 0) + (b.exported.scrap || 0) + (b.exported.tools || 0) + (b.exported.iron || 0) + (b.exported.arms || 0)) > 2000;
+  T.ok('live simulation verifies Hullfall (W9) imports cutting-lance charcoal & Starfall saltpeter + oasis grain and exports Station hull-plate alloy, scrap, tools, iron & arms',
+    checkHfLive(hfB),
+    'charcoalIn=' + Math.round(hfB.imported.charcoal || 0) + ' kg, saltpeterIn=' + Math.round(hfB.imported.saltpeter || 0) +
+    ' kg, grainIn=' + Math.round(hfB.imported.grain || 0) + ' kg, hullGoodsOut=' +
+    Math.round((hfB.exported.alloy || 0) + (hfB.exported.scrap || 0) + (hfB.exported.tools || 0) + (hfB.exported.iron || 0) + (hfB.exported.arms || 0)));
+  T.neg('a Hullfall with zero saltpeter/charcoal imports or zero hull-plate exports fails live trade verification',
+    checkHfLive,
+    { imported: { charcoal: 0, saltpeter: 0, grain: 0 }, exported: { alloy: 0, tools: 0 } },
+    hfB);
+}
+
+{
   T.ok('comparative-advantage trade holds across all 7 regions: hamlets/villages/nomads are net exporters of primary food & raw materials and net importers of manufactures, while cities/craft hubs are net exporters of manufactures and net importers of primary goods',
     comp.ok,
     'rural netPrimaryExport=+' + Math.round(comp.rural_and_nomad.net_primary_export / 1000) + ' t, netMfgImport=+' + Math.round(comp.rural_and_nomad.net_mfg_import / 1000) +
@@ -292,9 +433,9 @@ const hwyVal = MACRO_EAST_TUNE.validateHighwayHierarchy(hwy, V);
     hwy);
 
   const lzLeakHwy = {
-    edges: hwy.edges.concat([{ id: 'hwy.bad.lz', from: 'tuatara', to: 's57bkv9741', tier: 3, width_m: 3.0, quality_rank: 1 }])
+    edges: hwy.edges.concat([{ id: 'hwy.bad.caiman', from: 'lz.caiman', to: 'sd2.benchhold', tier: 3, width_m: 3.0, quality_rank: 1 }])
   };
-  T.neg('a commercial highway entering a Lizardman Coil settlement is rejected',
+  T.neg('a commercial highway entering a Lizardman Coil settlement (including Caiman or Draco) is rejected',
     net => MACRO_EAST_TUNE.validateHighwayHierarchy(net, V).ok,
     lzLeakHwy,
     hwy);
