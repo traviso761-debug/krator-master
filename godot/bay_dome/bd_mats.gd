@@ -9,28 +9,34 @@ const BDS := "res://bay_dome/shaders/"
 
 const BD_SPEC := {
 	# ---- Core Architectural Stones (STYLE.md: Two Stones and Gold, 2:1 White over Black) ----
-	"cal": {"lib": "stone.marble.calacatta", "tile": 2.8, "turn_k": 0.75, "tint": "faf6ee", "gain": 1.06, "rough_mul": 0.42, "rough_min": 0.10, "macro_k": 0.12, "nscale": 0.18, "spec": 0.58},
-	"cal.p": {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.75, "tint": "fcf9f3", "gain": 1.08, "rough_mul": 0.28, "rough_min": 0.07, "macro_k": 0.10, "nscale": 0.12, "spec": 0.68}, # mirror-polished white marble floors/tables
-	"cal.w": {"lib": "rock.marble.white", "tile": 3.2, "turn_k": 0.5, "tint": "ebe4d6", "rough_mul": 0.72, "rough_min": 0.26, "macro_k": 0.35, "nscale": 0.45, "spec": 0.40}, # weathered seawall / ghat white marble
+	"cal": {"lib": "stone.marble.calacatta", "tile": 2.8, "turn_k": 0.75, "tint": "faf9f6", "gain": 1.07, "rough_mul": 0.42, "rough_min": 0.10, "macro_k": 0.12, "nscale": 0.18, "spec": 0.58},
+	"cal.p": {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.75, "tint": "fcfbfa", "gain": 1.08, "rough_mul": 0.28, "rough_min": 0.07, "macro_k": 0.10, "nscale": 0.12, "spec": 0.68}, # mirror-polished white marble floors/tables
+	"cal.w": {"lib": "rock.marble.white", "tile": 3.2, "turn_k": 0.5, "tint": "eeeae0", "rough_mul": 0.72, "rough_min": 0.26, "macro_k": 0.35, "nscale": 0.45, "spec": 0.40}, # weathered seawall / ghat white marble
 	"blk": {"lib": "stone.marble.black", "tile": 2.6, "turn_k": 0.75, "tint": "9ea2aa", "rough_mul": 0.36, "rough_min": 0.08, "macro_k": 0.16, "nscale": 0.14, "spec": 0.66},
 	"blk.p": {"lib": "stone.marble.black", "tile": 2.4, "turn_k": 0.80, "tint": "9096a0", "rough_mul": 0.22, "rough_min": 0.05, "macro_k": 0.12, "nscale": 0.08, "spec": 0.78}, # glossy obsidian-veined treads, orbs & columns
 	"blk.m": {"lib": "stone.basalt.polished", "tile": 2.4, "tint": "767c84", "rough_mul": 0.62, "rough_min": 0.24, "macro_k": 0.32, "nscale": 0.30, "spec": 0.42}, # matte grotto dark plinths & seawalls
+	"slate": {"lib": "stone.basalt.polished", "tile": 1.8, "tint": "464c54", "rough_mul": 0.52, "rough_min": 0.20, "macro_k": 0.18, "nscale": 0.22, "spec": 0.45}, # honed slate dynamo switchboard panels
+	"dial.face": {"lib": "stone.alabaster", "tile": 0.8, "tint": "f6f1e4", "gain": 1.15, "rough_mul": 0.28, "rough_min": 0.10, "nscale": 0.10, "spec": 0.68}, # ivory glass-faced voltmeter & pressure dial faces
 	"ghat.wet": {"lib": "stone.ghat.wet", "tile": 2.4, "tint": "b4b8b4", "rough_mul": 0.55, "rough_min": 0.18, "macro_k": 0.45, "nscale": 0.85, "spec": 0.52},
 	"basalt": {"lib": "rock.basalt.polygonal", "tile": 3.6, "tint": "787e84", "rough_mul": 0.90, "rough_min": 0.48, "macro_k": 0.55, "nscale": 0.95, "spec": 0.22},
 	"limestone": {"lib": "rock.limestone.karst", "tile": 3.8, "tint": "d4c8b4", "rough_mul": 0.88, "rough_min": 0.48, "macro_k": 0.55, "nscale": 0.90, "spec": 0.22},
 
-	# ---- Spun Gold, Brass, Copper, Black Iron & Lacquer ----
+	# ---- Spun Gold, Silver, Brass, Copper, Black Iron, Walnut & Lacquer ----
 	"gilt": {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "tint": "ffdfa0", "gain": 1.30, "calm": 0.62, "rough_mul": 0.58, "rough_add": 0.06, "rough_min": 0.14, "nscale": 0.24, "macro_k": 0.15, "gi": Color(0.45, 0.32, 0.10)},
 	"gilt.2": {"both": true, "lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "tint": "ffdfa0", "gain": 1.30, "calm": 0.62, "rough_mul": 0.58, "rough_add": 0.06, "rough_min": 0.14, "nscale": 0.24, "macro_k": 0.15, "gi": Color(0.45, 0.32, 0.10)},
 	"gbeat": {"lib": "metal.gold.sheet.beaten", "tile": 1.2, "metal": 1.0, "tint": "ffe2a6", "gain": 1.15, "rough_mul": 0.65, "rough_add": 0.08, "nscale": 0.55, "macro_k": 0.18, "gi": Color(0.44, 0.30, 0.09)},
+	"silver": {"lib": "metal.brass.burnished", "tile": 1.2, "metal": 1.0, "sat": 0.0, "tint": "eef2f8", "gain": 1.32, "calm": 0.72, "rough_mul": 0.26, "rough_min": 0.06, "nscale": 0.12, "macro_k": 0.10, "spec": 0.85}, # gleaming mirror-silver banquet cloches & platters!
 	"brass": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "tint": "e8cf94", "gain": 1.15, "calm": 0.55, "rough_mul": 0.62, "rough_add": 0.08, "nscale": 0.18, "macro_k": 0.20},
 	"copper": {"lib": "metal.copper.mantra", "tile": 1.4, "metal": 0.96, "tint": "eba076", "gain": 1.15, "rough_mul": 0.60, "rough_add": 0.10, "nscale": 0.42, "macro_k": 0.24},
 	"bronze": {"lib": "metal.bronze.cast", "tile": 1.6, "metal": 0.94, "tint": "a68e74", "rough_mul": 0.72, "rough_add": 0.12, "nscale": 0.36, "macro_k": 0.28},
 	"iron.k": {"lib": "metal.bronze.black.inlaid", "tile": 1.4, "metal": 0.88, "tint": "3a3e44", "rough_mul": 0.65, "rough_add": 0.10, "nscale": 0.22, "macro_k": 0.20},
 	"lacq.k": {"lib": "wood.lacquer.black", "tile": 1.6, "tint": "62646c", "rough_mul": 0.24, "rough_min": 0.06, "nscale": 0.10, "macro_k": 0.12, "spec": 0.76},
 	"lacq.r": {"lib": "wood.lacquer.crimson", "tile": 1.6, "tint": "c45048", "rough_mul": 0.32, "rough_min": 0.09, "nscale": 0.14, "macro_k": 0.15, "spec": 0.66},
-	"cedar": {"lib": "wood.cedar.moorish", "tile": 2.0, "tint": "b08666", "rough_mul": 0.78, "nscale": 0.50, "macro_k": 0.25},
+	"walnut": {"lib": "wood.plank.smoked", "tile": 1.8, "tint": "76563e", "gain": 1.05, "rough_mul": 0.74, "rough_min": 0.42, "nscale": 0.42, "macro_k": 0.22, "spec": 0.32}, # clean rich dark walnut timber racks!
+	"cedar": {"lib": "wood.plank.smoked", "tile": 2.0, "tint": "8a6648", "rough_mul": 0.76, "rough_min": 0.45, "nscale": 0.45, "macro_k": 0.25},
 	"hull": {"lib": "wood.mahogany", "tile": 2.0, "tint": "764a32", "rough_mul": 0.58, "nscale": 0.35, "macro_k": 0.24, "spec": 0.48},
+	"fruit.ruby": {"lib": "ceramic.glaze", "tile": 0.6, "tint": "a61a2c", "gain": 1.15, "rough_mul": 0.42, "rough_min": 0.22, "nscale": 0.15, "spec": 0.52}, # pomegranates & ruby banquet fruit
+	"fruit.gold": {"lib": "ceramic.glaze", "tile": 0.6, "tint": "e8a832", "gain": 1.18, "rough_mul": 0.45, "rough_min": 0.26, "nscale": 0.15, "spec": 0.48}, # golden figs, citrus & sweetmeats
 
 	# ---- Glazed Turquoise Dome Tiles & Ceramics ----
 	"turq.dome": {"lib": "roof.tile.zsolnay.teal", "tile": 1.8, "tint": "3ad4cc", "gain": 1.18, "sat": 1.18, "rough_mul": 0.36, "rough_min": 0.08, "nscale": 0.58, "macro_k": 0.22, "spec": 0.74, "gi": Color(0.08, 0.36, 0.36)},
@@ -54,18 +60,26 @@ const BD_SPEC := {
 	"bark.pl": {"lib": "bark.palm", "tile": 1.2, "tint": "9e8c72", "rough_mul": 1.0, "rough_min": 0.82, "nscale": 1.1, "macro_k": 0.35, "spec": 0.12},
 	"soil.p": {"lib": "ground.dirt", "tile": 1.0, "tint": "463628", "rough_mul": 1.0, "rough_min": 0.85, "nscale": 1.2, "spec": 0.08},
 	"fol.cy": {"both": true, "lib": "foliage.tea.clipped", "tile": 1.1, "tint": "245232", "gain": 0.92, "rough_mul": 1.0, "rough_min": 0.82, "nscale": 0.95, "macro_k": 0.30, "spec": 0.12},
-	"fol.ol": {"both": true, "lib": "foliage.tea.clipped", "tile": 1.1, "tint": "5a7652", "gain": 1.05, "rough_mul": 1.0, "rough_min": 0.80, "nscale": 0.85, "macro_k": 0.32, "spec": 0.14},
+	"fol.ol": {"both": true, "lib": "foliage.tea.clipped", "tile": 1.0, "tint": "5d7d56", "gain": 1.08, "rough_mul": 1.0, "rough_min": 0.80, "nscale": 0.85, "macro_k": 0.32, "spec": 0.14},
+	"fol.ol.lt": {"both": true, "lib": "foliage.tea.clipped", "tile": 0.9, "tint": "8fa886", "gain": 1.18, "rough_mul": 1.0, "rough_min": 0.80, "nscale": 0.80, "macro_k": 0.28, "spec": 0.15}, # sunlit silver-sage olive foliage!
+	"fol.citrus": {"lib": "organic.flower.marigold_cluster", "tile": 0.5, "tint": "f6b42c", "gain": 1.24, "rough_mul": 0.90, "rough_min": 0.78, "nscale": 0.35, "spec": 0.20}, # courtyard golden citrus fruit notes!
+	"fol.boug": {"both": true, "lib": "organic.flower.marigold_cluster", "tile": 0.65, "tint": "dc3878", "gain": 1.28, "sat": 1.25, "rough_mul": 1.0, "rough_min": 0.80, "nscale": 0.65, "spec": 0.14}, # Mediterranean magenta-rose bougainvillea cascades!
 	"fol.pl": {"both": true, "lib": "leaf.forest_leaves_02", "tile": 1.2, "tint": "386c34", "gain": 1.04, "rough_mul": 1.0, "rough_min": 0.78, "nscale": 0.80, "macro_k": 0.25, "spec": 0.16},
-	"fol.flw": {"both": true, "lib": "organic.flower.marigold_cluster", "tile": 0.7, "tint": "f4c8d0", "gain": 1.18, "rough_mul": 1.0, "rough_min": 0.80, "nscale": 0.65, "spec": 0.14},
-	"lotus.pad": {"both": true, "lib": "leaf.forest_leaves_04", "tile": 0.9, "tint": "2c6642", "rough_mul": 1.0, "rough_min": 0.78, "nscale": 0.55, "spec": 0.18},
-	"lotus.blm": {"both": true, "lib": "stone.alabaster", "tile": 0.5, "tint": "fce2e8", "gain": 1.15, "rough_mul": 0.85, "rough_min": 0.78, "nscale": 0.25, "spec": 0.20},
+	"fol.flw": {"both": true, "lib": "organic.flower.marigold_cluster", "tile": 0.7, "tint": "f8d6de", "gain": 1.22, "rough_mul": 1.0, "rough_min": 0.80, "nscale": 0.65, "spec": 0.14},
+	"lotus.pad": {"both": true, "lib": "foliage.tea.clipped", "tile": 0.75, "tint": "54c268", "gain": 1.48, "sat": 1.25, "rough_mul": 0.72, "rough_min": 0.56, "nscale": 0.62, "spec": 0.28}, # rich veined emerald-jade lotus foliage!
+	"lotus.blm": {"both": true, "lib": "stone.alabaster", "tile": 0.5, "tint": "f4a6be", "gain": 1.22, "rough_mul": 0.85, "rough_min": 0.78, "nscale": 0.25, "spec": 0.20},
+	"lotus.blm.pk": {"both": true, "lib": "stone.alabaster", "tile": 0.5, "tint": "f28cb0", "gain": 1.25, "sat": 1.20, "rough_mul": 0.85, "rough_min": 0.78, "nscale": 0.22, "spec": 0.20}, # outer rose-pink lotus petals
+	"lotus.blm.iv": {"both": true, "lib": "stone.alabaster", "tile": 0.5, "tint": "fff5f2", "gain": 1.24, "rough_mul": 0.85, "rough_min": 0.78, "nscale": 0.20, "spec": 0.20}, # inner creamy-ivory lotus petals
+	"lotus.stamen": {"lib": "organic.flower.marigold_cluster", "tile": 0.4, "tint": "ffd242", "gain": 1.28, "rough_mul": 0.88, "rough_min": 0.78, "nscale": 0.30, "spec": 0.18},
 
-	# ---- Electrified Sultan's Lamp Glasses (Dynamic night_w modulation!) ----
-	"lamp.amber": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.74, 0.34), "energy": 3.4, "tile": 0.7, "rim": 0.65, "lit": 1.0, "cast": false, "bd_eve": 0.12},
-	"lamp.crys": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(1.0, 0.88, 0.62), "energy": 4.8, "tile": 0.6, "rim": 0.75, "lit": 1.0, "cast": false, "bd_eve": 0.22},
-	"lamp.beacon": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.72, 0.30), "energy": 5.2, "tile": 0.7, "rim": 0.78, "lit": 1.0, "cast": false, "bd_eve": 0.08},
-	"lamp.cyan": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.18, 0.88, 0.96), "energy": 3.8, "tile": 0.8, "rim": 0.72, "lit": 1.0, "cast": false, "bd_eve": 0.18},
-	"lamp.dyn": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.32, 0.82, 1.0), "energy": 4.2, "tile": 0.6, "rim": 0.80, "flick": 0.65, "lit": 1.0, "cast": false, "bd_eve": 0.45},
+	# ---- Electrified Sultan's Lamp Glasses (STRICTLY 0.0 daytime emission for all above-ground lamps!) ----
+	"lamp.amber": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.74, 0.34), "energy": 3.0, "tile": 0.7, "rim": 0.65, "lit": 1.0, "cast": false, "bd_eve": 0.0},
+	"lamp.crys": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(1.0, 0.88, 0.62), "energy": 4.2, "tile": 0.6, "rim": 0.75, "lit": 1.0, "cast": false, "bd_eve": 0.0},
+	"lamp.beacon": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.72, 0.30), "energy": 5.0, "tile": 0.7, "rim": 0.78, "lit": 1.0, "cast": false, "bd_eve": 0.0},
+	"lamp.cyan": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.18, 0.88, 0.96), "energy": 3.6, "tile": 0.8, "rim": 0.72, "lit": 1.0, "cast": false, "bd_eve": 0.0},
+	# Deep enclosed undercroft / oil-dynamo / servery lamps (may keep localized warm/electric glow by day!)
+	"lamp.under.amber": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.74, 0.34), "energy": 3.2, "tile": 0.7, "rim": 0.65, "lit": 1.0, "cast": false, "bd_eve": 0.62},
+	"lamp.dyn": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.32, 0.82, 1.0), "energy": 4.0, "tile": 0.6, "rim": 0.80, "flick": 0.65, "lit": 1.0, "cast": false, "bd_eve": 0.58},
 }
 
 var _night_mats: Array = []   # [{mat, param, day_val, night_val}]
@@ -88,8 +102,12 @@ func prepare_all() -> void:
 	# Preload all needed library textures in parallel on worker threads
 	var preload_keys := BD_SPEC.keys()
 	load_all(preload_keys)
-	# Also ensure custom shader dependencies are loaded
-	for lib_name: String in ["stone.marble.calacatta", "stone.marble.black", "stone.stucco.yeseria", "tile.muqarnas.turquoise", "tile.kashi.teal_relief"]:
+	# Also ensure custom shader dependencies are loaded (including Bay Islet triplanar terrain & crystal ice!)
+	for lib_name: String in [
+		"stone.marble.calacatta", "stone.marble.black", "stone.stucco.yeseria",
+		"tile.muqarnas.turquoise", "tile.kashi.teal_relief",
+		"ice.clear", "rock.basalt.flowbanded", "rock.wet.dark", "ground.grass.lush", "ground.warmsoil"
+	]:
 		tex(lib_name, "albedo")
 		tex(lib_name, "normal")
 		tex(lib_name, "roughness")
@@ -205,13 +223,36 @@ func prepare_all() -> void:
 	add("dyn.coil", {"mat": m_dyn, "cast": false, "lit": 1.0, "gi": Color(0.45, 0.30, 0.16)})
 	_night_mats.append({"mat": m_dyn, "param": "night_w", "day": 0.0, "night": 1.0})
 
-	# Register dynamic evening lamp materials
-	for k: String in ["lamp.amber", "lamp.crys", "lamp.beacon", "lamp.cyan", "lamp.dyn"]:
+	# 15. Translucent Crystalline Glacier Ice Blocks for the Royal Feast Servery!
+	var m_ice := ShaderMaterial.new()
+	m_ice.shader = load(BDS + "bd_ice_crystal.gdshader")
+	m_ice.set_shader_parameter("nrm_tex", tex("ice.clear", "normal"))
+	m_ice.set_shader_parameter("rgh_tex", tex("ice.clear", "roughness"))
+	add("ice.crystal", {"mat": m_ice, "cast": false, "gi": Color(0.65, 0.85, 0.95)})
+
+	# 16. Multi-Layer Triplanar PBR Bay Islet & Distant Lake Erehwon Caldera Terrain Shader!
+	var m_ter := ShaderMaterial.new()
+	m_ter.shader = load(BDS + "bd_terrain.gdshader")
+	m_ter.set_shader_parameter("rock_alb", tex("rock.basalt.flowbanded", "albedo"))
+	m_ter.set_shader_parameter("rock_nrm", tex("rock.basalt.flowbanded", "normal"))
+	m_ter.set_shader_parameter("rock_rgh", tex("rock.basalt.flowbanded", "roughness"))
+	m_ter.set_shader_parameter("wet_alb", tex("rock.wet.dark", "albedo"))
+	m_ter.set_shader_parameter("wet_nrm", tex("rock.wet.dark", "normal"))
+	m_ter.set_shader_parameter("grass_alb", tex("ground.grass.lush", "albedo"))
+	m_ter.set_shader_parameter("grass_nrm", tex("ground.grass.lush", "normal"))
+	m_ter.set_shader_parameter("grass_rgh", tex("ground.grass.lush", "roughness"))
+	m_ter.set_shader_parameter("soil_alb", tex("ground.warmsoil", "albedo"))
+	m_ter.set_shader_parameter("soil_nrm", tex("ground.warmsoil", "normal"))
+	add("terrain.islet", {"mat": m_ter, "gi": Color(0.28, 0.36, 0.24)})
+	_night_mats.append({"mat": m_ter, "param": "night_w", "day": 0.0, "night": 1.0})
+
+	# Register dynamic evening lamp materials (ALL above-ground electric lamps are 0.0 in bright daytime!)
+	for k: String in ["lamp.amber", "lamp.crys", "lamp.beacon", "lamp.cyan", "lamp.under.amber", "lamp.dyn"]:
 		var lm := mat(k) as ShaderMaterial
 		if lm != null:
 			var sp := BD_SPEC[k] as Dictionary
 			var e_max := float(sp.get("energy", 3.0))
-			var e_day := e_max * float(sp.get("bd_eve", 0.12))
+			var e_day := e_max * float(sp.get("bd_eve", 0.0))
 			_night_mats.append({"mat": lm, "param": "energy", "day": e_day, "night": e_max})
 
 

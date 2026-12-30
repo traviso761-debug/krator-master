@@ -161,6 +161,55 @@ static func _build_seawalls_and_balustrades(k: Bd) -> void:
 			var p3 := PackedVector3Array([Vector3(a.x, yp + 0.06, a.y), Vector3(b.x, yp + 0.06, b.y)])
 			_belvedere_rail(k, p3[0], p3[1])
 
+	# ---- DRESSED STEPPED STONE SEAWALL RETAINING TERRACES & BUTTRESSED COASTAL LEDGES ----
+	# Flanking both sides of the Grand Water-Stair & curving around the South-West & South-East headlands!
+	# Breaks up the shoreline embankment into terraced Xanadui waterfront architecture softened with vines & palms!
+	for sx: float in [-1.0, 1.0]:
+		var tiers_t := [
+			# [y_top, y_bot, pts_2d] — 3 proudly stepped limestone/marble & wet-basalt retaining terraces emerging cleanly from slope!
+			[5.15, 2.55, [Vector2(sx * 10.6, 48.5), Vector2(sx * 22.8, 47.8), Vector2(sx * 36.2, 42.6), Vector2(sx * 47.5, 34.8)]],
+			[3.05, 0.65, [Vector2(sx * 10.8, 56.8), Vector2(sx * 24.8, 54.4), Vector2(sx * 38.8, 47.6), Vector2(sx * 50.2, 38.6)]],
+			[1.25, -2.4, [Vector2(sx * 13.8, 63.8), Vector2(sx * 26.8, 59.6), Vector2(sx * 40.5, 52.0), Vector2(sx * 52.5, 42.2)]],
+		]
+		for ti in tiers_t.size():
+			var tr: Array = tiers_t[ti]
+			var yt: float = tr[0]
+			var yb: float = tr[1]
+			var tpts: Array = tr[2]
+			var wall_mat := "cal.w" if ti == 0 else ("limestone" if ti == 1 else "ghat.wet")
+			for j in tpts.size() - 1:
+				var a: Vector2 = tpts[j]
+				var b: Vector2 = tpts[j + 1]
+				var d := (b - a).normalized()
+				var n := Vector2(-d.y, d.x) * sx
+				# Dressed battered stone retaining wall face + horizontal walkable planting shelf behind it!
+				var a_back := a - n * 3.8
+				var b_back := b - n * 3.8
+				var a_foot := a + n * 0.45
+				var b_foot := b + n * 0.45
+				k.quad(wall_mat, Vector3(a_foot.x, yb, a_foot.y), Vector3(b_foot.x, yb, b_foot.y), Vector3(b.x, yt, b.y), Vector3(a.x, yt, a.y), Vector3(n.x, 0.14, n.y).normalized())
+				k.quad("cal" if ti < 2 else "blk.m", Vector3(a_back.x, yt, a_back.y), Vector3(b_back.x, yt, b_back.y), Vector3(b.x, yt, b.y), Vector3(a.x, yt, a.y), Vector3.UP)
+				# Dressed marble coping cap & gold accent fillet along upper terrace lip
+				k.tube("cal", PackedVector3Array([Vector3(a.x, yt + 0.08, a.y), Vector3(b.x, yt + 0.08, b.y)]), 0.14, 6, true)
+				if ti == 0:
+					k.tube("gilt", PackedVector3Array([Vector3(a.x + n.x * 0.06, yt + 0.14, a.y + n.y * 0.06), Vector3(b.x + n.x * 0.06, yt + 0.14, b.y + n.y * 0.06)]), 0.032, 6, true)
+				# Buttress pilaster at every terrace corner
+				k.bx("cal.w" if ti < 2 else "ghat.wet", a.x - 0.55, yb, a.y - 0.55, a.x + 0.55, yt + 0.24, a.y + 0.55, 0.02)
+				k.bx("blk.p", a.x - 0.60, yt + 0.24, a.y - 0.60, a.x + 0.60, yt + 0.36, a.y + 0.60, 0.01)
+
+				# Cascading coastal olive foliage & vibrant magenta-rose bougainvillea draping cleanly over every terrace ledge!
+				var mid := a.lerp(b, 0.5)
+				var q1 := a.lerp(b, 0.25)
+				var q3 := a.lerp(b, 0.75)
+				for cp: Vector2 in [q1, mid, q3]:
+					var vp := Vector3(cp.x + n.x * 0.15, yt + 0.18, cp.y + n.y * 0.15)
+					k.ball("fol.ol", vp - Vector3(n.x * 0.4, -0.22, n.y * 0.4), 0.78, 8, 0.68)
+					k.ball("fol.ol.lt", vp + Vector3(n.x * 0.1, -0.15, n.y * 0.1), 0.58, 7, 0.85)
+					if ti < 2:
+						# Trailing bougainvillea blossom cascades tumbling down the terrace stone wall!
+						k.ball("fol.boug", vp + Vector3(n.x * 0.26, -0.32, n.y * 0.26), 0.42, 7, 1.15)
+						k.ball("fol.boug", vp + Vector3(n.x * 0.32, -0.78, n.y * 0.32), 0.30, 6, 1.25)
+
 
 static func _belvedere_rail(k: Bd, a: Vector3, b: Vector3) -> void:
 	var L := a.distance_to(b)
@@ -240,19 +289,38 @@ static func _lotus_cluster_part(k: Bd) -> String:
 	if k.has_part(nm):
 		return nm
 	var p := k.bd_piece(nm, 110.0)
-	for q: Array in [[0.0, 0.0, 0.42], [0.52, 0.24, 0.34], [-0.46, 0.32, 0.30], [0.18, -0.48, 0.32]]:
+	# Rich veined emerald-jade lotus pads with classic radial V-notch & gently upturned rim!
+	for q: Array in [[0.0, 0.0, 0.44], [0.54, 0.24, 0.36], [-0.48, 0.32, 0.32], [0.18, -0.50, 0.34], [-0.28, -0.34, 0.26]]:
 		var r: float = q[2]
 		var poly := PackedVector2Array()
-		for i in 12:
-			var a := TAU * float(i) / 12.0
-			var rr := r * (0.35 if i == 0 else 1.0)  # classic lotus notch!
+		for i in 14:
+			var a := TAU * float(i) / 14.0
+			var rr := r * (0.28 if i == 0 else 1.0)  # crisp lotus pad notch!
 			poly.append(Vector2(float(q[0]) + cos(a) * rr, float(q[1]) + sin(a) * rr))
-		p.flat("lotus.pad", poly, 0.015, true)
-	# Layered lotus blossom petals
-	p.lathe("lotus.blm", PackedVector2Array([
-		Vector2(0.0, 0.02), Vector2(0.18, 0.06), Vector2(0.22, 0.14),
-		Vector2(0.14, 0.22), Vector2(0.08, 0.18), Vector2(0.0, 0.12)
-	]), 10)
+		p.flat("lotus.pad", poly, 0.018, true)
+
+	# Sculpted Multi-Petal Pink-and-Ivory Lotus Blossom (outer ring of 8 cupped rose-pink petals,
+	# staggered inner ring of 6 creamy-ivory petals, and golden stamen heart — ZERO plain grey spheres!)
+	var c := Vector3(0.0, 0.024, 0.0)
+	for pet in 8:
+		var a := TAU * float(pet) / 8.0
+		var dir := Vector3(cos(a), 0.0, sin(a))
+		var side := Vector3(-sin(a), 0.0, cos(a))
+		var b0 := c + dir * 0.04
+		var m_l := c + dir * 0.14 - side * 0.068 + Vector3(0.0, 0.065, 0.0)
+		var m_r := c + dir * 0.14 + side * 0.068 + Vector3(0.0, 0.065, 0.0)
+		var tip := c + dir * 0.24 + Vector3(0.0, 0.115, 0.0)
+		p.quad("lotus.blm.pk", b0, m_r, tip, m_l, (Vector3.UP * 0.72 - dir * 0.35).normalized())
+	for pet in 6:
+		var a := TAU * (float(pet) + 0.5) / 6.0
+		var dir := Vector3(cos(a), 0.0, sin(a))
+		var side := Vector3(-sin(a), 0.0, cos(a))
+		var b0 := c + dir * 0.03 + Vector3(0.0, 0.02, 0.0)
+		var m_l := c + dir * 0.10 - side * 0.052 + Vector3(0.0, 0.095, 0.0)
+		var m_r := c + dir * 0.10 + side * 0.052 + Vector3(0.0, 0.095, 0.0)
+		var tip := c + dir * 0.16 + Vector3(0.0, 0.175, 0.0)
+		p.quad("lotus.blm.iv", b0, m_r, tip, m_l, (Vector3.UP * 0.65 - dir * 0.45).normalized())
+	p.ball("lotus.stamen", c + Vector3(0.0, 0.095, 0.0), 0.052, 8, 0.75)
 	return nm
 
 
@@ -346,7 +414,7 @@ static func _build_island_flora(k: Bd, info: Dictionary) -> void:
 		k.put(cypress, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.95, 1.18), sc)), pt))
 		info["trees"] += 1
 
-	# 2. Sub-Tropical Fan Palms arching gracefully along waterfront edges & coves
+	# 2. Sub-Tropical Fan Palms arching gracefully along waterfront edges, coves & coastal retaining terraces!
 	var palm_pts := [
 		Vector3(-19.0, yp, 39.0), Vector3(19.0, yp, 39.0),
 		Vector3(-38.0, yp, 27.5), Vector3(-46.5, yp, 18.0),
@@ -354,6 +422,9 @@ static func _build_island_flora(k: Bd, info: Dictionary) -> void:
 		Vector3(54.5, yp, 16.0), Vector3(52.5, yp, 3.0),
 		Vector3(-14.0, yp, -42.5), Vector3(14.0, yp, -42.5),
 		Vector3(-34.0, yp, -29.0), Vector3(34.0, yp, -29.0),
+		# Lower coastal seawall terrace palms flanking the South-West & South-East approaches!
+		Vector3(-22.5, 4.95, 44.5), Vector3(22.5, 4.95, 44.5),
+		Vector3(-34.5, 2.65, 45.2), Vector3(35.5, 2.65, 45.0),
 	]
 	for pt: Vector3 in palm_pts:
 		var outward := atan2(pt.x, pt.z)
@@ -390,23 +461,28 @@ static func _cypress_part(k: Bd) -> String:
 	p.lathe("cal", PackedVector2Array([Vector2(0.85, 0.0), Vector2(0.85, 0.24), Vector2(0.75, 0.26), Vector2(0.75, 0.16)]), 16)
 	p.flat("soil.p", Bd.ring(14, 0.76), 0.18, true)
 	# Tapered trunk
-	p.tube("bark.cy", PackedVector3Array([Vector3(0.0, 0.0, 0.0), Vector3(0.0, 2.2, 0.0), Vector3(0.0, 7.5, 0.0)]), [0.22, 0.16, 0.04], 7)
-	# Layered sculpted columnar cypress foliage tiers (zero single-cone look!)
+	p.tube("bark.cy", PackedVector3Array([Vector3(0.0, 0.0, 0.0), Vector3(0.0, 2.2, 0.0), Vector3(0.0, 9.2, 0.0)]), [0.22, 0.16, 0.025], 7)
+	# Seamless, closely-overlapped sculpted Mediterranean cypress foliage tapering cleanly to a natural needle spire!
+	# (ZERO detached floating pom-pom tip spheres!)
+	var prof := PackedVector2Array([
+		Vector2(0.0, 1.05), Vector2(0.68, 1.25), Vector2(1.06, 2.15), Vector2(1.12, 3.35),
+		Vector2(1.02, 4.65), Vector2(0.86, 5.95), Vector2(0.66, 7.15), Vector2(0.45, 8.20),
+		Vector2(0.24, 9.10), Vector2(0.10, 9.75), Vector2(0.0, 10.35)
+	])
+	p.lathe("fol.cy", prof, 12)
+	# Sculptural overlapping organic foliage lobes wrapping the tapered profile so silhouette reads botanical & ruffled!
 	var tiers := [
-		[1.45, 0.95, 1.35], [2.55, 1.12, 1.48], [3.85, 1.08, 1.52],
-		[5.15, 0.96, 1.50], [6.45, 0.80, 1.45], [7.65, 0.62, 1.40],
-		[8.75, 0.42, 1.35], [9.65, 0.24, 1.25],
+		[1.95, 0.72, 1.40], [3.05, 0.76, 1.45], [4.25, 0.70, 1.48],
+		[5.45, 0.60, 1.45], [6.60, 0.48, 1.40], [7.65, 0.34, 1.35],
 	]
 	for idx in tiers.size():
 		var t: Array = tiers[idx]
 		var y: float = t[0]
 		var r: float = t[1]
 		var sy: float = t[2]
-		p.ball("fol.cy", Vector3(0.0, y, 0.0), r, 10, sy)
-		if idx < 5:
-			for sub in 3:
-				var a := TAU * float(sub) / 3.0 + float(idx) * 1.1
-				p.ball("fol.cy", Vector3(cos(a) * r * 0.45, y - 0.15, sin(a) * r * 0.45), r * 0.58, 8, 1.25)
+		for sub in 4:
+			var a := TAU * float(sub) / 4.0 + float(idx) * 0.95
+			p.ball("fol.cy", Vector3(cos(a) * r * 0.62, y + (0.14 if sub % 2 == 0 else -0.10), sin(a) * r * 0.62), r * 0.64, 7, sy)
 	p.sol_cyl(Vector3.ZERO, 0.75, 2.5)
 	return nm
 
@@ -463,8 +539,8 @@ static func _shrub_part(k: Bd) -> String:
 	return nm
 
 
-## Low-cost far architectural backdrop of Erehwon City & the Citadel Bluff across southern Lake Erehwon
-## so looking south out of every window, peristyle arch, and terrace frames a real horizon city!
+## Far architectural backdrop of Erehwon City's terraced hillside amphitheatre & the Citadel Bluff across
+## southern Lake Erehwon, plus subtle warm glowing hillside city-window pinpricks at night (02, 03)!
 static func _build_distant_erehwon_backdrop(root: Node3D, mats: Object) -> void:
 	if root == null:
 		return
@@ -472,35 +548,61 @@ static func _build_distant_erehwon_backdrop(root: Node3D, mats: Object) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1974
 
-	# Distant Lake Gate Harbour Quays & tiered hillside Erehwon houses (z = +360..+640 m)
-	for j in 54:
-		var x := lerpf(-440.0, 440.0, float(j) / 53.0) + rng.randf_range(-10.0, 10.0)
-		var z := rng.randf_range(385.0, 620.0)
-		var gy := Plan.islet_height(x, z)
-		if gy < 2.0:
-			continue
-		var w := rng.randf_range(12.0, 28.0)
-		var d := rng.randf_range(10.0, 22.0)
-		var h := rng.randf_range(8.0, 22.0)
-		var mat_k := "cal.w" if (j % 3 != 0) else "limestone"
-		bk.bx(mat_k, x - w * 0.5, gy - 4.0, z - d * 0.5, x + w * 0.5, gy + h, z + d * 0.5)
-		if j % 5 == 0:
-			# Turquoise civic dome punctuating Erehwon's skyline
-			bk.ball("turq.dome", Vector3(x, gy + h, z), minf(w, d) * 0.36, 12, 0.85)
-		if j % 2 == 0:
-			# Distant warm city window glow beads for night vistas across Lake Erehwon!
-			bk.bx("lamp.amber", x - w * 0.3, gy + h * 0.45, z - d * 0.52, x + w * 0.3, gy + h * 0.62, z - d * 0.48)
+	# 1. Southern Lake Gate Harbour Quay & Seawall sweeping along the southern shoreline (z ~ +355 m)
+	for qj in 18:
+		var x0 := lerpf(-440.0, 440.0, float(qj) / 18.0)
+		var x1 := lerpf(-440.0, 440.0, float(qj + 1) / 18.0)
+		var zq := 355.0 + 28.0 * cos(x0 * 0.0055)
+		bk.bx("cal.w", x0, -2.0, zq, x1, 9.5, zq + 14.0)
+		if qj % 3 == 0:
+			# Tiny harbour beacon lamp pinprick at night (strictly OFF by day via lamp.amber!)
+			bk.ball("lamp.amber", Vector3((x0 + x1) * 0.5, 11.5, zq - 1.5), 1.4, 6)
 
-	# Distant Citadel of Erehwon Bluff Silhouette on the south-west heights (-190, +560)
+	# 2. Multi-tiered Erehwon City Terraced Hillside Amphitheatre (5 ascending concentric tiers, 95+ pale blocks!)
+	for tier in 5:
+		var z_base := lerpf(382.0, 615.0, float(tier) / 4.0)
+		var n_bldg := 22 - tier * 2
+		for j in n_bldg:
+			var frac := float(j) / float(maxi(1, n_bldg - 1))
+			var x := lerpf(-450.0 + float(tier) * 28.0, 450.0 - float(tier) * 28.0, frac) + rng.randf_range(-10.0, 10.0)
+			# Curved amphitheatre arc hugging the hillside bowl
+			var z := z_base + (x * x) * 0.00022 + rng.randf_range(-12.0, 12.0)
+			var gy := Plan.islet_height(x, z)
+			if gy < 1.5:
+				continue
+			var w := rng.randf_range(14.0, 30.0)
+			var d := rng.randf_range(11.0, 22.0)
+			var h := rng.randf_range(10.0, 24.0)
+			var mat_k := "cal.w" if ((j + tier) % 3 != 0) else "limestone"
+			bk.bx(mat_k, x - w * 0.5, gy - 6.0, z - d * 0.5, x + w * 0.5, gy + h, z + d * 0.5)
+			if (j + tier) % 6 == 0:
+				# Turquoise civic dome & slim spire punctuating Erehwon's amphitheatre skyline!
+				bk.ball("turq.dome", Vector3(x, gy + h, z), minf(w, d) * 0.38, 10, 0.90)
+				bk.tube("cal.w", PackedVector3Array([Vector3(x + w * 0.42, gy, z), Vector3(x + w * 0.42, gy + h + 14.0, z)]), [1.4, 0.55], 6)
+			# Subtle warm hillside city-window pinpricks twinkling across dark Lake Erehwon at night!
+			for wp in 2:
+				var wx := x + rng.randf_range(-w * 0.34, w * 0.34)
+				var wy := gy + rng.randf_range(h * 0.28, h * 0.78)
+				bk.bx("lamp.amber", wx - 1.4, wy - 0.9, z - d * 0.53, wx + 1.4, wy + 0.9, z - d * 0.48)
+
+	# 3. Monumental Citadel of Erehwon Cliff-Top Silhouette on the South-West Heights (-190, +565)
 	var cx := -190.0
 	var cz := 565.0
 	var cy := Plan.islet_height(cx, cz)
-	bk.bx("limestone", cx - 95.0, cy - 12.0, cz - 35.0, cx + 95.0, cy + 28.0, cz + 35.0)
-	# Citadel Pleasure Dome silhouette (dark dome with gold ribs on the distant hill!)
-	bk.ball("blk.p", Vector3(cx - 28.0, cy + 28.0, cz - 4.0), 22.0, 16, 1.05)
-	bk.ball("turq.dome", Vector3(cx + 32.0, cy + 28.0, cz + 6.0), 17.0, 14, 1.0)
-	bk.tube("gilt", PackedVector3Array([Vector3(cx - 28.0, cy + 50.0, cz - 4.0), Vector3(cx - 28.0, cy + 62.0, cz - 4.0)]), 0.65, 6)
-	bk.bx("lamp.amber", cx - 78.0, cy + 12.0, cz - 36.0, cx + 78.0, cy + 16.0, cz - 34.0)
+	# Tiered fortress ramparts & bastions crowning the Citadel cliff
+	bk.bx("limestone", cx - 108.0, cy - 18.0, cz - 38.0, cx + 108.0, cy + 26.0, cz + 38.0)
+	bk.bx("cal.w", cx - 76.0, cy + 26.0, cz - 28.0, cx + 76.0, cy + 42.0, cz + 28.0)
+	for sx_b: float in [-1.0, 1.0]:
+		bk.bx("limestone", cx + sx_b * 96.0 - 14.0, cy - 12.0, cz - 44.0, cx + sx_b * 96.0 + 14.0, cy + 46.0, cz - 14.0)
+	# Citadel's twin dark-over-white Pleasure Dome & Turquoise Sanctum Dome silhouette!
+	bk.ball("blk.p", Vector3(cx - 26.0, cy + 42.0, cz - 4.0), 23.0, 16, 1.05)
+	bk.ball("turq.dome", Vector3(cx + 34.0, cy + 42.0, cz + 6.0), 18.0, 14, 1.0)
+	bk.tube("gilt", PackedVector3Array([Vector3(cx - 26.0, cy + 64.0, cz - 4.0), Vector3(cx - 26.0, cy + 78.0, cz - 4.0)]), 0.72, 6)
+	bk.tube("gilt", PackedVector3Array([Vector3(cx + 34.0, cy + 59.0, cz + 6.0), Vector3(cx + 34.0, cy + 71.0, cz + 6.0)]), 0.58, 6)
+	# Row of subtle warm Citadel gallery window pinpricks glowing on the bluff at night
+	for cw in 9:
+		var wx := lerpf(cx - 70.0, cx + 70.0, float(cw) / 8.0)
+		bk.bx("lamp.amber", wx - 2.2, cy + 31.0, cz - 29.0, wx + 2.2, cy + 35.0, cz - 27.5)
 
 	# Build without colliders (far visual scenery only)
 	bk.build(root, mats, null)

@@ -28,8 +28,8 @@ const Y_FINIAL_TOP := 48.60     # Tip of gilded lotus finial spire
 
 # Radial Architecture of the Great Pavilion
 const R_POOL := 4.65            # Central turquoise mirror-pool radius
-const R_INNER_COLS := 9.75      # Ring of 8 veined black marble columns under gold capitals
-const R_GALLERY_IN := 11.45     # Inner balustrade edge of Upper Ring Gallery
+const R_INNER_COLS := 11.15     # Structural ring of 8 veined black marble columns supporting the Upper Gallery
+const R_GALLERY_IN := 11.05     # Inner balustrade edge of Upper Ring Gallery (seated directly on 8-column ring beam!)
 const R_ROTUNDA_IN := 14.80     # Rotunda interior drum wall radius (D = 29.6 m)
 const R_ROTUNDA_OUT := 16.05    # Rotunda exterior drum wall radius (1.25 m thick stone wall!)
 const R_PERISTYLE := 22.80      # Ring of 24 fluted white-over-black outer peristyle columns
@@ -102,27 +102,44 @@ static func islet_height(x: float, z: float) -> float:
 	var canal_z := (1.0 - smoothstep(22.0, 29.0, absf(z - 10.0)))
 	h = lerpf(h, 5.4, canal_x * canal_z * island_w)
 
-	# 6. Carve South Ghat & Water-Stair corridor (|x| < 14, z > 36) so built marble stairs sit proud above ground
-	if z > 34.0:
-		var gx := 1.0 - smoothstep(10.5, 16.5, absf(x))
-		var gz_top := smoothstep(36.0, 42.0, z)
-		var ramp_y := lerpf(Y_PLAZA - 0.35, -2.6, clampf((z - 40.0) / 30.0, 0.0, 1.0))
+	# 6. Carve South Ghat & Water-Stair corridor (|x| < 16, z > 36) smoothly with zero sharp flanking creases!
+	if z > 32.0:
+		var gx := 1.0 - smoothstep(10.8, 22.5, absf(x))
+		var gz_top := smoothstep(35.0, 44.0, z)
+		var ramp_y := lerpf(Y_PLAZA - 0.35, -2.6, clampf((z - 40.0) / 29.0, 0.0, 1.0))
 		h = lerpf(h, minf(h, ramp_y), gx * gz_top)
+		# Gently round the outer south-west & south-east shoulders flanking the stair so no triangular crease forms
+		var shoulder_x := smoothstep(10.0, 18.0, absf(x)) * (1.0 - smoothstep(26.0, 40.0, absf(x)))
+		var shoulder_z := smoothstep(38.0, 48.0, z) * (1.0 - smoothstep(64.0, 74.0, z))
+		var terr_y := lerpf(Y_PLAZA - 1.2, -1.6, clampf((z - 42.0) / 26.0, 0.0, 1.0))
+		h = lerpf(h, minf(h, terr_y + 0.45 * sin(x * 0.22)), shoulder_x * shoulder_z * 0.65)
 
-	# 7. Distant Lake Erehwon basin rims & Southern Erehwon Amphitheatre / Citadel bluff silhouette (z > +340 m)
+	# 7. Distant Lake Erehwon craggy volcanic caldera rims & Southern Erehwon Amphitheatre / Citadel bluff (z > +320 m)
 	var r_far := Vector2(x, z).length()
 	if z > 300.0:
-		var south_rise := smoothstep(320.0, 760.0, z)
-		var ridge := 18.0 * sin(x * 0.0085 + 0.5) + 12.0 * cos(x * 0.019 - 0.4)
-		# Citadel bluff prominence slightly south-west of bay axis
-		var cit_bluff := 62.0 * exp(-pow((x + 190.0) / 210.0, 2.0)) * smoothstep(420.0, 660.0, z)
-		var hills := -5.2 + south_rise * (145.0 + ridge) + cit_bluff
+		var south_rise := smoothstep(325.0, 760.0, z)
+		# Multi-octave ridged caldera silhouette (craggy, never smooth sine humps!)
+		var crag1 := 1.0 - absf(sin(x * 0.0085 + z * 0.0032 + 0.5))
+		var crag2 := 1.0 - absf(sin(x * 0.021 - z * 0.009 + 1.4))
+		var crag3 := 1.0 - absf(cos(x * 0.047 + z * 0.023 - 0.7))
+		var ridge := crag1 * 42.0 + crag2 * 22.0 + crag3 * 9.5 - 24.0
+		# Steep terraced amphitheatre benches for Erehwon City across the southern bay
+		var amph_bowl := exp(-pow(x / 310.0, 2.0)) * smoothstep(350.0, 580.0, z) * (1.0 - smoothstep(580.0, 740.0, z))
+		# Monumental Citadel bluff prominence on south-west heights (-190, +565)
+		var cit_bluff := 76.0 * exp(-pow((x + 190.0) / 185.0, 2.0)) * smoothstep(420.0, 640.0, z)
+		var hills := -5.2 + south_rise * (148.0 + ridge) + cit_bluff - amph_bowl * 22.0
 		h = maxf(h, hills)
-	elif r_far > 520.0:
-		# Distant far caldera mountains framing the northern/eastern/western horizons of Lake Erehwon
-		var rim := smoothstep(520.0, 960.0, r_far)
-		var peaks := 26.0 * sin(ang * 7.0 + 1.1) + 18.0 * cos(ang * 13.0) + 12.0 * sin(ang * 19.0)
-		h = maxf(h, -5.2 + rim * (120.0 + peaks))
+	elif r_far > 490.0:
+		# Craggy volcanic caldera peaks ringing the northern, eastern & western horizons of Lake Erehwon
+		var rim := smoothstep(490.0, 940.0, r_far)
+		var c1 := 1.0 - absf(sin(ang * 5.0 + 0.8 + r_far * 0.0018))
+		var c2 := 1.0 - absf(sin(ang * 11.0 - 0.5 - r_far * 0.0031))
+		var c3 := 1.0 - absf(cos(ang * 23.0 + 1.7 + r_far * 0.0055))
+		var c4 := 1.0 - absf(sin(ang * 41.0 - 1.2))
+		var peaks := c1 * 68.0 + c2 * 34.0 + c3 * 16.0 + c4 * 7.5 - 28.0
+		# Subtle volcanic shoulder terraces near lake rim
+		var h_cal := -5.2 + pow(rim, 1.15) * (132.0 + peaks)
+		h = maxf(h, h_cal)
 
 	return h
 

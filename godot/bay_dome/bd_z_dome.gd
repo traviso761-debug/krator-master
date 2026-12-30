@@ -177,24 +177,25 @@ static func _build_checkered_portal(k: Bd, interact_parent: Node3D, mats: Object
 	var z_in := Plan.PORTAL_Z_IN
 
 	# Projecting white-over-black banded monumental portal surround framing the checkered orders
-	k.bx("band", -4.35, yd, z_in - 0.4, -3.25, yd + 7.75, z_out + 0.15, 0.02)
-	k.bx("band", 3.25, yd, z_in - 0.4, 4.35, yd + 7.75, z_out + 0.15, 0.02)
-	k.bx("band", -4.35, yd + 6.95, z_in - 0.4, 4.35, yd + 7.95, z_out + 0.15, 0.02)
-	k.bx("gilt", -4.45, yd + 7.88, z_in - 0.45, 4.45, yd + 8.06, z_out + 0.22)
+	# Offset inner X faces cleanly to ±3.64 (outside Order 0's r_out = 3.59) and front Z to z_out + 0.01 -> ZERO Z-fighting!
+	k.bx("band", -4.48, yd, z_in - 0.4, -3.64, yd + 7.75, z_out + 0.02, 0.02)
+	k.bx("band", 3.64, yd, z_in - 0.4, 4.48, yd + 7.75, z_out + 0.02, 0.02)
+	k.bx("band", -4.48, yd + 7.05, z_in - 0.4, 4.48, yd + 7.95, z_out + 0.02, 0.02)
+	k.bx("gilt", -4.56, yd + 7.88, z_in - 0.45, 4.56, yd + 8.06, z_out + 0.14)
 	# Solid jamb colliders flanking the open 3.8 m doorway (clear walk path x in [-1.9..+1.9]!)
-	k.sol_box(-4.35, yd, z_in - 0.4, -2.05, yd + 7.8, z_out + 0.15)
-	k.sol_box(2.05, yd, z_in - 0.4, 4.35, yd + 7.8, z_out + 0.15)
+	k.sol_box(-4.48, yd, z_in - 0.4, -2.05, yd + 7.8, z_out + 0.15)
+	k.sol_box(2.05, yd, z_in - 0.4, 4.48, yd + 7.8, z_out + 0.15)
 	k.sol_box(-2.05, yd + 5.6, z_in - 0.4, 2.05, yd + 7.8, z_out + 0.15)
 
-	# 5 Deep Receding Checkered Orders (ref 01!) stepping from outer w = 6.4 m down to inner doorway w = 4.0 m!
+	# 5 Deep Receding Checkered Orders (ref 01!) stepping from outer w = 6.5 m down to inner doorway w = 4.1 m!
 	var n_orders := 5
 	var dz := (z_out - z_in) / float(n_orders)
 	for ord in n_orders:
-		var zf := z_out - float(ord) * dz
-		var zb := zf - dz - 0.02
+		var zf := z_out + 0.08 - float(ord) * dz
+		var zb := zf - dz + 0.004
 		var half_w := 3.25 - float(ord) * 0.30     # 3.25 -> 2.05 m half-width
 		var r_in := half_w
-		var r_out := half_w + 0.34
+		var r_out := half_w + 0.33
 		var y_spr := yd + 4.35 - float(ord) * 0.16 # gentle stilted spring height
 
 		# Alternating checkered jamb blocks running straight up both sides of every order!
@@ -364,30 +365,63 @@ static func _build_rotunda_floor_and_pool(k: Bd) -> void:
 
 
 static func _build_inner_black_columns(k: Bd) -> void:
-	# 8 Tall Slender Veined Black Marble Columns under Sculpted Gold Capitals (ref 12!)
-	# Standing at R = 9.75 m, rising 5.15 m to carry gilded pointed ring-arches whose crowns kiss the exact
-	# underside of the Upper Ring Gallery (Y = +16.65 m) with ZERO protrusion above the balcony rail!
+	# 8 Monumental Slender Veined Black Marble Columns under Sculpted Gold Capitals (ref 12!)
+	# TRUE STRUCTURAL CIRCULAR COLONNADE at R = 11.15 m carrying the inner ring beam of the Upper Ring Gallery!
+	# Columns rise cleanly from Y_PODIUM (+9.05) to capital abacus (+14.65 m), where full-span segmental
+	# alternating-voussoir arches (seated dead-center on EVERY capital!) and banded spandrel panels carry the
+	# continuous gilded gallery entablature at Y = +16.55..+17.05 m — ZERO floating hoops, ZERO sightline blockage!
 	var yd := Plan.Y_PODIUM
+	var y_gal := Plan.Y_GALLERY
 	var r_c := Plan.R_INNER_COLS
-	var h_col := 5.15
+	var h_col := 5.55  # 9.05 + 0.05 + 5.55 = 14.65 m capital abacus top!
+	var y_cap := yd + 0.05 + h_col
+	var y_beam_bot := y_gal - 0.44  # 16.61 m soffit of continuous circular gallery ring beam!
 
-	var blk_col := k.column("flute", h_col, 0.38, {"key": "blk.p", "base": "cal.p", "gold": "gilt", "bell": "gilt", "cap": 0.66, "name": "_rot_blk"})
+	var blk_col := k.column("flute", h_col, 0.36, {"key": "blk.p", "base": "cal.p", "gold": "gilt", "bell": "gilt", "cap": 0.68, "name": "_rot_blk"})
 	# Offset by PI/8 so South (+Z) and North (-Z) axes stay gloriously wide open!
 	var pts := Bd.ring(8, r_c, Vector2.ZERO, PI / 8.0)
 	for j in 8:
 		var p := pts[j]
 		var y_base := Plan.Y_POOL_FLOOR + 0.34
 		# Raised white & gold octagonal plinth seat under each black column
-		k.prism("cal.p", Bd.ring(8, 0.72, p, PI / 8.0), y_base, yd + 0.05)
+		k.prism("cal.p", Bd.ring(8, 0.68, p, PI / 8.0), y_base, yd + 0.05)
 		k.put(blk_col, Transform3D(Basis.IDENTITY, Vector3(p.x, yd + 0.05, p.y)))
+		# Solid impost block directly atop capital abacus receiving both adjacent arch springings cleanly!
+		k.prism("cal.p", Bd.ring(8, 0.56, p, PI / 8.0), y_cap - 0.06, y_cap + 0.14)
+		k.prism("gilt", Bd.ring(8, 0.60, p, PI / 8.0), y_cap + 0.12, y_cap + 0.20)
 
-		# Graceful pointed alternating-voussoir ring-arch spanning column-to-column tucked cleanly under Upper Gallery!
+		# Full-span structural segmental alternating-voussoir arch seated DEAD-CENTER on both column capitals!
 		var q := pts[(j + 1) % 8]
-		var L := p.distance_to(q)
-		var fr := Bd.wall_frame(p, q, Vector2.ZERO, yd)
+		var L := p.distance_to(q)  # ~8.53 m
+		var fr := Bd.wall_frame(p, q, Vector2.ZERO, 0.0)
+		var r_in := L * 0.5 - 0.34    # inner spring kisses the capital impost cleanly!
+		var r_out := r_in + 0.44      # extrados extends solidly over capital centerline
+		# Elliptical flattening y_scale so extrados crown reaches exactly y_beam_bot - 0.02 (16.59 m) — tucked flush under gallery beam!
+		var y_spr := y_cap + 0.14
+		var ys_arch := (y_beam_bot - 0.04 - y_spr) / r_out  # ~0.415 graceful segmental arch!
 		k.push(fr)
-		k.wedge_voussoirs(["cal.p", "blk.p"], L * 0.5, h_col - 0.10, L * 0.28, L * 0.33, 0.24, -0.24, 15, 0.12, "gilt")
+		k.wedge_voussoirs(["cal.p", "cal.p", "blk.p"], L * 0.5, y_spr, r_in, r_out, 0.28, -0.28, 19, 0.0, "gilt", 0, ys_arch)
+		# Solid banded spandrel masonry filling between arch extrados & continuous gallery ring beam!
+		k.arch_spandrels("band.fine", 0.0, L, L * 0.5, y_spr, y_beam_bot + 0.02, r_out - 0.02, 0.24, -0.24, 18, 0.0, ys_arch)
+		# Gilded circular medallion bosses centered in left & right arch spandrels
+		for sx_m: float in [0.14, 0.86]:
+			k.lathe_z("blk.p", Vector3(L * sx_m, y_beam_bot - 0.62, 0.25), 0.28, 0.04, 14)
+			k.lathe_z("gilt", Vector3(L * sx_m, y_beam_bot - 0.62, 0.28), 0.16, 0.03, 12)
 		k.pop()
+
+	# Continuous Circular Marble & Spun-Gold Gallery Ring Entablature carrying the Upper Ring Gallery cleanly 360 deg!
+	k.lathe("band.fine", PackedVector2Array([
+		Vector2(Plan.R_GALLERY_IN + 0.45, y_beam_bot), Vector2(Plan.R_GALLERY_IN, y_beam_bot),
+		Vector2(Plan.R_GALLERY_IN, y_gal), Vector2(Plan.R_GALLERY_IN + 0.45, y_gal)
+	]), 64, 0.0, TAU, true)
+	k.lathe("gilt", PackedVector2Array([
+		Vector2(Plan.R_GALLERY_IN + 0.05, y_beam_bot - 0.04), Vector2(Plan.R_GALLERY_IN - 0.08, y_beam_bot),
+		Vector2(Plan.R_GALLERY_IN - 0.08, y_beam_bot + 0.08), Vector2(Plan.R_GALLERY_IN + 0.02, y_beam_bot + 0.10)
+	]), 64, 0.0, TAU, true)
+	k.lathe("gilt", PackedVector2Array([
+		Vector2(Plan.R_GALLERY_IN + 0.05, y_gal - 0.08), Vector2(Plan.R_GALLERY_IN - 0.09, y_gal - 0.04),
+		Vector2(Plan.R_GALLERY_IN - 0.09, y_gal + 0.04), Vector2(Plan.R_GALLERY_IN + 0.05, y_gal + 0.04)
+	]), 64, 0.0, TAU, true)
 
 
 static func _build_rotunda_drums_and_windows(k: Bd) -> void:
@@ -498,8 +532,8 @@ static func _build_sweeping_stairs_and_gallery(k: Bd) -> void:
 	# East stair mirrors along the East arc from South-East (+56 deg) up to North-East (-34 deg)
 	var yd := Plan.Y_PODIUM
 	var y_gal := Plan.Y_GALLERY
-	var r_st_in := 11.75
-	var r_st_out := 14.35
+	var r_st_in := 11.85
+	var r_st_out := 14.38
 
 	# West sweeping stair (clockwise northward climb: 124 deg -> 214 deg, 90 deg arc, length ~20.5 m -> 21 deg comfortable rise!)
 	k.sweeping_stair(Vector2.ZERO, r_st_in, r_st_out, yd, y_gal, deg_to_rad(124.0), deg_to_rad(214.0), 44)
@@ -534,16 +568,18 @@ static func _build_sweeping_stairs_and_gallery(k: Bd) -> void:
 		k.quad("crazy", Vector3(pi0.x, y_gal, pi0.y), Vector3(po0.x, y_gal, po0.y), Vector3(po1.x, y_gal, po1.y), Vector3(pi1.x, y_gal, pi1.y), Vector3.UP)
 		# Underside gallery ceiling soffit (pierced white plaster arabesque tracery, ref 03!)
 		k.quad("tracery", Vector3(pi0.x, y_gal - 0.42, pi0.y), Vector3(pi1.x, y_gal - 0.42, pi1.y), Vector3(po1.x, y_gal - 0.42, po1.y), Vector3(po0.x, y_gal - 0.42, po0.y), Vector3.DOWN)
-		# Inner fascia edge facing the central rotunda well (banded white/black + spun-gold trim!)
-		var n_in := Vector3(-cos((a0 + a1) * 0.5), 0.0, -sin((a0 + a1) * 0.5))
-		k.quad("band.fine", Vector3(pi0.x, y_gal - 0.42, pi0.y), Vector3(pi1.x, y_gal - 0.42, pi1.y), Vector3(pi1.x, y_gal, pi1.y), Vector3(pi0.x, y_gal, pi0.y), n_in)
-		k.tube("gilt", PackedVector3Array([Vector3(pi0.x, y_gal, pi0.y), Vector3(pi1.x, y_gal, pi1.y)]), 0.036, 6)
-		k.tube("gilt", PackedVector3Array([Vector3(pi0.x, y_gal - 0.42, pi0.y), Vector3(pi1.x, y_gal - 0.42, pi1.y)]), 0.036, 6)
+		# (Inner fascia & gilt moldings are handled by the continuous 360-deg gallery ring entablature in _build_inner_black_columns -> zero Z-fighting!)
 
 		# Walkable floor collider for Upper Gallery
 		k.sol_floor(PackedVector2Array([pi0, po0, po1, pi1]), y_gal, 0.44)
 
-		# Carved White Marble Gallery Balustrade & Spun-Gold Handrail along inner edge (R = 11.55 m)
+	# Continuous 360-deg Carved White Marble Gallery Balustrade & Spun-Gold Handrail along inner edge (R = 11.17 m)
+	# Runs smoothly even across stairhead bays since sweeping stairs stay cleanly outside at R = 11.85..14.38 m!
+	for j in n_seg:
+		var a0 := TAU * float(j) / float(n_seg)
+		var a1 := TAU * float(j + 1) / float(n_seg)
+		var d0 := Vector2(cos(a0), sin(a0))
+		var d1 := Vector2(cos(a1), sin(a1))
 		var rb := Plan.R_GALLERY_IN + 0.12
 		var b0 := Vector3(d0.x * rb, y_gal, d0.y * rb)
 		var b1 := Vector3(d1.x * rb, y_gal, d1.y * rb)
@@ -688,28 +724,30 @@ static func _build_chandelier_and_furnishings(k: Bd) -> void:
 	var chand := k.chandelier_part(3.95, Plan.Y_OCULUS + 2.65 - 17.85)
 	k.put(chand, Transform3D(Basis.IDENTITY, Vector3(0.0, 17.85, 0.0)))
 
-	# 2. Four Sculptural Olive Trees in Stepped Black Marble Planters on the Rotunda Floor (ref 04!)
+	# 2. Four Airy Gnarled Olive / Courtyard Citrus Trees in Stepped Black Marble Planters (R = 8.45 m, cleanly inside the R = 11.15 m colonnade!)
 	var ptree := k.planter_tree_part("blk.p", 4.5, 42)
-	for a_deg: float in [42.0, 138.0, 222.0, 318.0]:
+	for a_deg: float in [45.0, 135.0, 225.0, 315.0]:
 		var a := deg_to_rad(a_deg)
-		k.put(ptree, Transform3D(Basis(Vector3.UP, a + 0.7), Vector3(cos(a) * 10.65, Plan.Y_POOL_FLOOR + 0.34, sin(a) * 10.65)))
+		k.put(ptree, Transform3D(Basis(Vector3.UP, a + 0.7), Vector3(cos(a) * 8.45, Plan.Y_POOL_FLOOR + 0.17, sin(a) * 8.45)))
 
 	# 3. Ground Floor Monolithic White Marble Feast Tables (ref 01) & Royal Divans (ref 10)
 	var tbl := k.feast_table(2.35, 1.02, 0.84, true)
 	var divan := k.royal_divan(2.55, 1.02, 0.50, "silk.wh", "silk.tq")
-	# Ground-level royal viewing divans facing the central pool on North & West/East bays
-	k.put(tbl, Transform3D(Basis.IDENTITY, Vector3(0.0, yd, -11.9)))
-	k.put(divan, Transform3D(Basis.IDENTITY, Vector3(0.0, yd, -13.3)))
+	var divan_go := k.royal_divan(2.35, 0.96, 0.48, "silk.wh", "silk.go")
+	# Ground-level royal viewing divans & banquet tables facing the central pool on North & West/East bays
+	k.put(tbl, Transform3D(Basis.IDENTITY, Vector3(0.0, yd, -12.1)))
+	k.put(divan, Transform3D(Basis.IDENTITY, Vector3(0.0, yd, -13.5)))
 	for sx: float in [-1.0, 1.0]:
 		k.put(tbl, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(sx * 7.85, Plan.Y_POOL_FLOOR + 0.17, 0.0)))
+		k.put(divan_go, Transform3D(Basis(Vector3.UP, sx * PI * 0.5), Vector3(sx * 9.35, Plan.Y_POOL_FLOOR + 0.17, 0.0)))
 
-	# 4. Upper Ring Gallery Royal Feast Tables, Divans & Electrified Gilt Torchères (Y = +17.05 m)!
-	for a_deg: float in [90.0, 45.0, 135.0, -90.0, -125.0, -55.0]:
+	# 4. Upper Ring Gallery Royal Feast Tables, Silk-Bolstered Divans & Electrified Gilt Torchères (Y = +17.05 m)!
+	for a_deg: float in [90.0, 60.0, 120.0, 30.0, 150.0, -90.0, -120.0, -60.0]:
 		var a := deg_to_rad(a_deg)
-		var pos_t := Vector3(cos(a) * 13.05, y_gal, sin(a) * 13.05)
+		var pos_t := Vector3(cos(a) * 12.75, y_gal, sin(a) * 12.75)
 		k.put(tbl, Transform3D(Basis(Vector3.UP, -a - PI * 0.5), pos_t))
-		var pos_d := Vector3(cos(a) * 14.05, y_gal, sin(a) * 14.05)
-		k.put(divan, Transform3D(Basis(Vector3.UP, -a - PI * 0.5), pos_d))
+		var pos_d := Vector3(cos(a) * 13.95, y_gal, sin(a) * 13.95)
+		k.put(divan if (int(absf(a_deg)) % 60 == 0) else divan_go, Transform3D(Basis(Vector3.UP, -a - PI * 0.5), pos_d))
 
 	# Upper Gallery Electrified Gold Lamp Standards between arched windows
 	var tor_nm := "gallery_torchere"

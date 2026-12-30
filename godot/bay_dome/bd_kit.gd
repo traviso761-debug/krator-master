@@ -46,15 +46,15 @@ func runner_strip(key: String, a: Vector2, b: Vector2, y: float, w: float) -> vo
 
 ## True trapezoidal radial wedge voussoirs in the current wall frame (x along wall, y up, z out).
 ## Draws an arched ring of `n_blocks` alternating keys (e.g. ["cal","cal","blk"] for 2:1 or ["cal","blk"] for checker)
-## with depth `depth` into -z, proud relief `proud` in +z, and thin spun-gold inner/outer rim fillets!
-func wedge_voussoirs(keys: Array, cx: float, y_spring: float, r_in: float, r_out: float, z_front: float, z_back: float, n_blocks: int, pointed := 0.14, gold := "gilt", phase := 0) -> void:
+## with depth z_front..z_back, optional elliptical flattening `y_scale`, and thin spun-gold inner/outer rim fillets!
+func wedge_voussoirs(keys: Array, cx: float, y_spring: float, r_in: float, r_out: float, z_front: float, z_back: float, n_blocks: int, pointed := 0.14, gold := "gilt", phase := 0, y_scale := 1.0) -> void:
 	for j in n_blocks:
 		var a0 := PI * float(j) / float(n_blocks)
 		var a1 := PI * float(j + 1) / float(n_blocks)
-		var p_in0 := _arch_pt(cx, y_spring, r_in, a0, pointed)
-		var p_in1 := _arch_pt(cx, y_spring, r_in, a1, pointed)
-		var p_out0 := _arch_pt(cx, y_spring, r_out, a0, pointed)
-		var p_out1 := _arch_pt(cx, y_spring, r_out, a1, pointed)
+		var p_in0 := _arch_pt(cx, y_spring, r_in, a0, pointed, y_scale)
+		var p_in1 := _arch_pt(cx, y_spring, r_in, a1, pointed, y_scale)
+		var p_out0 := _arch_pt(cx, y_spring, r_out, a0, pointed, y_scale)
+		var p_out1 := _arch_pt(cx, y_spring, r_out, a1, pointed, y_scale)
 		var key := str(keys[(j + phase) % keys.size()])
 		# Front face (+z)
 		quad(key, Vector3(p_in0.x, p_in0.y, z_front), Vector3(p_in1.x, p_in1.y, z_front), Vector3(p_out1.x, p_out1.y, z_front), Vector3(p_out0.x, p_out0.y, z_front), Vector3.BACK)
@@ -74,18 +74,37 @@ func wedge_voussoirs(keys: Array, cx: float, y_spring: float, r_in: float, r_out
 		var outer_pts := PackedVector3Array()
 		for j in n_blocks + 1:
 			var a := PI * float(j) / float(n_blocks)
-			var pi := _arch_pt(cx, y_spring, r_in - 0.012, a, pointed)
-			var po := _arch_pt(cx, y_spring, r_out + 0.012, a, pointed)
+			var pi := _arch_pt(cx, y_spring, r_in - 0.012, a, pointed, y_scale)
+			var po := _arch_pt(cx, y_spring, r_out + 0.012, a, pointed, y_scale)
 			inner_pts.append(Vector3(pi.x, pi.y, z_front + 0.015))
 			outer_pts.append(Vector3(po.x, po.y, z_front + 0.015))
 		tube(gold, inner_pts, 0.028, 6, true)
 		tube(gold, outer_pts, 0.032, 6, true)
 
 
-static func _arch_pt(cx: float, ys: float, r: float, a: float, pointed: float) -> Vector2:
-	# Smooth Persian pointed-arch lift near crown (a = PI/2); clamp sin(a) >= 0 to prevent float32 NaN at a=PI
+## Solid architectural masonry spandrels filling cleanly between an elliptical/pointed arch extrados
+## and a horizontal upper beam `y_top` so gallery & colonnade arcades carry load solidly with zero floating gaps!
+func arch_spandrels(key: String, x_left: float, x_right: float, cx: float, y_spring: float, y_top: float, r_out: float, z_front: float, z_back: float, n_seg := 16, pointed := 0.0, y_scale := 1.0) -> void:
+	for j in n_seg:
+		var a0 := PI * float(j) / float(n_seg)
+		var a1 := PI * float(j + 1) / float(n_seg)
+		var p0 := _arch_pt(cx, y_spring, r_out, a0, pointed, y_scale)
+		var p1 := _arch_pt(cx, y_spring, r_out, a1, pointed, y_scale)
+		var ya := minf(p0.y, y_top - 0.01)
+		var yb := minf(p1.y, y_top - 0.01)
+		quad(key, Vector3(p0.x, ya, z_front), Vector3(p1.x, yb, z_front), Vector3(p1.x, y_top, z_front), Vector3(p0.x, y_top, z_front), Vector3.BACK)
+		quad(key, Vector3(p1.x, yb, z_back), Vector3(p0.x, ya, z_back), Vector3(p0.x, y_top, z_back), Vector3(p1.x, y_top, z_back), Vector3.FORWARD)
+	# Haunch piers from x_left -> cx - r_out and cx + r_out -> x_right
+	if cx - r_out > x_left + 0.02:
+		bx(key, x_left, y_spring, z_back, cx - r_out + 0.02, y_top, z_front)
+	if x_right > cx + r_out + 0.02:
+		bx(key, cx + r_out - 0.02, y_spring, z_back, x_right, y_top, z_front)
+
+
+static func _arch_pt(cx: float, ys: float, r: float, a: float, pointed: float, y_scale := 1.0) -> Vector2:
+	# Smooth Persian pointed-arch / elliptical lift; clamp sin(a) >= 0 to prevent float32 NaN at a=PI
 	var s := maxf(0.0, sin(a))
-	var lift := 1.0 + pointed * pow(s, 1.6)
+	var lift := (1.0 + pointed * pow(s, 1.6)) * y_scale
 	return Vector2(cx - cos(a) * r, ys + s * r * lift)
 
 
@@ -314,12 +333,30 @@ func feast_table(w := 2.4, d := 1.05, h := 0.86, dressed := true) -> String:
 		p.bx("blk.p", lx - 0.24, 0.0, -hd * 0.72, lx + 0.24, 0.10, hd * 0.72, 0.01)
 		p.bx("cal", lx - 0.18, 0.10, -hd * 0.58, lx + 0.18, h - 0.16, hd * 0.58, 0.015)
 	if dressed:
-		# Black lacquer centerpiece tray + gilded goblets + celadon fruit bowls
-		p.bx("lacq.k", -0.58, h, -0.34, 0.58, h + 0.045, 0.34, 0.008)
-		p.bx("gilt", -0.60, h + 0.03, -0.36, 0.60, h + 0.055, 0.36, 0.004)
-		p.lathe_at("celadon", Vector2(0.0, 0.0), PackedVector2Array([Vector2(0.0, h + 0.045), Vector2(0.14, h + 0.05), Vector2(0.24, h + 0.18), Vector2(0.22, h + 0.20), Vector2(0.0, h + 0.12)]), 16)
-		for gx: float in [-0.38, 0.38, -0.82, 0.82]:
-			p.lathe_at("gilt", Vector2(gx, 0.18 if gx > 0.0 else -0.18), PackedVector2Array([Vector2(0.0, h), Vector2(0.055, h + 0.01), Vector2(0.02, h + 0.09), Vector2(0.065, h + 0.20), Vector2(0.055, h + 0.21), Vector2(0.0, h + 0.14)]), 12)
+		# Black lacquer centerpiece tray + gilded banquet platters + chased copper/gold wine ewer + jewel fruit bowl + goblets
+		var tw := minf(0.62, hw * 0.65)
+		p.bx("lacq.k", -tw, h, -0.34, tw, h + 0.042, 0.34, 0.008)
+		p.bx("gilt", -tw - 0.02, h + 0.026, -0.36, tw + 0.02, h + 0.052, 0.36, 0.004)
+		# Central celadon fruit bowl heaped with ruby pomegranates & golden figs/dates
+		p.lathe_at("celadon", Vector2(0.0, 0.0), PackedVector2Array([Vector2(0.0, h + 0.042), Vector2(0.14, h + 0.05), Vector2(0.26, h + 0.17), Vector2(0.24, h + 0.19), Vector2(0.0, h + 0.11)]), 16)
+		for fi in 6:
+			var fa := TAU * float(fi) / 6.0
+			p.ball("fruit.ruby" if fi % 2 == 0 else "fruit.gold", Vector3(cos(fa) * 0.11, h + 0.19 + (0.04 if fi % 3 == 0 else 0.0), sin(fa) * 0.11), 0.055, 8)
+		p.ball("fruit.ruby", Vector3(0.0, h + 0.24, 0.0), 0.06, 8)
+		# Tall hammered gilt wine ewer beside platter
+		if hw > 0.85:
+			p.lathe_at("gilt", Vector2(-tw * 0.66, -0.06), PackedVector2Array([
+				Vector2(0.0, h + 0.042), Vector2(0.08, h + 0.05), Vector2(0.11, h + 0.18),
+				Vector2(0.05, h + 0.30), Vector2(0.07, h + 0.38), Vector2(0.04, h + 0.40)
+			]), 12)
+			# Gleaming silver low sweetmeat platter on opposite side
+			p.lathe_at("silver", Vector2(tw * 0.68, 0.04), PackedVector2Array([
+				Vector2(0.0, h + 0.042), Vector2(0.18, h + 0.052), Vector2(0.22, h + 0.085), Vector2(0.0, h + 0.065)
+			]), 14)
+		# Chased golden goblets along guest places
+		var g_xs := [-0.36, 0.36] if hw < 0.85 else [-0.88, -0.42, 0.42, 0.88]
+		for gx: float in g_xs:
+			p.lathe_at("gilt", Vector2(gx, 0.20 if gx > 0.0 else -0.20), PackedVector2Array([Vector2(0.0, h), Vector2(0.055, h + 0.01), Vector2(0.02, h + 0.09), Vector2(0.065, h + 0.20), Vector2(0.055, h + 0.21), Vector2(0.0, h + 0.14)]), 12)
 	p.sol_box(-hw, 0.0, -hd, hw, h, hd)
 	return nm
 
@@ -363,36 +400,57 @@ func planter_tree_part(planter_key := "blk.p", tree_h := 4.4, seed_val := 11) ->
 	p.lathe("gilt", PackedVector2Array([Vector2(0.85, 0.65), Vector2(0.88, 0.68), Vector2(0.82, 0.71)]), 28)
 	p.flat("soil.p", ring(20, 0.75), 0.60, true)
 
-	# Sculptural gnarled twisting multi-stem trunk + branching limbs
+	# Sculptural gnarled twisting olive / courtyard citrus trunk + open visible multi-forked branches!
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_val
 	var stem_pts := PackedVector3Array()
 	var stem_r := []
 	for j in 9:
 		var t := float(j) / 8.0
-		var ang := t * 2.4 + float(seed_val) * 0.7
-		var lean := sin(t * PI) * 0.34
-		stem_pts.append(Vector3(cos(ang) * lean, 0.55 + t * (tree_h * 0.62), sin(ang) * lean))
-		stem_r.append(lerpf(0.22, 0.075, t))
+		var ang := t * 2.1 + float(seed_val) * 0.7
+		var lean := sin(t * PI) * 0.28
+		stem_pts.append(Vector3(cos(ang) * lean, 0.54 + t * (tree_h * 0.54), sin(ang) * lean))
+		stem_r.append(lerpf(0.20, 0.078, t))
 	p.tube("bark.ol", stem_pts, stem_r, 8, true)
 
-	# 5 radiating upper limbs carrying layered organic matte olive/fig foliage crowns
+	# 5 primary gnarled limbs forking into secondary twigs so twisting interior architecture breathes cleanly through the crown!
 	var top_p := stem_pts[stem_pts.size() - 1]
 	for b in 5:
-		var ba := TAU * float(b) / 5.0 + float(seed_val) * 0.4
-		var br_len := rng.randf_range(0.95, 1.45)
-		var br_h := rng.randf_range(0.75, 1.35)
-		var mid_p := top_p + Vector3(cos(ba) * br_len * 0.52, br_h * 0.55, sin(ba) * br_len * 0.52)
-		var tip_p := top_p + Vector3(cos(ba) * br_len, br_h, sin(ba) * br_len)
-		p.tube("bark.ol", PackedVector3Array([top_p - Vector3(0.0, 0.35, 0.0), mid_p, tip_p]), [0.09, 0.055, 0.025], 6, true)
-		# Multi-lobe asymmetric cloud foliage clusters (matte roughness >= 0.80, zero plastic!)
-		for c in 4:
-			var ca := ba + float(c) * 1.55
-			var off := Vector3(cos(ca) * 0.42, rng.randf_range(-0.14, 0.28), sin(ca) * 0.42)
-			var cr := rng.randf_range(0.46, 0.76)
-			p.ball("fol.ol", tip_p + off, cr, 10, rng.randf_range(0.58, 0.78))
-	# Central crown crest
-	p.ball("fol.ol", top_p + Vector3(0.0, 1.15, 0.0), 0.92, 12, 0.64)
+		var ba := TAU * float(b) / 5.0 + float(seed_val) * 0.4 + rng.randf_range(-0.18, 0.18)
+		var br_len := rng.randf_range(0.95, 1.55)
+		var br_h := rng.randf_range(0.70, 1.35)
+		var start_p := stem_pts[mini(stem_pts.size() - 1, 5 + (b % 3))]
+		var mid_p := start_p + Vector3(cos(ba) * br_len * 0.55, br_h * 0.58, sin(ba) * br_len * 0.55)
+		var tip_p := start_p + Vector3(cos(ba) * br_len, br_h, sin(ba) * br_len)
+		p.tube("bark.ol", PackedVector3Array([start_p, mid_p, tip_p]), [0.085, 0.052, 0.022], 6, true)
+
+		# Two secondary forked twigs per primary limb
+		for sub in 2:
+			var sa := ba + (0.55 if sub == 0 else -0.52)
+			var twig_tip := mid_p + Vector3(cos(sa) * 0.78, rng.randf_range(0.42, 0.82), sin(sa) * 0.78)
+			p.tube("bark.ol", PackedVector3Array([mid_p, twig_tip]), [0.044, 0.018], 5, true)
+			# Airy small irregular silver-green & sunlit-sage leaf tufts (spaced so branches read through!)
+			for c in 3:
+				var ca := sa + float(c) * 2.1 + rng.randf_range(-0.2, 0.2)
+				var off := Vector3(cos(ca) * rng.randf_range(0.18, 0.36), rng.randf_range(-0.08, 0.24), sin(ca) * rng.randf_range(0.18, 0.36))
+				var cr := rng.randf_range(0.24, 0.38)
+				var fk := "fol.ol.lt" if ((b + sub + c) % 2 == 0) else "fol.ol"
+				p.ball(fk, twig_tip + off, cr, 8, rng.randf_range(0.54, 0.78))
+		# Outer limb tip airy tufts + delicate courtyard blossom / golden citrus notes
+		for c in 3:
+			var ca := ba + float(c) * 2.05
+			var off := Vector3(cos(ca) * 0.30, rng.randf_range(-0.06, 0.22), sin(ca) * 0.30)
+			var cr := rng.randf_range(0.26, 0.42)
+			var fk := "fol.ol.lt" if (c == 0) else "fol.ol"
+			p.ball(fk, tip_p + off, cr, 8, rng.randf_range(0.52, 0.74))
+		# Subtle golden citrus / ivory blossom tucked in the foliage
+		p.ball("fol.citrus" if b % 2 == 0 else "fol.flw", tip_p + Vector3(0.12, -0.06, 0.08), 0.075, 6)
+
+	# Open airy upper central crown (3 small staggered puffs, zero heavy mushroom cap!)
+	for u in 3:
+		var ua := TAU * float(u) / 3.0 + float(seed_val)
+		var up := top_p + Vector3(cos(ua) * 0.42, 1.05 + float(u) * 0.16, sin(ua) * 0.42)
+		p.ball("fol.ol.lt" if u == 0 else "fol.ol", up, rng.randf_range(0.32, 0.44), 8, 0.62)
 	p.sol_cyl(Vector3.ZERO, 1.05, 2.2)
 	return nm
 

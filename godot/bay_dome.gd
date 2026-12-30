@@ -43,15 +43,9 @@ func _ready() -> void:
 	mats = BdMats.new()
 	mats.prepare_all()
 
-	# 2. Build sculpted Bay Islet + Lake Erehwon caldera basin terrain heightfield
-	build_heightfield_terrain(193, 8.0, Callable(Plan, "islet_height"), "xanadu", Plan.Y_LAKE, {
-		"verdure": 0.64,
-		"desert_variety": 0.14,
-		"slope_soft": 3.4,
-		"ground_tint": Vector3(0.84, 0.90, 0.80),
-		"wet_color": Vector3(0.06, 0.18, 0.16),
-		"wet_mix": 0.62,
-	})
+	# 2. Build sculpted Bay Islet + Lake Erehwon caldera basin physics heightfield + adaptive high-res triplanar PBR terrain mesh!
+	build_heightfield_terrain(193, 8.0, Callable(Plan, "islet_height"), "xanadu", Plan.Y_LAKE, {})
+	_upgrade_terrain_mesh_and_shader()
 
 	# 3. Build expansive reflective Lake Erehwon water plane with Sierra SSR + shore foam + clear shallows
 	var lake_mi := add_water_plane("LakeErehwon", Vector3(0.0, Plan.Y_LAKE, 0.0), Vector2(1800.0, 1800.0), Vector3(0.012, 0.058, 0.088), 0.042)
@@ -121,10 +115,70 @@ func _ready() -> void:
 	# 6. Player Walker, Camera, HUD, and Initial Sky-Coupled Night Sync
 	_setup_player_and_camera()
 	_setup_standard_hud(Plan.hud_pois())
+	if ui != null and ui.show_pill != null and (_cli_hide_ui or not _batch_jobs.is_empty() or _shot_path != ""):
+		ui.show_pill.visible = false
 	_sync_electrification(true)
 	_apply_cli_view_or_batch(Vector2(0.0, 69.0), 0.0)
 	if walk_mode and _cli_walk.x == INF:
 		_place_walker(0.0, 69.0, Plan.Y_GHAT + 0.12)
+
+
+## Replace coarse 8 m visual heightfield with an adaptive-warped 169x169 mesh (~1.4 m crisp resolution on Bay Islet,
+## stretching smoothly to +-960 m across the craggy Lake Erehwon caldera!) shaded by our multi-layer triplanar PBR shader.
+func _upgrade_terrain_mesh_and_shader() -> void:
+	var tm := terrain_root.get_node_or_null("TerrainMesh") as MeshInstance3D
+	if tm == null:
+		return
+	var n := 169
+	var coords := PackedFloat32Array()
+	coords.resize(n)
+	for i in n:
+		var u := lerpf(-1.0, 1.0, float(i) / float(n - 1))
+		# Cubic warp packs ~1.4 m vertices densely across Bay Islet (|x| < 75 m) while covering +-960 m caldera!
+		coords[i] = 95.0 * u + 865.0 * u * u * u
+
+	var hs := PackedFloat32Array()
+	hs.resize(n * n)
+	for j in n:
+		var z := coords[j]
+		for i in n:
+			hs[j * n + i] = Plan.islet_height(coords[i], z)
+
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var I := PackedInt32Array()
+	V.resize(n * n)
+	N.resize(n * n)
+	for j in n:
+		var z := coords[j]
+		var jm := maxi(0, j - 1)
+		var jp := mini(n - 1, j + 1)
+		var dz := maxf(0.25, coords[jp] - coords[jm])
+		for i in n:
+			var idx := j * n + i
+			var x := coords[i]
+			var im := maxi(0, i - 1)
+			var ip := mini(n - 1, i + 1)
+			var dx := maxf(0.25, coords[ip] - coords[im])
+			V[idx] = Vector3(x, hs[idx], z)
+			var dhx := (hs[j * n + ip] - hs[j * n + im]) / dx
+			var dhz := (hs[jp * n + i] - hs[jm * n + i]) / dz
+			N[idx] = Vector3(-dhx, 1.0, -dhz).normalized()
+
+	for j in n - 1:
+		for i in n - 1:
+			var a := j * n + i
+			I.append_array([a, a + 1, a + n, a + 1, a + n + 1, a + n])
+
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_INDEX] = I
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	tm.mesh = am
+	tm.material_override = mats.mat("terrain.islet")
 
 
 func _tune_atmosphere() -> void:
@@ -174,16 +228,32 @@ func _sync_electrification(force := false) -> void:
 	var nw := get_night_weight()
 	if not force and absf(nw - _last_night_w) < 0.002:
 		return
+	var big_jump := _last_night_w < 0.0 or absf(nw - _last_night_w) > 0.25
 	_last_night_w = nw
 	if mats != null:
 		mats.set_night(nw)
 	if lights != null:
 		lights.update_night(nw)
+		if big_jump:
+			lights.rebake_probes()
 	if sky != null and sky.env != null:
 		sky.env.volumetric_fog_emission_energy = 0.0
-		# Keep night sky crisp dark sapphire-indigo so the electrified Pleasure Dome blazes against dark Lake Erehwon
-		sky.env.glow_intensity = lerpf(0.28, 0.44, nw)
-		sky.env.glow_bloom = lerpf(0.04, 0.09, nw)
+		# Crisp cool sunlit ivory by day; dazzling electrified jewel against dark sapphire Lake Erehwon at night!
+		sky.env.glow_intensity = lerpf(0.20, 0.34, nw)
+		sky.env.glow_bloom = lerpf(0.02, 0.055, nw)
+
+
+## Override xa_scene_base._next_batch_job to hide the "UI (H)" pill cleanly (matching esper.gd!)
+## and immediately sync electrification + trigger ReflectionProbe refresh on frame 0 of each batch shot!
+func _next_batch_job() -> void:
+	super()
+	if _batch_i >= 0 and _batch_i < _batch_jobs.size():
+		var j: Dictionary = _batch_jobs[_batch_i]
+		if ui != null and ui.show_pill != null:
+			ui.show_pill.visible = not bool(j.get("hide_ui", true))
+		_sync_electrification(true)
+		if lights != null:
+			lights.rebake_probes()
 
 
 func _on_batch_hook(job: Dictionary) -> void:
@@ -231,6 +301,12 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	_time_acc += dt
 	_sync_electrification(false)
+	if lights != null:
+		lights.tick_probes()
+	# Keep "UI (H)" pill strictly hidden during batch captures when hide_ui is active
+	if _batch_i >= 0 and _batch_i < _batch_jobs.size() and ui != null and ui.show_pill != null:
+		if bool((_batch_jobs[_batch_i] as Dictionary).get("hide_ui", true)):
+			ui.show_pill.visible = false
 
 	# Gentle Lake Erehwon swell bobbing on Sultan's Royal Barge
 	if _barge != null:

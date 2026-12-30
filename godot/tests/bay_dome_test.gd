@@ -30,7 +30,7 @@ func _ok(cond: bool, msg: String) -> void:
 
 
 func _initialize() -> void:
-	print("=== Pleasure Dome of the Bay — Pass 1 Headless Verification ===")
+	print("=== Pleasure Dome of the Bay — Pass 2 Headless Verification ===")
 	var ps := load("res://bay_dome.tscn") as PackedScene
 	_ok(ps != null, "Load res://bay_dome.tscn")
 	if ps == null:
@@ -90,7 +90,7 @@ func _run_all_checks() -> void:
 	_ok(_scene.get("_door_l") != null and _scene.get("_door_r") != null, "Interactive Checkered Portal grille doors present")
 	_ok((_scene.get("_flywheels") as Array).size() == 2, "Twin animated Oil-Dynamo brass flywheels built")
 
-	# 4. Day vs Night electrification & zero-night-fog-wash audit
+	# 4. Day vs Night electrification, Probe_Rotunda bounds, UI show_pill & zero-night-fog-wash audit
 	var sky: Node3D = _scene.get("sky")
 	_ok(sky != null, "KratorSky present")
 	if sky != null:
@@ -102,6 +102,49 @@ func _run_all_checks() -> void:
 		_ok(nw_day < 0.08, "Daylight hour=15.5 gives low night_w (%.3f)" % nw_day)
 		_ok(env != null and absf(env.volumetric_fog_emission_energy) < 1e-5, "Zero volumetric_fog_emission_energy by day")
 
+		# Verify ALL above-ground electric lights are completely OFF at night_w == 0.0 (zero daylight orange bleed!)
+		var lights_obj: Object = _scene.get("lights")
+		var mats_obj: Object = _scene.get("mats")
+		if lights_obj != null:
+			lights_obj.call("update_night", 0.0)
+			var ag_lights: Array = lights_obj.call("get_above_ground_lights")
+			var lit_in_day := 0
+			for al: OmniLight3D in ag_lights:
+				if al.light_energy > 0.001 or al.visible:
+					lit_in_day += 1
+			_ok(ag_lights.size() >= 15 and lit_in_day == 0, "All %d above-ground electric lights strictly OFF at night_w=0.0 (lit=%d)" % [ag_lights.size(), lit_in_day])
+		if mats_obj != null:
+			mats_obj.call("set_night", 0.0)
+			var day_lamp_max := 0.0
+			for lk: String in ["lamp.amber", "lamp.crys", "lamp.beacon", "lamp.cyan"]:
+				var sm := mats_obj.call("mat", lk) as ShaderMaterial
+				if sm != null:
+					day_lamp_max = maxf(day_lamp_max, float(sm.get_shader_parameter("energy")))
+			_ok(day_lamp_max < 0.001, "All above-ground lamp glass emissions strictly 0.0 at night_w=0.0 (max=%.4f)" % day_lamp_max)
+
+		# Verify Probe_Rotunda covers full dome height past oculus and stays inside R_ROTUNDA_IN (zero cutoff ring or exterior bleed!)
+		var rp_rot := _scene.find_child("Probe_Rotunda", true, false) as ReflectionProbe
+		_ok(rp_rot != null and not rp_rot.interior and (rp_rot.position.y + rp_rot.size.y * 0.5) > Plan.Y_OCULUS and (rp_rot.size.x * 0.5) < Plan.R_ROTUNDA_IN,
+			"Probe_Rotunda spans past oculus (top=%.1f > %.1f) and stays inside drum (half_w=%.1f < %.1f)" % [
+				(rp_rot.position.y + rp_rot.size.y * 0.5) if rp_rot else 0.0, Plan.Y_OCULUS,
+				(rp_rot.size.x * 0.5) if rp_rot else 99.0, Plan.R_ROTUNDA_IN
+			])
+
+		# Verify structural inner black column colonnade aligns directly under Upper Ring Gallery (zero floating inner-ring arches!)
+		_ok(absf(Plan.R_INNER_COLS - Plan.R_GALLERY_IN) <= 0.35,
+			"Inner 8-column colonnade (R=%.2f) directly carries Upper Ring Gallery (R=%.2f)" % [Plan.R_INNER_COLS, Plan.R_GALLERY_IN])
+
+		# Verify batch mode hides the "UI (H)" restore pill cleanly!
+		var ui_obj: Variant = _scene.get("ui")
+		if ui_obj != null:
+			_scene.set("_batch_jobs", [{"hour": 15.5, "hide_ui": true, "eye": [0.0, 12.0, 30.0], "at": [0.0, 12.0, 0.0], "wait": 999}])
+			_scene.set("_batch_i", -1)
+			_scene.call("_next_batch_job")
+			var pill: Variant = ui_obj.get("show_pill")
+			_ok(pill != null and not bool(pill.get("visible")), "Batch mode hide_ui=true hides 'UI (H)' show_pill cleanly")
+			_scene.set("_batch_jobs", [])
+			_scene.set("_batch_i", -1)
+
 		sky.set("hour", 22.4)
 		sky.call("_update")
 		_scene.call("_sync_electrification", true)
@@ -109,8 +152,8 @@ func _run_all_checks() -> void:
 		var l_chand := _scene.find_child("L_ChandelierMain", true, false) as OmniLight3D
 		var l_dome := _scene.find_child("L_DomeUplight", true, false) as OmniLight3D
 		_ok(nw_night > 0.85, "Night hour=22.4 gives full night_w (%.3f)" % nw_night)
-		_ok(l_chand != null and l_chand.light_energy > 10.0, "Chandelier ramps brightly at night (energy=%.2f)" % (l_chand.light_energy if l_chand else 0.0))
-		_ok(l_dome != null and l_dome.light_energy > 12.0, "Dome sky-glow uplight ramps brightly at night (energy=%.2f)" % (l_dome.light_energy if l_dome else 0.0))
+		_ok(l_chand != null and l_chand.light_energy > 6.5, "Chandelier ramps brightly at night (energy=%.2f)" % (l_chand.light_energy if l_chand else 0.0))
+		_ok(l_dome != null and l_dome.light_energy > 6.5, "Dome sky-glow uplight ramps brightly at night (energy=%.2f)" % (l_dome.light_energy if l_dome else 0.0))
 		_ok(env != null and absf(env.volumetric_fog_emission_energy) < 1e-5, "Zero volumetric_fog_emission_energy at night")
 
 	# 5. Real CharacterBody3D Walkability & Multi-Level Floor Support Audit

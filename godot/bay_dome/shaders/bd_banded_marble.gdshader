@@ -59,9 +59,9 @@ void fragment() {
 	vec3 nb = texture(nrm_b, uv * 1.08 + shift.yx).rgb;
 	float rb = texture(rgh_b, uv * 1.08 + shift.yx).r;
 
-	// Lift Calacatta cleanly warm-luminous ivory; keep Nero deep rich obsidian-veined black
-	aw = mix(vec3(dot(aw, vec3(0.3, 0.59, 0.11))), aw, 0.55) * vec3(1.04, 1.02, 0.98);
-	ab = ab * vec3(0.72, 0.74, 0.78);
+	// Lift Calacatta cleanly sun-bleached cool ivory-white; keep Nero deep rich obsidian-veined black
+	aw = mix(vec3(dot(aw, vec3(0.3, 0.59, 0.11))), aw, 0.48) * vec3(1.01, 1.01, 1.02);
+	ab = ab * vec3(0.70, 0.72, 0.76);
 
 	vec3 stone_a = mix(aw, ab, is_black);
 	vec3 stone_n = mix(nw, nb, is_black);

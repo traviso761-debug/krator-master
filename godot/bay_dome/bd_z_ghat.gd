@@ -299,52 +299,100 @@ static func _build_sultans_barge(parent: Node3D, mats: Object) -> Node3D:
 			gun.append(Vector3(sx * (hw + 0.04), 0.96 + sheer, z))
 		bk.tube("gilt", gun, 0.065, 6, true)
 
-	# Sweeping gilded prow & stern swan-neck finials + glowing prow lanterns!
+	# Sweeping gilded prow & stern swan-neck finials with decorative filigree volutes & glowing lanterns!
 	for sz: float in [-1.0, 1.0]:
 		var stem := PackedVector3Array([
-			Vector3(0.0, 0.85, sz * 10.3),
-			Vector3(0.0, 1.85, sz * 11.4),
-			Vector3(0.0, 3.05, sz * 11.9),
-			Vector3(0.0, 3.65, sz * 11.2),
+			Vector3(0.0, 0.85, sz * 10.2),
+			Vector3(0.0, 1.95, sz * 11.45),
+			Vector3(0.0, 3.25, sz * 12.05),
+			Vector3(0.0, 3.92, sz * 11.25),
+			Vector3(0.0, 3.55, sz * 10.72),
 		])
-		bk.tube("gilt", stem, [0.16, 0.12, 0.08, 0.05], 8, true)
-		bk.ball("lamp.beacon", Vector3(0.0, 3.05, sz * 12.15), 0.24, 10, 1.35)
+		bk.tube("gilt", stem, [0.18, 0.13, 0.09, 0.055, 0.038], 8, true)
+		# Carved lotus crest collar & twin side filigree scroll volutes embracing the prow/stern!
+		bk.ball("gilt", Vector3(0.0, 2.38, sz * 11.65), 0.22, 10)
+		for sx_v: float in [-1.0, 1.0]:
+			bk.tube("gilt", PackedVector3Array([
+				Vector3(sx_v * 0.62, 1.12, sz * 9.55),
+				Vector3(sx_v * 0.34, 1.78, sz * 10.65),
+				Vector3(sx_v * 0.12, 2.55, sz * 11.35),
+			]), [0.055, 0.042, 0.025], 6, true)
+		bk.tube("gilt", PackedVector3Array([Vector3(0.0, 3.45, sz * 11.95), Vector3(0.0, 3.12, sz * 12.18)]), 0.022, 6)
+		bk.ball("lamp.beacon", Vector3(0.0, 2.94, sz * 12.22), 0.24, 10, 1.35)
 
-	# Main white-and-black inlaid deck + gilded balustrade
+	# Main white-and-black inlaid deck, fore/aft gilded deck balustrades & royal brocade carpet!
 	var deck := PackedVector2Array()
 	for j in 24:
 		var a := TAU * float(j) / 24.0
 		deck.append(Vector2(cos(a) * 2.42, sin(a) * 9.5))
 	bk.flat("cal.p", deck, 0.82, true)
 	bk.runner_strip("runner", Vector2(0.0, -7.2), Vector2(0.0, 7.2), 0.84, 1.85)
+	bk.flat("rug.court", Bd.rect2(-1.75, -3.75, 1.75, 3.75), 0.855, true)
 
-	# Royal Turquoise-and-Gold Baldachin Pavilion Canopy amidships (z = -4.2..+4.2)
+	# Royal Turquoise-and-Gold Baldachin Pavilion Canopy amidships (z = -4.2..+4.2) with scalloped silk fringe,
+	# hanging gold tassels & 4 warm glowing corner canopy lanterns!
 	for sx: float in [-1.0, 1.0]:
 		for zz: float in [-4.0, -1.35, 1.35, 4.0]:
-			bk.tube("gilt", PackedVector3Array([Vector3(sx * 1.95, 0.82, zz), Vector3(sx * 1.95, 3.45, zz)]), 0.065, 8)
-			bk.ball("gilt", Vector3(sx * 1.95, 3.50, zz), 0.11, 8)
-	# Sweeping silk & turquoise vaulted roof canopy
-	var roof_poly := Bd.rect2(-2.15, -4.35, 2.15, 4.35)
-	bk.tent(["silk.tq", "silk.wh"], roof_poly, 3.42, Vector2.ZERO, 1.35, 0.18, 2, 0.12)
-	bk.ball("gilt", Vector3(0.0, 4.88, 0.0), 0.22, 10)
-	bk.tube("gilt", PackedVector3Array([Vector3(0.0, 4.72, 0.0), Vector3(0.0, 5.55, 0.0)]), [0.05, 0.012], 6)
-	# Hanging golden barge cabin lantern
-	bk.tube("gilt", PackedVector3Array([Vector3(0.0, 4.60, 0.0), Vector3(0.0, 3.15, 0.0)]), 0.025, 6)
-	bk.ball("lamp.amber", Vector3(0.0, 2.95, 0.0), 0.22, 10, 1.25)
+			bk.tube("gilt", PackedVector3Array([Vector3(sx * 1.95, 0.82, zz), Vector3(sx * 1.95, 3.48, zz)]), 0.068, 8)
+			bk.ball("gilt", Vector3(sx * 1.95, 3.54, zz), 0.12, 8)
+		# Warm glowing corner canopy lanterns suspended from the 4 outer baldachin corner brackets!
+		for cz: float in [-4.0, 4.0]:
+			var lp := Vector3(sx * 2.22, 3.38, cz + (0.24 if cz > 0.0 else -0.24))
+			bk.tube("gilt", PackedVector3Array([Vector3(sx * 1.95, 3.42, cz), lp, lp - Vector3(0.0, 0.34, 0.0)]), 0.022, 6, true)
+			bk.ball("lamp.amber", lp - Vector3(0.0, 0.48, 0.0), 0.15, 10, 1.35)
 
-	# Cushioned royal divan & lacquered table under the canopy
-	bk.put(bk.royal_divan(2.2, 1.0, 0.50, "silk.wh", "silk.go"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-0.85, 0.82, 0.0)))
-	bk.put(bk.feast_table(1.5, 0.85, 0.62, true), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.45, 0.82, 0.0)))
+	# Sweeping silk & turquoise vaulted roof canopy + golden silk valance pelmet & hanging gold tassels!
+	var roof_poly := Bd.rect2(-2.18, -4.38, 2.18, 4.38)
+	bk.tent(["silk.tq", "silk.wh"], roof_poly, 3.42, Vector2.ZERO, 1.38, 0.18, 2, 0.12)
+	# Golden brocade valance apron running along all 4 eaves + 36 hanging spun-gold silk fringe tassels!
+	for sx: float in [-1.0, 1.0]:
+		bk.bx("silk.go", sx * 2.14 - 0.04, 3.12, -4.38, sx * 2.14 + 0.04, 3.44, 4.38)
+		for ti in 13:
+			var tz := lerpf(-4.15, 4.15, float(ti) / 12.0)
+			bk.tube("gilt", PackedVector3Array([Vector3(sx * 2.15, 3.12, tz), Vector3(sx * 2.15, 2.84, tz)]), [0.028, 0.014], 5)
+			bk.ball("gilt", Vector3(sx * 2.15, 2.81, tz), 0.042, 6)
+	for sz: float in [-1.0, 1.0]:
+		bk.bx("silk.go", -2.18, 3.12, sz * 4.34 - 0.04, 2.18, 3.44, sz * 4.34 + 0.04)
+		for ti in 7:
+			var tx := lerpf(-1.85, 1.85, float(ti) / 6.0)
+			bk.tube("gilt", PackedVector3Array([Vector3(tx, 3.12, sz * 4.35), Vector3(tx, 2.84, sz * 4.35)]), [0.028, 0.014], 5)
+			bk.ball("gilt", Vector3(tx, 2.81, sz * 4.35), 0.042, 6)
+	bk.ball("gilt", Vector3(0.0, 4.92, 0.0), 0.24, 10)
+	bk.tube("gilt", PackedVector3Array([Vector3(0.0, 4.74, 0.0), Vector3(0.0, 5.65, 0.0)]), [0.055, 0.012], 6)
+	# Hanging golden barge cabin chandelier lantern
+	bk.tube("gilt", PackedVector3Array([Vector3(0.0, 4.62, 0.0), Vector3(0.0, 3.12, 0.0)]), 0.025, 6)
+	bk.ball("lamp.amber", Vector3(0.0, 2.92, 0.0), 0.22, 10, 1.25)
 
-	# Six pairs of gilded ceremonial oars stowed along hull flanks
+	# Tiered Cushioned Royal Stern Dais + Imperial Silk Throne Divan & Banquet Table under the Canopy!
+	bk.bx("lacq.k", -1.68, 0.82, -3.55, 1.68, 1.04, -0.55, 0.012)
+	bk.bx("gilt", -1.70, 1.02, -3.57, 1.70, 1.06, -0.53)
+	bk.bx("lacq.r", -1.42, 1.04, -3.35, 1.42, 1.22, -1.15, 0.012)
+	bk.bx("gilt", -1.44, 1.20, -3.37, 1.44, 1.24, -1.13)
+	bk.put(bk.royal_divan(2.3, 1.05, 0.52, "velv.cr", "silk.go"), Transform3D(Basis.IDENTITY, Vector3(0.0, 1.22, -2.35)))
+	bk.put(bk.royal_divan(2.0, 0.88, 0.46, "silk.wh", "silk.tq"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-1.15, 0.84, 1.55)))
+	bk.put(bk.feast_table(1.65, 0.88, 0.62, true), Transform3D(Basis.IDENTITY, Vector3(0.15, 0.84, 0.75)))
+
+	# Six pairs of angled ceremonial gilded oars with sculpted broad turquoise-and-gold oar blades dipping toward the water!
 	for sx: float in [-1.0, 1.0]:
 		for k_oar in 6:
-			var oz := lerpf(-6.8, 6.8, float(k_oar) / 5.0)
-			if absf(oz) < 3.4:
+			var oz := lerpf(-6.9, 6.9, float(k_oar) / 5.0)
+			if absf(oz) < 2.2:
 				continue
-			var p0 := Vector3(sx * 2.15, 0.92, oz)
-			var p1 := Vector3(sx * 4.55, -0.05, oz - 0.65)
-			bk.tube("gilt", PackedVector3Array([p0, p1]), 0.04, 6, true)
+			var p0 := Vector3(sx * 1.95, 1.02, oz)
+			var p1 := Vector3(sx * 4.85, -0.08, oz - 0.75)
+			var dir_o := (p1 - p0).normalized()
+			bk.tube("gilt", PackedVector3Array([p0, p1]), [0.046, 0.036], 6, true)
+			# Broad sculpted oar blade dipping gracefully to lake surface!
+			var bl_c := p0.lerp(p1, 0.88)
+			var side_o := dir_o.cross(Vector3.UP).normalized()
+			var up_o := side_o.cross(dir_o).normalized()
+			var ba := bl_c - dir_o * 0.68 - up_o * 0.16
+			var bb := bl_c + dir_o * 0.42 - up_o * 0.22
+			var bc := bl_c + dir_o * 0.42 + up_o * 0.22
+			var bd := bl_c - dir_o * 0.68 + up_o * 0.16
+			bk.quad("turq.glaze", ba, bb, bc, bd, side_o)
+			bk.quad("turq.glaze", bd, bc, bb, ba, -side_o)
+			bk.tube("gilt", PackedVector3Array([ba, bb, bc, bd, ba]), 0.014, 5)
 
 	bk.build(barge_node, mats, null)
 	return barge_node
