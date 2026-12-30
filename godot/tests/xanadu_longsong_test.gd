@@ -165,7 +165,33 @@ func _stands() -> void:
 	ok("no step of it on the main thread holds a frame long, the sealed ones' first read apart", worst < 1000.0, "%.0f ms, %s" % [worst, str(st["steps"])])
 	ok("its rooms, its people and its economy are up", int((st["monastery"] as Dictionary)["rooms"]) >= 700 and M.get("sim") != null and M.get("econ") != null
 		and M.get("affairs") != null and M.get("ops") != null and M.get("cham") != null)
+	_furniture(M.get("monastery"))
 	ok("the far shape is put away", not (M.get("far_node") as Node3D).visible and (M.get("node") as Node3D).visible)
+
+
+## the rooms' furniture casts no shadow but about a room's shadowed lamps (ov_monastery.gd _quiet_furniture)
+func _casting(mo: RefCounted) -> int:
+	var n := 0
+	for f: Node in (mo.get("node") as Node).get_node("Items").get_children():
+		if f is MultiMeshInstance3D and f.has_meta("furn_pts") and (f as MultiMeshInstance3D).layers == 2 \
+				and (f as MultiMeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			n += 1
+	return n
+
+
+func _furniture(mo: RefCounted) -> void:
+	var quiet := int((mo.get("stats") as Dictionary).get("furn_quiet", 0))
+	mo.call("_update_lamp_pool", mo.call("to_world", Vector3(0, -2.8, -160)), 0.8)
+	ok("the rooms' furniture casts no sun shadow: none of it from the avenue", quiet > 10000 and _casting(mo) == 0, "%d nodes at rest, %d cast" % [quiet, _casting(mo)])
+	var cell: Vector3 = mo.call("to_world", Vector3(-89.3, 46.2, 42.91))   # (interiors.json's view of a monk's cell)
+	mo.call("_update_lamp_pool", cell, 0.05)
+	var lamps := 0
+	for L: Light3D in mo.get("_lamp_pool"):
+		lamps += int(L.shadow_enabled)
+	var near := _casting(mo)
+	ok("  negative: in a monk's cell the pieces about its shadowed lamps do", lamps > 0 and near > 0 and near < 1500, "%d lamps, %d cast" % [lamps, near])
+	mo.call("_update_lamp_pool", mo.call("to_world", Vector3(0, -2.8, -160)), 0.8)
+	ok("  and none once out of doors again", _casting(mo) == 0, "%d" % _casting(mo))
 
 
 func _frame() -> void:

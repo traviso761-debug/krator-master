@@ -9845,6 +9845,21 @@ func _step_vehicle_rig_and_beast(veh_node: Node3D, world_pos: Vector3, world_yaw
 					anim_p.advance(clampf(dt, 0.0, 0.1) * (1.15 if is_mv else 0.85))
 
 
+## who a citizen is (krator/sim/town/kperson.gd): one record for good; whichever figure he is given is dressed by it (KratorSimCrowd.stand_for)
+const KPerson := preload("res://krator/sim/town/kperson.gd")
+
+
+func person(ci: int) -> Dictionary:
+	var c: Dictionary = citizens[ci]
+	var age := str(c.get("age_bracket", "adult"))
+	return KPerson.of("skywatch", {"id": str(c["id"]), "name": str(c["name"]), "people": str(c["people"]), "tier": str(c["tier"]), "body": str(c["body"]),
+		"age": age if age in ["child", "elder"] else "adult"})
+
+
+func _look_of(who: String) -> Dictionary:
+	return {} if int(who) < 3 else KPerson.look(person(int(who)))      # (Phil, Ambro and the barista have figures of their own)
+
+
 func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) -> void:
 	_pool_reassign_acc += dt
 	_dialogue_refresh_acc += dt
@@ -9859,6 +9874,13 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 		_pool_reassign_acc = 0.0
 		_reassign_rigged_pool(npcs_arr, viewer_pos)
 
+	# (whoever is not dressed as himself yet is not drawn: it takes a moment when he comes near)
+	var shown := {}
+	if sim_crowd != null and not npcs_arr.is_empty():
+		var who := {}
+		for s_w: int in _slot_to_citizen:
+			who[s_w] = str(_slot_to_citizen[s_w])
+		shown = sim_crowd.call("stand_for", who, _look_of, npcs_arr.size() if force_reassign else 1)
 	var rigged_cnt: int = 0
 	for slot_k_v: Variant in _slot_to_citizen.keys():
 		var slot_i: int = int(slot_k_v)
@@ -9873,6 +9895,9 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 				act_h.visible = false
 			continue
 		rigged_cnt += 1
+		if not shown.has(slot_i):
+			npc_e["bound_cit_idx"] = -1
+			continue
 		var c_pl: Dictionary = places.get(str(c["place_id"]), {}) as Dictionary
 		npc_e["exact_y"] = (not bool(c["moving"]) and bool(c.get("exact_y", false))) or bool(c_pl.get("subterranean", false)) or float((c["pos"] as Vector3).y) > 6.0
 		if not bool(npc_e.get("talking", false)):
@@ -9920,7 +9945,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 	_update_team_crates(viewer_pos, dt)
 	var up0: int = Time.get_ticks_usec()
 	if sim_crowd != null and sim_crowd.has_method("step_external_pool"):
-		sim_crowd.call("step_external_pool", dt, viewer_pos, _slot_to_citizen)
+		sim_crowd.call("step_external_pool", dt, viewer_pos, shown)
 	metrics["us_pool"] = lerpf(float(metrics.get("us_pool", 0.0)), float(Time.get_ticks_usec() - up0), 0.1)
 	var uv0: int = Time.get_ticks_usec()
 

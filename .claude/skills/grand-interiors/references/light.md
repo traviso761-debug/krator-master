@@ -62,6 +62,44 @@ What to do, and where it is done:
    from an early draft and had bounced all the same, by the fault above: with the fault gone, the hall lost its gold.
 5. Only then tune `energy`, zone by zone: shoot each view at 0.4, 1 and 2.2 of it in one batch (`"gi": 0.4` in a line) and choose by eye. Tuned before,
    it is tuned to an accident.
+6. A lamp that shines for five others burns the wall it hangs on (the volume keeps eight bits a colour). `sanctum/tools/bounces.gd` finds, for all zones together, how many lamps
+   each can let bounce for itself, and names those that change at every frame: for each of them the engine reckons its whole box anew.
+7. Of each lot the *strongest* lamp should be the one that shines for the others (`Light.strongest`, off in the Sanctum, whose rooms were tuned without it). The most central one was,
+   once, a wick between great lanterns: it shone for thirty-six of its kind and left a white stain on its wall.
+8. **An area lamp counts with its size**: energy x width x height. One long lamp along a wall burns the volume by itself, and the polished floor before it shows a pale pool. Three or four small
+   ones in its place in the bake, or none (`"nogi": true`) and a neighbour that carries its share.
+9. **What a shadow is to be seen on takes next to nothing of the thrown-back light.** A man's shadow on a silk screen was gone (175 of 255 beside 137) as soon as the room had an honest bounce. The
+   cloth's shader says it alone: `AO = 0.1; AO_LIGHT_AFFECT = 0.0;` dims ambient and bounce and leaves the lamp behind the man as it is.
+
+## How large a box is, and to which boxes a wall listens
+
+Read out of the engine's own shader (4.7.2, `voxel_gi_compute` and `process_gi`), after six storeys of the Black Ninth had taken up to three quarters of their bounced light from
+the storey below them:
+
+- **A box is larger than it is written.** It is cut into cubes, 2^n of them along its longest side; each other side is rounded *up* to the longest over 1, 2, 4, 8 ..., and what is
+  added lies at the far end (+x, +y, +z). A room of 22.4 x 6.6 x 22.4 m is given a box 11.2 m high, and half of that is the next storey. Write sides that are halves and quarters
+  of the longest from the start; `Light.true_box(s)` says how large one becomes.
+- **A wall takes its light from two boxes and no more**: the first two that its *mesh's bounds* touch; and the whole picture has room for eight. One mesh a stone through a zone of
+  seven rooms touches seven boxes and takes two, the wrong ones for five of the rooms. The bounds count every corner in the mesh's list, also those that no face uses.
+- **Where two overlap they are averaged**, each by how far inside it one is. Two boxes of one hall blend and nobody sees where; a box of another zone that reaches into a room mixes
+  black into it.
+- **Outside every box a wall has the ambient of the air and nothing else**, and in a dark house that is nothing. Within one marked `interior` (the default) the sky's and the air's
+  ambient are gone; `"interior": false` for a room that stands open to the day.
+
+So: one box a room, or two long ones for a cross or a ring, each at its true size and ending strictly inside its own walls and floors (a box poking even `0.5 m` proud of an exterior wall traps that facade in dark interior bounce, turning it flat black — keep exact power-of-two side ratios when shrinking so `true_box` does not silently double a side); the zone's mesh cut by its rooms (`k.apart = [Kit.span(a, b), ...]`
+in the builder's first lines); and somebody who chooses. `black_ninth/bn_bounce.gd` lights before every picture the box of the room one stands in, then the nearest, two at most to a mesh, six in
+all, and none that reaches into a room where another is at home. On an 8 GB GPU, keeping 30–40 baked `VoxelGIData` resources attached on hidden zones overflows VRAM (~9.5+ GB) and slows frames 15×–26×; detach `v.data = null` on inactive boxes while keeping the `VoxelGIData` cached in GDScript RAM, reattaching only the active six (~4.6–5.1 GB total). `sanctum/tools/cut_rooms.gd` says what each box really covers, what it reaches into and which rooms lie in none; the walk test
+(`--part=bounce`) stands in every room and asks whether its own light is lit and nobody else's. Eight rooms had no bounced light at all, and no picture had said so: they were dark rooms in a dark house.
+
+**A black ceiling over a rank of lamps wants the lamps' own light, and enough reach.** What a hundred wicks throw up is one long area lamp just over them, facing up, without shine and out of the bake; its
+range must be half as long again as the way to the ceiling, or it changes nothing at all and one takes it for too weak. And a shelf or a band that stands out over a row of lamps shades all that is above it: hang the
+lamps on arms before it, or let some light back into the shadow (`shadow_opacity` 0.8).
+
+**A leak that is stopped leaves a room dark.** The library had been lit through its ceiling by the lamps of the storey above. Look at every room again afterwards, and give those a lamp.
+
+**What stands there many times over is baked twice, the second time chalk white.** `VoxelGI.bake` takes the copies of every *visible* MultiMeshInstance3D along by itself, whatever its `gi_mode`, and cannot read a shader's colour. So beside the coloured stand-in that `sn_light.gd` makes for each lamp,
+stool and jar there stood a white one: a greenish milk on every polished floor, and blacks that were not black. `"once": true` in the box's spec (`z.call("bounce", ...)`) hides them while it bakes. The room grows 5 to 25 per cent darker, for the milk was light: give that back with the box's `energy`, by a third
+(a mat hall) to a half (a green garden under glass). Off by default, because the Sanctum and most of the Black Ninth were lit with the white in them: switch it on for a room, look at the room both ways, then keep the better.
 
 ## A lamp that stands for the sun
 
@@ -167,6 +205,8 @@ A well 210 m deep and 50 m wide sees the noon sun for some minutes a year. The S
   from 45 m up, pale blue, its cone no wider than the square (36 degrees; `att` 0, strength 1.1): floor, tables, hoods and trees have it, the storeys do not. At twice that the shaft began to go again.
 - **... and it needs shadows, or everything on the floor hovers.** The darkening in corners (SSAO) does nothing for feet. But a shadow map that wide is drawn anew whenever anybody takes a step, with every storey of the
   well in it. So only what stands about on the floor is in it: `k.put(k.stands("table"), ...)` puts a part in a render layer of its own (people are in all of them), and the lamp has `"casts": Kit.STANDS`, `"soft": 0.12`.
+  **Such a lamp goes through every wall that is not on that layer**, into the next room of its own zone: put a hidden board, itself on the layer, into the wall (two centimetres inside its faces and openings), and set `its_casts` in the
+  house's walk test, which then asks these lamps too (`--part=lamps`).
   Shadows lie under tables and stools, lean away from the middle at people's feet, and a tree has a shade with holes in it.
 - **Somebody will stand in it.** What is a beam from without is milk from within, and the stone one stands on is burnt white: at the clock in the middle of the square one saw neither the storeys nor the lotus. A real eye stops
   down there. So: a box of air round the foot of the shaft (zone meta `airs`: `eye` 0.54 for 1.1, `fog` 1.3 for 3.6), and a column that keeps 0.4 of itself for an eye inside it (`inside` in `sn_fall.gdshader`). From
@@ -236,7 +276,9 @@ The first draft gave a zone one air, and every small room in it turned to brown 
 the **share of the bounce that the fog takes** (`volumetric_fog_gi_inject`, 0.6 by default): a lit small room fills its own air with light.
 
 - A room's own values lie over its zone's: `z.set_meta("airs", [{"box": AABB, "fog", "gif", "exp", "ambe"}])`. The host eases between them.
-- `gif` 0.6 in a hall with one great shaft, 0.2 in a lit room, 0.08 to 0.12 in a small one. Density 3 to 6 indoors in every case.
+- `gif` 0.6 in a hall with one great shaft, 0.2 in a lit room, 0.08 to 0.12 in a small one. Density 3 to 6 indoors in every case. **It stands at 0.6 wherever nobody writes it down**: the second house ran
+  eighteen of its nineteen zones so, brown, with this list read. Give every zone's row in the plan a `gif` on the day it is written. When a hall still glows brown with it low, the haze comes from its lamps' own `fog` share
+  (1.0 for a lamp that names none) and from light drawn into the air: `tools/moods.gd` tries the lot in one load (a mood's `"air"` takes the zone's own keys, `{"gif": 0.1, "fog": 2.2}`).
 - A shaft is seen by its lamp's own `fog` energy, not by the room's density. Raise the one, never the other.
 - The fog keeps 92% of itself from frame to frame. After a lift, a capsule or a camera put elsewhere, start it afresh as a running mean
   (`sanctum.gd`, `_tick_fog`), or the new room is seen through the last one's air. This also spoils pictures taken in a batch.
@@ -254,6 +296,7 @@ the forbidden hue to the nearest allowed one and caps the saturation of darks. C
 - **A lamp that stands for an opening follows the opening**: slits of light go to 0 as the shutters open, or they read as neon.
 - **Glass is not a constant glow.** A dark inside, a bright rim, one highlight.
 - **Wet paving** gives an open court its contrast and shows every lamp twice.
+- **Exterior paper lanterns and windows in bright daylight**: give exterior lanterns a separate material (`p.lant.out`) from interior ones (`p.lant`) and drive both it and exterior window papers with a narrow midday curve (`smoothstep(6.65, 7.12, h) * (1.0 - smoothstep(16.5, 17.4, h))`, zeroed during eclipses). Emission drops to ~`0.02` in bright sun so lanterns read as unlit matte paper, while dusk hero frames (`17.4+`) remain bit-for-bit unchanged.
 - **Snow lies where the winter sun cannot reach**: against the foot of whatever stands on the sunward side. It dates the day by itself.
 
 ## Exposure

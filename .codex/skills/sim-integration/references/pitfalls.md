@@ -268,4 +268,10 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 - **Citizens no longer carry `"name"`** unless they are heroes. Ask `sim.person(ci)["name"]`.
 - **Test it with a negative**: count how often dealing by rank would have swapped the same crowd (`tests/town_people_test.gd`). It shows nothing where everybody
   stands still, so put the eye where people pass each other.
-- Not on the registry yet: Girder, Mav's Refuge, Skywatch, and the small sites (Oidong, Skyroost, Kyrene, the bands).
+- **Every town that draws people out of a pool is on it since 2026-12-29** (Girder, Mav's Refuge, Skywatch, Longsong's monastery, the bands and the Black Ninth came last). **Every
+  branch merged is looked at for this**, and cured in the merge: grep it for `step_external_pool`; each call is given what `stand_for` returned, never the town's own slots.
+- **A town that keeps its own way of dealing** (Girder's named and porters, Skywatch's crate teams) needs `stand_for` only, as long as nobody it holds loses his figure to one nearer.
+- **The clothes are part of who somebody is.** A town whose citizens have no tier takes one by `KratorSimCrowd.tier_by_lot(who, people, body, tiers)`; the mask or disguise of one who
+  changes clothes goes into the slot's id (`"id|people|tier|body"` in the Black Ninth), and the face stays.
+- **What was in the figure's hand is the last one's**: `dress_as` empties it. A spec's own `"hold"` says what this one has.
+- **`tests/town_bodies_test.gd -- --town=<town>`** asks the same without the town's names: the eye goes away and comes back, and whoever is seen again must look as he did.

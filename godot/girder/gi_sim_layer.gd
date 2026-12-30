@@ -1106,6 +1106,7 @@ func _init_rural_convoys_and_porters() -> void:
 			"name_gloss": str(p_nrec["gloss"]),
 			"name_culture": str(p_nrec["culture"]),
 			"name_key": str(p_nrec["key"]),
+			"sex": str(p_nrec["sex"]),
 			"people": p_people,
 			"path": path3,
 			"cum": pcum,
@@ -4198,6 +4199,37 @@ func _sync_dirty_hold_containers(viewer_pos: Vector3) -> void:
 		hd["dirty"] = false
 
 
+## WHO SOMEBODY IS (krator/sim/town/kperson.gd): one record for good, drawn out of his id and his name. Whichever figure of the pool he is given is
+## dressed by it (KratorSimCrowd.stand_for): it used to keep the clothes and the face of its number, and whoever came back came back as another
+## (the owner, 2026-12-28 and -29). A camp's places are taken by one band after another, so the name is part of who it is
+const KPerson := preload("res://krator/sim/town/kperson.gd")
+## what a trade goes dressed as ("": any other)
+const DRESS := {
+	"beast_riders": {"market": ["trade"], "farm": ["peasant"], "herd": ["lancer", "stalker", "amazon"], "salvage": ["girder_ruin_rigger", "girder_ruin_rigger", "npc_girder_scrap_warden"],
+		"smith": ["girder_ruin_rigger", "peasant"], "": ["girder_ruin_rigger", "peasant", "trade", "girder_ruin_rigger", "amazon"]},
+	"izani": {"market": ["trade"], "farm": ["peasant"], "": ["peasant", "trade", "peasant", "noble"]},
+	"geomancers": {"": ["geo_13_bamboo_surveyor"]},
+}
+var _who_src := {}                          # who has a figure just now: _who_id -> his record in the sim
+
+
+static func _who_id(src: Dictionary) -> String:
+	return "%s:%s" % [src["id"], src.get("name_key", "")]
+
+
+func person(src: Dictionary) -> Dictionary:
+	var who := _who_id(src)
+	var ppl := str(src.get("people", "beast_riders"))
+	var body := str(src.get("body", "mpfb_female" if str(src.get("sex", "m")) == "f" else "mpfb_male"))
+	var trades: Dictionary = DRESS.get(ppl, {})
+	return KPerson.of("girder", {"id": str(src["id"]), "born": who, "name": str(src.get("person_name", src["name"])), "people": ppl, "body": body,
+		"tier": KratorSimCrowd.tier_by_lot(who, ppl, body, trades.get(str(src.get("trade_key", "")), trades.get("", [])))})
+
+
+func _look_of(who: String) -> Dictionary:
+	return KPerson.look(person(_who_src[who])) if _who_src.has(who) else {}      # ({}: one of the named, whose figure is his alone)
+
+
 func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) -> void:
 	if crowd == null:
 		return
@@ -4272,6 +4304,18 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 				var pick: Array = cands[picked_idx]
 				_slot_bindings[si_free] = {"src": pick[1], "porter": bool(pick[2])}
 
+	# (whoever is not dressed as himself yet is not drawn: it takes a moment when he comes near)
+	var who := {}
+	_who_src.clear()
+	for si_w: int in _slot_bindings:
+		var b_w: Dictionary = _slot_bindings[si_w]
+		if si_w < named_cap:
+			who[si_w] = str(b_w["id"])
+		else:
+			who[si_w] = _who_id(b_w["src"])
+			_who_src[who[si_w]] = b_w["src"]
+	var shown: Dictionary = crowd.stand_for(who, _look_of)
+
 	var phase_step: int = int(floorf(clock_min * 0.45))
 	for si_k: Variant in _slot_bindings.keys():
 		var si2: int = int(si_k)
@@ -4314,7 +4358,7 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 					_sync_worker_prop(e, {} if is_mv else (cspec.get("prop", {}) as Dictionary))
 
 	if not npcs_arr.is_empty():
-		crowd.step_external_pool(dt, viewer_pos, _slot_bindings)
+		crowd.step_external_pool(dt, viewer_pos, shown)
 
 
 static func _work_clip_and_prop(trade_key: String, act_s: String, seed_i: int, is_porter: bool) -> Dictionary:

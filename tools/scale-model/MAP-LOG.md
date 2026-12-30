@@ -40,7 +40,7 @@ Pinned: scoped, and with the camp's own pieces and HQ layout in the repo.
 | BF-08 Wildcat's Pack | the Cat's Bowl | 432,1428 | 4,236 m | `kits/tungang`, `core/camp/fellgang` |
 | BF-08b the Hornbairns | the Neck | 391,1472 | 2,805 m | the same (gorge drawn as a stand-in) |
 | BF-08c the Crag Drove | the Notch | 376,1515 | 1,969 m | the same (gorge drawn as a stand-in) |
-| BF-11 the Black Ninth | the Monastery of the Ninth | 1038,1552 | 3,110 m | `kits/xanadu` (`xanadu-bandits`; the tower's halls owed) |
+| BF-11 the Black Ninth | the Monastery of the Ninth | 1038,1552 | 3,110 m | `kits/xanadu` (`xanadu-bandits`); from within `godot/black_ninth/` (a scene of its own, 2026-12-29; not mounted on the map yet) |
 | BF-12 Dust-Devils | the Crow's Table (summer) | 1199,995 | 2,839 m | `kits/dust-devils`. Its plan says 1,800-2,300 m |
 | BF-12 Dust-Devils | the Thorn (winter) | 1103,1061 | 1,944 m | `kits/dust-devils` |
 | BF-13 Goldclaws | the coil | 942,1623 | -541 m | `kits/lizardmen` (`lf-hq`) |

@@ -4,10 +4,9 @@
 
 Every band tier whose head was W8's wrapped dome (`headgear.turban`), a plain hood or a bowl with a band round it gets a
 head of its own from outlaw_headgear_lib: a reiver's bonnet and a steel bonnet, a capotain, turbans wound wrap over wrap
-(the Ifrilen's tagelmust, the Ostler's), a komuso's basket for the Black Ninth's pilgrim, kasa and a kabuto for its
-sworn, pelts with ears and eyes for the Fellbands, kiln masks and goggles for the Glass-Eaters, a putou with its wings
-for the Fourth Dynasty's failed candidate, a sou'wester, a liberty cap... The sculpted hero helms of W3 keep theirs
-(the Shadow Abbot is rebuilt in W3a, the ceremonial ronin). Only the `head` slot changes: each tier's outfit is read
+(the Ifrilen's tagelmust, the Ostler's), pelts with ears and eyes for the Fellbands, kiln masks and goggles for the Glass-Eaters, a putou with its wings
+for the Fourth Dynasty's failed candidate, a sou'wester, a liberty cap... The sculpted hero helms of W3 keep theirs;
+the Black Ninth's heads are black_ninth_native.py's. Only the `head` slot changes: each tier's outfit is read
 from the merged peoples file and patched with the new head (share and label kept), so apply this after W2 and W3
 (`z_outlaw_w3f_*` sorts after them) and rerun it after either is rebuilt.
 
@@ -269,74 +268,6 @@ def d_bf08_deeds(S: hg.Skull, px: str):
         tip = root + S.up * (0.080 - 0.018 * abs(az)) + S.d(az) * 0.030
         parts.append(horn(f"{px}_tine{k}", [root - S.d(az) * 0.006, 0.5 * (root + tip) + S.d(az) * 0.012, tip], 0.0075, 0.0018, tine,
                           n=10, rows=8, rigid_joint="Head"))
-    return parts, False
-
-
-# ---- BF-11 the Black Ninth --------------------------------------------------------------------------------------
-def _xb_wheel(px: str, S: hg.Skull, f: float, off: float, r: float = 0.020) -> List[Any]:
-    """The blacked wheel worn on a hat: a black lacquer disc with a gilt rim and boss (the band's mark)."""
-    at = S.pt(f, 0.0, off)
-    return [rosette(f"{px}_wheel", at, S.fwd, S.up, r, P("xb_black", 0.03, [B("bottom", 0.0, 0.006, "solid", "xb_gilt")], fabric="armor.lamellar.urushi"),
-                    n=16, thick=0.006, rigid_joint="Head"),
-            rosette(f"{px}_wheel_boss", at + S.fwd * 0.005, S.fwd, S.up, r * 0.32, P("xb_gilt", 0.02, fabric="metal.gold"), n=12, thick=0.005,
-                    rigid_joint="Head")]
-
-
-def d_bf11_shadow(S: hg.Skull, px: str):
-    silk = P("xb_black_silk", 0.04, [B("bottom", 0.0, 0.03, "solid", "xb_lac")], fabric="cloth.silk.slub")
-    yak = P("xb_yak", 0.07, fabric="fur.yak")
-    parts = hg.zukin(f"{px}_zukin", silk, P("xb_yak", 0.06, [B("top", 0.0, 0.04, "solid", "xb_lac")], fabric="cloth.tent.black"), S)
-    # the yak-hair veil hanging from a crimson cord round the brow, the wheel knotted in it
-    parts.append(hg.band(f"{px}_cord", P("xb_lac", 0.04, fabric="cloth.silk.slub"), S, lambda az: S.f_brow + 0.10 + 0.08 * hg.back_w(az), 0.032, 0.012))
-    parts.append(hg.curtain(f"{px}_yakveil", yak, S, 0.62 * S.f_crown, -0.10, 1.6, 2.0 * math.pi - 1.6, 0.040, flare=0.020, ease_low=0.050, rows=8, n=24))
-    parts += _xb_wheel(px, S, S.f_brow + 0.10, 0.040, r=0.016)
-    return parts, True
-
-
-def d_bf11_pilgrim(S: hg.Skull, px: str):
-    straw = P("xb_pilgrim", 0.05, [B("bottom", 0.0, 0.05, "solid", "xb_pilgrim_red")], [PN(0.0, 1.0, "checks", "xb_pilgrim", "xb_ash", 0.035)],
-              fabric="straw.reed.plaited")
-    parts = hg.tengai(f"{px}_tengai", straw, S, off=0.046, rim_paint=P("xb_pilgrim_red", 0.04, fabric="cloth.silk.slub"))
-    return parts, True
-
-
-def d_bf11_warden(S: hg.Skull, px: str):
-    lac = P("xb_warden", 0.03, [B("bottom", 0.0, 0.04, "solid", "xb_gilt")], fabric="armor.lamellar.urushi")
-    parts = hg.kasa(f"{px}_ichimonji", lac, P("xb_black", 0.03, fabric="armor.lamellar.urushi"), S, r_out=0.210, rise=0.040, f_seat=0.09,
-                    dome_k=0.85, thick=0.006)
-    parts.append(hg.dome(f"{px}_hachimaki", P("xb_ash", 0.05, fabric="cloth.weave.plain"), S, hg.cap_rim(S, 0.06, 0.44, 0.30), off=0.010))
-    # the unpaid road warden's seal: a lacquer tablet hung from the kasa's cords at the chin
-    for side, sg in (("L", 1.0), ("R", -1.0)):
-        a = S.pt(S.f_brow + 0.10, sg * 1.45, 0.020)
-        b = S.pt(S.f_nose - 0.18, sg * 0.95, 0.024)
-        parts.append(horn(f"{px}_cord{side}", [a, 0.5 * (a + b) + S.d(sg * 1.2) * 0.010, b], 0.0022, 0.0022, P("xb_lac", 0.04, fabric="cloth.silk.slub"),
-                          n=6, rows=6, rigid_joint="Head"))
-    return parts, False
-
-
-def d_bf11_sworn(S: hg.Skull, px: str):
-    lac = P("xb_black", 0.03, [B("bottom", 0.0, 0.03, "solid", "xb_gilt")], [PN(0.0, 1.0, "fluted", "xb_black_silk", "xb_black", 0.06)],
-            fabric="armor.lamellar.urushi")
-    laced = P("xb_black", 0.03, [B("bottom", 0.0, 0.04, "solid", "xb_gilt")], [PN(0.0, 1.0, "lamellar_scale", "xb_lac", "xb_black", 0.08)],
-              fabric="armor.lamellar.urushi")
-    gilt = P("xb_gilt", 0.02, fabric="metal.gold")
-    parts = hg.spangenhelm(f"{px}_kabuto", lac, gilt, S, ribs=8, nasal=False, finial=None, aventail=None, off=0.020)
-    # the shikoro: crimson-laced black lamellar flaring over the nape and shoulders
-    parts.append(hg.curtain(f"{px}_shikoro", laced, S, 0.36 * S.f_crown, -0.24, 1.10, 2.0 * math.pi - 1.10, 0.024, flare=0.060, ease_low=0.050, rows=10, n=32))
-    # the fore-crest: the blacked wheel in a gilt crescent; a black yak-hair plume from the tehen
-    parts += _xb_wheel(px, S, S.f_brow + 0.16, 0.034, r=0.022)
-    c0 = S.pt(S.f_brow + 0.12, 0.0, 0.032)
-    for side, sg in (("L", 1.0), ("R", -1.0)):
-        parts.append(horn(f"{px}_kuwagata{side}", [c0, c0 + S.up * 0.040 + S.left * (sg * 0.030) + S.fwd * 0.008,
-                                                    c0 + S.up * 0.085 + S.left * (sg * 0.045) + S.fwd * 0.004], 0.005, 0.0016, gilt,
-                          n=8, rows=8, rigid_joint="Head"))
-    z = parts[0].P[-1].mean(0)
-    for k in range(5):
-        ang = (k - 2) * 0.22
-        tip = z + S.up * 0.050 + S.bk * 0.090 + S.left * (math.sin(ang) * 0.05)
-        parts.append(horn(f"{px}_plume{k}", [z + S.up * 0.004, z + S.up * 0.040 + S.bk * 0.030 + S.left * (math.sin(ang) * 0.02), tip,
-                                              tip + S.bk * 0.040 - S.up * 0.030], 0.0065, 0.0015, P("xb_yak", 0.07, fabric="fur.yak"),
-                          n=8, rows=9, rigid_joint="Head"))
     return parts, False
 
 
@@ -691,10 +622,6 @@ DESIGNS: Dict[str, Tuple[str, str, Callable]] = {
     "bf08_wildcat_deeds_holder": ("bf08_deeds_tines", "Deeds-Holder's Daubed Hood & Antler Crown", d_bf08_deeds),
     "bf08b_hornbairn_deeds_holder": ("bf08_deeds_tines", "Deeds-Holder's Daubed Hood & Antler Crown", d_bf08_deeds),
     "bf08c_crag_drove_deeds_holder": ("bf08_deeds_tines", "Deeds-Holder's Daubed Hood & Antler Crown", d_bf08_deeds),
-    "bf11_shadow": ("bf11_zukin", "Black Ninth Shadow's Silk Zukin, Yak-Hair Veil & the Blacked Wheel", d_bf11_shadow),
-    "bf11_shadow_pilgrim": ("bf11_tengai", "Black Ninth Pilgrim's Rush Tengai Basket", d_bf11_pilgrim),
-    "bf11_ronin_warden": ("bf11_ichimonji", "Ronin Warden's Lacquered Ichimonji-Gasa & Seal Cords", d_bf11_warden),
-    "bf11_sworn": ("bf11_kabuto", "Sworn of the Ninth's Black Kabuto, Crimson-Laced Shikoro, Wheel & Yak Plume", d_bf11_sworn),
     "bf12_raider": ("bf12_war_roll", "Dust-Devil's Headcloth, Rolled Sadu War-Band & Eagle Feather", d_bf12_raider),
     "bf12_scout": ("bf12_fox_hood", "Dust-Devil Scout's Fox-Pelt Hood & Indigo Litham", d_bf12_scout),
     "bf12_war_party_leader": ("bf12_bison_cap", "War-Party Leader's Bison-Horn Cap & Crow Trailer", d_bf12_warleader),
