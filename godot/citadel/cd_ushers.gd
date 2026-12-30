@@ -611,7 +611,7 @@ static func bedding(z: Node3D, k: Cd, door: Dictionary) -> void:
 	Rooms.walls(z, s, {"wall_h": TOP, "bands": [[0.0, 0.12, "cu.#4a4640"], [0.12, 1.32, "lw.#3c5272"], [1.32, 1.37, "pt.ox"], [1.37, 99.0, "lime"]], "door": door})
 	Rooms.shade_top(z, s["poly"], GLASS + 0.3)
 	Sets.flight(z, Vector3(12.0, 0.0, -7.459), v2(0, 1), 1.8, 5.634, 9.659, {"key": "cu.gy", "wall": "lime", "head": 2.6})
-	Sets.well_rail(z, hole, 0.0)
+	_well_balusters(k, hole, 0.0)
 	var o := Rooms.p3(s, 0.0, 0.0, 0.0)
 	k.push(Transform3D(Basis.IDENTITY, o))
 	_poles(k)
@@ -622,6 +622,7 @@ static func bedding(z: Node3D, k: Cd, door: Dictionary) -> void:
 	k.sol_box(4.79, 0.0, -4.62, 5.31, 1.2, -4.36)
 	_table(k)
 	_airing(k)
+	_stores_right(k)
 	k.pop()
 	Sets.shelves(z, s, 2, 4.4, 8.1, 2.4, ["lamps", "jars", "cloth"], {"wood": "wal"})
 	Sets.shelves(z, s, 2, -8.1, -5.0, 2.4, ["cloth", "jars"], {"wood": "wal"})
@@ -830,3 +831,92 @@ static func _beaters(k: Cd) -> void:
 		k.tube("cane", PackedVector3Array([Vector3(x + 0.009, 1.155, 0.030), Vector3(x + 0.008, 1.640, 0.036)]), 0.0080, 6, true)
 		for y: float in [1.19, 1.34, 1.58]:
 			k.tube("rope", PackedVector3Array([Vector3(x + 0.001, y - 0.014, 0.032), Vector3(x + 0.001, y + 0.014, 0.034)]), 0.0165, 8)
+
+
+## real 3D walnut posts and turned balusters round the stair well (replaces jali mesh that moires across the room)
+static func _well_balusters(k: Cd, hole: PackedVector2Array, y: float) -> void:
+	const H := 1.00
+	var pts := PackedVector3Array([Vector3(hole[0].x, y, hole[0].y), Vector3(hole[3].x, y, hole[3].y), Vector3(hole[2].x, y, hole[2].y), Vector3(hole[1].x, y, hole[1].y)])
+	for j in pts.size() - 1:
+		var a := pts[j]
+		var b := pts[j + 1]
+		var d := b - a
+		var L := Vector2(d.x, d.z).length()
+		var dir := d / maxf(L, 1e-4)
+		var side := Vector3(dir.z, 0, -dir.x).normalized()
+		var yaw := atan2(-d.z, d.x)
+		var bays := maxi(1, roundi(L / 2.2))
+		for q in bays + (1 if j == pts.size() - 2 else 0):
+			var p := a.lerp(b, float(q) / bays)
+			k.push(Transform3D(Basis(Vector3.UP, yaw), p))
+			k.bx("beam.k", -0.065, 0.0, -0.065, 0.065, H + 0.04, 0.065, 0.010, "b")
+			k.bx("wal", -0.082, H + 0.038, -0.082, 0.082, H + 0.072, 0.082, 0.008)
+			k.taper("iron", Cd.rect2(-0.055, -0.055, 0.055, 0.055), H + 0.072, Cd.rect2(-0.010, -0.010, 0.010, 0.010), H + 0.112, {})
+			k.pop()
+		# top handrail, bottom curb rail, and real solid walnut balusters every ~17 cm
+		var mid := (a + b) * 0.5
+		k.push(Transform3D(Basis(Vector3.UP, yaw), mid))
+		k.bx("wal", -L * 0.5 + 0.05, H - 0.075, -0.055, L * 0.5 - 0.05, H, 0.055, 0.010)
+		k.bx("beam.k", -L * 0.5 + 0.05, 0.0, -0.050, L * 0.5 - 0.05, 0.11, 0.050, 0.006, "b")
+		var nb := maxi(3, int((L - 0.20) / 0.17))
+		for bi in nb:
+			var bx := lerpf(-L * 0.5 + 0.15, L * 0.5 - 0.15, (bi + 0.5) / nb)
+			k.bx("wal", bx - 0.018, 0.11, -0.018, bx + 0.018, H - 0.075, 0.018, 0.005, "tb")
+		k.pop()
+		k.sol_hull(PackedVector3Array([a + side * 0.09, a - side * 0.09, b + side * 0.09, b - side * 0.09, a + side * 0.09 + Vector3(0, 1.1, 0), a - side * 0.09 + Vector3(0, 1.1, 0), b + side * 0.09 + Vector3(0, 1.1, 0), b - side * 0.09 + Vector3(0, 1.1, 0)]))
+
+
+## the right half of the bedding store: a camphor chest between the posts with folded quilts, an airing horse beside the stair rail, and a low bedding bench with rolled coverlets
+static func _stores_right(k: Cd) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 813
+	# 1. cedar & iron-strapped camphor chest between the west posts (-3.4, 0.4) and (-3.4, 3.4), with stacked quilts on its lid
+	k.push(Transform3D(Basis.IDENTITY, Vector3(-3.4, 0.0, 1.9)))
+	k.bx("cdr", -0.44, 0.06, -0.92, 0.44, 0.64, 0.92, 0.010, "b")
+	k.bx("wal", -0.47, 0.64, -0.95, 0.47, 0.70, 0.95, 0.010)
+	k.bx("blkw", -0.41, 0.0, -0.88, 0.41, 0.06, 0.88, 0.0, "tb")
+	for sz: float in [-0.66, 0.0, 0.66]:
+		k.bx("iron", -0.452, 0.06, sz - 0.022, 0.452, 0.65, sz + 0.022, 0.0, "tb")
+	for i in 4:
+		quilt(k, WINTERS[2 + i * 3][0], -0.36, 0.36, -0.74, -0.08, 0.70 + 0.082 * i, 0.080, rng, i == 3, true)
+	for i in 3:
+		quilt(k, WINTERS[18 + i * 4][0], -0.34, 0.34, 0.10, 0.74, 0.70 + 0.086 * i, 0.084, rng, i == 2, true)
+	k.sol_box(-0.48, 0.0, -0.96, 0.48, 1.05, 0.96)
+	k.pop()
+	# 2. low walnut airing horse angled in the middle-right bay, clear of the doorway and stair rail, draped with two heavy coverlets
+	k.push(Transform3D(Basis(Vector3.UP, 0.22), Vector3(-2.05, 0.0, -1.25)))
+	for sz: float in [-0.76, 0.76]:
+		k.bx("wal", -0.36, 0.0, sz - 0.035, 0.36, 0.065, sz + 0.035, 0.008, "b")
+		k.bx("wal", -0.032, 0.06, sz - 0.032, 0.032, 1.24, sz + 0.032, 0.008, "b")
+	k.tube("wal", PackedVector3Array([Vector3(0.0, 1.20, -0.82), Vector3(0.0, 1.20, 0.82)]), 0.026, 8, true)
+	k.tube("wal", PackedVector3Array([Vector3(0.0, 0.32, -0.76), Vector3(0.0, 0.32, 0.76)]), 0.018, 6, true)
+	for q: Array in [[-0.64, -0.02, "ab.gold", 0.36], [0.06, 0.66, "da.#74443a", 0.44]]:
+		var rows: Array = []
+		var prof := [[-0.08, float(q[3])], [-0.05, 0.84], [-0.034, 1.18], [0.0, 1.235], [0.034, 1.18], [0.055, 0.84], [0.085, float(q[3]) + 0.06]]
+		for pr: Array in prof:
+			var row := PackedVector3Array()
+			for j in 9:
+				var u := float(j) / 8.0
+				var zz := lerpf(float(q[0]), float(q[1]), u)
+				var sag := 0.018 * sin(u * PI * 3.0) * (1.0 - clampf((float(pr[1]) - 0.4) / 0.85, 0.0, 1.0))
+				row.append(Vector3(float(pr[0]) + sag, float(pr[1]) - 0.025 * sin(u * PI), zz))
+			rows.append(row)
+		k.sheet(str(q[2]), rows, false, 1.0, true)
+	k.sol_box(-0.38, 0.0, -0.82, 0.38, 1.25, 0.82)
+	k.pop()
+	# 3. low slatted bedding bench along the south-west bay with rolled felt blankets and a stacked bundle
+	k.push(Transform3D(Basis.IDENTITY, Vector3(-5.0, 0.0, 3.85)))
+	for sx: float in [-1.20, 0.0, 1.20]:
+		for sz: float in [-0.36, 0.36]:
+			k.bx("wal", sx - 0.036, 0.0, sz - 0.036, sx + 0.036, 0.44, sz + 0.036, 0.006, "b")
+	k.bx("wal", -1.32, 0.44, -0.44, 1.32, 0.49, 0.44, 0.008)
+	k.bx("reedm", -1.26, 0.49, -0.40, 1.26, 0.502, 0.40, 0.0, "b")
+	for ri in 3:
+		var rx := -0.95 + 0.34 * ri
+		k.tube(["da.#4a5f66", "da.#8c7c5c", "da.#6e3b34"][ri], PackedVector3Array([Vector3(rx, 0.615, -0.34), Vector3(rx, 0.615, 0.34)]), 0.112, 12, true)
+		k.tube("rope", PackedVector3Array([Vector3(rx, 0.615, -0.18), Vector3(rx, 0.615, -0.165)]), 0.116, 12)
+		k.tube("rope", PackedVector3Array([Vector3(rx, 0.615, 0.165), Vector3(rx, 0.615, 0.18)]), 0.116, 12)
+	for i in 4:
+		quilt(k, WINTERS[34 + i * 2][0], 0.14, 0.92, -0.34, 0.32, 0.502 + 0.078 * i, 0.076, rng, i == 3, true)
+	k.sol_box(-1.34, 0.0, -0.46, 1.34, 0.86, 0.46)
+	k.pop()

@@ -992,12 +992,17 @@ static func _share(z: Node3D, k: Cd) -> void:
 		if i > first:
 			for s: float in [-1.0, 1.0]:
 				var x0 := minf(X + s * HALF, X + s * CHEEK)
-				k.bx(POLE, x0, down - 0.7, z1 - 0.30, x0 + CHEEK - HALF, y1[i] + 0.42, back + 0.02, 0.0, "b")
+				var wet_top := minf(y1[i] + 0.25, down + 1.15)
+				k.bx("wetr", x0, down - 0.7, z1 - 0.30, x0 + CHEEK - HALF, wet_top, back + 0.02, 0.0, "bt")
+				if y1[i] + 0.42 > wet_top:
+					k.bx(POLE, x0, wet_top, z1 - 0.30, x0 + CHEEK - HALF, y1[i] + 0.42, back + 0.02, 0.0, "b")
 				k.bx(CAP, x0 - 0.04, y1[i] + 0.42, z1 - 0.35, x0 + CHEEK - HALF + 0.04, y1[i] + 0.52, back, 0.015, "b")
 		else:
 			for s: float in [-1.0, 1.0]:
 				var x0 := minf(X + s * HALF, X + s * CHEEK)
-				k.bx(POLE, x0, down - 0.7, z1 - 0.30, x0 + CHEEK - HALF, -28.9, z1 + 0.12, 0.0, "b")
+				k.bx("wetr", x0, down - 0.7, z1 - 0.30, x0 + CHEEK - HALF, minf(-28.9, down + 1.25), z1 + 0.12, 0.0, "bt")
+				if -28.9 > down + 1.25:
+					k.bx(POLE, x0, down + 1.25, z1 - 0.30, x0 + CHEEK - HALF, -28.9, z1 + 0.12, 0.0, "b")
 		# (what goes over a lip is not a board: five tongues side by side and over one another, each a little faster or slower than the next, closed at the lip and in rags below; and drops beside them)
 		var on := down + (0.16 if not end else -0.12 if i < last else 0.32)
 		f._hush = false
@@ -1014,12 +1019,12 @@ static func _share(z: Node3D, k: Cd) -> void:
 			f.arc(Vector3(px, water, z1 - 0.03), Vector3((h1(j * 3.0 + i) - 0.5) * 0.35, 0.10 * h1(j + i * 7.0), -0.70 - 0.55 * h1(j * 2.0 + i * 3.0)), on, 0.008, 0.018 + 0.03 * h1(j * 9.0 + i), 5, 11, 0.55, 0.35)
 		if end:
 			continue
-		# the trough on the terrace below it, and the lip it leaves it by
+		# the trough on the terrace below it, and the wet darkened lip it leaves it by
 		var z2 := head(i + 1, X)
 		k.bx("wetr", X - HALF, down - 0.7, z2 + 0.02, X + HALF, down + 0.02, z1, 0.0, "bs")
-		k.bx(CAP, X - HALF, down - 0.2, z2, X + HALF, down + 0.13, z2 + 0.16, 0.02, "b")
+		k.bx("wetr", X - HALF, down - 0.2, z2, X + HALF, down + 0.13, z2 + 0.16, 0.02, "b")
 		k.flat("wa.foe", Cd.rect2(X - HALF, z2 + 0.03, X + HALF, z1 - 0.04), down + 0.165)
-		Flow.foam(z, Vector3(X, down + 0.18, z1 - 0.60), 0.52)
+		Flow.foam(z, Vector3(X, down + 0.18, z1 - 0.60), 0.50)
 		water = down + 0.165
 	# across the benches, in the floor
 	for b in [2, 3, 4]:
@@ -1035,11 +1040,11 @@ static func _share(z: Node3D, k: Cd) -> void:
 			var i0 := minf(ln[0], ln[1])
 			var i1 := maxf(ln[0], ln[1])
 			var m := maxi(4, int((za - zb) / 0.95))
-			for j in m:      # (paved a pace wide on either side, in slabs)
+			for j in m:      # (paved a pace wide on either side, in slabs; dark and wet where the waterfall splashes at the foot)
 				var p0 := za + (zb - za) * (j + 0.012) / m
 				var p1 := za + (zb - za) * (j + 0.988) / m
-				k.quad(CAP, at.call(i0, p0, 0.05), at.call(i1, p0, 0.05), at.call(i1, p1, 0.05), at.call(i0, p1, 0.05), Vector3.UP)
-			k.quad(CAP, at.call(X + s * HALF, za, -0.75), at.call(X + s * HALF, zb, -0.75), at.call(X + s * HALF, zb, 0.05), at.call(X + s * HALF, za, 0.05), Vector3(-s, 0, 0))
+				k.quad("wetr" if j < 2 else CAP, at.call(i0, p0, 0.05), at.call(i1, p0, 0.05), at.call(i1, p1, 0.05), at.call(i0, p1, 0.05), Vector3.UP)
+			k.quad("wetr", at.call(X + s * HALF, za, -0.75), at.call(X + s * HALF, zb, -0.75), at.call(X + s * HALF, zb, 0.05), at.call(X + s * HALF, za, 0.05), Vector3(-s, 0, 0))
 			k.quad(CAP, at.call(X + s * 1.55, za, -0.3), at.call(X + s * 1.55, zb, -0.3), at.call(X + s * 1.55, zb, 0.05), at.call(X + s * 1.55, za, 0.05), Vector3(s, 0, 0))
 		k.quad("wa.run", at.call(X - HALF, za, -0.13), at.call(X + HALF, za, -0.13), at.call(X + HALF, zb, -0.13), at.call(X - HALF, zb, -0.13), Vector3.UP)
 		k.quad("wetr", at.call(X - HALF, za, -0.52), at.call(X + HALF, za, -0.52), at.call(X + HALF, zb, -0.52), at.call(X - HALF, zb, -0.52), Vector3.UP)
@@ -1064,15 +1069,16 @@ static func _share(z: Node3D, k: Cd) -> void:
 		var B := outer[j + 1]
 		var C := inner[j + 1]
 		var D := inner[j]
-		k.quad(CAP, Vector3(A.x, g + 0.50, A.y), Vector3(B.x, g + 0.50, B.y), Vector3(C.x, g + 0.50, C.y), Vector3(D.x, g + 0.50, D.y), Vector3.UP)
+		var rim_k := "wetr" if (j < 4 or j >= 20) else CAP
+		k.quad(rim_k, Vector3(A.x, g + 0.50, A.y), Vector3(B.x, g + 0.50, B.y), Vector3(C.x, g + 0.50, C.y), Vector3(D.x, g + 0.50, D.y), Vector3.UP)
 		var o := ((A + B) * 0.5 - v2(X, zf + 0.15)).normalized()
-		k.quad(CAP, Vector3(A.x + o.x * 0.0, g + 0.40, A.y), Vector3(B.x, g + 0.40, B.y), Vector3(B.x, g + 0.50, B.y), Vector3(A.x, g + 0.50, A.y), Vector3(o.x, 0, o.y))
+		k.quad(rim_k, Vector3(A.x + o.x * 0.0, g + 0.40, A.y), Vector3(B.x, g + 0.40, B.y), Vector3(B.x, g + 0.50, B.y), Vector3(A.x, g + 0.50, A.y), Vector3(o.x, 0, o.y))
 		k.quad("tl.tq", Vector3(D.x, g - 0.4, D.y), Vector3(C.x, g - 0.4, C.y), Vector3(C.x, g + 0.50, C.y), Vector3(D.x, g + 0.50, D.y), Vector3(-o.x, 0, -o.y))
 		if j % 2 == 0:
 			k.sol_box(minf(A.x, D.x) - 0.02, g - 0.5, minf(A.y, C.y) - 0.02, maxf(B.x, C.x) + 0.02, g + 0.50, maxf(B.y, D.y) + 0.02)
 	k.flat("wa.pool", inner, g + 0.34)
-	Flow.foam(z, Vector3(X, g + 0.35, zf - 0.55), 0.95)
-	Flow.foam(z, Vector3(X, g + 0.35, zf - 0.80), 0.70)
+	Flow.foam(z, Vector3(X, g + 0.35, zf - 0.55), 0.78)
+	Flow.foam(z, Vector3(X, g + 0.35, zf - 0.80), 0.55)
 	for j in 7:      # (the grating it leaves by, in the paving before it)
 		k.bx("bron.v", X - 0.55, g + 0.02, zf - R - 0.42 - 0.09 * j, X + 0.55, g + 0.045, zf - R - 0.38 - 0.09 * j, 0.0)
 	k.flat("void", Cd.rect2(X - 0.60, zf - R - 1.02, X + 0.60, zf - R - 0.32), g + 0.012)
@@ -1221,19 +1227,19 @@ static func _plant(z: Node3D, lines: Array) -> void:
 								for w in clampi(int((deep - 0.35) / 0.62), 1, 4):
 									g.put(key, Vector3(p.x + rng.randf_range(-0.12, 0.12) - o.x * 0.45, y + 0.02, p.y - o.y * 0.45 + 0.62 * w + rng.randf_range(-0.1, 0.1)), INF, rng.randf_range(0.8, 1.15) * tall)
 									n += 1
-						"hang" when absf(p.x) < 78.0 and up:      # (near by: thick with leaves and blossom, over the head and down the stones)
+						"hang" when not over and absf(p.x) < 78.0 and up:      # (near by: thick with leaves and blossom, over soil terraces only — never bare lane parapets)
 							step = 0.95
 							var y_ := Vector3(-o.x * BATTER, y1[i] - y0[i], -o.y * BATTER).normalized()
 							var x_ := Vector3.UP.cross(Vector3(o.x, 0, o.y)).normalized()
-							var from := 0.66 if over else 0.10
+							var from := 0.10
 							var long := rng.randf_range(0.8, 2.1)
 							var u := rng.randf_range(-0.2, 0.2)
 							g.climb(Transform3D(Basis(x_, y_, x_.cross(y_)), Vector3(p.x, y1[i], p.y)), PackedVector2Array([v2(u, from), v2(u + rng.randf_range(-0.25, 0.25), from - long * 0.5), v2(u + rng.randf_range(-0.4, 0.4), from - long)]),
 								rng.randf_range(0.7, 1.0), "boon." + (second if rng.randf() < 0.2 else hue), {"gap": 0.20, "deep": 0.34, "share": 0.64, "s": 1.1})
 							n += 1
-						"hang":
+						"hang" when not over:
 							step = 0.40 if near else 0.95
-							g.put("rac." + (second if rng.randf() < 0.25 else hue) if rng.randf() < 0.62 else "sprig", Vector3(p.x + o.x * rng.randf_range(0.0, 0.14), y + (0.66 if over else 0.10) + rng.randf_range(-0.05, 0.16), p.y + o.y * rng.randf_range(0.0, 0.14)), INF, rng.randf_range(0.9, 1.9))
+							g.put("rac." + (second if rng.randf() < 0.25 else hue) if rng.randf() < 0.62 else "sprig", Vector3(p.x + o.x * rng.randf_range(0.0, 0.14), y + 0.10 + rng.randf_range(-0.05, 0.16), p.y + o.y * rng.randf_range(0.0, 0.14)), INF, rng.randf_range(0.9, 1.9))
 							n += 1
 						_:
 							step = 2.4

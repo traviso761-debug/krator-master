@@ -69,6 +69,36 @@ static func _ring(z: Node3D) -> void:
 			k.flat(str(q[2]), PackedVector2Array([a * float(q[0]), b * float(q[0]), b * float(q[1]), a * float(q[1])]), 0.0155)
 		k.flat("nstar" if j in [1, 2, 3] else "ta." + hue, PackedVector2Array([a, b, c, d]), h, false)
 		k.sol_floor(PackedVector2Array([a, b, c, d]), 0.0, 0.5)
+		# architectural cornice, gilt frieze, blind-panel pilasters, and coffer ribs so the painted-sky ring reads with real relief through the hub's upper arches
+		k.push(w[j]["fr"])
+		var wL: float = w[j]["L"]
+		k.bx("wal", 0.0, h - 0.14, 0.0, wL, h, 0.18, 0.01, "nt")
+		k.bx("gilt.2", 0.0, h - 0.20, 0.0, wL, h - 0.14, 0.12, 0.006, "n")
+		k.bx("gn." + hue, 0.0, h - 0.52, 0.0, wL, h - 0.20, 0.055, 0.0, "n")
+		k.bx("gilt.2", 0.0, h - 0.56, 0.0, wL, h - 0.52, 0.085, 0.006, "n")
+		# flanking pilasters framing each bay
+		for px: float in [0.55, wL - 0.55]:
+			k.bx("wal", px - 0.11, 1.06, 0.0, px + 0.11, h - 0.56, 0.075, 0.008, "n")
+			k.bx("gilt.2", px - 0.13, h - 0.66, 0.0, px + 0.13, h - 0.56, 0.095, 0.006, "n")
+		k.pop()
+		# radial ceiling rib at each corner of the octagon + low carved sill rail on the hub opening
+		k.push(Cd.wall_frame(d, c, out, 0.0))
+		var iL := c.distance_to(d)
+		k.bx("wal", 0.0, h - 0.12, 0.0, iL, h, 0.14, 0.008, "nt")
+		k.bx("gilt.2", 0.0, h - 0.17, 0.0, iL, h - 0.12, 0.09, 0.005, "n")
+		k.bx("wal", iL * 0.5 - 2.15, 1.10, -0.08, iL * 0.5 + 2.15, 1.19, 0.08, 0.008)
+		k.bx("gilt.2", iL * 0.5 - 2.15, 1.38, -0.045, iL * 0.5 + 2.15, 1.44, 0.045, 0.005)
+		for bi in 13:
+			var bx := lerpf(iL * 0.5 - 1.98, iL * 0.5 + 1.98, bi / 12.0)
+			k.bx("wal", bx - 0.018, 1.19, -0.018, bx + 0.018, 1.38, 0.018, 0.004, "tb")
+		k.pop()
+		var rib_d := (a - d).normalized()
+		var rib_l := a.distance_to(d)
+		var rib_m := (a + d) * 0.5
+		k.push(Transform3D(Basis(Vector3.UP, atan2(-rib_d.y, rib_d.x)), Vector3(rib_m.x, h, rib_m.y)))
+		k.bx("wal", -rib_l * 0.5, -0.14, -0.09, rib_l * 0.5, 0.0, 0.09, 0.008, "t")
+		k.bx("gilt.2", -rib_l * 0.5, -0.17, -0.06, rib_l * 0.5, -0.14, 0.06, 0.005, "t")
+		k.pop()
 		# what is in that sky
 		var mid := (a + b + c + d) * 0.25
 		k.push(Transform3D(Basis(Vector3.UP, -atan2(m.y, m.x) - PI * 0.5), Vector3(mid.x, h, mid.y)))

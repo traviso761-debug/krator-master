@@ -2719,6 +2719,57 @@ def necks(t, A, T, most=.70):
     return A, T
 
 
+def shoulders(t, A, T, upright_head=False):
+    """relax shrugged UAL clavicles so robes keep a natural shoulder slope and clear neck, and pull back excessive forward head jut on standing/walking clips"""
+    b, A, T = t.b, A.copy(), T.copy()
+    c = JX['Spine2']
+    for S in ('Left', 'Right'):
+        sh_i, arm_i = JX[S + 'Shoulder'], JX[S + 'Arm']
+        sh, arm = b.j(S + 'Shoulder'), b.j(S + 'Arm')
+        v0 = arm - sh
+        lim_y = v0[1] + 0.008
+        kids = [JX[S + q] for q in ('Arm', 'ForeArm', 'Hand')]
+        for f in range(len(A)):
+            Rc = A[f, c]
+            p_sh = A[f, sh_i] @ sh + T[f, sh_i]
+            p_arm = A[f, arm_i] @ arm + T[f, arm_i]
+            dv = p_arm - p_sh
+            L = float(np.linalg.norm(dv))
+            if L < 1e-4:
+                continue
+            vl = Rc.T @ dv
+            if vl[1] <= lim_y:
+                continue
+            vg = vl.copy()
+            vg[1] = lim_y + (vl[1] - lim_y) * 0.12
+            vg = unit(vg) * L
+            Rfix = least_turn(unit(dv)[None], (Rc @ unit(vg))[None])[0]
+            A[f, sh_i] = Rfix @ A[f, sh_i]
+            T[f, sh_i] = p_sh - A[f, sh_i] @ sh
+            p_arm2 = A[f, sh_i] @ arm + T[f, sh_i]
+            dp = p_arm2 - p_arm
+            for j in kids:
+                T[f, j] += dp
+    if upright_head:
+        ni, hi = JX['Neck'], JX['Head']
+        nj, hj = b.j('Neck'), b.j('Head')
+        dn0 = hj - nj
+        for f in range(len(A)):
+            Rc = A[f, c]
+            pn = A[f, ni] @ nj + T[f, ni]
+            ph = A[f, hi] @ hj + T[f, hi]
+            dl = Rc.T @ (ph - pn)
+            excess = dl[2] - (dn0[2] + 0.012)
+            if excess <= 0.0:
+                continue
+            ang = -min(0.32, math.atan2(excess, max(float(dl[1]), 0.06)) * 0.72)
+            Rfix = turn3(Rc @ np.array([1.0, 0.0, 0.0]), np.array([ang]))[0]
+            for j in (ni, hi):
+                A[f, j] = Rfix @ A[f, j]
+                T[f, j] = Rfix @ (T[f, j] - pn) + pn
+    return A, T
+
+
 def dozing(t, A, T):
     """whoever has sat and waited too long: the head goes down on the chest, a little more with every breath, comes up with a start, and goes down again. Two rounds of the sitting to one nod"""
     A, T = np.concatenate([A, A[1:]]), np.concatenate([T, T[1:]])
@@ -3032,6 +3083,8 @@ def stance(t, name):
         A, T = lent(t, A, T, *of.split(':')[1:])
     if hang is not None:
         A, T = necks(t, A, T)
+        if any(hang is q for q in (STAND, WALK, CHAIR)) and 'pole' not in more and src not in ('walk_yoke', 'walk_sack', 'walk_head_basket'):
+            A, T = shoulders(t, A, T, name in ('folded', 'talk', 'walk', 'stroll', 'pace', 'tell', 'agree', 'orate', 'stand', 'wait', 'behind'))
     if any(hang is q for q in (STAND, WALK, BEND, CHAIR)):
         A, T = level(t, A, T)
         if hang is BEND:

@@ -2,7 +2,7 @@
 "67": {"zone": "walls", "eye": [0.0, -83.3, -181.0], "at": [0.0, -84.0, -150.0], "fov": 60.0, "hour": 14.5, "what": "the avenue up to the palace, half past two"},
 "68": {"zone": "walls", "eye": [3.0, -84.6, -150.0], "at": [0.0, -60.0, -60.0], "fov": 60.0, "hour": 15.0, "what": "the great stair from its foot, three"},
 "69": {"zone": "walls", "eye": [-32.0, -55.2, -68.8], "at": [-22.6, -50.5, -58.0], "fov": 60.0, "hour": 14.5, "what": "the terraces beside the stair, half past two"},
-"70": {"zone": "walls", "eye": [0.0, -120.0, -560.0], "at": [0.0, 4.0, -20.0], "fov": 44.0, "hour": 16.7, "what": "the city and the palace from the lake, twenty to five"},
+"70": {"zone": "walls", "eye": [0.0, -166.5, -640.0], "at": [0.0, -100.0, -100.0], "fov": 46.0, "hour": 16.7, "what": "the city and the palace from the lake, twenty to five"},
 "71": {"zone": "walls", "eye": [3.0, -85.0, -128.0], "at": [-2.0, -66.0, -60.0], "fov": 64.0, "hour": 17.6, "what": "the same stair at dusk"},
 "72": {"zone": "walls", "eye": [-11.0, -153.0, -271.5], "at": [-1.0, -154.0, -260.5], "fov": 58.0, "hour": 14.5, "what": "the harbour's fountain, half past two"},
 "73": {"zone": "court", "eye": [24.0, 0.15, 80.0], "at": [-10.0, 1.5, 50.0], "fov": 62.0, "hour": 14.5, "day": 1, "what": "the great court, half past two"},

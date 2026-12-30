@@ -35,12 +35,12 @@ void fragment() {
 	vec2 p = uv * size;
 	float px = max(length(gx * size), length(gy * size)) + 1e-5;
 	vec3 m = textureGrad(mask, uv, gx, gy).rgb;
-	vec3 gm = sqrt(dFdx(m) * dFdx(m) + dFdy(m) * dFdy(m)) + 1e-4;
-	vec3 k = clamp((m - 0.5) / gm * 0.8 + 0.5, 0.0, 1.0);
-	k = mix(k, m, smoothstep(0.03, 0.12, px));      // (far off a mask is its own average)
+	vec3 gm = max(sqrt(dFdx(m) * dFdx(m) + dFdy(m) * dFdy(m)), vec3(0.06));
+	vec3 k = smoothstep(0.0, 1.0, clamp((m - 0.5) / gm * 0.55 + 0.5, 0.0, 1.0));
+	k = mix(k, m, smoothstep(0.008, 0.045, px));      // (far off or at grazing angles a mask stays its smooth mip average instead of stepping)
 	vec3 d = abs(m - 0.5) / gm * px;
 	float e = min(d.r, min(d.g, d.b));
-	float ln = (1.0 - smoothstep(brass * 0.5, brass * 0.5 + px, e)) * clamp(brass / px, 0.0, 1.0);
+	float ln = (1.0 - smoothstep(brass * 0.5, brass * 0.5 + px * 1.25, e)) * clamp(brass / max(px, brass), 0.0, 1.0) * (1.0 - smoothstep(0.014, 0.050, px));
 	vec2 id = slab > 0.0 ? floor(p / slab) : vec2(0.0);
 	float h = h1(id + 5.0);
 	float a = floor(h * 4.0) * 1.5707963;

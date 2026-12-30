@@ -47,8 +47,8 @@ static func draw(z: Node3D) -> void:
 	z.glass_sun("Wash0", Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(21.3, 1.5, 16.0)), 2.3, 2.5, "gl_open", 70.0, Vector3(-1.8, 0.0, 6.2), Vector3(19.0, 5.6, 19.0), {"k": 0.0008, "mean": Color(1.0, 0.86, 0.68), "back": 0.4, "back_r": 8.0, "sat": 1.0, "spec": 0.0})
 	z.glass_sun("Wash1", Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(21.3, 1.7, 8.6)), 1.5, 2.2, "gl_open", 70.0, Vector3(-1.8, 0.0, 6.2), Vector3(19.0, 5.6, 19.0), {"k": 0.0008, "mean": Color(1.0, 0.86, 0.68), "back": 0.4, "back_r": 8.0, "sat": 1.0, "spec": 0.0})
 	for q: Array in [[1.6, 9.4], [8.6, 15.8]]:
-		k.put(Old.hoop(k, 2.0, 0.40), Transform3D(Basis(Vector3.UP, float(q[0])), Vector3(q[0], 5.72, q[1])))
-		z.omni(Vector3(q[0], 3.5, q[1]), Old.WARM, 1.6, 10.0, {"spec": 0.4, "fog": 0.6, "flick": 0.15, "size": 0.2}.merged(EVE))
+		k.put(Old.hoop(k, 2.0, 0.40, "g.flame"), Transform3D(Basis(Vector3.UP, float(q[0])), Vector3(q[0], 5.72, q[1])))
+		z.omni(Vector3(q[0], 3.5, q[1]), Old.WARM, 2.0, 11.0, {"spec": 0.5, "fog": 0.6, "flick": 0.15, "size": 0.2, "role": "eve", "by": 0.45})
 	_city(z, k)
 	_trough(z, k)
 	_basins(z, k)
@@ -309,17 +309,18 @@ static func _racks(z: Node3D, k: Cd) -> void:
 		var way := 1.0 if a > 8.0 else -1.0      # (they look toward the middle of the room)
 		for i in 3:
 			var r: float = R[i]
-			var n := 33
+			var n := 20      # wide enough between pegs that each ceramic plate silhouette and glazed face reads cleanly
 			for q: Array in [[0.13, 0.0], [0.41, 0.0], [0.27, r * 1.42]]:
 				k.tube("oak", PackedVector3Array([Vector3(0.0, y + float(q[1]), q[0]), Vector3(LONG, y + float(q[1]), q[0])]), 0.015, 7, true)
 			for j in n + 1:
 				var x := 0.09 + (LONG - 0.18) * j / n
 				k.put(_peg(k), Transform3D(Basis.IDENTITY, Vector3(x, y, 0.41)))
 				k.put(_peg(k), Transform3D(Basis.IDENTITY, Vector3(x, y, 0.13)))
-				if j == n or (j * 7 + i * 13) % 29 == 5:
+				if j == n or (j * 7 + i * 13) % 11 in [2, 5]:
 					continue
-				var ware: int = [0, 0, 0, 5, 5, 0, 3, 3, 3, 0, 1, 1, 6, 6, 0][(j / 2 + i * 4 + int(a)) % 15]
-				k.put(_one(k, ware, r), Transform3D(Basis(Vector3.UP, 0.05 * sin(j * 3.1 + i)) * Basis(Vector3(0, 0, 1), way * (-PI * 0.5 + 0.10)), Vector3(x + 0.043 - 0.013 * way, y + sqrt(maxf(r * r - 0.0196, 0.0)) + 0.014, 0.27)))
+				var ware: int = [0, 0, 0, 0, 5, 5, 5, 0, 3, 3, 3, 1, 1, 6, 6][(j / 2 + i * 4 + int(a)) % 15]
+				var gap := (LONG - 0.18) / n
+				k.put(_one(k, ware, r), Transform3D(Basis(Vector3.UP, 0.07 * sin(j * 3.1 + i)) * Basis(Vector3(0, 0, 1), way * (-PI * 0.5 + 0.27 + 0.03 * sin(j * 1.9))), Vector3(x + gap * 0.5 - 0.016 * way, y + sqrt(maxf(r * r - 0.0196, 0.0)) + 0.014, 0.27)))
 			y += r * 2.0 + 0.155
 		for x: float in [0.0, LONG]:
 			k.bx("oak", x - 0.028, 0.0, 0.08, x + 0.028, 2.22, 0.13, 0.006, "b")

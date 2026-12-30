@@ -206,9 +206,23 @@ def sheet(src, out):
     print(out, im.size)
 
 
+def _font(F, size, weight="Regular"):
+    win = {"Regular": "georgia.ttf", "Bold": "georgiab.ttf", "Italic": "georgiai.ttf"}
+    win2 = {"Regular": "times.ttf", "Bold": "timesbd.ttf", "Italic": "timesi.ttf"}
+    cands = [
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-%s.ttf" % weight,
+        os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts", win.get(weight, "georgia.ttf")),
+        os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts", win2.get(weight, "times.ttf")),
+    ]
+    for p in cands:
+        if os.path.exists(p):
+            return F.truetype(p, int(size))
+    return F.load_default()
+
+
 def label(im, d, F, X, Y, px):
     s = px / 16.364
-    f = lambda k, w="Regular": F.truetype("/usr/share/fonts/truetype/liberation/LiberationSerif-%s.ttf" % w, int(k * s))
+    f = lambda k, w="Regular": _font(F, k * s, w)
     d.text((60 * s, 40 * s), "THE CITADEL OF EREHWON", font=f(74, "Bold"), fill=CREAM)
     d.text((62 * s, 134 * s), "Cut open on its axis and seen looking west, with the ground floor under it at the same scale. Monday, eleven in the morning.", font=f(34, "Italic"), fill=DIM)
     x0 = im.size[0] - 70 * s - 50 * px    # a scale, in the air
@@ -286,7 +300,7 @@ def above(src, out):
         halo = Image.new("L", im.size, 0)
         dh, words = ImageDraw.Draw(halo), []
         for x, z, t, k in NAMES:
-            f = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf", int(k))
+            f = _font(ImageFont, k, "Italic")
             words.append((X(x), Y(z), t, f))
             dh.multiline_text((X(x), Y(z)), t, font=f, fill=255, anchor="mm", align="center", stroke_width=5)
         im.paste(BLACK, (0, 0), halo.filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(min(255, v * 1.5) * 0.72)))

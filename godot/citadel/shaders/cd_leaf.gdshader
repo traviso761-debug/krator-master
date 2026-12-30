@@ -54,16 +54,17 @@ void fragment() {
 		c3 = mix(t.rgb * vec3(0.92, 1.02, 0.70), raw * dye, smoothstep(petal * 0.33, petal, l));
 	}
 	if (leafy.w > 0.0) c3 = mix(c3, raw * leafy.rgb * mix(0.80, 1.25, h1(id + 3.0)), smoothstep(leafy.w - 0.05, leafy.w + 0.08, u.y));
-	ALBEDO = c3 * (0.80 + 0.40 * h1(id + 5.0)) * COLOR.r;      // (COLOR: a shrub is dark inside; whatever has none is white)
+	float far_l = smoothstep(1.2, 3.8, lod);
+	ALBEDO = c3 * mix(0.80 + 0.40 * h1(id + 5.0), 0.94 + 0.12 * h1(id + 5.0), far_l) * COLOR.r;      // (COLOR: a shrub is dark inside; whatever has none is white)
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	BACKLIGHT = ALBEDO * back;
 	if (thru > 0.0) {
 		float g = h1(id + 41.0);
-		EMISSION = ALBEDO * vec3(1.10, 1.16, 0.55) * cd_sun * thru * (0.22 + 1.30 * g * g * g);
+		EMISSION = ALBEDO * vec3(1.10, 1.16, 0.55) * cd_sun * thru * mix(0.22 + 1.30 * g * g * g, 0.45, far_l);
 	}
-	ROUGHNESS = 0.70;
+	ROUGHNESS = mix(0.70, 0.88, far_l);
 	SPECULAR = 0.05;      // (more, and a leaf seen edge on against the sun shines like a plate: cypresses had a white fringe)
 	float seen = abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX)) + vec3(1e-9)), VIEW));
-	ALPHA = t.a * (1.0 + 0.18 * lod) * (edge > 0.0 ? smoothstep(edge * 0.4, edge, seen) : 1.0);
+	ALPHA = t.a * (1.0 + 0.11 * min(lod, 3.2)) * (edge > 0.0 ? smoothstep(edge * 0.4, edge, seen) : 1.0);
 	ALPHA_SCISSOR_THRESHOLD = cut;
 }

@@ -601,15 +601,15 @@ static func _green(z: Node3D, k: Cd, s: float, n: int) -> void:
 	var fr := _north(z0(n + 1))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 700 + n * 2 + int(s > 0.0)
-	var top := m + PH + 0.10
-	for j in 9:
-		var u := -s * lerpf(e - 0.4, OUT - 2.6, j / 8.0) + rng.randf_range(-0.25, 0.25)
-		var over := 0.0 if absf(u) > OUT else (OUT - absf(u)) * (H * 0.5) / (OUT - IN)
-		var long := rng.randf_range(1.5, 4.4) * (1.0 - 0.085 * j)
-		var way_ := PackedVector2Array([v2(u, top - over), v2(u + rng.randf_range(-0.3, 0.3), top - over - long * 0.5), v2(u + rng.randf_range(-0.5, 0.5), top - over - long)])
-		g.climb(fr, way_, 1.05 - 0.05 * j, str(hue["boon"][rng.randi() % 3]), {"gap": 0.21, "deep": 0.38, "share": 0.66, "s": 1.15})
-	# (and along the coping, where it comes over)
-	g.climb(fr, PackedVector2Array([v2(-s * (e - 0.4), top - 0.05), v2(-s * (OUT - 0.4), top - 0.12)]), 0.5, str(hue["boon"][0]), {"gap": 0.19, "deep": 0.28, "share": 0.5})
+	var top := m + PH + 0.08
+	# vines spill only out of the marble trough's own soil (e - 1.97 .. e - 0.53), never out of bare stair parapet stone
+	for j in 5:
+		var u := -s * lerpf(e - 0.55, e - 1.90, j / 4.0) + rng.randf_range(-0.14, 0.14)
+		var long := rng.randf_range(1.6, 4.1) * (1.0 - 0.08 * j)
+		var way_ := PackedVector2Array([v2(u, top), v2(u + rng.randf_range(-0.24, 0.24), top - long * 0.5), v2(u + rng.randf_range(-0.38, 0.38), top - long)])
+		g.climb(fr, way_, 1.0 - 0.05 * j, str(hue["boon"][rng.randi() % 3]), {"gap": 0.21, "deep": 0.36, "share": 0.66, "s": 1.12})
+	# (and along the trough's own coping lip where it spills over)
+	g.climb(fr, PackedVector2Array([v2(-s * (e - 0.55), top - 0.04), v2(-s * (e - 1.92), top - 0.06)]), 0.45, str(hue["boon"][0]), {"gap": 0.19, "deep": 0.26, "share": 0.5})
 
 
 ## half way up: from the terrace a few steps' length of paving out to where the town's own begins

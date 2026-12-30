@@ -848,7 +848,7 @@ static func _race(z: Node3D, k: Cd) -> void:
 			if y > float(q[2]) + 0.2:
 				f.sheet(edge.call(x, y, 0.66 - 0.05 * (j % 3)), Vector3(float(q[0]) * (0.25 + 0.1 * j), 0, 0), float(q[2]), {"seg": 7, "dense": 0.30 + 0.09 * j, "air": 0.6, "grain": 2.6, "splash": j == 0})
 	f.build(z, "RaceWater", {"rate": 1.6, "far": 90.0, "opacity": 0.8})
-	Flow.foam(z, Vector3(-2.6, -0.10, 26.9), 1.4)
+	Flow.foam(z, Vector3(-2.6, -0.10, 26.9), 1.05)
 	Flow.spray(z, Vector3(-2.6, 0.2, 26.9), 1.1, {"amount": 90, "wide": 1.2, "spread": 40.0, "size": 0.05, "far": 40.0})
 	Flow.spray(z, Vector3(6.6, low + 0.3, 26.9), 0.6, {"amount": 50, "wide": 0.8, "spread": 40.0, "size": 0.04, "far": 40.0})
 	for q: Array in [[-7.0, 6.35, 25.5], [9.2, 6.35, 25.5], [-5.4, 8.35, 28.3], [8.2, 8.75, 28.3], [-3.6, 10.35, 25.5]]:      # what grows where it is always wet

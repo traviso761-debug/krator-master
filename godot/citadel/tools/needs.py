@@ -51,7 +51,17 @@ def used():
     have, sp = sets(), species()
     words = set()
     for p in glob.glob(os.path.join(GODOT, "citadel", "*.gd")) + [os.path.join(GODOT, "citadel.gd")]:
-        words |= set(WORD.findall(text(p)))
+        t = text(p)
+        words |= set(WORD.findall(t))
+        for pre, base in (("X", "patterns/xanadu/"), ("A", "patterns/xanadu-atitlan/")):
+            for m in re.finditer(r'\b%s\s*\+\s*"([A-Za-z0-9_.\-/]+)"' % pre, t):
+                words.add(base + m.group(1))
+    sky = os.path.join(GODOT, "xanadu", "xa_sky.gd")
+    if os.path.exists(sky):
+        words |= set(WORD.findall(text(sky)))
+    for k in have:
+        if k.startswith("sky.moon."):
+            words.add(k)
     for m in re.finditer(r'^\t"([^"]+)": (\{.*)$', text(os.path.join(GODOT, "sanctum", "sn_mats.gd")), re.M):      # (of the Sanctum's table only what is asked for here)
         if m.group(1) in words:
             words |= set(WORD.findall(m.group(2)))

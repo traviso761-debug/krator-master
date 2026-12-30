@@ -696,9 +696,9 @@ static func _adit(z: Node3D, w: Cd) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-60.94, 0, c)))      # (the shaft's door is a hand narrower than the way to it)
 	k.skin("cu.cm", -0.62, 0.62, 0.0, 2.24, [Cd.outline("persian", 0.98, 2.2, 8)], 0.0)
 	k.pop()
-	for q: Array in [[x0 - 0.02, 1.0], [x1 + 0.02, -1.0]]:      # its two end walls
+	for q: Array in [[x0 + 0.01, 1.0], [x1 - 0.01, -1.0]]:      # its two end walls, flush inside the barrel vault with no 2 cm slit
 		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * float(q[1])), Vector3(q[0], 0, c)))
-		k.skin("haz", -1.5, 1.5, 0.0, 3.0, [Cd.outline("persian", 1.2 if q[1] > 0.0 else 1.6, 2.2 if q[1] > 0.0 else 2.4, 8)], 0.0)
+		k.skin("haz", -1.54, 1.54, 0.0, 3.04, [Cd.outline("persian", 1.2 if q[1] > 0.0 else 1.6, 2.2 if q[1] > 0.0 else 2.4, 8)], 0.0)
 		k.pop()
 	z.bounce(Vector3((x0 + x1) * 0.5, 1.4, c), Vector3(x1 - x0 + 0.2, 3.4, 3.3), {"sub": 1, "interior": true, "energy": 0.9, "prop": 0.7})
 	# the shaft and its stair

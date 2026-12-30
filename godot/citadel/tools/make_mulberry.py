@@ -44,7 +44,7 @@ WOOD = {
     'low': ([(-.50, 3.55, .10), (-1.55, 4.2, .62), (-2.75, 4.5, 1.02), (-3.95, 5.25, 1.2), (-5.0, 6.35, 1.25)], [.14, .105, .08, .055, .032]),
     'stub': ([(-.15, 1.85, .30), (-.40, 2.35, .82), (-.46, 2.62, .96)], [.18, .155, .135]),
 }
-ROOTS = [(.25, 2.2, .20), (1.05, 1.5, .17), (1.75, 2.5, .19), (2.55, 1.35, .15), (3.35, 1.9, .20), (4.15, 1.6, .16), (4.75, 1.25, .15), (5.55, 1.8, .18)]
+ROOTS = [(.25, 1.85, .20), (1.05, 1.45, .17), (1.75, 1.95, .19), (2.55, 1.35, .15), (3.35, 1.75, .20), (4.15, 1.55, .16), (4.75, 1.25, .15), (5.55, 1.65, .18)]
 
 
 def curve(pts, rs, gap, seed, knee):
@@ -83,8 +83,9 @@ def grown():
             t = j / n
             b = a + .22 * math.sin(3.1 * t + i * 2.0)
             d = .75 + (far - .75) * t
-            p.append((math.cos(b) * d, (.075 - .19 * t * t) + .035 * math.sin(5 * t + i), math.sin(b) * d))
-        q, s = curve(p, [r * 1.1, r * 1.0, r * .80] + [r * (.72 - .40 * j / n) for j in range(1, n + 1)], .28, 90 + i, .10)
+            # plunge cleanly below the flagstones before terminating so no root ends in a sawn disc above the floor
+            p.append((math.cos(b) * d, (.085 - .31 * t * t) + .022 * math.sin(4.5 * t + i) * (1.0 - t), math.sin(b) * d))
+        q, s = curve(p, [r * 1.1, r * 1.0, r * .82] + [r * (.76 - .36 * j / n) for j in range(1, n + 1)], .26, 90 + i, .09)
         L.append(['root%d' % i, q, s])
     return L
 
@@ -169,7 +170,7 @@ def tree():
     thick, thin = [], []
     for nm, q, r in L:
         big = r >= THIN * .98
-        if big.all():
+        if big.all() or nm.startswith('root'):
             thick.append([nm, q, r])
             continue
         n = int(np.argmin(big)) if big.any() else 0

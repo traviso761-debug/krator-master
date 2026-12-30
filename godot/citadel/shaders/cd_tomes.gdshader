@@ -18,7 +18,7 @@ varying vec2 q;
 varying flat vec2 id;
 
 float h1(vec2 v) { v = mod(v, 4096.0); vec3 a = fract(vec3(v.xyx) * vec3(0.1031, 0.1030, 0.0973)); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }
-float line(float d, float w, float px) { return 1.0 - smoothstep(w, w + max(px, 1e-5), d); }
+float line(float d, float w, float px) { float pw = max(px, 1e-5); return (1.0 - smoothstep(w, w + pw * 1.25, d)) * clamp(w * 2.0 / max(pw, w * 2.0), 0.0, 1.0); }
 
 void vertex() {
 	id = floor(UV);
@@ -38,6 +38,7 @@ void fragment() {
 	if (face == 2) { W = 0.28; }
 	vec2 p = vec2((q.x - 0.5) * W, (1.0 - q.y) * H);        // metres: from the middle, and up from the foot
 	vec2 px = max(fwidth(p), vec2(1e-6));
+	float far_damp = 1.0 - smoothstep(0.004, 0.018, max(px.x, px.y));
 	float r1 = h1(vec2(nr, 3.0) + sz), r2 = h1(vec2(nr, 17.0) + hh), r3 = h1(vec2(nr, 41.0) + sz * 3.0), r4 = h1(vec2(nr, 59.0));
 	float edge = min(0.5 * W - abs(p.x), min(p.y, H - p.y));
 	vec2 guv = p / 0.24 + vec2(r1, r2) * 7.0;
@@ -128,7 +129,7 @@ void fragment() {
 		float lh = H - 2.0 * bt;
 		if (p.y > bt && p.y < H - bt) {
 			float t = (p.y - bt) / 0.0013 + 0.7 * sin(p.x * 21.0 + r1 * 40.0);
-			float fine = 1.0 - smoothstep(0.15, 0.6, fwidth(t));
+			float fine = 1.0 - smoothstep(0.10, 0.40, fwidth(t));
 			col = leafy * (0.62 + 0.55 * r2) * (1.0 + 0.40 * (h1(vec2(floor(t), nr)) - 0.5) * fine);
 			col *= mix(0.62, 1.0, smoothstep(0.0, 0.010, min(p.y - bt, H - bt - p.y)));
 			col = mix(col, col * vec3(0.72, 0.55, 0.40), smoothstep(0.02, 0.0, 0.5 * W - abs(p.x)) * 0.8);
@@ -160,11 +161,11 @@ void fragment() {
 		for (int i = 0; i < 4; i++) {              // the cords it is sewn on
 			float at = L * (0.17 + 0.22 * float(i));
 			float d = l - at;
-			float on = 1.0 - smoothstep(0.0030, 0.0045 + pl, abs(d));
+			float on = (1.0 - smoothstep(0.0030, 0.0045 + pl * 1.3, abs(d))) * far_damp;
 			col *= mix(1.0, 1.18, on);
-			col *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.0020 + pl, abs(abs(d) - 0.0048)));
+			col *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.0020 + pl * 1.3, abs(abs(d) - 0.0048))) * far_damp;
 			if (up_) { n.y += on * clamp(d / 0.004, -1.0, 1.0) * 0.7; } else { n.x += on * clamp(d / 0.004, -1.0, 1.0) * 0.7; }
-			g = max(g, line(abs(abs(d) - 0.0072), 0.0005, pl));
+			g = max(g, line(abs(abs(d) - 0.0072), 0.0005, pl) * far_damp);
 		}
 		if (r3 > 0.45) {
 			col = mix(col, gilt * 0.75, g * 0.75);
@@ -176,8 +177,8 @@ void fragment() {
 	float grey = dot(col, vec3(0.2126, 0.7152, 0.0722));
 	col = mix(col, vec3(grey) * vec3(1.12, 1.0, 0.84), 0.16 + 0.22 * r4);        // (lamp smoke, and years)
 	ALBEDO = max(col, vec3(0.0));
-	METALLIC = metal;
-	ROUGHNESS = clamp(rough + 0.12 * (1.0 - grain), 0.2, 1.0);
-	SPECULAR = 0.35;
-	NORMAL = normalize(NORMAL + TANGENT * n.x + BINORMAL * n.y);
+	METALLIC = metal * far_damp;
+	ROUGHNESS = clamp(mix(max(rough, 0.78), rough, far_damp) + 0.12 * (1.0 - grain), 0.2, 1.0);
+	SPECULAR = mix(0.22, 0.35, far_damp);
+	NORMAL = normalize(NORMAL + (TANGENT * n.x + BINORMAL * n.y) * mix(0.35, 1.0, far_damp));
 }

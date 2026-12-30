@@ -25,7 +25,7 @@ void fragment() {
 	float t = mix(d, along, far);
 	g = mix(g, w, far);
 	float px = fwidth(t) / gap;
-	float soft = 1.0 - smoothstep(0.25, 0.7, px);
+	float soft = 1.0 - smoothstep(0.18, 0.62, px);
 	float a = t / gap * 6.28318;
 	float s = cos(a) * soft;
 	float edge = smoothstep(0.0, 0.05, abs(d - 2.95)) * smoothstep(0.0, 0.06, d);
@@ -33,8 +33,9 @@ void fragment() {
 	float l = dot(c, vec3(0.3, 0.6, 0.1));
 	ALBEDO = dye * (0.55 + 3.0 * l) * (0.80 + 0.28 * sin(a) * soft);
 	vec3 nm = texture(lib_n, p / 1.3).xyz * 2.0 - 1.0;
-	vec3 N = normalize(vec3(-g.x * s * 0.62 * edge + nm.x * 0.35, 1.0, -g.y * s * 0.62 * edge + nm.y * 0.35));
+	float grain = mix(0.24, 0.35, soft);
+	vec3 N = normalize(vec3(-g.x * s * 0.62 * edge + nm.x * grain, 1.0, -g.y * s * 0.62 * edge + nm.y * grain));
 	NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(N, 0.0)).xyz);
-	ROUGHNESS = 0.62;
-	SPECULAR = 0.45;
+	ROUGHNESS = mix(0.93, 0.88, soft);
+	SPECULAR = 0.12;
 }

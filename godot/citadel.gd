@@ -218,10 +218,11 @@ func _load_sky() -> void:
 		sim_hour = _cli_hour
 	_fine(true)
 	_setup_sky_and_roots(Plan.SITE_PX, 1.0, sim_hour, 260.0)
+	sky.cover = 0.56      # real high-valley clouds in the sky (the shared base starts at 0.18, which is bare blue)
 	if KFxSwitch.on("cd_haze") and sky.preset is Dictionary and (sky.preset as Dictionary).get("air") is Dictionary:      # a high valley over a lake: at a mile the air is something one sees (in a room it is nothing)
-		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.00042
+		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.00072
 		sky._constants()
-		sky._update()
+	sky._update()
 	_soft_ring()
 	if KFxSwitch.on("cd_keen"):      # (a carpet or a floor seen along its length: four samples smeared its pattern into streaks a few steps away)
 		get_viewport().anisotropic_filtering_level = Viewport.ANISOTROPY_16X

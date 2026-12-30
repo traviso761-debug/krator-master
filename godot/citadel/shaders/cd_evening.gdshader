@@ -98,12 +98,14 @@ void fragment() {
 		float big = smoothstep(0.02, 0.07, r);
 		c = vec3(0.0165, 0.0100, 0.0200);
 		c = mix(c, vec3(0.052, 0.030, 0.045), smoothstep(0.52, 0.74, ridge) * mm * big * (1.0 - abs(u) * 0.5));
-		float moss = smoothstep(0.60, 0.72, n2(b * vec2(16.0, 7.0) + 21.0)) * big * smoothstep(0.25, 0.7, n2(b * 95.0));
+		float moss = smoothstep(0.60, 0.72, n2(b * vec2(16.0, 7.0) + 21.0)) * big * mm * smoothstep(0.25, 0.7, n2(b * 95.0));
 		c = mix(c, vec3(0.062, 0.115, 0.098), moss * 0.62);
-		// the light comes round it: warm low down, violet higher up
+		// the light comes round it: warm low down, violet higher up (smoothed by pixel width so far limbs never break into bright dots)
 		vec3 round_ = mix(vec3(0.50, 0.150, 0.040), vec3(0.150, 0.080, 0.180), smoothstep(2.4, 4.6, q.y));
 		float side = (1.0 - abs(u)) * r;
-		c = mix(c, round_, (1.0 - smoothstep(0.0030, 0.0068 + 0.05 * r, side)) * (0.45 + 0.55 * n2(vec2(UV.y * 7.0, sign(u) * 3.0))) * smoothstep(0.008, 0.020, r) * 0.85);
+		float rim_w = 0.0068 + 0.05 * r;
+		float rim_a = (1.0 - smoothstep(0.0030, rim_w + px * 1.6, side)) * clamp(rim_w / max(px, rim_w), 0.0, 1.0);
+		c = mix(c, round_, rim_a * (0.45 + 0.55 * n2(vec2(UV.y * 7.0, sign(u) * 3.0))) * smoothstep(0.008, 0.020, r) * 0.85);
 		rough = 0.70;
 	}
 	c = mix(c, gold * mix(1.0, 0.66, smoothstep(0.35, 0.85, n2(q * 17.0))), leaf);
@@ -116,9 +118,10 @@ void fragment() {
 	// what heads and shoulders leave on a wall
 	c *= mix(1.0, 0.72, smoothstep(1.95, 1.45, q.y) * 0.8);
 	leaf *= (1.0 - br.x) * (1.0 - br.y);
+	float leaf_glint = leaf * (1.0 - smoothstep(0.006, 0.022, px));
 	ALBEDO = c * mix(0.80, 1.10, lap);
-	METALLIC = leaf * 0.86;
-	ROUGHNESS = mix(rough, 0.34, leaf);
+	METALLIC = leaf_glint * 0.86;
+	ROUGHNESS = mix(rough, 0.34, leaf_glint);
 	SPECULAR = 0.26;
 	NORMAL_MAP = texture(nrm, q / 2.3).xyz;
 	NORMAL_MAP_DEPTH = mix(0.40, 0.15, leaf);

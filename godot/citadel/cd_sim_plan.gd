@@ -142,7 +142,7 @@ const PEOPLE := [
 	["maid.night", "the Valide's own maid", 1, "f", "maid.val", "harem.night", "harem", 0.2, {
 		"*": "6 EAT; 6.50 WORK harem.night+harem.valide*60; 12 EAT; 13 WORK harem.valide; 16.30 FREE harem.court; 18 EAT; 18.50 WORK harem.valide; 21.40 SLEEP", "5": "6 EAT; 6.50 WORK harem.night+harem.valide*60; 12 EAT; 13 WORK harem.valide; 24.20 SLEEP"}],
 	["consort.first", "the first consort", 1, "f", "consort", "harem.first", "harem", 0.0, {
-		"*": "8.10 EAT; 9.10 FREE harem.first+harem.court.dice+harem.winter; 12.40 EAT; 13.40 FREE harem.first; 16 FREE harem.court.dice+harem.winter+night.nooks; 18.40 EAT; 19.40 FREE harem.first; 21.50 SLEEP",
+		"*": "8.10 EAT; 9.10 FREE harem.first+harem.court.dice+harem.winter; 12.40 EAT; 13.40 FREE harem.court+harem.court.dice+harem.first; 16 FREE harem.court.dice+harem.winter+night.nooks; 18.40 EAT; 19.40 FREE harem.first; 21.50 SLEEP",
 		"5": "8.10 EAT; 9.10 FREE harem.first+harem.winter; 12.40 EAT; 13.40 REST; 24.20 SLEEP"}],
 	["consort.second", "the second consort", 1, "f", "consort", "harem.second", "harem", 0.0, {
 		"*": "8.10 EAT; 9.10 FREE harem.second+harem.winter+harem.vision; 12.40 EAT; 13.40 FREE harem.winter.chairs; 15.10 FREE harem.second; 15.50 FREE harem.school.music+harem.court.dice+night.swing; 18.40 EAT; 19.40 FREE harem.second; 21.50 SLEEP",
@@ -155,12 +155,12 @@ const PEOPLE := [
 		"*": "5.50 EAT; 6.40 WORK harem.lodge.desk; 11.50 EAT; 12.50 WORK harem.lodge+harem.golden*60; 17 FREE harem.court; 18.10 EAT; 19 WORK harem.lodge.desk; 22.10 SLEEP",
 		"5": "5.50 EAT; 6.40 WORK harem.lodge.desk; 11.50 EAT; 12.50 WORK harem.lodge; 24.20 SLEEP"}],
 	["maid.lodge", "a maid of the household", 2, "f", "maid.val", "harem.lodge", "harem", 0.4, {
-		"*": "5.30 EAT; 6.20 WORK harem.first+harem.second+harem.valide*50; 11.40 EAT; 12.40 WORK harem.lodge+harem.night+harem.princes*50; 17 FREE harem.court+harem.winter; 18.10 EAT; 19 WORK harem.lodge; 21.30 SLEEP"}],
+		"*": "5.30 EAT; 6.20 WORK harem.first+harem.second+harem.valide*50; 11.40 EAT; 12.40 WORK harem.lodge+harem.night+harem.princes*50; 13.45 WORK harem.court.beds; 15.05 WORK harem.lodge+harem.night*50; 17 FREE harem.court+harem.winter; 18.10 EAT; 19 WORK harem.lodge; 21.30 SLEEP"}],
 	["mistress", "the mistress of music", 1, "f", "musician", "harem.school", "harem", 0.2, {
 		"*": "7 EAT; 8.10 WORK harem.school.mistress; 12.10 EAT; 13.10 WORK harem.school.mistress; 16.50 FREE harem.court+harem.winter; 18.20 EAT; 19.10 FREE harem.school.music; 21.20 SLEEP", "5": "7 EAT; 8.10 WORK harem.school.mistress; 12.10 EAT; 13.10 REST; 24.20 SLEEP",
 		"6": "8.30 EAT; 9.30 FREE harem.winter; 13.50 EAT; 14.50 FREE night.nooks+harem.court; 18.20 EAT; 19.10 FREE harem.school.music; 21.20 SLEEP"}],
 	["damsel", "of the damsels' school", 9, "f", "musician", "harem.school", "harem", 0.2, {
-		"*": "7 EAT; 8.10 WORK harem.school.music+harem.school.dance*70; 12.10 EAT; 13.10 WORK harem.school.music+harem.school.dance*70; 16.10 FREE ~harem; 18.20 EAT; 19.10 FREE ~harem; 21.20 SLEEP",
+		"*": "7 EAT; 8.10 WORK harem.school.music+harem.school.dance*70; 12.10 EAT; 13.10 WORK harem.school.music+harem.school.dance+harem.court.walk+harem.court*70; 16.10 FREE ~harem; 18.20 EAT; 19.10 FREE ~harem; 21.20 SLEEP",
 		"5": "7 EAT; 8.10 WORK harem.school.music+harem.school.dance*70; 12.10 EAT; 13.10 REST; 24.30 SLEEP",
 		"6": "8.30 EAT; 9.30 FREE ~harem; 13.50 EAT; 14.50 FREE night.nooks+night.benches+night.walk+harem.winter+harem.court; 18.20 EAT; 19.10 FREE ~harem; 21.20 SLEEP"}],
 
@@ -288,11 +288,11 @@ const PEOPLE := [
 	["gatekeeper", "a keeper of the Gate of Loads", 2, "", "guard", "yard.families", "house", 0.2, {
 		"*": "4.50 EAT; 5.40 WORK yard.gate; 11.40 EAT; 12.30 WORK yard.gate; 17.30 FREE ~yard; 18.30 EAT; 19.20 FREE ~yard; 20.40 SLEEP"}],
 	["gardener.kitchen", "of the kitchen garden", 2, "", "gardener", "yard.families", "house", 0.6, {
-		"*": "5.20 EAT; 6.50 WORK street.orchard.work+street.week+street.tower*80; 11.40 PACK street.orchard; 12.20 WORK street.week+street.orchard.work*80; 15.40 FREE street.orchard+street.benches; 18.20 EAT; 19.10 FREE ~yard; 20.40 SLEEP", "6": "7 EAT; 8 FREE ~yard; 12 EAT; 13 FREE ~yard; 18.20 EAT; 19.10 FREE ~yard; 20.40 SLEEP"}],
+		"*": "5.20 EAT; 6.50 WORK street.orchard.work+street.week+street.tower*80; 11.40 PACK street.orchard; 12.20 WORK street.orchard.work; 14.55 WORK street.week; 15.40 FREE street.orchard+street.benches; 18.20 EAT; 19.10 FREE ~yard; 20.40 SLEEP", "6": "7 EAT; 8 FREE ~yard; 12 EAT; 13 FREE ~yard; 18.20 EAT; 19.10 FREE ~yard; 20.40 SLEEP"}],
 	["gardener.vizier", "the Grand Vizier's gardener", 1, "", "gardener", "yard.families", "house", 0.5, {
 		"*": "5.30 EAT; 7 WORK shells.garden.work; 11.50 PACK shells.garden.house; 12.40 WORK shells.garden.work; 16 FREE street.smoke+yard.bench; 18.20 EAT; 19.10 FREE ~yard; 20.50 SLEEP", "6": "7 EAT; 8 FREE ~yard; 12 EAT; 13 FREE ~yard; 18.20 EAT; 19.10 FREE ~yard; 20.40 SLEEP"}],
 	["child.lamp", "who carries the lamp in the orchard", 1, "", "child", "yard.families", "house", 0.1, {
-		"*": "7.30 EAT; 8.30 FREE yard.meadow+yard.boards.front+yard.sweep; 12.20 EAT; 13.20 FREE street.orchard+bowl.walk+yard.meadow; 16.50 EAT; 18.30 WORK street.orchard.work; 20.30 PACK yard.bench; 21 SLEEP"}],
+		"*": "7.30 EAT; 8.30 FREE yard.meadow+yard.boards.front+yard.sweep; 12.20 EAT; 13.20 FREE street.orchard.work; 15.05 FREE street.orchard+bowl.walk; 16.50 EAT; 18.30 WORK street.orchard.work; 20.30 PACK yard.bench; 21 SLEEP"}],
 
 	# ------------------------------------------------ the temple
 	["abbot", "the abbot", 1, "", "abbot", "temple.cells", "temple", 0.0, {

@@ -130,7 +130,10 @@ static func _hub(z: Node3D) -> void:
 			dusk.quad(str(e[0]), f.call(a1, -h, y0), f.call(a1, h, y0), f.call(a1, h, y1), f.call(a1, -h, y1), in_)
 			dusk.quad(str(e[0]), f.call(a0, -h, y0), f.call(a1, -h, y0), f.call(a1, -h, y1), f.call(a0, -h, y1), side)
 			dusk.quad(str(e[0]), f.call(a0, h, y0), f.call(a1, h, y0), f.call(a1, h, y1), f.call(a0, h, y1), -side)
-			dusk.quad(str(e[0]), f.call(a0, -h, y1), f.call(a0, h, y1), f.call(a1, h, y1), f.call(a1, -h, y1), Vector3.DOWN)
+			dusk.quad("nstar" if y1 > 10.0 and j in [1, 2, 3] else str(e[0]), f.call(a0, -h, y1), f.call(a0, h, y1), f.call(a1, h, y1), f.call(a1, -h, y1), Vector3.DOWN)
+			if y1 > 10.0:
+				dusk.quad("gilt.2", f.call(a1 - 0.05, -h, y1 - 0.52), f.call(a1 - 0.05, h, y1 - 0.52), f.call(a1 - 0.05, h, y1 - 0.44), f.call(a1 - 0.05, -h, y1 - 0.44), in_)
+				dusk.quad("wal", f.call(a1 - 0.05, -h, y1 - 0.16), f.call(a1 - 0.05, h, y1 - 0.16), f.call(a1 - 0.05, h, y1), f.call(a1 - 0.05, -h, y1), in_)
 	for q: Node in (z.mover("Dusk", dusk, Transform3D(Basis.from_scale(Vector3(1, -1, 1)), Vector3(0, 2.0 * WATER, 0))) as Node3D).get_children():
 		(q as VisualInstance3D).layers = 1 << FAR_BIT
 	# the floor is not under itself: white marble in slabs, and round the black kerb a border of stars

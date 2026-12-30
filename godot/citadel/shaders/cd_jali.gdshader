@@ -50,17 +50,20 @@ void fragment() {
 	bool pan = size.x > 0.0;
 	vec2 p = pan ? vec2(fract(UV.x), UV.y) * size : UV;
 	vec2 dd = pan ? vec2(length(vec2(dFdx(UV.x), dFdy(UV.x))), length(vec2(dFdx(UV.y), dFdy(UV.y)))) * size : fwidth(UV);
-	float w = max(dd.x, dd.y);
-	float bw = max(bar, 1.25 * w);          // (seen from far its bars are drawn no thinner than a pixel, and it closes only when its figure is lost)
+	float w_min = min(dd.x, dd.y);
+	float w_iso = mix(w_min, sqrt(max(dd.x * dd.y, 1e-10)), 0.55);
+	float w = min(max(dd.x, dd.y), max(w_iso * 2.2, 1e-5));
+	float bw = max(bar, 1.15 * w_iso);          // (seen obliquely its bars follow the finer axis instead of closing into a solid white board)
 	float d = fig(p, bw);
 	if (pan) {
 		vec2 e = min(p, size - p);
 		d = min(d, min(e.x, e.y) - rimw);
 	}
-	float far = max(1.0 - open, smoothstep(cell * 0.13, cell * 0.24, w));
+	float dist_far = smoothstep(cell * 0.28, cell * 0.52, w_iso);
+	float far = max(1.0 - open, dist_far);
 	ALPHA = max(smoothstep(0.5 * w, -0.5 * w, d), far);
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	ALBEDO = texture(alb, p / tile).rgb * tint * mix(1.0, 0.62, far);
+	ALBEDO = texture(alb, p / tile).rgb * tint * mix(1.0, 0.42, dist_far) * mix(1.0, 0.72, 1.0 - open);
 	float q = bar * 0.12;
 	vec2 g = vec2(fig(p + vec2(q, 0.0), bw) - fig(p - vec2(q, 0.0), bw), fig(p + vec2(0.0, q), bw) - fig(p - vec2(0.0, q), bw)) / (2.0 * q);
 	NORMAL_MAP = vec3(0.5 + 0.5 * vec2(g.x, g.y) * smoothstep(-bar * 0.45, 0.0, d) * (1.0 - far) * 0.75, 1.0);

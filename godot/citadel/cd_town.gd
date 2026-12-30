@@ -13,6 +13,7 @@ const Place := preload("res://citadel/cd_place.gd")
 const Andenes := preload("res://citadel/cd_andenes.gd")
 const Quarters := preload("res://citadel/cd_quarters.gd")
 const SHADER := preload("res://citadel/shaders/cd_town.gdshader")
+const PLUME := preload("res://citadel/shaders/cd_plume.gdshader")
 const DATA := "res://data/erehwon-city/town-laid.json"
 const SIZES := [[20, 16, 15], [16, 16, 9], [16, 12, 6], [20, 16, 18], [24, 20, 12], [8, 12, 18], [8, 8, 15], [24, 16, 9], [8, 8, 9], [24, 32, 18], [32, 24, 21], [48, 48, 21], [24, 20, 33], [5, 8, 12]]
 const KINDS := 3               # of every size, so many houses that are built differently
@@ -255,7 +256,12 @@ static func build(z: Node3D) -> Dictionary:
 				if absf(o.y - g0) < 0.8:
 					doors.append([Vector3(o.x, g0, o.z), turn * (s[1] as Vector3), 3])
 		var paint := Color(body + 32 * int(c[0]), int(c[1]) + 32 * int(c[2]), int(c[3]) + 32 * pic, rng.randf())
-		lay.call(nm, Transform3D(turn * Basis.from_scale(Vector3(w / q[0], h / q[2], dd / q[1])), at), paint)
+		var h_u := fposmod(absf(sin(x * 12.9898 + zz * 78.233) * 43758.5453), 1.0)
+		var h_r := fposmod(absf(sin(x * 39.346 + zz * 11.135) * 24634.6345), 1.0)
+		var h_vis: float = h * (0.86 + 0.30 * h_u + (0.14 if str(l.get("wealth", "")) == "rich" and h_r < 0.35 else 0.0))
+		if deep > 0:
+			h_vis = maxf(h, h_vis)
+		lay.call(nm, Transform3D(turn * Basis.from_scale(Vector3(w / q[0], h_vis / q[2], dd / q[1])), at), paint)
 		if deep > 0 and int(falls.y) % 2 == 0:      # down there is where one goes in: a door onto the lane below
 			var ox := rng.randf_range(-0.24, 0.24) * w
 			var sill := at + turn * Vector3(ox, 0, dd * 0.5 + 0.4)
@@ -277,10 +283,10 @@ static func build(z: Node3D) -> Dictionary:
 						z.grow().pressed(sh, pl, v2((turn * Vector3.BACK).x, (turn * Vector3.BACK).z), rng.randf_range(0.7, 1.15), 0.62, 0.02)
 						if rng.randf() < 0.5:
 							z.grow().pressed("bl." + ["mg", "or", "vi", "wh", "pk", "go"][rng.randi() % 6], pl + Vector3(0, 0.05, 0), v2((turn * Vector3.BACK).x, (turn * Vector3.BACK).z), 1.0, 0.62, 0.02)
-		roofs.append([Vector3(x, y - 0.4 + h, zz), l["ry"], w, dd])
+		roofs.append([Vector3(x, y - 0.4 + h_vis, zz), l["ry"], w, dd])
 		if str(l.get("wealth", "")) == "rich" and rng.randf() < 0.34 and w > 9.0 and dd > 9.0:      # (whoever can, puts a kiosk on it)
 			var s := rng.randf_range(1.15, 1.75)
-			var o := turn * Vector3((w * 0.5 - 2.1 - s) * (1.0 if rng.randf() < 0.5 else -1.0) * 0.86, h - 0.35, (dd * 0.5 - 2.1 - s) * (1.0 if rng.randf() < 0.5 else -1.0) * 0.86)
+			var o := turn * Vector3((w * 0.5 - 2.1 - s) * (1.0 if rng.randf() < 0.5 else -1.0) * 0.86, h_vis - 0.35, (dd * 0.5 - 2.1 - s) * (1.0 if rng.randf() < 0.5 else -1.0) * 0.86)
 			if not _meshes.has("kiosk"):
 				_meshes["kiosk"] = _kiosk()
 			lay.call("kiosk", Transform3D(turn * Basis.from_scale(Vector3.ONE * s), at + o), Color([TURQ, COBALT, MALA, TURQ, ORPI, WHITE][rng.randi() % 6] + 32 * MADDER, WHITE + 32 * CINNA, [CINNA, TURQ, MALA][rng.randi() % 3], rng.randf()))
@@ -301,6 +307,7 @@ static func build(z: Node3D) -> Dictionary:
 				strung += 1
 				break
 	_draw(z, put)
+	_smoke(z, roofs)
 	for q: Dictionary in d["ways"]:
 		if str(q["cls"]) != "avenue":
 			_way(k, q)
@@ -308,6 +315,78 @@ static func build(z: Node3D) -> Dictionary:
 		_avenue(k, j)
 	_hub(z, k)
 	return {"houses": n, "trees": g}
+
+
+## wisps of hearth smoke rising from scattered roofs across the town (seen from the lake and upper terraces)
+static func _smoke(z: Node3D, roofs: Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9411
+	var at: Array = []
+	for r: Array in roofs:
+		var p: Vector3 = r[0]
+		if p.z > -115.0 or absf(p.x) > 460.0:
+			continue
+		if rng.randf() < 0.055 and at.size() < 56:
+			var w: float = r[2]
+			var dd: float = r[3]
+			var off := Basis(Vector3.UP, float(r[1])) * Vector3(rng.randf_range(-0.28, 0.28) * w, 0.15, rng.randf_range(-0.28, 0.28) * dd)
+			at.append([p + off, rng.randf_range(0.75, 1.45), rng.randf()])
+	if at.is_empty():
+		return
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var U := PackedVector2Array()
+	var I := PackedInt32Array()
+	const H := 17.0
+	const SEG := 8
+	for pl in 3:
+		var ang := PI * pl / 3.0
+		var ca := cos(ang)
+		var sa := sin(ang)
+		var nrm := Vector3(-sa, 0.0, ca)
+		var base := V.size()
+		for j in SEG + 1:
+			var t := float(j) / SEG
+			var hw := lerpf(0.38, 3.2, pow(t, 0.78))
+			var dx := 4.4 * t * t + 0.55 * sin(t * PI * 1.6)
+			var dz := -2.2 * t * t
+			var y := H * t
+			for s: float in [-1.0, 1.0]:
+				V.append(Vector3(dx + s * hw * ca, y, dz + s * hw * sa))
+				N.append(nrm)
+				U.append(Vector2(s * 0.5, t))
+		for j in SEG:
+			var a := base + j * 2
+			I.append_array(PackedInt32Array([a, a + 1, a + 3, a, a + 3, a + 2]))
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_TEX_UV] = U
+	arr[Mesh.ARRAY_INDEX] = I
+	var me := ArrayMesh.new()
+	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = me
+	mm.instance_count = at.size()
+	for i in at.size():
+		var q: Array = at[i]
+		var sc: float = q[1]
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(sc, sc, sc)), q[0]))
+		mm.set_instance_custom_data(i, Color(0, 0, 0, float(q[2])))
+	var mat := ShaderMaterial.new()
+	mat.shader = PLUME
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "TownSmoke"
+	mi.multimesh = mm
+	mi.material_override = mat
+	mi.layers = z.call("layers")
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 1600.0
+	z.add_child(mi)
 
 
 ## (how far the hill falls away under a house's floor, on which of its sides: 0 behind, 1 its right, 2 before, 3 its left)

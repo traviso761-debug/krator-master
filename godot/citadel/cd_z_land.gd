@@ -435,10 +435,12 @@ static func _fields(z: Node3D) -> void:
 			var bd := r / 6.4
 			if absf(fposmod(bd, 1.0) - 0.5) > 0.44:      # (the walk)
 				continue
-			if _h3(int(floorf(bd)), plot.x + plot.z * 31, plot.y) > 0.86:      # (a bed that is cut: stubble, and a tuft that was missed)
+			if _h3(int(floorf(bd)), plot.x + plot.z * 31, plot.y) > 0.86 and p.y > -244.0:      # (a bed that is cut: stubble, and a tuft that was missed; never bare mud beside the lower crossing)
 				if _may(cov, p):
 					for i in 3:
-						var c := p + v2(rng.randf_range(-0.30, 0.30), rng.randf_range(-0.30, 0.30))
+						var c := p + v2(rng.randf_range(-0.26, 0.26), rng.randf_range(-0.26, 0.26))
+						if not _may(cov, c):
+							continue
 						g.put("grain", Vector3(c.x, Ground.town(c.x, c.y) - 0.02, c.y), INF, rng.randf_range(0.17, 0.30) if rng.randf() > 0.04 else 0.62)
 						n += 1
 				continue
@@ -446,10 +448,12 @@ static func _fields(z: Node3D) -> void:
 				continue
 			var crop: Array = CROP[int(who * 17.99)]
 			for i in int(crop[2]):
-				var c := p + (v2(rng.randf_range(-0.30, 0.30), rng.randf_range(-0.30, 0.30)) if i > 0 else Vector2.ZERO)
-				g.put(crop[0], Vector3(c.x, y - 0.03, c.y), INF, float(crop[1]) * rng.randf_range(0.68, 1.18))
+				var c := p + (v2(rng.randf_range(-0.26, 0.26), rng.randf_range(-0.26, 0.26)) if i > 0 else Vector2.ZERO)
+				if i > 0 and not _may(cov, c):
+					continue
+				g.put(crop[0], Vector3(c.x, Ground.town(c.x, c.y) - 0.03, c.y), INF, float(crop[1]) * rng.randf_range(0.68, 1.18))
 				n += 1
-			if float(crop[1]) < 0.7 and rng.randf() < 0.5:      # (what is tall has leaves about its feet)
+			if float(crop[1]) < 0.7 and rng.randf() < 0.5 and _may(cov, p + v2(0.12, 0.0)):      # (what is tall has leaves about its feet)
 				g.put("greens", Vector3(p.x + 0.12, y - 0.05, p.y), INF, rng.randf_range(0.55, 0.9))
 	n += _banks(g, rng)
 	var got: Dictionary = g.build(z, z.call("layers"), null, 2.6, 260.0)
@@ -457,7 +461,12 @@ static func _fields(z: Node3D) -> void:
 
 
 static func _may(cov: Dictionary, p: Vector2) -> bool:
-	return not (absf(p.x) < 19.0 and p.y > -108.2 or White.over(p.x, p.y) or Quarters.over(p.x, p.y, 0.6) or Town.on_path(p.x, p.y, 0.3) or _sown(p.x, p.y) < 0.5 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y) or Place.taken(p.x, p.y, 1.0, 1.0, 0.0))
+	if absf(p.x) < 19.0 and p.y > -108.2 or White.over(p.x, p.y) or Quarters.over(p.x, p.y, 0.9) or Town.on_path(p.x, p.y, 0.85) or _sown(p.x, p.y) < 0.5 or Town.lived(cov, p.x, p.y) > 0.25 or Place.taken(p.x, p.y, 1.0, 1.0, 0.0):
+		return false
+	for d: Vector2 in [Vector2.ZERO, v2(0.70, 0.0), v2(-0.70, 0.0), v2(0.0, 0.70), v2(0.0, -0.70)]:
+		if Town.on_way(p.x + d.x, p.y + d.y):
+			return false
+	return true
 
 
 ## round the public gardens a kerb of stone, wherever one comes near them: what is sown on this side of it and what grows by itself on that ends at a line, and a line in a town is somebody's

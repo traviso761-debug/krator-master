@@ -255,24 +255,27 @@ void fragment() {
 		vec2 at = uv + vec2(seed * 613.0, seed * 211.0);
 		float a1 = vn(at * 0.42);
 		float a2 = vn(at * vec2(1.7, 1.1) + 9.0);
-		c *= mix(1.0, clamp(l, 0.45, 1.6), 0.72) * (1.0 + slow * 0.42) * mix(0.84, 1.14, h1(floor(seed * 251.0)));
+		c *= mix(1.0, clamp(l, 0.45, 1.6), 0.72) * (1.0 + slow * 0.42) * mix(0.76, 1.22, h1(floor(seed * 251.0)));
+		c *= mix(vec3(0.95, 0.98, 1.04), vec3(1.06, 1.00, 0.93), h1(floor(seed * 389.0)));
 		c = mix(c, c * 0.55 + vec3(0.30, 0.26, 0.20), thin * 0.40 * paint);
 		if (code == 1 || code == 2) {
-			c *= mix(0.70, 1.22, a1 * 0.65 + a2 * 0.35);      // (coat over coat, one man's bucket thinner than the next one's)
+			c *= mix(0.76, 1.18, a1 * 0.55 + a2 * 0.45);      // (coat over coat, one man's bucket thinner than the next one's)
 			vec3 under = mix(vec3(0.420, 0.330, 0.235), vec3(0.270, 0.155, 0.090), a2);      // (where it has come off: old lime, and the earth the house is made of)
-			// it breaks where it is thin, in flakes: the edge follows the lime's own grain, a paler coat shows along it, and in the hole lies rough earth with last year's paint in its hollows
+			// it breaks where damp and rain get at it (low down and along thin seams), in fine plaster flakes rather than cowhide blotches
 			float near = 1.0 - smoothstep(0.02, 0.11, far);
-			float loss = a1 * 0.62 + a2 * 0.38 + 0.10 * smoothstep(3.0, 0.5, tall) + 0.16 * (vn(at * vec2(3.1, 2.7)) - 0.5) + 0.13 * (vn(at * vec2(6.3, 5.3)) - 0.5) * (1.0 - smoothstep(0.12, 0.40, far)) + 0.09 * (vn(at * vec2(13.0, 11.0)) - 0.5) * (1.0 - smoothstep(0.05, 0.17, far)) + near * (0.055 * (vn(at * vec2(37.0, 31.0)) - 0.5) + 0.10 * clamp(1.0 - l, -0.6, 0.6));
-			float wl = fwidth(loss) * 0.7 + mix(0.010, 0.004, near);
-			float gone = smoothstep(0.715 - wl, 0.715 + wl, loss);
+			float damp = smoothstep(2.4, 0.25, tall);
+			float fine_a = vn(at * vec2(1.35, 1.15) + 17.0);
+			float loss = a1 * 0.34 + fine_a * 0.34 + a2 * 0.32 + 0.19 * damp + 0.14 * (vn(at * vec2(3.1, 2.7)) - 0.5) + 0.12 * (vn(at * vec2(6.3, 5.3)) - 0.5) * (1.0 - smoothstep(0.12, 0.40, far)) + 0.08 * (vn(at * vec2(13.0, 11.0)) - 0.5) * (1.0 - smoothstep(0.05, 0.17, far)) + near * (0.055 * (vn(at * vec2(37.0, 31.0)) - 0.5) + 0.09 * clamp(1.0 - l, -0.6, 0.6));
+			float wl = fwidth(loss) * 0.7 + mix(0.012, 0.005, near);
+			float gone = smoothstep(0.805 - wl, 0.805 + wl, loss);
 			vec3 rough = texture(alb, uv.yx / 0.83 + 0.37).rgb;
 			float lr = dot(rough, vec3(0.2126, 0.7152, 0.0722)) / mean_l;
-			c = mix(c, vec3(0.56, 0.51, 0.42) * clamp(l, 0.6, 1.2), smoothstep(0.660, 0.700, loss) * near * 0.60);
-			// first the coat before this one shows, paler, on its white ground; to the bare earth it goes only in the middle of a hole, and where water gets at it: low down
-			vec3 before = mix(c * 1.18 + vec3(0.050, 0.046, 0.038), vec3(0.500, 0.460, 0.380) * clamp(l, 0.6, 1.2), 0.30 + 0.45 * a2);
-			float core = smoothstep(0.835 - wl, 0.835 + wl, loss + 0.12 * smoothstep(1.6, 0.2, tall));
-			c = mix(c, before, gone * 0.88);
-			c = mix(c, mix(under * mix(1.0, clamp(lr * lr, 0.45, 1.7), near), before, 0.30 * near * smoothstep(1.02, 1.25, lr)), core * 0.90);
+			c = mix(c, c * 1.14 + vec3(0.06, 0.055, 0.048), smoothstep(0.755, 0.795, loss) * near * 0.42);
+			// first the coat before this one shows, sun-chalked and paler, not stark beige; bare earth shows only in the middle of a damp low hole
+			vec3 before = mix(c * 1.16 + vec3(0.045, 0.048, 0.044), vec3(0.460, 0.435, 0.385) * clamp(l, 0.65, 1.15), 0.18 + 0.24 * a2);
+			float core = smoothstep(0.915 - wl, 0.915 + wl, loss + 0.14 * smoothstep(1.5, 0.15, tall));
+			c = mix(c, before, gone * 0.62);
+			c = mix(c, mix(under * mix(1.0, clamp(lr * lr, 0.45, 1.7), near), before, 0.32 * near * smoothstep(1.02, 1.25, lr)), core * 0.78);
 			// where the rain runs off a sill and off the roof's edge: a hand wide, darkest at the top and gone before the next storey; from afar only the storeys are left of it
 			float drip = fract((tall - 1.62) / 2.95);
 			float run = smoothstep(0.50, 0.86, vn(vec2(at.x * 6.1, at.y * 0.12)) * 0.55 + vn(vec2(at.x * 15.0, at.y * 0.20)) * 0.45);
