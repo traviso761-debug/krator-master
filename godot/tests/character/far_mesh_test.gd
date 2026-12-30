@@ -227,3 +227,24 @@ func _run() -> void:
 			if (live3[id] as MeshInstance3D) != null and (live3[id] as MeshInstance3D).has_meta("mid_full"):
 				mid_back = false
 	ok("5 m off, the full pieces are back", mid_back)
+	# a cap on how many are given full cloth (sim_crowd.cloth_max): the nearest so many, and all of them where nobody asks
+	crowd.set("cloth_hero_dist", 7.5)
+	crowd.call("step_external_pool", 0.05, cam.global_position, slots)
+	ok("5 m off, with no cap, all of them have cloth", _clothed() == [0, 1, 2, 3], str(_clothed()))
+	crowd.set("cloth_max", 2)
+	for k in range(6):
+		crowd.call("step_external_pool", 0.05, cam.global_position, slots)
+	ok("with a cap of two, the two nearest have it", _clothed() == [1, 2], str(_clothed()))
+	(npcs[3] as Dictionary)["world_pos"] = Vector3(0.0, 0.0, -2.0)
+	for k in range(6):
+		crowd.call("step_external_pool", 0.05, cam.global_position, slots)
+	ok("somebody who comes nearer takes it from one who does not", _clothed().size() == 2 and _clothed().has(3), str(_clothed()))
+	crowd.set("cloth_max", 0)
+	for k in range(3):
+		crowd.call("step_external_pool", 0.05, cam.global_position, slots)
+	ok("with a cap of none, none", _clothed().is_empty(), str(_clothed()))
+
+
+func _clothed() -> Array:
+	var npcs: Array = crowd.get("npcs")
+	return range(npcs.size()).filter(func(i: int) -> bool: return bool(((npcs[i] as Dictionary)["fig"] as Node).get("cloth")))

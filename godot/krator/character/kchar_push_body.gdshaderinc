@@ -83,8 +83,33 @@ uniform vec3 kcape_wh = vec3(0.0);
 uniform vec4 kcape_air = vec4(0.0, 0.0, 0.0, 1.0);   // the air in the skeleton's space, m/s; w the sign of the sheet's way out along NORMAL
 uniform float kcape_ph = 0.0;
 uniform float kskirt_pad = 0.008;      // over the capsules' own 1 cm (_leg_caps)
+// the feet under a robe or a cloak that hangs to the heels (a kit item's `feet_out`: _feet_to in kchar_figure.gd): lines a to b, a.w the
+// radius its vertices stay out of, 0 on every other sheet and skirt; b.w 1 for a sheet down the back, whose vertices all go straight back
+// off the foot (each its own way, as a robe's round it do, they pushed a hem up into a spike over the raised heel). Between two rows the cloth
+// lies flat and cut a corner off a heel that comes up fast: over a foot it is drawn FOOT_OVER nearer a viewer who sees its outside (along his
+// own line of sight, so nothing moves in the picture), a cloak twice as much, over its robe
+uniform vec4 kfeet_a[4];
+uniform vec4 kfeet_b[4];
+const float FOOT_OVER = 0.025;
+// a cloak over a long robe, on a figure whose cloth does not run (a crowd's): how much nearer a viewer behind it the sheet is drawn, m (a kit
+// item's `over_robe`; 0: not at all). A robe skinned to a striding leg swings out a hand and more through the sheet that hangs over it. Each
+// vertex slides along its own line of sight, so the picture stays as it is and only which of the two is in front changes; nothing from in
+// front or from the side, nothing at the collar, and nothing in the shadow's pass
+uniform float kcape_over = 0.0;
+// the inside of a garment shaded as what it is (a kit item's `true_inside`). Godot has already turned NORMAL to the viewer on a back face, and
+// fragment() turns it once more: away again, so an inside is lit by whatever shines on the outside. Where the ORM holds some metal that glows,
+// a pale speckled sheet (seen on the Black Ninth's black cloth, painted a third to two thirds metal so that it throws back no white light)
+uniform bool true_inside = false;
+// wool and felt (a kit item's `matt`, 0 to 1): what is rougher than about 0.7 loses its mirror, its share of metal with it, where it stands edge-on to
+// the viewer (the diffuse colour stays). A glancing reflection is whole on any surface here, so with a light behind it black wool had a pale line
+// along every edge. Seen squarely it keeps what little it throws back: that alone shows the folds of a black cloak.
+// Over a lifted foot, where a hem to the heels is bent hardest, every cloth goes so (v_foot): silk turned pale there.
+// `matt` also squares the tangents to the normal (fragment(), below ANISOTROPY)
+uniform float matt_k = 0.0;
+varying float v_foot;
 
 void vertex() {
+	float foot_over = 0.0;
 	if (kcape_wh.z > 2.5) {
 		// a cape at a distance (z 3: KCharCape.sway, a figure stepped as a crowd figure): no simulation. The sheet leans
 		// out along its own normal by the air onto it, more toward the hem (UV.y, squared), rises as it leans (its
@@ -124,6 +149,28 @@ void vertex() {
 					}
 				}
 			}
+			for (int i = 0; i < 4; i++) {
+				if (kfeet_a[i].w <= 0.0) {
+					continue;
+				}
+				vec3 fa = kfeet_a[i].xyz;
+				vec3 fab = kfeet_b[i].xyz - fa;
+				float fr = kfeet_a[i].w;
+				for (int k = 0; k < 2; k++) {                       // (twice: the nearest point of a slanting foot moves as the vertex does)
+					vec3 fd = VERTEX - (fa + fab * clamp(dot(VERTEX - fa, fab) / max(dot(fab, fab), 1e-8), 0.0, 1.0));
+					float fl = length(fd);
+					if (fl >= fr || fl < 1e-5) {
+						break;
+					}
+					if (kfeet_b[i].w > 0.5) {
+						VERTEX.z -= sqrt(fr * fr - fl * fl + fd.z * fd.z) + fd.z;       // the figure looks along +z
+					} else {
+						VERTEX += fd * ((fr - fl) / fl);
+					}
+				}
+				float foff = length(VERTEX - (fa + fab * clamp(dot(VERTEX - fa, fab) / max(dot(fab, fab), 1e-8), 0.0, 1.0)));
+				foot_over = max(foot_over, FOOT_OVER * (1.0 + step(0.5, kfeet_b[i].w)) * (1.0 - smoothstep(fr, fr + 0.05, foff)));
+			}
 		}
 	}
 	kc_push(VERTEX, NORMAL, CUSTOM1.x, CUSTOM1.y);
@@ -131,6 +178,19 @@ void vertex() {
 	v_rest_y = CUSTOM1.x;
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	v_foot = clamp(foot_over / FOOT_OVER, 0.0, 1.0);
+	if (!IN_SHADOW_PASS && (foot_over > 0.0 || (kcape_over > 0.0 && abs(kcape_wh.z - 1.0) > 0.5))) {
+		vec3 eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
+		vec3 to = eye - VERTEX;
+		float away = max(length(to), 1e-4);
+		to /= away;
+		if (foot_over > 0.0) {
+			VERTEX += to * foot_over * smoothstep(0.0, 0.35, dot(NORMAL, to));
+		} else {
+			float behind = smoothstep(0.05, 0.45, -eye.z / max(length(eye.xz), 1e-4));  // the figure looks along +z
+			VERTEX += to * min(kcape_over, 0.3 * away) * behind * smoothstep(0.12, 0.55, UV.y);
+		}
+	}
 }
 
 void fragment() {
@@ -140,7 +200,7 @@ void fragment() {
 	vec3 q0 = dFdx(VERTEX);
 	vec3 q1 = dFdy(VERTEX);
 	vec3 N_geom = length(NORMAL) > 1e-5 ? normalize(NORMAL) : vec3(0.0, 0.0, 1.0);
-	if (!FRONT_FACING) {
+	if (!FRONT_FACING && !true_inside) {
 		N_geom = -N_geom;
 	}
 	vec3 q1perp = cross(q1, N_geom);
@@ -338,10 +398,15 @@ void fragment() {
 			float an_zone = max(smoothstep(0.35, 0.70, p_metal), 1.0 - smoothstep(0.58, 0.82, r_w));
 			ANISOTROPY = anisotropy_k * an_zone;
 			ANISOTROPY_FLOW = anisotropy_flow;
-			if (length(TANGENT) > 1e-4) {
-				TANGENT = normalize(TANGENT - NORMAL * dot(NORMAL, TANGENT));
-				BINORMAL = normalize(cross(NORMAL, TANGENT));
-			}
+		}
+		// This shader writes ANISOTROPY, so Godot reckons every garment's highlight with TANGENT and BINORMAL, at an anisotropy of 0 too, and that is
+		// right only while they stand square to NORMAL. A normal map, and above all the cloth step's bending, tilt NORMAL away from them: then a weak
+		// light drew a white streak, many times too bright, down a fold of rough wool. Squared for silk (anisotropy) and for `matt` cloth. A garment
+		// with neither is open to the same (milky spots on the Yonni champion's cape; it hardly shows on a coat the cloth step does not move), and is
+		// left as it is only because its looks were judged so
+		if ((anisotropy_k > 0.001 || matt_k > 0.0) && length(TANGENT) > 1e-4) {
+			TANGENT = normalize(TANGENT - NORMAL * dot(NORMAL, TANGENT));
+			BINORMAL = normalize(cross(NORMAL, TANGENT));
 		}
 		if (dot(backlight_col, vec3(1.0)) > 0.001) {
 			BACKLIGHT = backlight_col * (1.0 - p_metal);
@@ -392,6 +457,14 @@ void fragment() {
 	}
 #endif
 
+	float dull = max(matt_k * smoothstep(0.66, 0.78, r_w), v_foot);
+	if (dull > 0.0) {
+		dull = min(dull * (1.0 - smoothstep(0.10, 0.65, dot(normalize(NORMAL), VIEW))), 0.85);   // (all of it gone, the crest was a black line)
+		ALBEDO *= (1.0 - METALLIC) / max(1.0 - METALLIC * (1.0 - dull), 0.01);
+		METALLIC *= 1.0 - dull;
+		SPECULAR *= 1.0 - dull;
+	}
+
 	// The INSIDE of a garment (a robe's seen up a lifted hem, a sleeve's at the cuff) is in its own shade. Lit as the
 	// outside is, with the outside's gloss, back light and rim, a robe lifted by a kick showed its inside as pale sheets
 	// that read as see-through (the owner's frames, 2026-11-30): darkening the colour alone did nothing, the pale was
@@ -404,6 +477,15 @@ void fragment() {
 		AO_LIGHT_AFFECT = 1.0;
 		BACKLIGHT = vec3(0.0);
 		RIM = 0.0;
+		if (true_inside) {
+			// a lining, under its own light: 0.8 of the outside's diffuse colour (the 0.5 and 0.3 above make up for the outside's light, and
+			// drew the inside of a raw-wool shawl black), with neither its metal nor its lacquer
+			ALBEDO *= 1.6 * (1.0 - METALLIC);
+			AO = 0.55;
+			METALLIC = 0.0;
+			CLEARCOAT = 0.0;
+			ANISOTROPY = 0.0;
+		}
 	}
 	// Push back-faces slightly deeper so folded two-sided cloth/skirts never Z-fight their own outer wall
 	vec4 bc = PROJECTION_MATRIX * vec4(VERTEX.xy, VERTEX.z - BACK_DEPTH, 1.0);

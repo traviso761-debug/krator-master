@@ -293,10 +293,10 @@ func load_all(keys: Array) -> void:
 	means.resize(want.size())
 	var job := func(i: int) -> void:
 		var id: String = want[i]
-		var p := _path(id.get_slice("/", 0), id.get_slice("/", 1))
+		var p := _path(id.get_base_dir(), id.get_file())      # (a set may be a path: "../patterns/xanadu/haft-rangi")
 		if p == "":
 			return
-		var im := _read(p, id.get_slice("/", 1))
+		var im := _read(p, id.get_file())
 		if im == null:
 			return
 		if id.ends_with("albedo"):
@@ -309,7 +309,7 @@ func load_all(keys: Array) -> void:
 	for i in want.size():
 		_imgs[want[i]] = got[i]
 		if means[i] != null:
-			_avg[(want[i] as String).get_slice("/", 0)] = means[i]
+			_avg[(want[i] as String).get_base_dir()] = means[i]
 		if got[i] == null and not str(want[i]).ends_with("normal") and not str(want[i]).ends_with("roughness"):
 			missing.append(want[i])
 

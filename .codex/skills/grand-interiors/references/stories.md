@@ -54,7 +54,8 @@ A statue, a machine, a sign, a book, a view: one looks at it and somebody says s
 7. **A thread runs through things, never through a summary.** Two rooms, two objects, two notes that do not mention each other; whoever has read both knows it. Say the whole of it nowhere, not in a last note either.
 8. **The person changes.** At the gate they are loyal and amused; on the roof they are loyal. The visitor should be able to say when it happened.
 9. **What they carry can be left somewhere.** A petition of their own, three places to leave it, each with its ending: three small props, and the notes have had a reason all along.
-10. **Read all of them in one go before calling them done.** Each was good alone; in a row the same joke came too often, and the same way to begin.
+10. **Read all of them in one go before calling them done.** Each was good alone; in a row the same joke came too often, and the same way to begin. In the second house, thirty thousand words written out in walking order
+    by a script also contradicted each other a dozen times (how many sleep there, one inventory number on three things), which no reading room by room had shown.
 
 A sign or a page in the world's own script shows what is written, and the note under it what the reader makes of it: two voices, set in two types.
 

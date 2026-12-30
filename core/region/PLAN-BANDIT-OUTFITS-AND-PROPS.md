@@ -93,7 +93,7 @@ A leader's model is more than a tier with a name. Each one carries:
 - **A signature silhouette** from sculpted pieces (`sculpted_hero_kit.py` and new parts where it lacks them), never the rank
   kit with a trim.
 - **Texture:** 1K PBR as the compiler gives, with **2K albedo and normal on the one signature piece** (the Tallow
-  Admiral's coat, the Interdictor's gorget, the Abbot's veil and wheel) (question 3).
+  Admiral's coat, the Interdictor's gorget, the Abbot's mask) (question 3).
 - **A signature weapon and a signature hand prop** (section 3.1), with their grips checked in both hands.
 - **One signature idle or gesture clip,** built procedurally into `clips.json` (no paid motion; question 4).
 - **LOD:** the far and mid figures (`kchar_far.gd`, `kchar_mid.gd`) keep the silhouette and the mark.
@@ -116,7 +116,7 @@ Named lieutenants are **hero-lite**: their rank tier, a fixed face and one signa
 | `BF-06` Glass-Eaters | `yuni` | `bf_retort_raider` / apprentice / lieutenant | the band's mark from `GEMOD` | **Cracked Davo** (m): W8's "Cracked Retort" renamed and reworked (question 7) | none planned |
 | `BF-07` Tin-Skulls | `catch_twins_caravaneers` | W8's mimic / W8's scrap sniper / **new** lieutenant (dead cells as rank badges, per the kit plan) | Stalker plate on the helmet | **Unit Zero-Nine** (sex open): W8's boss raised to the hero bar | none planned |
 | `BF-08` Fellgang bands | `fellgangs` (Hob on a Dalab giant) | hand / Deeds-holder / the bigun's lieutenant; one set for all three bands, told apart by the token | Wildcat's Feather; the Hornbairns' ivory ring; the Crag Drove's horn tip | **Black Annis Twa-Horn** (f), bigun t'Wildcat: the earned aurochs-horn helm, the Feather, `fg_wildcat_boast_aurochs_horn` | Hwyl Bonesinger, Ninefingers Hob (giant body), Old Jud Inkfinger (question 11) |
-| `BF-11` Black Ninth | `xanadu` | ronin warden (an unpaid road warden's seal and musket) / shadow (black silk and yak-hair veil, rope, caltrops; a wheel-turning pilgrim disguise as its second outfit) / sworn of the Ninth | the eight-spoked wheel inverted and blacked | **the Shadow Abbot** (m): an expelled Violet Storm sword master, black veil, shrine gilt on the sword fittings, Violet Storm bow | the lieutenants who speak for him (names owed) |
+| `BF-11` Black Ninth (rank is counted in dyes: `godot/black_ninth/PLAN.md` section 6; built by `black_ninth_native.py`) | `xanadu` | undyed (raw yak wool, a shawl over one shoulder, a rope), novices after two, four and six dyes (a long robe, a scapular, a cloth over the mouth), the sworn (eight dyes and a thread of each in the hem, lacquer at the throat and the forearms, an iron half-mask) / Shadow (matt black, a scarf-cloak, a yak-hair veil; a wheel-turning pilgrim as its second outfit), ronin warden (an unpaid road warden's coat dipped once, the badge cut out) / the Purse, the Tongue and the Hand (black silk shot with violet, light lamellar, a tall veiled turban) | the eight-spoked wheel inverted and blacked | **the Shadow Abbot** (m), an expelled Violet Storm sword master and a monk first: two robes, the outer one off the sword shoulder over lacquered scales, a great black cloak, a black mask mended with gilt, a tall turban with the ninth spoke through it. His second outfit is the sweeper (`bf11_sweeper`): his own face in patched raw wool | the lieutenants who speak for him (names owed) |
 | `BF-12` Dust-Devils | `dasri` (Free) | raider in buckskin and headcloth / scout / war-party leader | the painted hand rock's hand | **Old Woman Crow** (f), an elder in black-tent regalia, not a fighter; **Laughs-at-Walls** (m), her son, the war leader (question 10) | none planned |
 | `BF-13` Goldclaws | `lizardmen` (castes) | Line warrior / Drover / Tender (and a Bulwark for Millstone); no iron, no woven cloth | the oracle bone left face down | **the Recurrent Interdictor**, an Interpreter: the bronze gorget whose leiwen band lacks one tooth; three seeded bodies, one gorget (question 8) | Millstone (Bulwark), the Tally-Bone (Tender) |
 | `BF-14` Ifrilen | `tabisti` | rider in crimson abyss-lac frills / breaker / lieutenant | a red lacquered scale | **the Ostler** (m), two outfits on one face: Mungo's respected stablemaster, and the night rider unmasked (question 9) | Sixth (a Geomancer six's deserter), Lacquer-Nails (f) |
@@ -149,7 +149,7 @@ prop in the `Bite_`/`Sip_` pattern. Existing ones are reused and raised to the h
 | `BF-06` | naphtha fire-pot (exists) | a cracked lens | fireclay cake |
 | `BF-07` | salvaged hook blade (exists) | a dead cell badge | wax pot (exists) |
 | `BF-08` | Fellgang axe, targe, crossbow (exist) | the Feather, the ivory ring, the horn tip | bannock (exists) |
-| `BF-11` | a straight Violet Storm sword with shrine gilt, the horse bow, caltrops, dung-smoke pot | the blacked inverted wheel | tea brick |
+| `BF-11` | a straight Violet Storm sword with shrine gilt, the Abbot's rosary of caltrops, the horse bow, caltrops, dung-smoke pot, a twig broom | the blacked inverted wheel, the tally of dyes, the cord of eight threads | tea brick |
 | `BF-12` | lance and trade musket | painted hand | jerky |
 | `BF-13` | bronze and bone weapons only; the gorget | the oracle bone | none (they eat on the move) |
 | `BF-14` | lizard lance, riding goad | red lacquered scale | lizard egg |

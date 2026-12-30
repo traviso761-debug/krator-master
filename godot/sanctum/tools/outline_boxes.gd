@@ -33,17 +33,19 @@ func _process(_dt: float) -> bool:
 	n += 1
 	if n < 4:
 		return false
-	var all := {}
-	if FileAccess.file_exists(Things.data):
-		all = JSON.parse_string(FileAccess.get_file_as_string(Things.data))
+	var fresh := {}
 	var zones: Dictionary = host.get("zones")
 	for id: String in zones:
 		if not only.is_empty() and not id in only:
 			continue
 		var t0 := Time.get_ticks_msec()
 		var got := _zone(zones[id])
-		all[id] = got
+		fresh[id] = got
 		print("== %s: %d things in %d ms" % [id, got.size(), Time.get_ticks_msec() - t0])
+	var all := {}      # (read only now: another run may have written its own rooms meanwhile)
+	if FileAccess.file_exists(Things.data):
+		all = JSON.parse_string(FileAccess.get_file_as_string(Things.data))
+	all.merge(fresh, true)
 	var f := FileAccess.open(Things.data, FileAccess.WRITE)
 	var ks := all.keys()
 	ks.erase("-")
@@ -137,9 +139,31 @@ func _zone(z: Node3D) -> Dictionary:
 			continue
 		out[id] = res[0]
 		print("   %s: %s" % [id, res[1]])
+		if not Things.more(z, id).is_valid() and not _something(res[0], V, near[ui], own):      # (a box that was given by hand, and beside the thing)
+			print("   -- %s: NOTHING IN IT %s; %s" % [id, str(res[0]).left(150), _about({"p": Things.box((res[0] as Array)[0]).get_center()}, own, 7)])
 		if dump != "":
 			_dump(z, id, u, V, near[ui], own, res[0])
 	return out
+
+
+## is there a triangle, a part or anything else in one of these boxes (sn_things.gd cut() and shapes(), in short)
+static func _something(boxes: Array, V: PackedVector3Array, near: Array, own: Array) -> bool:
+	for q: Array in boxes:
+		if q.size() > 6:
+			return true
+		var b := Things.box(q)
+		for t: int in near:
+			if b.has_point(V[t]) and b.has_point(V[t + 1]) and b.has_point(V[t + 2]):
+				return true
+		for o: Array in own:
+			if b.encloses(o[0]):
+				return true
+			if o.size() > 3 and (o[0] as AABB).has_point(b.get_center()):
+				var c := Things.Cut.new()
+				Things._cut_part(o[3], o[2], b, c)
+				if not c.v.is_empty():
+					return true
+	return false
 
 
 ## (what stands nearest, by name, for writing the hint)

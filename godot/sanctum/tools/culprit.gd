@@ -32,7 +32,7 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--job="):
 			job = JSON.parse_string(FileAccess.get_file_as_string(a.substr(6)))
-	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
+	host = (load(preload("res://sanctum/tools/which.gd").scene()) as PackedScene).instantiate()
 	root.add_child(host)
 
 

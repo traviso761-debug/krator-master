@@ -438,6 +438,18 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **`yuni_court_brass_washstand`'s mirror is an empty frame** (`kits/catalog/krator-master-furniture-yuni.js:1205`).
 - **Three pages carry the old village rooms**: Longsong, oidong-highrift, xanadu-oidong-highrift.
 - **Runtime loaders without mipmaps**: fauna, characters, building kits and town LODs were left out on purpose; check graphics memory before adding any.
+  Characters have a switch since 2026-12-29 (`KCharFigure.mips`, off): the Black Ninth turns it on for its own people, because the Shadow Abbot's lacquer mask was a
+  cloud of sparks from four metres. Its 55 male pieces: 298 MB of textures without, 398 MB with (RGB as they lie in memory), 13 and 15 ms a piece to read. No other world has been tried.
+  The other half of it is the clear coat on lacquered pieces, which Godot draws as a mirror at any roughness: `KCharFigure.coat` (1; 0 in that house) for places lit by lamps.
+
+## Open after the Black Ninth's monastery *(2026-12-29, `claude/pensive-noether-k36hkg`; `HANDOFF-GEMINI-BLACK-NINTH-2026-12-29.md`)*
+
+- **Its last portion is Gemini's**: every view on a real card and its frame times, the drawings, a second critic, one round of cures, the last look for signs. The note says how, with one command for the pictures and one for the tests.
+- **Move the interior kit** (`godot/sanctum/sn_kit.gd`, `sn_parts.gd`, `sn_zone.gd`, `sn_light.gd`, `sn_mats.gd`, `sn_touch.gd`, `sn_things.gd`, its shaders and tools) to `godot/krator/interior/`: two houses use it now. Some sixty `preload` paths and both houses' tests;
+  best when no branch is open on either.
+- **Mount the compound in the open world** at the Dry Hollow (px 1038, 1552; 3,110 m), beside `godot/xanadu/xa_placed_sites_mount.gd`: the owner's to say when.
+- **The Sanctum's bounced light has a white copy of every repeated part in it** (`grand-interiors`, `references/light.md`, "What stands there many times over"): `"once": true` in a box's spec cures it, room by room, each looked at both ways.
+- **The order's 204 outfit pieces are in no bundle**: each checkout makes them in about three minutes (`godot/black_ninth/README.md`, "Their outfits").
 
 ## Ride along with the next Godot refresh build
 

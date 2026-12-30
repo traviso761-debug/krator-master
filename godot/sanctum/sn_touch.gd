@@ -62,12 +62,15 @@ static func furnish(z: Node3D, p_words: GDScript = Lore, p_wares: GDScript = Goo
 	var zid := str(z.get("id"))
 	for q: Dictionary in (p_words.call("of", zid) as Array):
 		var o := {"kind": q["kind"], "id": q["id"], "name": q["name"], "reach": float(q.get("reach", 3.0)), "sub": str(q.get("sub", "")), "note": q}
-		for s: String in ["wide", "until", "view", "toward"] + SHAPE:
+		for s: String in ["wide", "until", "view", "toward", "first"] + SHAPE:
 			if q.has(s):
 				o[s] = q[s]
-		if q.has("till"):      # (a note that is true only until something has happened)
-			var flag: String = q["till"]
-			o["until"] = func() -> bool: return bool((z.get("host") as Node).call("has", flag))
+		if q.has("till") or q.has("after"):      # (a note that is true only until something has happened, or one of several; or only from then on; or between the two)
+			var till: Array = [] if not q.has("till") else (q["till"] if q["till"] is Array else [q["till"]])
+			var since: String = q.get("after", "")
+			o["until"] = func() -> bool:
+				var h: Node = z.get("host")
+				return till.any(func(f: String) -> bool: return bool(h.call("has", f))) or since != "" and not bool(h.call("has", since))
 		z.call("use", q["p"], str(q["say"]), func(_c: Dictionary) -> bool:
 			((z.get("host") as Node).get("touch") as Node).call("tell", q)
 			return true, o)
@@ -326,6 +329,8 @@ func offers(c: Dictionary) -> Array:
 			var p := z.transform * (u["p"] as Vector3)
 			if absf(p.y - v.y) > 3.0:
 				continue
+			if u.has("front") and (z.transform.basis * (u["front"] as Vector3)).dot(eye - p) < -0.05:      # (a leaf has two sides and a word for each: open, one sees both of them)
+				continue
 			var f := KInteract.facing(c, p)
 			var off := INF
 			for b in _parts(z, u):
@@ -337,10 +342,11 @@ func offers(c: Dictionary) -> Array:
 			if u.has("toward") and off > PROSPECT:
 				continue
 			var kind := Things.kind_of(u)
-			# what one looks straight at goes before what only lies nearer, and of two of them the smaller: the cup, and not the bench it stands on
+			# what one looks straight at goes before what only lies nearer, and of two of them the smaller: the cup, and not the bench it stands on.
+			# (`first`: by so many metres a use goes before what stands about it: one needle among forty, the only way out of a trap)
 			var gaze := clampf(1.0 - off / 0.12, 0.0, 1.0)
 			var small := clampf(1.0 - box_of(z, u).size.length() / 3.0, 0.0, 1.0)
-			out.append(KInteract.cand(kind, KInteract.score(f.x, f.y, 1.15, float(BIAS.get(kind, 0.0))) + 0.7 * off - (0.5 + 1.1 * small) * gaze, str(u["prompt"]), str(u["sub"]), u["act"], {"u": u, "hl": hl_id(z, u)}))
+			out.append(KInteract.cand(kind, KInteract.score(f.x, f.y, 1.15, float(BIAS.get(kind, 0.0)) - float(u.get("first", 0.0))) + 0.7 * off - (0.5 + 1.1 * small) * gaze, str(u["prompt"]), str(u["sub"]), u["act"], {"u": u, "hl": hl_id(z, u)}))
 	var folk: Node = host.get("folk")
 	if folk != null and out.is_empty():
 		var who: Dictionary = folk.call("facing", eye, c["ray_dir"])
