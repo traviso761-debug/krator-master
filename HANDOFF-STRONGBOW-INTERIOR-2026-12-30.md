@@ -43,6 +43,7 @@ This outranks everything below, and the newest row outranks the older ones.
 | 2026-12-30 | "also whoever makes it should reference the lore updates in the other in-progress branches. strongbow is one of the origins of the xanadui people, once abandoned, now re-occupied" |
 | 2026-12-30 | "strongbow ----> gihon, strongbow was reoccupied as a place of refuge during the great lizardman invasion" |
 | **2026-12-30** | **"the way i see it, after the cataclysm the survivors of strongbow and theodiga fanned out into the countryside and left the arcologies more or less abandoned. in subsequent generations certain levels have been re-occupied and a subset of people truly live and work in them again, but most of the structure is in ruins (potentially lootable by player - with most rewarding loot hid deepest behind the most obstacles and hazards)"** |
+| 2026-12-30 | "add as todo in handoff", asked whether these rulings on Strongbow's history should go into `LORE.md`: whoever builds this writes them in (section 13, step 1b) |
 | 2026-12-27 | The two kingdoms, the invasion about 800 years ago, the first Sultan: `LORE.md` 6.13 on the Citadel's branch (section 3) |
 | 2026-12-23 | "wire in town, hamlet and arcology interiors"; the hill is not drawn inside a house in the hillside, as Kenshi does |
 | 2026-12-22 | The full design at "69% size", the land left as it is; "refit the lifts, rooms, caravan and rail line onto the full design"; "if need be, we can adjust the number of floors/window rows rather than make things awkwardly sized for people" |
@@ -90,8 +91,19 @@ Still *proposed* in the older papers, so not yet lore: who the outcasts are; the
 - *How many kings of Gihon died.* Six in one summer (the Citadel), four within eleven days (Longsong). **Give no number.**
 - *Where the Xanadui come from.* `main` and the primer say Theodiga. It is one of two.
 
-**Ready for `LORE.md`, 6.13, "Origins"** (not written in: it is the owner's to say so, section 18): *The Xanadui descend from the survivors of two arcologies. After the Cataclysm those of Strongbow and of Theodiga fanned out into the countryside and left the arcologies more or less abandoned; Strongbow's founded the Kingdom of Gihon,
-Theodiga's the Kingdom of Erewhon. When the Lizardmen broke Gihon, about 800 years ago, its people took refuge in Strongbow. In the generations since, certain levels have been re-occupied and a subset of people truly live and work in them again; most of the structure is in ruins. [the owner, 2026-12-30]*
+**To do: write it into `LORE.md`** [the owner, 2026-12-30: "add as todo in handoff"]. It is step 1b of section 13. Five places, of which only the first two are on `main`:
+
+| Where in `LORE.md` | What |
+|---|---|
+| 6.13, "Origins" | In place of its first sentence (the names out of *Kubla Khan* stay): *The Xanadui descend from the survivors of two arcologies: **Theodiga**, the Ancient dam arcology at the valley mouth that harnessed the cascade (§4), and **Strongbow**, the cliff arcology on the scarp between Xanadu and the Oidong Valley. After the Cataclysm they fanned out into the countryside and left the arcologies more or less abandoned; Strongbow's founded the Kingdom of Gihon, Theodiga's the Kingdom of Erewhon. When the Lizardmen broke Gihon, about 800 years ago, its people took refuge in Strongbow. In the generations since, certain levels have been re-occupied and a subset of people truly live and work in them again, but most of the structure is in ruins. [the owner, 2026-12-30]* |
+| 6.13, the faith, "Theodiga" | "the arcology the Xanadui come from" becomes "one of the two arcologies the Xanadui come from" |
+| 6.13, "The two kingdoms" (the Citadel's branch) | who founded which: Strongbow's people Gihon, Theodiga's Erewhon |
+| 6.20, "The great invasion" (the Citadel's branch) | Gihon's people took refuge in Strongbow |
+| the open questions at the end, "The Sultanate's history" (the Citadel's branch) | "which of the two arcologies' peoples founded which kingdom" goes: it is decided |
+
+In the same commit, two papers that repeat the old sentence: `kits/qiblai/PLAN.md` (section 2a, "The dome on earth") and `kits/ancients/NOTES.md` ("Theodiga: the Dome on the Water"). That Theodiga is the dome on earth stays as it is.
+
+If the Citadel's branch is on `main` when you start, do all five. If not, do the first two and name the other three in your report. Its history stands directly under "Origins", so when the two meet git reports one conflict there (tried on 2026-12-30); both sides stay.
 
 **Leave open, here and in every text:** what the cold thing in the Devisers' hall is; how many kings there were; any emblem of Gihon or Erewhon on the refuge's things; who may sit in Gihon's chair; and what `LORE.md` 6.20 keeps as the author's secret, "never spelled out to the player".
 
@@ -461,7 +473,8 @@ The steps are the skill's; here is what each means at Strongbow, and when it is 
 | | What | Done when |
 |---|---|---|
 | **0** | Your own worktree, the files (section 16), the stand-in cliff, today's 33 views as "before"; `SHELL-AS-BUILT.md` checked at two places of your choice with `--map` or `--section` | the pictures show what section 4 says, and the numbers agree |
-| **1** | **The questions of section 18**, with your defaults, in one message | the owner has answered, or has been told the defaults and has not objected |
+| **1** | **The open questions of section 18**, with your defaults, in one message | the owner has answered, or has been told the defaults and has not objected |
+| **1b** | **To do, on the owner's word [2026-12-30]: Strongbow's history into `LORE.md`.** The words and the places are in section 3 | no line of `LORE.md` still makes Theodiga the people's only origin; what has to wait for the Citadel's branch is named in your report |
 | **2** | **Arithmetic before walls** (skill 1): on `node settlements/strongbow/layout_dump.js`, after `godot/sanctum/tools/audit_plan.py`: which levels are lived in, beds against the census, people and kilos an hour for each lift stage, minutes from the lobby to the lip, hours of sun on each front; for each delve what it costs to go in and what comes out | each number holds, or a revision stands beside it |
 | **3** | **The plan as data** (skill 3), in page metres, on the measured shell, with an `audit()`: no room through the shell, none in another, none that cannot be reached or left, nobody in Xanadu above T3, a lamp at every border of the ruin; the delves as `KDELVE` records with that module's own audit | no fault, headless |
 | **4** | **Two zones to the end: T3 with the Devisers' house, and the burned run under it**, the upper drum, then the lower. The brightest room and the darkest, one wall apart, and what the owner asked for by name. All the technical risk is in them, the first floor that goes by weight included | both looked at by day, at dusk, at night, and walked |
@@ -581,10 +594,10 @@ A shot job of the open world may give its places in the mount's frame: `"sb_fram
 
 ## 18. For the owner to decide
 
-Each with the default to build if there is no answer.
+Each with the default to build if there is no answer. Number 2 is answered.
 
 1. **How much is lived in.** *Default: the foot, nine of the 22 storeys in the drums, T1, T2, the western half of T3, the lifts' landings and the lip. About 2,100 to 2,300 of the Sultan's people live inside instead of the plan's 3,200 (reckoned), the rest of the 7,000 below.*
-2. **May the rulings of 2026-12-30 go into `LORE.md`**, in section 3's words? *Default: they stand in `settlements/strongbow/PLAN.md`, section 10, until you say so.*
+2. **The rulings of 2026-12-30 go into `LORE.md`.** *Answered [the owner, 2026-12-30]: yes, as a to-do of this work. Step 1b of section 13; the words are in section 3.*
 3. **The burned run was set alight by the refuge** to hold the stair, one stayed behind, and what they could not carry higher lies at the bottom of it: the first draft's best find. *Default: the house shows it, nobody says it.*
 4. **The Devisers' house on T3, about 40 people**, the census's 40 clerks and licence keepers. *Default: yes; no row in the economy (`T.devisers.houses`) until you want one, because it moves its numbers.*
 5. **The thing in their hall that will not thaw.** *Default: it stands there, and nothing anywhere explains it.*
