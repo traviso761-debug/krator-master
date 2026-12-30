@@ -1404,8 +1404,10 @@ func _arcology() -> void:
 	for L: Dictionary in rooms:
 		var c := str(L["storey"])
 		n["ring" if c.begins_with("T") else ("drum" if c[0] in ["5", "6"] else "block")] += 1
-	ok("the arcology has %d storeys of rooms: %d in the drums, %d in the pavilion rings, %d in the foot blocks" % [R.get("stats")["storeys"], n["drum"], n["ring"], n["block"]],
-		n["drum"] == 22 * 24 and n["ring"] == 3 * 29 and n["block"] == 1128)
+	var skip_parts: Array = R.get("skip_parts") if R.get("skip_parts") is Array else []
+	var exp_rings := (3 - skip_parts.size()) * 29
+	ok("the arcology has %d storeys of rooms: %d in the drums, %d in the pavilion rings, %d in the foot blocks (skipped %s)" % [R.get("stats")["storeys"], n["drum"], n["ring"], n["block"], str(skip_parts)],
+		n["drum"] == 22 * 24 and n["ring"] == exp_rings and n["block"] == 1128)
 	var h := float(R.call("_drum_h"))
 	ok("  a drum's storey is %.2f m, %.2f clear; a block's %.2f" % [h, h - SbRooms.SLAB, SbRooms.BLOCK_H], h - SbRooms.SLAB > 3.0 and h - SbRooms.SLAB < 3.6)
 	# each room is clear of the shell, has its floor, and a person walks in by its door
@@ -1435,7 +1437,8 @@ func _arcology() -> void:
 			shut.append("%s %s" % [L["id"], q[0]])
 		walls += int(not _stands(W * Vector3(1.4, 0.06, z + 0.1)))
 	ok("  no part of the shell stands in any room (%d do)" % hit.size(), hit.is_empty(), str(hit.slice(0, 12)))
-	ok("  a person walks in by the door of every room (%d not), and through the %d under the tower's foot" % [shut.size(), through], shut.is_empty() and through == 4, str(shut.slice(0, 8)))
+	var exp_through := 0 if ("T3" in skip_parts) else 4
+	ok("  a person walks in by the door of every room (%d not), and through the %d under the tower's foot" % [shut.size(), through], shut.is_empty() and through == exp_through, str(shut.slice(0, 8)))
 	ok("  negative: 1.4 m along from the door the wall stops them (%d of %d)" % [walls, rooms.size()], walls == rooms.size())
 	# the drums: round every gallery, up every flight, and on round to the next
 	var stuck := []
@@ -1478,11 +1481,16 @@ func _arcology() -> void:
 	ok("  a stair climbs the neck from the fifth run's lower drum to its upper", up.is_empty(), str(up.slice(0, 5)))
 	# the pavilion rings: from the lift's landing through the way to the garden
 	for id: String in SbRooms.RINGS:
+		if id in skip_parts:
+			continue
 		var Q: Dictionary = SbRooms.RINGS[id]
 		var X: Transform3D = by[id]["xf"]
 		var d := Vector3(cos(deg_to_rad(Q["door"])), 0.0, sin(deg_to_rad(Q["door"])))
 		var bad := _blocked([X * (d * (float(Q["r"]) * k + 1.6)), X * (d * (float(Q["r"]) * k - 0.8)), X * (d * (SbRooms.RING_IN * k - 1.5))])
 		ok("  a person walks through %s's ring from its rim to the garden" % id, bad.is_empty(), str(bad.slice(0, 5)))
+	if "T3" in skip_parts:
+		var ins: Node3D = sb.get("inside")
+		ok("  T3 handed off to Strongbow GrandInterior (SbiMounted live)", ins != null and bool(ins.get("stands")))
 	# the blocks: in from the lobby, along the corridor to the concourse, through every strip, and up
 	for e: Array in SbRooms.ENTRIES:
 		var id := str(e[0])

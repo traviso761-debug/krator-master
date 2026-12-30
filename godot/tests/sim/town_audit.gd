@@ -45,6 +45,7 @@ const ADAPTERS := {
 	"lightwall": "res://tests/sim/adapters/lightwall.gd",
 	"laitwal": "res://tests/sim/adapters/lightwall.gd",
 	"strongbow": "res://tests/sim/adapters/strongbow.gd",
+	"strongbow_inside": "res://tests/sim/adapters/strongbow_inside.gd",
 	"tuatara": "res://tests/sim/adapters/tuatara.gd",
 	"komodo": "res://tests/sim/adapters/komodo.gd",
 	"shel_hiru": "res://tests/sim/adapters/shel_hiru.gd",

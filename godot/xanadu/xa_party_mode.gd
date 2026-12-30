@@ -929,7 +929,7 @@ func start_game(rec: Dictionary) -> void:
 	KWorkers.settle_headless()
 	for k: String in ["erehwon_mount", "longsong_mount", "gihon_mount", "qiblai_mount", "lightwall_mount", "strongbow"]:
 		var mt: Variant = scene.get(k)
-		if mt is Object and (mt as Object).has_method("distance_to") and float((mt as Object).call("distance_to", (scene.get("walker") as Node3D).global_position)) < 900.0:
+		if mt is Object and (mt as Object).has_method("distance_to") and (mt as Object).has_method("mount_now") and float((mt as Object).call("distance_to", (scene.get("walker") as Node3D).global_position)) < 900.0:
 			(mt as Object).call("mount_now")
 	session = KGameSession.new()
 	add_child(session)

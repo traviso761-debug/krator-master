@@ -25,6 +25,7 @@ const SbRefit := preload("res://strongbow/sb_refit.gd")
 const SbHomes := preload("res://strongbow/sb_homes.gd")
 const SbRooms := preload("res://strongbow/sb_rooms.gd")
 const PlacedStrongbowSim := preload("res://xanadu/xa_placed_strongbow_sim.gd")
+const SbiMounted := preload("res://strongbow/inside/sbi_mounted.gd")
 const CASE := "res://data/world-oidong-highrift/places/sfgtxw10kr-arcology/world.json"
 const SIM_ON_WORKER := ["climate", "nav", "lots", "gathering", "people_open", "depots", "containers_open",
 	"containers", "keeps", "people", "posts", "seats", "stocks", "accounts", "ledger", "clock", "supply", "warm"]
@@ -44,6 +45,9 @@ var rooms: Node3D = null                # the arcology's own storeys (sb_rooms.g
 var sim: Node3D = null                  # PlacedStrongbowSim (xanadu/xa_placed_strongbow_sim.gd)
 var crowd: Node3D = null                # KratorSimCrowd (mode = "strongbow")
 var people: Node3D = null               # StrongbowPeople persistent child node
+var inside: Node3D = null               # grand interior zones (T3 + Burned Run + Lobby + Terminus; strongbow/inside/sbi_mounted.gd)
+var use_inside := not OS.get_cmdline_user_args().has("--legacy-strongbow-rooms")
+var _inside_kept := {}                  # persistent flags & delve state across drop/remount
 var houses: Array = []                 # the houses standing: plot, floor level (sb_human.gd, design metres)
 var design_k := 0.69
 var design_z := 0.0
@@ -346,6 +350,8 @@ func to_scene(p: Vector3) -> Vector3:
 
 ## distance from a world/local camera or walker point to Strongbow's foot (HANDOFF-STRONGBOW-INTERIOR §11.7)
 func distance_to(p_global: Vector3) -> float:
+	if not is_inside_tree():
+		return INF
 	return (global_transform * Vector3(0.0, FOOT_Y, 120.0)).distance_to(p_global)
 
 
@@ -419,8 +425,16 @@ func build_now() -> void:
 	rooms = SbRooms.new()
 	rooms.name = "ArcologyRooms"
 	add_child(rooms)
-	rooms.call("build", design_xf(), k, homes.get("rooms") if homes != null else null)
+	rooms.call("build", design_xf(), k, homes.get("rooms") if homes != null else null, ["T3"] if use_inside else [])
 	report["rooms"] = rooms.get("stats")
+	if use_inside:
+		inside = SbiMounted.new()
+		inside.name = "GrandInterior"
+		inside.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, FOOT_Y, 0.0))
+		add_child(inside)
+		inside.call("configure", k, float(sb_lip_y) - FOOT_Y, design_z, "t3,burned")
+		inside.call("build_mounted", _world_scene(), _inside_kept)
+		report["inside"] = inside.get("stats")
 	var t4 := Time.get_ticks_msec()
 	refit = SbRefit.new()
 	refit.name = "Refit"
@@ -551,6 +565,13 @@ func step_caravan_trains(dt: float) -> void:
 		refit.call("step_caravan_trains", dt)
 
 
+func _world_scene() -> Node:
+	var n: Node = get_parent()
+	while n != null and not n.has_method("jump_to"):
+		n = n.get_parent()
+	return n
+
+
 func drop() -> void:
 	if not built:
 		return
@@ -563,6 +584,8 @@ func drop() -> void:
 	_sim_steps.clear()
 	_sim_new = null
 	_sim_awake(false)
+	if inside != null and is_instance_valid(inside):
+		_inside_kept = inside.call("unmount_state")
 	for c in get_children():
 		if c == people:
 			continue
@@ -571,6 +594,7 @@ func drop() -> void:
 	refit = null
 	homes = null
 	rooms = null
+	inside = null
 	built = false
 	region.call("set_house_mask", {})
 	report["dropped"] = int(report["dropped"]) + 1

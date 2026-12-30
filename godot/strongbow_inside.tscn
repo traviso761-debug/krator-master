@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://strongbow_inside.gd" id="1_sb"]
+
+[node name="StrongbowInside" type="Node3D"]
+script = ExtResource("1_sb")
