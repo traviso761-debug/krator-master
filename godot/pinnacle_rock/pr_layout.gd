@@ -1356,9 +1356,20 @@ func _build_pinnacle_nav_graph() -> void:
 	var prev_c: int = n_cav_portal
 	var cwp: Array[Vector3] = _thin_pts(deep_root_cavern["path"] as Array[Vector3], 8.0)
 	for ci: int in range(1, cwp.size() - 1):
-		var nc: int = _nav_add(cwp[ci], -1, 9, "cavern_passage")
-		_nav_edge(prev_c, nc, "stair")
-		prev_c = nc
+		var pa_c: Vector3 = (nav_nodes[prev_c] as Dictionary)["pos"] as Vector3
+		var pb_c: Vector3 = cwp[ci]
+		var n_sub_c: int = maxi(1, int(ceil(pa_c.distance_to(pb_c) / 16.0)))
+		for sc_i: int in range(1, n_sub_c + 1):
+			var nc: int = _nav_add(pa_c.lerp(pb_c, float(sc_i) / float(n_sub_c)), -1, 9, "cavern_passage")
+			_nav_edge(prev_c, nc, "stair")
+			prev_c = nc
+	var pa_end: Vector3 = (nav_nodes[prev_c] as Dictionary)["pos"] as Vector3
+	var pb_end: Vector3 = deep_root_cavern["center"] as Vector3
+	var n_end_c: int = maxi(1, int(ceil(pa_end.distance_to(pb_end) / 16.0)))
+	for sc_e: int in range(1, n_end_c):
+		var nc_e: int = _nav_add(pa_end.lerp(pb_end, float(sc_e) / float(n_end_c)), -1, 9, "cavern_passage")
+		_nav_edge(prev_c, nc_e, "stair")
+		prev_c = nc_e
 	_nav_edge(prev_c, n_cav_hall, "stair")
 	deep_root_cavern["nav_id"] = n_cav_hall
 
@@ -1458,56 +1469,129 @@ func _build_pinnacle_nav_graph() -> void:
 	for tr_d: Dictionary in ground_trails:
 		var pts: Array = tr_d["pts"]
 		var prev_v: int = -1
-		for p_v: Variant in pts:
-			var p2: Vector2 = p_v
-			var py: float = terrain_h(p2.x, p2.y)
-			for bbr: Dictionary in brook_bridges:
-				for end_k: String in ["a", "b"]:
-					var ep: Vector3 = bbr[end_k]
-					if Vector2(ep.x - p2.x, ep.z - p2.y).length() < 4.5:
-						py = ep.y
+		for pi_t: int in range(pts.size()):
+			var p2: Vector2 = pts[pi_t]
+			var py: float = _valley_pt_y(p2)
 			var existing: int = -1
 			for vn_id: int in valley_nodes:
 				var vp_n: Vector3 = (nav_nodes[vn_id] as Dictionary)["pos"]
-				if Vector2(vp_n.x - p2.x, vp_n.z - p2.y).length() < 10.0:
+				if Vector2(vp_n.x - p2.x, vp_n.z - p2.y).length() < 12.0:
 					existing = vn_id
 					break
 			if existing < 0:
 				existing = _nav_add(Vector3(p2.x, py, p2.y), -1, 0, "country_road")
-				if prev_v < 0 and valley_nodes.size() > 0:
-					_nav_edge(existing, _nearest_in_list(valley_nodes, Vector3(p2.x, py, p2.y)), "ground")
 				valley_nodes.append(existing)
 			if prev_v >= 0 and prev_v != existing:
-				_nav_edge(prev_v, existing, "ground")
+				_valley_chain(prev_v, existing, valley_nodes, 48.0)
 			prev_v = existing
+
+	# Farm-terrace lanes across the 6 floor terraces around the mesa's apron (so every Terrace Farmer and farmstead
+	# stands well within OFF_WAY_M of a way, and a continuous ring skirts the mesa without ever crossing its rock)
+	var by_terrace := {}
+	for fc_v: Variant in farm_cells:
+		var fc: Dictionary = fc_v
+		var tk: int = int(fc.get("terrace", 0))
+		if not by_terrace.has(tk):
+			by_terrace[tk] = []
+		(by_terrace[tk] as Array).append(fc)
+	var farm_ring_nodes: Array[int] = []
+	for tk_v: Variant in by_terrace.keys():
+		var cells_t: Array = by_terrace[tk_v]
+		cells_t.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return atan2(float(a["z"]), float(a["x"])) < atan2(float(b["z"]), float(b["x"])))
+		var ring_t: Array[int] = []
+		for fc_d: Dictionary in cells_t:
+			var fp2 := Vector2(float(fc_d["x"]), float(fc_d["z"]))
+			if PRPlan.foot_d(_mesa_body(), fp2.x, fp2.y) < 4.0:
+				continue
+			var too_close := false
+			for rid: int in ring_t:
+				var rp3: Vector3 = (nav_nodes[rid] as Dictionary)["pos"]
+				if Vector2(rp3.x - fp2.x, rp3.z - fp2.y).length() < 36.0:
+					too_close = true
+					break
+			if too_close:
+				continue
+			var near_ex: int = -1
+			for vn_id: int in valley_nodes:
+				var vp_n: Vector3 = (nav_nodes[vn_id] as Dictionary)["pos"]
+				if Vector2(vp_n.x - fp2.x, vp_n.z - fp2.y).length() < 20.0:
+					near_ex = vn_id
+					break
+			var fn_id: int = near_ex if near_ex >= 0 else _nav_add(Vector3(fp2.x, _valley_pt_y(fp2), fp2.y), -1, 0, "farm_lane")
+			if near_ex < 0:
+				valley_nodes.append(fn_id)
+			ring_t.append(fn_id)
+			farm_ring_nodes.append(fn_id)
+		for ri_f: int in range(ring_t.size()):
+			var u_f: int = ring_t[ri_f]
+			var v_f: int = ring_t[(ri_f + 1) % ring_t.size()]
+			if u_f == v_f:
+				continue
+			var pu_f: Vector3 = (nav_nodes[u_f] as Dictionary)["pos"]
+			var pv_f: Vector3 = (nav_nodes[v_f] as Dictionary)["pos"]
+			var d_f: float = Vector2(pu_f.x - pv_f.x, pu_f.z - pv_f.z).length()
+			if d_f < 140.0 and _valley_seg_clears_mesa(Vector2(pu_f.x, pu_f.z), Vector2(pv_f.x, pv_f.z)):
+				_valley_chain(u_f, v_f, valley_nodes, 48.0)
+	# Cross-link nearby farm-lane & trail nodes (< 78 m, clear of mesa rock) so radial tracks and terrace arcs meet cleanly
+	for fi_a: int in range(farm_ring_nodes.size()):
+		var ua: int = farm_ring_nodes[fi_a]
+		var pa_f: Vector3 = (nav_nodes[ua] as Dictionary)["pos"]
+		var best_t: int = -1
+		var best_d: float = 78.0
+		for vn_id: int in valley_nodes:
+			if vn_id == ua:
+				continue
+			var pb_f: Vector3 = (nav_nodes[vn_id] as Dictionary)["pos"]
+			var d_ft: float = Vector2(pa_f.x - pb_f.x, pa_f.z - pb_f.z).length()
+			if d_ft > 1.0 and d_ft < best_d and not _nav_has_edge(ua, vn_id):
+				if _valley_seg_clears_mesa(Vector2(pa_f.x, pa_f.z), Vector2(pb_f.x, pb_f.z)):
+					best_d = d_ft
+					best_t = vn_id
+		if best_t >= 0:
+			_valley_chain(ua, best_t, valley_nodes, 48.0)
+
 	for lf_d: Dictionary in lifts:
 		var lbx := Vector3(float(lf_d["x"]), float(lf_d["y0"]), float(lf_d["z"]))
 		var ltx := Vector3(float(lf_d["x"]), float(lf_d["y_top"]), float(lf_d["z"]))
 		var n_lb: int = _nav_add(lbx, -1, 0, "liftfoot")
 		var n_lt: int = _nav_add(ltx, int(lf_d["plat_id"]), 10, "lifthead")
 		_nav_edge(n_lb, n_lt, "lift")
-		_nav_edge(n_lb, _nearest_in_list(valley_nodes, lbx), "ground")
+		var lb_near: int = _nearest_valley_clear(valley_nodes, lbx)
+		_valley_chain(n_lb, lb_near, valley_nodes, 48.0)
 		_nav_edge(n_lt, _nearest_in_list(mesa_trunk, ltx), "deck")
 		valley_nodes.append(n_lb)
 		lf_d["nav_bot_id"] = n_lb
 		lf_d["nav_top_id"] = n_lt
 
-	# 5. The clearings, the seep lease and the eighteen bands' grounds
+	# 5. The clearings, the ranches, the seep lease and the eighteen bands' grounds
 	for hm: Dictionary in hamlets:
 		var hp2: Vector3 = hm["pos"]
 		var hn2: int = _nav_add(hp2, -1, -2, "hamlet")
-		_nav_edge(hn2, _nearest_in_list(valley_nodes, hp2), "ground")
+		_valley_chain(hn2, _nearest_valley_clear(valley_nodes, hp2), valley_nodes, 48.0)
+		valley_nodes.append(hn2)
 		hm["nav_id"] = hn2
+	for rn_d: Dictionary in ranches:
+		var rp2: Vector3 = rn_d["pos"]
+		var rnn: int = _nav_add(rp2, -1, -2, "ranch")
+		_valley_chain(rnn, _nearest_valley_clear(valley_nodes, rp2), valley_nodes, 48.0)
+		valley_nodes.append(rnn)
+		rn_d["nav_id"] = rnn
 	var yn: int = _nav_add(geomancer_enclave["pos"] as Vector3, -1, -2, "enclave")
-	_nav_edge(yn, _nearest_in_list(valley_nodes, geomancer_enclave["pos"] as Vector3), "ground")
+	_valley_chain(yn, _nearest_valley_clear(valley_nodes, geomancer_enclave["pos"] as Vector3), valley_nodes, 48.0)
+	valley_nodes.append(yn)
 	for nb: Dictionary in nomad_berths:
 		var np_b: Vector3 = nb["pos"]
 		var nbn: int = _nav_add(np_b, -1, 10 if str(nb["tier"]) == "upper" else -2, "nomad_berth")
 		if str(nb["tier"]) == "upper":
 			_nav_edge(nbn, _nearest_in_list(mesa_trunk, np_b), "deck")
 		else:
-			_nav_edge(nbn, _nearest_in_list(valley_nodes, np_b), "ground")
+			_valley_chain(nbn, _nearest_valley_clear(valley_nodes, np_b), valley_nodes, 48.0)
+			valley_nodes.append(nbn)
 		nb["nav_id"] = nbn
+
+	# Join any separate valley components strictly along mesa-clearing ground segments (never cutting through mesa rock!)
+	_connect_valley_components(valley_nodes, n_fair)
 
 	# BFS: every node reached from the first
 	var visited := PackedByteArray()
@@ -1663,3 +1747,138 @@ static func _q_find(arr: Variant, key: String, v: String) -> Variant:
 		if e is Dictionary and str((e as Dictionary).get(key, "")) == v:
 			return e
 	return null
+
+
+## Valley ground height at `p2`, snapped to any brook bridge deck within 4.5 m
+func _valley_pt_y(p2: Vector2) -> float:
+	var py: float = terrain_h(p2.x, p2.y)
+	for bbr: Dictionary in brook_bridges:
+		for end_k: String in ["a", "b"]:
+			var ep: Vector3 = bbr[end_k]
+			if Vector2(ep.x - p2.x, ep.z - p2.y).length() < 4.5:
+				py = ep.y
+	return py
+
+
+## True when the ground segment from `a` to `b` stays outside the solid mesa rock cliff (PRPlan.foot_d > 2 m,
+## and never cuts deeper inward toward the cliff than its endpoints)
+func _valley_seg_clears_mesa(a: Vector2, b: Vector2) -> bool:
+	var mb: Dictionary = _mesa_body()
+	var fd_a: float = PRPlan.foot_d(mb, a.x, a.y)
+	var fd_b: float = PRPlan.foot_d(mb, b.x, b.y)
+	var floor_fd: float = maxf(2.0, minf(22.0, minf(fd_a, fd_b) - 8.0))
+	var dist: float = a.distance_to(b)
+	var n: int = maxi(2, int(ceil(dist / 24.0)))
+	for k: int in range(1, n):
+		var p: Vector2 = a.lerp(b, float(k) / float(n))
+		if PRPlan.foot_d(mb, p.x, p.y) < floor_fd:
+			return false
+	return true
+
+
+func _nav_has_edge(a: int, b: int) -> bool:
+	if a < 0 or a >= nav_adj.size():
+		return false
+	for eid_v: Variant in nav_adj[a]:
+		var ed: Dictionary = nav_edges[int(eid_v)]
+		if (int(ed["a"]) == a and int(ed["b"]) == b) or (int(ed["a"]) == b and int(ed["b"]) == a):
+			return true
+	return false
+
+
+## Connect valley nodes `a_id` and `b_id` along terrain, subdividing edges longer than `max_step` metres
+func _valley_chain(a_id: int, b_id: int, valley_nodes: Array[int], max_step: float = 48.0) -> void:
+	if a_id < 0 or b_id < 0 or a_id == b_id or _nav_has_edge(a_id, b_id):
+		return
+	var pa: Vector3 = (nav_nodes[a_id] as Dictionary)["pos"]
+	var pb: Vector3 = (nav_nodes[b_id] as Dictionary)["pos"]
+	var a2 := Vector2(pa.x, pa.z)
+	var b2 := Vector2(pb.x, pb.z)
+	var flat: float = a2.distance_to(b2)
+	var n: int = maxi(1, int(ceil(flat / max_step)))
+	var prev: int = a_id
+	for k: int in range(1, n):
+		var q2: Vector2 = a2.lerp(b2, float(k) / float(n))
+		var nid: int = _nav_add(Vector3(q2.x, _valley_pt_y(q2), q2.y), -1, 0, "country_road")
+		valley_nodes.append(nid)
+		_nav_edge(prev, nid, "ground")
+		prev = nid
+	_nav_edge(prev, b_id, "ground")
+
+
+## Nearest valley node to `target` whose connecting segment clears the mesa rock
+func _nearest_valley_clear(valley_nodes: Array[int], target: Vector3) -> int:
+	var t2 := Vector2(target.x, target.z)
+	var best := -1
+	var bd := INF
+	for nid: int in valley_nodes:
+		var p: Vector3 = (nav_nodes[nid] as Dictionary)["pos"]
+		var d2: float = p.distance_squared_to(target)
+		if d2 < bd and _valley_seg_clears_mesa(Vector2(p.x, p.z), t2):
+			bd = d2
+			best = nid
+	if best >= 0:
+		return best
+	return _nearest_in_list(valley_nodes, target)
+
+
+## Connect any disconnected valley components strictly along mesa-clearing segments
+func _connect_valley_components(valley_nodes: Array[int], seed_id: int) -> void:
+	if valley_nodes.is_empty():
+		return
+	var in_valley := {}
+	for v_id: int in valley_nodes:
+		in_valley[v_id] = true
+	var seen := {}
+	var stack: Array[int] = [seed_id]
+	seen[seed_id] = true
+	while not stack.is_empty():
+		var u: int = stack.pop_back()
+		for eid_v: Variant in nav_adj[u]:
+			var ed: Dictionary = nav_edges[int(eid_v)]
+			if str(ed.get("kind", "")) != "ground":
+				continue
+			var w: int = int(ed["b"]) if int(ed["a"]) == u else int(ed["a"])
+			if in_valley.has(w) and not seen.has(w):
+				seen[w] = true
+				stack.append(w)
+	for _guard: int in range(64):
+		var unreached: Array[int] = []
+		for v_id: int in valley_nodes:
+			if not seen.has(v_id):
+				unreached.append(v_id)
+		if unreached.is_empty():
+			break
+		var best_u := -1
+		var best_v := -1
+		var best_d := INF
+		var reached: Array[int] = []
+		for rk: Variant in seen.keys():
+			reached.append(int(rk))
+		for u_id: int in unreached:
+			var pu: Vector3 = (nav_nodes[u_id] as Dictionary)["pos"]
+			var pu2 := Vector2(pu.x, pu.z)
+			for r_id: int in reached:
+				var pr: Vector3 = (nav_nodes[r_id] as Dictionary)["pos"]
+				var d2: float = pu.distance_squared_to(pr)
+				if d2 < best_d and _valley_seg_clears_mesa(pu2, Vector2(pr.x, pr.z)):
+					best_d = d2
+					best_u = u_id
+					best_v = r_id
+		if best_u < 0:
+			# Fallback if an isolated pocket exists: nearest without mesa test
+			best_u = unreached[0]
+			best_v = _nearest_in_list(reached, (nav_nodes[best_u] as Dictionary)["pos"] as Vector3)
+		_valley_chain(best_u, best_v, valley_nodes, 48.0)
+		seen[best_u] = true
+		var st2: Array[int] = [best_u]
+		while not st2.is_empty():
+			var u2: int = st2.pop_back()
+			for eid2_v: Variant in nav_adj[u2]:
+				var ed2: Dictionary = nav_edges[int(eid2_v)]
+				if str(ed2.get("kind", "")) != "ground":
+					continue
+				var w2: int = int(ed2["b"]) if int(ed2["a"]) == u2 else int(ed2["a"])
+				if not seen.has(w2):
+					seen[w2] = true
+					st2.append(w2)

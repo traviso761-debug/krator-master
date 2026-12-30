@@ -16,10 +16,9 @@ const PR_POP_CLEARINGS: int = 916 # Exact `4 × 229` from `openworld/pinnacle/pl
 const PR_POP_TOTAL: int = PR_POP_TOWN + PR_POP_CLEARINGS # 3,916 permanent citizens
 
 
-## Pinnacle keeps Girder's straight walks until its own graph (pr_layout.gd's nav) is checked for routes (RECONCILE.md
-## step 5)
+## Pinnacle's nav graph (pr_layout.gd) has been visually audited and fixed (valley ring & terrace lanes clear of mesa rock)
 func _uses_routes() -> bool:
-	return false
+	return true
 
 
 func _populate_named_citizens_and_households() -> void:
