@@ -1624,6 +1624,20 @@ func draw_pos(p: Dictionary) -> Vector3:
 	return (p["prev_pos"] as Vector3).lerp(p["page_pos"] as Vector3, _frac)
 
 
+## who somebody is (krator/sim/town/kperson.gd): one record for good; whichever figure he is given is dressed by it (KratorSimCrowd.stand_for).
+## The figures used to go to the nearest in their order, each in its own clothes, and two monks who passed each other changed bodies
+const KPerson := preload("res://krator/sim/town/kperson.gd")
+
+
+func person(pi: int) -> Dictionary:
+	var p: Dictionary = people[pi]
+	return KPerson.of("longsong", {"id": str(p["id"]), "people": str(p["people"]), "tier": str(p["tier"]), "body": str(p["body"])})
+
+
+func _look_of(who: String) -> Dictionary:
+	return KPerson.look(person(int(who)))
+
+
 func _reassign_embodied(viewer_world: Vector3) -> void:
 	if crowd == null or monastery == null:
 		return
@@ -1645,22 +1659,18 @@ func _reassign_embodied(viewer_world: Vector3) -> void:
 		if d2 > 225.0 and str(p["mode"]) == "at" and (str(p["goal_kind"]) == "bed" or bool((places_by_id.get(str(p["place_id"]), {}) as Dictionary).get("indoor", false))):
 			d2 *= 9.0
 		if d2 <= r2:
-			(by_grp[str(p["group"])] as Array).append([d2, int(p["idx"])])
+			(by_grp[str(p["group"])] as Array).append([sqrt(d2), str(p["idx"])])
 	for g_k: String in by_grp.keys():
 		(by_grp[g_k] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-	var used := {}
+	var held := {}
+	for slot_h: int in _slot_to_person:
+		held[slot_h] = str(_slot_to_person[slot_h])
 	var next_map := {}
-	var curs := {"monk": 0, "elder": 0, "warden": 0, "town": 0}
-	for slot_i in range(POOL_SIZE):
-		var g := str(_slot_group.get(slot_i, "monk"))
-		var lst: Array = by_grp[g]
-		while int(curs[g]) < lst.size():
-			var pi := int((lst[int(curs[g])] as Array)[1])
-			curs[g] = int(curs[g]) + 1
-			if not used.has(pi):
-				used[pi] = true
-				next_map[slot_i] = pi
-				break
+	for g: String in by_grp:
+		var slots: Array = range(POOL_SIZE).filter(func(i: int) -> bool: return str(_slot_group.get(i, "monk")) == g)
+		var got: Dictionary = crowd.call("deal", held, by_grp[g], slots)
+		for slot_i: int in got:
+			next_map[slot_i] = int(got[slot_i])
 	_slot_to_person = next_map
 	metrics["embodied"] = _slot_to_person.size()
 
@@ -1693,7 +1703,7 @@ func _push_crowd_poses(dt: float, viewer_world: Vector3) -> void:
 			e["yaw"] = float(S.call("facing", sid)) + mry
 			e["moving"] = false
 			e["idle_clip"] = clip
-			bound[i] = str(p["id"])
+			bound[i] = str(p["idx"])
 			continue
 		if act == "DRILL" and _last_hour == 12:
 			# Noon lightning-speed forms on the Drill Ground (LORE.md §6.15)
@@ -1701,8 +1711,8 @@ func _push_crowd_poses(dt: float, viewer_world: Vector3) -> void:
 		else:
 			# (sitting is on a seat: one with none stands where it waits, never sat on the bare floor)
 			e["idle_clip"] = "sit" if act == "SLEEP" else "idle"
-		bound[i] = str(p["id"])
-	crowd.call("step_external_pool", dt, viewer_world, bound)
+		bound[i] = str(p["idx"])
+	crowd.call("step_external_pool", dt, viewer_world, crowd.call("stand_for", bound, _look_of))
 
 
 func get_occupancy() -> Dictionary:

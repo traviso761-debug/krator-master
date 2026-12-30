@@ -50,7 +50,8 @@ var asked: Array = []                    # who has just asked the visitor to let
 var told := {}                           # who has said what they know to the visitor: "undyed3|guest.gone"
 var deal := {}                           # the price that has just been named (bn_sim_deal.gd)
 var _acc_embody := 0.0
-var _pool_groups := {}                   # a body's number -> the kind of person it is dressed as
+var _pool_groups := {}                   # a body's number -> the kind of person it was made as
+var _dealt := {}                         # a body's number -> who has it, and in what: "bn.undyed3|bandits|bf11_undyed|mpfb_male" (_slot_to_cit: only those who are dressed)
 var folk: Node3D = null                 # who draws the others (bn_folk.gd), and says where everybody is drawn
 var pool_shades := 0                     # how many of the dressed cast a shadow
 var _narrow := {}
@@ -1625,7 +1626,27 @@ func _grow() -> bool:
 	return true
 
 
-## who has a body just now, and what each of them does with it. The nearest of every kind get one, and keep it for as long as they are among the nearest
+## WHO SOMEBODY IS (krator/sim/town/kperson.gd): one record for good, out of his id. Whichever body he is given is dressed by it, in what he wears just now (the lord's
+## mask is another set of clothes, and he the same man under it). The bodies used to keep the face of their number, and whoever came back came back as another
+const KPerson := preload("res://krator/sim/town/kperson.gd")
+func person(ci: int) -> Dictionary:
+	var c: Dictionary = citizens[ci]
+	return KPerson.of("black_ninth", {"id": str(c["id"]), "name": str(c["name"]), "people": str(c["people"]), "tier": str(c["tier"]), "body": str(c["body"]), "age": str(c["age"])})
+
+
+func _look_of(who: String) -> Dictionary:
+	var c := _cit(who.get_slice("|", 0))
+	if c.is_empty():
+		return {}
+	var out := KPerson.look(person(int(c["i"])))
+	out["people"] = who.get_slice("|", 1)
+	out["tier"] = who.get_slice("|", 2)
+	out["body"] = who.get_slice("|", 3)
+	out["hold"] = Bodies.in_hand(str(out["tier"]))
+	return out
+
+
+## who has a body just now, and what each of them does with it. The nearest get one, and keep it for as long as they are among the nearest
 func _update_embodiment(viewer_at: Vector3, dt: float, reassign := false) -> void:
 	pool_shades = 0
 	if crowd == null:
@@ -1635,11 +1656,16 @@ func _update_embodiment(viewer_at: Vector3, dt: float, reassign := false) -> voi
 	if reassign:
 		_grow()
 		_who_is_dressed(viewer_at, npcs.size(), st)
+	_slot_to_cit = {}
+	var shown: Dictionary = crowd.call("stand_for", _dealt, _look_of)
+	for i: int in shown:
+		_slot_to_cit[i] = str(shown[i]).get_slice("|", 0)      # (whoever is not dressed yet is drawn by bn_folk.gd for as long)
 	var near: Array = []
 	for i: int in _slot_to_cit.keys():
 		var id := str(_slot_to_cit[i])
 		if i >= npcs.size() or not st.has(id):
 			_slot_to_cit.erase(i)      # (he has lain down, or gone into a room that is not drawn)
+			_dealt.erase(i)
 			continue
 		var e: Dictionary = npcs[i]
 		var c := _cit(id)
@@ -1666,38 +1692,22 @@ func _update_embodiment(viewer_at: Vector3, dt: float, reassign := false) -> voi
 
 func _who_is_dressed(viewer_at: Vector3, made: int, st: Dictionary) -> void:
 	var was := {}
-	for i: int in _slot_to_cit:
-		was[_slot_to_cit[i]] = i
-	var free := {}
-	for i in made:
-		(free.get_or_add(str(_pool_groups.get(i, "")), []) as Array).append(i)
+	for i: int in _dealt:
+		was[_dealt[i]] = true
 	var near: Array = []
 	for c: Dictionary in citizens:
 		if not bool((c["cp"] as Dictionary)["drawn"]) or not st.has(c["id"]):
 			continue
 		var d := ((c["cp"] as Dictionary)["pos3"] as Vector3).distance_to(viewer_at)
-		if d < (BODY_M + 4.0 if was.has(c["id"]) else BODY_M):
-			near.append([d, c])
-	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-	var room := {}
-	var first: Array = []
-	for q: Array in near:
-		var g := _group_of(q[1])
-		if not free.has(g):
+		if d >= BODY_M + 4.0:
 			continue
-		room[g] = int(room.get(g, (free[g] as Array).size())) - 1
-		if int(room[g]) >= 0:
-			first.append([str(q[1]["id"]), g])
-	var to := {}
-	for q: Array in first:
-		if was.has(q[0]) and was[q[0]] in (free[q[1]] as Array):
-			(free[q[1]] as Array).erase(was[q[0]])
-			to[was[q[0]]] = q[0]
-	for q: Array in first:
-		if not (was.has(q[0]) and to.get(was[q[0]], "") == q[0]):
-			to[(free[q[1]] as Array).pop_front()] = q[0]
-	_slot_to_cit = to
-	metrics["rigged"] = to.size()
+		var g := _group_of(c)
+		var who := "%s|%s" % [c["id"], g]
+		if g != "" and (d < BODY_M or was.has(who)):
+			near.append([d, who])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	_dealt = crowd.call("deal", _dealt, near, range(made))
+	metrics["rigged"] = _dealt.size()
 
 
 ## on the people's own layer, and with a shadow only if he is one of the nearest: a shadow that moves has every lamp in reach drawn again. (The crowd gives one to
@@ -1710,7 +1720,7 @@ func _lit(e: Dictionary, shade: bool, theirs: bool, on: int) -> void:
 			hit.collision_layer = 0
 			hit.collision_mask = 0
 	var fig: Object = e["fig"]
-	var key := "%s %d %s %s %s" % [shade, on, e.get("carry_shown", ""), e.get("far_on", false), e.get("mid_on", false)]
+	var key := "%s %d %s %s %s %s" % [shade, on, e.get("carry_shown", ""), e.get("far_on", false), e.get("mid_on", false), e.get("who", "")]
 	if str(e.get("bn_lit", "")) != key:
 		e["bn_lit"] = key
 		fig.set("_shadow_casting", not shade)

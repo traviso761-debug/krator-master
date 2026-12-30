@@ -274,6 +274,20 @@ func _figure_for(id: String, free: Array) -> int:
 	return best
 
 
+## the walk of life somebody goes dressed as where his town does not say it: one of `tiers`, always the same for the text that names him, of those
+## made for his sex (a tier without a cut for it would put him on another body), and of those whose clothes are on this machine if there are any
+static func tier_by_lot(key: String, people_id: String, body_id: String, tiers: Array) -> String:
+	var fit: Array = tiers.filter(func(t: String) -> bool: return resolve_tier_body(people_id, t, body_id) == body_id)
+	if fit.is_empty():
+		return ""
+	var n := absi(key.hash()) / 7
+	var mine := str(fit[n % fit.size()])
+	if has_tier_pieces(people_id, mine, body_id):
+		return mine
+	var here: Array = fit.filter(func(t: String) -> bool: return has_tier_pieces(people_id, t, body_id))
+	return mine if here.is_empty() else str(here[n % here.size()])
+
+
 func _busy_figure(s: int) -> bool:
 	return s < npcs.size() and (bool(npcs[s].get("talking", false)) or bool(npcs[s].get("fight", false)))
 
@@ -360,6 +374,16 @@ func dress_as(s: int, id: String, spec: Dictionary) -> void:
 	kfig.apply(rec)
 	kfig.drop_unworn()
 	kfig.set_process(false)
+	# what the last one had in hand goes with him: a load, an activity's prop. A spec with a "hold" of its own says what this one has
+	if spec.has("hold") or String(e.get("last_hold_sig", "")) != "":
+		kfig.hold({})
+		_equip_valid_hold(kfig, spec.get("hold", {}))
+	elif String(e.get("carry_shown", "")) != "":
+		kfig.hold(e.get("carry_base", {}))
+	e["last_hold_sig"] = ""
+	e["carry_shown"] = ""
+	e["lock_hold"] = false
+	e.erase("carry_base")
 	var sd := int(spec.get("seed", 0))
 	var P: Dictionary = _peoples_by_id.get(str(spec.get("people", "")), {})
 	var tier := str(spec.get("tier", ""))

@@ -83,11 +83,13 @@ static func group(people: String, tier: String, body: String) -> String:
 	return ""
 
 
+static func in_hand(tier: String) -> Dictionary:
+	return {"R": "bdt_xb_violet_storm_sword", "L": "bdt_xb_caltrop_rosary"} if tier == "boss_shadow_abbot_bf11" else {}
+
+
 static func spec(g: String, n: int, seed: int) -> Dictionary:
 	var q := g.split("|")
-	var hold := {}
-	if q[1] == "boss_shadow_abbot_bf11":
-		hold = {"R": "bdt_xb_violet_storm_sword", "L": "bdt_xb_caltrop_rosary"}
+	var hold := in_hand(q[1])
 	return {"id": "BlackNinth_%02d" % n, "people": q[0], "tier": q[1], "body": q[2], "seed": seed, "group": g, "hold": hold, "schedules": {"day": [Crowd._wp(Vector3(0, -300.0, 0), 5.0)]}}
 
 
