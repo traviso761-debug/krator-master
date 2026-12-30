@@ -435,7 +435,7 @@ func _physics_process(dt: float) -> bool:
 		frame += 1
 		part = "doors!"
 		_flood()
-		_doors()
+		_every_door()
 		return false
 	return super._physics_process(dt)
 
@@ -676,7 +676,7 @@ func _cut(i: int, j: int) -> String:
 
 ## [E] in front of it, from either side, and then straight through: the leaf (0.16 m thick, hung on its edge) has to be out of the way of a body 0.72 m wide.
 ## Its steps are played by the same player as the visitor's way
-func _doors() -> void:
+func _every_door() -> void:      # (`_doors` is the Sanctum's: its doors that want something)
 	steps = []
 	at = 0
 	var zones: Dictionary = host.get("zones")

@@ -21,7 +21,7 @@ func ok(c: bool, m: String) -> void:
 	fails += int(not c)
 
 
-## a band of the Catch Bowl with nothing round it: two dozen people who walk through each other by a place in the desert
+## a band of the Catch Bowl with nothing round it: a hundred and fifty people who walk through each other by a place in the desert
 class Ground extends Node3D:
 	func height_at(_x: float, _z: float) -> float:
 		return 0.0
@@ -35,7 +35,7 @@ class BandOf extends "res://krator/bands/band_people.gd":
 	var t := 0.0
 	func actors(_b: Dictionary, _s: Dictionary, _p: Dictionary) -> Array:
 		var out: Array = []
-		for i in 60:
+		for i in 150:
 			var a := float(i) * 1.7 + t * (0.2 + 0.05 * float(i % 5))
 			out.append({"id": "0.halt.%d" % i, "pos": Vector2(cos(a), sin(a)) * (3.0 + float(i) * 0.9), "yaw": a, "moving": true})
 		return out
@@ -75,6 +75,9 @@ func _run() -> void:
 		_end()
 		return
 	_made()
+	if town == "black_ninth":        # (the host shows the storeys round its own eye, and it does not run here)
+		for z: Node3D in (scene.get("zones") as Dictionary).values():
+			z.visible = true
 
 	# a time of day with people out, where the most of them are, and a place far from there
 	var spots: Array = []
@@ -217,7 +220,7 @@ func _people_at() -> Array:
 		"bands":
 			return (sim.call("actors", {}, {}, {}) as Array).map(func(a: Dictionary) -> Vector3: return Vector3((a["pos"] as Vector2).x, 0, (a["pos"] as Vector2).y))
 		"longsong":
-			return (sim.get("people") as Array).filter(func(p: Dictionary) -> bool: return str(p["mode"]) != "away").map(func(p: Dictionary) -> Vector3: return sim.call("draw_pos", p))
+			return (sim.get("people") as Array).filter(func(p: Dictionary) -> bool: return str(p["mode"]) != "away").map(func(p: Dictionary) -> Vector3: return (scene.get("monastery") as Object).call("to_world", sim.call("draw_pos", p)))
 		"black_ninth":
 			return (sim.get("citizens") as Array).filter(func(c: Dictionary) -> bool: return bool((c["cp"] as Dictionary)["drawn"])).map(func(c: Dictionary) -> Vector3: return (c["cp"] as Dictionary)["pos3"])
 		"skywatch":
