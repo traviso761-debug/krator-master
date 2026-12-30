@@ -91,7 +91,7 @@ static var silks: Array = []      # where the standards stand beside the road to
 ## trodden through the fields from that road to the two squares beside it: [the line, half its width]
 const PATHS := [[[4.2, -146.6, 9.4, -146.9, 15.6, -146.4], 1.15], [[-4.2, -146.6, -9.0, -146.3, -14.4, -146.8], 1.15],
 	[[29.0, -98.2, 22.5, -102.5, 16.5, -107.6, 8.5, -111.0, 4.2, -111.7], 1.10], [[-29.0, -98.2, -22.5, -102.5, -16.5, -107.6, -8.5, -111.0, -4.2, -111.7], 1.10],      # from the lowest lanes to the road
-	[[4.5, -163.0, 14.0, -168.0, 26.0, -171.0, 36.0, -172.0, 45.0, -172.0], 1.30],      # along the brink of the shelf
+	[[23.7, -163.4, 23.8, -166.0, 24.0, -169.2], 1.10],      # from the tea down to the road along the brink of the shelf
 	[[29.0, -254.0, 24.5, -257.6, 20.2, -263.0, 17.2, -268.4], 1.20], [[-29.0, -254.0, -24.5, -257.6, -20.2, -263.0, -17.2, -268.4], 1.20],      # and down to the lower road
 	# and before the ways into the gardens (cd_quarters.gd)
 	[[78.0, -287.4, 78.0, -290.0], 1.45], [[-78.0, -287.4, -78.0, -290.0], 1.45], [[78.0, -350.6, 78.0, -353.0], 1.45], [[-78.0, -350.6, -78.0, -353.0], 1.45],
@@ -499,6 +499,10 @@ static func on_way(x: float, z: float) -> bool:
 							for b in [-1, 0, 1]:
 								_ways[Vector2i(floori(o.x / 3.0) + a, floori(o.y / 3.0) + b)] = true
 				last = c
+		for i in int(EAST.x / 2.0) + 1:      # (and what has been put in, above)
+			for a in [-1, 0, 1]:
+				for b in [-1, 0, 1]:
+					_ways[Vector2i(floori(2.0 * i / 3.0) + a, floori(EAST.y / 3.0) + b)] = true
 	return _ways.has(Vector2i(floori(x / 3.0), floori(z / 3.0)))
 
 
@@ -934,6 +938,7 @@ static func _great(kind: String, w: float, d: float, h: float, rng: RandomNumber
 ## flags cross it leaves them open to one another. All the avenues of the town are laid so; they are the Sultan's, and the lanes are everybody's
 static var _aves: Array = []      # [[the line, half its width], …]
 ## Their lines. A corner is a bend of six metres' radius, wide enough for a cart with oxen before it; and a road that ends at another one's corner runs on straight through it.
+const EAST := Vector2(44.0, -172.0)
 static func _avenues() -> Array:
 	if not _aves.is_empty():
 		return _aves
@@ -949,6 +954,9 @@ static func _avenues() -> Array:
 				l[-1] = c
 			elif l.is_empty() or l[-1].distance_to(c) > 0.05:
 				l.append(c)
+		if l.size() > 1 and l[0].distance_to(EAST) < 1.0:      # (the one from the east stops a street short of the white water. It is carried through: the road opens in two arms round the basin)
+			l.insert(0, v2(0.0, EAST.y))
+			l.insert(0, v2(0.0, EAST.y + 30.0))
 		if l.size() > 1:
 			for e: int in [0, l.size() - 1]:      # (the one from the hill's stair begins at the very edge of the square)
 				if absf(l[e].x) < 0.5 and absf(l[e].y - Place.WAY_FOOT.z) < 0.3:
@@ -992,6 +1000,9 @@ static func _avenues() -> Array:
 						out.append(m + from.rotated(turn * n / 8.0))
 					continue
 			_onward(out, l[i])
+		if l[0].distance_to(v2(0.0, EAST.y + 30.0)) < 0.1:      # (as far as its bend it would lie on the other one)
+			while out.size() > 2 and out[0].x < 0.01 and out[1].x < 0.01:
+				out.remove_at(0)
 		_aves[j][0] = out
 	return _aves
 

@@ -404,7 +404,7 @@ static func _lend(z: Node3D, k: Cd, o: Vector3) -> void:
 	k.sol_box(-0.84, 0.0, -0.10, 0.84, 2.34, 0.10)
 	k.pop()
 	var Twin := load("res://citadel/cd_twin.gd") as Script
-	Twin.call("glass", z, "LentGlass", Transform3D(Basis.IDENTITY, o + Vector3(x, 1.22, zz - 1.95 + 0.004)), 1.53, 1.96)
+	Twin.call("glass", z, "LentGlass", Transform3D(Basis.IDENTITY, o + Vector3(x, 1.22, zz - 1.95 + 0.004)), 1.53, 1.96, AABB(Vector3(3.4, -0.5, -25.0), Vector3(17.0, 9.0, 13.0)))
 
 
 # ------------------------------------------------------------------ on the walls

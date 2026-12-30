@@ -20,6 +20,7 @@ const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Gate := preload("res://citadel/cd_z_gate.gd")
 const House := preload("res://citadel/cd_decree_house.gd")
 const Kept := preload("res://citadel/cd_house.gd")
+const Twin := preload("res://citadel/cd_twin.gd")
 
 const B := 8.8                 # a bay
 const Z0 := -22.0
@@ -1108,8 +1109,16 @@ static func _back(z: Node3D, k: Cd) -> void:
 			var x := (q - 1.0) * 1.02
 			k.push(Transform3D(Basis(Vector3.UP, 0.052 if q == 0 else 0.0), Vector3(x + 0.49, 0.0, 0.0)))      # (the one on the left stands out by a finger's breadth)
 			k.bx("wal", -0.98, 0.30, 0.0, 0.0, 2.75, 0.045, 0.008, "" if q == 0 else "n")
-			k.quad("mi", Vector3(-0.92, 0.36, 0.047), Vector3(-0.06, 0.36, 0.047), Vector3(-0.06, 2.69, 0.047), Vector3(-0.92, 2.69, 0.047), Vector3.BACK)
+			for e: Array in [[-0.945, 0.335, -0.915, 2.715], [-0.065, 0.335, -0.035, 2.715], [-0.915, 0.335, -0.065, 0.365], [-0.915, 2.685, -0.065, 2.715]]:
+				k.bx("gilt.2", e[0], e[1], 0.040, e[2], e[3], 0.058, 0.003, "n")
+			if q != 1:      # (he sees himself in them: the two that stand in one plane are one glass, with the frame before its middle)
+				var wide := 0.87 if q == 0 else 1.89
+				Twin.glass(z, "Glass%d" % q, k.xf * Transform3D(Basis.IDENTITY, Vector3(-0.06 - wide * 0.5, 1.525, 0.049)), wide, 2.33, AABB(Vector3(-16.0, -0.5, 24.0), Vector3(9.8, 5.0, 6.0)))
+			else:
+				k.bx("wal", -0.06, 0.30, 0.0, 0.10, 2.75, 0.056, 0.006, "n")
 			k.pop())
+	for s: float in [-1.0, 1.0]:      # (what lights a mirror stands beside it)
+		Sets.stand(z, rob, -4.28, 2.16 * s, 1.62, 1.5, 6.5, {"key": "brass"})
 	Sets.on(z, rob, 2, func(_L: float) -> void:      # two coats, each on four pegs
 		for q in 2:
 			var x := -2.1 + 4.0 * q
@@ -1125,7 +1134,7 @@ static func _back(z: Node3D, k: Cd) -> void:
 	k.put(Craft.ear(k), Transform3D(Basis(Vector3.UP, PI), Rooms.p3(cl, -0.2, 1.05, -2.98)))
 	Rooms.furnish(z, cl, [["xanadu_court_low_table", 0.9, -1.8, 0], ["xanadu_common_stool", 1.2, 1.2, 0]], PALE)
 	k.put(_stand(k), Transform3D(Basis.IDENTITY, Rooms.p3(cl, 1.5, 0.0, -0.4)))
-	z.omni(Rooms.p3(cl, 1.4, 1.2, -0.4), WARM, 0.45, 4.0, {})
+	z.omni(Rooms.p3(cl, 1.42, 1.32, -0.4), WARM, 1.25, 4.6, {})
 	# THE GONG and the hour
 	var go := Rooms.dress(z, "decree.gongs", {"floor": {"key": "floorw"}, "bands": [[0.0, 1.25, "wal.p"], [1.25, 1.27, "beam.k", 0.010], [1.27, 99.0, "pt.#b3a992"]], "corn": {"mould": "beam.k", "h": 0.14, "d": 0.10}, "ceil": bare["ceil"], "door": doors})
 	Rooms.furnish(z, go, [["xanadu_common_alarm_gong", 0.0, -2.0, 0], ["xanadu_common_water_clock", -1.5, 0.9, 90], ["xanadu_common_stool", 0.9, 0.2, 200], ["xanadu_common_wall_shelves", 1.95, 0.6, -90]], PALE)

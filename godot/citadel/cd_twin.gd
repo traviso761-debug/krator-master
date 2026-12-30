@@ -26,6 +26,7 @@ var under := false               # ... or it is a lid, and one stands beneath it
 var upright := false             # ... or a looking glass, and one stands before it:
 var face := Transform3D.IDENTITY # its middle in the plan, +z out of it
 var wide := Vector2.ONE          # how wide, how high
+var room := AABB()               # ... and the room it can be seen from (in the plan; without a size: from everywhere)
 var _marked := 0
 const FOLK := 19
 
@@ -66,7 +67,8 @@ static func lid(z: Node3D, nm: String, key: String, parts: Array, poly: PackedVe
 
 ## ... and a looking glass that stands or hangs: xf its middle in the zone's axes, +z out of it, w wide and h high. The second eye stands as far behind it as one's own before it, and
 ## looks out through it as through a window: its frustum begins at the glass, so that neither the wall behind it nor its own back is in the way
-static func glass(z: Node3D, nm: String, xf: Transform3D, w: float, h: float) -> Node3D:
+## (within: the room it belongs to, in the zone's axes. Whoever is not in there does not see it, and nothing is drawn for them)
+static func glass(z: Node3D, nm: String, xf: Transform3D, w: float, h: float, within := AABB()) -> Node3D:
 	var q: RefCounted = (load("res://citadel/cd_kit.gd") as Script).new()
 	q.call("panel", "silv.m", Vector3(-w * 0.5, -h * 0.5, 0), Vector3(w * 0.5, -h * 0.5, 0), Vector3(w * 0.5, h * 0.5, 0), Vector3(-w * 0.5, h * 0.5, 0), Vector3.BACK)
 	var node: Node3D = z.call("mover", nm, q, xf, false)
@@ -76,6 +78,7 @@ static func glass(z: Node3D, nm: String, xf: Transform3D, w: float, h: float) ->
 	t.set("marks", [z.get("id")])
 	t.set("upright", true)
 	t.set("wide", Vector2(w, h))
+	t.set("room", within)
 	z.add_child(t)
 	t.call("_make_glass", z, node, xf)
 	return t
@@ -87,6 +90,8 @@ func _make_glass(z: Node3D, node: Node3D, xf: Transform3D) -> void:
 			water.append(c)
 	var base: Transform3D = host.get("frames")[z.get("id")] if host != null and host.get("frames") is Dictionary and (host.get("frames") as Dictionary).has(z.get("id")) else z.transform
 	face = base * xf
+	if room.has_volume():
+		room = (base * room).grow(0.7)
 	mat = ShaderMaterial.new()
 	mat.shader = load("res://citadel/shaders/cd_looking.gdshader")
 	mat.set_shader_parameter("size", wide)
@@ -119,7 +124,7 @@ func _look(c: Camera3D) -> void:
 	if c != null and is_visible_in_tree() and KFxSwitch.on("twin"):
 		var o := c.global_position
 		d = (o - at).dot(n)
-		if d > 0.05 and o.distance_to(at) < 15.0:
+		if d > 0.05 and o.distance_to(at) < 15.0 and (not room.has_volume() or room.has_point(o - stands)):
 			for q: Vector2 in [Vector2.ZERO, Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 				on = on or c.is_position_in_frustum(at + right * q.x * wide.x * 0.5 + Vector3.UP * q.y * wide.y * 0.5) or o.distance_to(at) < 1.6
 	var was := vp.render_target_update_mode == SubViewport.UPDATE_ALWAYS
