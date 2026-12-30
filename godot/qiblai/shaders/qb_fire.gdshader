@@ -61,17 +61,23 @@ void fragment() {
 	float view_fade = smoothstep(0.18, 0.62, abs(dot(normalize(NORMAL), normalize(VIEW))));
 
 	if (is_smoke > 0.5) {
-		// Ultra-soft billowing curling incense smoke (ZERO straight vertical billboard stripes in `09`, `26`!)
+		// Ultra-soft billowing curling incense smoke + rising golden ember motes (`08`, `09`, `26`, `34`)!
 		float spine = sin(uv.y * 5.2 - t * 0.55 + seed * 6.28) * 0.28 * pow(uv.y, 0.8);
 		float wisp_n = fbm(vec2((uv.x - spine) * 3.6 + seed * 3.0, uv.y * 2.8 - t * 0.52));
 		float w_allow = mix(0.20, 0.50, pow(uv.y, 0.72));
 		float rad_d = abs(cx - spine) / max(w_allow, 0.08);
 		float radial = pow(clamp(1.0 - rad_d, 0.0, 1.0), 2.5) * smoothstep(0.86, 0.42, abs(cx));
 		float vfade = smoothstep(0.04, 0.28, uv.y) * pow(1.0 - smoothstep(0.28, 0.94, uv.y), 1.6);
-		float a = clamp(radial * vfade * smoothstep(0.36, 0.84, wisp_n) * view_fade * 0.19, 0.0, 0.20);
-		if (a < 0.01) discard;
-		ALBEDO = mix(vec3(0.42, 0.36, 0.32), vec3(0.58, 0.56, 0.54), uv.y);
-		ALPHA = a;
+		float a = clamp(radial * vfade * smoothstep(0.32, 0.82, wisp_n) * view_fade * 0.24, 0.0, 0.24);
+		// Tiny glowing amber ember sparks drifting upward in the thermal plume
+		vec2 sp_cell = vec2(uv.x * 9.0 + sin(uv.y * 6.0 - t * 0.7) * 0.6, uv.y * 12.0 - t * 1.6);
+		float sp_id = h21(floor(sp_cell) + vec2(seed * 19.0, pid * 7.0));
+		float sp_d = length(fract(sp_cell) - vec2(0.5));
+		float spark = step(0.86, sp_id) * smoothstep(0.18, 0.03, sp_d) * smoothstep(0.0, 0.15, uv.y) * smoothstep(0.88, 0.22, uv.y) * smoothstep(0.70, 0.15, abs(cx));
+		float out_a = clamp(a + spark * 0.85, 0.0, 0.92);
+		if (out_a < 0.01) discard;
+		ALBEDO = mix(mix(vec3(0.42, 0.36, 0.32), vec3(0.60, 0.58, 0.56), uv.y), vec3(3.2, 1.65, 0.38), clamp(spark * 1.4, 0.0, 1.0));
+		ALPHA = out_a;
 	} else {
 		// Soft rounded-base volumetric licking fire tongues (ZERO sharp V-notched flat card intersections in `07`/`08`/`09`!)
 		float n1 = fbm(vec2(uv.x * 3.4 + seed * 5.0, uv.y * 2.8 - t * 1.20));

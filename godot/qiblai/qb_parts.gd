@@ -657,11 +657,16 @@ static func chorten(k: Kit, pos: Vector3, sc := 1.0, accent_key := "qb.band") ->
 		k.taper("qb.gilt", rect2(-0.42 * sc, 1.22 * sc, 0.42 * sc, 1.44 * sc), 3.56 * sc, rect2(-0.18 * sc, 1.20 * sc, 0.18 * sc, 1.40 * sc), 3.82 * sc, {"top": true})
 		k.bx(accent_key, -0.24 * sc, 2.78 * sc, 1.36 * sc, 0.24 * sc, 3.44 * sc, 1.44 * sc, 0.01 * sc)
 		k.pop()
-	# Harmika relic cube with stepped cornice + recessed gilded relic moldings on all 4 faces
+	# Harmika relic cube with stepped cornice + recessed gilded relic moldings + draped prayer-flag garlands down to plinth corners (`15`/`16`!)
 	k.bx("qb.gilt.m", -0.60 * sc, 4.28 * sc, -0.60 * sc, 0.60 * sc, 4.90 * sc, 0.60 * sc, 0.02 * sc)
 	k.bx("qb.lacq.r", -0.44 * sc, 4.44 * sc, -0.63 * sc, 0.44 * sc, 4.74 * sc, 0.63 * sc, 0.01 * sc)
 	k.bx("qb.lacq.r", -0.63 * sc, 4.44 * sc, -0.44 * sc, 0.63 * sc, 4.74 * sc, 0.44 * sc, 0.01 * sc)
 	k.bx("qb.gilt", -0.68 * sc, 4.86 * sc, -0.68 * sc, 0.68 * sc, 5.00 * sc, 0.68 * sc, 0.01 * sc)
+	for gar_i in range(4):
+		var ga_c := float(gar_i) * PI * 0.5 + PI * 0.25
+		var p_top_g := Vector3(cos(ga_c) * 0.56 * sc, 4.92 * sc, sin(ga_c) * 0.56 * sc)
+		var p_bot_g := Vector3(cos(ga_c) * 2.15 * sc, 1.82 * sc, sin(ga_c) * 2.15 * sc)
+		prayer_flag_line(k, p_top_g, p_bot_g, 0.28 * sc, 6)
 	# Authentic 13-Step Tapering Golden Parasol Rings (serrated horizontal rings, NOT a smooth cone!)
 	var spire := PackedVector2Array()
 	var rings := 13
@@ -803,33 +808,36 @@ static func parabolic_voussoir_arch(k: Kit, pos: Vector3, yaw: float, span_half:
 	var pier_h := clampf(rise * 0.24, 1.4, 2.35)
 	var arch_y0 := y_spring + pier_h
 	var arch_rise := maxf(2.0, rise - pier_h)
-	# Bold projecting vertical ashlar springer piers & stepped stone impost capitals wrapping solidly into flanking pylons (ZERO angular notch in `10`/`11`!)
+	# Bold projecting vertical ashlar springer piers & WIDE stepped stone impost capitals cradling BOTH inner & outer arch springings cleanly (ZERO overhanging gold trim in `10`/`11`/`18`!)
 	for sx: float in [-1.0, 1.0]:
 		var px := sx * span_half
-		k.bx("qb.plinth", px - 0.86, y_spring - 0.25, -depth * 0.62, px + 0.86, y_spring + 0.42, depth * 0.62, 0.02)
-		k.bx("qb.ashlar", px - 0.76, y_spring + 0.42, -depth * 0.56, px + 0.76, arch_y0 - 0.46, depth * 0.56, 0.02)
-		k.bx("qb.plinth", px - 0.96, arch_y0 - 0.46, -depth * 0.64, px + 0.96, arch_y0 - 0.18, depth * 0.64, 0.02)
-		k.bx(trim_k, px - 1.08, arch_y0 - 0.18, -depth * 0.68, px + 1.08, arch_y0 + 0.12, depth * 0.68, 0.01)
-		k.bx("qb.gilt.m", px - 1.12, arch_y0 + 0.10, -depth * 0.70, px + 1.12, arch_y0 + 0.24, depth * 0.70, 0.01)
-	# Smooth 44-segment continuous RADIAL stone voussoirs with seamless overlapping golden extrados trim (ZERO disconnected gold segments!)
-	var n_seg := maxi(segs, 56)
-	var prev_p := Vector3(-span_half, arch_y0, 0.0)
+		k.bx("qb.plinth", px - 0.96, y_spring - 0.35, -depth * 0.62, px + 0.96, y_spring + 0.42, depth * 0.62, 0.02)
+		k.bx("qb.ashlar", px - 0.86, y_spring + 0.42, -depth * 0.56, px + 0.86, arch_y0 - 0.44, depth * 0.56, 0.02)
+		k.bx("qb.plinth", px - 1.12, arch_y0 - 0.44, -depth * 0.64, px + 1.12, arch_y0 - 0.14, depth * 0.64, 0.02)
+		k.bx(trim_k, px - 1.24, arch_y0 - 0.14, -depth * 0.68, px + 1.24, arch_y0 + 0.14, depth * 0.68, 0.01)
+		k.bx("qb.gilt.m", px - 1.32, arch_y0 + 0.14, -depth * 0.70, px + 1.32, arch_y0 + 0.30, depth * 0.70, 0.01)
+	# Crisp 42-segment TRUE RADIAL WEDGE VOUSSOIRS burying cleanly INTO the molded imposts (`u = -1.02..+1.02`, recessed dark mortar joints + proud keystone!)
+	var n_seg := clampi(segs, 36, 44)
+	var prev_p := Vector3(-span_half * 1.01, arch_y0 - 0.05, 0.0)
 	for ai in range(1, n_seg + 1):
-		var u := -1.0 + 2.0 * float(ai) / float(n_seg)
-		var y_curve := arch_y0 + arch_rise * (1.0 - pow(absf(u), 2.15))
+		var u := -1.01 + 2.02 * float(ai) / float(n_seg)
+		var y_curve := arch_y0 + arch_rise * (1.0 - pow(minf(absf(u), 1.02), 2.15))
 		var cur_p := Vector3(u * span_half, y_curve, 0.0)
 		var mid := (prev_p + cur_p) * 0.5
 		var slen := prev_p.distance_to(cur_p)
 		var ang := atan2(cur_p.y - prev_p.y, cur_p.x - prev_p.x)
 		var is_key := (ai == int(n_seg / 2) or ai == int(n_seg / 2) + 1)
-		var proud := 0.18 if is_key else (0.035 if ai % 2 == 0 else 0.0)
+		var is_end := (ai == 1 or ai == n_seg)
+		var proud := 0.22 if is_key else (0.055 if ai % 2 == 0 else 0.0)
 		var v_h := 0.54 + proud
-		var v_mat := "qb.plinth" if is_key else ("qb.cut.stone" if ai % 2 == 0 else "qb.plinth")
+		var v_mat := "qb.plinth" if is_key else ("qb.cut.stone" if ai % 2 == 0 else "qb.marble.matte")
 		k.push(Transform3D(Basis(Vector3.BACK, ang), mid))
-		k.bx(v_mat, -slen * 0.49, -v_h, -depth * 0.5 - proud * 0.42, slen * 0.49, v_h, depth * 0.5 + proud * 0.42, 0.02)
-		k.bx("qb.basalt", slen * 0.47, -v_h + 0.04, -depth * 0.47, slen * 0.53, v_h - 0.04, depth * 0.47, 0.0)
-		k.bx(trim_k, -slen * 0.64, -v_h - 0.09, -depth * 0.54, slen * 0.64, -v_h + 0.08, depth * 0.54, 0.01)
-		k.bx("qb.gilt.m", -slen * 0.64, v_h - 0.05, -depth * 0.56, slen * 0.64, v_h + 0.12, depth * 0.56, 0.01)
+		k.bx(v_mat, -slen * 0.46, -v_h, -depth * 0.5 - proud * 0.48, slen * 0.46, v_h, depth * 0.5 + proud * 0.48, 0.022)
+		# Crisp dark carved radial mortar joint between adjacent radial stone voussoirs!
+		k.bx("qb.basalt", slen * 0.44, -v_h + 0.03, -depth * 0.48, slen * 0.54, v_h - 0.03, depth * 0.48, 0.0)
+		k.bx(trim_k, -slen * 0.58, -v_h - 0.09, -depth * 0.54, slen * 0.58, -v_h + 0.06, depth * 0.54, 0.01)
+		if not is_end:
+			k.bx("qb.gilt.m", -slen * 0.58, v_h - 0.05, -depth * 0.56, slen * 0.58, v_h + 0.11, depth * 0.56, 0.01)
 		k.pop()
 		prev_p = cur_p
 	k.pop()

@@ -325,9 +325,10 @@ static func _build_avenues(k: Kit, drop: float) -> void:
 			k.bx("qb.timber.r", px_g - 1.20, ptop_1 - 0.15, -1.20, px_g + 1.20, ptop_1 + 0.72, 1.20, 0.02)
 			var ptop_g := Parts.gilt_hip_roof(k, px_g, ptop_1 + 0.70, 0.0, 2.6, 2.6, 1.35, "qb.roof.gilt", 0.56)
 			k.lathe("qb.gilt", PackedVector2Array([Vector2(0.28, ptop_g), Vector2(0.15, ptop_g + 0.40), Vector2(0.04, ptop_g + 0.85), Vector2(0.0, ptop_g + 0.92)]), 12)
-		Parts.parabolic_voussoir_arch(k, Vector3.ZERO, 0.0, 7.25, 9.1, 2.55, oid, 0.2, 56)
+		Parts.parabolic_voussoir_arch(k, Vector3.ZERO, 0.0, 7.25, 9.1, 2.55, oid, 0.2, 40)
 		Parts.wheel_finial(k, Vector3(0.0, 10.05, 0.0), 0.0, 1.08)
-		Parts.hanging_lantern(k, Vector3(0.0, 8.85, 0.0), 0.85, 1.2, "qb.lamp")
+		# Monumental civic bronze-and-frosted-glass arch lantern scaled properly to the 10 m span (`10`, `11`!)
+		Parts.hanging_lantern(k, Vector3(0.0, 8.95, 0.0), 1.35, 2.15, "qb.lamp")
 		k.pop()
 		# Ceremonial 5-color prayer-flag catenaries draping gracefully across the Cardinal Avenue lamp standards (`10`, `11`)!
 		Parts.prayer_flag_line(k, Vector3(-6.8, drop + 5.1, 178.0), Vector3(6.8, drop + 5.1, 178.0), 0.85, 15)

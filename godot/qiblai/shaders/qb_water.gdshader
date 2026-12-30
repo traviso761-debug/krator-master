@@ -55,10 +55,10 @@ void fragment() {
 	float hz = (wave_h(p + vec2(0.0, e)) - h0) / e;
 	vec2 g = vec2(hx, hz);
 	float dist_fade = 1.0 - clamp(length(CAMERA_POSITION_WORLD - wp) / 140.0, 0.0, 0.78);
-	// Calm glassy pond ripples (`0.0075`) so real-time Godot SSR reflects the Lotus Pavilion & arched footbridges like mirror water (`13`, `14`)!
-	float rip_amp = mix(0.0075, 0.026, is_fall);
+	// Living alpine pond dual-frequency ripples (`0.017`) breaking glass-flat CGI mirror by day & stretching warm golden bridge reflections at night (`13`, `14`, `24`, `29`)!
+	float rip_amp = mix(0.017, 0.034, is_fall);
 	NORMAL_MAP = vec3(clamp(0.5 - g * rip_amp * dist_fade, 0.0, 1.0), 1.0);
-	NORMAL_MAP_DEPTH = mix(0.42, 0.92, is_fall);
+	NORMAL_MAP_DEPTH = mix(0.62, 1.05, is_fall);
 
 	// Detiled multi-scale submerged dark pond bed with organic shadow depth (KILLS repeating blue paisley wallpaper in `13`!)
 	float depth_mottle = 0.50 + 0.50 * (0.5 + 0.5 * gn(wp.xz * 0.095 + vec2(3.1, 7.2)));
@@ -67,29 +67,33 @@ void fragment() {
 	vec2 buv2 = (wp.zx * 0.67 + vec2(1.7, 3.3)) / 9.2;
 	vec3 under = mix(texture(bed, buv1).rgb, texture(bed, buv2).rgb, 0.5) * bed_tint * depth_mottle * macro_var;
 	float c1 = pow(clamp(0.5 + 0.5 * sin(wp.x * 2.1 + g.x * 1.4 + TIME * 0.65) * cos(wp.z * 2.3 + g.y * 1.4 - TIME * 0.55), 0.0, 1.0), 4.6);
-	under *= 0.68 + caustic_k * (1.0 - 0.90 * night_mix) * c1 * 1.35;
+	under *= 0.68 + caustic_k * (1.0 - 0.82 * night_mix) * c1 * 1.35;
 
-	// True optical Fresnel driven by Godot Forward+ SSR + environment sky reflections!
+	// True optical Fresnel driven by Godot Forward+ SSR + realistic moonlit night sky & shallow pond-depth sheen (NEVER #000000 black ink void in `14`, `24`, `29`!)
 	float ndv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	float fres = clamp(0.03 + 0.97 * pow(1.0 - ndv, 4.0), 0.0, 1.0);
+	float fres = clamp(0.05 + 0.95 * pow(1.0 - ndv, 3.6), 0.0, 1.0);
 	vec3 sky_day = mix(vec3(0.06, 0.16, 0.24), vec3(0.42, 0.54, 0.64), clamp(fres * 1.05, 0.0, 1.0));
-	vec3 sky_night = vec3(0.004, 0.008, 0.016);
+	// Deep luminous indigo-teal nocturnal sky reflection + subtle rippled wave-crest moonlight shimmer
+	float crest_glint = smoothstep(0.32, 0.82, 0.5 + 0.5 * (hx * 0.7 + hz * 0.7));
+	vec3 sky_night = mix(vec3(0.014, 0.026, 0.048), vec3(0.048, 0.072, 0.115), fres) + vec3(0.020, 0.028, 0.044) * crest_glint * fres;
 	vec3 sky_refl = mix(sky_day, sky_night, night_mix);
 
-	vec3 deep = body_col * mix(0.68, 0.18, night_mix);
-	float cl = clarity * mix(0.85, 0.22, night_mix);
-	vec3 water_col = mix(deep, under, cl * (1.0 - 0.78 * fres));
+	vec3 deep = body_col * mix(0.68, 0.55, night_mix) + vec3(0.006, 0.016, 0.026) * night_mix;
+	float cl = clarity * mix(0.85, 0.42, night_mix);
+	vec3 water_col = mix(deep, under, cl * (1.0 - 0.70 * fres));
 
-	// Streaky falling cascade water sheets & aerated white splash froth by day -> subtle dark silver sheen by night!
+	// Streaky falling cascade water sheets & aerated white splash froth by day -> soft moonlit silver foam by night!
 	float streak = 0.5 + 0.5 * gn(vec2(p.x * 4.8 + wp.y * 0.6, p.y * 0.9 - TIME * 2.2));
 	float streak2 = 0.5 + 0.5 * gn(vec2(p.x * 11.5, p.y * 1.8 - TIME * 3.4 + 4.1));
-	float foam = clamp(is_fall * smoothstep(0.28, 0.78, streak * 0.6 + streak2 * 0.4), 0.0, 0.72);
-	vec3 foam_col = mix(vec3(0.86, 0.92, 0.94), vec3(0.06, 0.08, 0.11), night_mix);
+	float foam = clamp(is_fall * smoothstep(0.24, 0.74, streak * 0.6 + streak2 * 0.4), 0.0, 0.78);
+	vec3 foam_col = mix(vec3(0.88, 0.93, 0.95), vec3(0.14, 0.18, 0.24), night_mix);
 
-	ALBEDO = mix(mix(water_col, sky_refl, fres * mix(0.26, 0.08, night_mix)), foam_col, foam);
-	ROUGHNESS = mix(0.016, 0.34, foam);
-	SPECULAR = mix(0.85, 0.25, night_mix);
-	METALLIC = mix(0.10, 0.02, foam);
-	CLEARCOAT = mix(1.0, 0.0, foam);
-	CLEARCOAT_ROUGHNESS = 0.016;
+	ALBEDO = mix(mix(water_col, sky_refl, fres * mix(0.32, 0.58, night_mix)), foam_col, foam);
+	// Soft nocturnal sky-bounce luminance preventing pure black water pools while preserving crisp SSR reflections of bridges & pavilions!
+	EMISSION = mix(vec3(0.0), (sky_night * (0.28 + 0.55 * fres) + deep * 0.35 + foam_col * foam * 0.22), night_mix);
+	ROUGHNESS = mix(mix(0.045, 0.068, night_mix), 0.36, foam);
+	SPECULAR = mix(0.88, 0.78, night_mix);
+	METALLIC = mix(0.12, 0.02, foam);
+	CLEARCOAT = mix(0.85, 0.0, foam);
+	CLEARCOAT_ROUGHNESS = mix(0.04, 0.07, night_mix);
 }

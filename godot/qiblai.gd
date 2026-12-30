@@ -86,14 +86,15 @@ func _compute_mandala_height(x: float, z: float) -> float:
 	# Sharp carved alpine erosion gullies running down slopes (breaks smooth clay mounds into geological strata!)
 	var gully := absf(2.0 * _vn2(x * 0.0145 + crag * 2.4, z * 0.0145 - crag * 2.1) - 1.0)
 	var cliff_step := floorf((crag * 12.0)) / 12.0
-	var massif := clampf(crag * 0.72 + macro_mass * 0.28, 0.0, 1.35)
-	var ridge_peaks := high_rim * pow(maxf(0.0, crag - 0.16), 1.35) * 165.0
-	var strata_raw: float = hill_mask * (28.0 + 148.0 * massif + 22.0 * cliff_step - 24.0 * (1.0 - gully)) + ridge_peaks
-	var foot_raw: float = smoothstep(445.0, 760.0, r_e) * oil_flat * river_open * (8.0 + 22.0 * crag)
+	var massif := clampf(crag * 0.64 + macro_mass * 0.36, 0.0, 1.30)
+	# Broad majestic terraced Himalayan massifs with crisp rock shoulders & cirques (replaces spiky clay needles in `01`/`12`/`13`/`27`!)
+	var ridge_peaks := high_rim * pow(maxf(0.0, crag - 0.14), 1.06) * 138.0
+	var strata_raw: float = hill_mask * (26.0 + 136.0 * massif + 28.0 * cliff_step - 28.0 * (1.0 - gully)) + ridge_peaks
+	var foot_raw: float = smoothstep(450.0, 760.0, r_e) * oil_flat * river_open * (6.0 + 20.0 * crag)
 	var foot_terraced: float = floorf(foot_raw / 4.2) * 4.2 + smoothstep(0.0, 0.45, fmod(foot_raw, 4.2) / 4.2) * 4.2
 	var valley_hills: float = maxf(0.0, strata_raw + foot_terraced)
 	# Distant craggy far-east Himalayan range across Nahr ash-Shalalat
-	var far_east := smoothstep(810.0, 1255.0, x) * (38.0 + 168.0 * massif + 28.0 * cliff_step - 20.0 * (1.0 - gully))
+	var far_east := smoothstep(810.0, 1255.0, x) * (36.0 + 152.0 * massif + 30.0 * cliff_step - 24.0 * (1.0 - gully))
 
 	return h + river_cut + valley_hills + far_east
 
@@ -122,23 +123,36 @@ func _sync_precinct_lighting(dt: float) -> void:
 	if sky != null and sky.env != null:
 		# Sky-coupled zero-night-glow invariant: volumetric fog NEVER self-emits at night!
 		sky.env.volumetric_fog_emission_energy = 0.0
-		# Authentic sky-coupled Himalayan aerial perspective mist separating foreground architecture from distant peaks (`01`, `31`, `32`)!
+		# Authentic sky-coupled Himalayan alpine aerial perspective haze: crisp vibrant city + poetic blue mist on 800-1200 m peaks (`01`, `12`, `13`, `27`, `31`, `32`)!
 		sky.env.fog_enabled = true
 		sky.env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-		sky.env.fog_density = lerpf(0.00112, 0.00072, nf)
-		sky.env.fog_aerial_perspective = lerpf(0.72, 0.08, nf)
-		sky.env.fog_light_color = Color(0.68, 0.78, 0.90).lerp(Color(0.012, 0.020, 0.038), nf)
-		sky.env.fog_light_energy = lerpf(1.00, 0.05, nf)
-		sky.env.fog_sun_scatter = lerpf(0.44, 0.0, nf)
-		# True dark midnight exposure: kills glowing blue-white snow ridges & unlit white plaster walls (`02`, `09`, `14`, `16`, `19`, `24`, `26`, `28`–`30`)!
+		sky.env.fog_density = lerpf(0.00036, 0.00028, nf)
+		sky.env.fog_aerial_perspective = lerpf(0.68, 0.04, nf)
+		sky.env.fog_light_color = Color(0.64, 0.76, 0.92).lerp(Color(0.010, 0.018, 0.036), nf)
+		sky.env.fog_light_energy = lerpf(1.00, 0.04, nf)
+		sky.env.fog_sun_scatter = lerpf(0.24, 0.0, nf)
+		# Soften daytime planet rings so they read as a faint icy atmospheric veil (not airplane contrails in `08`/`10`/`12`/`27`), full luminous silver at night!
+		if sky.get("mat") is ShaderMaterial and sky.get("preset") is Dictionary:
+			var smat := sky.get("mat") as ShaderMaterial
+			var gp: Dictionary = (sky.get("preset") as Dictionary).get("giant", {})
+			var rc_v: Array = gp.get("ring", [0.85, 0.88, 0.92])
+			var r_scale := lerpf(0.28, 1.0, nf)
+			smat.set_shader_parameter("uGRing", Vector3(float(rc_v[0]), float(rc_v[1]), float(rc_v[2])) * r_scale)
+			var np: Dictionary = (sky.get("preset") as Dictionary).get("night", {})
+			smat.set_shader_parameter("uNightK", Vector3(float(np.get("stars", 1.0)), float(np.get("nebula", 0.55)) * 0.16, float(np.get("galaxy", 0.55)) * 0.16))
+		# Balanced Goldilocks midnight exposure: readable moonlit peaks in `02` while ZERO glowing blue-grey white plaster walls in `09`, `14`, `16`, `24`, `26`, `28`–`30`!
 		if nf > 0.01:
-			sky.env.ambient_light_energy = lerpf(1.0, 0.062, nf)
-			sky.env.ambient_light_color = sky.env.ambient_light_color.lerp(Color(0.024, 0.030, 0.052), nf * 0.94)
-			sky.env.ambient_light_sky_contribution = lerpf(0.88, 0.0, nf)
+			sky.env.ambient_light_energy = lerpf(0.95, 0.145, nf)
+			sky.env.ambient_light_color = Color(0.20, 0.25, 0.34).lerp(Color(0.052, 0.078, 0.138), nf)
+			sky.env.ambient_light_sky_contribution = lerpf(0.86, 0.0, nf)
+			sky.env.tonemap_exposure = lerpf(1.02, 0.98, nf)
 			if sky.get("shine") is DirectionalLight3D:
 				var sh := sky.get("shine") as DirectionalLight3D
-				sh.light_energy = lerpf(sh.light_energy, 0.036, nf * 0.92)
+				sh.light_energy = lerpf(0.18, 0.130, nf)
+				sh.light_color = Color(0.58, 0.72, 0.96)
 				sh.shadow_enabled = (nf > 0.08)
+		else:
+			sky.env.tonemap_exposure = 1.02
 		if sky.get("sun") is DirectionalLight3D:
 			(sky.get("sun") as DirectionalLight3D).shadow_enabled = (nf < 0.88)
 	if sky != null and nf <= 0.01:
@@ -157,6 +171,8 @@ func _sync_precinct_lighting(dt: float) -> void:
 
 
 func _ready() -> void:
+	# CRITICAL: run Qiblai's _process STRICTLY AFTER child `sky._process` so midnight ambient/shine & daytime alpine haze are NEVER overwritten!
+	process_priority = 100
 	_parse_base_cli()
 	_setup_sky_and_roots(Vector2(922.0, 1595.0), 1.72, 16.4, 340.0)
 	if sky != null and sky.env != null:
@@ -213,19 +229,19 @@ func _ready() -> void:
 			tmat.set_shader_parameter("tex_scree_nr", ImageTexture.create_from_image(sc_n))
 		tmat.set_shader_parameter("climate_on", 1.0)
 		tmat.set_shader_parameter("rock_triplanar", 1.0)
-		tmat.set_shader_parameter("strata_k", 0.88)
-		tmat.set_shader_parameter("strata_m", 4.6)
-		# Craggy dark banded Himalayan alpine granite & gneiss strata + organic snow tucked into upper ridges & couloirs!
-		tmat.set_shader_parameter("far_rock_a", Vector3(0.056, 0.058, 0.064))
-		tmat.set_shader_parameter("far_rock_b", Vector3(0.108, 0.094, 0.082))
-		tmat.set_shader_parameter("snow_line", -1755.0)
-		tmat.set_shader_parameter("snow_soft", 18.0)
+		tmat.set_shader_parameter("strata_k", 0.96)
+		tmat.set_shader_parameter("strata_m", 3.1)
+		# Crisp layered Himalayan alpine granite & dark gneiss cliffs + sharp high-ridge snow caps (ZERO soft airbrushed clay smudges!)
+		tmat.set_shader_parameter("far_rock_a", Vector3(0.048, 0.052, 0.060))
+		tmat.set_shader_parameter("far_rock_b", Vector3(0.118, 0.102, 0.088))
+		tmat.set_shader_parameter("snow_line", -1742.0)
+		tmat.set_shader_parameter("snow_soft", 9.0)
 		tmat.set_shader_parameter("site_h", -1900.0)
 		tmat.set_shader_parameter("site_temp", 12.0)
 		tmat.set_shader_parameter("site_rain", 1300.0)
-		tmat.set_shader_parameter("meadow_var", 0.58)
-		tmat.set_shader_parameter("slope_soft", 1.65)
-		tmat.set_shader_parameter("slope_shift", 0.06)
+		tmat.set_shader_parameter("meadow_var", 0.68)
+		tmat.set_shader_parameter("slope_soft", 1.42)
+		tmat.set_shader_parameter("slope_shift", 0.14)
 
 	city = QbCity.new()
 	city.build(self)

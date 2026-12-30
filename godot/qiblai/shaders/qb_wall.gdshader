@@ -38,32 +38,33 @@ void fragment() {
 	float slow = clamp(c1 * 1.45 + c2 * 1.35, -0.45, 0.45);
 	float thin = smoothstep(1.22, 1.85, l + slow * 0.38);
 
-	// Refined weathered limewash tone with hand-troweled mineral variation (ZERO flat plastic paint in `10`/`12`/`23`/`25`/`32`!)
-	vec3 c = tint * mix(1.0, clamp(l, 0.64, 1.32), brush * 1.18) * (1.0 + slow * cloud * 0.78);
-	vec3 older = mix(below, tint * 1.16 + vec3(0.03), 0.55);
-	c = mix(c, older * clamp(0.74 + 0.28 * l, 0.64, 1.10), thin * max(flake, 0.16));
+	// Rich aged hand-troweled Himalayan lime-plaster patina with world-space mottled weathering (ZERO flat plastic CGI paint in `23`/`25`/`24`/`03`/`12`–`17`!)
+	float w_pat = dot(textureLod(alb, wpos.xz * 0.032 + vec2(wpos.y * 0.045, 0.21), 2.4).rgb, LUMA) / max(mean_l, 0.05) - 1.0;
+	vec3 c = tint * mix(1.0, clamp(l, 0.58, 1.36), brush * 1.32) * (1.0 + slow * cloud * 0.96 + w_pat * 0.24);
+	vec3 older = mix(below, tint * 1.18 + vec3(0.03), 0.48);
+	c = mix(c, older * clamp(0.70 + 0.30 * l, 0.60, 1.12), thin * max(flake, 0.20));
 
 	float r = texture(rgh, uv).r;
-	// Hand-troweled Himalayan lime-plaster weathering: eave-drip vertical streaks + mineral age variation + lower plinth damp patina!
+	// Hand-troweled Himalayan lime-plaster weathering: eave-drip vertical rain streaks + mineral age variation + strong ground-splash patina!
 	if (pour > 0.0) {
-		float run = dot(textureLod(alb, vec2(uv.x * 0.85 + 0.13, uv.y * 0.048), 1.6).rgb, LUMA) / max(mean_l, 0.05);
-		float fine = dot(textureLod(alb, vec2(uv.x * 2.6, uv.y * 0.09 + 0.4), 1.1).rgb, LUMA) / max(mean_l, 0.05);
-		float wet = smoothstep(1.02, 0.54, run * 0.6 + fine * 0.4 + slow * 0.26) * side * min(pour * 1.85, 0.62);
-		c = mix(c, c * silt * 1.65 + silt * 0.025, wet * 0.64);
-		r = mix(r, 0.99, wet * 0.55);
+		float run = dot(textureLod(alb, vec2(uv.x * 0.85 + 0.13, uv.y * 0.042), 1.4).rgb, LUMA) / max(mean_l, 0.05);
+		float fine = dot(textureLod(alb, vec2(uv.x * 2.8, uv.y * 0.08 + 0.4), 1.0).rgb, LUMA) / max(mean_l, 0.05);
+		float wet = smoothstep(1.06, 0.50, run * 0.58 + fine * 0.42 + slow * 0.26) * side * min(pour * 2.15, 0.72);
+		c = mix(c, c * silt * 1.55 + silt * 0.022, wet * 0.72);
+		r = mix(r, 0.99, wet * 0.62);
 	}
-	// Realistic ground-splash capillary mineral patina & cornice overhang age shading (grounds every wall base!)
+	// Realistic ground-splash capillary damp & cornice drip age shading grounding every masonry base!
 	float h_rel = mod(wpos.y + 1898.4, 8.6);
-	float base_ao = smoothstep(2.4, 0.0, h_rel) * side * (pour > 0.0 ? 0.36 : 0.14);
-	float top_ao = smoothstep(6.8, 8.6, h_rel) * side * (pour > 0.0 ? 0.22 : 0.10);
-	c = mix(c, c * vec3(0.62, 0.57, 0.49), base_ao);
-	c = mix(c, c * vec3(0.76, 0.72, 0.66), top_ao);
-	// Micro-grain plaster roughness breakup so sun & lamplight catch natural hand-troweled undulations!
-	float micro_r = (l - 1.0) * 0.24 - slow * 0.14 + base_ao * 0.30;
+	float base_ao = smoothstep(2.6, 0.0, h_rel) * side * (pour > 0.0 ? 0.44 : 0.18);
+	float top_ao = smoothstep(6.6, 8.6, h_rel) * side * (pour > 0.0 ? 0.28 : 0.12);
+	c = mix(c, c * vec3(0.56, 0.51, 0.43), base_ao);
+	c = mix(c, c * vec3(0.72, 0.68, 0.62), top_ao);
+	// Micro-grain plaster roughness breakup so sun & lamplight catch authentic hand-troweled undulations!
+	float micro_r = (l - 1.0) * 0.28 - slow * 0.16 + base_ao * 0.34;
 
 	ALBEDO = c;
 	NORMAL_MAP = texture(nrm, uv).rgb;
-	NORMAL_MAP_DEPTH = nscale * 1.85;
-	ROUGHNESS = clamp(r * rough_mul + rough_add + thin * flake * 0.26 + micro_r, (pour <= 0.0 ? 0.90 : max(rough_min, 0.78)), 0.99);
-	SPECULAR = (pour <= 0.0) ? 0.05 : min(spec, 0.10);
+	NORMAL_MAP_DEPTH = nscale * 2.25;
+	ROUGHNESS = clamp(r * rough_mul + rough_add + thin * flake * 0.28 + micro_r, (pour <= 0.0 ? 0.92 : max(rough_min, 0.80)), 0.99);
+	SPECULAR = (pour <= 0.0) ? 0.04 : min(spec, 0.09);
 }

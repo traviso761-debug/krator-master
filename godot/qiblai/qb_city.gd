@@ -529,22 +529,44 @@ func build(host: Node3D) -> void:
 		_add_pbr_box(oil_root, static_body, "RefineryShed_%.0f_%.0f" % [sx_o, sz_o], Vector3(sx_o, sy_o + 2.8, sz_o), Vector3(sw_o, 5.6, sd_o), m_sand)
 		_add_pbr_box(oil_root, static_body, "RefineryRoof_%.0f_%.0f" % [sx_o, sz_o], Vector3(sx_o, sy_o + 6.1, sz_o), Vector3(sw_o + 1.8, 1.4, sd_o + 1.8), m_roof_sl)
 		_add_pbr_box(oil_root, static_body, "RefineryChimney_%.0f_%.0f" % [sx_o, sz_o], Vector3(sx_o - sw_o * 0.35, sy_o + 7.6, sz_o), Vector3(1.8, 7.8, 1.8), m_slate)
-	for di in range(6):
-		var dx := -460.0 - float(di % 3) * 58.0
-		var dz := -90.0 + float(int(di / 3)) * 125.0 + float(di % 2) * 28.0
+	for di in range(8):
+		var dx := -448.0 - float(di % 4) * 44.0
+		var dz := -82.0 + float(int(di / 4)) * 118.0 + float(di % 2) * 24.0
 		var dy := float(host.call("height_at", dx, dz))
-		_add_pbr_box(oil_root, static_body, "DerrickPad_%d" % di, Vector3(dx, dy - 0.4, dz), Vector3(8.5, 1.6, 8.5), m_slate)
-		for sx: float in [-2.6, 2.6]:
-			for sz: float in [-2.6, 2.6]:
-				_add_pbr_box(oil_root, static_body, "DerrickLeg_%d" % di, Vector3(dx + sx * 0.65, dy + 6.5, dz + sz * 0.65),
-					Vector3(0.36, 13.0, 0.36), m_beam, sx * 0.045, -sz * 0.045)
-		_add_pbr_box(oil_root, static_body, "DerrickCrown_%d" % di, Vector3(dx, dy + 13.0, dz), Vector3(3.2, 0.8, 3.2), m_bronze)
-		_add_pbr_box(oil_root, static_body, "WalkingBeam_%d" % di, Vector3(dx + 2.0, dy + 4.8, dz), Vector3(6.8, 0.48, 0.52), m_beam, 0.14 if di % 2 == 0 else -0.14)
+		_add_pbr_box(oil_root, static_body, "DerrickPad_%d" % di, Vector3(dx, dy - 0.3, dz), Vector3(9.6, 1.4, 9.6), m_slate)
+		# Towering 22 m unmistakable cross-braced lattice oil derrick towers (`01`, `02`, `31`!)
+		for sx: float in [-3.1, 3.1]:
+			for sz: float in [-3.1, 3.1]:
+				_add_pbr_box(oil_root, static_body, "DerrickLeg_%d" % di, Vector3(dx + sx * 0.58, dy + 11.0, dz + sz * 0.58),
+					Vector3(0.46, 22.0, 0.46), m_beam, sx * 0.048, -sz * 0.048)
+		for lvl_y: float in [5.0, 10.5, 16.0]:
+			var lw := lerpf(5.2, 2.8, (lvl_y - 5.0) / 11.0)
+			_add_pbr_box(oil_root, static_body, "DerrickBraceA_%d_%.0f" % [di, lvl_y], Vector3(dx, dy + lvl_y, dz + lw * 0.5), Vector3(lw, 0.34, 0.34), m_beam)
+			_add_pbr_box(oil_root, static_body, "DerrickBraceB_%d_%.0f" % [di, lvl_y], Vector3(dx, dy + lvl_y, dz - lw * 0.5), Vector3(lw, 0.34, 0.34), m_beam)
+			_add_pbr_box(oil_root, static_body, "DerrickBraceC_%d_%.0f" % [di, lvl_y], Vector3(dx + lw * 0.5, dy + lvl_y, dz), Vector3(0.34, 0.34, lw), m_beam)
+			_add_pbr_box(oil_root, static_body, "DerrickBraceD_%d_%.0f" % [di, lvl_y], Vector3(dx - lw * 0.5, dy + lvl_y, dz), Vector3(0.34, 0.34, lw), m_beam)
+		_add_pbr_box(oil_root, static_body, "DerrickCrown_%d" % di, Vector3(dx, dy + 22.0, dz), Vector3(3.4, 1.1, 3.4), m_bronze)
+		_add_pbr_box(oil_root, static_body, "WalkingBeam_%d" % di, Vector3(dx + 2.4, dy + 5.6, dz), Vector3(7.6, 0.56, 0.58), m_beam, 0.14 if di % 2 == 0 else -0.14)
 		metrics["derricks"] += 1
 		if di < 4:
 			host.call("add_water_plane", "OilSeep_%d" % di, Vector3(dx + 16.0, dy + 0.12, dz + 12.0), Vector2(14.0, 11.0), Vector3(0.012, 0.010, 0.008), 0.03)
 			_add_pbr_box(oil_root, static_body, "PitchCistern_%d" % di, Vector3(dx - 11.0, dy + 0.9, dz + 10.0), Vector3(6.2, 2.2, 6.2), m_sand)
 			metrics["oil_seeps"] += 1
+	# Cylindrical Iron Oil Storage Tanks, Pipeline Runs & Burning Refinery Flare Stacks glowing visibly at night (`01`, `02`, `31`!)
+	var k_oil := Kit.new()
+	for ti_o in range(6):
+		var tx_o := -446.0 - float(ti_o % 3) * 26.0
+		var tz_o := -16.0 if ti_o < 3 else 16.0
+		var ty_o := float(host.call("height_at", tx_o, tz_o))
+		k_oil.prism("qb.iron", Parts.reg_poly(18, 6.2, 0.0, Vector2(tx_o, tz_o)), ty_o, ty_o + 6.4, {"smooth": true})
+		k_oil.taper("qb.bronze", Parts.reg_poly(18, 6.4, 0.0, Vector2(tx_o, tz_o)), ty_o + 6.4, Parts.reg_poly(18, 0.4, 0.0, Vector2(tx_o, tz_o)), ty_o + 8.0, {"top": true})
+		k_oil.bx("qb.iron", tx_o - 13.0, ty_o + 1.8, tz_o - 0.35, tx_o + 13.0, ty_o + 2.4, tz_o + 0.35, 0.01)
+	for fl_z: float in [-74.0, 74.0]:
+		var fy_o := float(host.call("height_at", -526.0, fl_z))
+		k_oil.taper("qb.iron", Parts.reg_poly(12, 1.35, 0.0, Vector2(-526.0, fl_z)), fy_o, Parts.reg_poly(12, 0.58, 0.0, Vector2(-526.0, fl_z)), fy_o + 18.5, {"top": true})
+		Parts.flame_plume(k_oil, Vector3(-526.0, fy_o + 18.5, fl_z), 2.8, 5.2, true)
+		Parts.add_light(oil_root, precinct.lights, Vector3(-526.0, fy_o + 20.5, fl_z), Color(1.0, 0.52, 0.14), 0.0, 9.5, 65.0, false, 1.38, 0.15)
+	k_oil.build(oil_root, precinct.mats, static_body, 1)
 
 	var still_y := float(host.call("height_at", -490.0, -12.0))
 	var pump: Node3D = KratorHeroStationRig.make("qiblai_oilfield_pump_and_still",
@@ -657,10 +679,24 @@ func _build_lay_quarter_life_and_windows(town_root: Node3D, parent: Node3D, pr_m
 		for pf_u: float in [-180.0, -132.0, -64.0, 64.0, 132.0, 180.0]:
 			Parts.prayer_flag_line(k, Vector3(pf_u, 6.2, 225.0), Vector3(pf_u, 6.2, 236.5), 0.9, 11)
 			Parts.prayer_flag_line(k, Vector3(pf_u + 18.0, 6.2, 276.0), Vector3(pf_u + 18.0, 6.2, 288.0), 0.9, 11)
-		# Flagged stone neighborhood bazaar squares & articulated 2-storey courtyard shopfronts filling loose Ring gaps (`32`!)
+		# Flagged stone neighborhood bazaar squares & dense contiguous Silk-Road bazaar shop rows, rooftop pergolas & alley awnings (`01`, `31`, `32`!)
 		for sq_u: float in [-164.0, -118.0, -64.0, 64.0, 118.0, 164.0]:
 			k.flat("qb.court.floor", Parts.rect2(sq_u - 12.0, 236.0, sq_u + 12.0, 266.0), 0.036, true)
 			k.flat("qb.court.floor", Parts.rect2(sq_u - 13.0, 288.0, sq_u + 13.0, 324.0), 0.036, true)
+			# Low ochre/banco courtyard bazaar shop row with dark timber shade awnings & rooftop parapets filling sterile wide dirt gaps (`32`!)
+			var sh_col := "qb.ochre" if int(absf(sq_u)) % 2 == 0 else "qb.wash"
+			var r_col := "qb.roof.tq" if int(absf(sq_u)) % 3 == 0 else "qb.roof.gilt"
+			k.bx(sh_col, sq_u - 9.5, 0.0, 238.0, sq_u + 9.5, 4.4, 244.5, 0.02)
+			k.bx("qb.band", sq_u - 9.6, 3.85, 237.9, sq_u + 9.6, 4.35, 244.6, 0.01)
+			Parts.gilt_hip_roof(k, sq_u, 4.4, 241.25, 19.2, 6.8, 1.35, r_col, 0.45)
+			Parts.market_awning(k, Vector3(sq_u - 4.2, 0.06, 236.0), PI, 5.2, 2.6, cloth_k[int(absf(sq_u)) % 4])
+			Parts.market_awning(k, Vector3(sq_u + 4.2, 0.06, 236.0), PI, 5.2, 2.6, cloth_k[(int(absf(sq_u)) + 2) % 4])
+			# Second contiguous courtyard shop row on Ring 282 with colorful rooftop trellis shade
+			k.bx("qb.wash", sq_u - 10.5, 0.0, 289.5, sq_u + 10.5, 4.8, 296.5, 0.02)
+			k.bx("qb.band", sq_u - 10.6, 4.25, 289.4, sq_u + 10.6, 4.75, 296.6, 0.01)
+			k.bx("qb.timber", sq_u - 8.5, 4.8, 290.5, sq_u + 8.5, 6.5, 295.5, 0.01)
+			k.quad(cloth_k[(side_i + int(absf(sq_u))) % 4], Vector3(sq_u - 8.6, 6.55, 290.4), Vector3(sq_u + 8.6, 6.55, 290.4), Vector3(sq_u + 8.6, 6.55, 295.6), Vector3(sq_u - 8.6, 6.55, 295.6), Vector3.UP)
+			Parts.market_awning(k, Vector3(sq_u, 0.06, 287.2), PI, 6.2, 2.6, cloth_k[(side_i + 1) % 4])
 		# Soft earth-and-moss orchard terraces gently stepped beside the outer wall (`01`, `31` — zero stark green rectangles!)
 		for tf_i in range(2):
 			var tz0 := 386.0 + float(tf_i) * 24.0

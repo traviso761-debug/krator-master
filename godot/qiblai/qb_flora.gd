@@ -629,16 +629,22 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 		var slope := maxf(sl_x, sl_z)
 		if slope > 0.36:
 			continue
-		# Cohesive valley forest bands (denser in valley draws & gentle lower slopes!)
-		var grove_n := 0.5 + 0.5 * sin(hx * 0.0072 + cos(hz * 0.0064) * 1.7) * cos(hz * 0.0078 - sin(hx * 0.0058) * 1.5)
-		if grove_n < 0.28 and _hash01(seed_seq + 19) > 0.14:
+		# Tightly clustered organic valley-draw conifer groves (eliminates sparse uniform "lollipop" foothill dots in `01`, `12`, `13`, `17`, `31`!)
+		var grove_n := 0.5 + 0.5 * sin(hx * 0.0086 + cos(hz * 0.0074) * 1.9) * cos(hz * 0.0082 - sin(hx * 0.0068) * 1.7)
+		if grove_n < 0.44:
 			continue
 		var pick_r := _hash01(seed_seq + 31)
-		# Pure natural evergreen alpine conifer & mountain broadleaf woodlands (ZERO pink/purple/yellow lollipop hill dots!)
-		var sp_k := "hill_cypress" if pick_r < 0.54 else "hill_broadleaf"
-		var sc := 1.45 + 1.15 * _hash01(seed_seq + 37)
-		var col_f := Color(lerpf(0.68, 0.96, _hash01(seed_seq + 43)), lerpf(0.76, 1.00, _hash01(seed_seq + 47)), lerpf(0.66, 0.90, _hash01(seed_seq + 51)))
-		add_inst.call(sp_k, Vector3(hx, hy - 0.95, hz), sc, sc * (0.92 + 0.24 * _hash01(seed_seq + 41)), _hash01(seed_seq) * TAU, 0.03, col_f)
+		var sp_k := "hill_cypress" if pick_r < 0.62 else "hill_broadleaf"
+		var sc := 1.55 + 1.20 * _hash01(seed_seq + 37)
+		var col_f := Color(lerpf(0.64, 0.94, _hash01(seed_seq + 43)), lerpf(0.74, 0.98, _hash01(seed_seq + 47)), lerpf(0.62, 0.88, _hash01(seed_seq + 51)))
+		add_inst.call(sp_k, Vector3(hx, hy - 0.95, hz), sc, sc * (0.90 + 0.28 * _hash01(seed_seq + 41)), _hash01(seed_seq) * TAU, 0.03, col_f)
+		# Spawn 1-2 tight companion pines inside dense valley draws so foothills read as real clustered alpine forest copses!
+		if grove_n > 0.66 and _hash01(seed_seq + 53) < 0.55:
+			var ca_g := _hash01(seed_seq + 59) * TAU
+			var cx_g := hx + cos(ca_g) * 6.5
+			var cz_g := hz + sin(ca_g) * 6.5
+			var cy_g := float(host.call("height_at", cx_g, cz_g))
+			add_inst.call("hill_cypress", Vector3(cx_g, cy_g - 0.95, cz_g), sc * 0.78, sc * 0.84, ca_g, 0.03, col_f * 0.92)
 
 	# ZERO isolated small black "raisin" boulders perched on hills! Sculpted alpine cliffs now handled cleanly by HimalayanBackdropPeaks + triplanar granite!
 

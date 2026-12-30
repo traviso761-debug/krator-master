@@ -54,13 +54,18 @@ void fragment() {
 	vec2 d = vec2((u.x - 0.5) * 1.0, (u.y - 0.38) * 2.1);
 	float r = length(d);
 	if (device_kind == 1) {
-		// History Monks (Order of Longsong): blue square inside crisp white border, gold core
+		// History Monks (Order of Longsong): canonical cobalt square framed in white + golden Broken Wheel emblem at heart!
 		float m = max(abs(d.x), abs(d.y));
-		if (m < 0.28 && m >= 0.22) {
+		if (m < 0.28 && m >= 0.225) {
 			col = vec3(0.92, 0.90, 0.84) * (0.8 + 0.35 * l);
-		} else if (m < 0.22) {
+		} else if (m < 0.225) {
 			col = device_col * (0.75 + 0.45 * l);
-			if (r < 0.075) col = border_col * 1.1;
+			float ang_h = atan(-d.y, d.x);
+			float unbr_h = 1.0 - step(0.40, ang_h) * step(ang_h, 1.15);
+			float rim_h = step(0.115, r) * step(r, 0.155) * unbr_h;
+			float hub_h = step(r, 0.040);
+			float sp_h = step(abs(sin(ang_h * 4.0)), 0.12) * step(0.03, r) * step(r, 0.138);
+			if (max(max(rim_h, hub_h), sp_h) > 0.5) col = border_col * 1.15;
 		}
 	} else if (device_kind == 2) {
 		// White Lily: jade medallion with 3 stylized golden lily petals

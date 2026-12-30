@@ -141,7 +141,8 @@ func setup(host: Node3D, base_y: float) -> void:
 
 	# 5. All 4 Corner Meditation Gardens (quiet contemplative walkers strictly on SOLID paved walkways — ZERO walking in water!)
 	var garden_walkers := [
-		[Vector3(162.0, y_pr + 0.1, -158.0), Vector3(178.0, y_pr + 0.1, -158.0), "monk_red"],
+		# NE Stone Garden: strictly on the outer paved stone promenade (`z = -155.5`, clear of both raked sand `-159` AND bollards `-158` in `12`!)
+		[Vector3(166.0, y_pr + 0.1, -155.5), Vector3(177.5, y_pr + 0.1, -155.5), "monk_red"],
 		# SE Lotus Water Garden: strictly along the wide West & North paved stone lakeside promenades (`x = 156.0` & `z = 156.0`)!
 		[Vector3(156.2, y_pr + 0.1, 162.0),  Vector3(156.2, y_pr + 0.1, 188.0),  "monk_gold"],
 		[Vector3(162.0, y_pr + 0.1, 156.2),  Vector3(188.0, y_pr + 0.1, 156.2),  "monk_teal"],
@@ -237,59 +238,78 @@ func _spawn_robed_pilgrims(host: Node3D, mats: QbMats) -> void:
 		var robe_k := str(st[0])
 		var shawl_k := str(st[1])
 		var hat_k := str(st[2])
-		# Sculpted draped pleated monastic silhouette (ground contact shadow disk + 16-seg flared robe + 8 vertical drapery pleats + layered shoulder mantle + contoured head/hood -> eliminates stiff cones!)
-		k.flat("qb.ash", Parts.reg_poly(16, 0.34), 0.008, true)   # Subtle grounded foot contact shadow
+		# Sculpted layered monastic & citizen silhouette: dark contact shadow disk + twin stride boots + pleated hem + tailored bodice + draped kasaya mantle + articulated arms & props + contoured head/cap!
+		k.flat("qb.ash", Parts.reg_poly(16, 0.36), 0.008, true)
+		# Stride boots peeking beneath the lower robe hem (breaks rigid inverted-cone doll silhouette in `07`, `08`, `18`, `34`!)
+		k.bx("qb.lacq.k", -0.15, 0.01, -0.04, -0.03, 0.14, 0.18, 0.02)
+		k.bx("qb.lacq.k", 0.03, 0.01, -0.16, 0.15, 0.14, 0.06, 0.02)
 		var skirt_prof := PackedVector2Array([
-			Vector2(0.32, 0.01), Vector2(0.28, 0.24), Vector2(0.23, 0.58), Vector2(0.17, 0.90),
+			Vector2(0.28, 0.07), Vector2(0.26, 0.28), Vector2(0.21, 0.60), Vector2(0.16, 0.90),
 		])
 		k.lathe(robe_k, skirt_prof, 16)
-		# 8 vertical flowing drapery pleat folds breaking the smooth cone silhouette into realistic creased cloth!
-		for fi_r in range(8):
-			var fa_r := float(fi_r) * TAU / 8.0 + 0.2
+		# Contrasting embroidered lower robe hem border + 10 deep vertical flowing cloth pleats!
+		k.prism(shawl_k, Parts.reg_poly(16, 0.288), 0.06, 0.13, {"smooth": true})
+		for fi_r in range(10):
+			var fa_r := float(fi_r) * TAU / 10.0 + 0.15
+			var flare_r := 0.28 + (0.025 if fi_r % 2 == 0 else -0.012)
 			k.tube(robe_k, PackedVector3Array([
-				Vector3(cos(fa_r) * 0.16, 0.88, sin(fa_r) * 0.16),
-				Vector3(cos(fa_r) * 0.23, 0.48, sin(fa_r) * 0.23),
-				Vector3(cos(fa_r) * 0.30, 0.05, sin(fa_r) * 0.30),
-			]), [0.032, 0.046, 0.058], 5, false)
-		# Tailored layered upper tunic & draped monastic shoulder cape
+				Vector3(cos(fa_r) * 0.15, 0.88, sin(fa_r) * 0.15),
+				Vector3(cos(fa_r) * 0.22, 0.48, sin(fa_r) * 0.22),
+				Vector3(cos(fa_r) * flare_r, 0.08, sin(fa_r) * flare_r),
+			]), [0.028, 0.044, 0.056], 5, false)
+		# Tailored layered upper tunic, sculpted collar & draped asymmetric monastic shoulder mantle
 		var torso_prof := PackedVector2Array([
-			Vector2(0.17, 0.90), Vector2(0.21, 1.12), Vector2(0.255, 1.32), Vector2(0.20, 1.41), Vector2(0.072, 1.45),
+			Vector2(0.16, 0.90), Vector2(0.20, 1.12), Vector2(0.245, 1.32), Vector2(0.19, 1.41), Vector2(0.075, 1.45),
 		])
 		k.lathe(robe_k, torso_prof, 14)
-		k.taper(shawl_k, Parts.reg_poly(14, 0.275), 1.18, Parts.reg_poly(14, 0.12), 1.43, {"top": true, "smooth": true})
-		# Woven gilt waist sash + asymmetrical slanted monastic kasaya shawl draped diagonally across chest & left shoulder!
-		k.prism("qb.gilt.m", Parts.reg_poly(14, 0.195), 0.88, 0.97)
+		k.taper(shawl_k, Parts.reg_poly(14, 0.265), 1.20, Parts.reg_poly(14, 0.115), 1.43, {"top": true, "smooth": true})
+		# Woven gilt cincture sash + diagonal draped kasaya stole with hanging front sash tail!
+		k.prism("qb.gilt.m", Parts.reg_poly(14, 0.188), 0.88, 0.96)
+		k.bx(shawl_k, -0.06, 0.34, 0.19, 0.06, 0.92, 0.25, 0.01)
 		k.tube(shawl_k, PackedVector3Array([
-			Vector3(-0.18, 1.39, 0.03), Vector3(-0.12, 1.24, 0.17), Vector3(0.04, 1.07, 0.20), Vector3(0.18, 0.95, 0.07),
-		]), [0.088, 0.098, 0.092, 0.076], 8, true)
+			Vector3(-0.18, 1.39, 0.03), Vector3(-0.12, 1.24, 0.18), Vector3(0.04, 1.07, 0.21), Vector3(0.18, 0.95, 0.07),
+		]), [0.084, 0.094, 0.088, 0.072], 8, true)
 		k.tube(shawl_k, PackedVector3Array([
 			Vector3(-0.18, 1.39, -0.03), Vector3(-0.10, 1.22, -0.17), Vector3(0.06, 1.05, -0.18), Vector3(0.18, 0.95, -0.07),
-		]), [0.084, 0.092, 0.086, 0.074], 8, true)
-		# Articulated wide-sleeved draped monastic arms firmly gripping staff/lantern/praying posture!
+		]), [0.080, 0.088, 0.082, 0.070], 8, true)
+		# Articulated natural asymmetric arms: right holds staff / scroll / bowl, left carries lantern or rests in anjali prayer!
 		for sx: float in [-1.0, 1.0]:
-			var elbow := Vector3(sx * 0.26, 1.12, 0.06)
-			var hand := Vector3(sx * (0.21 if (bool(st[3]) and sx > 0.0) or (bool(st[4]) and sx < 0.0) else 0.07), 1.06, 0.22)
-			k.tube(robe_k, PackedVector3Array([Vector3(sx * 0.21, 1.34, 0.0), elbow, hand]), [0.078, 0.070, 0.052], 7, true)
-			k.ball("qb.skin", hand + Vector3(0.0, 0.0, 0.025), 0.042, 7)
-		# Natural slender neck, sculpted head, dark hair crown & subtle monastic cap/traveler hat!
-		k.prism("qb.skin", Parts.reg_poly(8, 0.048), 1.42, 1.50, {"smooth": true})
-		k.ball("qb.skin", Vector3(0.0, 1.57, 0.01), 0.098, 10, 1.14)
-		k.ball("qb.lacq.k", Vector3(0.0, 1.61, -0.02), 0.094, 8, 1.02)
+			var holding_r := bool(st[3]) and sx > 0.0
+			var holding_l := bool(st[4]) and sx < 0.0
+			var elbow := Vector3(sx * 0.26, 1.13, 0.08 if holding_r else 0.05)
+			var hand := Vector3(sx * (0.21 if (holding_r or holding_l) else 0.06), 1.09 if holding_r else 1.06, 0.24 if holding_r else 0.22)
+			k.tube(robe_k, PackedVector3Array([Vector3(sx * 0.21, 1.34, 0.0), elbow, hand]), [0.074, 0.068, 0.048], 7, true)
+			# Hanging wide cloth sleeve cuff draping below forearm
+			k.taper(robe_k, Parts.reg_poly(7, 0.072, 0.0, Vector2(elbow.x, elbow.z)), elbow.y - 0.14, Parts.reg_poly(7, 0.048, 0.0, Vector2(elbow.x, elbow.z)), elbow.y + 0.02)
+			k.ball("qb.skin", hand + Vector3(0.0, 0.0, 0.024), 0.038, 7)
+		# Sculpted neck, jaw/chin contour, cranium, dark hair & authentic Order headdress (pandita cap / healer veil / wide merchant hat)!
+		k.prism("qb.skin", Parts.reg_poly(8, 0.046), 1.42, 1.50, {"smooth": true})
+		k.ball("qb.skin", Vector3(0.0, 1.57, 0.015), 0.092, 10, 1.16)
+		k.ball("qb.skin", Vector3(0.0, 1.54, 0.055), 0.055, 8, 0.95)
+		k.ball("qb.lacq.k", Vector3(0.0, 1.61, -0.022), 0.090, 8, 1.02)
 		if t_key.begins_with("monk_"):
-			# Soft folded Himalayan scholar cowl cap (lower, dignified silhouette — not a pointy gnome cone!)
 			var hood_prof := PackedVector2Array([
-				Vector2(0.105, 1.62), Vector2(0.112, 1.68), Vector2(0.088, 1.74), Vector2(0.035, 1.77), Vector2(0.0, 1.78),
+				Vector2(0.104, 1.61), Vector2(0.114, 1.68), Vector2(0.092, 1.75), Vector2(0.042, 1.79), Vector2(0.0, 1.80),
 			])
 			k.lathe(hat_k, hood_prof, 10)
+		elif t_key == "priest":
+			# White Lily Healer's white pleated head-veil & celadon medicine bowl held in front!
+			k.taper("qb.linen", Parts.reg_poly(10, 0.135, 0.0, Vector2(0.0, -0.03)), 1.44, Parts.reg_poly(10, 0.105, 0.0, Vector2(0.0, -0.01)), 1.68, {"top": true})
+			k.lathe_at("qb.ceramic.tq", Vector2(0.0, 0.24), PackedVector2Array([Vector2(0.04, 1.02), Vector2(0.09, 1.08), Vector2(0.08, 1.12)]), 10)
 		elif t_key == "town" or t_key == "caravaneer":
 			var hat_prof := PackedVector2Array([
 				Vector2(0.22, 1.64), Vector2(0.11, 1.68), Vector2(0.085, 1.74), Vector2(0.0, 1.76),
 			])
 			k.lathe(hat_k, hat_prof, 10)
-		# Slender walking staff (right hand) or delicate hanging brass lantern (left hand)
+		# Ringed monk's khakkhara staff (right hand) or open gilded Xanadui scripture scroll + hanging brass lantern!
 		if bool(st[3]):
-			k.prism("qb.timber", Parts.reg_poly(6, 0.018, 0.0, Vector2(0.22, 0.24)), 0.0, 1.76)
-			k.ball("qb.gilt", Vector3(0.22, 1.79, 0.24), 0.034, 6)
+			k.prism("qb.timber", Parts.reg_poly(6, 0.017, 0.0, Vector2(0.22, 0.24)), 0.0, 1.78)
+			k.band("qb.gilt", Parts.reg_poly(12, 0.075, 0.0, Vector2(0.22, 0.24)), Parts.reg_poly(12, 0.045, 0.0, Vector2(0.22, 0.24)), 1.82, true)
+		elif t_key.begins_with("monk_"):
+			# Holding an open gilded Xanadui scripture scroll in both hands!
+			k.bx("qb.linen", -0.14, 1.05, 0.24, 0.14, 1.14, 0.28, 0.01)
+			k.prism("qb.gilt", Parts.reg_poly(6, 0.018, 0.0, Vector2(-0.15, 0.26)), 1.03, 1.16)
+			k.prism("qb.gilt", Parts.reg_poly(6, 0.018, 0.0, Vector2(0.15, 0.26)), 1.03, 1.16)
 		if bool(st[4]):
 			k.prism("qb.iron", Parts.reg_poly(6, 0.008, 0.0, Vector2(-0.20, 0.26)), 0.90, 1.05)
 			k.ball("qb.lamp", Vector3(-0.20, 0.85, 0.26), 0.056, 6)

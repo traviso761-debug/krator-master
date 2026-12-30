@@ -168,10 +168,16 @@ static func _build_exterior_temple(k: Kit) -> void:
 		k.wall("qb.wash", wall_a, wall_b, 1.2, fy, fy + t1_h, portal_ops, {
 			"at": Vector2(0.0, 50.0), "orders": 2, "od": 0.22, "os": 0.26, "revkey": "qb.lacq.r", "back": true, "backkey": "qb.yeseria",
 		})
-		k.bx("qb.redwall", -15.2, fy, 20.68, -3.4, fy + 2.55, 20.80, 0.01)
-		k.bx("qb.redwall", 3.4, fy, 20.68, 15.2, fy + 2.55, 20.80, 0.01)
+		# Articulated interior ambulatory wall: carved crimson wainscoting, gilded dado rail & rhythmic dark-timber vertical bay pilasters breaking up the beige wallpaper (`07`, `33`)!
+		k.bx("qb.marble.k", -15.4, fy, 20.64, -3.3, fy + 0.36, 20.82, 0.01)
+		k.bx("qb.marble.k", 3.3, fy, 20.64, 15.4, fy + 0.36, 20.82, 0.01)
+		k.bx("qb.redwall", -15.2, fy + 0.36, 20.68, -3.4, fy + 2.55, 20.80, 0.01)
+		k.bx("qb.redwall", 3.4, fy + 0.36, 20.68, 15.2, fy + 2.55, 20.80, 0.01)
 		k.bx("qb.gilt.m", -15.2, fy + 2.52, 20.64, -3.4, fy + 2.68, 20.80, 0.01)
 		k.bx("qb.gilt.m", 3.4, fy + 2.52, 20.64, 15.2, fy + 2.68, 20.80, 0.01)
+		for pil_in: float in [-13.0, -9.2, -5.4, 5.4, 9.2, 13.0]:
+			k.bx("qb.timber.r", pil_in - 0.16, fy + 0.34, 20.60, pil_in + 0.16, fy + 7.20, 20.82, 0.01)
+			k.bx("qb.gilt.m", pil_in - 0.22, fy + 6.95, 20.56, pil_in + 0.22, fy + 7.22, 20.82, 0.01)
 		# Polychrome haft-rangi tile spandrel band + rhythmic stone corner quoins, stepped battered pilasters & timber rafter brackets!
 		k.bx("qb.ashlar", -15.6, fy, 21.95, 15.6, fy + 1.15, 22.24, 0.02)
 		for px_t: float in [-15.3, -7.8, 7.8, 15.3]:
@@ -635,8 +641,13 @@ static func _build_council_chamber(k: Kit) -> void:
 		k.taper("qb.gilt", Parts.rect2(-0.74, -0.82, 0.74, -0.64), 2.24, Parts.rect2(-0.42, -0.80, 0.42, -0.66), 2.52, {"top": true})
 		k.taper("qb.gilt.m", Parts.rect2(-0.36, -0.79, 0.36, -0.67), 2.52, Parts.rect2(-0.12, -0.77, 0.12, -0.69), 2.74, {"top": true})
 		for side: float in [-1.0, 1.0]:
-			k.bx("qb.timber.r", side * 0.62 - 0.06, 1.18, -0.72, side * 0.62 + 0.06, 1.32, 0.06, 0.02)
-			k.bx("qb.gilt.m", side * 0.62 - 0.07, 1.30, -0.70, side * 0.62 + 0.07, 1.36, 0.08, 0.01)
+			# Sculpted curved mahogany scroll armrests & carved lotus side rails (replaces flat boxy slab arms in `07`/`33`!)
+			k.tube("qb.timber.r", PackedVector3Array([
+				Vector3(side * 0.62, 1.38, -0.70), Vector3(side * 0.64, 1.32, -0.34), Vector3(side * 0.64, 1.24, 0.02), Vector3(side * 0.62, 1.15, 0.09),
+			]), [0.068, 0.062, 0.058, 0.048], 8, true)
+			k.ball("qb.gilt", Vector3(side * 0.62, 1.16, 0.11), 0.058, 8)
+			k.bx("qb.gilt.m", side * 0.62 - 0.035, 0.86, -0.64, side * 0.62 + 0.035, 1.28, -0.58, 0.01)
+			k.bx("qb.gilt.m", side * 0.62 - 0.035, 0.86, -0.36, side * 0.62 + 0.035, 1.26, -0.30, 0.01)
 		k.sol_box(-0.72, 0.36, -0.84, 0.72, 2.72, 0.12)
 
 		# Sculpted Carved Timber Reading Desk Lectern positioned with comfortable knee clearance (`z = 0.94..1.44`!)
@@ -719,37 +730,37 @@ static func _build_council_chamber(k: Kit) -> void:
 		k.bx("qb.gilt", -0.09, -0.08, 0.70, 0.09, 0.06, 3.15, 0.01)
 		k.pop()
 
-	# PHYSICALLY CONSISTENT SINGLE-SUN PRISMATIC SHAFTS (hour ~15:20 afternoon sun from West-Southwest -> ONLY WSW spokes 5 & 6 + matching angled Oculus ray, ALL parallel -> ZERO impossible 5-way converging rays in `05`!)
-	var sun_ray := Vector3(0.68, -0.96, -0.22).normalized()
-	for sp: int in [5, 6]:
+	# PHYSICALLY CONSISTENT SINGLE-SUN PRISMATIC SHAFTS STRICTLY ANCHORED INSIDE VISIBLE STAINED-GLASS APERTURES (`sp = 6` West + `sp = 7` NW visible window + Zenith Oculus center -> ZERO rays piercing solid blue ceiling in `05`!)
+	var sun_ray := Vector3(0.56, -0.96, 0.24).normalized()
+	for sp: int in [6, 7]:
 		var oid: String = str(QbMats.ORDERS[sp]["id"])
 		var ang := float(sp) * PI * 0.25
 		var dx := sin(ang)
 		var dz := -cos(ang)
-		var top_c := Vector3(dx * (DRUM_R - 0.55), fy + DRUM_Y0 + 3.45, dz * (DRUM_R - 0.55))
+		var top_c := Vector3(dx * (DRUM_R - 0.14), fy + DRUM_Y0 + 2.70, dz * (DRUM_R - 0.14))
 		var t_hit := (fy + 0.06 - top_c.y) / sun_ray.y
 		var bot_c := top_c + sun_ray * t_hit
 		var perp := Vector3(-sun_ray.z, 0.0, sun_ray.x).normalized()
-		var w_top := 1.65
-		var w_bot := 2.40
+		var w_top := 1.15
+		var w_bot := 2.05
 		for cross_i in range(2):
-			var sv := perp if cross_i == 0 else Vector3(sun_ray.x, 0.0, sun_ray.z).normalized() * 0.55
+			var sv := perp if cross_i == 0 else Vector3(sun_ray.x, 0.0, sun_ray.z).normalized() * 0.48
 			var nrm := (top_c - bot_c).cross(sv).normalized()
 			k.panel("sh." + oid, bot_c - sv * w_bot, bot_c + sv * w_bot, top_c + sv * w_top, top_c - sv * w_top, nrm)
-		# Saturated stained-glass floor caustic projected RIGHT where the parallel sunbeam hits the black marble floor!
+		# Saturated stained-glass floor caustic projected RIGHT where the parallel sunbeam hits the honed marble floor!
 		var cf_c := Vector3(bot_c.x, fy + 0.056, bot_c.z)
 		var fwd_f := Vector3(sun_ray.x, 0.0, sun_ray.z).normalized()
 		k.panel("ca." + oid,
-			cf_c - perp * 2.2 - fwd_f * 3.1, cf_c + perp * 2.2 - fwd_f * 3.1,
-			cf_c + perp * 2.2 + fwd_f * 3.1, cf_c - perp * 2.2 + fwd_f * 3.1, Vector3.UP)
-	# Matching parallel golden Oculus sunbeam slanting diagonally across the central Prismatic Council Altar!
-	var oc_top := Vector3(-1.4, oc_y - 0.4, 0.5)
+			cf_c - perp * 1.9 - fwd_f * 2.7, cf_c + perp * 1.9 - fwd_f * 2.7,
+			cf_c + perp * 1.9 + fwd_f * 2.7, cf_c - perp * 1.9 + fwd_f * 2.7, Vector3.UP)
+	# Matching parallel golden Zenith Oculus sunbeam anchored dead-center inside the stained-glass crown oculus!
+	var oc_top := Vector3(0.0, oc_y - 0.08, 0.0)
 	var oc_hit := oc_top + sun_ray * ((fy + 0.06 - oc_top.y) / sun_ray.y)
 	var oc_perp := Vector3(-sun_ray.z, 0.0, sun_ray.x).normalized()
 	for ci_o in range(2):
-		var sv_o := oc_perp if ci_o == 0 else Vector3(sun_ray.x, 0.0, sun_ray.z).normalized() * 0.55
+		var sv_o := oc_perp if ci_o == 0 else Vector3(sun_ray.x, 0.0, sun_ray.z).normalized() * 0.48
 		var nrm_o := (oc_top - oc_hit).cross(sv_o).normalized()
-		k.panel("sh.go", oc_hit - sv_o * 2.3, oc_hit + sv_o * 2.3, oc_top + sv_o * 1.5, oc_top - sv_o * 1.5, nrm_o)
+		k.panel("sh.go", oc_hit - sv_o * 1.95, oc_hit + sv_o * 1.95, oc_top + sv_o * 1.25, oc_top - sv_o * 1.25, nrm_o)
 
 
 static func _build_lights(root: Node3D, lights_out: Array) -> void:
@@ -760,22 +771,22 @@ static func _build_lights(root: Node3D, lights_out: Array) -> void:
 
 	# 1. Grand Oculus central downward key light (SHADOW-CASTING, dramatic daylight & electrified night presence!)
 	Parts.add_spot(root, lights_out, Vector3(0.0, fy + DRUM_Y1 + 5.2, 0.0), Vector3(0.0, fy, 0.0),
-		Color(1.0, 0.90, 0.70), 8.2, 6.8, 38.0, 58.0, true)
+		Color(1.0, 0.90, 0.70), 8.2, 6.4, 38.0, 58.0, true)
 	# Warm upward vault light illuminating the 8 gilded lotus dome ribs & coffered dome tiers!
-	Parts.add_light(root, lights_out, Vector3(0.0, fy + DRUM_Y1 + 2.4, 0.0), Color(1.0, 0.84, 0.50), 2.8, 6.8, 22.0, false, 1.35)
-	# Central Broken Wheel floor medallion & Meshy Prismatic Council Altar jewel uplight
-	Parts.add_light(root, lights_out, Vector3(0.0, fy + 5.5, 0.0), warm, 2.6, 4.6, 24.0, false, 1.45)
-	Parts.add_light(root, lights_out, Vector3(0.0, fy + 2.6, 1.8), Color(1.0, 0.88, 0.62), 2.2, 4.0, 12.0, false, 1.55)
+	Parts.add_light(root, lights_out, Vector3(0.0, fy + DRUM_Y1 + 2.4, 0.0), Color(1.0, 0.84, 0.50), 2.8, 6.2, 22.0, false, 1.35, 0.08)
+	# Central Broken Wheel floor medallion & Meshy Prismatic Council Altar jewel uplight (low specular -> ZERO blown-out white reflection stripe in `06`!)
+	Parts.add_light(root, lights_out, Vector3(0.0, fy + 5.5, 0.0), warm, 2.4, 4.2, 24.0, false, 1.48, 0.06)
+	Parts.add_light(root, lights_out, Vector3(0.0, fy + 2.6, 1.8), Color(1.0, 0.88, 0.62), 2.0, 3.6, 12.0, false, 1.60, 0.06)
 
 	# 2. LUMINOUS HEART OF CHAMBER: Shadow-casting golden honor spot grounding Sultan's Throne, Council Altar & Monks (`05`, `06`, `07`, `33`)!
 	Parts.add_spot(root, lights_out, Vector3(0.0, fy + 11.2, -9.2), Vector3(0.0, fy + 4.4, -17.0),
-		Color(1.0, 0.86, 0.50), 7.8, 12.5, 22.0, 42.0, true)
-	Parts.add_light(root, lights_out, Vector3(0.0, fy + 4.6, -12.8), Color(1.0, 0.84, 0.48), 2.4, 5.2, 15.0, false, 1.45)
+		Color(1.0, 0.86, 0.50), 7.8, 12.2, 22.0, 42.0, true)
+	Parts.add_light(root, lights_out, Vector3(0.0, fy + 4.6, -12.8), Color(1.0, 0.84, 0.48), 2.2, 4.6, 15.0, false, 1.50, 0.06)
 
-	# 3. Warm ember pools inside the 4 floor incense braziers around the Broken Wheel
+	# 3. Warm ember pools inside the 4 floor incense braziers around the Broken Wheel (ultra-low specular -> ZERO blurry orange floor dots in `05`/`06`!)
 	for bi in range(4):
 		var ba := float(bi) * PI * 0.5 + PI * 0.25
-		Parts.add_light(root, lights_out, Vector3(cos(ba) * 8.6, fy + 1.8, sin(ba) * 8.6), ember_c, 0.6, 2.8, 9.5, false, 1.65)
+		Parts.add_light(root, lights_out, Vector3(cos(ba) * 8.6, fy + 1.8, sin(ba) * 8.6), ember_c, 0.35, 2.4, 9.5, false, 1.72, 0.04)
 
 	# 4. 8 Order-tinted Prismarch Alcove accent pools (bathing each Order dais in its jewel hue!)
 	var seat_degs := [34.0, 70.0, 108.0, 144.0, 216.0, 252.0, 290.0, 326.0]
@@ -785,7 +796,7 @@ static func _build_lights(root: Node3D, lights_out: Array) -> void:
 		var col := Color(gv.x, gv.y, gv.z).lerp(warm, 0.34)
 		var ang := deg_to_rad(float(seat_degs[sp]))
 		var pos := Vector3(sin(ang) * 12.2, fy + 3.4, -cos(ang) * 12.2)
-		Parts.add_light(root, lights_out, pos, col, 1.1, 2.5, 10.5, false, 1.7)
+		Parts.add_light(root, lights_out, pos, col, 1.0, 2.4, 10.5, false, 1.72, 0.06)
 
 	# 5. Exterior Monumental Night Electrification: Ceremonial Stairs, Podium, Porticos, Xanadui Lintels & Tier Uplights!
 	for side_i in range(4):

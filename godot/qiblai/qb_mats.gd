@@ -202,7 +202,7 @@ func setup_qiblai() -> void:
 	add("qb.lacq.k", {"lib": "wood.lacquer.black", "tile": 1.6, "tint": "282428", "macro_k": 0.22, "nscale": 0.24, "rough_mul": 0.48, "spec": 0.54})
 	add("qb.plank", {"lib": "wood.old_wooden_floor_02", "tile": 2.0, "tint": "9c744c", "macro_k": 0.35, "nscale": 0.58})
 	add("qb.banco", {"lib": "earth.banco", "tile": 2.4, "tint": "c88a56", "macro_k": 0.55, "nscale": 0.78, "rough_add": 0.16})
-	add("qb.soil", {"lib": "ground.dirt", "tile": 1.4, "tint": "7a5a3e", "macro_k": 0.48, "nscale": 0.92, "rough_min": 0.96, "spec": 0.03})
+	add("qb.soil", {"lib": "earth.banco", "tile": 1.6, "tint": "966c48", "macro_k": 0.52, "nscale": 0.96, "rough_min": 0.96, "spec": 0.03})
 	add("qb.moss", {"lib": "ground.moss002", "tile": 2.0, "tint": "5a7d3e", "macro_k": 0.72, "nscale": 0.95, "rough_min": 0.90, "spec": 0.05})
 	add("qb.lawn", {"lib": "ground.moss002", "tile": 4.8, "tint": "6e8e4c", "macro_k": 0.85, "nscale": 0.86, "rough_min": 0.94, "spec": 0.03})
 	add("qb.terra", {"lib": "earth.banco", "tile": 1.6, "tint": "b46a46", "macro_k": 0.38, "nscale": 0.68, "rough_min": 0.74, "spec": 0.16})
@@ -251,26 +251,26 @@ func setup_qiblai() -> void:
 	add("qb.temple.floor", {
 		"s": "sn_floor", "lib": "stone.marble.black", "lib2": "stone.marble.calacatta",
 		"tile": 2.6, "slab": Vector2(2.0, 2.0), "pat": 0,
-		"tint": "363842", "tint2": "e8e2d4", "rough_mul": 0.62, "rough_add": 0.18,
-		"joint": 0.014, "joint_metal": 0.9, "joint_col": Vector3(0.72, 0.54, 0.18), "vary": 0.14,
+		"tint": "363842", "tint2": "e8e2d4", "rough_mul": 0.82, "rough_add": 0.25,
+		"joint": 0.014, "joint_metal": 0.9, "joint_col": Vector3(0.72, 0.54, 0.18), "vary": 0.16, "spec": 0.20,
 	})
 
 	load_all(preload_keys)
 
-	# Weathered limewash architectural base plaster (calm mineral discipline — zero blotchy noise!)
-	add("qb.wash", {"mat": _make_wall_mat("e6decb", "plaster.white_stucco_02", 3.4, 0.20, 0.12, 0.14)})
-	add("qb.wash.in", {"mat": _make_wall_mat("eee6d6", "plaster.white_stucco_02", 3.2, 0.0, 0.08, 0.16)})
-	add("qb.redwall", {"mat": _make_wall_mat("842220", "plaster.limewash.red", 3.2, 0.22, 0.16, 0.16)})
-	add("qb.band", {"mat": _make_wall_mat("461618", "plaster.limewash.red", 2.4, 0.16, 0.12, 0.16)})
-	add("qb.ochre", {"mat": _make_wall_mat("c89030", "plaster.ochre", 3.0, 0.20, 0.14, 0.18)})
-	add("qb.order.blue", {"mat": _make_wall_mat("2a528a", "plaster.limewash.red", 3.0, 0.16, 0.12, 0.20)})
+	# Weathered limewash architectural base plaster (warm mineral discipline — clamped below night glare albedo!)
+	add("qb.wash", {"mat": _make_wall_mat("d8ceba", "plaster.white_stucco_02", 3.4, 0.26, 0.16, 0.10)})
+	add("qb.wash.in", {"mat": _make_wall_mat("e6decb", "plaster.white_stucco_02", 3.2, 0.0, 0.08, 0.14)})
+	add("qb.redwall", {"mat": _make_wall_mat("842220", "plaster.limewash.red", 3.2, 0.26, 0.18, 0.12)})
+	add("qb.band", {"mat": _make_wall_mat("461618", "plaster.limewash.red", 2.4, 0.20, 0.14, 0.12)})
+	add("qb.ochre", {"mat": _make_wall_mat("c89030", "plaster.ochre", 3.0, 0.24, 0.16, 0.12)})
+	add("qb.order.blue", {"mat": _make_wall_mat("2a528a", "plaster.limewash.red", 3.0, 0.24, 0.16, 0.14)})
 
-	# All 8 Canonical Orders: refined mineral wall limewash, band, glazed tile, indoor marble, MATTE outdoor stone inlay, silk banner, lamp, stained glass, shaft
+	# All 8 Canonical Orders: aged hand-troweled mineral limewash (ZERO uniform flat plastic CGI paint in `23`/`25`/`24`!)
 	for ord_d: Dictionary in ORDERS:
 		var oid: String = str(ord_d["id"])
-		var flk := 0.10 if oid in ["gr", "tq", "bl", "vi"] else 0.14
-		var pr := 0.14 if oid in ["gr", "tq", "bl", "vi"] else 0.18
-		add("w." + oid, {"mat": _make_wall_mat(str(ord_d["wall"]), "plaster.white_stucco_02" if oid in ["tq", "vi", "go", "gr", "bl", "wh"] else "plaster.limewash.red", 3.4, pr, flk, 0.16)})
+		var flk := 0.20 if oid in ["gr", "tq", "bl", "vi"] else 0.16
+		var pr := 0.28 if oid in ["gr", "tq", "bl", "vi"] else 0.22
+		add("w." + oid, {"mat": _make_wall_mat(str(ord_d["wall"]), "plaster.white_stucco_02" if oid in ["tq", "vi", "go", "gr", "bl", "wh"] else "plaster.limewash.red", 3.4, pr, flk, 0.10)})
 		add("wi." + oid, {"mat": _make_wall_mat(str(ord_d["wall"]), "plaster.white_stucco_02", 3.2, 0.0, 0.08, 0.18)})
 		add("b." + oid, {"mat": _make_wall_mat(str(ord_d["band"]), "plaster.white_stucco_02", 2.4, 0.14, 0.10, 0.18)})
 		add("tr." + oid, {"mat": _make_wall_mat(str(ord_d["trim"]), "plaster.ochre", 2.4, 0.12, 0.10, 0.20)})
@@ -340,15 +340,12 @@ func setup_qiblai() -> void:
 	add("qb.wave", {"mat": _make_pat_pbr("wave-mosaic", 1.2, "ffffff", 0.44, 0.55, 0.04)})
 	add("qb.wheel.broc", {"mat": _make_pat_pbr("prismarchy-eight-spoke", 1.5, "ffffff", 0.76, 0.20, 0.12)})
 
-	# Damsel with Dulcimer focal mural (UV 0..1 panel!)
-	var dm := StandardMaterial3D.new()
-	dm.resource_name = "qb_damsel_mural"
-	dm.albedo_texture = pat_tex("damsel-mural", "albedo")
-	dm.normal_enabled = pat_tex("damsel-mural", "normal") != null
-	dm.normal_texture = pat_tex("damsel-mural", "normal")
-	dm.normal_scale = 0.55
-	dm.roughness = 0.64
-	dm.metallic = 0.08
+	# Damsel with Dulcimer focal mural with CANONICAL BROKEN WHEEL shader restoration (`qb_damsel.gdshader`, `07`, `33`)!
+	var dm := ShaderMaterial.new()
+	dm.shader = _qshader("qb_damsel")
+	dm.set_shader_parameter("alb", pat_tex("damsel-mural", "albedo"))
+	dm.set_shader_parameter("nrm", pat_tex("damsel-mural", "normal"))
+	dm.set_shader_parameter("normal_scale", 0.55)
 	add("qb.damsel", {"mat": dm})
 
 	var hm := StandardMaterial3D.new()
