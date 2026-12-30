@@ -1391,7 +1391,11 @@ func _register_all_places() -> void:
 		"budget_m3": 165.0, "budget_kg": 76000.0,
 		"spots": [
 			Vector3(-22.4, 4.54, 65.0), Vector3(-17.6, 4.54, 65.0),      # (in the hall: beside the way in stand the gatehouse's wings)
-			Vector3(-20.0, 4.54, 70.0), Vector3(-20.0, 4.54, 60.0), Vector3(-20.0, 4.54, 52.0),
+			Vector3(-22.2, 4.54, 71.0), Vector3(-17.8, 4.54, 71.0),
+			Vector3(-22.2, 4.54, 65.5), Vector3(-17.8, 4.54, 65.5),
+			Vector3(-22.2, 4.54, 60.0), Vector3(-17.8, 4.54, 60.0),
+			Vector3(-22.2, 4.54, 54.5), Vector3(-17.8, 4.54, 54.5),
+			Vector3(-22.2, 4.54, 49.0), Vector3(-17.8, 4.54, 49.0),
 		],
 		"activities": ["WORK", "BUY"],
 		"shop": ["rice", "salt", "charcoal_fuel", "palm_paper", "almanacs"],
@@ -1520,6 +1524,8 @@ func _register_all_places() -> void:
 		"spots": [
 			Vector3(-17.2, 16.54, -3.2), Vector3(-17.2, 16.54, 3.2),
 			Vector3(-23.4, 16.54, -4.5), Vector3(-23.4, 16.54, 4.5),
+			Vector3(-13.5, 16.54, -4.5), Vector3(-13.5, 16.54, 4.5),
+			Vector3(-20.5, 16.54, -14.0), Vector3(-20.5, 16.54, 14.0),
 		],
 		"activities": ["WORK", "BUY"],
 		"shop": ["brass_optics", "fine_tools"],
@@ -1540,6 +1546,8 @@ func _register_all_places() -> void:
 		"spots": [
 			Vector3(-3.2, 16.54, -11.6), Vector3(3.2, 16.54, -11.6),
 			Vector3(-5.0, 16.54, -16.8), Vector3(5.0, 16.54, -16.8),
+			Vector3(0.0, 16.54, -9.2), Vector3(-7.5, 16.54, -10.8),
+			Vector3(7.5, 16.54, -10.8), Vector3(0.0, 16.54, -16.8),
 		],
 		"activities": ["WORK", "CONTEMPLATE", "BUY"],
 		"shop": ["almanacs", "palm_paper"],
@@ -1554,8 +1562,10 @@ func _register_all_places() -> void:
 		"indoor": true, "walkable_interior": true, "subterranean": true, "store": true,
 		"budget_m3": 118.0, "budget_kg": 56000.0,
 		"spots": [
-			Vector3(16.8, 16.54, -3.0), Vector3(16.8, 16.54, 3.0),
-			Vector3(21.5, 16.54, -6.0), Vector3(21.5, 16.54, 6.0),
+			Vector3(12.5, 16.54, -15.0), Vector3(12.5, 16.54, -4.5), Vector3(12.5, 16.54, 0.0),
+			Vector3(12.5, 16.54, 4.5), Vector3(12.5, 16.54, 15.0), Vector3(18.5, 16.54, -14.5),
+			Vector3(20.6, 16.54, -5.0), Vector3(20.6, 16.54, 0.0), Vector3(20.6, 16.54, 5.0),
+			Vector3(18.5, 16.54, 14.5), Vector3(24.0, 16.54, -14.5), Vector3(24.0, 16.54, 14.5),
 		],
 		"activities": ["WORK", "BUY"],
 		"shop": ["rice", "frostoat", "flour", "snowpotato", "apricot", "cloth"],
@@ -5696,7 +5706,7 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 	# a load just taken off a cart goes into the dock's store
 	if str(c.get("porter_state", "")) == "from_cart" and str(c.get("porter_cargo_good", "")) != "":
 		var in_spots: Array = (places[DOCK] as Dictionary)["spots"] as Array
-		var store_at: Vector3 = in_spots[2 + int(c["idx"]) % 3]
+		var store_at: Vector3 = in_spots[2 + int(c["idx"]) % maxi(1, in_spots.size() - 2)]
 		return {"act": "WORK", "place_id": DOCK, "dur": 0.4, "errand_kind": "", "errand_good": "", "custom_spot": store_at, "exact_spot": true, "exact_y": true,
 			"walk_in_place": true}
 	c["porter_state"] = ""
@@ -5750,7 +5760,7 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 		if av_d >= 1.5 and room_u >= 1.0:
 			# a load is taken out of the dock's store at the store: a porter further off walks there first
 			var st_spots: Array = (places[DOCK] as Dictionary)["spots"] as Array
-			var st_at: Vector3 = st_spots[2 + int(c["idx"]) % 3]
+			var st_at: Vector3 = st_spots[2 + int(c["idx"]) % maxi(1, st_spots.size() - 2)]
 			if (c["pos"] as Vector3).distance_to(st_at) > 8.0:
 				return {"act": "WORK", "place_id": DOCK, "dur": 0.3, "errand_kind": "", "errand_good": "", "custom_spot": st_at, "exact_spot": true, "exact_y": true,
 					"walk_in_place": true}
