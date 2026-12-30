@@ -23,16 +23,16 @@ This pass unifies and tunes the live regional economy (`H.simValley` / `SIM.ledg
 | Region Key | Governing Tune Module(s) | Populated Settlements | Regional Population | Outlaw / Raider Bands |
 | :--- | :--- | ---: | ---: | :--- |
 | `greater_xanadu` | `xan-tune`, `east-rift`, `15-ls-tune`, `catch-tune`, `bowl-tune`, `stalker-tune`, `wr-tune`, `lz-tune`, `south-join`, `macro-east-join` | 420 | 684,213 | `BF-07`, `BF-06`, `BF-08` / `BF-08b`, `BF-09`, `BF-11`, `BF-13`, `BF-15`, `BF-05.qaht` (+ Lizardman Coil raiders) |
-| `se_basins` | `se-basins-tune.js` | 15 | 6,720 | `BF-16` (The Halves), `BF-17` (The Skippers: East Hearth Shore & Skipper's Notch) |
-| `sedesert` | `desert-badlands-tune.js` | 13 | 9,730 | `BF-12` (Dust-Devils: winter & summer camps; peace pact w/ `Hullfall`), `BF-05` (Salt-Thirsters) |
-| `e_badlands` | `desert-badlands-tune.js` | 7 | 6,970 | `BF-18` (Hoodoo Brigands), `BF-19` (Rim-Screamers) |
-| `east_abyss` | `east-abyss-yuni-tune.js` | 22 | 65,180 | `BF-14` (`sbf14clutch1` The Clutch / Ifrilen Lizard-Riders) |
-| `e_highlands` | `ehighlands-tune.js`, `macro-east-join.js` | 13 | 24,312 | `BF-20` (Condor-Crag Contrabandistas) |
-| `tiers` | `tiers-tune.js` | 12 | 14,680 | `BF-21` (Tsēk-Gèl Breach-Reivers) |
-| **Total (7 Regions)** | **`macro-east-join.js` (`MACRO_EAST_TUNE`)** | **502** *(505 w/ 3 Stalker edge gates)* | **811,805** | **17 named outlaw clusters + Coil war-bands** |
+| `se_basins` | `se-basins-tune.js` | 18 | 13,770 | `BF-16` (The Halves), `BF-17` (The Skippers: East Hearth Shore & Skipper's Notch) |
+| `sedesert` | `desert-badlands-tune.js` | 17 | 56,510 | `BF-12` (Dust-Devils: winter & summer camps; peace pact w/ `Hullfall`), `BF-05` (Salt-Thirsters) |
+| `e_badlands` | `desert-badlands-tune.js` | 10 | 42,020 | `BF-18` (Hoodoo Brigands), `BF-19` (Rim-Screamers) |
+| `east_abyss` | `east-abyss-yuni-tune.js` | 25 | 82,500 | `BF-14` (`sbf14clutch1` The Clutch / Ifrilen Lizard-Riders) |
+| `e_highlands` | `ehighlands-tune.js`, `macro-east-join.js` | 18 | 68,000 | `BF-20` (Condor-Crag Contrabandistas) |
+| `tiers` | `tiers-tune.js` | 15 | 21,500 | `BF-21` (Tsēk-Gèl Breach-Reivers) |
+| **Total (7 Regions)** | **`macro-east-join.js` (`MACRO_EAST_TUNE`)** | **523** *(526 w/ 3 Stalker edge gates)* | **968,513** | **17 named outlaw clusters + Coil war-bands** |
 
-- **Mass-Conservation Ledger:** `SIM.ledger` balances to within `tol: 1` across **all 505 simulation nodes** over 120 simulated days (`0` `simValley` problems, `0` conservation leaks, `93` internal Lizardman Coil Allotment loads, `4` frontier raids).
-- **Urban vs. Bulk Rural (`prov.*`) Census Footing Note:** `greater_xanadu` (`684,213`) wraps all five `SOUTH_JOIN` spheres (`Xanadu Sultanate` `404,537`, `West Rift, Dalab Basin & Kimr Labyrinth` `129,615`, `East + West Lizardmen` `80,600`, `Bowl / Jabal / Mantis` `~53,900`, `Oidong / Longsong + Catch` `~15,560`) and includes `~363,000` unpinned rural countryside inhabitants (`prov.p1..p8` `218,641`, `wr.basin` `48,400` after single-counted carving of `Nulab` `10k`, the five `SD2` Mound-Hundred towns `11,500`, and `Sautgeit` `100`, plus town rings, Jabal delta farms, and rural Coil warrens), whereas the 6 newer eastern/highland tunes currently model their named settlement pins + representative nomad camps (`127,592` total; `~284,300` when the `PROPOSAL-*` unpinned rural *ayllus*, wadi farmsteads, and full *qabā'il* confederations are added).
+- **Mass-Conservation Ledger:** `SIM.ledger` balances to within `tol: 1` across **all 526 simulation nodes** over 120 simulated days (`0` `simValley` problems, `0` conservation leaks, `93` internal Lizardman Coil Allotment loads, `4` frontier raids).
+- **Equalized Urban + `prov.*` Rural/Nomad Countryside Footing:** All seven regions now sit on the exact same **urban + `prov.*` rural/nomad countryside** census footing: `greater_xanadu` (`684,213` across its 5 sub-spheres: `Xanadu Sultanate` `404,537`, `West Rift, Dalab Basin & Kimr Labyrinth` `129,615`, `East + West Lizardmen` `80,600`, `Bowl / Jabal / Mantis` `~53,900`, `Oidong / Longsong + Catch` `~15,560`) and **`284,300` across the 6 eastern & highland regions** (`east_abyss` `82,500`, `e_highlands` `68,000`, `sedesert` `56,510`, `e_badlands` `42,020`, `tiers` `21,500`, `se_basins` `13,770`), incorporating the 21 proposal-canon `prov.*` rural *ayllus*, qanat/delta farmsteads, and confederate *qabā'il* districts (`+156,508` people). See companion **[MACRO-TRADE-GOODS-AND-ROUTES-REPORT.md](./MACRO-TRADE-GOODS-AND-ROUTES-REPORT.md)** for the full 89-commodity and 524-route ledger.
 - **Yuni City (`ss0il0ejb7`) & Off-Map Stand-Ins Reconciled:** **`Yuni` (`ss0il0ejb7`, `px 1263, 1089`, `10,000` LORE canon city + `yuni.waita_valley` `8,500` Waita Riba qanat breadbasket)** replaces both off-map stand-in pools (`crown.yuni` and `gate.yuni`) and is registered in `openworld/SITES.json` (`"page": "settlements/yuni"`), where the `east-abyss` `py <= 1079` cut had previously left it out; `gate.geomancers` re-homes onto **`Locus` (`sx4srhrf5g`, `2,650` LORE canon town + `locus.starfish_fields` `2,350` oilfield camps)**; and `EHIGHLANDS_TUNE`'s four off-map `gate.*` nodes are replaced by real cross-plateau caravan corridors to `Eidolon`, `W4`, `Mount Esper`, and `Shade`.
 
 ---
@@ -133,8 +133,8 @@ Across the 120-day live 7-region simulation (`MACRO_EAST_TUNE.analyzeComparative
 
 | Settlement Tier | Active Nodes | Primary Exported (kg) | Primary Imported (kg) | **Net Primary Balance** | Mfg Exported (kg) | Mfg Imported (kg) | **Net Mfg Balance** |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Hamlets, Villages, Countrysides & Nomad Camps** | **383** | 4,256,690 | 542,234 | **+3,714,456 kg (+3,714.5 t net export)** | 33,133 | 100,770 | **+67,637 kg (+67.6 t net import)** |
-| **Major Cities, Craft Towns & Refinery/Scrap Hubs** | **70** | 3,417,494 | 6,863,406 | **+3,445,912 kg (+3,445.9 t net import)** | 412,049 | 320,263 | **+91,786 kg (+91.8 t net export)** |
+| **Hamlets, Villages, Countrysides & Nomad Camps** | **404** | 4,601,075 | 542,880 | **+4,058,195 kg (+4,058.2 t net export)** | 69,546 | 277,829 | **+208,283 kg (+208.3 t net import)** |
+| **Major Cities, Craft Towns & Refinery/Scrap Hubs** | **70** | 3,271,984 | 7,076,226 | **+3,804,242 kg (+3,804.2 t net import)** | 584,587 | 340,717 | **+243,870 kg (+243.9 t net export)** |
 
 - **Rural & Nomad Exports:** Surplus `grain`, `sweet_potato`, `fish`, `fruit`, `dates`, `figs`, `meat`, `dairy`, `cheese`, `wool`, `fibre`, `mats`, `hides`, `salt`, `nitre`, `sulfur`, `dragon_resin`, `machine_wax`, `timber`, `charcoal`, `scrap`, and raw `goldore`/`copper`/`tin`.
 - **Urban & Refinery Exports:** Finished `tools`, `iron`, `bronze`, `cloth`, `brocade`, `kerosene`, `petrol`, `lubricant`, `explosives`, `glass`, `moonglass`, `lenses`, `pottery`, `casks`, `joinery`, `books`, `almanacs`, `candles`, `medicine`, `goldwork`, `lacquerware`, and `coin`.
@@ -145,13 +145,13 @@ Across the 120-day live 7-region simulation (`MACRO_EAST_TUNE.analyzeComparative
 
 ### 5.1 Monotonic Three-Tier Modern Highway Graph (`openworld/macro-highways.json`)
 
-`MACRO_EAST_TUNE.buildHighwayNetwork(V)` constructs a **single connected, corridor-consolidated modern road & caravan graph** (`connected_components: 1`, routing the Yuni mountain highway sequentially through all `gate.w5..w1 -> Ranger HQ -> gate.e1 -> NE Loom / SE Slabfield` wayhouses, routing the North-Rim Great Caravan via `Ledge -> Sautgeit -> Salpita -> Shelf`, collapsing parallel bypass chords, and snapping terrain-routed 5.1 `.px` polylines via `render_highway_map.py`) across all **481 active non-Lizardman settlements** (`527` undirected edges) with **strictly decreasing width and surface quality** by settlement importance:
+`MACRO_EAST_TUNE.buildHighwayNetwork(V)` constructs a **single connected, corridor-consolidated modern road & caravan graph** (`connected_components: 1`, routing the Yuni mountain highway sequentially through all `gate.w5..w1 -> Ranger HQ -> gate.e1 -> NE Loom / SE Slabfield` wayhouses, routing the North-Rim Great Caravan via `Ledge -> Sautgeit -> Salpita -> Shelf`, attaching the 21 new `prov.*` countryside districts via Tier 3 local spurs, collapsing parallel bypass chords, and snapping terrain-routed 5.1 `.px` polylines via `render_highway_map.py`) across all **502 active non-Lizardman settlements** (`548` undirected edges) with **strictly decreasing width and surface quality** by settlement importance:
 
 | Road Tier | Classification | Width Range (`width_m`) | Quality Rank | Surface & Engineering | Edge Count | Node Rule |
 | :---: | :--- | :---: | :---: | :--- | ---: | :--- |
 | **Tier 1** | `major_trunk_highway` | **`7.5 – 9.0 m`** | `3` | Paved / metalled crown, engineered bridges, regular caravanserais | **67** | Regional capitals, cities `>= 5,000`, and strategic arcology / hoist / port hubs (`Erehwon`, `Qiblai`, `Gihon`, `Lightwall`, `Strongbow`, `Theodiga`, `Mantis`, `Jabal`, `Eidolon`, `Upper/Lower Verge`, `Locus`, `Yuni`, `Sfenops`, `Liikofi`, `Tafidda`, `Guari`, `Coyote Canyon`, `Blakhed`, `Nulab`, `Shelf`, `Ledge`) |
 | **Tier 2** | `provincial_market_road` | **`4.5 – 6.0 m`** | `2` | Graded gravel roadbed, stone kerbs & culverts, market wayhouses | **89** | Market towns, monasteries, Yuni pass wayhouses, Dalab `SD2` basin towns, Kimr labyrinth trail, frontier forts, and major mine/salvage/salt works (`1,000 – 5,000` pop + key hubs, including `Darling` `2,000`, `Hullfall` `700`, `Kouldmauf`, `Chimsfod`, `Silbabruk`, `Kopafol`, `Wagonhold`, `Riceford`, `Starfall`, `Loj Nahn`, `Ostrukh`, `Umapampa`, `Kallpamarca`, `Airuna`, `Lake of the Tiers`, `Stair`, `Mount Esper`, `Strongwall`) |
-| **Tier 3** | `local_spur_caravan_track` | **`2.5 – 3.5 m`** | `1` | Packed earth or wadi bed, stone cairns, oasis/well halts | **371** | Hamlets, minor villages (`< 1,000`), salvage claims, and nomad/oasis halts |
+| **Tier 3** | `local_spur_caravan_track` | **`2.5 – 3.5 m`** | `1` | Packed earth or wadi bed, stone cairns, oasis/well halts | **392** | Hamlets, minor villages (`< 1,000`), salvage claims, `prov.*` rural/nomad countryside districts, and oasis halts |
 
 - **Strict Width Monotonicity:** `min(Tier 1) = 7.5 m > max(Tier 2) = 6.0 m >= min(Tier 2) = 4.5 m > max(Tier 3) = 3.5 m >= min(Tier 3) = 2.5 m`.
 - **Autarky & Hidden-Hub Invariants:** **`0` commercial highways** touch any of the 23 Lizardman Coil settlements (`Basilisk`, `Tuatara`, `Komodo`, `Cataract-Foot`, `Garth-Placer`, `The Tubes`, `Iguana`, `Skink`, `Gila`, `Caiman`, `Draco`, `Narrows NE/SW Slips`, etc.) and **`0` highways** touch hidden `Hub 01` (`sodpa02bfv`).
@@ -174,8 +174,9 @@ In strict compliance with owner worldbuilding rules for the **Rift / Catch spher
 
 ### 6.1 Paired Positive + Negative Verification (`core/region/tests/test-macro-east-tune-and-highways.js`)
 
-Built on `tools/ktest.js` (`34/34` `T.ok` + paired `T.neg` fault-injection assertions), verifying:
+Built on `tools/ktest.js` (`36/36` `T.ok` + paired `T.neg` fault-injection assertions), verifying:
 - All 7 regions populated (`>= 6` settlements each) and negative rejection when any region is omitted;
+- Equalized urban + `prov.*` rural/nomad countryside census footing across all 6 eastern/highland regions (`284,300` combined: `se_basins` `13,770`, `sedesert` `56,510`, `e_badlands` `42,020`, `east_abyss` `82,500`, `e_highlands` `68,000`, `tiers` `21,500`; `968,513` across all 7 regions) and negative rejection of pins-only skew;
 - `Gihon` as `sultan_heir` domain, `Qiblai` `18,000` census + West Oilfield distillates, `Lightwall` `5,000`, `Strongbow` `7,000` (`6,660` + `40` T3 Rare Devisers + `300` Two Horns), and Theodiga/Viridian villages;
 - GX placed settlements including `Solta` at `px (1168, 1124)` (`230 m` from brine) and negative rejection of the old `(1169, 1150)` pin;
 - `Darling` (`kf-darling`, `2,000` pop) `63.3%` local food share (`sweet_potato` + `grain`), multi-storey Yuni Ranger HQ, `> 10 t` live grain imports, and hull `scrap`/`iron`/`tools` exports;

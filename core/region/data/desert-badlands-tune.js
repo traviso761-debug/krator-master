@@ -225,6 +225,55 @@ var DESERT_BADLANDS_TUNE = (function () {
       make: { meat: 54000, dairy: 62000, wool: 28000, hides: 19000, beasts: 72 },
       want: { grain: 135, dates: 16, salt: 9, tea: 2, tools: 3, cloth: 4, kerosene: 2 }
     },
+    // Bulk Rural & Confederate Nomad Countryside (`PROPOSAL-JABAL-EAST-NOMADS.md` §4.3 N1, N2 & VIIIb: +46,780 -> 56,510)
+    {
+      id: 'prov.sed.n1_steppe', parent: 'sq11desertw2', bulk: true,
+      name: 'N1 Āl al-Ẓill & Banū Bālm Northern Canyon Hamlets & 195 Steppe Qabā\'il',
+      region: 'sedesert', faction: 'dasri_free', kind: 'nomad_qabila', role: 'nomad', camp: true,
+      px: 1184, py: 676, people: 16000, scale: 400,
+      well: [4200000, 20], fodder: 180000,
+      make: {
+        grain: 2450000, dates: 340000, meat: 1480000, dairy: 1380000,
+        wool: 280000, hides: 195000, saltpeter: 180000, dragon_resin: 45000, beasts: 680
+      },
+      want: { tools: 36, cloth: 42, kerosene: 24, salt: 65, pottery: 28, tea: 14 }
+    },
+    {
+      id: 'prov.sed.n2_caliche', parent: 'sq11desertw3', bulk: true,
+      name: 'N2 Banū Layl & Āl al-Milḥ Central Wadi Wells & 250 Chakipunku Salt-Train Qabā\'il',
+      region: 'sedesert', faction: 'dasri_free', kind: 'nomad_qabila', role: 'nomad', camp: true,
+      px: 1248, py: 838, people: 19200, scale: 400,
+      well: [4800000, 20], fodder: 210000,
+      make: {
+        grain: 2900000, dates: 380000, meat: 1750000, dairy: 1640000,
+        salt: 520000, saltpeter: 460000, sulfur: 110000, wool: 330000, hides: 240000, beasts: 840
+      },
+      want: { tools: 44, alloy: 28, arms: 12, cloth: 48, kerosene: 28, pottery: 30, tea: 16 }
+    },
+    {
+      id: 'prov.sed.viiib_oases', parent: 'sq11desertw8', bulk: true,
+      name: 'VIIIb-N Blaca–Mulberry Cfa Farmsteads, Cistern Posts & 60 Bowl-Dasri Bands',
+      region: 'sedesert', faction: 'iziz', kind: 'oasis_town', role: 'village',
+      px: 1177, py: 968, people: 7380, scale: 350,
+      well: [2100000, 20], fodder: 85000,
+      make: {
+        grain: 1480000, dates: 280000, fruit: 240000, meat: 260000, dairy: 270000,
+        fibre: 85000, silk: 24000, dye: 28000, charcoal: 140000
+      },
+      want: { tools: 32, alloy: 22, cloth: 34, kerosene: 22, salt: 55, pottery: 24, glass: 8 }
+    },
+    {
+      id: 'prov.sed.bowl_bedouin', parent: 'sq11desertw5', bulk: true,
+      name: 'VIIIb-S & Winda-Rim Western Bowl-Dasri Bands & Bruk-Cedra Hamlets',
+      region: 'sedesert', faction: 'iziz', kind: 'nomad_qabila', role: 'nomad', camp: true,
+      px: 1167, py: 1037, people: 4200, scale: 350,
+      well: [1200000, 20], fodder: 55000,
+      make: {
+        grain: 680000, dates: 195000, figs: 68000, meat: 390000, dairy: 370000,
+        wool: 110000, hides: 78000, dragon_resin: 36000, beasts: 220
+      },
+      want: { tools: 22, cloth: 24, kerosene: 16, salt: 38, pottery: 16, tea: 8 }
+    },
 
     // ==================== REGION 4: EAST BADLANDS (`e_badlands` — Rim Hoist & N3/N4 High Badland Valleys) ====================
     {
@@ -233,15 +282,15 @@ var DESERT_BADLANDS_TUNE = (function () {
       px: 1263, py: 946, people: 3200, scale: 25,
       well: [780000, 30], fodder: 32000,
       make: {
-        tools: 48000,     // wheelwrights, hoist-smiths & farriers
-        cloth: 34000,     // badland wool-looms & tent-cloth works
-        casks: 6200,      // pinyon/cottonwood caravan cooperage
-        pottery: 28000,   // painted-clay water jars
-        kerosene: 26000,  // rim lamp-oil depot & blending works
-        glass: 9000,      // lantern & hoist-gauge glass
-        medicine: 2800
+        tools: 95000,     // wheelwrights, hoist-smiths & farriers serving N1-N4 & VIIIb countryside
+        cloth: 82000,     // badland wool-looms & striped tent-cloth works
+        casks: 9500,      // pinyon/cottonwood caravan cooperage
+        pottery: 64000,   // painted-clay water jars
+        kerosene: 58000,  // rim lamp-oil depot & blending works
+        glass: 18000,     // lantern & hoist-gauge glass
+        medicine: 4200
       },
-      want: { grain: 1080, dates: 120, meat: 185, dairy: 170, timber: 110, charcoal: 80, wool: 70, hides: 50, salt: 64, tea: 18 }
+      want: { grain: 1650, dates: 220, meat: 380, dairy: 340, timber: 260, charcoal: 220, wool: 340, hides: 220, salt: 110, tea: 30 }
     },
     {
       id: 's729bdsrtd', name: 'Rifar al-Dhahab (East-Rim Gold-Placer & Ponderosa Canyon Town)',
@@ -290,6 +339,40 @@ var DESERT_BADLANDS_TUNE = (function () {
       well: [85000, 20], fodder: 12000,
       make: { sulfur: 32000, salt: 54000, meat: 48000, dairy: 52000, wool: 24000, beasts: 64 },
       want: { grain: 125, dates: 14, tea: 2, tools: 3, cloth: 4, kerosene: 1 }
+    },
+    // Bulk High-Badland Pastoral Confederations & Rim Farmsteads (`PROPOSAL-JABAL-EAST-NOMADS.md` §4.3 N3, N4 & Verge Rim: +35,050 -> 42,020)
+    {
+      id: 'prov.eb.n3_qasr_sakhr', parent: 'eb.rifar_qasr', bulk: true,
+      name: 'N3 Banū Qaṣr & Banū Ṣakhr High-Badland Maṣyaf Confederations & 8 Kishlak Hamlets',
+      region: 'e_badlands', faction: 'dasri_east', kind: 'nomad_qabila', role: 'nomad', camp: true,
+      px: 1325, py: 684, people: 18250, scale: 400,
+      well: [4600000, 20], fodder: 205000,
+      make: {
+        grain: 2780000, dates: 340000, meat: 1680000, dairy: 1560000,
+        wool: 420000, hides: 260000, copper: 115000, dye: 48000, sulfur: 95000, timber: 180000, beasts: 760
+      },
+      want: { tools: 42, cloth: 46, kerosene: 28, salt: 68, pottery: 30, tea: 15 }
+    },
+    {
+      id: 'prov.eb.n4_dhahab', parent: 's729bdsrtd', bulk: true,
+      name: 'N4 Banū Dhahab Gold-Wash Hamlets & 235 High-Pasture Caravan Qabā\'il',
+      region: 'e_badlands', faction: 'dasri_east', kind: 'nomad_qabila', role: 'nomad', camp: true,
+      px: 1329, py: 891, people: 14800, scale: 400,
+      well: [3800000, 20], fodder: 170000,
+      make: {
+        grain: 2260000, dates: 285000, meat: 1360000, dairy: 1280000,
+        wool: 340000, hides: 215000, gold: 85, copper: 78000, timber: 165000, charcoal: 145000, beasts: 620
+      },
+      want: { tools: 38, cloth: 42, kerosene: 26, salt: 58, pottery: 26, tea: 14 }
+    },
+    {
+      id: 'prov.eb.verge_bench', parent: 'eb.upper_verge', bulk: true,
+      name: 'Upper Verge & Loña Rim Cistern Farmsteads & Hoist-Teamster Villages',
+      region: 'e_badlands', faction: 'iziz', kind: 'canyon_village', role: 'village',
+      px: 1258, py: 948, people: 2000, scale: 250,
+      well: [560000, 20], fodder: 24000,
+      make: { grain: 420000, dates: 85000, meat: 92000, dairy: 88000, charcoal: 120000, timber: 95000 },
+      want: { tools: 18, cloth: 18, kerosene: 14, pottery: 14, glass: 6, salt: 24 }
     }
   ];
 
@@ -399,7 +482,37 @@ var DESERT_BADLANDS_TUNE = (function () {
     { id: 'road.db.jabaleast.verge', from: 'eb.nomads.jabal_east', to: 'eb.upper_verge', carriers: 3, cap: 18000,
       outGoods: ['meat', 'dairy', 'wool', 'hides', 'beasts'], inGoods: ['grain', 'dates', 'salt', 'tools', 'cloth', 'kerosene'] },
     { id: 'road.db.danakil.cline', from: 'eb.nomads.danakil', to: 'sr666p3u3p', carriers: 2, cap: 14000,
-      outGoods: ['sulfur', 'salt', 'meat', 'dairy', 'wool', 'beasts'], inGoods: ['grain', 'dates', 'tools', 'cloth'] }
+      outGoods: ['sulfur', 'salt', 'meat', 'dairy', 'wool', 'beasts'], inGoods: ['grain', 'dates', 'tools', 'cloth'] },
+
+    // Equalized SE Desert & East Badlands Rural / Nomad Countryside Corridors (N1..N4 & VIIIb)
+    { id: 'road.db.prov_n1.w2', from: 'prov.sed.n1_steppe', to: 'sq11desertw2', carriers: 3, cap: 24000,
+      outGoods: ['meat', 'dairy', 'wool', 'hides', 'saltpeter', 'beasts'], inGoods: ['dates', 'salt', 'tools', 'cloth', 'kerosene', 'pottery'] },
+    { id: 'road.db.prov_n1.shade', from: 'prov.sed.n1_steppe', to: 'slfozs6c7z', carriers: 3, cap: 24000,
+      outGoods: ['meat', 'dairy', 'wool', 'hides', 'dragon_resin', 'beasts'], inGoods: ['dates', 'salt', 'tools', 'cloth', 'kerosene', 'tea'] },
+    { id: 'road.db.prov_n1.verge', from: 'prov.sed.n1_steppe', to: 'eb.upper_verge', carriers: 4, cap: 28000,
+      outGoods: ['meat', 'dairy', 'wool', 'hides', 'saltpeter', 'beasts'], inGoods: ['tools', 'cloth', 'kerosene', 'pottery', 'salt', 'tea'] },
+    { id: 'road.db.prov_n2.w3', from: 'prov.sed.n2_caliche', to: 'sq11desertw3', carriers: 3, cap: 24000,
+      outGoods: ['salt', 'saltpeter', 'sulfur', 'meat', 'wool', 'hides'], inGoods: ['tools', 'alloy', 'arms', 'cloth', 'kerosene', 'pottery'] },
+    { id: 'road.db.prov_n2.hullfall', from: 'prov.sed.n2_caliche', to: 'sq11desertw9', carriers: 3, cap: 24000,
+      outGoods: ['saltpeter', 'salt', 'meat', 'dairy', 'grain'], inGoods: ['alloy', 'scrap', 'tools', 'iron', 'arms'] },
+    { id: 'road.db.prov_n2.verge', from: 'prov.sed.n2_caliche', to: 'eb.upper_verge', carriers: 4, cap: 28000,
+      outGoods: ['salt', 'saltpeter', 'sulfur', 'meat', 'dairy', 'wool', 'hides'], inGoods: ['tools', 'cloth', 'kerosene', 'pottery', 'tea'] },
+    { id: 'road.db.prov_viiib.w8', from: 'prov.sed.viiib_oases', to: 'sq11desertw8', carriers: 3, cap: 24000,
+      outGoods: ['grain', 'fruit', 'fibre', 'silk', 'dye', 'charcoal'], inGoods: ['tools', 'alloy', 'cloth', 'kerosene', 'salt', 'pottery'] },
+    { id: 'road.db.prov_viiib.verge', from: 'prov.sed.viiib_oases', to: 'eb.upper_verge', carriers: 3, cap: 26000,
+      outGoods: ['grain', 'dates', 'fruit', 'meat', 'dairy', 'charcoal'], inGoods: ['tools', 'cloth', 'kerosene', 'pottery', 'glass', 'salt'] },
+    { id: 'road.db.prov_bowl.w5', from: 'prov.sed.bowl_bedouin', to: 'sq11desertw5', carriers: 3, cap: 20000,
+      outGoods: ['meat', 'dairy', 'wool', 'hides', 'dates', 'dragon_resin', 'beasts'], inGoods: ['salt', 'tools', 'cloth', 'kerosene', 'pottery'] },
+    { id: 'road.db.prov_n3.qasr', from: 'prov.eb.n3_qasr_sakhr', to: 'eb.rifar_qasr', carriers: 3, cap: 24000,
+      outGoods: ['wool', 'meat', 'dairy', 'hides', 'copper', 'dye', 'sulfur', 'timber'], inGoods: ['tools', 'cloth', 'kerosene', 'salt', 'pottery', 'tea'] },
+    { id: 'road.db.prov_n3.verge', from: 'prov.eb.n3_qasr_sakhr', to: 'eb.upper_verge', carriers: 4, cap: 28000,
+      outGoods: ['wool', 'meat', 'dairy', 'hides', 'copper', 'dye', 'timber', 'beasts'], inGoods: ['tools', 'cloth', 'kerosene', 'pottery', 'salt', 'tea'] },
+    { id: 'road.db.prov_n4.dhahab', from: 'prov.eb.n4_dhahab', to: 's729bdsrtd', carriers: 3, cap: 24000,
+      outGoods: ['wool', 'meat', 'dairy', 'hides', 'gold', 'copper', 'timber', 'charcoal'], inGoods: ['tools', 'cloth', 'kerosene', 'salt', 'pottery', 'tea'] },
+    { id: 'road.db.prov_n4.verge', from: 'prov.eb.n4_dhahab', to: 'eb.upper_verge', carriers: 4, cap: 28000,
+      outGoods: ['wool', 'meat', 'dairy', 'hides', 'gold', 'timber', 'charcoal', 'beasts'], inGoods: ['tools', 'cloth', 'kerosene', 'pottery', 'salt', 'tea'] },
+    { id: 'road.db.prov_verge.verge', from: 'prov.eb.verge_bench', to: 'eb.upper_verge', carriers: 3, cap: 22000,
+      outGoods: ['grain', 'dates', 'meat', 'dairy', 'charcoal', 'timber'], inGoods: ['tools', 'cloth', 'kerosene', 'pottery', 'glass', 'salt'] }
   ];
 
   T.valley = function (o) {
@@ -419,7 +532,7 @@ var DESERT_BADLANDS_TUNE = (function () {
 
     T.places.forEach(P => {
       const p = T.px(P.px, P.py);
-      const sc = o.scale == null ? P.scale : Math.min(o.scale, P.scale * 2);
+      const sc = P.bulk ? (o.bulkScale == null ? P.scale : o.bulkScale) : (o.scale == null ? P.scale : Math.min(o.scale, P.scale * 2));
       const diet = Object.assign({}, T.diet[P.kind]);
       const works = [
         { id: P.id + '.market', kind: 'market', name: P.name + ' market', crew: Math.max(sc, Math.round(P.people * 0.08)), out: [], rate: 0 }
@@ -458,7 +571,7 @@ var DESERT_BADLANDS_TUNE = (function () {
 
       const start = {};
       Object.keys(diet).forEach(g => {
-        const bufDays = (P.role !== 'town' && mfgSet.has(g) && !(P.make && P.make[g])) ? 30 : days;
+        const bufDays = (P.role !== 'town' && mfgSet.has(g) && !(P.make && P.make[g])) ? (P.bulk ? 36 : 30) : days;
         start[g] = Math.ceil(P.people * diet[g] * bufDays);
       });
       if (P.id === 'eb.upper_verge') {
@@ -484,7 +597,8 @@ var DESERT_BADLANDS_TUNE = (function () {
       });
 
       const spec = {
-        id: P.id, alias: P.alias || undefined, name: P.name, region: P.region, role: P.role,
+        id: P.id, alias: P.alias || undefined, parent: P.parent || undefined, bulk: !!P.bulk,
+        name: P.name, region: P.region, role: P.role,
         camp: !!P.camp, walled: !!P.walled,
         faction: P.faction, people: P.people, x: p.x, z: p.z, scale: sc,
         eats: diet, keepDays: 18, start: start, works: works

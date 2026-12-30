@@ -283,7 +283,7 @@ var EAST_ABYSS_TUNE = (function () {
       want: { grain: 225, tools: 4, cloth: 5, kerosene: 4, pottery: 4 }
     },
 
-    // ---- Abyssal Trench Nomad Drovers ----
+    // ---- Abyssal Trench Nomad Drovers & Bulk Rural Countryside (`PROPOSAL-EAST-ABYSS-YUNI.md` Y1–Y3 & A1–A3: +17,320 -> 82,500) ----
     {
       id: 'ea.nomads.trench', name: 'Bani Ghawr (Abyssal Salt-Bench & Levee Camel Drovers)',
       region: 'east_abyss', faction: 'dasri_abyss', kind: 'trench_nomad', role: 'nomad', camp: true,
@@ -291,6 +291,33 @@ var EAST_ABYSS_TUNE = (function () {
       well: [95000, 20], fodder: 14000,
       make: { meat: 58000, dairy: 64000, hides: 24000, wool: 22000, beasts: 78 },
       want: { grain: 145, dates: 16, salt: 9, tea: 2, tools: 3, cloth: 4, kerosene: 2 }
+    },
+    {
+      id: 'prov.ea.yuni_sista_qanats', parent: 'sr72acbono', bulk: true,
+      name: 'Y1–Y3 Sista, Braita, Bigga & Vapora Qanat Farmsteads (Yuni Emirate Rural Countryside)',
+      region: 'east_abyss', faction: 'yuni', kind: 'valley_village', role: 'village',
+      px: 1306, py: 986, people: 5820, scale: 350,
+      well: [1650000, 20], fodder: 58000,
+      make: { grain: 1380000, fruit: 260000, dates: 140000, meat: 185000, wool: 68000, charcoal: 125000 },
+      want: { tools: 28, cloth: 32, kerosene: 24, pottery: 24, salt: 48, medicine: 6 }
+    },
+    {
+      id: 'prov.ea.tabisti_deltas', parent: 'sdi0nzz51a', bulk: true,
+      name: 'A1 & A3 Sarāb, Zulāl & Rīḥ Tabisti Floodplain Salt-Rice & Lac Villages',
+      region: 'east_abyss', faction: 'tabisti_liikofi', kind: 'valley_village', role: 'village',
+      px: 1314, py: 795, people: 7900, scale: 350,
+      well: [2150000, 20], fodder: 72000,
+      make: { grain: 1880000, fruit: 310000, fish: 260000, meat: 195000, fibre: 135000, timber: 160000 },
+      want: { tools: 36, cloth: 42, kerosene: 32, pottery: 32, glass: 12, salt: 58, medicine: 8 }
+    },
+    {
+      id: 'prov.ea.reed_marshes', parent: 's7f7ct6r5p', bulk: true,
+      name: 'A2 Floating Mudhif Marsh-Isles & Qaṣr-Plume Upriver Steadings',
+      region: 'east_abyss', faction: 'reed_lake', kind: 'reed_village', role: 'village',
+      px: 1293, py: 685, people: 3600, scale: 300,
+      well: [980000, 20], fodder: 36000,
+      make: { grain: 640000, fish: 390000, mats: 135000, salt: 165000, soda: 85000 },
+      want: { tools: 22, cloth: 24, kerosene: 18, pottery: 20 }
     }
   ];
 
@@ -364,7 +391,22 @@ var EAST_ABYSS_TUNE = (function () {
     { id: 'road.ea.furrow.sfenops', from: 's2iq6zqe2x', to: 'sn98ob5duu', carriers: 3, cap: 22000,
       outGoods: ['salt', 'dates', 'hides', 'meat'], inGoods: ['tools', 'cloth', 'pottery', 'kerosene', 'fish', 'mats'] },
     { id: 'road.ea.nomads.tafidda', from: 'ea.nomads.trench', to: 'stafidda01', carriers: 2, cap: 14000,
-      outGoods: ['meat', 'dairy', 'hides', 'wool', 'beasts'], inGoods: ['grain', 'dates', 'salt', 'tools', 'cloth', 'kerosene'] }
+      outGoods: ['meat', 'dairy', 'hides', 'wool', 'beasts'], inGoods: ['grain', 'dates', 'salt', 'tools', 'cloth', 'kerosene'] },
+    // Equalized East Abyss Rural Qanat, Delta & Floating-Marsh Corridors
+    { id: 'road.ea.prov_sista.sista', from: 'prov.ea.yuni_sista_qanats', to: 'sr72acbono', carriers: 3, cap: 24000,
+      outGoods: ['grain', 'fruit', 'dates', 'meat', 'wool', 'charcoal'], inGoods: ['tools', 'cloth', 'kerosene', 'pottery', 'salt'] },
+    { id: 'road.ea.prov_sista.yuni', from: 'prov.ea.yuni_sista_qanats', to: 'ss0il0ejb7', carriers: 4, cap: 28000,
+      outGoods: ['grain', 'fruit', 'meat', 'wool', 'charcoal'], inGoods: ['tools', 'cloth', 'pottery', 'kerosene', 'salt', 'medicine'] },
+    { id: 'road.ea.prov_sista.verge', from: 'prov.ea.yuni_sista_qanats', to: 'sduqx62i09', carriers: 3, cap: 24000,
+      outGoods: ['grain', 'fruit', 'meat', 'charcoal'], inGoods: ['tools', 'iron', 'cloth', 'kerosene', 'pottery', 'salt'] },
+    { id: 'road.ea.prov_tabisti.liikofi', from: 'prov.ea.tabisti_deltas', to: 'sdi0nzz51a', carriers: 4, cap: 28000,
+      outGoods: ['grain', 'fruit', 'fish', 'meat', 'fibre', 'timber'], inGoods: ['tools', 'cloth', 'glass', 'pottery', 'kerosene', 'salt', 'medicine'] },
+    { id: 'road.ea.prov_tabisti.sfenops', from: 'prov.ea.tabisti_deltas', to: 'sn98ob5duu', carriers: 4, cap: 26000,
+      outGoods: ['grain', 'fruit', 'fish', 'meat', 'fibre'], inGoods: ['tools', 'cloth', 'pottery', 'kerosene', 'salt', 'medicine'] },
+    { id: 'road.ea.prov_reed.reedup', from: 'prov.ea.reed_marshes', to: 's7f7ct6r5p', carriers: 3, cap: 20000,
+      outGoods: ['fish', 'mats', 'salt', 'soda'], inGoods: ['grain', 'fruit', 'tools', 'cloth', 'kerosene', 'pottery'] },
+    { id: 'road.ea.prov_reed.sfenops', from: 'prov.ea.reed_marshes', to: 'sn98ob5duu', carriers: 3, cap: 24000,
+      outGoods: ['fish', 'mats', 'salt', 'soda'], inGoods: ['tools', 'cloth', 'pottery', 'kerosene'] }
   ];
 
   T.valley = function (o) {
@@ -384,7 +426,7 @@ var EAST_ABYSS_TUNE = (function () {
 
     T.places.forEach(P => {
       const p = T.px(P.px, P.py);
-      const sc = o.scale == null ? P.scale : Math.min(o.scale, P.scale * 2);
+      const sc = P.bulk ? (o.bulkScale == null ? P.scale : o.bulkScale) : (o.scale == null ? P.scale : Math.min(o.scale, P.scale * 2));
       const diet = Object.assign({}, T.diet[P.kind]);
       const works = [
         { id: P.id + '.market', kind: 'market', name: P.name + ' bazaar', crew: Math.max(sc, Math.round(P.people * 0.08)), out: [], rate: 0 }
@@ -423,7 +465,7 @@ var EAST_ABYSS_TUNE = (function () {
 
       const start = {};
       Object.keys(diet).forEach(g => {
-        const bufDays = (P.role !== 'city' && mfgSet.has(g) && !(P.make && P.make[g])) ? 28 : days;
+        const bufDays = (P.role !== 'city' && mfgSet.has(g) && !(P.make && P.make[g])) ? (P.bulk ? 36 : 28) : days;
         start[g] = Math.ceil(P.people * diet[g] * bufDays);
       });
       if (P.role === 'city') {
@@ -441,7 +483,8 @@ var EAST_ABYSS_TUNE = (function () {
       });
 
       const spec = {
-        id: P.id, name: P.name, region: P.region, role: P.role, camp: !!P.camp,
+        id: P.id, parent: P.parent || undefined, bulk: !!P.bulk,
+        name: P.name, region: P.region, role: P.role, camp: !!P.camp,
         faction: P.faction, people: P.people, x: p.x, z: p.z, scale: sc,
         eats: diet, keepDays: 18, start: start, works: works
       };

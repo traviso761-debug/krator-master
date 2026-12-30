@@ -88,7 +88,7 @@ var TIERS_TUNE = (function () {
       well: [1400000, 30], fodder: 32000,
       make: {
         grain: 440000, fruit: 120000, cookingoil: 38000,
-        bronze: 54000, tools: 68000, cloth: 62000, pottery: 52000, dye: 24000, saffron: 2800
+        bronze: 76000, tools: 96000, cloth: 88000, pottery: 74000, dye: 24000, saffron: 2800
       },
       want: { grain: 1050, fish: 290, nut: 160, meat: 280, salt: 110, copper: 140, tin: 35, wool: 95, feathers: 18, kerosene: 14 }
     },
@@ -179,6 +179,34 @@ var TIERS_TUNE = (function () {
       well: [110000, 20], fodder: 16000,
       make: { wool: 48000, feathers: 11000, meat: 72000, dairy: 78000, hides: 26000, beasts: 88 },
       want: { grain: 210, salt: 12, tea: 2, tools: 4, cloth: 5 }
+    },
+    // Bulk Rural Tells, Gem-Alcove Villages & Sunrise/Sunset Ostrich Bands (`PROPOSAL-COYOTE-OUTLANDS.md` CK1–CK4: +6,820 -> 21,500)
+    {
+      id: 'prov.tr.tier_risers', parent: 'tiers.upper_lake', bulk: true,
+      name: 'CK1–CK2 Tierhound Riser Hamlets & 27 Stair-Pasture Bands',
+      region: 'tiers', faction: 'coyote_kingdom', kind: 'riser_village', role: 'village',
+      px: 1258, py: 510, people: 2420, scale: 300,
+      well: [650000, 20], fodder: 28000,
+      make: { grain: 520000, sweet_potato: 135000, fish: 95000, meat: 98000, wool: 64000, copper: 58000, timber: 95000, saffron: 2200 },
+      want: { tools: 18, cloth: 20, salt: 28, bronze: 10, pottery: 16 }
+    },
+    {
+      id: 'prov.tr.sunrise_outlands', parent: 'sekx18xkrz', bulk: true,
+      name: 'CK3 North Outlands Hām-Hau Mud-Brick Tells & 22 Sunrise Ostrich Bands',
+      region: 'tiers', faction: 'coyote_kingdom', kind: 'stair_herders', role: 'nomad', camp: true,
+      px: 1544, py: 470, people: 2200, scale: 300,
+      well: [580000, 20], fodder: 28000,
+      make: { grain: 440000, meat: 220000, dairy: 205000, feathers: 42000, wool: 76000, hides: 48000, tin: 34000, beasts: 180 },
+      want: { tools: 16, cloth: 18, salt: 26, bronze: 10, pottery: 14, tea: 5 }
+    },
+    {
+      id: 'prov.tr.sunset_gemhills', parent: 'sljo3qlbvn', bulk: true,
+      name: 'CK4 South Outlands Kām-Hau Gem-Alcove Villages & 20 Sunset Herder Bands',
+      region: 'tiers', faction: 'coyote_kingdom', kind: 'stair_herders', role: 'nomad', camp: true,
+      px: 1648, py: 705, people: 2200, scale: 300,
+      well: [580000, 20], fodder: 28000,
+      make: { grain: 440000, meat: 220000, dairy: 205000, feathers: 46000, wool: 78000, hides: 52000, copper: 42000, dye: 18000, beasts: 180 },
+      want: { tools: 16, cloth: 18, salt: 26, bronze: 10, pottery: 14, tea: 5 }
     }
   ];
 
@@ -223,7 +251,20 @@ var TIERS_TUNE = (function () {
     { id: 'road.tr.plumecamp.mires', from: 'sljo3qlbvn', to: 'sekx18xkrz', carriers: 3, cap: 18000,
       outGoods: ['feathers', 'hides', 'wool', 'meat', 'grain'], inGoods: ['salt', 'tools', 'cloth', 'bronze', 'pottery', 'fish'] },
     { id: 'road.tr.n5.salt', from: 'sq11korn5', to: 'sd3o47efic', carriers: 2, cap: 16000,
-      outGoods: ['grain', 'sweet_potato', 'wool', 'meat', 'hides'], inGoods: ['salt', 'tools', 'cloth', 'pottery'] }
+      outGoods: ['grain', 'sweet_potato', 'wool', 'meat', 'hides'], inGoods: ['salt', 'tools', 'cloth', 'pottery'] },
+    // Equalized Tiers & Outlands Rural Tell / Herder Corridors
+    { id: 'road.tr.prov_risers.lake', from: 'prov.tr.tier_risers', to: 'tiers.upper_lake', carriers: 3, cap: 20000,
+      outGoods: ['grain', 'sweet_potato', 'wool', 'copper', 'timber', 'saffron'], inGoods: ['tools', 'cloth', 'salt', 'bronze', 'pottery'] },
+    { id: 'road.tr.prov_risers.canyon', from: 'prov.tr.tier_risers', to: 'soksvzt1h9', carriers: 3, cap: 22000,
+      outGoods: ['grain', 'sweet_potato', 'fish', 'meat', 'wool', 'copper'], inGoods: ['tools', 'cloth', 'pottery', 'bronze', 'salt'] },
+    { id: 'road.tr.prov_sunrise.mires', from: 'prov.tr.sunrise_outlands', to: 'sekx18xkrz', carriers: 3, cap: 20000,
+      outGoods: ['feathers', 'meat', 'dairy', 'wool', 'hides', 'tin', 'beasts'], inGoods: ['salt', 'tools', 'cloth', 'bronze', 'pottery'] },
+    { id: 'road.tr.prov_sunrise.canyon', from: 'prov.tr.sunrise_outlands', to: 'soksvzt1h9', carriers: 3, cap: 22000,
+      outGoods: ['tin', 'feathers', 'wool', 'hides', 'meat'], inGoods: ['tools', 'cloth', 'bronze', 'pottery', 'salt'] },
+    { id: 'road.tr.prov_sunset.plume', from: 'prov.tr.sunset_gemhills', to: 'sljo3qlbvn', carriers: 3, cap: 20000,
+      outGoods: ['feathers', 'wool', 'hides', 'meat', 'dairy', 'copper', 'dye'], inGoods: ['salt', 'tools', 'cloth', 'bronze', 'pottery'] },
+    { id: 'road.tr.prov_sunset.canyon', from: 'prov.tr.sunset_gemhills', to: 'soksvzt1h9', carriers: 3, cap: 22000,
+      outGoods: ['feathers', 'wool', 'hides', 'copper', 'dye', 'meat'], inGoods: ['tools', 'cloth', 'bronze', 'pottery', 'salt'] }
   ];
 
   T.valley = function (o) {
@@ -243,7 +284,7 @@ var TIERS_TUNE = (function () {
 
     T.places.forEach(P => {
       const p = T.px(P.px, P.py);
-      const sc = o.scale == null ? P.scale : Math.min(o.scale, P.scale * 2);
+      const sc = P.bulk ? (o.bulkScale == null ? P.scale : o.bulkScale) : (o.scale == null ? P.scale : Math.min(o.scale, P.scale * 2));
       const diet = Object.assign({}, T.diet[P.kind]);
       const works = [
         { id: P.id + '.market', kind: 'market', name: P.name + ' market', crew: Math.max(sc, Math.round(P.people * 0.08)), out: [], rate: 0 }
@@ -282,7 +323,7 @@ var TIERS_TUNE = (function () {
 
       const start = {};
       Object.keys(diet).forEach(g => {
-        const bufDays = (P.role !== 'city' && mfgSet.has(g) && !(P.make && P.make[g])) ? 28 : days;
+        const bufDays = (P.role !== 'city' && mfgSet.has(g) && !(P.make && P.make[g])) ? (P.bulk ? 36 : 28) : days;
         start[g] = Math.ceil(P.people * diet[g] * bufDays);
       });
       if (P.id === 'soksvzt1h9') {
@@ -297,7 +338,8 @@ var TIERS_TUNE = (function () {
       });
 
       const spec = {
-        id: P.id, name: P.name, region: P.region, role: P.role, camp: !!P.camp,
+        id: P.id, parent: P.parent || undefined, bulk: !!P.bulk,
+        name: P.name, region: P.region, role: P.role, camp: !!P.camp,
         faction: P.faction, people: P.people, x: p.x, z: p.z, scale: sc,
         eats: diet, keepDays: 18, start: start, works: works
       };

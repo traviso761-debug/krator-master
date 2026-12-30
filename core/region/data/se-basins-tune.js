@@ -115,8 +115,8 @@ var SE_BASINS_TUNE = (function () {
         sweet_potato: 140000, // Ancient atmospheric condenser & end-cap terrace tubers
         grain: 88000,         // irrigated furrow-bench grain (together 228 t = 63.3% of Darling's 360 t staple food)
         scrap: 95000,         // Kyrene's Fall hull-rib & bulkhead recovery
-        iron: 42000,          // hull-plate reverberatory smelting
-        tools: 28000,         // Ranger & pioneer smithies (exported across SE Basins)
+        iron: 58000,          // hull-plate reverberatory smelting
+        tools: 46000,         // Ranger & pioneer smithies (exported across SE Basins & countryside)
         alloy: 14000,         // sorted Ancient structural alloy
         relics: 180           // licensed Kyrene's Fall artifacts
       },
@@ -238,6 +238,34 @@ var SE_BASINS_TUNE = (function () {
       well: [65000, 20], fodder: 9500,
       make: { meat: 34000, dairy: 42000, wool: 19000, hides: 14000, beasts: 55 },
       want: { grain: 98, salt: 6, tea: 2, tools: 3, cloth: 3, kerosene: 1 }
+    },
+    // Bulk Rural & Pastoral Countryside Districts (`PROPOSAL-EAST-ABYSS-YUNI.md` Y4–Y6 rural columns: +7,050 -> 13,770)
+    {
+      id: 'prov.seb.ostrukh_basin', parent: 'sostrukhyuni01', bulk: true,
+      name: 'Ostrukh & Siphon-Maar Terrace Farmsteads (Y6 Rural Qanat & Orchard Countryside)',
+      region: 'se_basins', faction: 'yuni', kind: 'basin_farm', role: 'village',
+      px: 1512, py: 1466, people: 3150, scale: 300,
+      well: [950000, 20], fodder: 32000,
+      make: { grain: 680000, sweet_potato: 220000, fish: 95000, charcoal: 85000, sulfur: 42000 },
+      want: { tools: 28, iron: 22, cloth: 24, kerosene: 16, salt: 38, pottery: 18 }
+    },
+    {
+      id: 'prov.seb.loom_country', parent: 'sloomspindle01', bulk: true,
+      name: 'Weavers\' Cradle & Aina-Bruk Loess Homesteads (Y4 Chasm-Silk & Copper Countryside)',
+      region: 'se_basins', faction: 'yuni', kind: 'basin_farm', role: 'village',
+      px: 1558, py: 1147, people: 2250, scale: 300,
+      well: [680000, 20], fodder: 24000,
+      make: { grain: 460000, sweet_potato: 145000, fibre: 78000, copper: 48000, dates: 45000 },
+      want: { tools: 22, iron: 18, cloth: 18, kerosene: 14, salt: 32, pottery: 14 }
+    },
+    {
+      id: 'prov.seb.slabfields', parent: 'sc3dsw9tjl', bulk: true,
+      name: 'Slabfields Maar-Spring Settlers & Drover Pastures (Y5 Mid-Basin Countryside)',
+      region: 'se_basins', faction: 'yuni', kind: 'nomad_band', role: 'nomad', camp: true,
+      px: 1576, py: 1347, people: 1650, scale: 300,
+      well: [520000, 20], fodder: 22000,
+      make: { grain: 265000, sweet_potato: 85000, meat: 145000, dairy: 135000, wool: 52000, hides: 34000, copper: 28000, beasts: 140 },
+      want: { tools: 18, iron: 12, cloth: 16, kerosene: 10, salt: 24, tea: 6, medicine: 3 }
     }
   ];
 
@@ -300,9 +328,19 @@ var SE_BASINS_TUNE = (function () {
       outGoods: ['salt', 'tools', 'cloth', 'kerosene'], inGoods: ['grain', 'sweet_potato', 'wool', 'meat'] },
     { id: 'road.seb.pioneer.glass', from: 'seb.ricochet_pioneer', to: 'seb.glass_claim', carriers: 2, cap: 10000,
       outGoods: ['grain', 'sweet_potato', 'tools', 'cloth', 'salt'], inGoods: ['glass', 'crystal'] },
-    // Slabfield nomad pastoralist exchange with Darling
+    // Slabfield nomad pastoralist & Y4–Y6 rural countryside exchange
     { id: 'road.seb.nomads.darling', from: 'seb.nomads.slab', to: 'sc3dsw9tjl', carriers: 2, cap: 14000,
-      outGoods: ['meat', 'dairy', 'wool', 'hides', 'beasts'], inGoods: ['grain', 'salt', 'tea', 'tools', 'cloth', 'kerosene'] }
+      outGoods: ['meat', 'dairy', 'wool', 'hides', 'beasts'], inGoods: ['grain', 'salt', 'tea', 'tools', 'cloth', 'kerosene'] },
+    { id: 'road.seb.prov_ostrukh.town', from: 'prov.seb.ostrukh_basin', to: 'sostrukhyuni01', carriers: 3, cap: 24000,
+      outGoods: ['grain', 'sweet_potato', 'fish', 'charcoal', 'sulfur'], inGoods: ['tools', 'iron', 'cloth', 'kerosene', 'salt', 'pottery'] },
+    { id: 'road.seb.prov_ostrukh.darling', from: 'prov.seb.ostrukh_basin', to: 'sc3dsw9tjl', carriers: 3, cap: 24000,
+      outGoods: ['grain', 'sweet_potato', 'fish', 'charcoal'], inGoods: ['tools', 'iron', 'cloth', 'kerosene', 'salt', 'medicine'] },
+    { id: 'road.seb.prov_loom.spindle', from: 'prov.seb.loom_country', to: 'sloomspindle01', carriers: 3, cap: 20000,
+      outGoods: ['grain', 'sweet_potato', 'fibre', 'copper', 'dates'], inGoods: ['tools', 'iron', 'cloth', 'kerosene', 'salt', 'pottery'] },
+    { id: 'road.seb.prov_loom.darling', from: 'prov.seb.loom_country', to: 'sc3dsw9tjl', carriers: 2, cap: 20000,
+      outGoods: ['grain', 'fibre', 'copper', 'dates'], inGoods: ['tools', 'iron', 'cloth', 'kerosene'] },
+    { id: 'road.seb.prov_slab.darling', from: 'prov.seb.slabfields', to: 'sc3dsw9tjl', carriers: 3, cap: 22000,
+      outGoods: ['meat', 'dairy', 'wool', 'hides', 'copper', 'beasts'], inGoods: ['tools', 'iron', 'cloth', 'kerosene', 'salt', 'tea', 'medicine'] }
   ];
 
   T.valley = function (o) {
@@ -321,7 +359,7 @@ var SE_BASINS_TUNE = (function () {
 
     T.places.forEach(P => {
       const p = T.px(P.px, P.py);
-      const sc = o.scale == null ? P.scale : Math.min(o.scale, P.scale * 2);
+      const sc = P.bulk ? (o.bulkScale == null ? P.scale : o.bulkScale) : (o.scale == null ? P.scale : Math.min(o.scale, P.scale * 2));
       const diet = Object.assign({}, T.diet[P.kind]);
       const works = [
         { id: P.id + '.market', kind: 'market', name: P.name + ' market', crew: Math.max(sc, Math.round(P.people * 0.08)), out: [], rate: 0 }
@@ -364,8 +402,8 @@ var SE_BASINS_TUNE = (function () {
       const start = {};
       const mfgSet = new Set(['tools', 'cloth', 'kerosene', 'pottery', 'medicine', 'candles']);
       Object.keys(diet).forEach(g => {
-        // Villages start with modest finished-good buffers (~28 days) so they actively import manufactures from towns/cities
-        const bufDays = (P.role !== 'town' && mfgSet.has(g) && !(P.make && P.make[g])) ? 28 : days;
+        // Villages start with modest finished-good buffers (~28-36 days) so they actively import manufactures from towns/cities
+        const bufDays = (P.role !== 'town' && mfgSet.has(g) && !(P.make && P.make[g])) ? (P.bulk ? 36 : 28) : days;
         start[g] = Math.ceil(P.people * diet[g] * bufDays);
       });
       if (P.id === 'sc3dsw9tjl') {
@@ -388,7 +426,8 @@ var SE_BASINS_TUNE = (function () {
       });
 
       const spec = {
-        id: P.id, alias: P.alias, name: P.name, region: P.region, role: P.role, camp: !!P.camp,
+        id: P.id, alias: P.alias, parent: P.parent || undefined, bulk: !!P.bulk,
+        name: P.name, region: P.region, role: P.role, camp: !!P.camp,
         faction: P.faction, people: P.people, x: p.x, z: p.z, scale: sc,
         eats: diet, keepDays: 18, start: start, works: works
       };

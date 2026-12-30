@@ -225,20 +225,50 @@ var MACRO_EAST_TUNE = (function () {
           out.works.push(
             { id: 's5p5j083tj.sweet_potato', kind: 'puna-terraces', name: 'Guari snowpotato & bitter-tuber terraces', crew: 150, out: ['sweet_potato'], rate: rateEh(420000, 150), cap: 500000 },
             { id: 's5p5j083tj.silverwork', kind: 'silversmiths', name: 'Guari Four-Benches silverwork & tupu repoussé halls', crew: 100, out: ['goldwork'], rate: rateEh(4200, 100), cap: 8000 },
-            { id: 's5p5j083tj.dye', kind: 'dyeworks', name: 'Guari cochineal & puna-lichen cloth dyeworks', crew: 100, out: ['dye'], rate: rateEh(18000, 100), cap: 30000 },
-            { id: 's5p5j083tj.bronze', kind: 'foundry', name: 'Guari highland tin-bronze foundry', crew: 100, out: ['bronze'], rate: rateEh(24000, 100), cap: 40000 },
-            { id: 's5p5j083tj.tools', kind: 'tool-forge', name: 'Guari bronze & iron mattock, bell & loom-tool smithies', crew: 100, out: ['tools'], rate: rateEh(32000, 100), cap: 50000 }
+            { id: 's5p5j083tj.dye', kind: 'dyeworks', name: 'Guari cochineal & puna-lichen cloth dyeworks', crew: 100, out: ['dye'], rate: rateEh(24000, 100), cap: 36000 },
+            { id: 's5p5j083tj.mantles', kind: 'weavers', name: 'Guari Four-Benches cushion-wool mantle looms', crew: 150, out: ['cloth'], rate: rateEh(54000, 150), cap: 80000 },
+            { id: 's5p5j083tj.bronze', kind: 'foundry', name: 'Guari highland tin-bronze foundry', crew: 100, out: ['bronze'], rate: rateEh(44000, 100), cap: 65000 },
+            { id: 's5p5j083tj.tools', kind: 'tool-forge', name: 'Guari bronze & iron mattock, bell & loom-tool smithies', crew: 150, out: ['tools'], rate: rateEh(68000, 150), cap: 95000 }
           );
           out.start.sweet_potato = 65000;
           out.start.goldwork = 600;
-          out.start.dye = 2800;
-          out.start.bronze = 3600;
-          out.start.tools = Math.max(out.start.tools || 0, 5000);
+          out.start.dye = 3600;
+          out.start.bronze = 6500;
+          out.start.cloth = Math.max(out.start.cloth || 0, 14000);
+          out.start.tools = Math.max(out.start.tools || 0, 12000);
         }
         return out;
       });
 
-    // Add extended Eastern Highlands rural resource hamlet & puna pastoralists (keeping standalone `test-ehighlands.js` untouched!)
+    // Helper for Eastern Highlands bulk rural ayllus & Hill Talei steadings (`PROPOSAL-GUARI-TALOVOLCI.md` §1.3 T1–T4: +43,688 -> 68,000)
+    const mkEhProv = (id, parent, name, faction, role, camp, px, py, pop, sc, makeMap, extraDiet) => {
+      const pt = M.px(px, py);
+      const rateP = (perYr, crew) => perYr / (Math.max(1, Math.round(crew / sc)) * sc * 365 * 12);
+      const eats = Object.assign({
+        grain: 156 * D, cheese: 12 * D, salt: 5.8 * D, tea: 1.2 * D, tools: 0.65 * D, cloth: 1.1 * D, water: 10
+      }, extraDiet || {});
+      const start = { water: pop * 18 * 14, fodder: pop * 2 * 14 };
+      Object.keys(eats).forEach(g => {
+        if (g === 'water') return;
+        const isMfg = (g === 'tools' || g === 'cloth' || g === 'pottery' || g === 'spirits');
+        const buf = (isMfg && !(makeMap && makeMap[g])) ? 36 : 390;
+        start[g] = Math.ceil(pop * eats[g] * buf);
+      });
+      const works = [
+        { id: id + '.market', kind: 'market', name: name + ' ayllu cancha', crew: sc, out: [], rate: 0 },
+        { id: id + '.well', kind: 'well', name: name + ' contact springs & flush bogs', crew: sc, out: ['water'], rate: rateP(pop * 18 * 365, sc), cap: pop * 18 * 15, site: { kind: 'aquifer', amount: pop * 18 * 15, regen: pop * 18 } },
+        { id: id + '.fodder', kind: 'pasture', name: name + ' ichu & cushion pastures', crew: sc, out: ['fodder'], rate: rateP(pop * 2 * 365, sc), cap: pop * 2 * 15, site: { kind: 'ichu', amount: pop * 2 * 15, regen: pop * 2 } }
+      ];
+      Object.keys(makeMap || {}).forEach(g => {
+        const perYr = makeMap[g];
+        const wc = Math.max(sc, Math.round(pop * 0.12));
+        works.push({ id: id + '.' + g, kind: g === 'grain' ? 'terraces' : (g + '-works'), name: name + ' ' + g, crew: wc, out: [g], rate: rateP(perYr, wc), cap: Math.max(6000, Math.round(perYr * 1.2)) });
+        start[g] = Math.max(start[g] || 0, Math.round(perYr * 0.16));
+      });
+      return { id, parent, bulk: true, name, region: 'e_highlands', role, camp: !!camp, faction, people: pop, x: pt.x, z: pt.z, scale: sc, eats, keepDays: 18, start, works };
+    };
+
+    // Add extended Eastern Highlands rural resource hamlet, puna pastoralists & T1-T4 / Hill Talei rural ayllus (keeping standalone `test-ehighlands.js` untouched!)
     const apuPt = M.px(1139, 858);
     const punaPt = M.px(1118, 785);
     const ehExtraSetts = [
@@ -273,7 +303,17 @@ var MACRO_EAST_TUNE = (function () {
           { id: 'eh.nomads.puna.honey', kind: 'harvesters', name: 'tower-honey gatherers', crew: 25, out: ['honey'], rate: rateEh(7000, 25), cap: 15000 },
           { id: 'eh.nomads.puna.beasts', kind: 'corral', name: 'pack-llama breaking corrals', crew: 25, out: ['beasts'], rate: rateEh(85, 25), cap: 200 }
         ]
-      }
+      },
+      mkEhProv('prov.eh.t1_guari_benches', 's5p5j083tj', 'T1 Qollana Guari Wet-Bench & Iziz-Slope 39 Terrace Ayllus', 'tiguantin', 'village', false, 1099, 908, 13200, 400,
+        { grain: 2850000, sweet_potato: 580000, wool: 185000, cheese: 220000, meat: 240000 }, { sweet_potato: 26 * D }),
+      mkEhProv('prov.eh.t2_hatun_puna', 'sguariumapa1', 'T2 Hatun Puna 18 Cushion-Wool, Wormwick & Fumarole Ayllus', 'tiguantin', 'nomad', true, 1108, 833, 4800, 350,
+        { grain: 880000, wool: 165000, cheese: 160000, meat: 280000, sulfur: 95000, wax: 38000, silver: 4500 }, { cheese: 24 * D, meat: 42 * D }),
+      mkEhProv('prov.eh.t3_cloud_terraces', 'sguarikallp1', 'T3 Hanan Tiguantin 40 Northern Cloud-Terrace & Ragbark Ayllus', 'tiguantin', 'village', false, 1100, 838, 13800, 400,
+        { grain: 2980000, charcoal: 460000, honey: 64000, tea: 82000, wool: 175000, cheese: 225000, iron_ore: 165000 }, {}),
+      mkEhProv('prov.eh.t4_chaki_escarp', 'sguarichaki1', 'T4 Chaki Punku 9 Eastern Lee-Slope Nitre & Oasis Ayllus', 'tiguantin', 'village', false, 1165, 869, 2888, 300,
+        { grain: 610000, nitre: 185000, wool: 58000, cheese: 52000, meat: 65000 }, {}),
+      mkEhProv('prov.eh.talei_steadings', 'stalei000001', 'Hill Talei Rural Burdinola Bloomeries & Alpine Sheep-Walk Steadings', 'hill_talei', 'village', false, 1037, 1044, 9000, 350,
+        { grain: 1850000, cheese: 260000, wool: 175000, iron_ore: 240000, charcoal: 210000, meat: 180000 }, { cheese: 20 * D })
     ];
     const ehRoads = Veh0.roads.filter(r => r.from.indexOf('gate.') !== 0 && r.to.indexOf('gate.') !== 0);
 
@@ -773,6 +813,40 @@ var MACRO_EAST_TUNE = (function () {
       mkBridge('road.eh.puna.umapampa', 'eh.nomads.puna', 'sguariumapa1', 3, 16000,
         ['wool', 'cheese', 'meat', 'wax', 'honey', 'beasts'], ['grain', 'almanacs', 'salt', 'cloth', 'tools', 'tea'],
         { 'eh.nomads.puna': { grain: 65, salt: 8, tools: 3, cloth: 4, almanacs: 2 }, sguariumapa1: { cheese: 24, honey: 12, wool: 25 } }),
+      // Equalized Eastern Highlands T1–T4 Terrace Ayllus, Hill Talei Steadings & Autumn Chakipunku Salt-Fair Corridors
+      mkBridge('road.eh.prov_t1.guari', 'prov.eh.t1_guari_benches', 's5p5j083tj', 4, 28000,
+        ['grain', 'sweet_potato', 'wool', 'cheese', 'meat'], ['cloth', 'tools', 'bronze', 'salt', 'tea', 'almanacs'],
+        { 'prov.eh.t1_guari_benches': { cloth: 38, tools: 26, bronze: 14, tea: 12 }, s5p5j083tj: { wool: 520, cheese: 260, meat: 220 } }),
+      mkBridge('road.eh.prov_t2.umapampa', 'prov.eh.t2_hatun_puna', 'sguariumapa1', 3, 20000,
+        ['wool', 'cheese', 'meat', 'sulfur', 'wax', 'silver'], ['grain', 'almanacs', 'salt', 'cloth', 'tools', 'tea'],
+        { 'prov.eh.t2_hatun_puna': { cloth: 16, tools: 12, almanacs: 8 }, sguariumapa1: { wool: 220, cheese: 140, wax: 60 } }),
+      mkBridge('road.eh.prov_t2.guari', 'prov.eh.t2_hatun_puna', 's5p5j083tj', 3, 22000,
+        ['wool', 'cheese', 'meat', 'sulfur', 'wax', 'silver'], ['cloth', 'tools', 'bronze', 'salt', 'tea'],
+        { 'prov.eh.t2_hatun_puna': { cloth: 18, tools: 14, bronze: 8 }, s5p5j083tj: { wool: 480, sulfur: 180, wax: 65, silver: 12 } }),
+      mkBridge('road.eh.prov_t3.kallpa', 'prov.eh.t3_cloud_terraces', 'sguarikallp1', 3, 24000,
+        ['grain', 'charcoal', 'honey', 'tea', 'wool', 'iron_ore'], ['salt', 'tools', 'cloth', 'almanacs'],
+        { 'prov.eh.t3_cloud_terraces': { tools: 20, cloth: 22 }, sguarikallp1: { charcoal: 320, honey: 95, wool: 180 } }),
+      mkBridge('road.eh.prov_t3.guari', 'prov.eh.t3_cloud_terraces', 's5p5j083tj', 4, 28000,
+        ['grain', 'charcoal', 'honey', 'tea', 'wool', 'cheese'], ['cloth', 'tools', 'bronze', 'salt', 'almanacs'],
+        { 'prov.eh.t3_cloud_terraces': { cloth: 38, tools: 26, bronze: 14 }, s5p5j083tj: { charcoal: 920, honey: 145, tea: 165, wool: 500 } }),
+      mkBridge('road.eh.prov_t4.chaki', 'prov.eh.t4_chaki_escarp', 'sguarichaki1', 3, 20000,
+        ['nitre', 'grain', 'wool', 'cheese', 'meat'], ['salt', 'tools', 'cloth', 'charcoal', 'tea'],
+        { 'prov.eh.t4_chaki_escarp': { tools: 12, cloth: 12 }, sguarichaki1: { nitre: 260, wool: 90, cheese: 60 } }),
+      mkBridge('road.eh.prov_t4.guari', 'prov.eh.t4_chaki_escarp', 's5p5j083tj', 3, 20000,
+        ['nitre', 'wool', 'meat'], ['cloth', 'tools', 'bronze', 'tea'],
+        { 'prov.eh.t4_chaki_escarp': { cloth: 14, tools: 10 }, s5p5j083tj: { nitre: 220 } }),
+      mkBridge('road.eh.prov_talei.airuna', 'prov.eh.talei_steadings', 'stalei000001', 4, 24000,
+        ['cheese', 'wool', 'iron_ore', 'charcoal', 'grain', 'meat'], ['tools', 'iron', 'salt', 'cloth', 'spirits'],
+        { 'prov.eh.talei_steadings': { tools: 26, cloth: 22, iron: 16 }, stalei000001: { iron_ore: 420, charcoal: 220, wool: 180 } }),
+      mkBridge('road.eh.prov_talei.eidolon', 'prov.eh.talei_steadings', 'skz25tuq0w', 4, 26000,
+        ['cheese', 'wool', 'iron_ore', 'charcoal', 'meat'], ['salt', 'tools', 'cloth', 'kerosene', 'spirits'],
+        { 'prov.eh.talei_steadings': { cloth: 26, tools: 22, kerosene: 12 }, skz25tuq0w: { cheese: 240, wool: 220, charcoal: 180 } }),
+      mkBridge('road.link.n2.chakipunku', 'prov.sed.n2_caliche', 'sguarichaki1', 4, 26000,
+        ['salt', 'saltpeter', 'hides', 'dates'], ['grain', 'tea', 'cloth', 'honey'],
+        { sguarichaki1: { salt: 65, hides: 18 }, 'prov.sed.n2_caliche': { tea: 8, honey: 8 } }),
+      mkBridge('road.link.bowl_bedouin.eidolon', 'prov.sed.bowl_bedouin', 'skz25tuq0w', 3, 22000,
+        ['meat', 'dairy', 'wool', 'hides', 'dates', 'dragon_resin', 'beasts'], ['tools', 'cloth', 'salt', 'kerosene', 'pottery'],
+        { 'prov.sed.bowl_bedouin': { tools: 14, cloth: 16, salt: 22 }, skz25tuq0w: { meat: 45, wool: 24, dates: 28 } }),
       mkBridge('road.link.eidolon.qoripata', 'skz25tuq0w', 'sguariqorip1', 4, 22000,
         ['salt', 'tools', 'iron', 'spirits', 'kerosene'], ['silver', 'cloth', 'wool'],
         { sguariqorip1: { salt: 24, iron: 14, kerosene: 6 }, skz25tuq0w: { silver: 18, wool: 28 } }),
@@ -930,6 +1004,7 @@ var MACRO_EAST_TUNE = (function () {
 
     const classifyNode = s => {
       if (!s) return 3;
+      if (s.bulk || /^prov\.(seb|sed|eb|ea|eh|tr)\./.test(s.id)) return 3;
       if (s.people >= 5000 || strategicTier1Hubs.has(s.id)) return 1;
       if (s.people >= 1000 || yuniWayhouseSet.has(s.id) || /^(sz85a8i5js|sq80bzd7ep|sq11desertw7|sq11desertw9|sq11desertw4|slonhq0jgv|sxan7r1sln|xan\.tempest|qb\.viridian|s2o8f4p123|slfozs6c7z|swahatsham|sq11desertw6|sq11desertw1|sloomspindle01|sloomcradle01|sostrukhyuni01|seb\.scarppass|sfq3p8chah|sr72acbono)$/.test(s.id)) return 2;
       return 3;
@@ -1039,7 +1114,7 @@ var MACRO_EAST_TUNE = (function () {
     const subNodeHost = {};
     (V.settlements || []).forEach(s => {
       if (!s.people || s.faction === 'gate' || lzIds.has(s.id) || s.id === hub01Id) return;
-      if (/\.ring$|\.hamlet\.|^horns\.|^tears\.|^devisers\.|^salvagers\.|^qb\.order$|^yuni\.waita_valley$|^locus\.starfish_fields$|^mn\.estates$|\.goldanda$|\.geo$|^tg\.tuu$|^tg\.fower$|^wr\.travellers$|^dalab\.blakhed$/.test(s.id)) {
+      if (/\.ring$|\.hamlet\.|^horns\.|^tears\.|^devisers\.|^salvagers\.|^qb\.order$|^yuni\.waita_valley$|^locus\.starfish_fields$|^mn\.estates$|\.goldanda$|\.geo$|^tg\.tuu$|^tg\.fower$|^wr\.travellers$|^dalab\.blakhed$|^prov\.(seb|sed|eb|ea|eh|tr)\./.test(s.id) || s.bulk) {
         let bestH = s.parent && byId[s.parent] ? s.parent : null;
         if (!bestH) {
           let bd = 12000;
@@ -1731,6 +1806,154 @@ var MACRO_EAST_TUNE = (function () {
   };
 
   /**
+   * Summarizes live simulated commodity volumes, top exporters/importers per good, active trade routes,
+   * inter-regional trade corridors, and autarkic Lizardman Coil Allotment flows.
+   */
+  M.summarizeTradeRoutesAndGoods = function (V, S, books) {
+    const byId = {};
+    (V.settlements || []).forEach(s => { byId[s.id] = s; });
+    const primSet = new Set(M.PRIMARY_GOODS);
+    const mfgSet = new Set(M.MANUFACTURED_GOODS);
+    const lzIds = M.lizardIdSet(V);
+
+    const byGood = {};
+    const routeSummaries = [];
+    const corridorMap = {};
+
+    const trRoutes = (typeof SIM !== 'undefined' && SIM.TRADE && SIM.TRADE.routes) ? SIM.TRADE.routes : {};
+
+    (V.roads || []).forEach(rd => {
+      const tr = trRoutes[rd.id];
+      const landed = (tr && tr.landed) || {};
+      const movedByGood = {};
+      let totalMoved = 0;
+      const regsTouched = new Set();
+      const stops = Array.isArray(rd.stops) ? rd.stops : [rd.from, rd.to];
+      stops.forEach(st => { if (byId[st]) regsTouched.add(byId[st].region || 'greater_xanadu'); });
+
+      Object.keys(landed).forEach(leg => {
+        const parts = leg.split('>');
+        const sA = byId[parts[0]], sB = byId[parts[1]];
+        const rA = (sA && sA.region) || 'greater_xanadu';
+        const rB = (sB && sB.region) || 'greater_xanadu';
+        const gObj = landed[leg] || {};
+        Object.keys(gObj).forEach(g => {
+          const amt = Math.round(Number(gObj[g]) || 0);
+          if (amt <= 0 || g === 'water' || g === 'fodder') return;
+          movedByGood[g] = (movedByGood[g] || 0) + amt;
+          totalMoved += amt;
+          if (!byGood[g]) {
+            byGood[g] = {
+              good: g,
+              unit: (V.goods && V.goods[g] && V.goods[g].unit) || 'kg',
+              category: mfgSet.has(g) ? 'manufactured' : (primSet.has(g) ? 'primary' : 'other'),
+              route_landed: 0,
+              active_routes: 0
+            };
+          }
+          byGood[g].route_landed += amt;
+          if (rA !== rB) {
+            const ck = rA + ' -> ' + rB;
+            if (!corridorMap[ck]) corridorMap[ck] = { from_region: rA, to_region: rB, total_volume: 0, goods: {} };
+            corridorMap[ck].total_volume += amt;
+            corridorMap[ck].goods[g] = (corridorMap[ck].goods[g] || 0) + amt;
+          }
+        });
+      });
+
+      Object.keys(movedByGood).forEach(g => {
+        if (byGood[g]) byGood[g].active_routes++;
+      });
+
+      const topMoved = Object.entries(movedByGood)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .reduce((o, [k, v]) => { o[k] = v; return o; }, {});
+
+      const epNames = stops.map(id => (byId[id] ? byId[id].name.split(' (')[0] : id));
+      routeSummaries.push({
+        id: rd.id,
+        stops: stops,
+        label: epNames.join(' -> '),
+        regions: Array.from(regsTouched),
+        inter_regional: regsTouched.size > 1,
+        carriers: rd.carriers || 1,
+        cap: rd.cap || 0,
+        km: rd.km || 0,
+        total_moved: totalMoved,
+        goods_moved: topMoved
+      });
+    });
+
+    // Attach top exporters & importers from settlement books (excluding autarkic Coil)
+    Object.keys(V.goods || {}).forEach(g => {
+      if (g === 'water' || g === 'fodder') return;
+      const exList = [], imList = [];
+      let totalExported = 0, totalMade = 0;
+      (V.settlements || []).forEach(s => {
+        if (!s.people || lzIds.has(s.id)) return;
+        const b = (books || {})[s.id] || {};
+        const mk = Math.round((b.made && b.made[g]) || 0);
+        const ex = Math.round((b.exported && b.exported[g]) || 0);
+        const im = Math.round((b.imported && b.imported[g]) || 0);
+        if (mk > 0) totalMade += mk;
+        if (ex > 0) { totalExported += ex; exList.push([s.id, s.name.split(' (')[0], s.region || 'greater_xanadu', ex]); }
+        if (im > 0) imList.push([s.id, s.name.split(' (')[0], s.region || 'greater_xanadu', im]);
+      });
+      if (!totalExported && !(byGood[g] && byGood[g].route_landed > 0)) return;
+      if (!byGood[g]) {
+        byGood[g] = {
+          good: g,
+          unit: (V.goods && V.goods[g] && V.goods[g].unit) || 'kg',
+          category: mfgSet.has(g) ? 'manufactured' : (primSet.has(g) ? 'primary' : 'other'),
+          route_landed: 0,
+          active_routes: 0
+        };
+      }
+      exList.sort((a, b) => b[3] - a[3]);
+      imList.sort((a, b) => b[3] - a[3]);
+      byGood[g].total_made = totalMade;
+      byGood[g].total_exported = totalExported;
+      byGood[g].top_exporters = exList.slice(0, 4).map(x => ({ id: x[0], name: x[1], region: x[2], amount: x[3] }));
+      byGood[g].top_importers = imList.slice(0, 4).map(x => ({ id: x[0], name: x[1], region: x[2], amount: x[3] }));
+    });
+
+    const goodsList = Object.values(byGood).sort((a, b) => (b.total_exported || b.route_landed) - (a.total_exported || a.route_landed));
+    const activeRoutes = routeSummaries.filter(r => r.total_moved > 0).sort((a, b) => b.total_moved - a.total_moved);
+    const interCorridors = Object.values(corridorMap)
+      .map(c => ({
+        from_region: c.from_region,
+        to_region: c.to_region,
+        total_volume: c.total_volume,
+        top_goods: Object.entries(c.goods).sort((a, b) => b[1] - a[1]).slice(0, 8).reduce((o, [k, v]) => { o[k] = v; return o; }, {})
+      }))
+      .sort((a, b) => b.total_volume - a.total_volume);
+
+    const allotLoads = (S && S.allot && Array.isArray(S.allot.loads)) ? S.allot.loads : [];
+    const coilByGood = {};
+    allotLoads.forEach(ld => {
+      const g = ld.good || 'unknown';
+      coilByGood[g] = Math.round((coilByGood[g] || 0) + (Number(ld.n || ld.amount || 0)));
+    });
+
+    return {
+      total_commercial_routes_defined: routeSummaries.length,
+      active_commercial_routes: activeRoutes.length,
+      traded_commodity_count: goodsList.length,
+      commodities: goodsList,
+      inter_regional_corridors: interCorridors,
+      top_routes: activeRoutes.slice(0, 60),
+      all_active_routes: activeRoutes,
+      lizardman_coil_allotment: {
+        commercial_roads: 0,
+        coin_used: 0,
+        total_loads: allotLoads.length,
+        goods_allotted: coilByGood
+      }
+    };
+  };
+
+  /**
    * Produces the comprehensive NaN-free JSON export for `godot/data/sim/macro_east_trade_and_highways.json`.
    */
   M.exportGodot = function (V, runRes) {
@@ -1740,6 +1963,7 @@ var MACRO_EAST_TUNE = (function () {
     const hwy = runRes.highways || M.buildHighwayNetwork(V);
     const anc = runRes.ancient || M.buildAncientTransit();
     const comp = M.analyzeComparativeAdvantage(V, books);
+    const tradeFlows = M.summarizeTradeRoutesAndGoods(V, runRes.S, books);
     const lzIds = M.lizardIdSet(V);
 
     const cleanNum = v => {
@@ -1835,6 +2059,7 @@ var MACRO_EAST_TUNE = (function () {
         problem_count: Array.isArray(ledger.problems) ? ledger.problems.length : 0
       },
       comparative_advantage: comp,
+      trade_flows: tradeFlows,
       nomad_tribes: V.nomadRegistry || [],
       outlaw_bands: V.outlawRegistry || [],
       modern_highways: hwy,

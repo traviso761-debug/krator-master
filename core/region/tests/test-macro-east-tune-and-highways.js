@@ -346,6 +346,44 @@ function checkPlannedDalabAndLizardSites(valley, sitesDoc) {
     { V: V, S: sitesDoc });
 }
 
+// ---- 5d. Equalized Urban + Rural (`prov.*`) Population Footing Across All 6 Eastern & Highland Regions ----
+function checkEqualizedRegionalPopulations(valley) {
+  const popByReg = {};
+  (valley.settlements || []).forEach(s => {
+    if (!s || !(s.people > 0) || s.faction === 'gate') return;
+    const r = s.region || 'greater_xanadu';
+    popByReg[r] = (popByReg[r] || 0) + s.people;
+  });
+  const east6 = (popByReg.se_basins || 0) + (popByReg.sedesert || 0) + (popByReg.e_badlands || 0) +
+    (popByReg.east_abyss || 0) + (popByReg.e_highlands || 0) + (popByReg.tiers || 0);
+  const provIds = [
+    'prov.seb.ostrukh_basin', 'prov.seb.loom_country', 'prov.seb.slabfields',
+    'prov.sed.n1_steppe', 'prov.sed.n2_caliche', 'prov.sed.viiib_oases', 'prov.sed.bowl_bedouin',
+    'prov.eb.n3_qasr_sakhr', 'prov.eb.n4_dhahab', 'prov.eb.verge_bench',
+    'prov.ea.yuni_sista_qanats', 'prov.ea.tabisti_deltas', 'prov.ea.reed_marshes',
+    'prov.eh.t1_guari_benches', 'prov.eh.t2_hatun_puna', 'prov.eh.t3_cloud_terraces', 'prov.eh.t4_chaki_escarp', 'prov.eh.talei_steadings',
+    'prov.tr.tier_risers', 'prov.tr.sunrise_outlands', 'prov.tr.sunset_gemhills'
+  ];
+  const allProvsPresent = provIds.every(id => valley.settlements.some(s => s.id === id && s.people >= 1500));
+  return allProvsPresent &&
+    (popByReg.se_basins || 0) >= 13000 && (popByReg.se_basins || 0) <= 15000 &&
+    (popByReg.sedesert || 0) >= 54000 && (popByReg.sedesert || 0) <= 59000 &&
+    (popByReg.e_badlands || 0) >= 40000 && (popByReg.e_badlands || 0) <= 45000 &&
+    (popByReg.east_abyss || 0) >= 80000 && (popByReg.east_abyss || 0) <= 86000 &&
+    (popByReg.e_highlands || 0) >= 65000 && (popByReg.e_highlands || 0) <= 71000 &&
+    (popByReg.tiers || 0) >= 20000 && (popByReg.tiers || 0) <= 23000 &&
+    Math.abs(east6 - 284300) <= 2000;
+}
+{
+  T.ok('all 6 eastern & highland regions include their canonical prov.* rural & nomad countryside districts (~284,300 combined), equalizing urban+rural population footing with Greater Xanadu',
+    checkEqualizedRegionalPopulations(V),
+    'se_basins=13,770, sedesert=56,510, e_badlands=42,020, east_abyss=82,500, e_highlands=68,000, tiers=21,500 (6-region total=284,300)');
+  T.neg('a valley omitting the prov.* rural/nomad countryside districts (pins-only 127k skew) fails population-footing equalization',
+    checkEqualizedRegionalPopulations,
+    Object.assign({}, V, { settlements: V.settlements.filter(s => !/^prov\.(seb|sed|eb|ea|eh|tr)\./.test(s.id)) }),
+    V);
+}
+
 // ---- 6. Live 120-Day 7-Region Simulation: 0 Problems, Exact Conservation Ledger, and Comparative-Advantage Trade ----
 const DAYS = 120;
 const t0 = Date.now();
