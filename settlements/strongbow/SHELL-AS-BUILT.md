@@ -29,7 +29,8 @@ Everything below was measured on the mount's own colliders, without the open wor
 ## 3. The drums
 
 Hollow, each one room high, with no floors of their own: 6.1 and 6.0 are 20.8 m high, 5.1 and 5.0 17.3, those above 16.6; inner radius 24.4 to 24.9. `sb_rooms.gd` puts 22 storeys into the lowest four (6, 6, 5, 5, of 24 equal
-rooms each). Above them nothing has a floor: the burned run (4.1, 4.0) and the outcasts' drums (3.1, 3.0) are empty tubes.
+rooms each). Above them nothing has a floor: the burned run (4.1, 4.0) and the outcasts' drums (3.1, 3.0) are empty tubes. The two burned drums are closed below and above, and to each other: no hole in any floor or lid of theirs
+(`--map=-70,48,2,120,207,6;-70,48,2,120,180,6`). The page's plan has a stair between them and a sealed one from T2 into the lower.
 
 ## 4. T1 and T2
 

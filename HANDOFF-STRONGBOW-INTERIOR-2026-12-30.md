@@ -4,10 +4,10 @@ The owner wants the inside of **Strongbow, the arcology that stands in the open 
 and to work out. Not in the Sanctum's style. Its people left Strongbow, their descendants fled back into it, and since then a few levels have been moved into again and done up in the Sultanate's taste. **The rest is a ruin, and the player
 may go into it for loot.** One of the lived-in levels is to hold **a guildhouse of the Rare Devisers**.
 
-This paper is for whoever builds that, from a cold start. Nothing of the new inside is built. What there is: today's inside (section 4), this plan with one drawing, the shell measured, and two small tools.
+This paper is for whoever builds that, from a cold start. Nothing of the new inside is built. What there is: today's inside (section 4), this plan with two drawings, the shell measured, and two small tools.
 
-- **Branch:** `claude/sweet-hypatia-i1m6hs`: `main` of 2026-12-30 (`73d5593ae`) plus this paper, `settlements/strongbow/SHELL-AS-BUILT.md`, the drawing `settlements/strongbow/floors/T3-devisers.svg`, `godot/strongbow/tools/`, `settlements/strongbow/light_lines.js`
-  and pointers to them. No pull request.
+- **Branch:** `claude/sweet-hypatia-i1m6hs`: `main` of 2026-12-30 (`73d5593ae`) plus this paper, `settlements/strongbow/SHELL-AS-BUILT.md`, the drawings `levels.svg` and `T3-devisers.svg` in `settlements/strongbow/floors/`, `godot/strongbow/tools/`,
+  `settlements/strongbow/light_lines.js` and pointers to them. No pull request: **on `main` there is none of it.** The first commands of section 16 start your branch from this one.
 - **How sure a sentence is.** *[the owner, date]* is a ruling. *Measured* came out of a run named here or in `SHELL-AS-BUILT.md`. *Reckoned* is arithmetic on measured numbers. *Proposed* is this paper's idea, and the owner or you may change it. Everything else was read in the file named.
 - **Which Strongbow a number describes.** The older papers describe the retired web page, in its own metres. The open world's Strongbow is 0.6919 of that. **Metres here are the open world's unless "page" stands beside them.**
 - **You may do better than sections 5 to 8.** They are there so that nobody starts from an empty page. The rulings (section 2), what was measured, and what must stay (section 17) are not up for that.
@@ -111,7 +111,7 @@ It hangs before a cliff 623 m high, in a bay the Ancients cut into the rock. Hei
 | 79 to 116 | Drums 5.1 and 5.0 | Xanadu's |
 | 118 | **T2** | Xanadu's |
 | 122 to 157 | Drums 4.1 and 4.0: **the burned run**, sealed | nobody's |
-| 159 | **T3**, the highest level the Sultanate lives on | Xanadu's, half of it |
+| 159 | **T3**, the highest terrace the Sultanate lives on | Xanadu's, half of it |
 | 163 to 201 | Drums 3.1 and 3.0, and T4 | **the outcasts'**, beyond the Sultan's law |
 | 205 to 295 | Two drums, T5, three drums, and the break: the Spine's head has come down | the salvagers' faces, then nobody's |
 | 104, 187, 270 | **The galleries**, cut along the cliff's face on both sides of the Spine | the older plan has homes in two of them; here all six are ruin |
@@ -142,7 +142,7 @@ All *measured*; the rest is in `SHELL-AS-BUILT.md`. What a page's paper says of 
 1. **The great stair ends in the air**, 4.1 m under the first drum, and that drum's floor is closed. Nothing but lift L1 joins the lobby to the storeys above.
 2. **Only the lowest four drums have storeys.** The burned run and the outcasts' drums are empty tubes.
 3. **T2 has a hole**: a crescent up to 9.1 m wide between its court and its ring, on the rock's side. It is 102 m down to the roof of the foot's back block, and nothing stops a visitor.
-4. **T3's court lies 3.2 m lower than its ring: it is the lid of the burned drum.** A closed, leaning tube stands in its middle, and the outcasts' lowest drum hangs over 60 % of it.
+4. **T3's court lies 3.2 m lower than its ring: it is the lid of the burned drum.** A closed, leaning tube stands in its middle, and the outcasts' lowest drum covers 61 % of it.
 5. **Under the ring of every terrace lies a hollow nobody uses.** At T3 it is 3.1 m high at the court's level and opens on the court: a second storey for the asking.
 6. **Of the terminus hall 80 m of 185 stand**, open at the northern end to the sky and the wreck.
 7. **There are no vaults under the podium.** The paper has them; the open world's ground is filled to the floor.
@@ -210,7 +210,7 @@ on stairs. I had never thought about it as work." "Hinges. I stopped counting at
 ## 6. The levels people live in
 
 **Which** (*proposed*): the foot; **nine of the lower Spine's 22 storeys**, those where a cage stops or a stair arrives and their neighbours (three in drum 6.1, two each in 6.0, 5.1 and 5.0); the gardens of T1 and T2; the western half of T3's ring; the landings of the wall lifts; the lip. Between them it is dark, and the cage goes past dark storeys without stopping. From the plain at night: a few lit bands,
-one above the other, in a black cliff.
+one above the other, in a black cliff. The drawing: `settlements/strongbow/floors/levels.svg`, the whole building from the plain, with what is lived in and the ruin's eight places.
 
 That is 216 rooms in the drums instead of 528. At three or four to a room it is 650 to 860 people where the older plan has 1,750 (*reckoned*). The total of about 7,000 in and around Strongbow stays: the others live in the town below and the country round it. `CENSUS.md` keeps its trades; its homes move down the hill.
 
@@ -287,7 +287,7 @@ Thirty wedges of 12 degrees; wedge *i* stands at 0.66 + 12 *i* degrees, so 90, b
 
 - **The cellar** lies in the bowl under wedges 7 to 9. Its inner wall is the burned drum's own. In it is a hole, walled up again in new courses, as wide as the thing in the Hall, with a low door left in it. From the cellar a shaft 2.6 m wide goes up through the members' hall to the lid the vessel stands on. The cook sends the carrier down for a sack of beans.
 - **Behind the door, the burned run**: burnt galleries round a well 33 m across and 16.6 m deep, fallen in; and in the middle of the well **one white stack of six floors, six metres across, that did not burn.** On its top a clean floor, a table with one washed cup upside down, and a round mark where something stood. From the hole new planks lead over to it, neat and swept. From the other side comes the old
-  stair out of the leaning tube, barred above, its dust unbroken.
+  stair out of the leaning tube, barred above, its dust unbroken. **Under this drum lies a second one as large**, where the fire was fed. In the shell the floor between them is closed (*measured*), as is every floor and lid of the run, so the hole in it is yours to cut. No planks lead there (section 8, place 6).
 - **In the ash, hinges, always in pairs, by the hundred.** They burned their doors. A jar has burst, and the beans in it are black and white, like the cook's.
 - **The register, if one has read it before,** says of nine years ago: the vessel, "from the faces above"; "hinges, iron, passed to the Salvagers as scrap"; "one cup: entered, struck out, put back". The hinges hang again, black from the fire, on new doors in the drums.
 - **Why the house keeps quiet:** its licence is for the Ancients' relics. If this became known as the people's own first refuge, it would fall to the temple. *And what no text says:* they are doing their best to thaw the thing that once held the stair, in years when the raids come nearer again.
@@ -338,11 +338,12 @@ None of the four says anything about the others. **What the vessel is stays unan
 | 3 | The two burned storeys of the south block | a boarded stair out of the workshops | soot, weak floors | the Salvagers' own lost stock, and why they do not mention it |
 | 4 | The face galleries beside the Spine | the bridge from T3 to the empty gallery; a gap | wind, a long fall | instruments that looked out over the plain |
 | 5 | The vaults under the podium | a hatch in the Cistern Pavilion; a pump somebody has to keep going. Still to be dug: section 18, 8 | dark water to the chest | sealed stores: the paper's one untouched place (`core/region/RELICS-SCOPE.md`) |
-| **6** | **The burned run** | the Devisers' door in the cellar, or the seal on the old stair | bad air, galleries that hang | section 7. Little to carry off, and the one place that explains the rest |
+| **6** | **The burned run**, two drums | *above:* the Devisers' door in the cellar, or the seal on the old stair. *Below:* from the white stack down a rope, through a hole the fire left in the floor | bad air; galleries that hang; below, a floor that bears you and not what you carry | *above:* little to carry off, and the one place that explains the rest (section 7). ***Below:* the best find of the first draft**: what the refuge had brought out of Gihon and could not get any higher, a town's silver and bronze, under the fallen galleries |
 | 7 | The upper Spine beyond the outcasts, up to the break | the Salvagers' lift L3 with a permit, or the outcasts' basket without | leaning floors, height | what the Salvagers have not reached |
 | 8 | The tower's hundred sealed storeys | the Order's seal | the Order | the greatest prize. The older plan forbids a way in: section 18 |
 
-**The first draft has 1, two or three storeys of 2, and 6.** Each of the others gets a door, a lamp that is out, or a voice that says why not, so that one knows where one has not been.
+**The first draft has 1, two or three storeys of 2, and 6 with both its drums.** So the owner's rule is there once, whole: from the last lamp, past everything that can go wrong, to the best there is. That find is the heaviest, and nobody on the way out with it is neutral: the Devisers would rather it had never been found, the temple would claim it, the outcasts let down a rope. Each of the other places
+gets a door, a lamp that is out, or a voice that says why not, so that one knows where one has not been.
 
 ### What the project has for it
 
@@ -368,7 +369,7 @@ node settlements/strongbow/light_lines.js                                       
 godot --headless --path godot res://strongbow/tools/stand_in_cliff.tscn -- --sun                  # the sun before the face, hour by hour
 ```
 
-**The face looks west.** At the equinox the front is in shade until about a quarter to one; the late sun stands nearly square before it. The plateau has the sun from its rising. With the high sun (day 90) it comes round about 13 h and stands square before the face at 18 h; with the low sun (day 273) it never gets over 5 degrees. The table was made with Strongbow's own place on the map and a stand-in's
+**The face looks west.** At the equinox the front is in shade until about a quarter to one; the late sun stands nearly square before it. The plateau has the sun from its rising. With the high sun (day 90) it comes round at about half past twelve and stands square before the face at 18 h; with the low sun (day 273) it never gets over 5 degrees. The table was made with Strongbow's own place on the map and a stand-in's
 air pressure: **read it again in the open world before you build a room on one hour.** From about ten to eleven at the equinox the sun is near the giant (the Dark on other sites): check it here before a text says so.
 
 **The Ancients lit their tower with mirrors on the lip, and most are done for.** Of 370, 108 stand as they were set, 103 are askew, 159 have fallen. None of those standing sees past the plateau's edge to anything below 863 page metres over the foot: they light the top of the tower, where the Order lives, and nothing of Xanadu's.
@@ -436,7 +437,7 @@ What is different at Strongbow:
 
 ## 12. Where to start from
 
-**From `main` on the day you start.** Since 2026-12-29 it has the Black Ninth's monastery, and with it what a second building needs to stand on the Sanctum's host. Look whether the other three have followed: `git merge-base --is-ancestor <tip> origin/main && echo merged`. On 2026-12-30 they had not.
+**From this paper's branch, with `main` of the day you start merged into it** (section 16): the paper, the measured shell and the stand-in cliff are on no other. Since 2026-12-29 `main` has the Black Ninth's monastery, and with it what a second building needs to stand on the Sanctum's host. Look whether the other three have followed: `git merge-base --is-ancestor <tip> origin/main && echo merged`. On 2026-12-30 they had not.
 
 | Branch | What | Tip seen | Files in conflict with `main` (`73d5593ae`) |
 |---|---|---|---|
@@ -447,7 +448,9 @@ What is different at Strongbow:
 `git merge-tree --write-tree --name-only origin/main <tip>` tries a merge without touching a file and names what is in conflict.
 
 - **The host takes a second building by seams.** `godot/sanctum.gd` asks for its plan, builders, order, zone, touch, sound, map and names (`its_plan`, `its_builders` ...), and `godot/black_ninth.gd` sets them in `_init()`: that is the pattern. Where a seam is missing, add one that leaves the houses standing as they were, and run their tests.
-- *Proposed:* work from `main`; bring the Citadel's four mount files over with their test, and take the fold's delve files and its 15 lines in `xa_strongbow_mount.gd` by hand. **Ask the owner first which of them goes to `main` when**: a merge done there saves you all of this.
+- **Where your files go** (*proposed*): a scene of its own on that host, `godot/strongbow_inside.gd` and `.tscn`, and its zones in `godot/strongbow/inside/`, with a prefix of their own (`sb_` is today's inside). The first zones are drawn there, with the arcology's shell put up round them as `stand_in_cliff.gd` does it (both scenes extend `godot/xanadu/xa_scene_base.gd`),
+  so that one sees at once what the shell leaves free. The same zones go into the mount afterwards.
+- *Proposed:* bring the Citadel's four mount files over with their test, and take the fold's delve files and its 15 lines in `xa_strongbow_mount.gd` by hand. **Ask the owner first which of them goes to `main` when**: a merge done there saves you all of this.
 - **After any merge, look at every script that extends another.** What the parent lost goes missing in the child without a conflict; what it gained the child gets, wanted or not (skill `godot-worldbuilding`, pitfall 68).
 - **Do not move the shared kit** to `godot/krator/interior/` yet, although two houses use it: `TODO.md` wants that done when no branch is open on those files, and two are.
 
@@ -461,7 +464,7 @@ The steps are the skill's; here is what each means at Strongbow, and when it is 
 | **1** | **The questions of section 18**, with your defaults, in one message | the owner has answered, or has been told the defaults and has not objected |
 | **2** | **Arithmetic before walls** (skill 1): on `node settlements/strongbow/layout_dump.js`, after `godot/sanctum/tools/audit_plan.py`: which levels are lived in, beds against the census, people and kilos an hour for each lift stage, minutes from the lobby to the lip, hours of sun on each front; for each delve what it costs to go in and what comes out | each number holds, or a revision stands beside it |
 | **3** | **The plan as data** (skill 3), in page metres, on the measured shell, with an `audit()`: no room through the shell, none in another, none that cannot be reached or left, nobody in Xanadu above T3, a lamp at every border of the ruin; the delves as `KDELVE` records with that module's own audit | no fault, headless |
-| **4** | **Two zones to the end: T3 with the Devisers' house, and the burned run under it.** The brightest room and the darkest, one wall apart, and what the owner asked for by name. All the technical risk is in them, the first floor that goes by weight included | both looked at by day, at dusk, at night, and walked |
+| **4** | **Two zones to the end: T3 with the Devisers' house, and the burned run under it**, the upper drum, then the lower. The brightest room and the darkest, one wall apart, and what the owner asked for by name. All the technical risk is in them, the first floor that goes by weight included | both looked at by day, at dusk, at night, and walked |
 | **5** | **Those two in the mount, turned** (section 11), with the lent eye, behind the switch | the Citadel's list passes for Strongbow on the stand-in cliff; the old rooms still come back with the switch |
 | **6** | **The residents' plan** (skill 5): `godot/tests/sim/adapters/strongbow.gd` (yours to write) for `godot/tests/sim/town_audit.gd`; people drawn near the eye from the first day | the town audit passes; the capstans turn because somebody walks |
 | **7** | **The lobby** with its stair, then the terminus hall and **the easy delve behind it**; the lit storeys and two or three dark ones; T1 and T2; the capstan rooms and the lip; the governor's wing; the Salvagers' yard | each has the image and the light section 6 gives it, or a better one, and no fault behind it |
@@ -525,8 +528,12 @@ one round of cures makes new faults; whatever is lit, alone and symmetrical is r
 Every Godot run goes through a lane, always with a description, never inside `timeout`. In PowerShell the two bare `--` are quoted: `'--'`. On a machine without a graphics card put `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json KRATOR_VRAM=none` and `xvfb-run -a -s "-screen 0 1280x720x24"` before a windowed run, add `--rendering-driver vulkan`, and say in your report that the pictures are software-rendered.
 
 ```bash
-# a checkout with 4 GB of the 23: the material library, the arcology's export, furniture, stations, goods, bodies; then the ruin's props (0.2 GB)
-GIT_LFS_SKIP_SMUDGE=1 git worktree add -b <your branch> ../krator-strongbow origin/main && cd ../krator-strongbow
+# your branch: from this paper's, because main has neither it nor the stand-in cliff; then what main has gained since 73d5593ae (commit with tools/commit.py)
+git fetch origin main claude/sweet-hypatia-i1m6hs
+GIT_LFS_SKIP_SMUDGE=1 git worktree add -b <your branch> ../krator-strongbow origin/claude/sweet-hypatia-i1m6hs && cd ../krator-strongbow
+GIT_LFS_SKIP_SMUDGE=1 git merge --no-commit origin/main
+
+# 4 GB of the 23: the material library, the arcology's export, furniture, stations, goods, bodies; then the ruin's props (0.2 GB)
 git lfs pull --include="core/materials/library/**,core/materials/patterns/**,godot/data/world-oidong-highrift/places/sfgtxw10kr-arcology/**,godot/data/xanadu/**,godot/data/vehicles/catalog-props*,godot/data/stations/xanadu*/**,godot/data/stations/glaziers/**,godot/data/props/trade/**,godot/data/characters/**"
 git lfs pull --include="godot/data/props/ruins/**,godot/data/props/world/ruins_delve_setpieces_kit.glb,godot/data/stations/ruins_delve/**,godot/data/vehicles/mechs.glb,godot/data/kyrene-fall/tex/**"
 python3 tools/harness.py lock --desc "strongbow: import" --lane auto --stall 60 -- godot --headless --path godot --import
@@ -555,7 +562,8 @@ node settlements/strongbow/light_lines.js -34 239 132        # can a mirror on t
 node settlements/strongbow/test-census.js
 node core/delve/test-delve.js
 
-# in the open world, where the land is baked
+# in the open world, where the land is baked: to go there, and its test
+python3 tools/harness.py lock --desc "strongbow: the open world" --lane rtx --stall 60 -- godot --path godot res://xanadu_open.tscn -- --drawn --start=strongbow
 python3 tools/harness.py lock --desc "strongbow: the open world's test" --lane auto --stall 60 -- godot --headless --path godot --script res://tests/xanadu_strongbow_test.gd -- --drawn --no-grass --no-flora
 ```
 
@@ -577,7 +585,7 @@ Each with the default to build if there is no answer.
 
 1. **How much is lived in.** *Default: the foot, nine of the 22 storeys in the drums, T1, T2, the western half of T3, the lifts' landings and the lip. About 2,100 to 2,300 of the Sultan's people live inside instead of the plan's 3,200 (reckoned), the rest of the 7,000 below.*
 2. **May the rulings of 2026-12-30 go into `LORE.md`**, in section 3's words? *Default: they stand in `settlements/strongbow/PLAN.md`, section 10, until you say so.*
-3. **The burned run was set alight by the refuge** to hold the stair, and one stayed behind. *Default: the house shows it, nobody says it.*
+3. **The burned run was set alight by the refuge** to hold the stair, one stayed behind, and what they could not carry higher lies at the bottom of it: the first draft's best find. *Default: the house shows it, nobody says it.*
 4. **The Devisers' house on T3, about 40 people**, the census's 40 clerks and licence keepers. *Default: yes; no row in the economy (`T.devisers.houses`) until you want one, because it moves its numbers.*
 5. **The thing in their hall that will not thaw.** *Default: it stands there, and nothing anywhere explains it.*
 6. **Nine mirrors on the brink and a glass dome on T3**: small changes to the outside. *Default: both, and nothing else outside.*

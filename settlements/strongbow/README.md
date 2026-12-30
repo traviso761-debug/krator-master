@@ -23,7 +23,7 @@ the hand-off for whoever does it. Its metres are the open world's; the older pap
 | `src/8ax0-sb-reclaim.js` | the page's drawing of the reclamation (the lifts, bridges, rope ways, the bazaar, the balloon, the post at the lip; stand-ins for the foot's four scrap buildings where the kit is not on the page) |
 | `src/8ax2-sb-cutaway.js` | the cutaway (the c key, the button, the views "Cutaway — the Spine / the tower / the foot"): the column cut on its axis by a KHOOK layer, a slab for every storey coloured by who holds it, and a legend of the people each holder houses |
 | `src/8ax1-sb-town.js` | the page's drawing of the town and the foot's four scrap buildings (the serai, the plaza's gate, shrine and pavilion) with the scrap Xanadu set (`XAK`) |
-| `floors/`, `AREAS.md` | the sheets and the area, drawn by `strongbow_blueprint.py`; `floors/T3-devisers.svg` belongs to the hand-off: the Devisers' house on T3, a section and a plan |
+| `floors/`, `AREAS.md` | the sheets and the area, drawn by `strongbow_blueprint.py`; two belong to the hand-off: `floors/levels.svg`, the whole building from the plain (who lives where, the ruin's eight places), and `floors/T3-devisers.svg`, the Devisers' house on T3, a section and a plan |
 | `SHELL-AS-BUILT.md` | the open world's shell, measured (2026-12-30): what really stands of the drums, terraces, stairs and holes, and where the page's plan differs |
 | `light_lines.js` | which of the lip's mirrors still stand, and from where on the edge a mirror would light a place below |
 | `godot/strongbow/tools/` | the open world's Strongbow before a stand-in cliff, without the land: to walk in, to take pictures (`views_today.json`), to measure |
