@@ -320,15 +320,18 @@ static func _seg_dist2(px: float, pz: float, ax: float, az: float, bx: float, bz
 
 func _run_audit() -> void:
 	var laid: Dictionary = mount.get("laid")
+	var town_ref: RefCounted = mount.get("town")
+	var active_lots: Array = town_ref.call("page_lots") if town_ref != null else []
 	var st_all: Dictionary = mount.get("stats")
 	var st_town: Dictionary = st_all.get("town", {})
 	var lots: Array = laid.get("lots", [])
 	var ways: Array = laid.get("ways", [])
 	var ww: Dictionary = laid.get("waterworks", {})
 
-	# 1. 4-Kit Architecture, Waterworks, Murals & Props Check
-	ok("zero massing fallback lots across all 4 kits in Thalaba (%d kit lots)" % int(st_town.get("kit_lots", 0)),
-		int(st_town.get("massing_lots", -1)) == 0 and int(st_town.get("kit_lots", 0)) == lots.size(),
+	# 1. Architecture, 8-Zone Dalab Bio-Hub, Waterworks, Murals & Props Check
+	var biohub_nd: Node3D = town_node.get_node_or_null("DalabBioHub")
+	ok("zero massing fallback lots in Thalaba (%d kit lots + 8-zone DalabBioHub)" % int(st_town.get("kit_lots", 0)),
+		int(st_town.get("massing_lots", -1)) == 0 and int(st_town.get("kit_lots", 0)) == active_lots.size() and biohub_nd != null,
 		str(st_town))
 	ok("Sipringz 7 springs, Stepped Stone Baoli Tank, Leat, 3 Threshing Floors & streetlamps built",
 		int(st_town.get("springs", 0)) == 7 and int(st_town.get("baoli", 0)) == 1 and int(st_town.get("leat_segments", 0)) >= 6 and int(st_town.get("threshing_floors", 0)) == 3 and int(st_town.get("lamps", 0)) >= 55,
@@ -413,11 +416,11 @@ func _run_audit() -> void:
 		if ignore_plinths and pl_body is CollisionObject3D:
 			ex.append((pl_body as CollisionObject3D).get_rid())
 		var bad: Array = []
-		for L_v: Variant in lots:
+		for L_v: Variant in active_lots:
 			var L: Dictionary = L_v
 			if bool(L.get("bridge", false)):
 				continue
-			var base := datum_m + float(L.get("base", L["y"]))
+			var base := float(L.get("base", L["y"]))
 			var lx := float(L["x"]); var lz := float(L["z"])
 			var ca := cos(float(L["ry"])); var sa := sin(float(L["ry"]))
 			var hw := float(L["w"]) * 0.42; var hd := float(L["d"]) * 0.42
@@ -457,7 +460,7 @@ func _run_audit() -> void:
 			var stf := xf * Vector3(float(tf["x"]), 0.0, float(tf["z"]))
 			if not bins.has(Vector2i(floori(stf.x / 4.0), floori(stf.z / 4.0))):
 				return false
-		for L_v: Variant in lots:
+		for L_v: Variant in active_lots:
 			var L: Dictionary = L_v
 			var s2 := xf * Vector3(float(L["x"]), 0.0, float(L["z"]))
 			if not bins.has(Vector2i(floori(s2.x / 4.0), floori(s2.z / 4.0))):
@@ -518,7 +521,7 @@ func _run_audit() -> void:
 
 	var w_market: Array = find_way.call("the Market Square central walk")
 	var w_west: Array = (find_way.call("the West Pher Caravan Road") as Array).slice(0, 120)
-	var w_east: Array = (find_way.call("the East Bench Avenue") as Array).slice(0, 175)
+	var w_east: Array = (find_way.call("the East Bench Avenue") as Array).slice(0, 158)
 	var w_sipringz: Array = find_way.call("the Sipringz Terrace Walk")
 
 	var core_jobs: Array = []

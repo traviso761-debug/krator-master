@@ -1584,7 +1584,7 @@ func _nearest_mounted_sim() -> Node:
 	var cp := cam.global_position
 	var best: Node = null
 	var bd := 6500.0
-	for m_v: Variant in [erehwon_mount, gihon_mount, qiblai_mount, lightwall_mount, tuatara_mount, komodo_mount]:
+	for m_v: Variant in [erehwon_mount, gihon_mount, qiblai_mount, lightwall_mount, thalaba_mount, tuatara_mount, komodo_mount]:
 		if m_v == null:
 			continue
 		var m := m_v as RefCounted
@@ -1929,7 +1929,7 @@ func _process(dt: float) -> void:
 		# busy while a town builds on its worker or is still being added over frames (its staged add: a half-added town waits for no one)
 		var lt_busy := lake_towns != null and bool(lake_towns.call("is_busy"))
 		var ph_busy := pher_mount != null and int(pher_mount.get("_task")) >= 0
-		var tb_busy := thalaba_mount != null and int(thalaba_mount.get("_task")) >= 0
+		var tb_busy := thalaba_mount != null and bool(thalaba_mount.call("is_busy"))
 		var er_busy := erehwon_mount != null and bool(erehwon_mount.call("is_busy"))
 		var ci_busy := caves_of_ice_mount != null and int(caves_of_ice_mount.get("_task")) >= 0
 		var ss_busy := south_sites_mount != null and int(south_sites_mount.get("_task")) >= 0
@@ -1975,7 +1975,7 @@ func _process(dt: float) -> void:
 			ph_busy = int(pher_mount.get("_task")) >= 0
 		if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			thalaba_mount.call("update", cam.global_position)
-			tb_busy = int(thalaba_mount.get("_task")) >= 0
+			tb_busy = bool(thalaba_mount.call("is_busy"))
 		if viridian_mount != null and bool(viridian_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			viridian_mount.call("update", cam.global_position)
 		if twins_tubes_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
@@ -2006,6 +2006,8 @@ func _process(dt: float) -> void:
 		komodo_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if lower_villages_mount != null:
 		lower_villages_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if thalaba_mount != null:
+		thalaba_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if longsong_mount != null:
 		longsong_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position,
 			KInteriorsLight.sun_up(sky.sun))
@@ -2049,7 +2051,7 @@ func _process(dt: float) -> void:
 
 
 func _any_mounted_crowd_dressing() -> bool:
-	for m_v: Variant in [erehwon_mount, gihon_mount, qiblai_mount, lightwall_mount, strongbow, tuatara_mount, komodo_mount]:
+	for m_v: Variant in [erehwon_mount, gihon_mount, qiblai_mount, lightwall_mount, thalaba_mount, strongbow, tuatara_mount, komodo_mount]:
 		if m_v == null:
 			continue
 		var cr := (m_v as Object).get("crowd") as Node3D
@@ -2255,11 +2257,12 @@ func _next_batch_job() -> void:
 			pher_mount.call("mount_now")
 		if bool(j.get("thalaba_frame", false)) and thalaba_mount != null:
 			var tx: Transform3D = thalaba_mount.get("xf")
-			for key_t: String in ["eye", "at"]:
+			for key_t: String in ["eye", "at", "eye_agl", "at_agl"]:
 				if j.has(key_t):
 					var qt: Array = j[key_t]
-					var st3: Vector3 = tx * Vector3(float(qt[0]), float(qt[1]), float(qt[2]))
-					j[key_t] = [st3.x, st3.y, st3.z]
+					var agl_t: bool = key_t.ends_with("_agl")
+					var st3: Vector3 = tx * Vector3(float(qt[0]), 0.0 if agl_t else float(qt[1]), float(qt[2]))
+					j[key_t] = [st3.x, float(qt[1]) if agl_t else st3.y, st3.z]
 			if j.has("walk_pos"):
 				var wt2: Array = j["walk_pos"]
 				var st2: Vector3 = tx * Vector3(float(wt2[0]), 0.0, float(wt2[1]))
@@ -2936,6 +2939,8 @@ func _under_ground_ok(p: Vector3) -> bool:
 	if strongbow != null and bool(strongbow.call("room_at", p)):
 		return true
 	if longsong_mount != null and bool(longsong_mount.call("contains_point", p)):
+		return true
+	if thalaba_mount != null and bool(thalaba_mount.call("contains_underground", p)):
 		return true
 	if walk_mode and walker != null and walker.is_on_floor() and p.y > height_at(p.x, p.z) - 8.5:
 		return true

@@ -40,6 +40,9 @@ const TOWN_WORKS_FILES := [
 	"res://lizardmen/lz_town_sim.gd",
 	"res://xanadu/xa_lower_lake_works.gd",
 	"res://xanadu/xa_lower_lake_sim.gd",
+	"res://thalaba_dalab/td_works.gd",
+	"res://thalaba_dalab/td_sim_layer.gd",
+	"res://xanadu/xa_placed_thalaba_sim.gd",
 ]
 
 var passed := 0
@@ -434,6 +437,38 @@ func _lower_lake(reg: RefCounted) -> void:
 		not (lac_gu["refused"] as Array).is_empty(), str(lac_gu["refused"]))
 
 
+## Thalaba & the Dalab Trade Mission Bio-Hub (thalaba_dalab/td_works.gd LINES — dual-polity `xanadu` + `dalab`):
+## Salphar sulfur calcaroni, threshing floors, spring orchards, Rare Devisers' instruments hall & bakehouses pass `xanadu`'s gate,
+## while the East Bench Dalab Bio-Hub's `biogel` -> `inferior-biogel`, `genecraft`, `poultice` -> `medicine` & `herbs` pass `dalab`'s gate
+func _thalaba_dalab(reg: RefCounted) -> void:
+	var w: Dictionary = (load("res://thalaba_dalab/td_works.gd") as GDScript).get_script_constant_map()
+	var at_xa := {"region": w["POLITY"], "techs": reg.call("techs", w["POLITY"])}
+	var at_dl := {"region": w["POLITY_DALAB"], "techs": reg.call("techs", w["POLITY_DALAB"])}
+	var bad: Array = []
+	var a_hand := {}
+	for key: String in w["LINES"]:
+		var at: Dictionary = at_dl if key.begins_with("dalab_") else at_xa
+		var got: Dictionary = KTownLines.place(reg, at, w["LINES"][key], w["NAMES"])
+		bad.append_array(got["refused"])
+		for ln: Dictionary in got["lines"]:
+			for g: String in (ln["rc"]["out"] as Dictionary):
+				a_hand[g] = float(ln["rc"]["out"][g]) * float(ln["nominal"]) / float(ln["posts"])
+				if not (w["GOODS"] as Array).has(g) or not (w["PRICE"] as Dictionary).has(g) or not (w["KG_M3"] as Dictionary).has(g):
+					bad.append("%s makes %s" % [key, g])
+			for i: String in (ln["rc"]["in"] as Dictionary):
+				if i != "water" and not Array(i.split("|")).any(func(x: String) -> bool:
+						return (w["GOODS"] as Array).has(x) and (w["PRICE"] as Dictionary).has(x) and (w["KG_M3"] as Dictionary).has(x)):
+					bad.append("%s takes %s" % [key, i])
+	ok("thalaba & dalab bio-hub: dual-polity Xanadu + Dalab lines pass their gates, every good priced and weighed",
+		bad.is_empty(), str(bad))
+	ok("thalaba & dalab bio-hub: Dalab vat ferments inferior-biogel, Salphar cuts sulfur, and Rare Devisers craft instruments",
+		float(a_hand.get("inferior-biogel", 0.0)) > 0.01 and float(a_hand.get("sulfur", 0.0)) > 0.5 and float(a_hand.get("instruments", 0.0)) > 0.01,
+		str(a_hand))
+	var vat_xa: Dictionary = KTownLines.place(reg, at_xa, w["LINES"]["dalab_biogel_vat"], w["NAMES"])
+	ok("thalaba & dalab bio-hub (neg): Xanadu without Dalab `flesh_shaping` is refused the Biogel Vat Hall",
+		not (vat_xa["refused"] as Array).is_empty(), str(vat_xa["refused"]))
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
 	_loj_twenny(reg)
@@ -449,6 +484,7 @@ func _initialize() -> void:
 	_strongbow(reg)
 	_lizardmen(reg)
 	_lower_lake(reg)
+	_thalaba_dalab(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")
 	ok("registry: its own checks pass (ids, loops, held techs, mass, inputs)", bad.is_empty(), "%d: %s" % [bad.size(), str(bad.slice(0, 8))])

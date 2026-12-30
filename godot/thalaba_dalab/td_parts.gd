@@ -11,6 +11,7 @@ static func num_plaque(parent: Node3D, pos: Vector3, rot_deg: Vector3, txt: Stri
 	root.position = pos
 	root.rotation_degrees = rot_deg
 	parent.add_child(root)
+	var m_lib: Object = parent.get("mats") if parent != null else null
 	var plate := MeshInstance3D.new()
 	var pm := BoxMesh.new()
 	var pw := (0.28 + 0.14 * float(txt.length())) * scale_k
@@ -18,11 +19,8 @@ static func num_plaque(parent: Node3D, pos: Vector3, rot_deg: Vector3, txt: Stri
 	pm.size = Vector3(pw, ph, 0.03)
 	plate.mesh = pm
 	plate.layers = layer_mask
-	var sm := StandardMaterial3D.new()
-	sm.albedo_color = Color(0.11, 0.12, 0.13)
-	sm.metallic = 0.55
-	sm.roughness = 0.42
-	plate.material_override = sm
+	if m_lib != null:
+		plate.material_override = m_lib.call("mat", "td.bronze.d") as Material
 	root.add_child(plate)
 	var rim := MeshInstance3D.new()
 	var rm := BoxMesh.new()
@@ -30,11 +28,8 @@ static func num_plaque(parent: Node3D, pos: Vector3, rot_deg: Vector3, txt: Stri
 	rim.mesh = rm
 	rim.position = Vector3(0.0, 0.0, -0.008)
 	rim.layers = layer_mask
-	var rmat := StandardMaterial3D.new()
-	rmat.albedo_color = Color(0.76, 0.56, 0.24)
-	rmat.metallic = 0.88
-	rmat.roughness = 0.28
-	rim.material_override = rmat
+	if m_lib != null:
+		rim.material_override = m_lib.call("mat", "td.gilt") as Material
 	root.add_child(rim)
 	var lbl := Label3D.new()
 	lbl.text = txt
@@ -244,6 +239,7 @@ static func god_terminal_shrine(k: RefCounted, parent: Node3D, pos: Vector3, lay
 	k.call("bx", "td.anc.trim",   pos + Vector3(-0.55, 1.05, 0), Vector3(0.86, 0.22, 1.74), true)
 	k.call("bx", "td.andesite.d", pos + Vector3(-0.62, 1.20, 0), Vector3(0.54, 0.08, 1.36), false)
 	k.call("bx", "td.glow.god",   pos + Vector3(-0.48, 1.24, 0.48), Vector3(0.14, 0.04, 0.28), false)
+	var m_lib2: Object = parent.get("mats") if parent != null else null
 	var reels: Array[Node3D] = []
 	for sz: float in [-0.46, 0.46]:
 		var pivot := Node3D.new()
@@ -255,9 +251,8 @@ static func god_terminal_shrine(k: RefCounted, parent: Node3D, pos: Vector3, lay
 		rim.mesh = cm
 		rim.rotation.z = PI * 0.5
 		rim.layers = layer_mask
-		var rm := StandardMaterial3D.new()
-		rm.albedo_color = Color(0.76, 0.72, 0.62); rm.metallic = 0.85; rm.roughness = 0.30
-		rim.material_override = rm
+		if m_lib2 != null:
+			rim.material_override = m_lib2.call("mat", "td.anc.trim") as Material
 		pivot.add_child(rim)
 		for sp in 3:
 			var bar := MeshInstance3D.new()
@@ -266,9 +261,8 @@ static func god_terminal_shrine(k: RefCounted, parent: Node3D, pos: Vector3, lay
 			bar.mesh = bm
 			bar.rotation.x = float(sp) * PI / 3.0
 			bar.layers = layer_mask
-			var sm := StandardMaterial3D.new()
-			sm.albedo_color = Color(0.16, 0.20, 0.22); sm.roughness = 0.5
-			bar.material_override = sm
+			if m_lib2 != null:
+				bar.material_override = m_lib2.call("mat", "td.iron") as Material
 			pivot.add_child(bar)
 		reels.append(pivot)
 	# Canonical fixed-width English sacred High-Tongue prompt stele on dark bezel (ONLY English in Mission!)

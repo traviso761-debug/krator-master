@@ -23,14 +23,16 @@ const KMoney := preload("res://krator/items/kmoney.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const KMods := preload("res://krator/kmods.gd")
 const KSimNames := preload("res://krator/ksim_names.gd")
+const KTownRegistry := preload("res://krator/sim/town/ktown_registry.gd")
+const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
+const TdWorks := preload("res://thalaba_dalab/td_works.gd")
 const SimPlan := preload("res://thalaba_dalab/td_sim_plan.gd")
 const TdWords := preload("res://thalaba_dalab/td_words.gd")
 
 const DAYS := ["Sanḍē", "Manḍē", "Ṭyūsḍē", "Vensḍē", "Tarsḍē", "Firaiḍē", "Sa'arḍē"]
-const POLITY := "dalab"
+const POLITY := TdWorks.POLITY_DALAB
 const SUBFACTION := "dalab_mission"
 const CURRENCY := "qud"
-const BIOGEL_RECIPE := {"grain": 2.8, "salt": 0.25, "sulfur": 0.12, "biogel": 1.0}
 
 var walk: RefCounted = null
 var money: RefCounted = null
@@ -55,7 +57,16 @@ var stocks := {
 	"inferior_biogel": 84.0,
 	"hearthseed": 40.0,
 	"hearth_wax": 8000.0,
+	"herbs": 36.0,
+	"beeswax": 18.0,
+	"medicine": 24.0,
+	"hemp_flower": 48.0,
+	"hashish": 12.0,
 }
+var _reg: RefCounted = null
+var _vat_store: Dictionary = {}
+var _healers_store: Dictionary = {}
+var _garden_store: Dictionary = {}
 var biogel_batches_done: int = 0
 var installed_bio_mods: Array[String] = []
 var route_failures: int = 0
@@ -94,6 +105,25 @@ func init_sim() -> void:
 	player_progress_host = Node.new()
 	player_progress_host.name = "AssessorProgress"
 	add_child(player_progress_host)
+
+	# 2b. Gate Dalab Bio-Hub works on shared `krator/sim/registry.json` via `KTownLines` (`POLITY := "dalab"`)
+	_reg = KTownRegistry.shared()
+	var at_dalab := {"region": POLITY, "techs": _reg.call("techs", POLITY)}
+	var vat_got: Dictionary = KTownLines.place(_reg, at_dalab, [["biogel", 4, "biomod_vat", "hand"]], {"inferior-biogel": "inferior_biogel"})
+	var heal_got: Dictionary = KTownLines.place(_reg, at_dalab, TdWorks.LINES["dalab_healers"])
+	var gdn_got: Dictionary = KTownLines.place(_reg, at_dalab, TdWorks.LINES["dalab_gene_garden"], {"hemp-flower": "hemp_flower"})
+	_vat_store = {
+		"stock": {"grain": float(stocks["grain"]), "salt": float(stocks["salt"]), "sulfur": float(stocks["sulfur"]), "inferior_biogel": float(stocks["inferior_biogel"])},
+		"hold": [], "lines": vat_got["lines"], "cap_kg": 4000.0, "cap_m3": 12.0,
+	}
+	_healers_store = {
+		"stock": {"herbs": float(stocks["herbs"]), "beeswax": float(stocks["beeswax"]), "medicine": float(stocks["medicine"])},
+		"hold": [], "lines": heal_got["lines"], "cap_kg": 1200.0, "cap_m3": 4.0,
+	}
+	_garden_store = {
+		"stock": {"herbs": 0.0, "hemp_flower": float(stocks["hemp_flower"]), "hashish": float(stocks["hashish"])},
+		"hold": [], "lines": gdn_got["lines"], "cap_kg": 1200.0, "cap_m3": 5.0,
+	}
 
 	# 3. Roster of 60 Citizens: 24 Dalab human staff + 6 Dalab Giants + 30 Thalaba locals/visitors
 	var roster: Array[Dictionary] = [
@@ -297,18 +327,59 @@ func available_bio_mods() -> Array[Dictionary]:
 	return out
 
 
-func _ferment_biogel_batch(kg_out := 5.0) -> bool:
-	var g := kg_out * float(BIOGEL_RECIPE["grain"])
-	var sa := kg_out * float(BIOGEL_RECIPE["salt"])
-	var su := kg_out * float(BIOGEL_RECIPE["sulfur"])
-	if float(stocks["grain"]) < g or float(stocks["salt"]) < sa or float(stocks["sulfur"]) < su:
-		return false
-	stocks["grain"] = float(stocks["grain"]) - g
-	stocks["salt"] = float(stocks["salt"]) - sa
-	stocks["sulfur"] = float(stocks["sulfur"]) - su
-	stocks["inferior_biogel"] = float(stocks["inferior_biogel"]) + kg_out
-	biogel_batches_done += 1
-	return true
+func _ferment_biogel_batch(_surge_h: float = 1.0) -> void:
+	_step_registry_works(clock_min / 60.0)
+
+
+func _step_registry_works(now_h: float) -> void:
+	if _reg == null or _vat_store.is_empty():
+		return
+	var dens := TdWorks.KG_M3.duplicate()
+	dens["inferior_biogel"] = float(TdWorks.KG_M3["inferior-biogel"])
+	dens["hemp_flower"] = float(TdWorks.KG_M3["hemp-flower"])
+	var tbl: Dictionary = _reg.call("table")
+	var sp := {"indoor": true, "windows": 2, "light": true, "night": (hour < 6.0 or hour >= 19.5)}
+	KTownLines.come_due(_vat_store, now_h)
+	KTownLines.come_due(_healers_store, now_h)
+	KTownLines.come_due(_garden_store, now_h)
+	var vat_hands := 0
+	var heal_hands := 0
+	var gdn_hands := 0
+	for c: Dictionary in citizens:
+		if bool(c.get("moving", false)):
+			continue
+		var nd := str(c.get("node", ""))
+		if nd in ["vat_center", "vat_valve", "furnace_mid", "coldchain_mid"]:
+			vat_hands += 1
+		elif nd in ["healers_mid", "herb_mid"]:
+			heal_hands += 1
+		elif nd in ["garden_south", "drying_mid", "botanist_mid"]:
+			gdn_hands += 1
+	if hour >= 7.0 and hour < 19.0:
+		var b_map := {}
+		KTownLines.run(_vat_store, maxi(2, mini(4, vat_hands)), {"now_h": now_h, "dt_h": 1.0, "table": tbl, "dens": dens, "space": sp, "batches": b_map})
+		if float(b_map.get("biogel", 0.0)) > 0.01:
+			biogel_batches_done += maxi(1, int(round(float(b_map["biogel"]))))
+		if heal_hands > 0:
+			KTownLines.run(_healers_store, mini(3, heal_hands), {"now_h": now_h, "dt_h": 1.0, "table": tbl, "dens": dens, "space": sp})
+		if gdn_hands > 0:
+			var g_run: Dictionary = KTownLines.run(_garden_store, mini(4, gdn_hands), {"now_h": now_h, "dt_h": 1.0, "table": tbl, "dens": dens, "space": {"indoor": false, "light": true, "night": false}})
+			var made_herbs := float((g_run.get("made", {}) as Dictionary).get("herbs", 0.0))
+			if made_herbs > 0.0:
+				(_garden_store["stock"] as Dictionary)["herbs"] = maxf(0.0, float((_garden_store["stock"] as Dictionary).get("herbs", 0.0)) - made_herbs)
+				(_healers_store["stock"] as Dictionary)["herbs"] = float((_healers_store["stock"] as Dictionary).get("herbs", 0.0)) + made_herbs
+	var vst: Dictionary = _vat_store["stock"]
+	var hst: Dictionary = _healers_store["stock"]
+	var gst: Dictionary = _garden_store["stock"]
+	stocks["grain"] = float(vst.get("grain", 0.0))
+	stocks["salt"] = float(vst.get("salt", 0.0))
+	stocks["sulfur"] = float(vst.get("sulfur", 0.0))
+	stocks["inferior_biogel"] = float(vst.get("inferior_biogel", 0.0))
+	stocks["herbs"] = float(hst.get("herbs", 0.0)) + float(gst.get("herbs", 0.0))
+	stocks["beeswax"] = float(hst.get("beeswax", 0.0))
+	stocks["medicine"] = float(hst.get("medicine", 0.0))
+	stocks["hemp_flower"] = float(gst.get("hemp_flower", 0.0))
+	stocks["hashish"] = float(gst.get("hashish", 0.0))
 
 
 func _assign_target(c: Dictionary, d: int, h: float) -> Dictionary:
@@ -482,9 +553,14 @@ func step_minutes(dt_min: float) -> void:
 	var cur_h := int(hour)
 	if cur_h != _last_prod_hour or (hour < prev_h):
 		_last_prod_hour = cur_h
-		if cur_h in [9, 12, 15]:
-			_ferment_biogel_batch(4.0)
+		_step_registry_works(clock_min / 60.0)
 		if day == 1 and cur_h == 10:
+			if not _vat_store.is_empty():
+				var vst_in: Dictionary = _vat_store["stock"]
+				vst_in["grain"] = float(vst_in.get("grain", 0.0)) + 160.0
+				vst_in["salt"] = float(vst_in.get("salt", 0.0)) + 16.0
+				stocks["grain"] = float(vst_in["grain"])
+				stocks["salt"] = float(vst_in["salt"])
 			money.call("exchange", "dalab_mission_treasury", "thalaba_tithe_chest", 3500, "Mande sulfur and barley intake")
 		if day == 4 and cur_h == 14:
 			money.call("exchange", "dalab_mission_treasury", "thalaba_tithe_chest", 6000, "Tarsde hearth-wax & hearthseed tithe")

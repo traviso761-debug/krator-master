@@ -13,8 +13,10 @@ extends "res://xanadu/xa_scene_base.gd"
 
 const XaThalabaTown := preload("res://xanadu/xa_thalaba_town.gd")
 const XsLakeFlora := preload("res://xsphere/xs_lake_flora.gd")
+const DalabBioHubOpen := preload("res://thalaba_dalab/td_open_mount.gd")
 
 var thalaba_town: RefCounted = null
+var biohub: Node3D = null
 var flora: Node3D = null
 
 
@@ -42,6 +44,12 @@ func _ready() -> void:
 	XaThalabaTown.warm_materials()
 	var st: Dictionary = thalaba_town.build(town_root, null, Callable(self, "height_at"))
 	XaThalabaTown.add_lamp_lights(town_root, thalaba_town.laid, Callable(self, "height_at"), 24)
+	biohub = DalabBioHubOpen.new()
+	biohub.name = "DalabBioHub"
+	var hub_pos := Vector3(412.0, float(thalaba_town._datum_m) + 9.0, 96.0)
+	biohub.position = hub_pos
+	town_root.add_child(biohub)
+	biohub.call("build_all", null, Callable(self, "height_at"), hub_pos)
 	for k: String in st.keys():
 		stats[k] = st[k]
 

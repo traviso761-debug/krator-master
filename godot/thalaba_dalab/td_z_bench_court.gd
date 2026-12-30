@@ -147,63 +147,65 @@ static func build(z: Node3D) -> void:
 	k.call("bx", "td.hill", Vector3( 17.25, -0.34,  40.2), Vector3(72.2, 0.56,  3.6), false)
 	# Southeast lawn south of Giant Hall & east of Gene-Garden (x:[22.4..52.8], z:[14.4..38.3])
 	k.call("bx", "td.hill", Vector3( 37.60, -0.34,  26.35), Vector3(30.4, 0.56, 23.9), false)
-	# Massive continuous highland plateau skirts extending out to ±165 m in all 4 directions!
-	k.call("bx", "td.hill", Vector3(-108.0, -0.36,   0.0), Vector3(119.0, 0.60, 320.0), false)
-	k.call("bx", "td.hill", Vector3( 112.0,  0.18,   0.0), Vector3(118.0, 0.90, 320.0), false)
-	k.call("bx", "td.hill", Vector3(   4.0, -0.36, -101.0), Vector3(106.0, 0.60, 118.0), false)
-	k.call("bx", "td.hill", Vector3(   4.0, -0.36,  101.0), Vector3(106.0, 0.60, 118.0), false)
-	# West cobblestone road apron approaching Trilithon from Thalaba Market (x:[-72..-48.1], z:[-8.8..+8.8])
-	k.call("bx", "td.shumar.d", Vector3(-60.05, -0.26, 0.0), Vector3(23.9, 0.52, 17.6), false)
-	# Thalaba's Three Circular Stone Threshing Floors to the West
-	for tf_z: float in [-18.0, 0.0, 18.0]:
-		k.call("cyl", "td.shumar.d",   Vector3(-64.0, -0.06, tf_z), 6.2, 0.34, 18, false)
-		k.call("cyl", "td.cloth.ochre",Vector3(-64.0,  0.18, tf_z), 4.4, 0.12, 14, false)
-	# Layered Thalaba Shumar-stone & timber-eaved hillside houses framing the street, Trilithon vista & flanks!
-	var thal_houses := [
-		[Vector3(-54.0, 2.7, -15.5), Vector3(13.0, 5.6,  9.5)],
-		[Vector3(-54.0, 2.9,  15.5), Vector3(13.0, 6.0,  9.5)],
-		[Vector3(-76.0, 3.2,  -7.5), Vector3(12.0, 6.4,  9.0)],
-		[Vector3(-78.0, 3.8,   7.0), Vector3(13.0, 7.6, 10.0)],
-		[Vector3(-92.0, 4.4,   0.0), Vector3(14.0, 8.8, 16.0)],
-		[Vector3(-66.0, 3.2, -32.0), Vector3(14.0, 6.6, 11.0)],
-		[Vector3(-66.0, 3.4,  32.0), Vector3(14.0, 7.0, 11.0)],
-		[Vector3(-42.0, 2.8, -58.0), Vector3(16.0, 5.8, 10.0)],
-		[Vector3(-18.0, 3.0, -58.0), Vector3(16.0, 6.2, 10.5)],
-		[Vector3( 12.0, 3.4, -52.0), Vector3(15.0, 7.0, 10.5)],
-		[Vector3( 66.0, 4.2, -26.0), Vector3(14.0, 8.2, 14.0)],
-		[Vector3( 68.0, 4.0,  22.0), Vector3(16.0, 7.8, 14.0)],
-		[Vector3(-42.0, 2.8,  50.0), Vector3(15.0, 6.0, 10.0)],
-		[Vector3(  8.0, 3.0,  52.0), Vector3(18.0, 6.4, 10.5)],
-	]
-	for hb: Array in thal_houses:
-		var p: Vector3 = hb[0]; var sz: Vector3 = hb[1]
-		k.call("bx", "td.andesite.d", Vector3(p.x, 0.60, p.z), Vector3(sz.x + 0.36, 1.24, sz.z + 0.36), false)
-		k.call("bx", "td.shumar",     p, sz, false)
-		k.call("bx", "td.beam",       Vector3(p.x, p.y + sz.y * 0.14, p.z), Vector3(sz.x + 0.24, 0.22, sz.z + 0.24), false)
-		# Recessed dark highland timber-framed window bays on east/west facades facing the Trilithon approach!
-		for wz_o: float in [-sz.z * 0.24, sz.z * 0.24]:
-			k.call("bx", "td.scrub", Vector3(p.x + sz.x * 0.50 + 0.02, p.y + 0.65, p.z + wz_o), Vector3(0.08, 1.15, 1.35), false)
-			k.call("bx", "td.beam",  Vector3(p.x + sz.x * 0.50 + 0.07, p.y + 1.28, p.z + wz_o), Vector3(0.14, 0.14, 1.55), false)
-		k.call("bx", "td.beam", p + Vector3(0, sz.y * 0.5 + 0.25, 0), Vector3(sz.x + 1.1, 0.52, sz.z + 1.1), false)
-		k.call("bx", "td.turf", p + Vector3(0, sz.y * 0.5 + 0.62, 0), Vector3(sz.x + 0.3, 0.26, sz.z + 0.3), false)
-	# Broad Natural Layered Highland Mesetas & Stepped Escarpments (incl. west ridge behind Trilithon vista!)
-	var ridges := [
-		[Vector3(-130, 0,    0), Vector3(48, 28, 92), -0.9],
-		[Vector3(-115, 0, -110), Vector3(82, 22, 42), -1.2],
-		[Vector3( -32, 0, -125), Vector3(96, 32, 46), -1.5],
-		[Vector3(  58, 0, -120), Vector3(88, 36, 48), -1.8],
-		[Vector3( 132, 0,  -95), Vector3(54, 28, 72), -2.1],
-		[Vector3( 138, 0,   12), Vector3(52, 24, 96), -2.4],
-		[Vector3( 122, 0,  112), Vector3(68, 28, 54), -2.7],
-		[Vector3( -92, 0,  118), Vector3(94, 24, 48), -3.0],
-	]
-	for rg: Array in ridges:
-		var rp: Vector3 = rg[0]; var rs: Vector3 = rg[1]; var by: float = float(rg[2])
-		k.call("bx", "td.hill", Vector3(rp.x, by + rs.y * 0.28, rp.z), Vector3(rs.x, rs.y * 0.56, rs.z), false)
-		k.call("bx", "td.crag", Vector3(rp.x + rs.x * 0.06, by + rs.y * 0.68, rp.z - rs.z * 0.08),
-			Vector3(rs.x * 0.70, rs.y * 0.52, rs.z * 0.66), false)
-		k.call("bx", "td.crag", Vector3(rp.x - rs.x * 0.08, by + rs.y * 1.02, rp.z - rs.z * 0.14),
-			Vector3(rs.x * 0.40, rs.y * 0.34, rs.z * 0.40), false)
+	var in_open_world := host != null and bool(host.get("is_open_world"))
+	if not in_open_world:
+		# Massive continuous highland plateau skirts extending out to ±165 m in all 4 directions (standalone hub only)!
+		k.call("bx", "td.hill", Vector3(-108.0, -0.36,   0.0), Vector3(119.0, 0.60, 320.0), false)
+		k.call("bx", "td.hill", Vector3( 112.0,  0.18,   0.0), Vector3(118.0, 0.90, 320.0), false)
+		k.call("bx", "td.hill", Vector3(   4.0, -0.36, -101.0), Vector3(106.0, 0.60, 118.0), false)
+		k.call("bx", "td.hill", Vector3(   4.0, -0.36,  101.0), Vector3(106.0, 0.60, 118.0), false)
+		# West cobblestone road apron approaching Trilithon from Thalaba Market (x:[-72..-48.1], z:[-8.8..+8.8])
+		k.call("bx", "td.shumar.d", Vector3(-60.05, -0.26, 0.0), Vector3(23.9, 0.52, 17.6), false)
+		# Thalaba's Three Circular Stone Threshing Floors to the West
+		for tf_z: float in [-18.0, 0.0, 18.0]:
+			k.call("cyl", "td.shumar.d",   Vector3(-64.0, -0.06, tf_z), 6.2, 0.34, 18, false)
+			k.call("cyl", "td.cloth.ochre",Vector3(-64.0,  0.18, tf_z), 4.4, 0.12, 14, false)
+		# Layered Thalaba Shumar-stone & timber-eaved hillside houses framing the street, Trilithon vista & flanks!
+		var thal_houses := [
+			[Vector3(-54.0, 2.7, -15.5), Vector3(13.0, 5.6,  9.5)],
+			[Vector3(-54.0, 2.9,  15.5), Vector3(13.0, 6.0,  9.5)],
+			[Vector3(-76.0, 3.2,  -7.5), Vector3(12.0, 6.4,  9.0)],
+			[Vector3(-78.0, 3.8,   7.0), Vector3(13.0, 7.6, 10.0)],
+			[Vector3(-92.0, 4.4,   0.0), Vector3(14.0, 8.8, 16.0)],
+			[Vector3(-66.0, 3.2, -32.0), Vector3(14.0, 6.6, 11.0)],
+			[Vector3(-66.0, 3.4,  32.0), Vector3(14.0, 7.0, 11.0)],
+			[Vector3(-42.0, 2.8, -58.0), Vector3(16.0, 5.8, 10.0)],
+			[Vector3(-18.0, 3.0, -58.0), Vector3(16.0, 6.2, 10.5)],
+			[Vector3( 12.0, 3.4, -52.0), Vector3(15.0, 7.0, 10.5)],
+			[Vector3( 66.0, 4.2, -26.0), Vector3(14.0, 8.2, 14.0)],
+			[Vector3( 68.0, 4.0,  22.0), Vector3(16.0, 7.8, 14.0)],
+			[Vector3(-42.0, 2.8,  50.0), Vector3(15.0, 6.0, 10.0)],
+			[Vector3(  8.0, 3.0,  52.0), Vector3(18.0, 6.4, 10.5)],
+		]
+		for hb: Array in thal_houses:
+			var p: Vector3 = hb[0]; var sz: Vector3 = hb[1]
+			k.call("bx", "td.andesite.d", Vector3(p.x, 0.60, p.z), Vector3(sz.x + 0.36, 1.24, sz.z + 0.36), false)
+			k.call("bx", "td.shumar",     p, sz, false)
+			k.call("bx", "td.beam",       Vector3(p.x, p.y + sz.y * 0.14, p.z), Vector3(sz.x + 0.24, 0.22, sz.z + 0.24), false)
+			# Recessed dark highland timber-framed window bays on east/west facades facing the Trilithon approach!
+			for wz_o: float in [-sz.z * 0.24, sz.z * 0.24]:
+				k.call("bx", "td.scrub", Vector3(p.x + sz.x * 0.50 + 0.02, p.y + 0.65, p.z + wz_o), Vector3(0.08, 1.15, 1.35), false)
+				k.call("bx", "td.beam",  Vector3(p.x + sz.x * 0.50 + 0.07, p.y + 1.28, p.z + wz_o), Vector3(0.14, 0.14, 1.55), false)
+			k.call("bx", "td.beam", p + Vector3(0, sz.y * 0.5 + 0.25, 0), Vector3(sz.x + 1.1, 0.52, sz.z + 1.1), false)
+			k.call("bx", "td.turf", p + Vector3(0, sz.y * 0.5 + 0.62, 0), Vector3(sz.x + 0.3, 0.26, sz.z + 0.3), false)
+		# Broad Natural Layered Highland Mesetas & Stepped Escarpments (incl. west ridge behind Trilithon vista!)
+		var ridges := [
+			[Vector3(-130, 0,    0), Vector3(48, 28, 92), -0.9],
+			[Vector3(-115, 0, -110), Vector3(82, 22, 42), -1.2],
+			[Vector3( -32, 0, -125), Vector3(96, 32, 46), -1.5],
+			[Vector3(  58, 0, -120), Vector3(88, 36, 48), -1.8],
+			[Vector3( 132, 0,  -95), Vector3(54, 28, 72), -2.1],
+			[Vector3( 138, 0,   12), Vector3(52, 24, 96), -2.4],
+			[Vector3( 122, 0,  112), Vector3(68, 28, 54), -2.7],
+			[Vector3( -92, 0,  118), Vector3(94, 24, 48), -3.0],
+		]
+		for rg: Array in ridges:
+			var rp: Vector3 = rg[0]; var rs: Vector3 = rg[1]; var by: float = float(rg[2])
+			k.call("bx", "td.hill", Vector3(rp.x, by + rs.y * 0.28, rp.z), Vector3(rs.x, rs.y * 0.56, rs.z), false)
+			k.call("bx", "td.crag", Vector3(rp.x + rs.x * 0.06, by + rs.y * 0.68, rp.z - rs.z * 0.08),
+				Vector3(rs.x * 0.70, rs.y * 0.52, rs.z * 0.66), false)
+			k.call("bx", "td.crag", Vector3(rp.x - rs.x * 0.08, by + rs.y * 1.02, rp.z - rs.z * 0.14),
+				Vector3(rs.x * 0.40, rs.y * 0.34, rs.z * 0.40), false)
 	# Unified sub-alley bedrock poche & paving strips between Healers', Vat Hall & Seed Vault (ZERO Shot 19 slits!)
 	k.call("bx", "td.andesite.d", Vector3(-3.0, -0.22, -19.89), Vector3(2.40, 0.38,  8.18), false)
 	k.call("bx", "td.andesite.d", Vector3(-3.0, -0.22, -30.11), Vector3(2.40, 0.38, 12.18), false)
