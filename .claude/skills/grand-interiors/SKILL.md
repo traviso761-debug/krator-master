@@ -16,6 +16,7 @@ plan in `godot/sanctum/PLAN.md`; read those two for a worked example, and these 
 - [references/critique.md](references/critique.md): the views, the brief for a fresh critic, what to do with its report, and what it will
   probably say. Read section 4 **before** the first draft
 - [references/pitfalls.md](references/pitfalls.md): symptom, cause, cure
+- [references/craft-and-crowds.md](references/craft-and-crowds.md): 3D architectural craft & load paths, solid section-cut poché, MakeHuman MPFB2 `KratorSimCrowd` runtime rules & seated staging, and clean batch-render / zero-coplanar gates
 
 It stands beside `godot-worldbuilding` (settlements, kits, biomes) and `sim-integration` (a town's economy); their rules hold here.
 
