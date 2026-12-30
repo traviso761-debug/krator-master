@@ -606,7 +606,7 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
   wild glyptodonts the Beast Riders' **Hardshell** tribe rides. Its name is still to be set. [the owner, 2026-11-17: "given the
   painting, we can also canonically give the Xanadui a domesticated glyptodont, perhaps acquired from the Kimr in the distant past";
   the painting is the envoys' tapestry of the shell-backed caravan in Erewhon's citadel, `patterns/easter/shell-caravan`]
-- **Origins:** the Xanadui likely descend from **Theodiga**, the Ancient dam arcology at the valley mouth that harnessed the cascade (§4). *Xanadu*, *Alph* and the *Caves of Ice* are Ancient names, taken from Coleridge's *Kubla Khan*. [the owner, Oct 2026]
+- **Origins:** The Xanadui descend from the survivors of two arcologies: **Theodiga**, the Ancient dam arcology at the valley mouth that harnessed the cascade (§4), and **Strongbow**, the cliff arcology on the scarp between Xanadu and the Oidong Valley. After the Cataclysm they fanned out into the countryside and left the arcologies more or less abandoned; Strongbow's founded the Kingdom of Gihon, Theodiga's the Kingdom of Erewhon. When the Lizardmen broke Gihon, about 800 years ago, its people took refuge in Strongbow. In the generations since, certain levels have been re-occupied and a subset of people truly live and work in them again, but most of the structure is in ruins. [the owner, 2026-12-30] *Xanadu*, *Alph* and the *Caves of Ice* are Ancient names, taken from Coleridge's *Kubla Khan*. [the owner, Oct 2026]
 - **The faith: the Decree (*Ḍikrī*) and the Broken Wheel** [the owner, 2026-11-11; the detail is *proposed*:
   `kits/qiblai/PLAN.md` section 2a].
   - **Scripture.** It is *Kubla Khan*, kept by **sound alone** since the Latin letters were lost. The temple grammarians'
@@ -665,7 +665,7 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
     - **The isle's people**: 900 in all, 300 in the monastery and 600 in three fishing villages (West End, North Shore,
       East End).
     - *Proposed* (the plan's): the Order holds that the Song was dreamed, broke off, and comes back in dreams.
-  - **Theodiga.** *Proposed:* Theodiga, the arcology the Xanadui come from, is the dome on earth. It is redesigned with
+  - **Theodiga.** *Proposed:* Theodiga, one of the two arcologies the Xanadui come from, is the dome on earth. It is redesigned with
     domes, the Song's dome among them (`settlements/theodiga`, 2026-11-16). The Rare Devisers work the Ancients' dead bore
     from Theodiga to Stair under the royal licence [the owner, 2026-11-16: "we can leave in the stair to theodiga tunnel"].
   - **Distinct from the History Monks,** who keep the same poem as an English text with its author's name, and say

@@ -102,7 +102,7 @@ is why Qiblai's grid is strict (below).
   once. When the Song is sung whole, every syllable true and enough voices, **the Wheel will be mended** and the world made
   right. The great wheels on the Ālph never stop, because the sky's wheel must not be left unturned.
 - **The dome on earth** is the Song's other half: the "stately pleasure-dome" the Khan decreed on the ground. The Xanadui
-  descend from **Theodiga**, the Ancient dam arcology at the valley mouth (§6.13), so Theodiga is that first dome on earth.
+  descend from **Theodiga**, the Ancient dam arcology at the valley mouth, and from **Strongbow** (§6.13); Theodiga is that first dome on earth.
   This is *proposed*, and asks for Theodiga to be redesigned with a dome or a series of domes (the owner, 2026-11-11:
   "maybe"). Then the Sultan's Pleasure Dome is a copy of the holy one, built for feasts: the council's grievance has a
   model to point at.
