@@ -131,14 +131,19 @@ T.fairDays=[3,6];   /* the fair's two days in the week (proposed: the plan leave
    the outflow is the barges' stop and the portage road's head to Qiblai; Sekriḍ is the Red Monastery's (Qiblai's crimson).
    Names coined (proposed); people and trades proposed, the survey's shore cells.
    G1 (settlements/gihon/PLAN.md; the owner, 2026-11-17 and 22): Ōpal-Māuṭh (955,1607, 1,200) is now the town Gihon (T.gihon,
-   below), so eight villages; the Landing grows to 2,500 on its stone piers either side of the outlet ("Keep at the outlet") */
+   below), so eight villages; the Landing grows to 2,500 on its stone piers either side of the outlet ("Keep at the outlet").
+   2026-12-30 (owner additions): Shel-Hīru (Tawn Shel-Hirw, 938,1593, 700 pop., Kimr-descended glyptodont-herding pueblo on NW
+   shore) and Shāh-Isṭabal (944,1608, 2,000 pop., mixed Xanadu/Dasri royal horse & herds town on SW shore) bring T.lowerLake to ten */
 T.lowerLake=[['sekrid','Sekrid (the Red Monastery\'s village)',986,1588,800,{}],['phishari','Phisharī (the fishery)',975,1587,1400,{}],
  ['kako-bagh','Kāko-Bāgh (the cacao garden)',963,1586,1200,{cacao:30000,fruit:120000}],['rid','Rīd (the reeds)',948,1589,700,{mats:30000}],
- ['landing','The Landing (the barges\' stop and the portage road\'s head, on its stone piers either side of the outlet)',932,1600,2500,{}],['timbar','Timbar (timber)',938,1606,700,{timber:600000}],
+ ['shel-hirw','Shel-Hīru (Tawn Shel-Hirw: the Kimr glyptodont-herding pueblo)',938,1593,700,{fodder:40000}],
+ ['landing','The Landing (the barges\' stop and the portage road\'s head, on its stone piers either side of the outlet)',932,1600,2500,{}],
+ ['timbar','Krimsan-Grōbh (Crimson Grove, formerly Timbar: the Lower Lake lacquer center)',938,1606,2200,{timber:600000,lacquersap:300}],
+ ['shahi-istabal','Shāh-Isṭabal (the Sultan\'s royal horse & herds town, mixed Xanadu/Dasri)',944,1608,2000,{fodder:120000,dairy:90000}],
  ['rais-teras','Rāis-Teras (the rice terraces)',967,1606,1000,{grain:300000}],
  ['kattal','Katal (cattle)',979,1605,700,{dairy:60000}]]
  .map(([key,name,px,py,people,make])=>({key,name,px,py,people,make,prov:'p5',hub:'sl758m2396',diet:'shore',pre:'ll.'}));
-T.lowerRounds=[['round.lower-north','sl758m2396',['sekrid','phishari','kako-bagh','rid','landing'],'ll.'],['round.lower-south','sl758m2396',['kattal','rais-teras','xan.gihon','timbar'],'ll.']];   /* a key with a dot is a whole id: Gihon, the town where Ōpal-Māuṭh was */
+T.lowerRounds=[['round.lower-north','sl758m2396',['sekrid','phishari','kako-bagh','rid','shel-hirw','landing'],'ll.'],['round.lower-south','sl758m2396',['kattal','rais-teras','xan.gihon','shahi-istabal','timbar'],'ll.']];   /* a key with a dot is a whole id: Gihon, the town where Ōpal-Māuṭh was */
 /* Kirstabal's ring (the proposal's section 3e; settlements/kirstabal/PLAN.md section 3): three farming villages and a ranch on
    the floor south of the town, at core/hamlet's census sizes (a village 240 people in 44 households, a ranch 145) */
 T.ksRing=[['ks.ring.mil','Mil (the mill)',987.5,1601.8,'farming',240,44],['ks.ring.kanal','Kanāl (the canal)',986.5,1603,'farming',240,44],
@@ -350,7 +355,7 @@ T.horns={tally:.04,margin:.03,houses:[
  ['horns.pher','The Two Horns\' factor house, Phēr','xan.pher',843,1488,20],['horns.thalaba','The Two Horns\' factor house, Thalaba','xan.thalaba',839,1463,20]]};
 T.toll=.05;   /* the Sultan's toll at the Strongbow lift, on what the Catch caravans land there */
 T.gatePool={salt:1e7,iron:1e6,arms:1e5,pearls:1e4,wine:1e6,cookingoil:1e6,tools:1e5,powder:1e5};
-T.gateWant={goldwork:2,cacao:1200,cacaocake:55,opium:650,saffron:8,tea:400,silk:80,brocade:40,lacquerware:14,opal:.9,moonglass:12,wheels:3,petroleum:870,sulfur:230,wax:105,rarities:.15,hearthseed:.1};   /* the gateways' take a day, all four together: what the country makes less its own use (Gemini's exports scaled to it) */
+T.gateWant={goldwork:2,cacao:1200,cacaocake:55,opium:650,saffron:8,tea:400,silk:80,brocade:40,lacquerware:20,opal:.9,moonglass:12,wheels:3,petroleum:870,sulfur:230,wax:105,rarities:.15,hearthseed:.1};   /* the gateways' take a day, all four together: what the country makes less its own use (Gemini's exports scaled to it; +6 kg/d from Krimsan-Grōbh) */
 /* THE DUES: a fixed yearly bill each province's seat sends the Treasury after the harvest (the Chancellor's assessment,
    bound by tradition, never answering a bad year); Qiblai's grant of fealty and the Sultan's grants of esteem */
 T.dues={day:T.clockDay(215),bills:{skm4jjo2vl:{grain:120000,cacao:4000,honey:800},s4zvgepuru:{grain:90000,saffron:60,tea:1500,silk:600},
@@ -492,12 +497,16 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   if(fishing)works.push({id:pf+L.key+'.fishing',kind:'fishing',name:'the dugouts',crew:Math.round(crew*.5),out:['fish'],rate:rate(L.people*T.fishKgPerson*.6,Math.round(crew*.5)),site:T.fishery(L.people*T.fishKgPerson*.6)});
   else works.push({id:pf+L.key+'.store',kind:'warehouse',name:'the landing',crew:10,out:[],rate:0});
   Object.keys(L.make).forEach(g=>{if(g==='brocade')return;const c=Math.round(crew*.5);works.push({id:pf+L.key+'.'+g,kind:g+'-works',name:L.name+'\'s '+g,crew:c,out:[g],rate:rate(L.make[g],c,g==='tea'?win('tea-flush'):g==='saffron'?win('saffron'):g==='silk'?win('silk'):g==='cacao'?win('cacao'):null),
-   season:g==='tea'?'tea-flush':g==='saffron'?'saffron':g==='silk'?'silk':g==='cacao'?'cacao':undefined});sh[g]=g==='grain'?.5:.85;});
+   season:g==='tea'?'tea-flush':g==='saffron'?'saffron':g==='silk'?'silk':g==='cacao'?'cacao':undefined});if(!(L.key==='timbar'&&g==='lacquersap'))sh[g]=g==='grain'?.5:.85;});
   if(L.key==='weaver')works.unshift({id:'lk.weaver.looms',kind:'weavers',name:'Thrāis-Wībh\'s looms',crew:300,batch:T.chain.weave});
+  if(L.key==='timbar'){works.push({id:'ll.timbar.lacquer_refine',kind:'xa_lacquer_works',name:'Krimsan-Grōbh\'s sap-refiners',crew:10,batch:T.chain.lacquerRefine},
+   {id:'ll.timbar.lacquer_works',kind:'xa_lacquer_works',name:'Krimsan-Grōbh\'s lacquerers (damp-cured bowls, screens & temple panels)',crew:40,batch:T.chain.lacquerWork});sh.lacquerware=.9;}
   if(fishing)sh.fish=.55;
   if(L.key==='alph-head')sh.grain=.6;
-  const id=pf+L.key;add({id,name:L.name,faction:'xanadu',parent:L.hub,people:L.people,x:p.x,z:p.z,eats:eats(dk),keepDays:15,
-   start:{grain:Math.round(eatYr(dk,L.people)*T.startDays/yr),salt:L.people*2.5,tea:L.people*.3,tools:L.people*.2,fish:L.people*5},works});
+  const id=pf+L.key;const st0={grain:Math.round(eatYr(dk,L.people)*T.startDays/yr),salt:L.people*2.5,tea:L.people*.3,tools:L.people*.2,fish:L.people*5};
+  if(L.key==='timbar')Object.assign(st0,{timber:400,lacquersap:20,lacquer:12,lacquerware:150});
+  add({id,name:L.name,faction:'xanadu',parent:L.hub,people:L.people,x:p.x,z:p.z,eats:eats(dk),keepDays:15,
+   start:st0,works});
   /* the terraces above every lake town: about three fifths of its own grain (Atitlán's milpa on the slopes); the hub sends the rest */
   const terr=eatYr(dk,L.people)*T.lakeTerraces,tc=Math.round(crew*.4);
   works.push({id:pf+L.key+'.terraces',kind:'terraces',name:'the terraces above the shore',crew:tc,out:['grain'],rate:rate(terr,tc,win('harvest')),season:'harvest'});
@@ -578,15 +587,15 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  ringOf(T.alph,null,'on the Alph',1.3);
  /* ---- THE INTERNAL ROADS (net51's xanadu class and Gemini's barge links; minutes at 25 km a day by road, 60 by barge) */
  const road=(id,a,b,km,mode,goods,o3)=>R.push(Object.assign({id,from:a,to:b,minutes:Math.round(km/(mode==='barge'?60:25)*1440),cap:mode==='barge'?60000:30000,carriers:o3&&o3.carriers!=null?o3.carriers:3,stagger:Math.round(km/25*1440/3),want:o3&&o3.want!=null?o3.want:30,goods},o3&&o3.expect?{expect:o3.expect}:{}));
- road('road.er-qb','s57bkv9741','skm4jjo2vl',321,'road',{s57bkv9741:['salt','iron','tools','arms','wine','pearls','lacquerware'],skm4jjo2vl:['grain','cacao','goldwork','wheels','honey','dairy','timber','charcoal','tea','opium','saffron','silk','opal','gold']},{carriers:6,expect:{s57bkv9741:{gold:.6,timber:16},skm4jjo2vl:{lacquerware:9.5}}});   /* opal: in from Gihon by the Landing; G1: the gold too; timber for Erehwon's lacquerware cores; lacquerware relay buffer to Qiblai for gate.yuni & gate.iziz */
+ road('road.er-qb','s57bkv9741','skm4jjo2vl',321,'road',{s57bkv9741:['salt','iron','tools','arms','wine','pearls','lacquerware'],skm4jjo2vl:['grain','cacao','goldwork','wheels','honey','dairy','timber','charcoal','tea','opium','saffron','silk','opal','gold']},{carriers:6,expect:{s57bkv9741:{gold:.6,timber:16},skm4jjo2vl:{lacquerware:9.0}}});   /* opal: in from Gihon by the Landing; G1: the gold too; timber for Erehwon's lacquerware cores; lacquerware relay buffer to Qiblai for gate.yuni & Kirstabal top-up */
  road('road.er-th','s57bkv9741','s4zvgepuru',228,'barge',{s57bkv9741:['salt','tools','arms','charcoal'],s4zvgepuru:['grain','cacao','saffron','tea','opium','silk','lacquersap','iron','fruit','rarities']},{carriers:4,expect:{s4zvgepuru:{charcoal:330},s57bkv9741:{lacquersap:1.2}}});   /* rarities: the bore's, for the Great Caravan; lacquersap from p2 (Vale) */
  road('road.qb-th','skm4jjo2vl','s4zvgepuru',155,'barge',{skm4jjo2vl:['charcoal','grain','salt'],s4zvgepuru:['iron','tools']},{carriers:3,expect:{s4zvgepuru:{charcoal:330},skm4jjo2vl:{iron:40}}});
  road('road.qb-sw','skm4jjo2vl','sxan7r1sln',83,'road',{skm4jjo2vl:['grain','salt','tea','tools','dairy','arms','powder'],sxan7r1sln:['copper']},{carriers:3,expect:{skm4jjo2vl:{copper:20}}});   /* G1: the gold goes to Gihon now (road.sw-gh) */
  /* K1: the barges down the lake to the Landing (T.portage.lake km), then the portage road past the cataracts to Qiblai
     (T.portage.km); the road to Strongbow's foot over the bridge (15 km), then the lift to the lip (T.lift minutes) */
- road('road.qb-ks','skm4jjo2vl','sl758m2396',T.portage.lake,'barge',{skm4jjo2vl:['grain','salt','tools','lacquerware'],sl758m2396:['tea','cacao','opium','saffron','silk','dairy']},{carriers:3,expect:{sl758m2396:{lacquerware:4.7}}});
+ road('road.qb-ks','skm4jjo2vl','sl758m2396',T.portage.lake,'barge',{skm4jjo2vl:['grain','salt','tools','lacquerware'],sl758m2396:['tea','cacao','opium','saffron','silk','dairy']},{carriers:3,expect:{sl758m2396:{lacquerware:1.8}}});
  R[R.length-1].minutes+=Math.round(T.portage.km/25*1440);   /* through the Landing (ll.landing): one road, timed by both legs */
- road('road.ks-sb','sl758m2396','sfgtxw10kr',15,'road',{sl758m2396:['grain','salt','tools','fish','lacquerware'],sfgtxw10kr:['tea','silk']},{carriers:2,expect:{sfgtxw10kr:{lacquerware:4.7}}});
+ road('road.ks-sb','sl758m2396','sfgtxw10kr',15,'road',{sl758m2396:['grain','salt','tools','fish','lacquerware'],sfgtxw10kr:['tea','silk']},{carriers:2,expect:{sfgtxw10kr:{lacquerware:6.7}}});
  R[R.length-1].minutes+=T.lift;
  road('road.sw-gold','sxan7r1sln','smgxtultfq',50,'road',{sxan7r1sln:['grain','salt','tea','tools']},{carriers:2});
  road('road.sw-tempest','sxan7r1sln',T.tempest.id,T.tempest.km,'road',{sxan7r1sln:['grain','salt','tea','tools','arms']},{carriers:2});
