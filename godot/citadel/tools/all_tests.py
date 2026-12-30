@@ -34,6 +34,8 @@ LIGHT = [
 
 
 def main():
+    if '--help' in sys.argv or '-h' in sys.argv:
+        sys.exit(__doc__ + '\nNames: ' + ' '.join(q[0] for q in LIGHT + HEAVY))
     out = next((a[6:] for a in sys.argv[1:] if a.startswith('--out=')), None) or tempfile.mkdtemp(prefix='citadel_tests_')
     os.makedirs(out, exist_ok=True)
     named = [a for a in sys.argv[1:] if not a.startswith('--')]

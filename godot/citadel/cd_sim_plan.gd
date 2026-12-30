@@ -362,7 +362,9 @@ const PEOPLE := [
 	["guard.porch", "of the guard, before the hall's door", 2, "", "guard", "town", "town", 0.0, {
 		"*": "6.10 EAT; 8 WORK talar.guard; 12 EAT company; 12.40 WORK talar.guard; 17 HOME; 18.40 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
 	["buyer", "with business in Counting Street", 7, "", "towns", "town", "town", 0.0, {
-		"*": "8 EAT; 9.50 DUTY street.counters.front+street.talk+street.benches*30; 12 PACK street.benches; 12.40 DUTY street.counters.front+street.orchard+street.talk*30; 15.50 HOME; 18.30 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
+		"*": "8 EAT; 9.50 DUTY street.counters.front+street.talk+street.benches*30; 12 PACK street.benches; 12.40 DUTY street.counters.front+street.orchard+street.talk*30; 15.50 HOME; 18.30 EAT; 21 SLEEP",
+		"4": "7 EAT; 9.50 DUTY street.counters.front+street.talk+street.benches*30; 12 PACK street.benches; 13.10 DUTY street.counters.front+street.orchard+street.talk*30; 15.50 HOME; 18.30 EAT; 21 SLEEP",      # (market day: it opens at eight, so breakfast is at seven)
+		"6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
 	["gazer", "who has come up for the view", 5, "", "towns", "town", "town", 0.0, {
 		"*": "8.10 EAT; 9.30 DUTY gate.wheel.w; 10 DUTY gate.view+gate.sofa.w+gate.kiosk.w*35; 12.10 PACK gate.sofa.w+gate.sofa.e; 12.50 DUTY gate.view+gate.sofa.e+gate.kiosk.e*35; 16.10 DUTY gate.wheel.e; 16.50 HOME; 18.40 EAT; 21.20 SLEEP"}],
 	# (every day but one, all day: the drums turn without them)

@@ -43,6 +43,10 @@ func _process(_dt: float) -> bool:
 	_talk(s)
 	_stairs(s)
 	if not "--paper" in OS.get_cmdline_user_args():
+		s.free()      # (the test of the stairs has leapt about in the week; the seven days are lived by people who have not. A second setup_simulation on the same layer would only add everybody once more)
+		s = Layer.new()
+		root.add_child(s)
+		s.call("setup_simulation", 0.0, 4.0)
 		print("seven days")
 		_live(s)
 		print("he is carried")
@@ -213,7 +217,6 @@ func _stairs(s: Node) -> void:
 	ok("one can say of everybody where they are", dumb)
 	ok("those who live in the town are seen on the great stair (%d of them, at ten times of a day)" % seen.size(), [] if seen.size() >= 12 else ["only %d" % seen.size()])
 	ok("and on it, or on a road; not beside it", off)
-	s.call("setup_simulation", 0.0, 4.0)
 
 
 func _live(s: Node) -> void:
