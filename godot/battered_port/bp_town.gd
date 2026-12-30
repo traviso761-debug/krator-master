@@ -667,7 +667,8 @@ func build_stairs() -> void:
 		var ys: Array = []
 		for p_v: Variant in line:
 			ys.append(_gy((p_v as Vector2).x, (p_v as Vector2).y))
-		# smoothed over 5 samples (10 m), kept within 0.35 m over the ground and never more than 0.15 m under it
+		# smoothed over 5 samples (10 m), kept within 0.35 m over the ground and never more than 0.15 m under it;
+		# then raise any steep cliff flight whose middle dips into a convex shoulder so rock never pokes through treads
 		var sm: Array = []
 		for i in range(ys.size()):
 			var acc := 0.0
@@ -676,6 +677,18 @@ func build_stairs() -> void:
 				acc += float(ys[j])
 				k += 1
 			sm.append(clampf(acc / k, float(ys[i]) - 0.15, float(ys[i]) + 0.35) + 0.12)
+		for _pass in range(3):
+			for i in range(1, line.size() - 2):
+				var a_c: Vector2 = line[i]
+				var b_c: Vector2 = line[i + 1]
+				if on_street(a_c, 3.0) or on_street(b_c, 3.0):
+					continue
+				for t_c: float in [0.25, 0.5, 0.75]:
+					var p_c := a_c.lerp(b_c, t_c)
+					var need_c: float = _gy(p_c.x, p_c.y) + 0.08 - lerpf(float(sm[i]), float(sm[i + 1]), t_c)
+					if need_c > 0.0:
+						sm[i] = float(sm[i]) + need_c
+						sm[i + 1] = float(sm[i + 1]) + need_c
 		stair_prof = []
 		for i in range(line.size()):
 			stair_prof.append([(line[i] as Vector2).x, (line[i] as Vector2).y, sm[i]])
@@ -709,7 +722,22 @@ func build_stairs() -> void:
 			for sg: float in [-1.0, 1.0]:
 				if not on_rails.call((a2 + b2) * 0.5 + side * sg):
 					_stair_wall(a2 + side * sg, b2 + side * sg, ya, yb, side * sg)
-			_col_beam(Vector3(a2.x, ya, a2.y), Vector3(b2.x, yb, b2.y), STAIR_W + 0.4, 0.6)
+			# Walkable hull through the middle of the drawn treads (BpShore.tread_line, matching bp_shore.gd),
+			# so feet never sink a full 17 cm riser below the treads
+			var hw := STAIR_W * 0.5 + 0.2
+			var perp := Vector2(-dir.y, dir.x) * hw
+			var base := minf(ya, yb) - 0.6
+			var solid := PackedVector3Array([
+				Vector3(a2.x + perp.x, base, a2.y + perp.y),
+				Vector3(b2.x + perp.x, base, b2.y + perp.y),
+				Vector3(b2.x - perp.x, base, b2.y - perp.y),
+				Vector3(a2.x - perp.x, base, a2.y - perp.y),
+			])
+			for q: Vector2 in BpShore.tread_line(ya, yb, steps if absf(yb - ya) > 0.01 else 0):
+				var p2 := a2.lerp(b2, q.x)
+				solid.append(Vector3(p2.x + perp.x, q.y, p2.y + perp.y))
+				solid.append(Vector3(p2.x - perp.x, q.y, p2.y - perp.y))
+			_col_hull(solid)
 			# where the line turns the square ends of two flights leave a wedge open on the outer side: a landing, and its parapet
 			if i > 0 and not on_street((line[i - 1] + a2) * 0.5, 0.3):
 				var d0: Vector2 = (a2 - line[i - 1]).normalized()
