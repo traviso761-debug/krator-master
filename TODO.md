@@ -444,7 +444,9 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 ## Open after the Black Ninth's monastery *(2026-12-29, `claude/pensive-noether-k36hkg`; `HANDOFF-GEMINI-BLACK-NINTH-2026-12-29.md`)*
 
-- **Its last portion is Gemini's**: every view on a real card and its frame times, the drawings, a second critic, one round of cures, the last look for signs. The note says how, with one command for the pictures and one for the tests.
+- **Merged 2026-12-29, standalone.** Gemini's pass on a graphics card, the second critic and the one round of cures are done; what is left of it is in `godot/black_ninth/DELTA.md` section 6 (seven views still over 20 ms, the rest of the `"once"` boxes).
+- **Its people have no body of their own yet**: `bn_sim_layer.gd` `_who_is_dressed` deals the dressed figures out by who stands nearest, so somebody can come back with another face. The owner's rule is one name, body and temper for good (the Sanctum's `CAST` and `embody` are the pattern). Nor is the house on the NPC registry.
+- **No plans of its storeys in the corner map**: `sanctum/tools/floor_maps.py` draws them for the Sanctum; `its_map` in `black_ninth.gd` is null until then.
 - **Move the interior kit** (`godot/sanctum/sn_kit.gd`, `sn_parts.gd`, `sn_zone.gd`, `sn_light.gd`, `sn_mats.gd`, `sn_touch.gd`, `sn_things.gd`, its shaders and tools) to `godot/krator/interior/`: two houses use it now. Some sixty `preload` paths and both houses' tests;
   best when no branch is open on either.
 - **Mount the compound in the open world** at the Dry Hollow (px 1038, 1552; 3,110 m), beside `godot/xanadu/xa_placed_sites_mount.gd`: the owner's to say when.

@@ -775,3 +775,16 @@ Run and inspected on RTX shots (`tests/streets/lamp_glow_test.gd`, `tests/street
 - **More workers than cores is slower**: 32 GDScript workers on 16 threads doubled the ground's build time. So does an empty `[]` made on every lookup.
 - **A cache must be computed from what it stores.** Values worked out in 64-bit floats cold and from stored float32 warm differ by one step, and
   everything keyed on them misses. Derive the cold values from the float32 array too.
+
+## 68. A House Built on Another House's Scripts, Merged (sweep 2026-12-29, merge-1205: the Black Ninth)
+
+- **What a child script uses of its parent can go without a conflict.** Main took the dealt pool of bodies out of `sn_sim_layer.gd` while the branch's
+  `bn_sim_layer.gd` still used `_pool_groups`, `_acc_embody` and `EMBODY_EVERY` and overrode a function that had lost a parameter. Git merged both cleanly;
+  the scene would not have loaded. After a merge, for every script somebody `extends`: list the names the parent lost and look for them in the
+  children, and compare the parameters of every function both have.
+- **What the parent gains, the child gets too.** The Sanctum's new plans in the corner would have shown up in the Black Ninth, with the Sanctum's
+  floors on them and its floors under one's feet. Whatever a shared host starts to do for one house goes through a seam (`its_map`; null: as before).
+- **Two branches that add to the end of the same list conflict as one block.** All seven conflicts here were "keep both"; the trap was a shared tail (the
+  three `_lock` lines after two new functions), which belongs to both and stands in the file once.
+- **Generated pieces a branch needs are not in its commits.** Copy them by name (`bdt_?_bf11*`, `bdt_xb_*`), never the whole folder: 222 other pieces there
+  differed from this checkout's, and none of them were the branch's business.
