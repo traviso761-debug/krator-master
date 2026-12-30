@@ -168,6 +168,7 @@ static func materials(m: RefCounted) -> void:
 		m.call("add", q[0], {"mat": s, "gi": Color(q[1].x, q[1].y, q[1].z)})
 	# paper
 	m.call("add", "p.lant", paper(m, Vector3(1.0, 0.030, 0.009), 0.66, Vector3(0.30, 0.012, 0.006), {"ribs": 0.075, "low": 0.42}))      # red lanterns
+	m.call("add", "p.lant.out", paper(m, Vector3(1.0, 0.030, 0.009), 0.66, Vector3(0.30, 0.012, 0.006), {"ribs": 0.075, "low": 0.42}))      # exterior red lanterns (unlit in full sun)
 	m.call("add", "p.oil", paper(m, Vector3(1.0, 0.55, 0.20), 0.85, Vector3(0.50, 0.36, 0.20), {"ribs": 0.075, "low": 0.45}))
 	m.call("add", "p.bone", paper(m, Vector3(1.0, 0.80, 0.56), 0.75, Vector3(0.62, 0.55, 0.44), {"lattice": 0.28}))
 	m.call("add", "p.dark", paper(m, Vector3(0.35, 0.42, 0.62), 0.05, Vector3(0.20, 0.17, 0.13), {"lattice": 0.28}))      # a pane with the night behind it

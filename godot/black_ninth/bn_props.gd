@@ -693,6 +693,7 @@ static func hanglamp(k: Kit, r := 0.34, up := 3.0) -> String:
 		p.lathe("n.iron2", PackedVector2Array([V(0.0, -r * 0.55), V(r * 0.40, -r * 0.50), V(r * 0.82, -r * 0.20), V(r, 0.0), V(r, 0.0), V(r * 1.10, 0.02), V(r * 1.10, 0.02), V(r * 1.05, 0.045), V(r * 0.90, 0.0), V(r * 0.5, -r * 0.30)]), 22)
 		p.lathe("n.gilt", PackedVector2Array([V(0.0, -r * 0.92), V(r * 0.10, -r * 0.84), V(r * 0.16, -r * 0.70), V(r * 0.06, -r * 0.56)]), 10)
 		p.lathe("g.ember", PackedVector2Array([V(r * 0.88, -0.02), V(r * 0.4, 0.01), V(0.0, 0.02)]), 16)
+		p.put(O.flame(p, r * 0.22, r * 0.65), p.at(W(0, 0.02, 0)))
 		for j in 3:
 			var a := TAU * j / 3.0 + 0.4
 			p.tube("n.iron", PackedVector3Array([W(cos(a) * r * 1.05, 0.03, sin(a) * r * 1.05), W(0, up, 0)]), 0.012, 5)

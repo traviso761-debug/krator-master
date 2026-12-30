@@ -59,7 +59,7 @@ const SPOTS := [
 const MEN := [
 	[5.4, -5.10, -1, 1, 0, true], [1.8, -4.70, -1, -1, 1, false], [-1.8, -5.20, -1, 1, 1, true], [-5.4, -4.60, -1, -1, 0, false],
 	[-5.4, 0.10, -1, 1, 1, false], [-1.8, -0.40, -1, -1, 0, true], [1.8, 0.20, -1, 1, 0, false], [5.4, -0.25, -1, -1, 1, true],
-	[-5.4, 4.60, -1, 1, 0, true], [-1.8, 4.20, -1, -1, 1, false], [1.8, 4.75, -1, 1, 1, true], [6.55, 5.12, 0, -1, 0, true],
+	[-5.4, 4.60, -1, 1, 0, true], [-1.8, 4.20, -1, -1, 1, false], [1.8, 4.75, -1, 1, 1, true], [6.55, 4.62, 0, -1, 0, true],
 ]
 
 ## what each keeps by the wall: [where, yaw, the thing]
@@ -93,7 +93,7 @@ const NOTES := [
 	{"kind": "read", "id": "roster6", "name": "The sleepers' list", "say": "Read the list", "sub": "By the head of the stair. It is quite short", "p": Vector3(7.60, 1.5, -8.2), "toward": Vector3(7.60, 1.45, -8.7), "reach": 1.5, "box": [7.38, 1.18, -8.72, 7.82, 1.76, -8.64], "title": "The sleepers' list", "hand": true, "pages": [
 		"*Talks:* nobody.\n\n*Walks:* the fourth. Let him. He goes to the window and looks out, and comes back, and does not know it.\n\n*Snores:* two. They have been sent down to hum.\n\n*Laughs:* it has not happened.",
 		"*To be woken for:* fire; the bell, if it is rung nine times; the old man, if he asks.\n\n*Not to be woken for:* anything else.\n\n*How to wake them:* walk across the middle."], "note": "I read it to them once, when I was new, to see whether one of them would object. They breathed."},
-	{"kind": "look", "id": "twelfth6", "name": "The twelfth", "say": "Look at the man by the ladder", "sub": "He has kept his face on", "p": Vector3(5.6, 1.7, 7.9), "toward": Vector3(5.95, 3.5, 5.5), "reach": 2.6, "view": true, "box": [5.2, 3.1, 5.1, 7.6, 3.9, 5.9],
+	{"kind": "look", "id": "twelfth6", "name": "The twelfth", "say": "Look at the man by the ladder", "sub": "He has kept his face on", "p": Vector3(5.6, 1.7, 7.9), "toward": Vector3(5.95, 3.5, 5.0), "reach": 2.6, "view": true, "box": [5.2, 3.1, 4.6, 7.6, 3.9, 5.4],
 		"text": "He always does. The others say that he has forgotten that there is anything under it.\n\nHe is thought to be the best of them. He has been to Erewhon and back, and was in the Sultan's own box, and saw the play."},
 	{"kind": "look", "id": "stone6", "name": "A stone on a rope", "say": "Look at the stone", "sub": "It hangs as high as one's face, beside his hand", "p": Vector3(6.10, 1.5, 6.85), "toward": Vector3(6.13, 1.45, 5.98), "reach": 1.7, "till": "ladder.down", "box": [5.96, 1.18, 5.82, 6.30, 1.72, 6.14],
 		"text": "It weighs a pound less than the ladder does, and that is why the ladder comes down as it does.\n\nWhat keeps it up is a cord. It goes from here along under the beams to the far end of the room, where one can see from the head of the stair whether anybody has touched it. He sleeps with his hand on the rope."},
@@ -1300,7 +1300,7 @@ static func _ladder(z: Node3D, k: Kit) -> void:
 	var ropes: Array = []
 	for j in 3:      # (from its foot over the wheel, from the wheel to the stone; and the cord that holds it all, from the hatch's rim to its foot)
 		var r := Kit.new()
-		r.tube("n.ropek" if j < 2 else "n.rope", PackedVector3Array([Vector3.ZERO, W(0, 1, 0)]), 0.0075, 6)
+		r.tube("n.rope", PackedVector3Array([Vector3.ZERO, W(0, 1, 0)]), 0.0115, 6)
 		var n: Node3D = z.call("mover", "Rope6%d" % j, r, Transform3D.IDENTITY)
 		ropes.append(n)
 	for n: Node3D in [wt] + ropes:
@@ -1405,7 +1405,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# what falls through the hatch from the storey above: the way on, on the rungs, on the twelfth man's shoulder and on the mat under them
 	z.call("spot", W(5.6, TOP - 0.15, 6.60), W(5.64, 0.0, 5.75), FIRE, 3.4, 9.0, 23.0, {"shadow": true, "spec": 0.05, "fog": 0.30, "att": 0.35, "edge": 0.6})
 	# ... and in the hatch itself, which is the way on: its sides, the rungs, the wheel, and the twelfth man's shoulder
-	z.call("omni", W(5.22, 5.66, 5.98), FIRE, 0.60, 2.6, {"shadow": false, "nogi": true, "spec": 0.05, "fog": 0.15, "att": 1.0, "name": "Hatch6"})
+	z.call("omni", W(5.22, 5.66, 5.98), FIRE, 0.95, 3.2, {"shadow": false, "nogi": true, "spec": 0.08, "fog": 0.15, "att": 1.0, "name": "Hatch6"})
 	# the lamps at both ends of the carpet
 	for q: Array in [[-0.98, -7.02, 1.0], [0.98, -7.02, 1.0], [-0.98, 6.75, 0.8], [0.98, 6.75, 0.8]]:
 		z.call("omni", W(q[0], 0.38, q[1]), WARM, 0.95 * float(q[2]), 3.9, {"shadow": false, "spec": 0.05, "fog": 0.10, "att": 0.95})
@@ -1422,7 +1422,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	k.put(_low(k), k.at(W(8.30, 0.0, 3.55), 0.2))
 	k.sol_cyl(W(8.30, 0.0, 3.55), 0.16, 0.43)
 	z.call("omni", W(8.18, 0.42, 3.55), FIRE, 0.60, 3.0, {"shadow": false, "spec": 0.05, "fog": 0.10, "att": 0.95})
-	z.call("bounce", W(3.9, 2.9, 3.9), W(26.0, 6.5, 26.0), {"energy": 1.0, "without": ["flame", "p.oil"]})
+	z.call("bounce", W(3.9, 2.9, 3.9), W(26.0, 6.5, 26.0), {"energy": 1.35, "without": ["flame", "p.oil"], "once": true})
 	z.call("probe", W(0, 2.5, 0), W(17.6, 5.2, 17.6), {"off": W(-0.6, -0.9, -1.0), "interior": true})
 
 

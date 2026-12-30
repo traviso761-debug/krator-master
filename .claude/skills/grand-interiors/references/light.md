@@ -86,9 +86,9 @@ the storey below them:
 - **Outside every box a wall has the ambient of the air and nothing else**, and in a dark house that is nothing. Within one marked `interior` (the default) the sky's and the air's
   ambient are gone; `"interior": false` for a room that stands open to the day.
 
-So: one box a room, or two long ones for a cross or a ring, each at its true size and ending inside its own walls and floors; the zone's mesh cut by its rooms (`k.apart = [Kit.span(a, b), ...]`
+So: one box a room, or two long ones for a cross or a ring, each at its true size and ending strictly inside its own walls and floors (a box poking even `0.5 m` proud of an exterior wall traps that facade in dark interior bounce, turning it flat black — keep exact power-of-two side ratios when shrinking so `true_box` does not silently double a side); the zone's mesh cut by its rooms (`k.apart = [Kit.span(a, b), ...]`
 in the builder's first lines); and somebody who chooses. `black_ninth/bn_bounce.gd` lights before every picture the box of the room one stands in, then the nearest, two at most to a mesh, six in
-all, and none that reaches into a room where another is at home. `sanctum/tools/cut_rooms.gd` says what each box really covers, what it reaches into and which rooms lie in none; the walk test
+all, and none that reaches into a room where another is at home. On an 8 GB GPU, keeping 30–40 baked `VoxelGIData` resources attached on hidden zones overflows VRAM (~9.5+ GB) and slows frames 15×–26×; detach `v.data = null` on inactive boxes while keeping the `VoxelGIData` cached in GDScript RAM, reattaching only the active six (~4.6–5.1 GB total). `sanctum/tools/cut_rooms.gd` says what each box really covers, what it reaches into and which rooms lie in none; the walk test
 (`--part=bounce`) stands in every room and asks whether its own light is lit and nobody else's. Eight rooms had no bounced light at all, and no picture had said so: they were dark rooms in a dark house.
 
 **A black ceiling over a rank of lamps wants the lamps' own light, and enough reach.** What a hundred wicks throw up is one long area lamp just over them, facing up, without shine and out of the bake; its
@@ -296,6 +296,7 @@ the forbidden hue to the nearest allowed one and caps the saturation of darks. C
 - **A lamp that stands for an opening follows the opening**: slits of light go to 0 as the shutters open, or they read as neon.
 - **Glass is not a constant glow.** A dark inside, a bright rim, one highlight.
 - **Wet paving** gives an open court its contrast and shows every lamp twice.
+- **Exterior paper lanterns and windows in bright daylight**: give exterior lanterns a separate material (`p.lant.out`) from interior ones (`p.lant`) and drive both it and exterior window papers with a narrow midday curve (`smoothstep(6.65, 7.12, h) * (1.0 - smoothstep(16.5, 17.4, h))`, zeroed during eclipses). Emission drops to ~`0.02` in bright sun so lanterns read as unlit matte paper, while dusk hero frames (`17.4+`) remain bit-for-bit unchanged.
 - **Snow lies where the winter sun cannot reach**: against the foot of whatever stands on the sunward side. It dates the day by itself.
 
 ## Exposure

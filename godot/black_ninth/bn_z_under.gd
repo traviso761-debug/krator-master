@@ -292,11 +292,11 @@ static func build(z: Node3D) -> void:
 	Rooms.forge(z, k, m, host)
 	P.tags(k, NOTES)
 	Beds.bounced(z, [
-		{"a": W(-26.0, -8.2, -17.5), "b": W(14.2, 11.9, 22.7)},      # the cistern, and the lane as far as the vats
-		{"a": W(-48.6, -0.9, 11.7), "b": W(-26.0, 10.4, 34.3)},      # the vats
-		{"a": W(8.9, -0.4, 18.4), "b": W(30.6, 5.025, 61.8), "sub": VoxelGI.SUBDIV_256},      # the Charity
-		{"a": W(5.55, -0.1, 61.0), "b": W(28.45, 5.625, 83.9)},      # the store
-		{"a": W(-28.45, -0.1, 61.0), "b": W(-5.55, 5.625, 83.9)},      # the forge
+		{"a": W(-26.0, -8.2, -17.5), "b": W(14.2, 11.9, 22.7), "energy": 1.7, "once": true},      # the cistern, and the lane as far as the vats
+		{"a": W(-48.6, -0.9, 11.7), "b": W(-26.0, 10.4, 34.3), "energy": 1.7, "once": true},      # the vats
+		{"a": W(8.9, -0.4, 18.4), "b": W(30.6, 5.025, 61.8), "sub": VoxelGI.SUBDIV_256, "energy": 1.7, "once": true},      # the Charity
+		{"a": W(5.55, -0.1, 61.0), "b": W(28.45, 5.625, 83.9), "energy": 1.7, "once": true},      # the store
+		{"a": W(-28.45, -0.1, 61.0), "b": W(-5.55, 5.625, 83.9), "energy": 1.7, "once": true},      # the forge
 	])
 	var cold := Color(0.40, 0.50, 0.74)
 	z.set_meta("airs", [

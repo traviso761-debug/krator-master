@@ -304,8 +304,11 @@ static func bounced(z: Node3D, boxes: Array) -> void:
 		var q: Dictionary = boxes[j]
 		var a: Vector3 = q["a"]
 		var d: Vector3 = (q["b"] as Vector3) - a
-		z.call("bounce", a + d * 0.5, d, {"energy": 1.0, "prop": 0.6, "more": j > 0, "sub": q.get("sub", VoxelGI.SUBDIV_128),
-			"without": ["flame", "flame.b", "p.oil", "p.lant", "p.bone", "p.dark", "p.shade", "p.gut"]})
+		var o := {"energy": q.get("energy", 1.0), "prop": q.get("prop", 0.6), "more": j > 0, "sub": q.get("sub", VoxelGI.SUBDIV_128),
+			"without": ["flame", "flame.b", "p.oil", "p.lant", "p.bone", "p.dark", "p.shade", "p.gut"]}
+		if q.has("once"):
+			o["once"] = q["once"]
+		z.call("bounce", a + d * 0.5, d, o)
 
 
 # ------------------------------------------------------------------ lamps

@@ -297,7 +297,7 @@ static func _stair(z: Node3D, k: Kit) -> void:
 		k.bx("n.giltb", x0 - 0.05, REST_Y + 1.36, float(POST[0]) - 0.01, x1 + 0.05, REST_Y + 1.40, float(POST[1]) + 0.01, 0.0, "tb")
 		k.bx("n.bas.b", x0 - 0.10, REST_Y + 1.60, float(POST[0]) - 0.06, x1 + 0.10, REST_Y + 1.72, float(POST[1]) + 0.06, 0.02)
 		k.bx("n.bas", s * 4.475 - 0.20, REST_Y + 1.72, 7.46, s * 4.475 + 0.20, REST_Y + 1.80, 7.86, 0.015, "b")
-		k.put(O.hexlamp(k, 0.0, 0.25, 0.50, "p.lant"), k.at(W(s * 4.475, REST_Y + 2.36, 7.66)))
+		k.put(O.hexlamp(k, 0.0, 0.25, 0.50, "p.lant.out"), k.at(W(s * 4.475, REST_Y + 2.36, 7.66)))
 		k.sol_box(x0 - 0.04, 2.6, POST[0], x1 + 0.04, REST_Y + 1.72, POST[1])
 		k.bx("n.bas.b", x0 - 0.07, 1.40, 12.48, x1 + 0.07, 1.52, 14.77, 0.02)
 		k.bx("n.bas", x0 - 0.10, 0.0, 12.60, x1 + 0.10, 0.22, 14.85, 0.02, "b")
@@ -438,7 +438,7 @@ static func _gate_side(z: Node3D, k: Kit, m: RefCounted) -> void:
 static func _avenue(z: Node3D, k: Kit) -> void:
 	for j in AVENUE.size():
 		for s: float in [-1.0, 1.0]:
-			k.put(O.stonelamp(k), k.at(W(s * 4.5, 0, AVENUE[j]), 0.05 * (C.h1(j, int(s) + 2) - 0.5)))
+			k.put(O.stonelamp(k, "p.lant.out"), k.at(W(s * 4.5, 0, AVENUE[j]), 0.05 * (C.h1(j, int(s) + 2) - 0.5)))
 			k.bx("n.bas.b", s * 4.5 - 0.52, 0.0, float(AVENUE[j]) - 0.52, s * 4.5 + 0.52, 0.03, float(AVENUE[j]) + 0.52, 0.01, "b")
 	k.taper("n.bas", rect(NINTH.x - 0.80, NINTH.y - 0.80, NINTH.x + 0.80, NINTH.y + 0.80), 0.0, rect(NINTH.x - 0.72, NINTH.y - 0.72, NINTH.x + 0.72, NINTH.y + 0.72), 0.14)
 	k.put(O.stonelamp(k, "ct.out"), k.at(W(NINTH.x, 0.14, NINTH.y)))

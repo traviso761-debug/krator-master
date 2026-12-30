@@ -77,6 +77,7 @@ void fragment() {
 	float st = strip >= 0.0 ? strip : -1.0;
 	if (st >= 0.0) {
 		float s = mod(st + own, 8.0);
+		if (abs(s - 3.0) < 0.5) { s = 7.0; }      // (strip 3 reads vertically like Latin letters on hanging banners)
 		vec2 q = vec2((s + clamp(0.5 + (UV.x - 0.5) * 0.62, 0.02, 0.98)) / 8.0, UV.y);
 		float i = inked(q, vec2(dFdx(UV.x) * 0.62 / 8.0, dFdx(UV.y)), vec2(dFdy(UV.x) * 0.62 / 8.0, dFdy(UV.y)));
 		c = mix(c, ink * (0.7 + 0.6 * l), i);

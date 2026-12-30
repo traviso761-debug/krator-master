@@ -96,6 +96,9 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | The wheel's shadow is a wall of black bars | a shadow is as much larger than its thing as the wall is farther off than the lamp: here twenty times | what one sees throws nothing; a double that nobody sees (shadows only, on the `STANDS` layer) with spokes a third as wide throws the shadow, and turns with it |
 | A critic lists thirty lights without a lamp | most are honest: their lamp is out of the picture | `tools/whose_light.py` names the lamps behind a pixel and their share. Then show the lamp, or drop the light. An honest light whose cause nobody can see is a fault all the same |
 | The room with the shutters open is black in the morning | the table's lamp was put out by the wind, as the story wants, and the window was only a picture | a room lit by a window needs two lights: the sky in the opening (an area lamp as large as it), and what the sunlit country throws back (one from below, warm, a fifth as strong) |
+| An exterior facade turns into a flat black slab at dusk (`19_upper_court_looking_back`) | an interior `VoxelGI` box extends even `0.5 m` outside the wall, trapping the outer facade inside its dark interior grid | shrink the box strictly inside the walls while keeping exact power-of-two side ratios (`22 × 11 × 11`, not `21.4 × 12.6 × 11.0`, or `true_box` silently doubles a dimension) |
+| Lowering one room lamp's `energy` breaks the 32-lamp bounce limit in a neighbouring zone | `sn_light.choose()` weights candidate lamps by `energy × indirect_energy`; dropping direct `energy` swaps which lamps get picked as static representatives | raise `light_indirect_energy` (`"gi"`) inversely when lowering direct `energy` (e.g. `energy 3.2 → 1.65` with `gi: 1.95`), keeping direct light calmer and bounce selection identical |
+| Every exterior red lantern blazes at midnight brightness in midday sun | exterior lanterns share the unmodulated interior paper material (`p.lant`) | split exterior lanterns and stone lanterns onto `p.lant.out` and dim both it and exterior window papers with a narrow midday curve (`smoothstep(6.65, 7.12, h) * (1 - smoothstep(16.5, 17.4, h))`) so dusk hero views (`17.4+`) stay bit-for-bit identical |
 
 ## Geometry
 
@@ -161,6 +164,8 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | A turban moved twice | `Kit.put(name, t)` already adds the pushed frame | "here" is `Transform3D.IDENTITY`; never pass `k.xf` |
 | A map on a table, made of true heights, looks like whipped cream | one metre from the eye a height map wants detail that no survey has | cut ridges and rain into it (a fold of noise along the slope, then a few hundred drops that carve), lay it in stuffs by height and steepness |
 | A mirror laid down for water is cut off in two triangles | the pane was clipped to a rectangle by its four corners, and two of them lie behind the camera | clip it as a polygon by the camera's four sides (`bn_glass.gd`, `_clip`) |
+| Floating black horizontal bars appear across a cave wall (`38b`) | a doorway's upper stone lintel box extends forward past a displaced `Crag.wall` and pokes through two concavities in the rock | keep the doorway soffit solid across the full opening and tuck upper lintel blocks safely behind the rock wall plane |
+| Procedural script banners spell accidental Latin words (`C E X E`) | one glyph strip in a script shader happens to resemble Latin characters | read banners at full resolution and skip/remap offending strips consistently across every script shader (`bn_hang.gdshader` and `bn_song.gdshader`) |
 
 ## Things drawn many times, and things drawn by others
 
@@ -488,6 +493,7 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | His lacquered mask is a cloud of sparks | figures' textures are read at run time and have no smaller copies; and the engine draws every clear coat as a mirror, whatever roughness it has | `KCharFigure.mips`, `KCharFigure.coat`: switches, off for everybody else |
 | The visitor has no shadow, and no looking-glass shows anybody | a host that writes its own `_build_sim` does not get the parent's `_own`; and one's own body is not drawn at all | make the shadow in that function; for the glasses a stand-in on a layer that only their cameras see, where one's shadow stands |
 | A looking-glass shows the room without its lamps' light | the glass's camera asks for the room's layer; lamps are nodes on a layer of their own | add that layer to the camera's mask |
+| Seated or crouched figures show invisible thighs or rigid diving-board coat tails (`two_who_hum`, `dojo_at_dawn`) | `KCharSkirt` runs cloth simulation only on near figures (`still` vs `sim` distance threshold); crouched poses outside that radius freeze skirt geometry horizontally | give seated scenes `"run": 0.8` cloth settling plus longer/wider skirt flare, and keep mid-range martial poses (`> 7.5 m`) upright |
 
 ## Cost
 
@@ -501,6 +507,7 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | A doorway across the court is a pale empty rectangle | the room behind it is not drawn from that far off, and it took its door leaves with it | each such room says what its doorway looks like from afar (`blind(k)` in its script: the door, shut), and that stands there exactly while the room is away. A finder that shows every room never sees this: shoot across the court from every level |
 | Seven robes in one room cost thirty milliseconds | every figure within the hero's distance has its cloth simulated, 2 to 7 ms each | a cap by number (`cloth_max` in `krator/sim_crowd.gd`): the three nearest, chosen anew by distance every frame. The first three of the list are not the nearest three |
 | Every zone's first picture costs three times what its second does | the first view after a load draws what is still being sorted out: shadows of everything, all distances at once | when you write a table of costs, shoot the first view twice and take the second |
+| Full-house GPU frame time collapses 15×–26× on an 8 GB card despite normal draw counts | 30–40 baked `VoxelGIData` resources stay resident on GPU even on hidden zones (>9.5 GB VRAM paging over PCIe), plus secondary `SubViewport` mirrors run full shadow atlases every frame | detach `v.data = null` on inactive `VoxelGI` boxes in `bn_bounce.gd` while keeping `VoxelGIData` cached in GDScript RAM (drops VRAM from >9.5 GB to ~4.6–5.1 GB), cap mirror `positional_shadow_atlas_size = 512`, and stagger secondary mirror updates |
 
 ### Shadows that are drawn again in every frame
 

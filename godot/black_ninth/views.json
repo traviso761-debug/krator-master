@@ -82,7 +82,7 @@
  {"name": "74_black_room_where_the_old_man_sleeps", "build": "s9,s8,shell", "zone": "s9", "eye": [3.45, 60.12, -3.45], "at": [3.8, 59.45, -6.7], "fov": 66, "hour": 5.55, "do": ["day=183"]},
  {"name": "75_black_room_the_shutters_open", "build": "s9,s8,shell", "zone": "s9", "eye": [-3.25, 60.05, 3.3], "at": [8.0, 59.98, 2.55], "fov": 54, "hour": 6.5, "do": ["day=183", "s9.east"], "run": 3.0},
  {"name": "76_morning", "build": "s9,s8,shell", "zone": "s9", "eye": [1.95, 66.65, -1.75], "at": [-1.4, 66.35, 0.75], "fov": 78, "hour": 6.6, "do": ["day=183"]},
- {"name": "76b_morning_and_the_banded_planet", "build": "s9,s8,shell", "zone": "s9", "eye": [-0.9, 66.62, 2.2], "at": [0.35, 66.1, -3.6], "fov": 74, "hour": 6.6, "do": ["day=183"]},
+ {"name": "76b_morning_and_the_banded_planet", "build": "s9,s8,shell", "zone": "s9", "eye": [0.95, 66.58, -1.25], "at": [3.4, 68.5, -5.1], "fov": 74, "hour": 6.6, "do": ["day=183"]},
  {"name": "76c_morning_over_the_courts", "build": "s9,court,shell,gorge,course", "zone": "s9", "eye": [0.0, 66.45, 11.06], "at": [0.0, 26.45, 51.06], "fov": 64, "hour": 6.6, "do": ["day=183"]},
  {"name": "77_where_one_falls", "build": "under,deep", "zone": "under", "eye": [5.4, -10.34, 14.6], "at": [-0.6, -8.6, 5.4], "fov": 82, "hour": 20.5},
  {"name": "78_cistern", "build": "under,deep", "zone": "under", "eye": [4.6, -10.3, 20.2], "at": [-4.2, -9.7, -8], "fov": 66, "hour": 20.5},

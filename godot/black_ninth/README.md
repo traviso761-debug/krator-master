@@ -2,8 +2,8 @@
 
 The Black Ninth's monastery in the Dry Hollow, as one walk: up a gorge between eight leaning giants, through a gate whose wheel should be turned the wrong way, across two
 courts, into a temple whose idol has its back to the door, and up a tower of nine storeys to the Shadow Abbot's table; and down, for whoever kneels on the cushion, to what the
-house stands on. 19 zones (the outside among them), 72 rooms, twelve traps, 247 things to do, 473 to read or look at, 46 that hold something, and 118 residents and 33 visitors who keep a week of seven different days. `PLAN.md` says what it is and why; `NOTES.md` how it was
-made and what is still open; `DELTA.md` what the first critic said of it and what was done, with room for the second; the skill `.claude/skills/grand-interiors` is the method.
+house stands on. 19 zones (the outside among them), 72 rooms, twelve traps, 257 things to do, 463 to read or look at, 46 that hold something, and 118 residents and 33 visitors who keep a week of seven different days. `PLAN.md` says what it is and why; `NOTES.md` how it was
+made and what is still open; `DELTA.md` what both critics said of it and what was done; the skill `.claude/skills/grand-interiors` is the method.
 
 **In one sentence:** a prism run backwards: eight colours go in at the gate, and black comes out at the top.
 
@@ -139,7 +139,6 @@ Pictures: `python3 godot/black_ninth/tools/shoot.py views <folder> all` (or `05,
 
 ## What is not proven
 
-- Every picture was made by a software renderer. **No frame has been timed on a real card**; what it draws is in `NOTES.md` section 2.
-- The sounds are made and measured by a machine; nobody has listened to them.
-- The outfits need the pieces above; they were made and looked at in this checkout only.
-- The house is its own scene. It is not mounted in the open world yet, though it stands on its place on the map.
+- **GPU, sound, and second critique are done** (2026-12-29, NVIDIA GeForce RTX 5060 Laptop GPU 8 GB): all 122 standard views, 34 people scenes (`1280 x 720`), and 7 architectural drawings rendered on GPU; `1600 x 900` frame times measured (`4,628 MB` VRAM, `10.3–31.4 ms` GPU across 22 zone-peak views, `NOTES.md` §2); `white_sun.gd` proved on GPU (0/260 clamped); all 72 procedural sounds listened to by ear and refined; fresh blind second critic (`critique/SECOND-REPORT.md`) followed by one cure round and a 122-view sign audit (`DELTA.md` §2b).
+- The 204 outfit pieces are git-ignored and generated locally by `black_ninth_native.py` (or linked via `link_pieces.py`).
+- The house is its own standalone scene for owner inspection. It is not mounted in the open world yet (`xa_placed_sites_mount.gd` at Dry Hollow `1038, 1552`), and `godot/sanctum/` remains in place pending the owner's decision to move shared interior machinery to `godot/krator/interior/`.

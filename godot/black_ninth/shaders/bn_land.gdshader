@@ -80,10 +80,12 @@ void fragment() {
 	vec2 uw = wp.xz / wide;
 	vec2 us = wp.xz / tile;
 	if (wg > 0.01) {
-		vec3 c = texture(grass_a, uw * 1.7).rgb;
+		vec2 uwr = vec2(uw.x * 0.7986 - uw.y * 0.6018, uw.x * 0.6018 + uw.y * 0.7986);
+		vec3 c = mix(texture(grass_a, uw * 1.7).rgb, texture(grass_a, uwr * 2.61 + vec2(0.37, 0.71)).rgb, smoothstep(0.25, 0.75, far_big));
 		if (close > 0.0) {
+			vec2 usr = vec2(us.x * 0.7986 - us.y * 0.6018, us.x * 0.6018 + us.y * 0.7986);
 			vec3 q = texture(grass_n, us).xyz * 2.0 - 1.0;
-			vec3 f = texture(grass_a, us).rgb;
+			vec3 f = mix(texture(grass_a, us).rgb, texture(grass_a, usr * 1.53 + vec2(0.19, 0.63)).rgb, smoothstep(0.30, 0.70, big));
 			c = mix(c, f * mix(0.72, 1.28, big), close);
 			bump += vec3(q.x, 0.0, -q.y) * 1.0 * close * wg;
 			// (the tufts, from where they are no longer drawn: darker on the side of them that is their shade)

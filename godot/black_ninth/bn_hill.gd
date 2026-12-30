@@ -47,7 +47,8 @@ static func materials(m: RefCounted) -> void:
 	stuffs(m)
 	BnMats.variant(m, "n.cinder", "hl.ash", {"tint": Vector3(1.75, 1.72, 1.66), "tile": 3.4, "loose": true, "macro_k": 1.0})      # (ash is grey; at a sixth of this the heap was a black cloth laid over the rock)
 	BnMats.variant(m, "n.straw", "hl.muck", {"tint": Vector3(0.20, 0.145, 0.105), "tile": 1.3, "nscale": 1.3})      # (the same in bn_court_bits.gd)
-	BnMats.variant(m, "c.black", "hl.tent", {"gain": 2.6, "tint": "9a8478"})
+	BnMats.variant(m, "n.straw", "hl.fold", {"tint": Vector3(0.36, 0.29, 0.23), "tile": 1.3, "nscale": 1.3})      # (the distant goats' fold on the pale dawn plain)
+	BnMats.variant(m, "c.black", "hl.tent", {"gain": 3.4, "tint": "b6a496"})
 	Beds.stain(m, "hl.run", {"col": W(0.030, 0.020, 0.012), "k": 0.85, "rough": 0.55, "kind": 0})
 
 
@@ -170,8 +171,8 @@ static func _fold(z: Node3D, k: Kit) -> void:
 			var r := (6.35 + 0.5 * sin(2.0 * (PI - a) + 0.7) + 0.3 * sin(5.0 * (PI - a))) * i / 6.0
 			row.append(on.call(c + V(-cos(a), sin(a)) * r, 0.08 - 0.20 * smoothstep(0.80, 1.0, i / 6.0)))
 		rows.append(row)
-	k.sheet("hl.muck", rows, false, -1.0)
-	P.from_above(k, "hl.muck", 7 * 25)
+	k.sheet("hl.fold", rows, false, -1.0)
+	P.from_above(k, "hl.fold", 7 * 25)
 	_black_tent(k, on.call(c + V(10.4, 3.4)), 0.5)
 	_fire(z, k, on.call(c + V(14.0, 1.6)), 6.5, "LampFold")
 

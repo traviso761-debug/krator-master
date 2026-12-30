@@ -168,7 +168,7 @@ static func _yard(m: RefCounted, name: String, ways: Array, snow: Array, bits: S
 
 # ------------------------------------------------------------------ light
 ## a red lantern of the kind there are eighty of: twelve sides, no more than one sees from the ground (hangs from its origin)
-static func lant(k: Kit, drop := 0.30, key := "p.lant") -> String:
+static func lant(k: Kit, drop := 0.30, key := "p.lant.out") -> String:
 	var nm := "ct_lant_%d_%s" % [roundi(drop * 100.0), key.replace(".", "_")]
 	if not k.has_part(nm):
 		var p := k.part(nm, 0.0)
@@ -203,7 +203,7 @@ static func line(k: Kit, a: Vector3, b: Vector3, sag: float, gap := 3.0, o := {}
 			continue
 		var t := (j + 0.5) / n
 		var p := a.lerp(b, t) - W(0, 4.0 * sag * t * (1.0 - t), 0)
-		k.put(lant(k, 0.22 + 0.10 * float(j % 2), o.get("key", "p.lant") if not j in o.get("out", []) else "ct.out"), k.at(p, h1(j, 5) * TAU))
+		k.put(lant(k, 0.22 + 0.10 * float(j % 2), o.get("key", "p.lant.out") if not j in o.get("out", []) else "ct.out"), k.at(p, h1(j, 5) * TAU))
 		out.append(p)
 	return out
 

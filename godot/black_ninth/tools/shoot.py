@@ -53,15 +53,19 @@ def wanted(rows, words):
 
 
 def program():
-    g = opt("godot", "godot")
+    g = opt("godot", os.environ.get("KRATOR_GODOT", "godot"))
     return [g]
 
 
 def lock(what, args, headless=False, log=None):
     """one Godot run in a lane; returns (exit code, what it printed)"""
     env = dict(os.environ)
-    front = [sys.executable, os.path.join("tools", "harness.py"), "lock", "--desc", "black-ninth: " + what, "--priority", "--lane", "auto" if headless or "software" in OPT else opt("lane", "rtx"),
-             "--stall", "60" if headless else "25", "--"]
+    who = opt("who", "gemini gemini/black-ninth")
+    front = [sys.executable, os.path.join("tools", "harness.py"), "lock", "--desc", "%s: %s" % (who, what)]
+    if not headless and "software" not in OPT:
+        front.append("--priority")
+    front += ["--lane", "auto" if headless or "software" in OPT else opt("lane", "rtx"),
+              "--stall", "60" if headless else "25", "--"]
     run = program()
     if headless:
         run += ["--headless", "--audio-driver", "Dummy"]

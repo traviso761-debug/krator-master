@@ -372,7 +372,7 @@ static func _coves(z: Node3D, k: Kit) -> void:
 	for q: Array in MASKS:
 		var hue: String = Masks.HUE_OF[q[2]]
 		var t := float(q[1])
-		var L := 4.3
+		var L := 2.8 if q[0] == "n" else 4.3      # (the two on the north wall stop behind the Mouth's jambs: longer, the Host's green shone through the right eye like an exit sign)
 		var xf := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(A, 0, clampf(t, -A + L + 0.6, 22.6 - L + 1.2)))
 		if q[0] == "w":
 			xf = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-A, 0, clampf(t, -A + L + 0.6, 22.6 - L + 1.2)))
@@ -523,7 +523,7 @@ static func _taken(z: Node3D, k: Kit) -> void:
 	R.portrait(k, "h.poet", 1.9, 2.85)
 	k.pop()
 	k.put(P.tag(k), k.at(Vector3(0.95, 1.34, 0.05)))
-	var l0 := R.arm_lamp(k, Vector3(-1.32, 3.35, 0.02), 0.8)      # (somebody wishes him to be looked at)
+	var l0 := R.arm_lamp(k, Vector3(-1.68, 3.65, 0.02), 0.65)      # (somebody wishes him to be looked at)
 	k.pop()
 	_glim(z, wall_at("e", 25.25) * l0, 1.0)
 	k.push(k.at(Vector3(-A, 0.0, -12.45), -PI * 0.5))      # ... and at the corner by the alms bowl, on the inner wall, one more, for the bowl's sake
@@ -634,7 +634,7 @@ static func _paid(z: Node3D, k: Kit) -> void:
 	for j in 3:
 		k.push(k.at(Vector3(-0.55 + 0.55 * j, 0, 0.30), 0.0))
 		k.pop()
-	var l := R.arm_lamp(k, Vector3(-1.2, 2.3, 0.02), 0.75)
+	var l := R.arm_lamp(k, Vector3(1.15, 2.75, 0.02), 0.65)
 	k.pop()
 	_glim(z, wall_at("n", 14.0) * l, 0.8)
 	k.push(wall_at("n", 6.9))
@@ -941,7 +941,7 @@ static func _vault(z: Node3D, k: Kit) -> void:
 	k.push(xf)
 	Rooms.vault(z, k, xf)
 	k.pop()
-	z.call("bounce", xf.origin + Vector3(0, 3.6, 0), Vector3(7.4, 7.4, 7.4), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_64})
+	z.call("bounce", xf.origin + Vector3(0, 3.6, 0), Vector3(7.4, 7.4, 7.4), {"energy": 1.5, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_64, "once": true})
 
 
 static func _bench(z: Node3D, k: Kit) -> void:
@@ -949,7 +949,7 @@ static func _bench(z: Node3D, k: Kit) -> void:
 	k.push(xf)
 	Rooms.bench(z, k, xf)
 	k.pop()
-	z.call("bounce", xf.origin + Vector3(0, 3.6, 0), Vector3(7.4, 7.4, 7.4), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_64})
+	z.call("bounce", xf.origin + Vector3(0, 3.6, 0), Vector3(7.4, 7.4, 7.4), {"energy": 1.5, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_64, "once": true})
 	for s: float in [-1.0, 1.0]:
 		P.gates(z, "Small%s" % ("E" if s > 0.0 else "W"), Transform3D(Basis.IDENTITY, Vector3(s * 18.9, 0, 28.95)), 1.3, 2.4, {"one": true, "near": 1.7, "hue": "crimson"})
 
@@ -973,10 +973,10 @@ static func _light(z: Node3D) -> void:
 	if not ((z.get("host") as Node).get("its_builders") as Dictionary).has("mouth"):
 		z.call("area", Vector3(0, 3.4, -23.6), Vector3(0, 0, 1), 8.6, 6.4, Color(1.0, 0.16, 0.07), 0.9, 12.0, {"fog": 0.6, "spec": 0.0})
 	# (each as large as the engine makes it, 9.4 m being an eighth of 75.2: out beyond the walls there is nothing but rock. The last is the hollow pillar's)
-	z.call("bounce", Vector3(19.7, 4.1, -8.7), Vector3(9.4, 9.4, 75.2), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "sub": VoxelGI.SUBDIV_256})
-	z.call("bounce", Vector3(-19.7, 4.1, -8.7), Vector3(9.4, 9.4, 75.2), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_256})
-	z.call("bounce", Vector3(-12.8, 4.1, -19.6), Vector3(75.2, 9.4, 9.4), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_256})
-	z.call("bounce", Vector3(-9.9, -1.1, -9.9), Vector3(4.0, 32.0, 4.0), {"alone": true, "energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_128})
+	z.call("bounce", Vector3(19.7, 4.1, -8.7), Vector3(9.4, 9.4, 75.2), {"energy": 1.5, "prop": 0.6, "without": ["flame", "flame.b"], "sub": VoxelGI.SUBDIV_256, "once": true})
+	z.call("bounce", Vector3(-19.7, 4.1, -8.7), Vector3(9.4, 9.4, 75.2), {"energy": 1.5, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_256, "once": true})
+	z.call("bounce", Vector3(-12.8, 4.1, -19.6), Vector3(75.2, 9.4, 9.4), {"energy": 1.5, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_256, "once": true})
+	z.call("bounce", Vector3(-9.9, -1.1, -9.9), Vector3(4.0, 32.0, 4.0), {"alone": true, "energy": 1.5, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_128, "once": true})
 	for q: Array in [[Vector3(18.9, 3.7, 15.3), Vector3(7.0, 7.4, 25.4)], [Vector3(18.9, 3.7, -9.9), Vector3(7.0, 7.4, 25.0)], [Vector3(-18.9, 3.7, 15.3), Vector3(7.0, 7.4, 25.4)], [Vector3(-18.9, 3.7, -9.9), Vector3(7.0, 7.4, 25.0)], [Vector3(0, 3.7, -18.9), Vector3(30.8, 7.4, 7.0)]]:
 		z.call("probe", q[0], q[1], {"off": Vector3(0, -1.6, 0), "far": 45.0})
 	z.call("dust", Vector3(18.9, 3.4, 3.0), Vector3(6.4, 6.0, 48.0), 260, Color(1.0, 0.72, 0.42), 0.010)

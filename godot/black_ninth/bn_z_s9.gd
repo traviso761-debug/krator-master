@@ -1427,7 +1427,7 @@ static func _cell(z: Node3D, k: Kit) -> void:
 		k.tube("n.pale", PackedVector3Array([W(x1 - 0.02, 1.56, -4.62 + 0.25 * j), W(x1 - 0.12, 1.585, -4.62 + 0.25 * j)]), 0.009, 7, true)
 	k.put(P.cloak(k, 0, "c.wool"), k.at(W(x1 - 0.02, 1.60, -3.87), -PI * 0.5))
 	z.call("omni", W(x0 + 0.40, 1.12, -5.45), FIRE, 1.55, 4.6, {"shadow": true, "fog": 0.2, "spec": 0.12, "att": 1.0})
-	z.call("spot", W(x0 + 0.62, 1.55, -5.15), W(3.2, 1.36, -6.5), FIRE, 5.0, 2.6, 13.0, {"shadow": false, "fog": 0.0, "spec": 0.9, "att": 0.6, "edge": 0.6})      # (what of it finds the mask)
+	z.call("spot", W(x0 + 0.62, 1.55, -5.15), W(3.2, 1.36, -6.5), FIRE, 3.8, 2.8, 17.0, {"shadow": false, "fog": 0.0, "spec": 0.85, "att": 0.6, "edge": 1.6})      # (what of it finds the mask)
 	z.call("lit", z.call("area", W(3.85, 1.65, z0 - 0.40), W(0, -0.12, 1), 0.48, 1.05, Color(0.62, 0.78, 1.0), 2.4, 4.5, {"spec": 0.2, "fog": 0.2}), "dawn", 0.05)
 	_ladder(z, k)
 
@@ -1819,7 +1819,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 		((z.get_node("EastSun") as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("open", 0.0)
 	# the crown: the sky does it; a grey hour's worth of help
 	z.call("lit", z.call("omni", W(0.6, CROWN + 2.2, -0.9), Color(0.72, 0.80, 1.0), 0.55, 6.0, {"fog": 0.0, "spec": 0.1, "att": 0.8}), "dawn", 0.10)
-	z.call("bounce", W(0.0, 2.83, 0.0), W(14.2, 7.1, 14.2), {"energy": 1.0})      # (all three rooms: the walls between them are thicker than its cells. It ends under the pavement of the crown)
+	z.call("bounce", W(0.0, 2.83, 0.0), W(14.2, 7.1, 14.2), {"energy": 1.45})      # (all three rooms: the walls between them are thicker than its cells. It ends under the pavement of the crown)
 	z.call("bounce", W(-8.8, 1.4, 7.2), W(3.0, 3.0, 3.0), {"energy": 1.0, "sub": VoxelGI.SUBDIV_64, "more": true})      # the broom cupboard
 	z.call("probe", W(0, 2.65, 2.65), W(13.8, 5.3, 8.6), {"off": W(0, -0.9, 0), "interior": true})
 	z.call("probe", W(3.85, 1.3, -4.55), W(3.2, 2.7, 4.8), {"interior": true})

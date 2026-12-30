@@ -14,6 +14,7 @@ North is to the right on every sheet but the one of the stair: one walks from th
 drawn there; with a dump of the house's triangles it is laid in grey, with an edge (sanctum/tools/solid.py finds what of a cut is stone), and the hill has its height lines.
 Needs Pillow and numpy."""
 import json
+import math
 import os
 import sys
 
@@ -90,8 +91,11 @@ LANES = [
     [8, ["s8", "long", 10.6, -8.5, 52.8, 61.4, 8.95, 2, 2.4], False],
 ]
 PILLAR = [["kora", "long", -7.5, -12.3, -12.3, 18.4, -9.9, 3, 3.4]]
-# from above, by daylight: the hollow in four pieces
-HOLLOW = [["shell", "plan", a, b, c, d, 96.0, 165, 1.0, {"hour": 13.4}] for a, b in ((262.0, 43.0), (43.0, -176.0)) for c, d in ((-186.0, 0.0), (0.0, 186.0))]
+# from above, by daylight: the hollow in four pieces, plus the two open courts that belong to zone court
+HOLLOW = [["shell", "plan", a, b, c, d, 96.0, 165, 1.0, {"hour": 13.4}] for a, b in ((262.0, 43.0), (43.0, -176.0)) for c, d in ((-186.0, 0.0), (0.0, 186.0))] + [
+    ["court", "plan", 117.4, 84.6, -40.0, 40.0, 20.0, 36, 1.0, {"hour": 13.4}],
+    ["court", "plan", 84.6, 48.0, -28.0, 28.0, 20.0, 30, 1.0, {"hour": 13.4}],
+]
 SHEETS = {"tower": TOWER, "way": WAY, "yards": YARDS, "floors": [c for _n, q in FLOORS for c in q], "stair": [q[1] for q in LANES] + PILLAR, "hollow": HOLLOW}
 
 # WHAT CLIMBS: the zone in whose drawings it is seen, and its way from the foot up (world x, z); one point alone is a ladder, a rope or a balance. Gold is how a guest goes,
@@ -117,7 +121,7 @@ ROUTE = [
     ["s7.room", 17, None, "stair", 3.4, ["10", "takes the door of honour"]], ["s8.room", 15, None, "", 4.6, ["11", "bows to the master"]], ["s8.behind", 11, 58.5, "", 0, None], ["s9.table", 16, None, "", 5.6, ["12", "shuts the lid again"]],
     ["s9.cell", 5, None, "lift", 0, None], ["s9.crown", 6, None, "", 6.6, None], ["s9.stage", 8, None, "", 0, None],
 ]
-HUE = {"gorge": (78, 84, 108), "court": (92, 40, 44), "temple": (84, 48, 116), "kora": (112, 34, 26), "mouth": (168, 26, 20), "s2": (186, 116, 26), "s3": (190, 150, 58), "s4": (52, 102, 64), "s5": (38, 128, 124),
+HUE = {"gorge": (78, 84, 108), "court": (92, 40, 44), "temple": (140, 29, 24), "kora": (112, 34, 26), "mouth": (168, 26, 20), "s2": (186, 116, 26), "s3": (190, 150, 58), "s4": (52, 102, 64), "s5": (38, 128, 124),
        "s6": (42, 72, 134), "s7": (92, 56, 134), "s8": (214, 210, 200), "s9": (30, 28, 31), "under": (70, 62, 54), "deep": (36, 32, 44)}
 EIGHT = [(142, 22, 32), (216, 137, 26), (201, 161, 54), (47, 107, 60), (31, 143, 140), (34, 64, 127), (85, 48, 127), (232, 228, 218)]
 GROUPS = [["temple", "kora", "mouth"], ["under", "deep"], ["shell", "court", "gorge"], ["s2", "s3", "s4"], ["s5", "s6", "s7"], ["s8", "s9"], ["quarters"], ["dojo", "course"]]
@@ -410,13 +414,20 @@ def tower(plan, shots, out):
             d.text((X + 70, Y), num, font=font(22, bold=True), fill=GOLD, anchor="lm")
             d.text((X + 130, Y), nm, font=font(23), fill=CREAM, anchor="lm")
             d.text((X + 130, Y + 24), "%+.1f m" % y, font=font(16), fill=DIM, anchor="lm")
-    # what stands behind the picture: the ninth vat with the stair in it, and the passage from its foot to the cavern
+    # what stands behind the picture: the ninth vat with the stair in it (projected from 37.5 m west), and the passage from its foot to the cavern
     px = lambda z, y: (40 + (42.0 - z) * T, 130 + (hi - y) * T)      # noqa: E731
+    vx0, vy0 = px(25.6, -12.2)
+    vx1, vy1 = px(20.4, -33.3)
+    for e0, e1 in (((vx0, vy0), (vx1, vy0)), ((vx1, vy0), (vx1, vy1)), ((vx1, vy1), (vx0, vy1)), ((vx0, vy1), (vx0, vy0))):
+        segs = max(4, int(math.hypot(e1[0] - e0[0], e1[1] - e0[1]) / 12))
+        for k in range(segs):
+            u, v = k / segs, (k + 0.55) / segs
+            d.line([(e0[0] + (e1[0] - e0[0]) * u, e0[1] + (e1[1] - e0[1]) * u), (e0[0] + (e1[0] - e0[0]) * v, e0[1] + (e1[1] - e0[1]) * v)], fill=GOLD, width=2)
     a, b = px(20.6, -32.2), px(17.4, -41.0)
     for k in range(9):
         u, v = k / 9, (k + 0.55) / 9
         d.line([(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u), (a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v)], fill=GOLD, width=2)
-    d.text(px(25.9, -22.0), "the ninth vat,\nand the stair in it", font=font(18, italic=True), fill=CREAM, anchor="rm", align="right")
+    d.text(px(25.9, -22.0), "the ninth vat,\nand the stair in it\n(projected from 37.5 m west)", font=font(18, italic=True), fill=CREAM, anchor="rm", align="right")
     d.text((a[0] - 14, a[1] + 60), "the Quiet", font=font(18, italic=True), fill=CREAM, anchor="rm")
     scale_bar(d, 48, im.height - 44, T, 20)
     d.text((im.width - 48, im.height - 40), "cut from south to north through the axis, the ninth storey through the old man's cell; seen from the east", font=font(17, italic=True), fill=DIM, anchor="ra")
@@ -534,7 +545,7 @@ def stair(plan, shots, out):
                                 ("to the eighth", "has taken the door of honour, or the stair beside it"), ("to the ninth", "finds that one of the nine turns round"), ("to the morning", "goes through an old man's cell"))):
         d.text((x, y + 44 + i * 29), a, font=font(18), fill=GOLD)
         d.text((x + 13.5 * s, y + 44 + i * 29), b, font=font(18, italic=True), fill=CREAM)
-    scale_bar(d, 48, im.height - 40, s, 10)
+    scale_bar(d, 280, im.height - 40, s, 10)
     d.text((im.width - 48, im.height - 36), "the tower's four walls laid out one after another; every storey has a panel that nobody has been told of", font=font(17, italic=True), fill=DIM, anchor="ra")
     head(d, im.width, "Nobody who lives here uses the stairs", "a metre and a third of the wall is a stair of its own, from the cistern to the back of the lord's chair")
     im.save("%s/05_the_stair_in_the_wall.jpg" % out, quality=90)
@@ -561,7 +572,7 @@ def hollow(_plan, shots, out):
     im = Image.new("RGB", (im0.width + 96, im0.height + 210), BLACK)
     im.paste(im0, (48, 130))
     d = ImageDraw.Draw(im)
-    for x, z, nm, a in ((34, 252, "the last bend", "ls"), (-26, 178, "the eight who lean", "ms"), (-22, 134, "the ninth plinth", "ms"), (52, 101, "the lower court", "ls"), (44, 62, "the dojo", "ls"), (50, 10, "the Eight Kindnesses", "ls"),
+    for x, z, nm, a in ((34, 252, "the last bend", "ls"), (-26, 178, "the eight who lean", "ms"), (-22, 134, "the ninth plinth", "ms"), (0, 101, "the lower court", "mm"), (44, 62, "the dojo", "ls"), (50, 10, "the Eight Kindnesses", "ls"),
                         (-66, 62, "the kitchen's yard", "rs"), (-62, 40, "the sleepers", "rs"), (0, -52, "the Mouth, in its crag", "ls")):
         d.text((48 + (Z0 - z) * s, 130 + (x - X0) * s), nm, font=font(18, italic=True), fill=CREAM, anchor=a, stroke_width=2, stroke_fill=BLACK)
     # what hangs over it, and where the sun comes from

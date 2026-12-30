@@ -309,9 +309,9 @@ static func lobby(z: Node3D, k: Kit, _m: Object, host: Node, notch: PackedVector
 		var zz := Z0 + 0.55 + 1.17 * j
 		k.bx("n.tar", X0, H - 0.20, zz - 0.07, X1, H, zz + 0.07, 0.01, "tew")
 	# nine pegs. Eight of them are out in all weathers; the ninth has not been worn
-	k.bx("n.tar", X0, 1.80, -30.05, X0 + 0.035, 1.94, -26.35, 0.008, "w")
+	k.bx("n.tar", X0, 2.02, -30.05, X0 + 0.035, 2.16, -26.35, 0.008, "w")
 	for j in 9:
-		k.put(Beds.hung(k, "cloak.blk" if j < 8 else "wool.raw"), k.at(W(X0 + 0.035, 1.87, -29.86 + 0.42 * j), PI * 0.5))
+		k.put(Beds.hung(k, "cloak.blk" if j < 8 else "wool.raw"), k.at(W(X0 + 0.035, 2.09, -29.86 + 0.42 * j), PI * 0.5))
 	k.bx("n.beam", X0 + 0.02, 0.40, -30.10, X0 + 0.40, 0.445, -26.30, 0.010)
 	for zz: float in [-29.9, -28.2, -26.5]:
 		k.bx("n.beam", X0 + 0.06, 0.0, zz - 0.04, X0 + 0.36, 0.40, zz + 0.04, 0.008, "tb")
@@ -489,7 +489,7 @@ static func _range(z: Node3D, k: Kit, host: Node) -> void:
 		k.pop()
 	k.pop()
 	for x: float in [-0.92, 0.62]:      # (out of each mouth, over the floor and as far as the wall: who stands before it stands on that wall as well)
-		z.call("spot", Q(RX + x, 0.33, RZ + 0.83), Q(RX + x - 0.12, 0.27, RZ + 2.6), Color(1.0, 0.60, 0.28), 7.5, 9.5, 82.0, {"att": 1.1, "fog": 0.35, "spec": 0.12, "edge": 0.75, "shadow": true, "size": 0.12, "casts": 0xFFFFF})
+		z.call("spot", Q(RX + x, 0.30, RZ + 0.69), Q(RX + x - 0.12, 0.24, RZ + 2.6), Color(1.0, 0.60, 0.28), 7.5, 9.5, 68.0, {"att": 1.1, "fog": 0.35, "spec": 0.12, "edge": 0.75, "shadow": true, "size": 0.06, "casts": 0xFFFFF})
 	z.call("omni", Q(RX - 0.15, 1.05, RZ + 1.25), FIRE, 1.5, 9.0, {"att": 1.0, "fog": 0.25, "spec": 0.0})
 	P.steam(z, "PotGuests", Q(RX - 0.92, 1.22, RZ), 0.42, 1.15, {"opacity": 0.22, "energy": 0.10})
 	P.steam(z, "PotHouse", Q(RX + 0.62, 1.46, RZ), 0.66, 1.0, {"opacity": 0.26, "energy": 0.10})

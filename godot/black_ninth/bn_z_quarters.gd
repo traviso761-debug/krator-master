@@ -512,7 +512,7 @@ static func _side(z: Node3D, k: Kit, _m: Object, host: Node, side: int, ends: Ar
 				rim(k, q)
 				_cell(z, k, host, side, i, t, kind, clip, q, toes)
 				if i < 8:
-					var x := (t - 1.5) * 0.26
+					var x := (-0.90 if t % 2 == 0 else 0.90) + (0.04 if t >= 2 else -0.04)
 					ends.append([xf * W(x, -HH - 0.030, 0.050) + W(0, F, 0), W(side * (CX - 0.050), F + 0.003, 0) + W(0, 0, (xf * W(x, 0, 0)).z)])
 					k.tube("n.iron", PackedVector3Array([W(x, -HH - 0.045, -0.01), W(x, -HH - 0.045, 0.052), W(x, -HH - 0.022, 0.056)]), 0.0045, 5, true)
 					k.put(Rooms.eye(k), Transform3D(Basis.IDENTITY, W(x, -c.y + 0.001, 0.050)))
@@ -1210,8 +1210,8 @@ static func build(z: Node3D) -> void:
 	P.tags(k, NOTES)
 	k.tube("n.iron", PackedVector3Array([W(-3.074, 2.984, -25.02), W(-2.992, 2.982, -25.02)]), 0.0022, 5, true)      # (a nail, in the joint between two of the bricks)
 	Beds.bounced(z, [
-		{"a": W(-19.6, -4.55, -26.55), "b": W(7.45, 8.975, 0.5)},      # chant hall, kitchen, wash
-		{"a": W(-15.4, -3.45, -47.9), "b": W(9.5, 9.0, -23.0)},      # the Comb and its lobby
+		{"a": W(-19.6, -4.55, -26.55), "b": W(7.45, 8.975, 0.5), "energy": 1.7, "once": true},      # chant hall, kitchen, wash
+		{"a": W(-15.4, -3.45, -47.9), "b": W(9.5, 9.0, -23.0), "energy": 1.7, "once": true},      # the Comb and its lobby
 	])
 	z.set_meta("airs", [
 		{"box": AABB(W(-7.8, -1.0, -22.8), W(18.6, 11.0, 24.0)), "amb": 0.07, "ambc": cold, "fog": 2.4},

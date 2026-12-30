@@ -10,8 +10,8 @@ uniform vec3 sun = vec3(0.98, 0.08, -0.11);       // where that is, and its colo
 uniform vec3 sun_col = vec3(1.0, 0.55, 0.28);
 uniform vec3 low = vec3(0.60, 0.42, 0.32);        // the sky at the rim, and overhead
 uniform vec3 high = vec3(0.10, 0.17, 0.30);
-uniform vec3 floor_col = vec3(0.020, 0.018, 0.020);
-uniform vec3 roof_col = vec3(0.012, 0.020, 0.060);
+uniform vec3 floor_col = vec3(0.085, 0.080, 0.095);
+uniform vec3 roof_col = vec3(0.065, 0.095, 0.180);
 uniform vec3 ior = vec3(1.44, 1.52, 1.62);
 varying vec3 at;
 varying mat3 out_of;                              // from its own axes to the world's
@@ -75,7 +75,10 @@ void fragment() {
 	for (int i = 0; i < 3; i++) { c[i] = through(at, refract(d, n, 1.0 / ior[i]), ior[i])[i]; }
 	float f = 0.043 + 0.957 * pow(1.0 - clamp(-dot(d, n), 0.0, 1.0), 5.0);
 	c = mix(c, world(reflect(d, n)), f);
-	// its edges are ground: a line of light along each, as wide as a straw
+	// internal sunlight transmission and subtle glass body glow (so the crystal reads as bright glass, not a dark prism)
+	float sun_face = pow(clamp(dot(n, normalize(sun)) * 0.5 + 0.5, 0.0, 1.0), 1.6);
+	c += sun_col * (0.26 + 0.24 * sun_face) + low * 0.20 + vec3(0.06, 0.07, 0.09);
+	// its edges are ground: a delicate line of light along each
 	float second = -1e3;
 	for (int i = 0; i < 4; i++) {
 		float v = i == 0 ? a0 : (i == 1 ? a1 : (i == 2 ? a2 : a3));
@@ -83,6 +86,6 @@ void fragment() {
 	}
 	float edge = top - second;
 	float w = max(0.0045, fwidth(edge));
-	c += (low * 0.9 + sun_col * 0.35 + vec3(0.05)) * smoothstep(w * 1.6, w * 0.4, edge);
+	c += (low * 0.45 + sun_col * 0.28 + vec3(0.04)) * smoothstep(w * 2.2, w * 0.4, edge);
 	ALBEDO = c;
 }

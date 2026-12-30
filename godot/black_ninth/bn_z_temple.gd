@@ -889,9 +889,9 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# a lamp at the foot of each column on the side of the aisle, two before each lion, one in each corner: black needs a floor to stand on
 	for i in 8:
 		var s := -1.0 if i % 2 == 0 else 1.0
-		var p := Vector3(s * (COLX + 0.86), 0.0, COLS[i / 2] + 0.35)
+		var p := Vector3(s * (COLX + 1.05), 0.0, COLS[i / 2] + 0.45)
 		O.light_butter(k, p, 0.4 * i, 1.7)
-		z.call("omni", p + Vector3(0, 0.36, 0), Color(1.0, 0.66, 0.34), 1.05, 5.2, {"fog": 0.12, "spec": 0.08, "att": 1.1, "name": "Foot%d" % i})
+		z.call("omni", p + Vector3(0, 0.40, 0), Color(1.0, 0.66, 0.34), 0.62, 4.8, {"fog": 0.12, "spec": 0.06, "att": 1.3, "name": "Foot%d" % i})
 	for s: float in [-1.0, 1.0]:
 		for d: float in [-0.95, 0.95]:
 			O.light_butter(k, Vector3(s * 9.9 + d, 0.22, 14.35), d, 1.6)

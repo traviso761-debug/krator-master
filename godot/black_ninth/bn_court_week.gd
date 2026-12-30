@@ -78,7 +78,7 @@ static func week(z: Node3D) -> Callable:
 static func _burn(z: Node3D, st: Dictionary, h: float) -> void:
 	var sky: Object = (z.get("host") as Object).get("sky")
 	var dark: float = float((sky.get("state") as Dictionary).get("eclipse", 0.0)) if sky != null and sky.get("state") is Dictionary else 0.0
-	var k := lerpf(0.10, 1.0, maxf(smoothstep(0.35, 0.8, dark), maxf(1.0 - smoothstep(6.4, 7.2, h), smoothstep(16.6, 17.4, h))))
+	var k := lerpf(0.0, 1.0, maxf(smoothstep(0.35, 0.8, dark), maxf(1.0 - smoothstep(6.4, 7.05, h), smoothstep(16.6, 17.4, h))))
 	k *= 1.0 + 0.9 * maxf(1.0 - smoothstep(4.6, 5.8, h), smoothstep(18.5, 19.7, h))
 	if absf(k - float(st["burn"])) < 0.01:
 		return

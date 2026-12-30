@@ -35,11 +35,19 @@ static func boxes(zone: String) -> Dictionary:
 	return _all.get(zone, {})
 
 
+## round to one decimal, half to even (matching glibc printf %.1f on Windows, where exact .25 quarter-floats round away from zero)
+static func _tenth(v: float) -> String:
+	var q := v * 4.0
+	if q == roundf(q) and (absi(roundi(q)) & 3) == 1:
+		v -= signf(v) * 0.05
+	return "%.1f" % v
+
+
 static func id_of(u: Dictionary) -> String:
 	if u.has("id"):
 		return str(u["id"])
 	var p: Vector3 = u["p"]
-	return "%s@%.1f,%.1f,%.1f" % [str(u["prompt"]).to_lower(), p.x, p.y, p.z]
+	return "%s@%s,%s,%s" % [str(u["prompt"]).to_lower(), _tenth(p.x), _tenth(p.y), _tenth(p.z)]
 
 
 static func kind_of(u: Dictionary) -> String:

@@ -394,10 +394,10 @@ static func _way_in(z: Node3D, k: Kit) -> void:
 	for q: Array in [[0.66, 0.045], [1.4, 0.030], [VAT_R - 0.012, 0.030], [VAT_R - 0.012, 0.13], [VAT_R - 0.012, 0.23], [VAT_R - 0.012, 0.33], [VAT_R - 0.012, 0.425], [1.4, 0.425], [0.66, 0.40]]:
 		rug.append(V(cos(float(q[1])), sin(float(q[1]))) * float(q[0]))
 	k.flat("c.rugn", rug, VAT_TOP + 0.009)
-	var line: Array = [[0.030, VAT_TOP + 0.009], [0.004, VAT_TOP + 0.010], [-0.012, VAT_TOP - 0.004]]
+	var line: Array = [[0.030, VAT_TOP + 0.012], [-dth * 0.5, VAT_TOP + 0.013], [-dth + 0.008, VAT_TOP + 0.013], [-dth - 0.012, VAT_TOP - 0.003]]
 	for j in range(1, 10):
 		var y := VAT_TOP - rise * j
-		line.append_array([[-dth * (j - 1) - 0.017, y + 0.045], [-dth * (j - 1) - 0.034, y + 0.013], [-dth * (j - 0.5), y + 0.011 + 0.004 * sin(j * 2.0)], [-dth * j + 0.006, y + 0.012], [-dth * j - 0.012, y - 0.004]])
+		line.append_array([[-dth * j - 0.017, y + 0.045], [-dth * j - 0.034, y + 0.014], [-dth * (j + 0.5), y + 0.013 + 0.004 * sin(j * 2.0)], [-dth * (j + 1) + 0.006, y + 0.014], [-dth * (j + 1) - 0.012, y - 0.003]])
 	line.resize(line.size() - 1)
 	var rows: Array = []
 	for q: Array in line:
@@ -1309,8 +1309,8 @@ static func _about(z: Node3D, k: Kit) -> void:
 	for j in 2:
 		var q := Kit.new()
 		var st := q.part("onelegged", 0.0)
-		st.lathe("n.plank", PackedVector2Array([V(0.0, 0.46), V(0.15, 0.46), V(0.165, 0.47), V(0.165, 0.495), V(0.15, 0.505), V(0.0, 0.49)]), 20)
-		st.lathe("n.pale", PackedVector2Array([V(0.0, 0.0), V(0.022, 0.004), V(0.030, 0.03), V(0.026, 0.30), V(0.040, 0.46)]), 12)
+		st.lathe("n.plank", PackedVector2Array([V(0.0, 0.41), V(0.15, 0.41), V(0.165, 0.42), V(0.165, 0.445), V(0.15, 0.455), V(0.0, 0.44)]), 20)
+		st.lathe("n.pale", PackedVector2Array([V(0.0, 0.0), V(0.022, 0.004), V(0.030, 0.03), V(0.026, 0.27), V(0.040, 0.41)]), 12)
 		q.put("onelegged", Transform3D.IDENTITY)
 		var lies := Transform3D(Basis(Vector3.UP, [2.6, -1.823][j]) * Basis(Vector3(0, 0, 1), PI * 0.5 - 0.31), [W(-10.35, 0.045, 10.75), W(-12.1, 0.045, 8.2)][j])
 		var f := W(sin(float(HUM_YAW[j])), 0, cos(float(HUM_YAW[j])))      # (which way he looks: his robe falls before the seat, and not behind it)
@@ -1353,10 +1353,11 @@ static func _light(z: Node3D) -> void:
 	z.call("omni", W(20.95, 2.25, -2.0), WARM, 1.25, 5.0, {"fog": 0.0, "spec": 0.3})      # and by the horn's mouth
 	z.call("spot", W(17.6, 2.15, 0.0), W(13.0, 0.0, 0.3), WARM, 2.2, 7.5, 34.0, {"att": 0.9, "fog": 0.25, "spec": 0.4})      # what comes out of its door
 	z.call("omni", MID + W(0, -3.6, 0), Color(1.0, 0.06, 0.04), 0.35, 7.5, {"att": 1.0, "fog": 0.10, "spec": 0.2, "name": "Under"})
-	z.call("bounce", W(0.0, 6.4, 0.0), W(35.6, 35.6, 35.6), {"energy": 1.0, "prop": 0.7, "without": ["flame", "water.deep"]})
-	z.call("bounce", W(22.65, 4.6, 0.0), W(9.6, 9.6, 9.6), {"energy": 1.0, "prop": 0.6, "without": ["flame", "void"], "more": true, "sub": VoxelGI.SUBDIV_64})
-	z.call("bounce", W(-24.5, 3.4, 15.0), W(21.6, 21.6, 21.6), {"energy": 1.0, "prop": 0.6, "without": ["flame"], "more": true, "sub": VoxelGI.SUBDIV_128})
-	z.call("bounce", W(-37.7, 19.3, 23.0), W(5.2, 20.8, 5.2), {"energy": 1.0, "prop": 0.6, "without": ["flame"], "more": true, "sub": VoxelGI.SUBDIV_128})      # the way down, inside the ninth vat
+	z.call("spot", MID + W(0, 2.2, 0), MID + W(0, 14.0, 0), Color(0.55, 0.58, 0.72), 1.0, 20.0, 72.0, {"att": 0.6, "fog": 0.0, "spec": 0.08, "edge": 0.9, "nogi": true, "name": "Roof"})      # (the ring's eight shine inward and down, leaving the vault rock above black)
+	z.call("bounce", W(0.0, 6.4, 0.0), W(35.6, 35.6, 35.6), {"energy": 1.35, "prop": 0.7, "without": ["flame", "water.deep"], "once": true})
+	z.call("bounce", W(22.65, 4.6, 0.0), W(9.6, 9.6, 9.6), {"energy": 1.35, "prop": 0.6, "without": ["flame", "void"], "more": true, "sub": VoxelGI.SUBDIV_64, "once": true})
+	z.call("bounce", W(-24.5, 3.4, 15.0), W(21.6, 21.6, 21.6), {"energy": 1.35, "prop": 0.6, "without": ["flame"], "more": true, "sub": VoxelGI.SUBDIV_128, "once": true})
+	z.call("bounce", W(-37.7, 19.3, 23.0), W(5.2, 20.8, 5.2), {"energy": 1.35, "prop": 0.6, "without": ["flame"], "more": true, "sub": VoxelGI.SUBDIV_128, "once": true})      # the way down, inside the ninth vat
 	z.call("probe", W(0, 4.0, 0), W(35.0, 33.0, 35.0), {"off": W(0, -2.4, 12.6), "far": 40.0})
 	z.call("probe", W(22.3, 2.6, 0), W(8.8, 5.4, 9.4), {"far": 12.0})
 	z.call("dust", W(0, 3.0, 0), W(26.0, 14.0, 26.0), 260, Color(0.75, 0.72, 0.80), 0.010)

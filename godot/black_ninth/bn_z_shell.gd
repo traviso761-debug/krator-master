@@ -21,7 +21,7 @@ const BnMats := preload("res://black_ninth/bn_mats.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 
 const KEYS := ["l.crimson", "l.saffron", "l.gold", "l.green", "l.turquoise", "l.blue", "l.violet", "l.white", "c.crimson", "c.saffron", "c.gold", "c.green", "c.turquoise", "c.blue", "c.violet", "c.white",
-	"td.crimson", "td.saffron", "td.gold", "td.green", "td.turquoise", "td.blue", "td.violet", "td.white", "n.ends", "n.endsk", "n.lath", "n.tip", "tw.crimson", "tw.saffron", "tw.gold", "tw.green", "tw.turquoise", "tw.blue", "tw.violet", "tw.white", "p.lant", "p.bone", "h.flag", "h.black", "x.step", "land", "land.far", "land.white", "s.giltd", "t.crimson", "flame", "g.oil", "p.dark", "h.white", "p.green"]      # (n.plank, n.worn, f.boardk, n.tar, n.iron, n.ropek: the stair on the fourth storey)
+	"td.crimson", "td.saffron", "td.gold", "td.green", "td.turquoise", "td.blue", "td.violet", "td.white", "n.ends", "n.endsk", "n.lath", "n.tip", "tw.crimson", "tw.saffron", "tw.gold", "tw.green", "tw.turquoise", "tw.blue", "tw.violet", "tw.white", "p.lant", "p.lant.out", "p.bone", "h.flag", "h.black", "x.step", "land", "land.far", "land.white", "s.giltd", "t.crimson", "flame", "g.oil", "p.dark", "h.white", "p.green"]      # (n.plank, n.worn, f.boardk, n.tar, n.iron, n.ropek: the stair on the fourth storey)
 
 ## over each storey of the tower (1: the temple's hall): [where its roof meets the wall above, its edge, how far it stands out, the size of the band under it]
 const ROOFS := {1: [14.85, 13.10, 2.90, 1.05], 2: [21.40, 20.05, 2.60, 1.05], 3: [26.15, 24.90, 2.45, 0.85], 4: [34.40, 32.75, 2.40, 1.05], 5: [39.80, 38.30, 2.30, 1.05], 6: [46.40, 44.80, 2.25, 1.05],
@@ -92,7 +92,7 @@ static func build(z: Node3D) -> void:
 	_birds(z)
 	_light(z, k)
 	for q: Array in Roof.PAPERS:
-		(z.get("host").get("by_sun") as Array).append([q[0], "energy", q[1], q[2]])
+		(z.get("host").get("by_sun") as Array).append([q[0], "energy", q[1], q[2], "dim_day"])
 
 
 # ------------------------------------------------------------------ the tower
@@ -209,7 +209,7 @@ static func _tower(z: Node3D, k: Kit) -> void:
 			var e := h + float(r[2]) - 0.75
 			var up := float(HORNS["lift"]) * 0.86 - 0.12      # (from the soffit, which rises toward the corner)
 			for q: Vector2 in [V(-e, e), V(e, e), V(e, -e), V(-e, -e)]:
-				k.put(O.lantern(k, 0.43 + up, 0.26, 0.62), k.at(W(q.x, float(r[1]) + up, q.y)))
+				k.put(O.lantern(k, 0.43 + up, 0.26, 0.62, "p.lant.out"), k.at(W(q.x, float(r[1]) + up, q.y)))
 	# the ledge behind the outside stair's head
 	k.flat("n.slate", rect(-12.8, 12.2, 12.8, 12.8), 33.5)
 
@@ -641,8 +641,8 @@ static func _gate(z: Node3D, k: Kit) -> void:
 		k.quad("n.nich", W(c.x - 3.42, 2.1, 1.352), W(c.x + 3.42, 2.1, 1.352), W(c.x + 3.36, 3.3, 1.296), W(c.x - 3.36, 3.3, 1.296), W(0, 0.047, 1).normalized())
 		k.sol_box(c.x - 3.8, -2.0, -0.9, c.x + 3.8, 6.0, c.y + 4.1)
 		for j in 2:
-			k.put(Roof.slit(k, "crimson", 0.72, 1.35, s < 0.0 or j == 0), Transform3D(Basis(Vector3.RIGHT, -0.047), W(c.x - 1.55 + 3.1 * j, 4.3, 1.255)))
-			k.put(Roof.slit(k, "crimson", 0.72, 1.35, s > 0.0), Transform3D(Basis(Vector3.RIGHT, -0.047), W(c.x - 1.55 + 3.1 * j, 6.6, 1.145)))
+			k.put(Roof.slit(k, "crimson", 0.72, 1.35, s < 0.0 or j == 0), Transform3D(Basis(Vector3.RIGHT, -0.047), W(c.x - 1.78 + 3.56 * j, 4.3, 1.255)))
+			k.put(Roof.slit(k, "crimson", 0.72, 1.35, s > 0.0), Transform3D(Basis(Vector3.RIGHT, -0.047), W(c.x - 1.78 + 3.56 * j, 6.6, 1.145)))
 		var ring := rect(c.x - 3.2, c.y - 3.6, c.x + 3.2, c.y + 3.55)
 		Roof.parapet(k, Roof.sq(3.2, 3.57, V(c.x, c.y - 0.02)), 9.55, 0.7, {"closed": true, "at": Roof.OUTSIDE, "s": 1.0, "gap": 3.0})
 		k.flat("n.flag", ring, 9.5)
@@ -659,7 +659,7 @@ static func _gate(z: Node3D, k: Kit) -> void:
 		k.put(Roof.slit(k, "crimson", 0.50, 0.62, j != 3), k.at(W(-5.2 + 2.6 * j, 8.98, -11.352), PI))
 	# two iron faces on the towers, that hold a lamp in their teeth
 	for s: float in [-1.0, 1.0]:
-		k.put(Crag.weathered(k, m, Masks.mask(k, m, "unblinking" if s < 0.0 else "master", 0.78, {"iron": true, "lod": 3, "far": 200.0})), Transform3D(Basis(Vector3.RIGHT, -0.047), W(s * 9.8, 5.15, 1.42)))
+		k.put(Crag.weathered(k, m, Masks.mask(k, m, "unblinking" if s < 0.0 else "master", 0.58, {"iron": true, "lod": 3, "far": 200.0})), Transform3D(Basis(Vector3.RIGHT, -0.047), W(s * 9.8, 5.45, 1.42)))
 	k.pop()
 
 
@@ -714,7 +714,7 @@ static func _low(k: Kit) -> void:
 	var inn := PackedVector2Array([V(-40, 83.4), V(-40, 118), V(40, 118), V(40, 83.4)])
 	O.eave(k, inn, EAVE, 1.0, {"at": V(0, 90), "boss": 1.25, "deep": 0.5, "gap": 2.6, "far": 120.0})
 	Roof.skirt(k, PackedVector2Array([V(-42.4, 83.6), V(42.4, 83.6), V(42.4, 120.4), V(-42.4, 120.4)]), -2.75, PackedVector2Array([V(-39.1, 83.6), V(39.1, 83.6), V(39.1, 117.1), V(-39.1, 117.1)]), EAVE + 1.08,
-		{"skip": [0], "lift": 0.0, "push": 0.0, "hips": false, "soffit": [EAVE + 1.0, 0.9], "raf": false, "hollow": 1.4, "edge": 0.10})
+		{"skip": [0], "lift": 0.0, "push": 0.0, "hips": false, "snow": 0.7, "soffit": [EAVE + 1.0, 0.9], "raf": false, "hollow": 1.4, "edge": 0.10})
 	k.quad("n.wall", W(-42.4, -3.6, 120.38), W(-42.4, -3.6, 83.6), W(-42.4, -2.6, 83.6), W(-42.4, -2.6, 120.38), Vector3.LEFT)
 	k.quad("n.wall", W(42.4, -3.6, 83.6), W(42.4, -3.6, 120.38), W(42.4, -2.6, 120.38), W(42.4, -2.6, 83.6), Vector3.RIGHT)
 	k.quad("n.wall", W(-42.4, -3.6, 120.4), W(42.4, -3.6, 120.4), W(42.4, -2.6, 120.4), W(-42.4, -2.6, 120.4), Vector3.BACK)
@@ -787,7 +787,7 @@ static func _up(z: Node3D, k: Kit) -> void:
 		O.eave(k, line, EAVE_UP, 1.0, {"at": V(0, 60), "boss": 1.25, "deep": 0.5, "gap": 2.6, "far": 120.0})
 		var x1 := s * 31.9
 		Roof.skirt(k, PackedVector2Array([V(x1, 84.0), V(x1, 47.5), V(s * 60, 47.5), V(s * 60, 84.0)]), 5.35, PackedVector2Array([V(s * 27.1, 84.0), V(s * 27.1, 47.5), V(s * 60, 47.5), V(s * 60, 84.0)]), EAVE_UP + 1.08,
-			{"skip": [1, 2, 3], "lift": 0.0, "push": 0.0, "hips": false, "soffit": [EAVE_UP + 1.0, 0.9], "raf": false, "hollow": 1.4, "edge": 0.10})
+			{"skip": [1, 2, 3], "lift": 0.0, "push": 0.0, "hips": false, "snow": 0.7, "soffit": [EAVE_UP + 1.0, 0.9], "raf": false, "hollow": 1.4, "edge": 0.10})
 		for zz: float in [84.0, 47.5]:      # (its two ends)
 			var xe: float = 30.3 if s > 0.0 and zz < 60.0 else x1      # (the north-eastern one ends in the corner of the dojo's hall: further in it would stand in the hall)
 			k.face("n.wall", PackedVector3Array([W(s * 28.0, -5.0, zz), W(xe, -5.0, zz), W(xe, 3.35 + (absf(xe) - 28.0) * 0.5, zz), W(s * 28.0, 3.35, zz)]), W(0, 0, 1.0 if zz > 60.0 else -1.0))
@@ -958,5 +958,5 @@ static func _eight_from_above(z: Node3D) -> Array:
 		var hue: String = BnPlan.EIGHT[j]
 		var q: Array = g.call("small_house", j)
 		out.append(z.call("mover", "Blind_gorge_paper%d" % j, g.call("lit_storey", j), Transform3D(Basis.IDENTITY, q[0])))
-		out.append(z.call("omni", (q[0] as Vector3) + W(1.15, float(q[1]) + 0.35, 0.0), BnMats.lamp(hue), 7.5, 14.2, {"att": 0.85, "fog": 0.0, "spec": 0.1, "nogi": true}))
+		out.append(z.call("omni", (q[0] as Vector3) + W(1.15, float(q[1]) + 0.35, 0.0), BnMats.lamp(hue), 3.4, 8.5, {"att": 1.25, "fog": 0.0, "spec": 0.1, "nogi": true}))
 	return out

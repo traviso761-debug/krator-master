@@ -188,7 +188,8 @@ static func vault(z: Node3D, k: Kit, xf: Transform3D) -> void:
 	k.put("pagelamp", k.at(W(0.02, 1.43, -0.02)))
 	k.put(O.flame(k, 0.030, 0.075), k.at(W(0.02, 1.43, -0.02)))
 	k.pop()
-	z.call("omni", xf * W(0.02, 1.47, 0.53), WARM, 3.2, 8.5, {"shadow": true, "cube": true, "att": 1.15, "fog": 0.4, "spec": 0.12, "bias": 0.03, "name": "Page"})
+	z.call("omni", xf * W(0.02, 1.62, 0.53), WARM, 1.65, 8.5, {"shadow": true, "cube": true, "att": 1.15, "fog": 0.35, "spec": 0.10, "bias": 0.03, "gi": 1.95, "name": "Page"})
+	z.call("omni", xf * W(0.0, 0.90, -0.85), WARM, 0.45, 3.6, {"shadow": false, "att": 1.1, "fog": 0.08, "spec": 0.05, "nogi": true, "name": "DeskFill"})
 	k.put(P.stool(k), k.at(W(0, 0, 1.45)))
 	# a ladder on a rail, left where the last pledge went up
 	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5) * Basis(Vector3.RIGHT, -0.20), W(2.45, 0.0, 1.5)))

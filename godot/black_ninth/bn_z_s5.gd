@@ -302,7 +302,7 @@ static func _entry(z: Node3D, k: Kit) -> void:
 	k.flat("f.boardk", rect(IN - 0.66, ZH - 0.03, IN + 0.66, OUT + 0.02), 0.003)
 	k.sol_floor(rect(IN - 0.8, ZH - 0.05, IN + 0.8, OUT + 0.05), 0.0, 0.4)
 	k.push(k.at(W(IN, 0, OUT)))
-	O.frame(k, 1.30, 2.40, {"hue": "turquoise", "out": 0.24, "hood": true, "cloth": true})
+	O.frame(k, 1.30, 2.40, {"hue": "turquoise", "out": 0.24, "hood": true, "cloth": false})
 	k.pop()
 	k.push(Transform3D(Basis(Vector3.UP, PI), W(IN, 0, ZH)))
 	O.frame(k, 1.30, 2.40, {"hue": "turquoise", "out": 0.24, "hood": false, "cloth": false})
@@ -1304,7 +1304,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	z.call("omni", W(1.9, 2.28, 7.98), FIRE, 0.95, 4.2, {"shadow": false, "spec": 0.20, "fog": 0.10, "att": 0.95})
 	# the Tongue's table; the two cushions
 	z.call("omni", W(-7.60, 2.05, 7.92), WARM, 1.5, 4.6, {"shadow": true, "spec": 0.25, "fog": 0.10, "att": 0.95})
-	z.call("omni", W(-7.50, 1.95, -8.05), FIRE, 0.75, 3.4, {"shadow": true, "spec": 0.15, "fog": 0.12, "att": 1.0})
+	z.call("omni", W(-7.50, 2.24, -8.05), FIRE, 1.25, 4.8, {"shadow": true, "size": 0.16, "blur": 2.0, "spec": 0.15, "fog": 0.12, "att": 0.95})
 	k.put(O.hexlamp(k, 2.55, 0.13, 0.24, "p.oil"), k.at(W(-7.50, H - 0.10, -8.05)))
 	# the way in; the stair; the watchers
 	z.call("omni", W(IN + 0.30, 1.74, 10.83), FIRE, 0.95, 3.8, {"shadow": false, "spec": 0.2, "fog": 0.12, "att": 1.0})
@@ -1313,7 +1313,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 		k.bx("n.iron", -0.08, -0.012, 0.0, 0.08, 0.0, 0.18, 0.003, "n")
 		k.pop()
 		O.light_butter(k, W(X3 - 0.11, float(q[1]) - 0.11, q[2]), 0.0, 1.0)
-		z.call("omni", W(X3 - 0.34, float(q[1]) + 0.18, q[2]), FIRE, q[3], 4.6, {"shadow": true, "spec": 0.2, "fog": 0.12, "att": 0.95})
+		z.call("omni", W(X3 - 0.34, float(q[1]) + 0.18, q[2]), FIRE, q[3], 4.6, {"shadow": false, "spec": 0.2, "fog": 0.12, "att": 0.95})
 	z.call("omni", W(X3 - 0.30, 1.24, -5.62), FIRE, 0.42, 3.6, {"shadow": false, "spec": 0.15, "fog": 0.15, "att": 1.0})
 	# (the lamp on the landing has a plate behind it: what it has it gives to the steps; and at the top of them there is the blue from under the floor)
 	k.push(k.at(W(X3 - 0.004, LANDY + 1.56, LANDZ - 0.5), -PI * 0.5))

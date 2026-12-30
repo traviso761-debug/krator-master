@@ -37,7 +37,7 @@ const DOES := {
 const FED := [["ual_consume", 1.33], ["idle_4", 6.0]]
 
 ## all of them at once: it is the same clock. (What goes forward a step comes back of itself)
-const FORM := [["unarmed_guard", 1.6], ["jab_r", 2.0], ["guard_block_1", 1.5], ["kick_front", 1.4], ["unarmed_guard", 1.2], ["punch_combo_1", 2.2], ["parry", 1.8], ["elbow_strike", 2.4]]
+const FORM := [["unarmed_guard", 2.0], ["jab_r", 2.0], ["parry", 1.8], ["unarmed_guard", 1.6], ["punch_combo_1", 2.2], ["elbow_strike", 2.4]]
 
 ## what is done where one sits
 const SITS := {"talk": [["ual_sit_talk", 8.7], ["ual_sit", 7.0]], "write": "write", "count": "write", "file": "write", "model": "write", "think": "ual_sit", "table": "sit_drink", "dice": [["clap_sit", 3.3], ["ual_sit_talk", 5.8], ["ual_sit", 7.0]], "read": "read",

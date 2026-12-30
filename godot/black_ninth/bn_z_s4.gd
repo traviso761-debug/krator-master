@@ -1371,15 +1371,15 @@ static func _snow(k: Kit, near: bool) -> void:
 		_drift(k, sn, -0.76, 0.76, 0.0, 0.0, 0.50, 0.12, 3.0 + float(q[0]))
 		k.pop()
 	_drift(k, sn, TOP_SNOW[0], TOP_SNOW[1], 7.004, rz, TOP_SNOW[2], TOP_SNOW[3], TOP_SNOW[4], near)
-	for sx: float in [-1.0, 1.0]:      # (two soles: what is under the snow is the boards)
+	for sx: float in [-1.0, 1.0]:      # (two soles: pressed into the drift to the boards below)
 		var q := PackedVector3Array()
 		for e: Array in [[0.0, 0.0], [0.030, 0.012], [0.040, 0.060], [0.030, 0.125], [0.044, 0.200], [0.040, 0.250], [0.014, 0.278], [-0.022, 0.268], [-0.040, 0.215], [-0.034, 0.125], [-0.036, 0.055], [-0.026, 0.012]]:
 			var x := 6.42 + sx * 0.105 + sx * float(e[0]) * 0.96
 			var z := -0.40 + float(e[1])
-			q.append(W(x, 7.004 + 0.005 + _lies(x, -z, TOP_SNOW[0], TOP_SNOW[1], TOP_SNOW[2], TOP_SNOW[3], TOP_SNOW[4]), rz + z))
+			q.append(W(x, 7.004 + 0.001 + _lies(x, -z, TOP_SNOW[0], TOP_SNOW[1], TOP_SNOW[2], TOP_SNOW[3], TOP_SNOW[4]), rz + z))
 		if sx < 0.0:
 			q.reverse()
-		k.face("n.tar", q, W(0, 0.96, -0.28).normalized())
+		k.face("n.worn4" if near else "n.plank", q, W(0, 0.96, -0.28).normalized())
 
 
 const BAY := [5.78, 7.06]      # the low bay of the upper landing's rail
@@ -1482,7 +1482,7 @@ static func _out(z: Node3D, k: Kit) -> void:
 	k.tube("n.iron", ring, 0.013, 7)
 	k.pop()
 	k.put(P.rope(k, 0.24, "n.rope"), k.at(W(-10.26, 1.46, FACE + 0.002)))      # (what is left of one, on its nail)
-	z.set_meta("airs", [{"box": AABB(W(-13.5, -1.0, FACE - 0.10), W(27.0, 14.0, 6.0)), "sky": true, "fog": 1.2, "exp": 1.0, "amb": 0.10}, {"box": AABB(W(-10.6, -0.5, 5.5), W(4.0, 4.0, 7.4)), "sky": true, "pane": true}])
+	z.set_meta("airs", [{"box": AABB(W(-13.5, -1.0, FACE - 0.10), W(27.0, 14.0, 6.0)), "sky": true, "fog": 1.2, "exp": 1.25, "ambe": 2.4}, {"box": AABB(W(-10.6, -0.5, 5.5), W(4.0, 4.0, 7.4)), "sky": true, "pane": true}])
 
 
 # ------------------------------------------------------------------ the lamps
@@ -1526,7 +1526,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 		z.call("lights_too", z.call("omni", W(q[0], float(q[1]) - 0.12, 13.75), WARM, 2.7, 5.8, {"shadow": float(q[0]) > 5.0, "spec": 0.15, "fog": 0.10, "att": 0.9, "nogi": true}), ["shell", "s5"])
 	for q: Array in STEP_LAMPS:
 		z.call("lights_too", z.call("omni", W(float(q[0]) - 0.16, float(q[1]) + 0.24, q[2]), WARM, 1.35, 2.9, {"shadow": false, "spec": 0.12, "fog": 0.04, "att": 0.9, "nogi": true}), ["shell", "s5"])
-	z.call("bounce", W(-3.85, 3.15, -3.6), W(28.0, 7.0, 28.0), {"energy": 2.0, "prop": 0.7, "without": ["flame", "p.oil"], "once": true})
+	z.call("bounce", W(-3.85, 3.15, -3.6), W(28.0, 7.0, 28.0), {"energy": 3.5, "prop": 0.7, "without": ["flame", "p.oil"], "once": true})
 	z.call("probe", W(0, 2.9, 0), W(19.6, 6.4, 19.6), {"off": W(6.9, -1.0, -5.0), "interior": true})
 	Way.build(z, k, 4, func(q: Kit, side: int) -> void:
 		if side == 1:

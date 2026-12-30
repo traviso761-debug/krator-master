@@ -63,12 +63,15 @@ void fragment() {
 	float st = strip >= 0.0 ? strip : -1.0;
 	if (st >= 0.0) {
 		float s = mod(st + own * own_k, 8.0);
+		if (abs(s - 3.0) < 0.5) { s = 7.0; }      // (strip 3's j-xi-j reads vertically like Latin letters on banners and flags)
 		vec2 q = vec2((s + clamp(0.5 + (UV.x - 0.5) * 0.62, 0.02, 0.98)) / 8.0, UV.y);
 		if (cols > 0.5) {
 			vec2 p = (m - 0.03) / (size - 0.06);
 			float cc = clamp(floor(p.x * cols), 0.0, cols - 1.0);
 			float cw = (size.x - 0.06) / cols;
-			q = vec2((mod(s + cc * 3.0, 8.0) + clamp(0.5 + (fract(p.x * cols) - 0.5) * 0.74, 0.02, 0.98)) / 8.0, 0.02 + fract(own * 0.137 + cc * 0.29) * 0.4 + p.y * (size.y - 0.06) / (cw * 7.0));
+			float stc = mod(s + cc * 3.0, 8.0);
+			if (abs(stc - 3.0) < 0.5) { stc = 7.0; }
+			q = vec2((stc + clamp(0.5 + (fract(p.x * cols) - 0.5) * 0.74, 0.02, 0.98)) / 8.0, 0.02 + fract(own * 0.137 + cc * 0.29) * 0.4 + p.y * (size.y - 0.06) / (cw * 7.0));
 			if (min(p.x, p.y) < 0.0 || max(p.x, p.y) > 1.0) { q = vec2(0.0); }
 		}
 		float i = texture(song, q).r;

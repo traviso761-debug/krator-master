@@ -54,9 +54,21 @@ func _make(b: Dictionary) -> Dictionary:
 	root.name = "Beast_%s" % b["id"]
 	add_child(root)
 	for g: Node in root.find_children("*", "GeometryInstance3D", true, false):
-		(g as GeometryInstance3D).layers = PEOPLE
-		(g as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var gi := g as GeometryInstance3D
+		gi.layers = PEOPLE
+		gi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if gi is MeshInstance3D:
+			var mi := gi as MeshInstance3D
+			var m := mi.mesh
+			if m != null:
+				for si in m.get_surface_count():
+					var mat := mi.get_active_material(si)
+					if mat is StandardMaterial3D and (mat as StandardMaterial3D).roughness < 0.84:
+						var dup := mat.duplicate() as StandardMaterial3D
+						dup.roughness = 0.86
+						dup.metallic_specular = minf(dup.metallic_specular, 0.25)
+						mi.set_surface_override_material(si, dup)
 	if not (mats.call("spec", "ct.under") as Dictionary).is_empty():      # (the court's)
 		var under := MeshInstance3D.new()
 		var pm := PlaneMesh.new()

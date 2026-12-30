@@ -938,7 +938,6 @@ static func _fire_road(z: Node3D, k: Kit) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, PI), W(fx.x, YS[3] - 0.15, -28.75)))
 	corbel(k, "n.cut", 0.42, 0.42, 0.24)
 	k.pop()
-	k.put(_collar(k, 1), Transform3D(Basis(Vector3.UP, -PI * 0.5) * Basis.from_scale(W(2.75, 0.62, 0.75)), W(fx.x, YS[3] - 0.068, -28.75)))
 	k.sol_cyl(W(3.35, YS[3], -28.75), 0.40, 1.5)
 	k.push(k.at(W(3.35, YS[3] + 0.014, -28.75)))
 	k.lathe("n.tar", PackedVector2Array([V(0.0, 0.0), V(0.20, 0.0)]) + _belly(PackedVector2Array([V(0.20, 0.0), V(0.37, 0.35), V(0.42, 0.75), V(0.34, 1.13), V(0.17, 1.38)]), 5) + PackedVector2Array([V(0.17, 1.38), V(0.22, 1.46), V(0.21, 1.50), V(0.15, 1.48)]), 36)
@@ -1276,9 +1275,9 @@ static func _fall(k: Kit) -> void:
 				row.append(W(x + 0.03 * sin(yy * 0.9 + j) + cos(a) * e, yy, zz + 0.04 * sin(yy * 0.7 + j * 1.3) * t + sin(a) * e))
 			ring.append(row)
 		k.sheet("s.ice", ring, true, 1.0)
-	for j in 6:      # along the edge, and on past both its ends
-		var za := z0 + 2.1 - 0.7 * j
-		icicles(k, W(float(lip.call(za)) + (0.0 if j > 0 and j < 5 else 0.09), 6.38, za), W(float(lip.call(za - 0.7)) + (0.0 if j > 0 and j < 5 else 0.09), 6.38, za - 0.7), 10, 0.60, 150 + j * 3)
+	for j in 8:      # along the edge, and on past both its ends
+		var za := z0 + 2.8 - 0.7 * j
+		icicles(k, W(float(lip.call(za)) + (0.0 if j > 1 and j < 6 else 0.09), 6.38, za), W(float(lip.call(za - 0.7)) + (0.0 if j > 1 and j < 6 else 0.09), 6.38, za - 0.7), 10, 0.60, 150 + j * 3)
 	# its foot
 	var c0 := W(float(lip.call(z0)) + 0.24, 1.56, z0)
 	rows = []
@@ -1945,13 +1944,13 @@ static func _windlass(z: Node3D, k: Kit, y: float) -> void:
 			var b := 0.35 + PI * 0.5 * a + (0.5 if s > 0.0 else 0.0)
 			k.tube("n.tar", PackedVector3Array([W(-cos(b) * 0.52, -sin(b) * 0.52, s * 0.74), W(cos(b) * 0.52, sin(b) * 0.52, s * 0.74)]), 0.022, 7, true)
 	k.pop()
-	# the jib, out over the pit
-	k.tube("s.log", PackedVector3Array([W(-7.05, y + 0.02, c.z), W(-6.45, y + 1.9, c.z), W(-5.15, y + 3.05, c.z)]), [0.10, 0.09, 0.07], 10, true)
+	# the jib, out over the pit (clears the gallery rail at x -6.62, y + 1.05)
+	k.tube("s.log", PackedVector3Array([W(-7.15, y + 0.02, c.z), W(-6.88, y + 1.38, c.z), W(-5.15, y + 3.05, c.z)]), [0.10, 0.09, 0.07], 10, true)
 	k.tube("n.rope", PackedVector3Array([W(-7.15, 8.0, c.z), W(-5.2, y + 3.0, c.z)]), 0.014, 5)
 	k.push(k.at(W(-5.12, y + 2.94, c.z)))
 	k.lathe_z("n.iron", W(0, 0, -0.03), 0.085, 0.06, 18, true)
 	k.pop()
-	k.tube("n.rope", PackedVector3Array([W(c.x + 0.09, y + 0.91, c.z), W(-6.35, y + 2.15, c.z), W(-5.18, y + 3.03, c.z), W(-5.05, y + 2.98, c.z), W(-5.02, y + 2.86, c.z), W(-5.02, y + 0.30, c.z)]), 0.018, 6)
+	k.tube("n.rope", PackedVector3Array([W(c.x + 0.09, y + 0.91, c.z), W(-6.72, y + 1.72, c.z), W(-5.18, y + 3.03, c.z), W(-5.05, y + 2.98, c.z), W(-5.02, y + 2.86, c.z), W(-5.02, y + 0.30, c.z)]), 0.018, 6)
 	k.push(k.at(W(-5.02, y + 0.30, c.z)))      # the hook: its point has been turned in, for manners
 	k.lathe("n.iron", PackedVector2Array([V(0.0, -0.16), V(0.030, -0.15), V(0.034, 0.0), V(0.016, 0.04), V(0.0, 0.05)]), 10)
 	k.tube("n.iron", Kit.bend(PackedVector3Array([W(0, -0.12, 0), W(0, -0.40, 0), W(0.22, -0.44, 0), W(0.22, -0.20, 0), W(0.10, -0.18, 0), W(0.10, -0.27, 0)]), 0.07, 5), 0.019, 8, true)
@@ -2336,8 +2335,8 @@ static func _light(z: Node3D) -> void:
 		if float(q[0]) == -54.0:      # (it stood inside the rock the Storm's post stands on, and lit the bell's room through it)
 			x = 3.8
 		lamps.append([z.call("omni", W(x, PIT + 2.1, q[0]), fire_col, q[1], 17.0, {"shadow": q[2], "att": 0.85, "spec": 0.35, "fog": 0.9, "size": 0.35, "name": "Pit%d" % lamps.size()}), q[1], P.h1(lamps.size(), 501) * 20.0])
-	# the strip of sky: the edge that everything black has up here
-	z.call("area", W(-0.6, 14.4, -33.0), W(0.30, -1.0, 0.0), 2.4, 52.0, Color(0.46, 0.62, 1.0), 0.75, 24.0, {"att": 0.6, "spec": 0.3, "fog": 0.3, "nogi": true, "name": "Strip"})      # (not in the bake: it lies across the yard and is ninety metres long, and shone blue into the bounced light of the kora and of the tower)
+	# the strip of sky: kept east of the gallery roof so cold sky never bleeds through the timber soffit
+	z.call("area", W(2.6, 14.4, -33.0), W(0.55, -1.0, 0.0), 2.2, 52.0, Color(0.46, 0.62, 1.0), 0.55, 15.0, {"att": 1.0, "spec": 0.3, "fog": 0.25, "nogi": true, "name": "Strip"})      # (not in the bake: it lies across the yard and is ninety metres long, and shone blue into the bounced light of the kora and of the tower)
 	z.call("tick", func(_dt: float) -> void:
 		var t := Time.get_ticks_msec() * 0.001
 		for e: Array in lamps:
@@ -2371,7 +2370,7 @@ static func _light(z: Node3D) -> void:
 	z.call("omni", LEDGE + W(-0.200, 0.225, 0.090), Color(1.0, 0.70, 0.40), 0.95, 5.0, {"shadow": true, "att": 1.0, "spec": 0.25, "fog": 0.3, "size": 0.02, "name": "Ledge"})      # (as high as a chest, at the end one comes in by)
 	z.call("omni", W(-7.58, 6.60, -60.55), Color(1.0, 0.70, 0.40), 0.60, 3.0, {"shadow": true, "att": 1.0, "spec": 0.2, "fog": 0.2, "size": 0.02, "far": 24.0, "name": "Passage"})      # (it does not reach the seat that has no lamp)
 	z.call("omni", W(-9.74, 6.94, -62.95), Color(1.0, 0.76, 0.48), 1.2, 5.5, {"att": 1.0, "spec": 0.3, "fog": 0.3, "name": "Hood"})
-	z.call("bounce", W(5.15, 10.55, -34.5), W(35.5, 35.5, 71.0), {"energy": 1.0})      # (as far west as the winners' door: it ended in the middle of that room, and half of it was black with an edge like a knife's)
+	z.call("bounce", W(5.15, 10.55, -34.5), W(35.5, 35.5, 71.0), {"energy": 1.0, "interior": false})      # (as far west as the winners' door; open to the sky so dawn reaches the yard from the crown)
 	z.call("probe", W(0.0, 3.0, -21.0), W(15.0, 20.0, 30.0), {"off": W(0, 1.0, 0)})
 	z.call("probe", W(0.0, 6.0, -52.0), W(15.0, 20.0, 34.0), {"off": W(0, 1.0, 0)})
 	z.call("probe", W(-0.6, 4.6, -39.5), W(14.4, 6.6, 5.6), {"off": W(-0.6, -1.6, 0), "blend": 0.3})      # (the pool gives back what hangs over it)

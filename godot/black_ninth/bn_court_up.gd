@@ -52,7 +52,7 @@ static func build(z: Node3D, k: Kit) -> void:
 	_larches(k)
 	for j in PAIRS.size():
 		for s: float in [-1.0, 1.0]:
-			k.put(O.stonelamp(k), k.at(W(s * LANES, Y, PAIRS[j]), 0.05 * (C.h1(j + 4, int(s) + 2) - 0.5)))
+			k.put(O.stonelamp(k, "p.lant.out"), k.at(W(s * LANES, Y, PAIRS[j]), 0.05 * (C.h1(j + 4, int(s) + 2) - 0.5)))
 			k.bx("n.bas.b", s * LANES - 0.52, Y, float(PAIRS[j]) - 0.52, s * LANES + 0.52, Y + 0.03, float(PAIRS[j]) + 0.52, 0.01, "b")
 	k.put(O.stonelamp(k, "ct.out"), k.at(W(NINTH.x, Y, NINTH.y)))
 	C.heap(k, "n.snow", W(NINTH.x - 0.50, Y, NINTH.y + 0.30), 0.42, 0.36, 0.11, 2)
@@ -89,7 +89,7 @@ static func _grating(z: Node3D, k: Kit) -> void:
 		k.bx("n.iron", x - 0.017, -0.045, -A0 - 0.02, x + 0.017, 0.028, A0 + 0.02, 0.004, "ns")
 	for zz: float in [-0.30, 0.30]:
 		k.bx("n.iron", -A0 - 0.02, -0.075, zz - 0.022, A0 + 0.02, -0.040, zz + 0.022, 0.004, "ew")
-	k.put(P.pair(k, 1), k.at(W(0.20, 0.036, -0.93), 0.16))
+	k.put(P.pair(k, 3), k.at(W(0.24, 0.036, -1.04), 0.16))
 	k.pop()
 	z.call("omni", W(GRATE.x, Y + 0.42, GRATE.y), Color(1.0, 0.33, 0.10), 1.7, 4.4, {"fog": 0.5, "spec": 0.0, "att": 1.1})
 	P.steam(z, "ForgeSmoke", W(GRATE.x, Y + 0.03, GRATE.y), 1.0, 3.6, {"tint": W(0.36, 0.36, 0.40), "under": W(1.0, 0.36, 0.12), "energy": 0.5, "opacity": 0.32, "speed": 0.5})
@@ -270,7 +270,7 @@ static func _steps(k: Kit, m: RefCounted) -> void:
 			k.quad("n.nich", W(x0 + 0.25, maxf(Y + 0.35, top - 1.40), float(q[1]) + 0.004), W(x1 - 0.25, maxf(Y + 0.35, top - 1.40), float(q[1]) + 0.004), W(x1 - 0.25, top - 0.45, float(q[1]) + 0.004), W(x0 + 0.25, top - 0.45, float(q[1]) + 0.004), Vector3.BACK)
 		k.put(C.lion(k), S.at(W(s * 7.0, 8.72, -36.75), -s * 0.12, 1.9))
 		k.sol_box(x0 + 0.2, 8.6, -38.6, x1 - 0.2, 10.9, -35.9)
-		k.put(O.stonelamp(k), k.at(W(s * 7.0, 10.38, -41.2)))
+		k.put(O.stonelamp(k, "p.lant.out"), k.at(W(s * 7.0, 10.38, -41.2)))
 		C.heap(k, "n.snow", W(s * 7.5, 8.70, -38.95), 0.55, 0.5, 0.16, 2)
 		C.heap(k, "n.snow", W(s * 6.6, 10.36, -42.45), 0.50, 0.36, 0.13, 6)
 	for j in 30:      # snow in the corners of the steps

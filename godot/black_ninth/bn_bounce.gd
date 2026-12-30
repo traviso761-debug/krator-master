@@ -25,6 +25,7 @@ var boxes: Array = []         # [{id, zone, node, is (its bounds in the world), 
 var lots: Array = []          # [{zone, of: the boxes' numbers, names}]
 var rooms: Array = []
 var zones := {}
+var _stream := false          # drop inactive boxes' VoxelGIData off the card when the house holds more than MANY (an 8 GB card spills with 35+ resident boxes)
 var _eye := Vector3.INF
 var _to := Vector3.ZERO
 var _seen := -1
@@ -38,8 +39,19 @@ func _init(p_zones: Dictionary, p_rooms: Array) -> void:
 		var gs: Array = [z.get("gi_spec")] + (z.get("gi_more") as Array)
 		for j in gs.size():
 			if not (gs[j] as Dictionary).is_empty():
-				boxes.append({"id": "%s%s" % [id, "" if j == 0 else " %d" % (j + 1)], "zone": id, "node": z.get_node_or_null("GI" if j == 0 else "GI%d" % (j + 1)),
-					"is": Light.true_bounds(z, gs[j]), "alone": bool((gs[j] as Dictionary).get("alone", false)), "home": [], "into": [], "lots": []})
+				var v: VoxelGI = z.get_node_or_null("GI" if j == 0 else "GI%d" % (j + 1))
+				var p := Light.DIR + Light.key_of(z, gs[j], j) + ".res"
+				boxes.append({"id": "%s%s" % [id, "" if j == 0 else " %d" % (j + 1)], "zone": id, "node": v,
+					"is": Light.true_bounds(z, gs[j]), "alone": bool((gs[j] as Dictionary).get("alone", false)),
+					"spec": gs[j], "path": p if v != null and v.data != null and FileAccess.file_exists(p) else "",
+					"home": [], "into": [], "lots": []})
+	_stream = boxes.size() > MANY
+	if _stream:
+		for b: Dictionary in boxes:
+			if b["path"] != "":
+				var v: VoxelGI = b["node"]
+				v.visible = false
+				v.data = null
 	var has := {}
 	for b: Dictionary in boxes:
 		has[b["zone"]] = true
@@ -113,9 +125,29 @@ func tick(eye: Vector3, to: Vector3, here: String) -> void:
 	_eye = eye
 	_to = to
 	for q: Array in order(eye, to, here):
-		var v: VoxelGI = (q[1] as Dictionary)["node"]
-		if v != null and v.visible != bool(q[2]):
-			v.visible = q[2]
+		var b: Dictionary = q[1]
+		var v: VoxelGI = b["node"]
+		if v == null:
+			continue
+		var on := bool(q[2])
+		if _stream and b["path"] != "":
+			if on and v.data == null:
+				var d: VoxelGIData = ResourceLoader.load(str(b["path"]), "VoxelGIData", ResourceLoader.CACHE_MODE_IGNORE)
+				if d != null:
+					var g: Dictionary = b["spec"]
+					d.interior = g["interior"]
+					d.energy = g["energy"]
+					d.propagation = g["prop"]
+					d.bias = g["bias"]
+					d.normal_bias = g["nbias"]
+					d.dynamic_range = g["range"]
+					d.use_two_bounces = true
+					v.data = d
+			elif not on and v.data != null:
+				v.visible = false
+				v.data = null
+		if v.visible != on:
+			v.visible = on
 
 
 ## [[how far, the box, is it lit], ...], the first first

@@ -71,7 +71,7 @@ static func hang(z: Node3D, name: String, sizes: Array, o := {}) -> Dictionary:
 		sv.size = px
 		sv.use_hdr_2d = true
 		sv.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
-		sv.positional_shadow_atlas_size = 1024
+		sv.positional_shadow_atlas_size = 512
 		sv.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		var cam := Camera3D.new()
 		cam.name = "Behind"
@@ -125,7 +125,8 @@ static func hang(z: Node3D, name: String, sizes: Array, o := {}) -> Dictionary:
 			s["new"] = true
 			want[i] = [s, want[i]]
 		var first := int(seen[0][1])
-		var turn := int(st["n"]) % maxi(1, want.size() - 1)
+		var turn := (int(st["n"]) / 2) % maxi(1, want.size() - 1)
+		var odd := int(st["n"]) % 2 == 0
 		st["n"] = int(st["n"]) + 1
 		var he: Environment = (host.get("sky") as Object).get("env")
 		env.ambient_light_color = he.ambient_light_color
@@ -133,7 +134,7 @@ static func hang(z: Node3D, name: String, sizes: Array, o := {}) -> Dictionary:
 		var j := 0
 		for i: int in want:
 			var s: Dictionary = want[i][0]
-			var live := i == first or bool(s["new"]) or j == turn
+			var live := i == first or bool(s["new"]) or (odd and j == turn)
 			if i != first:
 				j += 1
 			(s["sv"] as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE if live else SubViewport.UPDATE_DISABLED

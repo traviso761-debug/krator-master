@@ -22,33 +22,34 @@ is in `PLAN.md`; how to run and test it, in `README.md`. The Sanctum's log (`../
 | 21 to 24.5 | Whose light stops at whose border, whose walls stand in whose rooms, what a standard view leaves out, what nobody can see; the sleepers hung in pale wool, each with his face, his sword and his wick by the wall; the finished outfits in the house for the first time | what no test has asked yet is wrong somewhere. Four new questions, and each found between ten and forty places on its first evening |
 | 24.5 to 27 | All the standard views once more, frozen, seven with people in them; sheets the house drew of itself; then a stranger's hour with them | see section 6. The five things the stranger asked nobody to touch were worth as much as the sixty to be cured: they said what the house is about |
 | 27 to 37 | The second draft: sixty findings given out by place to five workers at once; then the light that each room throws back, reckoned anew for the whole house; one command for its pictures, one for its tests; handed on to somebody with a graphics card | a cure uncovers. Behind the haze lay a hole, behind the hole a lamp that shone through a floor, and when that was stopped a library stood in the dark |
+| 2026-12-29 (GPU pass, RTX 5060 Laptop) | First real-GPU verification on NVIDIA GeForce RTX 5060 Laptop GPU (8 GB): `white_sun.gd` proved (13/260 unclamped → 0/260 clamped); `bn_bounce.gd` inactive `VoxelGIData` GPU streaming cut VRAM from >9.5 GB to `4,628 MB` (`15×–26×` faster); direct-listened & fixed 4 of 72 tracks in `bn_audio.gd`; adopted `"once": true` bounce across 7 more zones; rendered all 122 views + 34 people scenes at `1280 x 720` and all 7 drawings; fresh blind second critic (`38` findings); single cure round verified side-by-side (`v2` vs `v3`, `p2` vs `p3`), `1600 x 900` RTX `frame_time.gd`, and 122-view sign audit | streaming inactive `VoxelGIData` off GPU saves an 8 GB card from PCIe paging; an interior `VoxelGI` box protruding even `0.5 m` past an outer wall turns that facade flat black; lowering a lamp's direct `energy` shifts `sn_light.choose()` unless `gi` compensates; a narrow `bright_day_k()` curve turns midday lanterns matte while preserving dusk frames bit-for-bit |
 
 ## 2. What it weighs
 
 `../sanctum/tools/weigh.gd` counts it; every zone built at once, as nobody ever sees it.
 
-| Zone | Triangles | Placed parts | Lamps | with a shadow | Solid bodies | Deeds | To read or look at | Hold something | To take |
-|---|---|---|---|---|---|---|---|---|---|
-| the road and the gorge | 1,384,935 | 3,438 | 19 | 8 | 247 | 12 | 20 | 1 | 7 |
-| gate and two courts | 1,009,966 | 8,958 | 48 | 10 | 450 | 14 | 57 | 5 | 11 |
-| temple | 1,615,657 | 4,827 | 32 | 4 | 97 | 8 | 16 | 1 | 5 |
-| kora, vault, bench, pillar | 2,309,932 | 6,952 | 72 | 20 | 439 | 14 | 31 | 5 | 7 |
-| the Mouth | 462,023 | 895 | 31 | 15 | 117 | 4 | 8 | 0 | 4 |
-| undercroft | 836,714 | 4,039 | 62 | 22 | 431 | 37 | 47 | 5 | 7 |
-| the deep | 530,550 | 3,701 | 34 | 10 | 392 | 16 | 24 | 1 | 6 |
-| quarters | 1,002,825 | 2,982 | 34 | 13 | 136 | 23 | 38 | 4 | 8 |
-| dojo | 857,901 | 2,335 | 48 | 19 | 122 | 18 | 15 | 4 | 4 |
-| the course | 368,084 | 1,729 | 28 | 13 | 293 | 4 | 18 | 2 | 7 |
-| II, the Library of Errors | 437,078 | 1,647 | 25 | 11 | 131 | 8 | 13 | 7 | 9 |
-| III, the Counting House | 491,683 | 2,172 | 12 | 5 | 139 | 8 | 19 | 2 | 10 |
-| IV, the Garden | 389,847 | 2,718 | 33 | 6 | 130 | 12 | 21 | 2 | 7 |
-| V, the Wardrobe | 1,063,295 | 1,933 | 45 | 12 | 110 | 22 | 26 | 2 | 15 |
-| VI, the Sleepers | 941,012 | 1,434 | 29 | 7 | 73 | 8 | 24 | 4 | 4 |
-| VII, the Veil | 382,664 | 1,166 | 20 | 9 | 114 | 8 | 11 | 1 | 6 |
-| VIII, the Nine Abbots | 527,162 | 160 | 8 | 1 | 63 | 16 | 9 | 0 | 4 |
-| IX, the black room | 304,698 | 484 | 21 | 8 | 137 | 15 | 21 | 0 | 8 |
-| the outside: tower, roofs, walls, hill | 2,045,622 | 21,837 | 6 | 3 | 40 | 0 | 0 | 0 | 0 |
-| **all** | 16,961,648 | 73,407 | 607 | 196 | 3,661 | 247 | 418 | 46 | 129 |
+| Zone | Triangles | Placed parts | Lamps | with a shadow | all round | Solid bodies | Deeds | To read or look at | Hold something | To take |
+|---|---|---|---|---|---|---|---|---|---|---|
+| the road and the gorge | 1,491,347 | 2,933 | 22 | 10 | 9 | 235 | 12 | 20 | 1 | 7 |
+| gate and two courts | 1,097,604 | 8,099 | 52 | 11 | 9 | 456 | 14 | 59 | 5 | 11 |
+| temple | 1,821,123 | 4,623 | 38 | 7 | 3 | 100 | 8 | 17 | 1 | 5 |
+| kora, vault, bench, pillar | 2,285,080 | 5,804 | 85 | 20 | 10 | 440 | 14 | 34 | 5 | 7 |
+| the Mouth | 478,296 | 929 | 32 | 16 | 2 | 131 | 6 | 8 | 0 | 4 |
+| undercroft | 939,165 | 4,484 | 79 | 25 | 3 | 466 | 39 | 52 | 5 | 7 |
+| the deep | 616,805 | 3,920 | 41 | 11 | 1 | 399 | 17 | 27 | 1 | 6 |
+| quarters | 1,028,398 | 3,140 | 40 | 14 | 0 | 159 | 24 | 40 | 4 | 8 |
+| dojo | 873,237 | 1,942 | 48 | 22 | 0 | 124 | 18 | 15 | 4 | 4 |
+| the course | 433,171 | 1,898 | 35 | 18 | 0 | 305 | 4 | 20 | 2 | 7 |
+| II, the Library of Errors | 506,247 | 1,779 | 44 | 15 | 0 | 149 | 8 | 30 | 7 | 9 |
+| III, the Counting House | 476,244 | 2,051 | 18 | 5 | 0 | 141 | 8 | 19 | 2 | 10 |
+| IV, the Garden | 537,787 | 2,003 | 57 | 7 | 0 | 156 | 12 | 23 | 2 | 7 |
+| V, the Wardrobe | 1,132,542 | 1,769 | 55 | 12 | 0 | 130 | 22 | 26 | 2 | 15 |
+| VI, the Sleepers | 1,101,323 | 1,026 | 54 | 18 | 0 | 74 | 8 | 27 | 4 | 4 |
+| VII, the Veil | 411,538 | 886 | 29 | 11 | 2 | 114 | 8 | 11 | 1 | 6 |
+| VIII, the Nine Abbots | 645,447 | 672 | 14 | 4 | 1 | 69 | 18 | 10 | 0 | 4 |
+| IX, the black room | 514,212 | 590 | 26 | 10 | 2 | 146 | 17 | 25 | 0 | 8 |
+| the outside: tower, roofs, walls, hill | 2,254,104 | 19,813 | 74 | 3 | 0 | 153 | 0 | 0 | 0 | 0 |
+| **all** | 18,643,670 | 68,361 | 843 | 239 | 42 | 3,947 | 257 | 463 | 46 | 129 |
 
 **Shown at once:** the zone one is in and what can be seen from there (`sees` and `JOINTS` in `bn_plan.gd`): two to five of nineteen, and behind a shut door none. The temple is always drawn from the
 upper court, for its doors stand open.
@@ -81,6 +82,61 @@ upper court, for its doors stand open.
 | course | 102 the blink | 3,134 | 7.8 | 2,338 |
 
 The five to look at first on a card are the sleepers, the wardrobe (its glass behind glass), the porch looking out over the whole gorge, the gate's front, and the lower court on market day. The memory is that of one load of three to six zones with the textures unpacked (`KRATOR_VRAM=none`, which the software renderer wants); in play all nineteen are loaded, for a zone out of sight is hidden and not let go (`sanctum.gd`), and on a card `krator/kmat.gd` packs the stones to about a quarter.
+
+**Measured on a real GPU (2026-12-29, NVIDIA GeForce RTX 5060 Laptop GPU 8 GB, Godot 4.7.2-stable Forward+).**
+Before streaming inactive `VoxelGIData` off GPU (`bn_bounce.gd`), all 39 baked `VoxelGI` boxes stayed resident even on hidden zones, overflowing 8 GB VRAM (~9.5+ GB) and causing `15×–26×` PCIe-paging stalls. Detaching `v.data = null` on inactive boxes (cached in GDScript RAM, reattached on demand for ≤ 6 active boxes) plus capping mirror `positional_shadow_atlas_size = 512` and staggering secondary mirrors (`bn_crooked.gd`) dropped full-house VRAM to **`4,628 MB`** (`5,133 MB` pre-cure).
+
+*Per-zone heaviest RTX `1280 x 720` view (`shoot.py costs` across merged `v2`/`v3`):*
+
+| Zone | Its heaviest view | Draw calls (w/ shadows) | Triangles, M | Textures, MB |
+|---|---|---:|---:|---:|
+| gorge | 07 gate front | 6,176 | 11.4 | 1,907 |
+| court | 16 lower court market | 4,537 | 8.9 | 2,197 |
+| temple | 21 porch looking out | 6,129 | 11.6 | 2,197 |
+| kora | 34 hollow pillar | 2,774 | 5.9 | 2,916 |
+| mouth | 40 bridge | 4,489 | 7.7 | 1,881 |
+| under | 85 vats from the gallery | 2,053 | 2.8 | 1,668 |
+| deep | 87 quiet | 1,497 | 3.3 | 2,324 |
+| quarters | 94 comb | 995 | 0.8 | 2,027 |
+| dojo | 99 dojo the far end | 988 | 0.8 | 1,722 |
+| course | 108 course from the gallery | 1,906 | 5.6 | 1,871 |
+| s2 | 42 library from the south | 4,289 | 5.8 | 1,890 |
+| s3 | 46 counting house the balance | 4,520 | 5.0 | 1,680 |
+| s4 | 52 garden south | 2,591 | 4.6 | 1,642 |
+| s5 | 56 wardrobe the audience | 8,530 | 3.6 | 1,704 |
+| s6 | 61b sleepers the shrine | 896 | 1.7 | 1,607 |
+| s7 | 64 veil kneeling | 2,557 | 5.6 | 1,785 |
+| s8 | 69 white room from the side | 2,514 | 6.2 | 1,818 |
+| s9 | 76 morning | 4,092 | 9.5 | 1,833 |
+
+*Full-house `1600 x 900` frame times (`sanctum/tools/frame_time.gd`, all 19 zones loaded + 151 residents, post-cure `4,628 MB` VRAM; `07_gate_front` from the pre-cure 23-view run at `5,133 MB` VRAM was `17.24 ms` GPU / `18.49 ms` frame):*
+
+| View | Card, ms | 95% | Engine, ms | Frame, ms | Drawn | For shadows |
+|---|---:|---:|---:|---:|---:|---:|
+| 59_sleepers | 31.39 | 32.03 | 7.98 | 31.84 | 3,451 | 6,500 |
+| 55_wardrobe | 30.85 | 31.39 | 7.18 | 37.16 | 2,952 | 9,413 |
+| 102_course_the_blink | 29.49 | 30.41 | 3.28 | 30.39 | 1,162 | 2,252 |
+| 93_chant_hall | 25.54 | 27.72 | 3.46 | 26.41 | 1,672 | 570 |
+| 23_hall | 24.79 | 25.81 | 2.70 | 25.65 | 1,402 | 779 |
+| 42_library_from_the_south | 23.01 | 24.10 | 2.08 | 25.03 | 1,044 | 1,304 |
+| 88_guest | 21.16 | 24.09 | 1.21 | 22.60 | 529 | 175 |
+| 16_lower_court_market | 21.08 | 22.83 | 4.97 | 46.62 | 1,796 | 3,969 |
+| 49_garden | 20.28 | 21.42 | 1.43 | 20.87 | 1,129 | 770 |
+| 71_black_room | 19.12 | 20.34 | 2.30 | 20.02 | 957 | 567 |
+| 63_veil | 19.09 | 20.04 | 2.16 | 19.76 | 1,199 | 203 |
+| 98_dojo | 18.79 | 19.67 | 3.27 | 19.27 | 1,852 | 718 |
+| 45_counting_house | 18.72 | 19.97 | 2.69 | 19.26 | 1,647 | 727 |
+| 107_course_the_bell | 18.38 | 19.91 | 1.39 | 20.05 | 485 | 366 |
+| 54_outside_stair_down | 18.33 | 19.50 | 7.67 | 20.24 | 2,638 | 7,728 |
+| 77_where_one_falls | 14.35 | 15.70 | 0.88 | 15.23 | 524 | 7 |
+| 68_white_room | 13.46 | 14.07 | 1.12 | 13.96 | 548 | 127 |
+| 35_mouth | 13.17 | 13.75 | 0.69 | 18.24 | 512 | 25 |
+| 82_store | 12.52 | 14.00 | 2.45 | 13.39 | 1,638 | 265 |
+| 21_porch_looking_out | 12.37 | 13.42 | 5.11 | 17.90 | 1,892 | 4,980 |
+| 27_kora_what_was_taken | 11.08 | 12.23 | 1.51 | 11.90 | 975 | 30 |
+| 84_vats | 10.27 | 11.92 | 1.00 | 11.04 | 592 | 95 |
+
+Note: during full-crowd zone swaps and `frame_time.gd` transitions, Godot logs a harmless engine error `ERROR: geom->softshadow_count==0 - BUG!` from off-limits `godot/krator/sim_crowd.gd:_far_swap` (left untouched per perf-branch freeze; tracked for post-merge cleanup).
 
 ## 3. Decisions, and why
 
@@ -343,6 +399,15 @@ that go down.
 **The empty light in the store.** The bake is kept under a name made of the room's own geometry. A test run without a renderer baked as well, got an empty volume from the engine and kept that: three times
 the whole house, before anybody saw it. The next real run between the same walls would have found it there and been content, and the house would have had no bounced light until somebody moved a wall. Nothing is baked
 without a renderer now, and an empty volume counts as none (`sn_light.gd`; the Sanctum had the same fault).
+
+**What the real GPU and second critic taught (2026-12-29).**
+- **Inactive `VoxelGIData` stays resident on the card.** Thirty-nine baked `VoxelGI` boxes across nineteen zones held >9.5 GB in VRAM even when hidden, stalling an 8 GB RTX 5060 `15×–26×` via PCIe paging. Detaching `v.data = null` on inactive boxes in `bn_bounce.gd` while caching `VoxelGIData` in GDScript RAM cut VRAM to `4,628 MB` with zero visual change.
+- **A bounce box half a metre outside a wall turns that facade black.** The gatehouse box (`z = 39.8 ± 6.3`) poked `0.5 m` past the south wall and turned `19_upper_court_looking_back` into a flat black slab. Pulling it strictly inside the walls at an exact `2:1:1` power-of-two ratio (`22 × 11 × 11 m`) cured `19` completely (dropped off `dark.py`).
+- **Midday lantern shutoff without touching dusk.** Splitting exterior lanterns and stone lanterns onto `p.lant.out` and driving them plus exterior window papers with `bright_day_k()` (`smoothstep(6.65, 7.12, h) * (1 - smoothstep(16.5, 17.4, h))`, muted by eclipses) makes midday courtyards read as unlit matte paper while leaving dusk `10`/`21` bit-for-bit identical.
+- **Lowering a lamp's direct `energy` shifts `sn_light.choose()`.** Dropping `31_kora_the_pledges`'s `Page` omni from `3.2 → 1.65` changed kora's 19-lamp bounce selection and pushed `under` to `33` (>32 limit). Setting `"gi": 1.95` kept direct brightness down on the parchment while restoring exact bounce weight and keeping `under` at `32`.
+- **Check every script shader for Latin-looking strips.** Skipping strip 3 in `bn_hang.gdshader` fixed wall hangings, but `bn_song.gdshader` still rendered `C E X E` in `93_chant_hall` until mirrored there too.
+- **`KCharSkirt` `still` vs `sim` distance.** Mid-range crouched martial poses (`> 7.5 m`) froze unsimulated coat tails horizontally in `dojo_at_dawn`, and seated cloth in `two_who_hum` needed `"run": 0.8` settling plus longer/wider `raw_clothes` skirt flare.
+- **Hear every procedural sound.** Direct listening caught synthetic tones in four of the 72 tracks (`turning` drone, `creak`, `mules`, `deep.gone`), fixed cleanly in `bn_audio.gd`.
 
 ## 7. Accepted finds
 

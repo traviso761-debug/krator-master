@@ -143,6 +143,12 @@ func day_k(h := -1.0) -> float:
 	return smoothstep(4.9, 6.9, t) * (1.0 - smoothstep(17.6, 19.4, t))
 
 
+## full daylight only (0 at dusk 17.4+ and dawn <=6.65 so dusk views stay unchanged while midday lamps go out)
+func bright_day_k(h := -1.0) -> float:
+	var t := sim_hour if h < 0.0 else h
+	return smoothstep(6.65, 7.12, t) * (1.0 - smoothstep(16.5, 17.4, t))
+
+
 ## the half hour when the sun looks into the crystal at the top, through the one low place the rim has in the east (bn_land.gd)
 func dawn_k(h := -1.0) -> float:
 	var t := sim_hour if h < 0.0 else h
@@ -157,6 +163,8 @@ func _tick_clock(dt: float) -> void:
 	_lit_h = sim_hour
 	var d := day_k()
 	var a := dawn_k()
+	var eclipse: float = float((sky.get("state") as Dictionary).get("eclipse", 0.0)) if sky != null and sky.get("state") is Dictionary else 0.0
+	var bd := bright_day_k() * (1.0 - smoothstep(0.35, 0.8, eclipse))
 	var wd := posmod(int(floorf(sim_day)), 7)      # (0 is Manḍē: BnPlan.WEEK)
 	for id: String in zones:
 		if (zones[id] as Node3D).visible:
@@ -164,7 +172,13 @@ func _tick_clock(dt: float) -> void:
 			if (zones[id] as Node3D).has_meta("week"):      # (what the day of the week changes in it: mules, tables, who has hung what out)
 				((zones[id] as Node3D).get_meta("week") as Callable).call(wd, sim_hour)
 	for q: Array in by_sun:
-		(q[0] as ShaderMaterial).set_shader_parameter(q[1], lerpf(float(q[3]), float(q[2]), d))
+		var mode := str(q[4]) if q.size() > 4 else ""
+		var val := lerpf(float(q[3]), float(q[2]), bd) if mode == "bright" else lerpf(float(q[3]), float(q[2]), d) * (lerpf(1.0, 0.14, bd) if mode == "dim_day" else 1.0)
+		(q[0] as ShaderMaterial).set_shader_parameter(q[1], val)
+	if mats != null and (mats.get("added") as Dictionary).has("p.lant.out"):
+		var lo: Variant = ((mats.get("added") as Dictionary)["p.lant.out"] as Dictionary).get("mat")
+		if lo is ShaderMaterial:
+			(lo as ShaderMaterial).set_shader_parameter("energy", lerpf(0.66, 0.02, bd))
 	if sky.env.background_mode == Environment.BG_SKY and _cli_hour < 0.0:
 		sky.hour = sim_hour
 
@@ -537,7 +551,16 @@ func _tick_sim(dt: float) -> void:
 			if t > sim_day * 1440.0 + sim_hour * 60.0:
 				sim_day = floorf(t / 1440.0)
 				sim_hour = fposmod(t / 60.0, 24.0)
-		super._tick_sim(dt)
+		if not _batch_jobs.is_empty():      # (waiting for dressed bodies on a GPU must not drift the clock past a scene's hour)
+			var eye := cam.global_position
+			sim.set("side_seen", _side_of(eye))
+			sim.call("set_viewer", Vector3.INF)
+			sim.tick_frame(dt, sim_day, sim_hour, eye)
+			if folk != null:
+				folk.call("draw", dt, eye, _shown_at)
+				_tick_goods(dt)
+		else:
+			super._tick_sim(dt)
 		if stage != null:
 			stage.call("tick", dt)
 		return

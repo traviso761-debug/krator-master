@@ -122,9 +122,9 @@ static func _cave(z: Node3D, k: Kit) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.sb("n.blkm", minf(s * 4.5, s * 6.8), -0.6, -0.55, maxf(s * 4.5, s * 6.8), 7.0, 1.46, 0.03, "b")
 		k.bx("n.giltb", minf(s * 4.49, s * 4.52), 0.0, -0.34, maxf(s * 4.49, s * 4.52), 7.0, -0.28, 0.0, "tb")
-	k.bx("n.blk", -6.4, 7.0, -0.55, 6.4, 8.3, 1.46, 0.03, "")
-	k.bx("n.blk", -6.4, 7.0, -1.66, 6.4, 7.46, -0.50, 0.03, "s")      # (a brow of the same stone, which the rock over it stands on: hanging free, the rock showed the kora its back)
-	k.bx("n.blk", -6.7, 8.3, -0.75, 6.7, 8.62, 1.46, 0.03, "")
+	k.bx("n.blk", -6.4, 7.46, 0.65, 6.4, 8.3, 1.46, 0.03, "b")
+	k.bx("n.blk", -6.4, 7.0, -1.66, 6.4, 7.46, 1.46, 0.03, "")      # (a brow of the same stone, which the rock over it stands on: hanging free, the rock showed the kora its back)
+	k.bx("n.blk", -6.7, 8.3, 0.65, 6.7, 8.62, 1.46, 0.03, "b")
 	k.flat("f.temple", rect(-4.52, -1.45, 4.52, 1.46), 0.0)
 	k.sb("n.bas", -5.0, -2.5, -1.55, 5.0, -0.004, 0.0, 0.03, "b")
 	k.sol_floor(rect(-4.52, -1.5, 4.52, 1.6), 0.0, 0.5)
@@ -874,7 +874,7 @@ static func _bridge(z: Node3D, k: Kit) -> void:
 	# nobody sweeps it: what the wind has left on the rails and at their feet is the only light thing up here
 	for e: Array in [[V(-13.5, 3.55), V(-9.0, 3.55), -1.0], [V(-13.5, 1.5), V(-13.5, 3.55), 1.0], [V(-9.0, 3.6), V(-9.0, 11.7), -1.0], [V(-6.65, 1.5), V(-6.65, 11.7), 1.0], [V(-10.9, 1.48), V(-6.65, 1.48), 1.0]]:
 		_snowed(k, e[0], e[1], e[2])
-	for q: Array in [[W(-6.65, 16.0, 11.5), W(-13.4, 18.2, 1.3)], [W(-9.0, 16.0, 11.5), W(-13.6, 17.4, 1.4)], [W(-6.6, 20.5, 11.9), W(-6.65, 16.2, 1.5)]]:
+	for q: Array in [[W(-6.65, 19.4, 11.5), W(-13.4, 20.6, 1.3)], [W(-9.0, 19.2, 11.5), W(-13.6, 19.8, 1.4)], [W(-6.6, 21.2, 11.9), W(-6.65, 19.4, 1.5)]]:
 		O.flags(k, q[0], q[1], 0.75, {"gap": 0.40, "w": 0.30, "h": 0.42})
 
 

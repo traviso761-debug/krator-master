@@ -502,15 +502,28 @@ static func _catch(g: RandomNumberGenerator) -> PackedFloat32Array:
 
 ## it is not there any more. The hall's air goes in where it was, all the threads run out one after another, and then one hears how quiet it is
 static func _gone_away(g: RandomNumberGenerator) -> PackedFloat32Array:
-	var s := _noise(g, int(6.5 * RATE), RATE, 520.0, 40.0)
-	for i in s.size():
+	var n := int(6.5 * RATE)
+	var s := _noise(g, n, RATE, 520.0, 40.0)
+	var whip := _noise(g, n, RATE, 3100.0, 1200.0)
+	var silk := _noise(g, n, RATE, 1650.0, 650.0)
+	for i in n:
 		var t := float(i) / RATE
 		var e := smoothstep(0.0, 2.2, t) * smoothstep(2.62, 2.45, t)
 		s[i] = s[i] * e * e * 3.0 + _guest(t, 1.0 + 0.9 * smoothstep(0.0, 2.5, t)) * 0.16 * smoothstep(0.0, 0.4, t) * smoothstep(2.5, 2.2, t)
 	_add(s, int(2.5 * RATE), 38.0, 0.9, 0.30, RATE, -6.0)
-	for q in 44:
-		var t := 2.6 + 2.8 * pow(float(q) / 44.0, 1.4)
-		_add(s, int(t * RATE), g.randf_range(500.0, 1900.0), 0.16 * (1.0 - 0.7 * float(q) / 44.0), g.randf_range(0.02, 0.09), RATE, g.randf_range(-900.0, 0.0))
+	for q in 34:
+		var u := float(q) / 34.0
+		var t := 2.60 + 2.85 * pow(u, 1.45) + g.randf_range(-0.012, 0.012)
+		var at := int(t * RATE)
+		var a := (0.42 if q < 6 else 0.32) * (1.0 - 0.78 * u) * g.randf_range(0.7, 1.2)
+		var snap_len := mini(int(0.045 * RATE), n - at)
+		var d_whip := g.randf_range(0.0022, 0.0055) * RATE
+		var d_silk := g.randf_range(0.014, 0.032) * RATE
+		for i in snap_len:
+			s[at + i] += whip[at + i] * a * 2.2 * exp(-float(i) / d_whip) + silk[at + i] * a * 0.55 * exp(-float(i) / d_silk)
+		_add(s, at, g.randf_range(135.0, 235.0), a * 0.28, 0.010, RATE, -420.0)
+		if q < 5:
+			_add(s, at, g.randf_range(76.0, 112.0), a * 0.45, 0.024, RATE, -180.0)
 	return s
 
 
@@ -532,20 +545,27 @@ static func _flags(g: RandomNumberGenerator) -> PackedFloat32Array:
 	return s
 
 
-## beasts standing: a clank now and then, a hoof, a breath through a nose
+## beasts standing: a harness clink now and then, a hoof on stone, a breath through a nose
 static func _mules(g: RandomNumberGenerator) -> PackedFloat32Array:
 	var n := int(13.0 * RATE)
 	var s := _buf(13.0, RATE)
-	for q in 15:
+	var iron := _noise(g, n, RATE, 3400.0, 1400.0)
+	for q in 11:
 		var at := int(g.randf() * (n - RATE))
-		var f := [410.0, 466.0, 392.0][g.randi() % 3] as float
+		var f := g.randf_range(2150.0, 3250.0)
 		for b in g.randi_range(1, 3):
-			_add(s, at + int(0.21 * b * RATE), f, g.randf_range(0.15, 0.5), 0.10, RATE)
-			_add(s, at + int(0.21 * b * RATE), f * 2.43, 0.16, 0.05, RATE)
-	for q in 9:
+			var p := at + int(g.randf_range(0.06, 0.16) * b * RATE)
+			var a := g.randf_range(0.045, 0.11)
+			var m := mini(int(0.018 * RATE), n - p)
+			for i in m:
+				s[p + i] += iron[p + i] * a * 2.4 * exp(-float(i) / (0.0045 * RATE))
+			_add(s, p, f, a * 0.75, 0.0065, RATE)
+			_add(s, p, f * 1.63, a * 0.42, 0.0040, RATE)
+			_add(s, p, g.randf_range(130.0, 190.0), a * 0.55, 0.010, RATE, -120.0)
+	for q in 11:
 		var at := int(g.randf() * (n - RATE))
-		_add(s, at, 105.0, 0.6, 0.025, RATE, -300.0)
-		_add(s, at + 600, 640.0, 0.10, 0.008, RATE)
+		_add(s, at, g.randf_range(82.0, 118.0), g.randf_range(0.35, 0.65), 0.022, RATE, -120.0)
+		_add(s, at + 220, g.randf_range(1600.0, 2400.0), 0.09, 0.004, RATE)
 	for q in 3:
 		var at := int(g.randf() * (n - RATE))
 		var br := _noise(g, int(0.6 * RATE), RATE, 900.0, 200.0)
@@ -559,19 +579,38 @@ static func _mules(g: RandomNumberGenerator) -> PackedFloat32Array:
 static func _turning(g: RandomNumberGenerator) -> PackedFloat32Array:
 	var sec := 15.0
 	var s := _noise(g, int(sec * LOW), LOW, 85.0, 20.0)
+	var grit := _noise(g, int(sec * LOW), LOW, 520.0, 110.0)
 	for i in s.size():
-		s[i] *= 1.5
+		s[i] *= 1.4
 	for q in 9:
 		var t0 := 0.7 + q * 1.52
-		var f := 95.0 + 17.0 * ((q * 5) % 9)
 		var len := 0.55 if q < 8 else 0.16
+		var rate_s := (16.0 + 3.5 * ((q * 5) % 9)) if q < 8 else 42.0
+		var body_f := (210.0 + 24.0 * ((q * 3) % 7)) if q < 8 else 520.0
+		var c1 := 2.0 * 0.945 * cos(TAU * body_f / LOW)
+		var c2 := 2.0 * 0.910 * cos(TAU * body_f * 1.78 / LOW)
+		var y1 := 0.0
+		var y2 := 0.0
+		var u1 := 0.0
+		var u2 := 0.0
 		var ph := 0.0
-		for i in int(len * LOW):
-			var u := float(i) / (len * LOW)
-			ph += f * (1.0 + 0.5 * u + 0.05 * sin(TAU * 9.0 * u)) / LOW
-			var x := fposmod(ph, 1.0) * 2.0 - 1.0
-			s[int(t0 * LOW) + i] += x * x * x * pow(sin(PI * u), 0.6) * (0.10 + 0.05 * (q % 3))
-		_add(s, int((t0 + len) * LOW), 62.0, 0.32 if q < 8 else 0.7, 0.07, LOW)
+		var m := int(len * LOW)
+		var base := int(t0 * LOW)
+		var amp := 0.18 + 0.06 * (q % 3)
+		for i in m:
+			var u := float(i) / m
+			var prev := ph
+			ph += rate_s * (0.75 + 0.65 * u + 0.18 * sin(TAU * 3.0 * u + q)) / LOW
+			var slip := 1.0 if int(floorf(ph)) > int(floorf(prev)) else 0.0
+			var x := (slip * g.randf_range(0.55, 1.0) + grit[base + i] * 0.35) * pow(sin(PI * u), 0.7)
+			var a := x + c1 * y1 - 0.893 * y2
+			y2 = y1
+			y1 = a
+			var b := x + c2 * u1 - 0.828 * u2
+			u2 = u1
+			u1 = b
+			s[base + i] += (a * 0.12 + b * 0.06) * amp
+		_add(s, int((t0 + len) * LOW), 58.0, 0.30 if q < 8 else 0.65, 0.075, LOW)
 	return s
 
 
@@ -681,20 +720,31 @@ static func _heart(g: RandomNumberGenerator) -> PackedFloat32Array:
 static func _creak(g: RandomNumberGenerator) -> PackedFloat32Array:
 	var n := int(12.5 * LOW)
 	var s := _noise(g, n, LOW, 160.0, 40.0)
+	var grit := _noise(g, n, LOW, 680.0, 140.0)
 	for i in n:
 		s[i] *= 0.3
 	for q in 13:
 		var at := int(g.randf() * (n - LOW))
-		var len := g.randf_range(0.18, 0.6)
-		var f := g.randf_range(120.0, 460.0)
-		var dir := g.randf_range(-0.3, 0.6)
-		var amp := g.randf_range(0.04, 0.16)
+		var len := g.randf_range(0.18, 0.55)
+		var rate_s := g.randf_range(14.0, 38.0)
+		var dir := g.randf_range(-0.35, 0.55)
+		var body_f := g.randf_range(240.0, 540.0)
+		var amp := g.randf_range(0.08, 0.22)
+		var c1 := 2.0 * 0.94 * cos(TAU * body_f / LOW)
+		var y1 := 0.0
+		var y2 := 0.0
 		var ph := 0.0
-		for i in int(len * LOW):
-			var u := float(i) / (len * LOW)
-			ph += f * (1.0 + dir * u) / LOW
-			var x := fposmod(ph, 1.0) * 2.0 - 1.0
-			s[at + i] += x * x * x * sin(PI * u) * amp
+		var m := int(len * LOW)
+		for i in m:
+			var u := float(i) / m
+			var prev := ph
+			ph += rate_s * (1.0 + dir * u) / LOW
+			var slip := 1.0 if int(floorf(ph)) > int(floorf(prev)) else 0.0
+			var x := (slip * g.randf_range(0.5, 1.0) + grit[at + i] * 0.30) * sin(PI * u)
+			var a := x + c1 * y1 - 0.884 * y2
+			y2 = y1
+			y1 = a
+			s[at + i] += a * 0.14 * amp
 	return s
 
 

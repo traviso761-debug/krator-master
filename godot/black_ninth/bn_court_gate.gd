@@ -45,7 +45,7 @@ static func materials(m: RefCounted) -> void:
 		BnMats.sign(m, d, V(0.44, 0.17), "wood")
 	BnMats.page(m, "ctout", V(0.30, 0.40), 11, 41.0)
 	BnMats.page(m, "ctback", V(0.30, 0.40), 7, 43.0)
-	BnMats.page(m, "ctdrum", V(1.19, 0.66), 2, 47.0, {"on": "wood", "margin": 0.12})
+	BnMats.page(m, "ctdrum", V(1.19, 0.66), 2, 47.0, {"on": "wood", "margin": 0.17})
 	m.call("add", "ct.soot", {"mat": _soot_mat(), "gi": Color(0.01, 0.01, 0.01), "cast": false})
 
 
@@ -484,7 +484,6 @@ static func _clerk(z: Node3D, k: Kit, m: RefCounted) -> void:
 	_bundle(k)
 	k.pop()
 	k.put(P.hanglamp(k, 0.20, 0.85), k.at(W(7.0, h - 1.12, 39.9)))
-	k.put(O.flame(k, 0.055, 0.13), k.at(W(7.0, h - 1.10, 39.9)))
 
 
 ## somebody's bundle, undone on a low table under the lamp and laid out in the order in which it goes into the book
@@ -573,7 +572,7 @@ static func _holes(z: Node3D, k: Kit, m: RefCounted) -> void:
 		k.bx("n.lac", -hx + w * j - 0.020, -0.02, 0.0, -hx + w * j + 0.020, hh * 4.0, d, 0.004, "n")
 	for r in 5:
 		k.bx("n.lac", -hx - 0.020, hh * r - 0.020, 0.0, hx + 0.020, hh * r + 0.020, d + 0.012, 0.004, "n")
-	k.bx("n.giltb", -hx - 0.05, hh * 4.0 + 0.020, 0.0, hx + 0.05, hh * 4.0 + 0.043, d + 0.03, 0.0, "n")
+	k.bx("n.giltb", -hx - 0.022, hh * 4.0 + 0.020, 0.0, hx + 0.022, hh * 4.0 + 0.043, d + 0.015, 0.0, "n")
 	k.sol_box(-hx - 0.05, -0.42, 0.0, hx + 0.05, hh * 4.0, d)
 	var at := func(c: int, r: int, x := 0.0, zz := 0.20) -> Vector3:
 		return W(-hx + w * (c + 0.5) + x, hh * r + 0.020, zz)

@@ -24,7 +24,7 @@ const BnMats := preload("res://black_ninth/bn_mats.gd")
 const Beds := preload("res://black_ninth/bn_beds.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 
-const KEYS := ["s.giant", "s.bone", "s.horn", "land", "land.far", "flame", "g.oil", "p.dark", "p.lant", "h.flag", "h.khal",
+const KEYS := ["s.giant", "s.bone", "s.horn", "land", "land.far", "flame", "g.oil", "p.dark", "p.lant", "p.lant.out", "h.flag", "h.khal",
 	"p.crimson", "p.saffron", "p.gold", "p.green", "p.turquoise", "p.blue", "p.violet", "p.white", "l.crimson", "c.crimson", "c.saffron", "c.gold", "c.green", "c.turquoise", "c.blue", "c.violet", "c.white"]
 
 const EIGHT := ["crimson", "saffron", "gold", "green", "turquoise", "blue", "violet", "white"]
@@ -150,14 +150,14 @@ static func materials(m: RefCounted) -> void:
 	Land.materials(m)
 	(load("res://black_ninth/bn_hill.gd") as Script).call("stuffs", m)      # (what grows, and what lies about)
 	BnMats.variant(m, "n.path", "gg.step", {"tint": W(0.215, 0.205, 0.195), "worn": 0.55, "nscale": 0.7, "wet": 0.0})      # (the steps are swept: dark stone, a third lighter than the landings. Paler, and lumpy, they were dough)
-	BnMats.variant(m, "n.path", "gg.raw", {"tint": W(1.02, 0.96, 0.88), "worn": 0.0, "nscale": 1.2, "tile": 1.7, "course": V(0, 0), "wet": 0.0})      # (where a chisel has been, and the smoke of nine hundred years has not)
+	BnMats.variant(m, "n.path", "gg.raw", {"tint": W(0.56, 0.52, 0.48), "worn": 0.0, "nscale": 1.2, "tile": 1.7, "course": V(0, 0), "wet": 0.0})      # (where a chisel has been, and the smoke of nine hundred years has not)
 	BnMats.variant(m, "n.flag", "gg.land", {"gain": 1.45})
 	Beds.stain(m, "gg.blown", {"col": W(0.400, 0.420, 0.450), "k": 0.80, "rough": 0.9, "kind": 0, "r0": 0.0, "r1": 1.0})      # (old snow, grey with what was blown along with it)
 	Beds.stain(m, "gg.blown2", {"col": W(0.500, 0.520, 0.550), "k": 0.86, "rough": 0.9, "kind": 0, "r0": 0.02, "r1": 1.0})
 	BnMats.variant(m, "n.rock", "gg.hollow", {"tint": W(0.235, 0.222, 0.215), "rime": 0.0, "wet": 0.2})      # (where a ninth stood)
 	# (the forecourt: the paving of the courts behind it. In this zone's axes, z from the gate)
 	Court._yard(m, "gg.yard", [[-0.7, 12.4, 0.0, 0.0, 2.2], [-0.6, 9.6, -3.6, 7.2, 1.3], [0.0, 3.0, 9.6, 2.4, 1.0]], [[-12.6, 1.6, 1.6, 0.5], [10.8, 3.4, 0.8, 1.4], [9.0, 11.9, 2.6, 0.3], [-13.2, 11.6, 1.4, 0.5], [-7.6, 1.9, 2.6, 0.5]], "ground.needles",
-		{"dressed": 1.0, "lane": Vector4.ZERO, "slab": V(1.5, 1.0), "powder": 0.24, "pools": 0.12, "wet": 0.30, "tint": W(1.25, 1.20, 1.15), "pool": [[0.55, 7.5, 1.75, 1.25], [-3.6, 5.2, 1.2, 0.6], [6.1, 5.0, 1.3, 0.8]],
+		{"dressed": 1.0, "lane": Vector4.ZERO, "slab": V(1.5, 1.0), "powder": 0.24, "pools": 0.12, "wet": 0.30, "tint": W(1.25, 1.20, 1.15), "pool": [[0.55, 7.5, 1.75, 1.25], [-2.2, 5.4, 1.05, 0.55], [6.1, 5.0, 1.3, 0.8]],
 		"walls": Vector4(13.6, 0.0, 60.0, 1.0), "tops": Vector4(9.6, 0.0, 16.0, 0.030)})
 	# (what stands in the water before the gate: its two red leaves in the light of the lamp over them, and on the left the rock with a lantern on it)
 	var wet: ShaderMaterial = m.call("mat", "gg.yard")
@@ -728,9 +728,10 @@ static func _hand(k: Kit) -> String:
 # ------------------------------------------------------------------ the ninth
 static func _ninth(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
-	var x0 := -11.4
+	var x0 := -14.6
 	var x1 := -4.08
 	# the plinth, and the stone at its edge that two feet are worn into
+	k.bx("n.bas", x0, -12.4, 133.24, x1 + 0.16, -11.86, 140.76, 0.025, "b")
 	k.taper("n.cut", BnPlan.rect(x0, 133.34, x1 + 0.10, 140.66), -12.4, BnPlan.rect(x0, 133.42, x1, 140.58), TOP - 0.14, {})
 	k.bx("n.stone", x0 - 0.004, TOP - 0.16, 133.36, x1 + 0.06, TOP - 0.02, 140.64, 0.03, "b")
 	k.sol_box(x0, -12.6, 133.36, x1 + 0.05, TOP, 140.64)
@@ -864,7 +865,7 @@ static func _forecourt(z: Node3D, k: Kit) -> void:
 	# two lanterns at the head of the stair
 	for s: float in [0.0, 1.0]:
 		var p := W(3.9 + 5.0 * s, -12.0, 141.2 - 0.5 * s)
-		k.put(O.stonelamp(k, "p.lant"), k.at(p, 0.1 * s))
+		k.put(O.stonelamp(k, "p.lant.out"), k.at(p, 0.1 * s))
 		k.sol_cyl(p, 0.36, 2.1)
 		z.call("lights_too", z.call("omni", L(p + W(0, 1.62, 0.0)), Color(1.0, 0.20, 0.10), 1.5, 7.0, {"fog": 0.35, "spec": 0.2, "att": 1.1}), ["shell"])
 	# the sticks: fifty-one of them, against the wall by the gate

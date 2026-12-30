@@ -22,7 +22,7 @@ const Week := preload("res://black_ninth/bn_court_week.gd")
 const Does := preload("res://black_ninth/bn_court_does.gd")
 const Roof := preload("res://black_ninth/bn_roof.gd")
 
-const KEYS := ["flame", "flame.b", "g.oil", "g.ember", "p.lant", "p.oil", "p.dark", "p.bone", "p.shade", "yd.low", "yd.up", "ct.bark", "ct.nich", "ct.pane", "ct.pool", "ct.pale", "ct.straw", "ct.needles", "ct.ghost", "lf.larch", "lf.larch.d",
+const KEYS := ["flame", "flame.b", "g.oil", "g.ember", "p.lant", "p.lant.out", "p.oil", "p.dark", "p.bone", "p.shade", "yd.low", "yd.up", "ct.bark", "ct.nich", "ct.pane", "ct.pool", "ct.pale", "ct.straw", "ct.needles", "ct.ghost", "lf.larch", "lf.larch.d",
 	"l.crimson", "l.violet", "tab.black", "tab.crimson", "tab.violet", "col.ox", "c.violet", "h.black", "h.crimson", "h.violet", "h.flag", "h.bone", "x.step", "x.bars", "tw.crimson", "parch", "obs", "dip.0",
 	"wet.crimson", "wet.saffron", "wet.gold", "wet.green", "wet.turquoise", "wet.blue", "wet.violet", "wet.white", "c.crimson", "c.saffron", "c.gold", "c.green", "c.turquoise", "c.blue", "leaf.ctout", "leaf.ctback", "leaf.ctwage", "leaf.ctbill", "leaf.ctanswer"]
 
@@ -172,7 +172,7 @@ const HINTS := {
 const LIES := [
 	["quill", -15.32, 7.016, -21.42, 40.0, "Among eight others", 1],
 	["dice", -39.440, 0.460, 24.220, 20.0, "Somebody was winning", 1],
-	["candle", 7.42, 0.0, 44.40, 70.0, "The clerk's, for the late book", 2],
+	["candle", 4.02, 1.066, 43.05, 70.0, "The clerk's, for the late book", 2],
 	["scarf", -45.12, 0.375, 22.45, 30.0, "It has been folded very small, and it is not his", 1],
 	["tea", 14.62, 0.0, 3.05, 20.0, "It has fallen off a bale. It says nothing on it", 1],
 	["apricots", 41.42, 4.66, 11.18, 15.0, "Half of them. Somebody is making them last", 1],
@@ -230,7 +230,7 @@ static func build(z: Node3D) -> void:
 	z.set_meta("week", Week.week(z))
 	_still(z)
 	# what the rooms round the yard throw back: each has a door on the open, and what comes in there comes in ("interior" false)
-	z.call("bounce", W(0.0, 0.4, 39.8), W(25.2, 12.6, 12.6), {"energy": 1.0, "prop": 0.6, "interior": false, "without": ["flame", "flame.b"]})      # the gatehouse
+	z.call("bounce", W(0.0, 0.2, 40.3), W(22.0, 11.0, 11.0), {"energy": 1.0, "prop": 0.6, "interior": false, "without": ["flame", "flame.b"]})      # the gatehouse (2:1:1 power-of-two ratio, strictly inside south wall z 34.8..45.8 so exterior facade never goes black)
 	z.call("bounce", W(-49.9, 2.1, 18.3), W(18.0, 4.5, 36.0), {"energy": 1.0, "prop": 0.6, "interior": false, "more": true, "without": ["flame", "flame.b"]})      # what they are owed
 	z.call("bounce", W(48.6, 3.55, 17.0), W(15.4, 7.7, 30.8), {"energy": 1.0, "prop": 0.6, "interior": false, "more": true, "without": ["flame", "flame.b"]})      # the stable, and the shelves over it
 	for part: GDScript in [Low, Up, Gate, Rooms]:

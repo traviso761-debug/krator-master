@@ -3656,7 +3656,7 @@ def raw_clothes(g: str, label: str, shoes: Sequence[Part], mended: bool = False)
         fix = [patches([(0.02 + 0.5 * k, 0.24, 0.085, 0.080, 0.1, "#9a866a")])] if mended else []
         paint(q, drape(26 + k, 7, 0.0034, 1.15, 0.68, start=0.35), worn(27 + k, 0.5, "#74644d", near_hem=0.30), *fix)
     paint(col, flat(0.90), worn(28, 0.5, "#74644d"), stitched_wool())
-    sk = robe_skirt(f"{g}_skirt_tube", wide(wool(a, 0.10), True), core.ANKLE + 0.150, cols=96, rows=21, folds=5, fold=(0.003, 0.021), kind="wrap", lap=(0.86 * A, 0.0075), flare=(0.034, 0.060, 0.070),
+    sk = robe_skirt(f"{g}_skirt_tube", wide(wool(a, 0.10), True), core.ANKLE + 0.048, cols=96, rows=21, folds=5, fold=(0.003, 0.021), kind="wrap", lap=(0.86 * A, 0.0075), flare=(0.066, 0.098, 0.096),
                     seed=8, slant=lambda q: 0.018 * math.sin(q + 0.6) + 0.010 * math.sin(3.0 * q))
     fix = [patches([(0.42, 0.36, 0.120, 0.110, 0.08, "#a08c6c"), (0.30, 0.55, 0.100, 0.130, -0.12, "#7d6d55"), (0.66, 0.46, 0.130, 0.100, 0.05, "#c2b08d"), (0.86, 0.62, 0.110, 0.090, 0.1, "#8b7a5e"),
                     (0.06, 0.40, 0.120, 0.110, -0.06, "#a3916f")])] if mended else []

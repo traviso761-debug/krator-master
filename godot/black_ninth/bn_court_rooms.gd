@@ -765,7 +765,7 @@ static func six(z: Node3D) -> void:
 # ------------------------------------------------------------------ THE SHELVES
 static func _loft(z: Node3D, k: Kit, m: RefCounted) -> void:
 	var top := LOFT + 2.9
-	k.flat("n.tar", rect(41.0, 1.8, 52.2, 32.2), top, false)
+	k.flat("n.plank", rect(41.0, 1.8, 52.2, 32.2), top, false)
 	for n in 9:
 		var zz := 3.65 + 3.3 * n
 		k.bx("n.beam", 41.2, top - 0.24, zz - 0.10, 52.0, top, zz + 0.10, 0.012, "tew")
@@ -936,5 +936,5 @@ static func lamps(z: Node3D) -> void:
 	own.call(z.call("omni", W(46.65, 2.55, 17.6), OIL, 5.0, 14.0, {"att": 1.0, "shadow": true, "cube": true, "size": 0.08, "spec": 0.25, "fog": 0.7, "far": 48.0}))
 	# (these two throw one shadow each, that of the floor between them, which nobody sees: `blindloft`. Without it the stable's lamp lit the loft and the loft's the stable)
 	own.call(z.call("omni", W(45.09, 2.06, 8.75), OIL, 3.4, 10.0, {"att": 1.0, "spec": 0.30, "fog": 0.5, "far": 48.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))
-	own.call(z.call("omni", W(48.72, LOFT + 2.05, 22.0), OIL, 3.4, 11.5, {"att": 1.0, "spec": 0.15, "fog": 0.3, "far": 48.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))
-	own.call(z.call("omni", W(48.72, LOFT + 0.95, 31.2), Color(1.0, 0.62, 0.32), 1.9, 5.0, {"att": 1.0, "spec": 0.25, "fog": 0.2, "far": 40.0}))
+	own.call(z.call("omni", W(48.72, LOFT + 2.05, 22.0), OIL, 4.6, 14.0, {"att": 1.0, "spec": 0.15, "fog": 0.3, "far": 48.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))
+	own.call(z.call("omni", W(48.72, LOFT + 0.95, 31.2), Color(1.0, 0.62, 0.32), 2.6, 6.5, {"att": 1.0, "spec": 0.25, "fog": 0.2, "far": 40.0}))
