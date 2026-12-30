@@ -5217,6 +5217,8 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 			c["carrying_good"] = last_fg
 			c["carrying_qty"] = total_b
 			_citizen_spend_internal(c, cost_b, pid)
+			if pid == hid_b and not (c.get("bag", {}) as Dictionary).is_empty():
+				_deliver_bag(c, pid)
 		elif ekind == "tool":
 			var got_t: float = _draw_good_from_place_or_warehouses(pid, "fine_tools", 1.0, true)
 			if got_t >= 0.5:
@@ -5710,6 +5712,14 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 		return {"act": "WORK", "place_id": DOCK, "dur": 0.4, "errand_kind": "", "errand_good": "", "custom_spot": store_at, "exact_spot": true, "exact_y": true,
 			"walk_in_place": true}
 	c["porter_state"] = ""
+	# loads go round in turn (cart unloads included): a porter who has carried more today than one waiting by the door lets that one go first
+	var day_k: int = int(floorf(sim_minute / 1440.0))
+	var my_loads: int = int(c.get("porter_loads", 0)) if int(c.get("porter_loads_day", -1)) == day_k else 0
+	for o: Dictionary in citizens:
+		if o != c and str(o.get("porter_state", "")) == "rest" and str(o["place_id"]) == DOCK:
+			var o_loads: int = int(o.get("porter_loads", 0)) if int(o.get("porter_loads_day", -1)) == day_k else 0
+			if o_loads < my_loads:
+				return _porter_rest_task(c)
 	# a cart at the dock to unload comes before anything else
 	var unload_dec: Dictionary = _porter_unload_task(c)
 	if not unload_dec.is_empty():
@@ -5737,15 +5747,6 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 		if not _cart_reaches(str(w_m["to"])) and str(w_m["to"]) != DOCK and float(dock_stk.get(str(w_m["g"]), 0.0)) >= 1.0:
 			mesa_wants.append([str(w_m["g"]), str(w_m["to"])])
 	var offset_k: int = int(c["idx"]) + int(floorf(sim_minute / 15.0))
-	# loads go round in turn: a porter who has carried more today than one waiting by the door lets that one go first
-	# (strictly: on a slow day of few loads, every porter gets one before any gets a second)
-	var day_k: int = int(floorf(sim_minute / 1440.0))
-	var my_loads: int = int(c.get("porter_loads", 0)) if int(c.get("porter_loads_day", -1)) == day_k else 0
-	for o: Dictionary in citizens:
-		if o != c and str(o.get("porter_state", "")) == "rest" and str(o["place_id"]) == DOCK:
-			var o_loads: int = int(o.get("porter_loads", 0)) if int(o.get("porter_loads_day", -1)) == day_k else 0
-			if o_loads < my_loads:
-				return _porter_rest_task(c)
 	var n_mw: int = mesa_wants.size()
 	if n_mw > 0:
 		porter_routes = mesa_wants + porter_routes
