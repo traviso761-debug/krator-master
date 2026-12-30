@@ -36,10 +36,10 @@ func setup(host: Node3D, base_y: float) -> void:
 	var tiers := ["monk_red", "monk_gold", "monk_teal", "monk_violet", "priest", "town"]
 	for i in range(32):
 		var a := float(i) * TAU / 32.0
-		var r := 76.0 + float(i % 3) * 8.0
-		var p0 := Vector3(sin(a) * r, base_y + 1.5, cos(a) * r)
+		var r := 50.5 + float(i % 3) * 2.1   # dedicated inlaid Kora circumambulation ring (clear of stairs, basins & arcades)
+		var p0 := Vector3(sin(a) * r, base_y + 0.1, cos(a) * r)
 		var a_next := a + 0.55   # clockwise Kora circuit!
-		var p1 := Vector3(sin(a_next) * r, base_y + 1.5, cos(a_next) * r)
+		var p1 := Vector3(sin(a_next) * r, base_y + 0.1, cos(a_next) * r)
 		_kora_cits.append({
 			"tier": tiers[i % tiers.size()],
 			"home": p0,

@@ -1,0 +1,573 @@
+extends RefCounted
+## THE RAINBOW TEMPLE & GRAND PRISMATIC COUNCIL CHAMBER (`godot/qiblai/qb_temple.gd`).
+## Monumental walkable sanctuary at the heart of Qiblai's Sacred Precinct `(0, Y_KORA, 0)`:
+##   - Exterior Temple Mountain: stepped ashlar podium (+3.6 m), 4 cardinal ceremonial stairways with
+##     prayer-wheel balustrades, 4 columned porticos with canonical Xanadui script lintels, battered
+##     white & cinnabar-red tiers, polychrome glazed cornices, 4 gilt corner pavilions, 8 radial Order
+##     banners turned toward their monasteries, glowing 8-band prismatic lantern drum, golden lotus dome
+##     crowned with the canonical Eight-Spoked Wheel.
+##   - Interior Grand Prismatic Council Chamber: octagonal rotunda (R=17.2 m) + walkable outer ambulatory
+##     + upper Scribes' Gallery, inlaid Eight-Spoked Broken Wheel floor, 8 distinct Order Prismarch
+##     throne/dais alcoves (colored marble, embossed tile reredos, banner, lectern, Order lamp), PLUS
+##     the 9th Elevated Empty Sultan's Seat in the North Honor Apse beneath the Damsel mural, 4 rotating
+##     monumental sanctuary prayer wheels, volumetric prismatic shafts, and dramatic day/night lighting.
+
+const Kit := preload("res://sanctum/sn_kit.gd")
+const QbMats := preload("res://qiblai/qb_mats.gd")
+const Parts := preload("res://qiblai/qb_parts.gd")
+
+const PODIUM_H := 3.60          # Floor of Temple & Council Chamber above Kora Square
+const PODIUM_HALF := 27.0       # 54 x 54 m podium deck (chamfered octagonal corners)
+const STAIR_RUN := 7.60         # 22 treads descending from r=27.0 out to r=34.6 onto Kora Square
+const CHAMBER_R := 16.8         # Inner radius of Council Chamber piers
+const AMBUL_R := 21.8           # Outer wall radius of walkable octagonal ambulatory
+const GAL_Y := 7.40             # Upper Scribes' Gallery floor height above Y_FLOOR
+const DRUM_Y0 := 14.60          # Base of Prismatic Stained-Glass Lantern Drum
+const DRUM_Y1 := 21.60          # Top of Lantern Drum
+const DRUM_R := 10.6            # Inner radius of Octagonal Lantern Drum
+
+
+static func _oct_poly(r: float, rot := PI / 8.0) -> PackedVector2Array:
+	return Parts.reg_poly(8, r, rot)
+
+
+static func _chamfer_sq(half: float, ch: float) -> PackedVector2Array:
+	# Ordered in exact octant phase with `_oct_poly(r, PI/8)` (starting at +22.5° (+h,+c) CCW)
+	# so `k.band(_chamfer_sq, _oct_poly)` ALWAYS produces a clean non-crossing octagonal annulus!
+	var h := half
+	var c := half - ch
+	return PackedVector2Array([
+		Vector2(h, c), Vector2(c, h), Vector2(-c, h), Vector2(-h, c),
+		Vector2(-h, -c), Vector2(-c, -h), Vector2(c, -h), Vector2(h, -c),
+	])
+
+
+static func build(parent: Node3D, mats: QbMats, body: StaticBody3D, y_kora: float, lights_out: Array, wheels_out: Array) -> Dictionary:
+	var root := Node3D.new()
+	root.name = "RainbowTemple"
+	root.position = Vector3(0.0, y_kora, 0.0)
+	parent.add_child(root)
+
+	var k := Kit.new()
+	var prayer_wheel_cnt := 0
+
+	# 1. Stepped Podium & 4 Grand Ceremonial Stairways (local y = 0 is Kora Square, y = PODIUM_H is temple floor)
+	prayer_wheel_cnt += _build_podium_and_stairs(k)
+
+	# 2. Exterior Temple Mountain Tiers, Porticos, 8 Spoke Banners, Corner Pavilions, Drum & Golden Crown
+	_build_exterior_temple(k)
+
+	# 3. Walkable Grand Prismatic Council Chamber Interior (Floor Wheel, 8 Prismarch Alcoves, 9th Empty Sultan Seat,
+	#    Piers, Ambulatory, Upper Scribes' Gallery, Stained-Glass Drum & Volumetric Prismatic Shafts)
+	_build_council_chamber(k)
+
+	var sb := Parts.make_body(root, "TempleCol")
+	var st := k.build(root, mats, sb, 1)
+
+	# 4. Four Rotating Monumental Sanctuary Prayer Wheels in the diagonal ambulatory alcoves (NE, SE, SW, NW)
+	for di in range(4):
+		var ang := float(di) * PI * 0.5 + PI * 0.25
+		var wpos := Vector3(sin(ang) * 19.3, PODIUM_H, -cos(ang) * 19.3)
+		var piv := Parts.make_rotating_great_wheel(root, mats, sb, "SanctuaryWheel_%d" % di, wpos, 1.08, 3.0)
+		wheels_out.append({"node": piv, "speed": 0.22 if di % 2 == 0 else -0.22})
+		prayer_wheel_cnt += 1
+
+	# 5. Architectural Lighting (Interior Council Chamber + Exterior Monumental Night Uplighting)
+	_build_lights(root, lights_out)
+
+	return {
+		"tris": int(st["tris"]),
+		"prayer_wheels": prayer_wheel_cnt,
+		"floor_y": y_kora + PODIUM_H,
+		"prismarch_seats": 8,
+		"sultan_seat": true,
+		"walk_probes": [
+			Vector3(0.0, y_kora + PODIUM_H, 0.0),          # Center of Broken Wheel
+			Vector3(0.0, y_kora + PODIUM_H, 24.5),         # South Portico threshold
+			Vector3(0.0, y_kora + PODIUM_H + 1.35, -14.2), # Sultan's Elevated Empty Dais
+			Vector3(19.5, y_kora + PODIUM_H, 0.0),         # East Ambulatory
+			Vector3(0.0, y_kora + PODIUM_H, 10.5),         # Council floor south axis
+		],
+	}
+
+
+static func _build_podium_and_stairs(k: Kit) -> int:
+	var pw_cnt := 0
+	var p_base := _chamfer_sq(PODIUM_HALF + 0.65, 6.2)
+	var p_top := _chamfer_sq(PODIUM_HALF, 6.0)
+	# Solid battered ashlar podium descending 1.5 m below Kora floor so zero gaps ever show
+	k.taper("qb.ashlar", p_base, -1.5, p_top, PODIUM_H - 0.16, {"top": false})
+	# Crisp protruding cornice molding + dark basalt dado stripe
+	k.taper("qb.plinth", _chamfer_sq(PODIUM_HALF + 0.35, 6.1), PODIUM_H - 0.34, _chamfer_sq(PODIUM_HALF + 0.35, 6.1), PODIUM_H, {"top": false})
+	k.taper("qb.band", _chamfer_sq(PODIUM_HALF + 0.16, 6.0), PODIUM_H - 0.74, _chamfer_sq(PODIUM_HALF + 0.16, 6.0), PODIUM_H - 0.34, {"top": false})
+	# Walkable outer podium terrace deck ring (leave central R < 17.5 m for the Council Chamber's inlaid marble floor!)
+	k.flat("qb.kora.floor", p_top, PODIUM_H, true)
+	k.sol_floor(p_top, PODIUM_H, 1.8)
+
+	# Perimeter low carved stone balustrades around podium terrace (gapped cleanly at the 4 cardinal 11 m stair heads!)
+	var ph := PODIUM_H
+	for side_i in range(4):
+		var yaw := float(side_i) * PI * 0.5
+		k.push(k.at(Vector3.ZERO, yaw))
+		# Stairway descends toward +Z (from z = PODIUM_HALF out to PODIUM_HALF + STAIR_RUN)
+		# SnKit stair climbs toward -Z, so start at z0 = PODIUM_HALF + STAIR_RUN and climb toward -Z!
+		k.stair("qb.ashlar", 0.0, 0.0, PODIUM_HALF + STAIR_RUN, 10.2, PODIUM_H / 22.0, STAIR_RUN / 22.0, 22, {"nose": "qb.gilt.m", "to_edge": false})
+		# Flanking stepped stone cheek walls with gilt prayer-wheel balustrades
+		for sx: float in [-1.0, 1.0]:
+			var cx := sx * 5.65
+			k.bx("qb.ashlar", cx - 0.60, -0.4, PODIUM_HALF - 0.2, cx + 0.60, ph + 1.05, PODIUM_HALF + 1.8, 0.03)
+			k.bx("qb.ashlar", cx - 0.55, -0.4, PODIUM_HALF + 1.8, cx + 0.55, ph * 0.66 + 1.0, PODIUM_HALF + 4.8, 0.03)
+			k.bx("qb.ashlar", cx - 0.55, -0.4, PODIUM_HALF + 4.8, cx + 0.55, ph * 0.34 + 0.95, PODIUM_HALF + STAIR_RUN + 0.8, 0.03)
+			k.sol_box(cx - 0.60, 0.0, PODIUM_HALF - 0.2, cx + 0.60, ph + 1.05, PODIUM_HALF + STAIR_RUN + 0.8)
+			# Newel bronze lamp standards at foot and head of stairs
+			Parts.electric_lamp_post(k, Vector3(cx, ph + 1.05, PODIUM_HALF + 0.6), 0.0, 3.2, false)
+			Parts.incense_brazier(k, Vector3(sx * 7.2, 0.0, PODIUM_HALF + STAIR_RUN + 1.6), 1.15)
+			# Terrace parapet runs left & right of the stair head + hand prayer-wheel banks facing outward
+			var x_in := 6.3
+			var x_out := PODIUM_HALF - 6.2
+			var mid_x := sx * (x_in + x_out) * 0.5
+			var run_w := x_out - x_in
+			k.bx("qb.ashlar", minf(sx * x_in, sx * x_out), ph, PODIUM_HALF - 0.65, maxf(sx * x_in, sx * x_out), ph + 0.92, PODIUM_HALF - 0.05, 0.02)
+			k.bx("qb.gilt.m", minf(sx * x_in, sx * x_out), ph + 0.92, PODIUM_HALF - 0.70, maxf(sx * x_in, sx * x_out), ph + 1.02, PODIUM_HALF, 0.01)
+			k.sol_box(minf(sx * x_in, sx * x_out), ph, PODIUM_HALF - 0.65, maxf(sx * x_in, sx * x_out), ph + 1.05, PODIUM_HALF)
+			pw_cnt += Parts.prayer_wheel_bank(k, Vector3(mid_x, ph, PODIUM_HALF - 1.1), PI, run_w - 0.8, 10, 0.20, 0.66)
+		# Diagonal corner chorten perched on the podium chamfer corner (4 corners)
+		Parts.chorten(k, Vector3(PODIUM_HALF - 4.4, ph, PODIUM_HALF - 4.4), 0.68)
+		k.pop()
+	return pw_cnt
+
+
+static func _build_exterior_temple(k: Kit) -> void:
+	var fy := PODIUM_H
+	var t1_h := 9.20    # Lower white battered sanctum wall height
+	var t2_y0 := fy + t1_h
+	var t2_h := 5.40    # Upper cinnabar-red clerestory tier (ends at DRUM_Y0 = 14.60)
+
+	# --- TIER 1: Walkable Hollow Outer Octagonal-Square Shell (R = 21.8..23.2 m) with 4 Grand Porticos ---
+	for side_i in range(4):
+		var yaw := float(side_i) * PI * 0.5
+		k.push(k.at(Vector3.ZERO, yaw))
+		# Main cardinal outer facade wall at z = +21.8..+23.0 (thickness 1.2 m), leaving central 5.6 m x 6.4 m open doorway!
+		var wall_a := Vector2(-15.5, 22.0)
+		var wall_b := Vector2(15.5, 22.0)
+		var portal_ops := [{"s": 15.5, "w": 5.8, "h": 6.4, "y": fy, "head": "step", "n": 4, "rise": 1.2, "nosill": true}]
+		# Exterior face (facing +Z outward), richly carved warm yeseria interior wall with crimson-gold dado
+		k.wall("qb.wash", wall_a, wall_b, 1.2, fy, fy + t1_h, portal_ops, {
+			"at": Vector2(0.0, 50.0), "orders": 2, "od": 0.22, "os": 0.26, "revkey": "qb.lacq.r", "back": true, "backkey": "qb.yeseria",
+		})
+		k.bx("qb.redwall", -15.2, fy, 20.68, -3.4, fy + 2.55, 20.80, 0.01)
+		k.bx("qb.redwall", 3.4, fy, 20.68, 15.2, fy + 2.55, 20.80, 0.01)
+		k.bx("qb.gilt.m", -15.2, fy + 2.52, 20.64, -3.4, fy + 2.68, 20.80, 0.01)
+		k.bx("qb.gilt.m", 3.4, fy + 2.52, 20.64, 15.2, fy + 2.68, 20.80, 0.01)
+		# Polychrome haft-rangi tile spandrel band above doorway + recessed Tibetan windows left & right of portico
+		k.bx("qb.haft", -15.5, fy + t1_h - 1.55, 22.02, 15.5, fy + t1_h - 0.55, 22.16, 0.01)
+		k.bx("qb.band", -15.7, fy + t1_h - 0.55, 21.95, 15.7, fy + t1_h + 0.02, 22.28, 0.02)
+		k.bx("qb.gilt.m", -15.8, fy + t1_h + 0.02, 21.95, 15.8, fy + t1_h + 0.18, 22.34, 0.01)
+		for wx: float in [-13.2, -9.8, 9.8, 13.2]:
+			Parts.tibetan_window(k, Vector3(wx, fy + 1.85, 22.02), 0.0, 1.15, 1.65, "qb.ochre", "qb.win")
+			Parts.tibetan_window(k, Vector3(wx, fy + 5.25, 22.02), 0.0, 1.15, 1.55, "qb.ochre", "qb.win")
+
+		# Grand Double-Height Processional Portico (z = +22.0 .. +26.4, w = 12.6 m)
+		for cx: float in [-5.6, -2.9, 2.9, 5.6]:
+			Parts.bracket_column(k, Vector3(cx, fy, 25.8), 6.8, 0.0, "qb.lacq.r", "qb.gilt", 0.30, true)
+		# Portico architrave beam, coffered soffit, gilt frieze, and Xanadui script lintel plaque!
+		k.bx("qb.timber.r", -6.4, fy + 6.8, 22.0, 6.4, fy + 7.45, 26.4, 0.03)
+		k.flat("qb.coffer", Parts.rect2(-6.0, 22.1, 6.0, 25.9), fy + 6.79, false)
+		k.bx("qb.band", -6.55, fy + 7.45, 22.0, 6.55, fy + 8.05, 26.55, 0.02)
+		# Canonical Xanadui script lintel ("Ḍikrī." on South/North, "Qiblai." on East/West)
+		var scr_key := "qb.scr.hall" if (side_i % 2 == 0) else "qb.scr.gate"
+		k.panel(scr_key, Vector3(-2.6, fy + 6.88, 26.58), Vector3(2.6, fy + 6.88, 26.58), Vector3(2.6, fy + 7.98, 26.58), Vector3(-2.6, fy + 7.98, 26.58), Vector3.BACK)
+		# Portico hipped golden canopy roof + Wheel-and-Deer gilt finial
+		var roof_top := Parts.gilt_hip_roof(k, 0.0, fy + 8.05, 24.2, 12.6, 4.4, 2.4, "qb.roof.gilt", 0.85)
+		Parts.wheel_finial(k, Vector3(0.0, roof_top, 25.6), 0.0, 1.05)
+		# Portico hanging electrified lanterns
+		for lx: float in [-4.2, 0.0, 4.2]:
+			Parts.hanging_lantern(k, Vector3(lx, fy + 6.78, 24.3), 1.15, 1.15, "qb.lamp")
+
+		# Diagonal corner bastion walls closing the outer octagonal shell (connecting (15.5, 22.0) to (22.0, 15.5))
+		var da := Vector2(15.5, 22.0)
+		var db := Vector2(22.0, 15.5)
+		k.wall("qb.wash", da, db, 1.2, fy, fy + t1_h, [], {"at": Vector2(40.0, 40.0), "back": true, "backkey": "qb.yeseria"})
+		# Diagonal corner window + tile band
+		var dmid := (da + db) * 0.5
+		Parts.tibetan_window(k, Vector3(dmid.x + 0.05, fy + 3.4, dmid.y + 0.05), PI * 0.25, 1.2, 1.8, "qb.ochre", "qb.win")
+		k.pop()
+
+	# Tier 1 Flat Roof Deck (ring between inner drum/tier2 and outer wall) + 4 Corner Gilt Pavilions!
+	var outer_t1 := _chamfer_sq(22.2, 6.6)
+	var inner_t2 := _chamfer_sq(16.6, 4.8)
+	k.band("qb.plinth", outer_t1, inner_t2, t2_y0, true)
+	k.band("qb.coffer", outer_t1, _oct_poly(CHAMBER_R + 0.4), t2_y0 - 0.15, false)  # Ceiling of outer ambulatory!
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var px := sx * 17.6
+			var pz := sz * 17.6
+			# Corner roof turret base + open gilt-columned pavilion
+			k.bx("qb.redwall", px - 2.6, t2_y0, pz - 2.6, px + 2.6, t2_y0 + 1.2, pz + 2.6, 0.04)
+			for cx: float in [-1.9, 1.9]:
+				for cz: float in [-1.9, 1.9]:
+					Parts.bracket_column(k, Vector3(px + cx, t2_y0 + 1.2, pz + cz), 3.4, 0.0, "qb.lacq.r", "qb.gilt", 0.18, false)
+			var ptop := Parts.gilt_hip_roof(k, px, t2_y0 + 4.6, pz, 4.8, 4.8, 2.5, "qb.roof.gilt", 0.95)
+			k.ball("qb.gilt", Vector3(px, ptop + 0.45, pz), 0.34, 12, 1.4)
+
+	# --- ALL 8 ORDER BANNERS ON THE RAINBOW TEMPLE (each turned strictly toward its own spoke!) ---
+	# Spoke i direction: dx = sin(i*45°), dz = -cos(i*45°), yaw facing spoke = atan2(dx, dz)
+	for sp in range(8):
+		var a := float(sp) * PI * 0.25
+		var dx := sin(a)
+		var dz := -cos(a)
+		var b_yaw := atan2(dx, dz)
+		var is_diag := (sp % 2 == 1)
+		var rad := 22.8 if is_diag else 20.6
+		var side_off := 0.0 if is_diag else 7.6
+		var bx := dx * rad - dz * side_off
+		var bz := dz * rad + dx * side_off
+		Parts.spoke_banner(k, Vector3(bx, t2_y0, bz), b_yaw, sp, 13.5, 2.5)
+
+	# --- TIER 2: Cinnabar-Red Clerestory Upper Mass (t2_y0 .. fy + DRUM_Y0, octagonal-square 33 x 33 m) ---
+	var t2_top := fy + DRUM_Y0
+	for side_i in range(4):
+		var yaw := float(side_i) * PI * 0.5
+		k.push(k.at(Vector3.ZERO, yaw))
+		# Battered cinnabar wall segments (exterior facing +Z)
+		k.taper("qb.redwall", Parts.rect2(-12.2, 15.6, 12.2, 16.8), t2_y0, Parts.rect2(-11.8, 15.4, 11.8, 16.5), t2_top, {"top": true})
+		# Diagonal wall connecting to adjacent cardinal
+		var da := Vector2(11.8, 16.5)
+		var db := Vector2(16.5, 11.8)
+		k.wall("qb.redwall", da, db, 1.1, t2_y0, t2_top, [], {"at": Vector2(40.0, 40.0), "back": true, "backkey": "qb.redwall"})
+		# Polychrome zellige cornice + maroon twig band + gold crown trim
+		k.bx("qb.zellige", -12.1, t2_top - 1.35, 16.46, 12.1, t2_top - 0.50, 16.64, 0.01)
+		k.bx("qb.band", -12.25, t2_top - 0.50, 16.40, 12.25, t2_top + 0.04, 16.74, 0.02)
+		k.bx("qb.gilt", -12.35, t2_top + 0.04, 16.40, 12.35, t2_top + 0.22, 16.80, 0.01)
+		# Rhythmic row of clerestory Tibetan windows
+		for wx: float in [-8.4, -4.2, 0.0, 4.2, 8.4]:
+			Parts.tibetan_window(k, Vector3(wx, t2_y0 + 1.55, 16.62), 0.0, 1.10, 1.65, "qb.gilt.m", "qb.win")
+		# Gilded Wheel-and-Deer parapet emblem on each cardinal face
+		Parts.wheel_finial(k, Vector3(0.0, t2_top + 0.22, 16.3), 0.0, 1.18)
+		k.pop()
+	# Tier 2 upper roof terrace joining to Octagonal Lantern Drum
+	k.band("qb.plinth", _chamfer_sq(16.6, 4.8), _oct_poly(DRUM_R + 0.8), t2_top, true)
+
+	# --- TIER 3: THE EIGHT-BAND PRISMATIC STAINED-GLASS LANTERN DRUM (fy + DRUM_Y0 .. fy + DRUM_Y1) ---
+	var d0 := fy + DRUM_Y0
+	var d1 := fy + DRUM_Y1
+	var r_in := DRUM_R
+	var r_out := DRUM_R + 0.95
+	var oct_in := _oct_poly(r_in, PI / 8.0)
+	var oct_out := _oct_poly(r_out, PI / 8.0)
+
+	# 8 Octagonal facets: each aligned to Spoke 0..7!
+	# Note: reg_poly starts at angle PI/8 (+x,+z); compute facet mid-angle and map to canonical Order index (0=N -Z, clockwise)
+	for fi in range(8):
+		var p0 := oct_out[fi]
+		var p1 := oct_out[(fi + 1) % 8]
+		var mid := (p0 + p1) * 0.5
+		var bearing := fposmod(atan2(mid.x, -mid.y) + TAU, TAU)
+		var ord_idx := int(round(bearing / (PI * 0.25))) % 8
+		var oid: String = str(QbMats.ORDERS[ord_idx]["id"])
+		var face_len := p0.distance_to(p1)
+		var ops := [{
+			"s": face_len * 0.5, "w": face_len * 0.64, "h": (d1 - d0) - 1.5, "y": d0 + 0.75,
+			"head": "lancet", "n": 5, "rise": 1.35, "fill": "st." + oid, "fill_d": 0.48, "metres": true, "shut": true,
+		}]
+		# Outer stone-and-gilt face of lantern drum
+		k.wall("qb.ashlar", p0, p1, 0.95, d0, d1, ops, {
+			"at": mid * 4.0, "orders": 1, "od": 0.24, "os": 0.20, "revkey": "qb.gilt.m", "back": true, "backkey": "qb.wash.in", "solid": false,
+		})
+		# Mullion ribs & exterior gilded corner pilasters on the drum
+		var fdir := (p1 - p0).normalized()
+		var fnrm := Vector2(fdir.y, -fdir.x)
+		if fnrm.dot(mid) < 0.0:
+			fnrm = -fnrm
+		var fyaw := atan2(fnrm.x, fnrm.y)
+		k.push(k.at(Vector3(p0.x, d0, p0.y), fyaw))
+		k.bx("qb.gilt.m", -0.32, 0.0, -0.32, 0.32, d1 - d0 + 0.3, 0.32, 0.03)
+		k.pop()
+		# Central vertical stone-and-gold mullion dividing the stained-glass window
+		k.push(k.at(Vector3(mid.x, d0 + 0.7, mid.y), fyaw))
+		k.bx("qb.gilt", -0.09, 0.0, -0.52, 0.09, (d1 - d0) - 1.6, -0.40, 0.01)
+		k.bx("qb.gilt", -face_len * 0.31, (d1 - d0) * 0.48, -0.52, face_len * 0.31, (d1 - d0) * 0.48 + 0.14, -0.40, 0.01)
+		k.pop()
+
+	# --- TIER 4: GOLDEN CROWN EAVES, LOTUS DOME & EIGHT-SPOKED WHEEL SPIRE (d1 .. fy + 32.5 m) ---
+	# Sweeping octagonal golden pagoda eave apron around top of lantern drum
+	k.taper("qb.roof.gilt", _oct_poly(r_out + 2.4, PI / 8.0), d1 - 0.15, _oct_poly(r_out - 0.4, PI / 8.0), d1 + 1.85, {"top": true})
+	k.taper("qb.timber.r", _oct_poly(r_out + 2.1, PI / 8.0), d1 - 0.38, _oct_poly(r_out + 2.3, PI / 8.0), d1 - 0.14, {"top": false, "bot": true})
+	# Upper golden lotus dome with 16 smooth facets + 8 prominent raised golden meridian ribs
+	var dome_y0 := d1 + 1.75
+	var dome_prof := PackedVector2Array([
+		Vector2(r_out - 0.8, dome_y0),
+		Vector2(r_out - 0.3, dome_y0 + 1.5),
+		Vector2(r_out * 0.84, dome_y0 + 3.6),
+		Vector2(r_out * 0.56, dome_y0 + 5.6),
+		Vector2(r_out * 0.24, dome_y0 + 6.9),
+		Vector2(0.8, dome_y0 + 7.4),
+	])
+	k.lathe("qb.roof.gilt", dome_prof, 24)
+	# Gilt finial lantern + towering Golden Eight-Spoked Wheel crowning the entire city!
+	var fin_y := dome_y0 + 7.35
+	var spire_prof := PackedVector2Array([
+		Vector2(1.4, fin_y), Vector2(1.1, fin_y + 0.8),
+		Vector2(0.55, fin_y + 2.2), Vector2(0.22, fin_y + 3.4), Vector2(0.0, fin_y + 3.6),
+	])
+	k.lathe("qb.gilt", spire_prof, 16)
+	Parts.wheel_finial(k, Vector3(0.0, fin_y + 3.1, 0.0), 0.0, 1.55)
+	Parts.wheel_finial(k, Vector3(0.0, fin_y + 3.1, 0.0), PI * 0.5, 1.55)
+
+
+static func _build_council_chamber(k: Kit) -> void:
+	var fy := PODIUM_H
+
+	# --- 1. MONUMENTAL EIGHT-SPOKED BROKEN WHEEL FLOOR (flush inlaid marble, dark basalt & gilt brass) ---
+	var floor_oct := _oct_poly(CHAMBER_R + 1.6, PI / 8.0)
+	k.flat("qb.temple.floor", floor_oct, fy + 0.018, true)
+	# Cream Calacatta outer border ring
+	k.band("qb.marble.w", _oct_poly(CHAMBER_R + 1.4, PI / 8.0), _oct_poly(CHAMBER_R - 0.9, PI / 8.0), fy + 0.026, true)
+	# Two concentric inlaid brass circumambulation rings (r = 3.2, 7.4, 12.2 m)
+	for ring_r: float in [3.2, 7.4, 12.2]:
+		k.band("qb.gilt", Parts.reg_poly(48, ring_r + 0.16), Parts.reg_poly(48, ring_r - 0.16), fy + 0.040, true)
+	# Central Hub Medallion (lapis & gilt lotus center with dark recessed Broken Station ring)
+	k.flat("qb.marble.w", Parts.reg_poly(32, 3.06), fy + 0.028, true)
+	k.band("qb.marble.k", Parts.reg_poly(32, 2.55), Parts.reg_poly(32, 1.85), fy + 0.036, true)
+	k.flat("m.bl", Parts.reg_poly(24, 1.85), fy + 0.038, true)
+	k.band("qb.gilt", Parts.reg_poly(24, 1.94), Parts.reg_poly(24, 1.72), fy + 0.044, true)
+	k.flat("qb.gilt", Parts.reg_poly(16, 0.72), fy + 0.048, true)
+
+	# 8 Radial Polychrome Spokes radiating from Hub (r=3.2) to Chamber perimeter (r=15.4) in each Order's marble!
+	for sp in range(8):
+		var oid: String = str(QbMats.ORDERS[sp]["id"])
+		var ang := float(sp) * PI * 0.25
+		var dx := sin(ang)
+		var dz := -cos(ang)
+		var yaw := atan2(dx, dz)
+		k.push(k.at(Vector3.ZERO, yaw))
+		# Colored marble inlay band + twin thin gilt-brass edge strips
+		k.quad("m." + oid, Vector3(-0.48, fy + 0.030, 3.2), Vector3(0.48, fy + 0.030, 3.2), Vector3(0.48, fy + 0.030, 15.2), Vector3(-0.48, fy + 0.030, 15.2), Vector3.UP)
+		for sx: float in [-1.0, 1.0]:
+			k.quad("qb.gilt", Vector3(sx * 0.48 - 0.045, fy + 0.036, 3.2), Vector3(sx * 0.48 + 0.045, fy + 0.036, 3.2), Vector3(sx * 0.48 + 0.045, fy + 0.036, 15.2), Vector3(sx * 0.48 - 0.045, fy + 0.036, 15.2), Vector3.UP)
+		k.pop()
+
+	# --- 2. 8 MONUMENTAL STRUCTURAL PIERS & COMPRESSION RIBS ---
+	var pier_r := CHAMBER_R
+	for pi_i in range(8):
+		var a := PI / 8.0 + float(pi_i) * PI * 0.25
+		var px := cos(a) * pier_r
+		var pz := sin(a) * pier_r
+		var pyaw := atan2(-px, -pz)
+		k.push(k.at(Vector3(px, fy, pz), pyaw))
+		# Stepped marble & basalt base
+		k.bx("qb.marble.k", -1.25, 0.0, -1.25, 1.25, 0.65, 1.25, 0.04)
+		k.bx("qb.marble.w", -1.05, 0.65, -1.05, 1.05, 1.25, 1.05, 0.03)
+		# Compound lacquered red & carved stone shaft rising to +14.6 m
+		k.bx("qb.ashlar", -0.90, 1.25, -0.90, 0.90, DRUM_Y0, 0.90, 0.03)
+		for sx: float in [-0.76, 0.76]:
+			for sz: float in [-0.76, 0.76]:
+				k.prism("qb.lacq.r", Parts.reg_poly(10, 0.25, 0.0, Vector2(sx, sz)), 1.25, DRUM_Y0 - 0.5, {"smooth": true})
+			k.bx("qb.gilt.m", sx - 0.14, 1.25, 0.78, sx + 0.14, DRUM_Y0 - 0.4, 0.98, 0.02)
+		# Stepped golden bracket capital supporting upper vault rib
+		k.bx("qb.gilt", -1.18, DRUM_Y0 - 0.65, -1.18, 1.18, DRUM_Y0, 1.18, 0.03)
+		# Vault compression rib curving inward from pier (r=16.8) to lantern drum ring (r=10.6)
+		var rib_pts := PackedVector3Array([
+			Vector3(0.0, DRUM_Y0 - 1.2, 0.7),
+			Vector3(0.0, DRUM_Y0 - 0.15, 3.2),
+			Vector3(0.0, DRUM_Y0 + 0.25, pier_r - DRUM_R + 0.4),
+		])
+		k.tube("qb.gilt.m", rib_pts, 0.36, 8, true)
+		# Wall-mounted electrified bronze sanctuary torchere lantern facing inward
+		Parts.hanging_lantern(k, Vector3(0.0, 5.8, 1.65), 0.75, 1.05, "qb.lamp.in")
+		k.bx("qb.bronze", -0.06, 5.75, 0.85, 0.06, 5.90, 1.72, 0.01)
+		k.sol_box(-1.25, 0.0, -1.25, 1.25, 6.0, 1.25)
+		k.pop()
+
+	# Coffered Octagonal Ceiling Ring between Chamber piers (R=17.0) and Lantern Drum opening (R=10.5)
+	k.band("qb.coffer", _oct_poly(CHAMBER_R + 0.8, PI / 8.0), _oct_poly(DRUM_R - 0.1, PI / 8.0), fy + DRUM_Y0 - 0.08, false)
+	k.band("qb.gilt.m", _oct_poly(DRUM_R + 0.55, PI / 8.0), _oct_poly(DRUM_R - 0.18, PI / 8.0), fy + DRUM_Y0 - 0.16, false)
+
+	# --- 3. UPPER SCRIBES' & CLERESTORY GALLERY (+7.4 m) ---
+	# Walkable octagonal gallery balcony wrapping the outer ambulatory overlooking the Council Chamber!
+	var gal_y := fy + GAL_Y
+	k.band("qb.plank", _oct_poly(AMBUL_R - 0.2, PI / 8.0), _oct_poly(CHAMBER_R - 0.3, PI / 8.0), gal_y, true)
+	k.band("qb.coffer", _oct_poly(AMBUL_R - 0.2, PI / 8.0), _oct_poly(CHAMBER_R - 0.3, PI / 8.0), gal_y - 0.32, false)
+	# Carved balustrade & gilded cornice around the gallery's inner rim (leaving North apse & South portal open-height!)
+	var g_oct := _oct_poly(CHAMBER_R - 0.2, PI / 8.0)
+	for gi in range(8):
+		var a0 := g_oct[gi]
+		var a1 := g_oct[(gi + 1) % 8]
+		var mid := (a0 + a1) * 0.5
+		var dvec := (a1 - a0)
+		var glen := dvec.length()
+		var nrm := Vector2(dvec.y, -dvec.x).normalized()
+		if nrm.dot(-mid) < 0.0:
+			nrm = -nrm
+		var gyaw := atan2(nrm.x, nrm.y)
+		k.push(k.at(Vector3(mid.x, gal_y, mid.y), gyaw))
+		# Carved timber beam & gilt edge stringcourse
+		k.bx("qb.timber.r", -glen * 0.48, -0.35, -0.18, glen * 0.48, 0.04, 0.18, 0.02)
+		k.bx("qb.gilt.m", -glen * 0.48, 0.04, -0.16, glen * 0.48, 0.14, 0.22, 0.01)
+		# Openwork jali balustrade parapet (height 1.05 m)
+		k.quad("qb.jali.wood", Vector3(-glen * 0.44, 0.14, 0.0), Vector3(glen * 0.44, 0.14, 0.0), Vector3(glen * 0.44, 1.08, 0.0), Vector3(-glen * 0.44, 1.08, 0.0), Vector3.BACK)
+		k.bx("qb.lacq.r", -glen * 0.48, 1.08, -0.10, glen * 0.48, 1.18, 0.10, 0.02)
+		# Canonical Xanadui Decree syllabary frieze along gallery face!
+		k.panel("qb.scr.frieze", Vector3(-glen * 0.36, -0.32, 0.20), Vector3(glen * 0.36, -0.32, 0.20), Vector3(glen * 0.36, 0.02, 0.20), Vector3(-glen * 0.36, 0.02, 0.20), Vector3.BACK)
+		k.pop()
+
+	# --- 4. THE 9TH SEAT: SULTAN'S ELEVATED EMPTY THRONE & HONOR APSE (NORTH AXIS, -Z) ---
+	var ap_z := -14.8
+	var dais_h := 1.35
+	# Broad 8-step ceremonial marble ascent facing South (+Z)
+	k.stair("qb.marble.w", 0.0, fy, ap_z + 4.4, 5.6, dais_h / 8.0, 2.8 / 8.0, 8, {"nose": "qb.gilt"})
+	# Elevated octagonal-front Honor Dais deck (walkable!)
+	k.bx("qb.marble.w", -3.8, fy, ap_z - 2.6, 3.8, fy + dais_h, ap_z + 1.6, 0.03)
+	k.bx("qb.gilt", -3.88, fy + dais_h - 0.10, ap_z - 2.66, 3.88, fy + dais_h + 0.02, ap_z + 1.68, 0.01)
+	k.quad("qb.rug.cr", Vector3(-2.6, fy + dais_h + 0.015, ap_z - 2.0), Vector3(2.6, fy + dais_h + 0.015, ap_z - 2.0), Vector3(2.6, fy + dais_h + 0.015, ap_z + 1.3), Vector3(-2.6, fy + dais_h + 0.015, ap_z + 1.3), Vector3.UP)
+	k.sol_box(-3.8, fy, ap_z - 2.6, 3.8, fy + dais_h, ap_z + 1.6)
+	# Recessed Gilt Honor Apse Wall + Monumental Damsel with Dulcimer Mural!
+	k.bx("qb.ganch", -4.2, fy, ap_z - 3.3, 4.2, fy + 11.4, ap_z - 2.5, 0.04)
+	k.sol_box(-4.2, fy, ap_z - 3.3, 4.2, fy + 11.4, ap_z - 2.5)
+	for sx: float in [-1.0, 1.0]:
+		Parts.bracket_column(k, Vector3(sx * 3.5, fy + dais_h, ap_z - 2.2), 7.6, 0.0, "qb.gilt", "qb.gilt", 0.24, true)
+		Parts.incense_brazier(k, Vector3(sx * 3.2, fy + dais_h, ap_z + 1.0), 0.85)
+		Parts.script_stele(k, Vector3(sx * 4.8, fy, ap_z - 1.2), sx * -0.25, 0.88)
+	# Gilded frame & illuminated Damsel with Dulcimer mural behind the Sultan's empty seat!
+	k.bx("qb.gilt", -2.95, fy + dais_h + 0.75, ap_z - 2.55, 2.95, fy + dais_h + 7.75, ap_z - 2.38, 0.04)
+	k.panel("qb.damsel", Vector3(-2.65, fy + dais_h + 1.05, ap_z - 2.35), Vector3(2.65, fy + dais_h + 1.05, ap_z - 2.35), Vector3(2.65, fy + dais_h + 7.45, ap_z - 2.35), Vector3(-2.65, fy + dais_h + 7.45, ap_z - 2.35), Vector3.BACK)
+	# Sovereign Baldaquin Canopy overhead
+	Parts.gilt_hip_roof(k, 0.0, fy + dais_h + 7.6, ap_z - 0.8, 6.8, 3.6, 1.85, "qb.roof.gilt", 0.55)
+	# The 9th Seat itself — carved golden empty Sovereign Throne (deliberately vacant!)
+	var sy := fy + dais_h
+	k.bx("qb.gilt.m", -1.25, sy, ap_z - 1.35, 1.25, sy + 0.24, ap_z + 0.05, 0.03)     # Footstool & base
+	k.bx("qb.lacq.r", -0.95, sy + 0.24, ap_z - 1.25, 0.95, sy + 0.82, ap_z - 0.15, 0.03) # Throne box
+	k.bx("qb.rug.go", -0.82, sy + 0.82, ap_z - 1.15, 0.82, sy + 0.96, ap_z - 0.22, 0.03) # Silk cushion (empty!)
+	k.bx("qb.gilt", -1.05, sy + 0.82, ap_z - 1.32, 1.05, sy + 2.85, ap_z - 1.14, 0.04)   # High sovereign back
+	k.bx("qb.wheel.broc", -0.82, sy + 1.02, ap_z - 1.14, 0.82, sy + 2.60, ap_z - 1.09, 0.01)
+	for sx: float in [-1.0, 1.0]:
+		k.bx("qb.gilt", sx * 0.92 - 0.12, sy + 0.82, ap_z - 1.22, sx * 0.92 + 0.12, sy + 1.42, ap_z - 0.12, 0.03) # Scrolled armrests
+	k.sol_box(-1.25, sy, ap_z - 1.35, 1.25, sy + 2.85, ap_z + 0.05)
+
+	# --- 5. ALL 8 DISTINCT PRISMARCH THRONE / DAIS ALCOVES ---
+	# Symmetric radiant arrangement around the council octagon facing the Broken Wheel Hub!
+	# Angles (deg clockwise from North -Z):
+	#   East arc: 0 Crimson (34°), 1 Saffron (70°), 2 Gold (108°), 3 Green (144°)
+	#   West arc: 4 Turquoise (216°), 5 Blue (252°), 6 Violet (290°), 7 White (326°)
+	var seat_degs := [34.0, 70.0, 108.0, 144.0, 216.0, 252.0, 290.0, 326.0]
+	for sp in range(8):
+		var ord_d: Dictionary = QbMats.ORDERS[sp]
+		var oid: String = str(ord_d["id"])
+		var ang := deg_to_rad(float(seat_degs[sp]))
+		var r_seat := 13.4
+		var sx := sin(ang) * r_seat
+		var sz := -cos(ang) * r_seat
+		# Face straight inward toward (0, 0)
+		var syaw := atan2(-sx, -sz)
+		k.push(k.at(Vector3(sx, fy, sz), syaw))
+
+		# 2-Step Raised Order Marble Dais (+0.36 m, 3.8 m wide x 3.0 m deep)
+		k.bx("qb.marble.w", -2.05, 0.0, -1.55, 2.05, 0.18, 1.55, 0.02)
+		k.bx("m." + oid, -1.80, 0.18, -1.35, 1.80, 0.36, 1.25, 0.02)
+		k.bx("qb.gilt.m", -1.84, 0.34, -1.38, 1.84, 0.38, 1.28, 0.005)
+		k.sol_box(-2.05, 0.0, -1.55, 2.05, 0.36, 1.55)
+
+		# Carved Architectural Reredos Backdrop (embossed Order tile + jali wings + gilded frame + canopy)
+		k.bx("b." + oid, -1.75, 0.36, -1.38, 1.75, 5.45, -1.06, 0.03)
+		k.bx("t." + oid, -1.42, 0.65, -1.06, 1.42, 4.95, -0.96, 0.01)
+		for side: float in [-1.0, 1.0]:
+			k.bx("qb.gilt.m", side * 1.58 - 0.14, 0.36, -1.16, side * 1.58 + 0.14, 5.40, -0.86, 0.02)
+			# Flank carved jali privacy screens
+			k.quad("qb.jali", Vector3(side * 1.72, 0.36, -1.0), Vector3(side * 1.72, 0.36, 0.35), Vector3(side * 1.72, 3.2, 0.35), Vector3(side * 1.72, 3.2, -1.0), Vector3(-side, 0.0, 0.0))
+		Parts.gilt_hip_roof(k, 0.0, 5.42, -0.70, 3.6, 1.6, 0.95, "qb.roof.gilt", 0.38)
+		k.sol_box(-1.75, 0.36, -1.38, 1.75, 5.45, -0.96)
+
+		# Vertical Order Banner draped at right side of reredos
+		Parts.spoke_banner(k, Vector3(1.42, 0.36, -0.55), 0.0, sp, 4.8, 0.85)
+
+		# Bespoke Carved Prismarch Throne Chair in that Order's color & gilt trim
+		k.bx("qb.timber.r", -0.68, 0.36, -0.78, 0.68, 0.84, 0.08, 0.02)
+		k.bx("w." + oid, -0.60, 0.84, -0.70, 0.60, 0.96, 0.02, 0.02)
+		k.bx("b." + oid, -0.72, 0.84, -0.84, 0.72, 2.28, -0.68, 0.03)
+		k.bx("qb.gilt", -0.76, 2.22, -0.86, 0.76, 2.40, -0.64, 0.02)
+		for side: float in [-1.0, 1.0]:
+			k.bx("qb.gilt.m", side * 0.64 - 0.08, 0.84, -0.76, side * 0.64 + 0.08, 1.24, 0.06, 0.02)
+		k.sol_box(-0.72, 0.36, -0.84, 0.72, 2.30, 0.08)
+
+		# Carved Scripture Lectern before the Prismarch bearing a Xanadui Decree Scroll!
+		k.bx("qb.timber.r", -0.45, 0.36, 0.62, 0.45, 1.32, 0.96, 0.02)
+		k.bx("qb.gilt.m", -0.52, 1.32, 0.56, 0.52, 1.44, 1.04, 0.02)
+		k.panel("qb.scr.frieze", Vector3(-0.44, 1.46, 0.62), Vector3(0.44, 1.46, 0.62), Vector3(0.44, 1.46, 0.98), Vector3(-0.44, 1.46, 0.98), Vector3.UP)
+		k.sol_box(-0.50, 0.36, 0.58, 0.50, 1.44, 1.02)
+
+		# Dedicated Glowing Order Sanctuary Fixture hanging above the Prismarch's lectern
+		Parts.hanging_lantern(k, Vector3(0.0, 5.25, 0.25), 1.35, 0.88, "g." + oid)
+		k.pop()
+
+	# --- 6. ACOUSTIC INCENSE BRAZIERS & HANGING CHIME RACKS AROUND BROKEN WHEEL ---
+	for bi in range(4):
+		var ba := float(bi) * PI * 0.5 + PI * 0.25
+		Parts.incense_brazier(k, Vector3(cos(ba) * 8.6, fy, sin(ba) * 8.6), 0.95)
+
+	# --- 7. PRISMATIC OCULUS CEILING & 8 VOLUMETRIC COLORED LIGHT SHAFTS ---
+	var oc_y := fy + DRUM_Y1 - 0.15
+	k.band("qb.coffer", _oct_poly(DRUM_R + 0.4, PI / 8.0), _oct_poly(4.6, PI / 8.0), oc_y, false)
+	k.band("qb.gilt", _oct_poly(4.85, PI / 8.0), _oct_poly(4.35, PI / 8.0), oc_y - 0.08, false)
+	# Overhead glowing Prismatic Oculus Skylight
+	k.flat("qb.stained", _oct_poly(4.5, PI / 8.0), oc_y + 0.35, false)
+
+	# 8 Angled Volumetric Prismatic Light Shafts sweeping down from the 8 stained-glass drum bays onto the Broken Wheel!
+	for sp in range(8):
+		var oid: String = str(QbMats.ORDERS[sp]["id"])
+		var ang := float(sp) * PI * 0.25
+		var dx := sin(ang)
+		var dz := -cos(ang)
+		var top_c := Vector3(dx * (DRUM_R - 0.5), fy + DRUM_Y0 + 3.2, dz * (DRUM_R - 0.5))
+		var bot_c := Vector3(dx * 3.8, fy + 0.15, dz * 3.8)
+		var side_v := Vector3(-dz, 0.0, dx)
+		var w_top := 2.2
+		var w_bot := 3.4
+		# Crossed twin translucent planes so beam reads softly from every camera angle
+		for cross_i in range(2):
+			var sv := side_v if cross_i == 0 else Vector3(dx, 0.0, dz) * 0.55
+			var nrm := (top_c - bot_c).cross(sv).normalized()
+			k.panel("sh." + oid, bot_c - sv * w_bot, bot_c + sv * w_bot, top_c + sv * w_top, top_c - sv * w_top, nrm)
+
+
+static func _build_lights(root: Node3D, lights_out: Array) -> void:
+	var fy := PODIUM_H
+	var warm := Color(1.0, 0.80, 0.48)
+	var gold := Color(1.0, 0.76, 0.38)
+
+	# 1. Grand Oculus central downward key light (SHADOW-CASTING, dramatic daylight & electrified night presence!)
+	Parts.add_spot(root, lights_out, Vector3(0.0, fy + DRUM_Y1 - 1.2, 0.0), Vector3(0.0, fy, 0.0),
+		Color(1.0, 0.90, 0.70), 7.5, 6.2, 34.0, 56.0, true)
+	# Central floor bounce fill (warm pool over Broken Wheel hub)
+	Parts.add_light(root, lights_out, Vector3(0.0, fy + 6.5, 0.0), warm, 2.2, 3.6, 26.0, false, 1.4)
+
+	# 2. Sultan's Elevated Empty Seat golden honor spotlight (showcases Damsel mural & empty throne!)
+	Parts.add_spot(root, lights_out, Vector3(0.0, fy + 10.5, -10.5), Vector3(0.0, fy + 3.5, -16.8),
+		Color(1.0, 0.84, 0.46), 4.5, 6.5, 18.0, 38.0, false)
+
+	# 3. 8 Order-tinted Prismarch Alcove accent pools (tight range = 9.5 m, bathing each Order dais in its jewel hue!)
+	var seat_degs := [34.0, 70.0, 108.0, 144.0, 216.0, 252.0, 290.0, 326.0]
+	for sp in range(8):
+		var ord_d: Dictionary = QbMats.ORDERS[sp]
+		var gv: Vector3 = ord_d["glow"]
+		var col := Color(gv.x, gv.y, gv.z).lerp(warm, 0.32)
+		var ang := deg_to_rad(float(seat_degs[sp]))
+		var pos := Vector3(sin(ang) * 12.2, fy + 3.4, -cos(ang) * 12.2)
+		Parts.add_light(root, lights_out, pos, col, 1.1, 2.3, 10.5, false, 1.7)
+
+	# 4. 4 Outer Ambulatory & Portico warm electrified lanterns
+	for side_i in range(4):
+		var a := float(side_i) * PI * 0.5
+		var dx := sin(a)
+		var dz := cos(a)
+		# Portico soffit warm pool
+		Parts.add_light(root, lights_out, Vector3(dx * 24.4, fy + 4.8, dz * 24.4), warm, 0.3, 4.4, 20.0, false, 1.50)
+		# Exterior architectural upward floodlight grazing the battered tiers, gilt eaves & stained-glass drum at night!
+		var src := Vector3(dx * 31.5, 2.8, dz * 31.5)
+		var tgt := Vector3(dx * 15.0, fy + 18.0, dz * 15.0)
+		Parts.add_spot(root, lights_out, src, tgt, gold, 0.0, 14.5, 48.0, 56.0, false)
+
+	# 5. Four diagonal uplights grazing the corner pavilions, prismatic lantern drum & golden lotus dome at night
+	for di in range(4):
+		var a := float(di) * PI * 0.5 + PI * 0.25
+		Parts.add_light(root, lights_out, Vector3(sin(a) * 16.5, fy + 17.5, cos(a) * 16.5), Color(1.0, 0.84, 0.50), 0.0, 7.2, 28.0, false, 1.45)
+		Parts.add_light(root, lights_out, Vector3(sin(a) * 12.5, fy + 24.5, cos(a) * 12.5), Color(1.0, 0.82, 0.44), 0.0, 6.4, 26.0, false, 1.45)

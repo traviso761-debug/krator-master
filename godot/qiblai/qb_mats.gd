@@ -1,0 +1,397 @@
+extends "res://sanctum/sn_mats.gd"
+## QIBLAI SACRED PRECINCT MATERIALS (`godot/qiblai/qb_mats.gd`).
+## Extends `SnMats` with rich, weathered mineral limewash, polychrome glazed tiles, beaten gilt copper,
+## carved red timber, canonical Xanadu patterns, prismatic stained glass, raked gravel, architectural water,
+## botanical foliage cards, animated Order banners, and hour-coupled electrified night glow.
+
+const QS := "res://qiblai/shaders/"
+const QbScript := preload("res://qiblai/qb_script.gd")
+
+# Canonical 8 Orders (clockwise from North -Z: 0 N Crimson, 1 NE Saffron, 2 E Gold, 3 SE Green,
+# 4 S Turquoise, 5 SW Blue, 6 W Violet, 7 NW White).
+const ORDERS := [
+	{
+		"idx": 0, "id": "cr", "name": "Crimson", "house": "Order of the Flashing Eye",
+		"wall": "a4181e", "trim": "e29622", "band": "501216", "tile": "8f151b", "marble": "962426",
+		"glow": Vector3(1.0, 0.34, 0.22), "banner_dev": 0,
+	},
+	{
+		"idx": 1, "id": "sf", "name": "Saffron", "house": "History Monks (Order of Longsong)",
+		"wall": "dc7414", "trim": "26549c", "band": "1a3c74", "tile": "224c8c", "marble": "d88628",
+		"glow": Vector3(1.0, 0.64, 0.22), "banner_dev": 1, "device_hex": "26549c",
+	},
+	{
+		"idx": 2, "id": "go", "name": "Gold", "house": "Yellow Monastery (Order of the Beacon)",
+		"wall": "d89c16", "trim": "9c201a", "band": "643e10", "tile": "d6a424", "marble": "cfa030",
+		"glow": Vector3(1.0, 0.78, 0.28), "banner_dev": 0,
+	},
+	{
+		"idx": 3, "id": "gr", "name": "Green", "house": "Order of Viridian Thought",
+		"wall": "176c3a", "trim": "de9420", "band": "0e3c22", "tile": "1e6f46", "marble": "226e44",
+		"glow": Vector3(0.38, 0.92, 0.54), "banner_dev": 0,
+	},
+	{
+		"idx": 4, "id": "tq", "name": "Turquoise", "house": "Iridescent Order",
+		"wall": "0d8e88", "trim": "efe6d2", "band": "0b484a", "tile": "108c8a", "marble": "188886",
+		"glow": Vector3(0.24, 0.92, 0.90), "banner_dev": 0,
+	},
+	{
+		"idx": 5, "id": "bl", "name": "Blue", "house": "Order of the Azure Dream",
+		"wall": "173c9e", "trim": "dea426", "band": "102256", "tile": "1b3e96", "marble": "204498",
+		"glow": Vector3(0.36, 0.58, 1.0), "banner_dev": 0,
+	},
+	{
+		"idx": 6, "id": "vi", "name": "Violet", "house": "Order of the Violet Storm",
+		"wall": "5e2290", "trim": "e09424", "band": "31124e", "tile": "562482", "marble": "5f2e86",
+		"glow": Vector3(0.76, 0.44, 1.0), "banner_dev": 0,
+	},
+	{
+		"idx": 7, "id": "wh", "name": "White", "house": "Order of the White Lily",
+		"wall": "eee7d8", "trim": "4a8866", "band": "6c2420", "tile": "5a9272", "marble": "ece6da",
+		"glow": Vector3(1.0, 0.94, 0.80), "banner_dev": 2,
+	},
+]
+
+var _night_mats: Array = []
+var _shaft_mats: Array = []
+var _water_mats: Array = []
+var _pat_tex_cache := {}
+var _qshader_cache := {}
+
+
+func _qshader(name: String) -> Shader:
+	if not _qshader_cache.has(name):
+		_qshader_cache[name] = load(QS + name + ".gdshader")
+	return _qshader_cache[name] as Shader
+
+
+func pat_tex(subpath: String, kind := "albedo") -> Texture2D:
+	var id := "pat::" + subpath + "/" + kind
+	if _pat_tex_cache.has(id):
+		return _pat_tex_cache[id] as Texture2D
+	var dir := ProjectSettings.globalize_path("res://").path_join("../core/materials/patterns/xanadu/" + subpath)
+	var found := ""
+	for ext: String in [".jpg", ".png"]:
+		var p := dir.path_join(kind + ext)
+		if FileAccess.file_exists(p):
+			found = p
+			break
+	if found == "":
+		_pat_tex_cache[id] = null
+		return null
+	var im := Image.load_from_file(found)
+	if im == null or im.is_empty():
+		_pat_tex_cache[id] = null
+		return null
+	if kind == "roughness":
+		im.convert(Image.FORMAT_L8)
+	elif im.detect_alpha() != Image.ALPHA_NONE:
+		im.convert(Image.FORMAT_RGBA8)
+	else:
+		im.convert(Image.FORMAT_RGB8)
+	im.generate_mipmaps(kind == "normal")
+	var t := ImageTexture.create_from_image(im)
+	_pat_tex_cache[id] = t
+	return t
+
+
+func _make_wall_mat(hex: String, lib := "plaster.limewash.red", tile := 2.8, pour := 0.36, flake := 0.32, spec := 0.28) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = _qshader("qb_wall")
+	m.set_shader_parameter("alb", tex(lib, "albedo"))
+	m.set_shader_parameter("nrm", tex(lib, "normal"))
+	m.set_shader_parameter("rgh", tex(lib, "roughness"))
+	var a := avg(lib)
+	m.set_shader_parameter("mean_l", maxf(0.08, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
+	m.set_shader_parameter("tint", lin(hex))
+	m.set_shader_parameter("tile", tile)
+	m.set_shader_parameter("pour", pour)
+	m.set_shader_parameter("flake", flake)
+	m.set_shader_parameter("spec", spec)
+	return m
+
+
+func _make_glow_mat(glow_v: Vector3, day_e := 0.08, night_e := 4.0, lib := "stone.alabaster", day_alb := Vector3(0.22, 0.22, 0.20), flick := 0.0) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = _qshader("qb_glow")
+	m.set_shader_parameter("alb", tex(lib, "albedo"))
+	m.set_shader_parameter("day_albedo", day_alb)
+	m.set_shader_parameter("glow_col", glow_v)
+	m.set_shader_parameter("day_energy", day_e)
+	m.set_shader_parameter("night_energy", night_e)
+	m.set_shader_parameter("night_mix", 0.0)
+	m.set_shader_parameter("flick", flick)
+	_night_mats.append(m)
+	return m
+
+
+func _make_stained_mat(tint_v: Vector3, tile_sz := Vector2(2.4, 2.4), day_g := 1.25, night_g := 3.0) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = _qshader("qb_stained")
+	m.set_shader_parameter("alb", tex("glass.stained.prismatic", "albedo"))
+	m.set_shader_parameter("tile_m", tile_sz)
+	m.set_shader_parameter("tint", tint_v)
+	m.set_shader_parameter("day_glow", day_g)
+	m.set_shader_parameter("night_glow", night_g)
+	m.set_shader_parameter("night_mix", 0.0)
+	_night_mats.append(m)
+	return m
+
+
+func _make_pat_pbr(subpath: String, tile := 1.6, tint_hex := "ffffff", rough_mul := 0.72, spec := 0.45, metal := 0.05) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://sanctum/shaders/sn_stone.gdshader")
+	var ta := pat_tex(subpath, "albedo")
+	var tn := pat_tex(subpath, "normal")
+	var tr := pat_tex(subpath, "roughness")
+	if ta != null:
+		m.set_shader_parameter("alb", ta)
+	if tn != null:
+		m.set_shader_parameter("nrm", tn)
+	if tr != null:
+		m.set_shader_parameter("rgh", tr)
+	m.set_shader_parameter("tile", tile)
+	m.set_shader_parameter("tint", lin(tint_hex))
+	m.set_shader_parameter("mean_l", 0.5)
+	m.set_shader_parameter("macro_k", 0.12)
+	m.set_shader_parameter("nscale", 0.55)
+	m.set_shader_parameter("rough_mul", rough_mul)
+	m.set_shader_parameter("rough_min", 0.16)
+	m.set_shader_parameter("spec", spec)
+	m.set_shader_parameter("metal", metal)
+	return m
+
+
+func setup_qiblai() -> void:
+	common()
+	# Preload core library families on worker threads for fast startup
+	var preload_keys := [
+		"qb.ashlar", "qb.plinth", "qb.sand", "qb.basalt", "qb.wet", "qb.marble.w", "qb.marble.k",
+		"qb.gilt", "qb.gilt.m", "qb.copper", "qb.mantra", "qb.bronze", "qb.iron", "qb.verd",
+		"qb.timber", "qb.timber.r", "qb.lacq.r", "qb.lacq.k", "qb.plank", "qb.banco",
+		"qb.soil", "qb.moss", "qb.tea", "qb.rug.cr", "qb.rug.go", "qb.linen", "qb.azure.cloth",
+		"qb.kora.floor", "qb.ave.floor", "qb.court.floor", "qb.temple.floor", "qb.roof.gilt", "qb.roof.tq", "qb.roof.cel",
+	]
+	# Register declarative stone/metal/wood/floor specs first so load_all pulls them
+	add("qb.ashlar", {"lib": "stone.marble.ashlar", "blocks": true, "tile": 2.4, "tint": "ebe2d0", "macro_k": 0.42, "nscale": 0.55, "rough_add": 0.08})
+	add("qb.plinth", {"lib": "stone.travertine", "tile": 2.6, "tint": "d8ccb4", "macro_k": 0.52, "nscale": 0.65, "rough_add": 0.12})
+	add("qb.sand", {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "d6b48a", "macro_k": 0.55, "nscale": 0.62})
+	add("qb.basalt", {"lib": "stone.basalt.polished", "tile": 2.2, "tint": "46484e", "macro_k": 0.35, "nscale": 0.25, "rough_mul": 0.65})
+	add("qb.wet", {"lib": "stone.ghat.wet", "tile": 2.0, "tint": "8a8e86", "macro_k": 0.5, "nscale": 0.85, "rough_mul": 0.35, "rough_min": 0.12, "spec": 0.62})
+	add("qb.marble.w", {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.7, "tint": "f4efe4", "rough_mul": 0.48, "nscale": 0.16, "spec": 0.55})
+	add("qb.marble.k", {"lib": "stone.marble.black", "tile": 2.4, "turn_k": 0.7, "tint": "3a3a42", "rough_mul": 0.42, "nscale": 0.15, "spec": 0.60})
+	add("qb.alab", {"lib": "stone.alabaster", "tile": 1.8, "tint": "f2ead6", "rough_mul": 0.65, "nscale": 0.22})
+	add("qb.yeseria", {"lib": "stone.stucco.yeseria", "tile": 1.6, "tint": "ece3cf", "macro_k": 0.22, "nscale": 0.95})
+	add("qb.ganch", {"lib": "plaster.ganch.carved", "tile": 1.8, "tint": "f0e6d2", "macro_k": 0.22, "nscale": 0.92})
+	add("qb.gilt", {"lib": "metal.gold.sheet.beaten", "tile": 1.4, "metal": 0.88, "tint": "f8d062", "rough_mul": 0.65, "rough_add": 0.08, "nscale": 0.32, "macro_k": 0.18})
+	add("qb.gilt.m", {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 0.82, "tint": "ecc052", "rough_mul": 0.75, "rough_add": 0.24, "nscale": 0.28, "macro_k": 0.2})
+	add("qb.copper", {"lib": "metal.copper.weathered.streaked", "tile": 1.8, "metal": 0.78, "tint": "d48454", "rough_mul": 0.78, "nscale": 0.42})
+	add("qb.mantra", {"lib": "metal.copper.mantra", "tile": 1.4, "metal": 0.74, "tint": "e2a458", "rough_mul": 0.62, "nscale": 0.68})
+	add("qb.bronze", {"lib": "metal.bronze.cast", "tile": 1.4, "metal": 0.82, "tint": "9a7c52", "rough_mul": 0.72, "nscale": 0.38})
+	add("qb.iron", {"lib": "metal.iron.pitted", "tile": 1.4, "metal": 0.85, "tint": "484c52", "rough_mul": 0.82, "nscale": 0.48})
+	add("qb.verd", {"lib": "metal.bronze.verdigris", "tile": 1.8, "metal": 0.45, "tint": "76a89c", "rough_mul": 0.85, "nscale": 0.36})
+	add("qb.timber", {"lib": "wood.cedar.moorish", "tile": 1.8, "tint": "8a5a38", "macro_k": 0.32, "nscale": 0.65, "rough_add": 0.14})
+	add("qb.timber.r", {"lib": "wood.carved.reddish", "tile": 1.6, "tint": "963826", "macro_k": 0.28, "nscale": 0.72, "rough_add": 0.12})
+	add("qb.lacq.r", {"lib": "wood.lacquer.crimson", "tile": 1.6, "tint": "a2221a", "macro_k": 0.22, "nscale": 0.26, "rough_mul": 0.46, "spec": 0.56})
+	add("qb.lacq.k", {"lib": "wood.lacquer.black", "tile": 1.6, "tint": "282428", "macro_k": 0.22, "nscale": 0.24, "rough_mul": 0.48, "spec": 0.54})
+	add("qb.plank", {"lib": "wood.old_wooden_floor_02", "tile": 2.0, "tint": "9c744c", "macro_k": 0.35, "nscale": 0.58})
+	add("qb.banco", {"lib": "earth.banco", "tile": 2.4, "tint": "c88a56", "macro_k": 0.55, "nscale": 0.78, "rough_add": 0.16})
+	add("qb.soil", {"lib": "ground.dirt", "tile": 1.4, "tint": "564030", "macro_k": 0.55, "nscale": 0.95, "rough_min": 0.85, "spec": 0.06})
+	add("qb.moss", {"lib": "ground.moss002", "tile": 1.8, "tint": "5c783c", "macro_k": 0.65, "nscale": 0.95, "rough_min": 0.84, "spec": 0.08})
+	add("qb.tea", {"lib": "foliage.tea.clipped", "tile": 1.2, "tint": "467e38", "macro_k": 0.38, "nscale": 1.05, "rough_min": 0.82, "spec": 0.10})
+	add("qb.bark", {"lib": "bark.cedar.red", "tile": 1.4, "tint": "8a5c44", "macro_k": 0.45, "nscale": 1.0, "rough_min": 0.84, "spec": 0.08})
+	add("qb.rug.cr", {"lib": "cloth.rug.temple", "tile": 2.2, "tint": "a6221c", "rough_add": 0.25, "spec": 0.12})
+	add("qb.rug.go", {"lib": "cloth.rug.pile", "tile": 2.0, "tint": "c68c28", "rough_add": 0.25, "spec": 0.12})
+	add("qb.linen", {"lib": "cloth.cotton.muslin", "tile": 1.4, "tint": "f2ece0", "rough_add": 0.25, "spec": 0.12})
+	add("qb.azure.cloth", {"lib": "cloth.blanket.azure", "tile": 1.6, "tint": "2c56a8", "rough_add": 0.25, "spec": 0.12})
+	add("qb.roof.gilt", {"lib": "roof.scale.gilt", "tile": 1.6, "metal": 0.78, "tint": "f2c44e", "rough_mul": 0.62, "nscale": 0.72})
+	add("qb.roof.tq", {"lib": "roof.tile.zsolnay.teal", "tile": 1.6, "metal": 0.10, "tint": "1a9894", "rough_mul": 0.45, "nscale": 0.78, "spec": 0.62})
+	add("qb.roof.cel", {"lib": "roof.tile.celadon", "tile": 1.6, "metal": 0.08, "tint": "468a66", "rough_mul": 0.48, "nscale": 0.75, "spec": 0.56})
+	add("qb.roof.slate", {"lib": "roof.scale.slate", "tile": 1.6, "tint": "465874", "rough_mul": 0.68, "nscale": 0.75})
+	add("qb.tile.tq", {"lib": "tile.kashi.teal_relief", "tile": 1.4, "tint": "229e9a", "rough_mul": 0.42, "nscale": 0.85, "spec": 0.64})
+	add("qb.tile.muq", {"lib": "tile.muqarnas.turquoise", "tile": 1.4, "tint": "1a8c8c", "rough_mul": 0.46, "nscale": 0.88, "spec": 0.60})
+	add("qb.stars", {"lib": "ceiling.night.stars", "tile": 2.4, "tint": "d8e2ff", "macro_k": 0.15, "nscale": 0.42})
+	add("qb.mural.dream", {"lib": "wall.mural.dream", "tile": 3.0, "tint": "88a4dc", "macro_k": 0.12, "nscale": 0.35})
+	add("qb.mural.temple", {"lib": "wall.mural.temple", "tile": 3.0, "tint": "eccca0", "macro_k": 0.12, "nscale": 0.35})
+	add("qb.ceramic.tq", {"lib": "ceramic.glaze", "tile": 1.4, "tint": "1a9894", "rough_mul": 0.35, "rough_min": 0.12, "spec": 0.65})
+	add("qb.ceramic.vi", {"lib": "ceramic.glaze", "tile": 1.4, "tint": "642a96", "rough_mul": 0.35, "rough_min": 0.12, "spec": 0.65})
+
+	# Laid stone floors using `sn_floor` shader (real slab joints, subtle brass inlays, non-repeating turns!)
+	add("qb.kora.floor", {
+		"s": "sn_floor", "lib": "stone.travertine", "lib2": "stone.flag.basalt",
+		"tile": 2.6, "slab": Vector2(2.4, 2.4), "pat": 2, "p0": 12.0, "p1": 0.85,
+		"tint": "e8dcc4", "tint2": "5a5856", "rough_mul": 0.78, "rough_add": 0.08,
+		"joint": 0.018, "joint_metal": 0.35, "joint_col": Vector3(0.45, 0.34, 0.14), "vary": 0.14,
+	})
+	add("qb.ave.floor", {
+		"s": "sn_floor", "lib": "paving.flagstone", "lib2": "stone.travertine",
+		"tile": 2.4, "slab": Vector2(1.8, 1.4), "pat": 3, "p0": 3.2, "p1": 0.55,
+		"tint": "c8beaa", "tint2": "e2d2b0", "rough_mul": 0.85, "rough_add": 0.08,
+		"joint": 0.02, "joint_metal": 0.0, "joint_col": Vector3(0.14, 0.13, 0.11), "vary": 0.18,
+	})
+	add("qb.court.floor", {
+		"s": "sn_floor", "lib": "stone.travertine", "lib2": "stone.sandstone.ashlar",
+		"tile": 2.4, "slab": Vector2(1.6, 1.6), "pat": 1, "p0": 3.2,
+		"tint": "e2d4bc", "tint2": "c8b090", "rough_mul": 0.82, "rough_add": 0.08,
+		"joint": 0.016, "joint_metal": 0.0, "joint_col": Vector3(0.16, 0.14, 0.12), "vary": 0.14,
+	})
+	add("qb.temple.floor", {
+		"s": "sn_floor", "lib": "stone.marble.black", "lib2": "stone.marble.calacatta",
+		"tile": 2.6, "slab": Vector2(2.0, 2.0), "pat": 0,
+		"tint": "383a44", "tint2": "f0eadc", "rough_mul": 0.36, "rough_add": 0.04,
+		"joint": 0.014, "joint_metal": 1.0, "joint_col": Vector3(0.72, 0.54, 0.18), "vary": 0.16,
+	})
+
+	load_all(preload_keys)
+
+	# Weathered limewash architectural base plaster
+	add("qb.wash", {"mat": _make_wall_mat("efe6d4", "plaster.white_stucco_02", 3.0, 0.34, 0.24, 0.26)})
+	add("qb.wash.in", {"mat": _make_wall_mat("f4ecdc", "plaster.white_stucco_02", 3.0, 0.0, 0.14, 0.28)})
+	add("qb.redwall", {"mat": _make_wall_mat("981d1c", "plaster.limewash.red", 2.8, 0.38, 0.34, 0.28)})
+	add("qb.band", {"mat": _make_wall_mat("461216", "plaster.limewash.red", 2.2, 0.24, 0.22, 0.24)})
+	add("qb.ochre", {"mat": _make_wall_mat("d69828", "plaster.ochre", 2.8, 0.32, 0.28, 0.30)})
+	add("qb.order.blue", {"mat": _make_wall_mat("24529a", "plaster.limewash.red", 2.6, 0.26, 0.22, 0.32)})
+
+	# All 8 Canonical Orders: wall limewash, band, glazed tile, colored marble, silk banner, glowing lamp, stained glass, light shaft
+	for ord_d: Dictionary in ORDERS:
+		var oid: String = str(ord_d["id"])
+		add("w." + oid, {"mat": _make_wall_mat(str(ord_d["wall"]), "plaster.limewash.red", 2.8, 0.36, 0.30, 0.28)})
+		add("wi." + oid, {"mat": _make_wall_mat(str(ord_d["wall"]), "plaster.limewash.red", 3.0, 0.0, 0.16, 0.30)})
+		add("b." + oid, {"mat": _make_wall_mat(str(ord_d["band"]), "plaster.limewash.red", 2.2, 0.22, 0.20, 0.26)})
+		add("tr." + oid, {"mat": _make_wall_mat(str(ord_d["trim"]), "plaster.ochre", 2.2, 0.18, 0.18, 0.34)})
+		add("t." + oid, {"mat": _make_pat_pbr("temple-tile-prismatic", 1.1, str(ord_d["tile"]), 0.42, 0.62, 0.06)})
+		add("m." + oid, {"lib": "stone.marble.calacatta", "tile": 2.2, "sat": 0.12, "tint": str(ord_d["marble"]), "rough_mul": 0.42, "nscale": 0.16, "spec": 0.56})
+		add("g." + oid, {"mat": _make_glow_mat(ord_d["glow"] as Vector3, 0.16, 3.6, "glass.frosted", Vector3(0.24, 0.24, 0.24)), "lit": 1.0, "cast": false})
+		add("st." + oid, {"mat": _make_stained_mat(lin(str(ord_d["wall"])) * 0.72 + Vector3(0.36, 0.36, 0.36), Vector2(2.2, 2.2), 1.85, 4.6), "lit": 1.0, "cast": false})
+
+		# Animated silk/brocade banner
+		var bm := ShaderMaterial.new()
+		bm.shader = _qshader("qb_banner")
+		bm.set_shader_parameter("alb", tex("cloth.brocade.damask", "albedo"))
+		bm.set_shader_parameter("nrm", tex("cloth.brocade.damask", "normal"))
+		bm.set_shader_parameter("primary", lin(str(ord_d["wall"])))
+		bm.set_shader_parameter("border_col", lin("e4b030"))
+		bm.set_shader_parameter("band_col", lin(str(ord_d["band"])))
+		bm.set_shader_parameter("device_col", lin(str(ord_d.get("device_hex", ord_d["trim"]))))
+		bm.set_shader_parameter("device_kind", int(ord_d["banner_dev"]))
+		add("bn." + oid, {"mat": bm, "cast": true})
+
+		# Prismatic light shaft
+		var shm := ShaderMaterial.new()
+		shm.shader = _qshader("qb_shaft")
+		shm.set_shader_parameter("beam_color", (ord_d["glow"] as Vector3).lerp(Vector3(1.0, 0.92, 0.72), 0.35))
+		shm.set_shader_parameter("intensity", 0.24)
+		shm.set_shader_parameter("night_scale", 0.65)
+		shm.set_shader_parameter("night_mix", 0.0)
+		_shaft_mats.append(shm)
+		add("sh." + oid, {"mat": shm, "lit": 1.0, "cast": false})
+
+	# Prismatic stained glass (multi-color leaded glass)
+	add("qb.stained", {"mat": _make_stained_mat(Vector3(1.08, 1.08, 1.08), Vector2(2.6, 2.6), 1.95, 4.8), "lit": 1.0, "cast": false})
+
+	# Electrified lamps, warm windows, and ember glow
+	add("qb.lamp", {"mat": _make_glow_mat(Vector3(1.0, 0.74, 0.38), 0.12, 4.8, "glass.frosted", Vector3(0.76, 0.72, 0.64)), "lit": 1.0, "cast": false})
+	add("qb.lamp.in", {"mat": _make_glow_mat(Vector3(1.0, 0.72, 0.36), 1.4, 4.2, "stone.alabaster", Vector3(0.82, 0.76, 0.66)), "lit": 1.0, "cast": false})
+	add("qb.win", {"mat": _make_glow_mat(Vector3(1.0, 0.66, 0.30), 0.0, 2.5, "glass.moonglass.leaded", Vector3(0.08, 0.10, 0.13)), "lit": 1.0, "cast": false})
+	add("qb.ember", {"mat": _make_glow_mat(Vector3(1.0, 0.38, 0.08), 1.8, 5.2, "stone.onyx", Vector3(0.32, 0.10, 0.04), 1.0), "lit": 1.0, "cast": false})
+
+	# Canonical Xanadu pattern surfaces
+	add("qb.coffer", {"mat": _make_pat_pbr("coffer-ceiling", 1.8, "ffffff", 0.55, 0.42, 0.08)})
+	add("qb.haft", {"mat": _make_pat_pbr("haft-rangi", 1.6, "ffffff", 0.36, 0.62, 0.06)})
+	add("qb.zellige", {"mat": _make_pat_pbr("zellige-star", 1.5, "ffffff", 0.38, 0.62, 0.06)})
+	add("qb.wave", {"mat": _make_pat_pbr("wave-mosaic", 1.2, "ffffff", 0.44, 0.55, 0.04)})
+	add("qb.wheel.broc", {"mat": _make_pat_pbr("prismarchy-eight-spoke", 1.5, "ffffff", 0.76, 0.20, 0.12)})
+
+	# Damsel with Dulcimer focal mural (UV 0..1 panel!)
+	var dm := StandardMaterial3D.new()
+	dm.resource_name = "qb_damsel_mural"
+	dm.albedo_texture = pat_tex("damsel-mural", "albedo")
+	dm.normal_enabled = pat_tex("damsel-mural", "normal") != null
+	dm.normal_texture = pat_tex("damsel-mural", "normal")
+	dm.normal_scale = 0.55
+	dm.roughness = 0.64
+	dm.metallic = 0.08
+	add("qb.damsel", {"mat": dm})
+
+	var hm := StandardMaterial3D.new()
+	hm.resource_name = "qb_hanging_damsel"
+	hm.albedo_texture = pat_tex("hanging-damsel-dulcimer", "albedo")
+	hm.roughness = 0.78
+	add("qb.hang.damsel", {"mat": hm})
+
+	# Carved marble jali lattice screen
+	var jm := ShaderMaterial.new()
+	jm.shader = _qshader("qb_jali")
+	jm.set_shader_parameter("alb", pat_tex("jali", "albedo"))
+	jm.set_shader_parameter("tile_m", Vector2(1.6, 1.6))
+	jm.set_shader_parameter("tint", lin("f0e8d8"))
+	add("qb.jali", {"mat": jm})
+
+	var jw := jm.duplicate() as ShaderMaterial
+	jw.set_shader_parameter("tint", lin("7e4c2e"))
+	add("qb.jali.wood", {"mat": jw})
+
+	# Canonical Xanadui Script Plaques & Mantra Drum Wraps (ZERO English!)
+	add("qb.scr.gate", {"mat": QbScript.plaque_material(QbScript.TEXT_GATE, "maroon_gold", 768, 224)})
+	add("qb.scr.hall", {"mat": QbScript.plaque_material(QbScript.TEXT_HALL, "maroon_gold", 768, 224)})
+	add("qb.scr.stele", {"mat": QbScript.plaque_material(QbScript.TEXT_SONG, "stone_gold", 1024, 320)})
+	add("qb.scr.frieze", {"mat": QbScript.plaque_material(QbScript.TEXT_SONG, "parchment_ink", 1024, 224)})
+	add("qb.scr.drum", {"mat": QbScript.plaque_material(QbScript.TEXT_SONG, "copper_mantra", 1024, 512)})
+
+	# Architectural water shaders (SE Lotus Water turquoise pool, Blue reflecting pool, Kora/NW spring rill)
+	for wspec: Array in [
+		["qb.water.tq", "tile.kashi.teal_relief", Vector3(0.18, 0.72, 0.68), Vector3(0.014, 0.088, 0.095), Vector2(0.0, 0.0), 0.64],
+		["qb.water.flow", "tile.muqarnas.turquoise", Vector3(0.20, 0.66, 0.66), Vector3(0.018, 0.085, 0.092), Vector2(0.0, 0.65), 0.62],
+		["qb.water.bl", "stone.basalt.polished", Vector3(0.16, 0.30, 0.68), Vector3(0.012, 0.028, 0.078), Vector2(0.0, 0.0), 0.48],
+		["qb.water.clear", "stone.travertine", Vector3(0.66, 0.64, 0.56), Vector3(0.020, 0.065, 0.068), Vector2(0.0, 0.22), 0.68],
+	]:
+		var wm := ShaderMaterial.new()
+		wm.shader = _qshader("qb_water")
+		wm.set_shader_parameter("bed", tex(str(wspec[1]), "albedo"))
+		wm.set_shader_parameter("bed_tint", wspec[2])
+		wm.set_shader_parameter("body_col", wspec[3])
+		wm.set_shader_parameter("flow", wspec[4])
+		wm.set_shader_parameter("clarity", float(wspec[5]))
+		wm.set_shader_parameter("night_mix", 0.0)
+		_water_mats.append(wm)
+		add(str(wspec[0]), {"mat": wm, "cast": false})
+
+	# Raked mineral gravel (NE Stone Garden) — rock positions populated by qb_gardens.gd
+	var rm := ShaderMaterial.new()
+	rm.shader = _qshader("qb_rake")
+	rm.set_shader_parameter("alb", tex("ground.gravel019", "albedo"))
+	rm.set_shader_parameter("nrm", tex("ground.gravel019", "normal"))
+	rm.set_shader_parameter("dye", Vector3(0.56, 0.52, 0.44))
+	rm.set_shader_parameter("gap", 0.24)
+	add("qb.raked", {"mat": rm})
+
+	# Botanical foliage cards (3x3 atlases, smooth alpha, rich natural colors!)
+	for lspec: Array in [
+		["lf.ginkgo", "card.ginkgo", "e6c446", 0.024, 0.45],
+		["lf.cherry", "card.blossom.cherry", "d65660", 0.024, 0.42],
+		["lf.white", "card.blossom.white", "f6f2e8", 0.022, 0.45],
+		["lf.green", "card.broadleaf", "568446", 0.024, 0.40],
+		["lf.violet", "card.blossom.cherry", "8e58b8", 0.024, 0.40],
+		["lf.tea", "card.crop.tea", "4a7e3e", 0.016, 0.35],
+		["lf.fern", "card.fern.porcelain", "4e8048", 0.018, 0.42],
+		["lf.reed", "card.reed", "6c8646", 0.032, 0.38],
+		["lf.lotus.pad", "card.lotus", "8aa278", 0.004, 0.22],
+		["lf.lotus.blm", "card.lotus.bloom", "f6ece6", 0.008, 0.38],
+	]:
+		var lm := ShaderMaterial.new()
+		lm.shader = _qshader("qb_leaf")
+		lm.set_shader_parameter("alb", tex(str(lspec[1]), "albedo"))
+		lm.set_shader_parameter("tint", lin(str(lspec[2])))
+		lm.set_shader_parameter("sway", float(lspec[3]))
+		lm.set_shader_parameter("back", float(lspec[4]))
+		add(str(lspec[0]), {"mat": lm, "cast": true})
+
+
+func set_time(night_f: float) -> void:
+	var nf := clampf(night_f, 0.0, 1.0)
+	for m_v: Variant in _night_mats:
+		(m_v as ShaderMaterial).set_shader_parameter("night_mix", nf)
+	for s_v: Variant in _shaft_mats:
+		(s_v as ShaderMaterial).set_shader_parameter("night_mix", nf)
+	for w_v: Variant in _water_mats:
+		(w_v as ShaderMaterial).set_shader_parameter("night_mix", nf)

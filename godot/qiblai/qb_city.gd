@@ -1,16 +1,19 @@
 extends RefCounted
-## Qiblai — Holy Mandala City of the Decree, Prismarchy Kora, 8 Colored Monastery Spokes,
-## Qiblai Oilfield & Rainbow Sanctum Interior (`godot/qiblai/qb_city.gd`).
+## Qiblai — Holy Mandala City of the Decree, Citadel-Grade Sacred Precinct (Rainbow Temple &
+## Grand Prismatic Council Chamber, Kora Square & Electrified Prayer-Wheel Arcades, Cardinal &
+## Diagonal Avenues, 4 Corner Meditation Gardens, All 8 Equal-Area Monasteries), Outer Lay
+## Mandala Quarters, Qiblai Oilfield & Nahr ash-Shalalat Riverfront (`godot/qiblai/qb_city.gd`).
 ## Canonical `settlements/qiblai/PLAN.md` (`px 922, 1595`, `-1,900 m` Vale flat).
 
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
-const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
+const QbPrecinct := preload("res://qiblai/qb_precinct.gd")
 
 const BASE_Y := -1900.0
 const RIVER_Y := -1904.5
 
 ## every lot the builder laid (the town's venues among them: their "venue" id), for the sim's places and the tests
 var placed_lots: Array = []
+var precinct: RefCounted = null
 var metrics := {"derricks": 0, "oil_seeps": 0, "prayer_wheels": 0, "interiors": 0, "props": 0}
 
 
@@ -35,15 +38,28 @@ func _add_pbr_box(parent: Node3D, body: StaticBody3D, nm: String, pos: Vector3, 
 
 func build(host: Node3D) -> void:
 	var mats: Dictionary = XaPbrMaterials.get_palette()
-	var helper: RefCounted = XaPbrMaterials.get_helper()
 	var town_root: Node3D = host.get("town_root")
 	var interiors_root: Node3D = host.get("interiors_root")
 	var static_body: StaticBody3D = host.get("static_body")
 
-	# 1. Nahr ash-Shalalat River & Cataracts along east bank (x = 560)
+	# 1. Nahr ash-Shalalat River & Cataracts along east bank (x = 560..820)
 	host.call("add_water_plane", "NahrAshShalalat", Vector3(680.0, RIVER_Y, 0.0), Vector2(280.0, 2000.0), Vector3(0.025, 0.085, 0.125), 0.04)
 
-	# 2. Nested Mandala Lots from `qiblai.glb` + `xanadu.glb`
+	# 2. Citadel-Grade Sacred Precinct (Central Rainbow Temple & Grand Prismatic Council Chamber,
+	#    Kora Square & Prayer-Wheel Arcades, Cardinal/Diagonal Avenues, 4 Corner Meditation Gardens,
+	#    and All 8 Equal-Area Monasteries with Electrified Night Lighting)
+	var ibody := StaticBody3D.new()
+	ibody.name = "QiblaiInteriorColliders"
+	interiors_root.add_child(ibody)
+
+	precinct = QbPrecinct.new()
+	var pm: Dictionary = precinct.build(interiors_root, ibody)
+	metrics["prayer_wheels"] = int(pm.get("prayer_wheels", 0))
+	metrics["interiors"] = 10   # Rainbow Temple Grand Council Chamber + 8 Monasteries + 4 Gardens
+	metrics["precinct"] = pm
+
+	# 3. Outer Nested Lay Mandala Squares (Rich / Mid / Poor Quarters outside the ±218 m Sacred Precinct)
+	#    plus Outer Mandala Wall & 4 Cardinal Gate Markets (half-width 365 m)
 	var lots: Array = []
 	var kit_dirs := {
 		"qiblai": "res://data/qiblai/kits",
@@ -56,48 +72,44 @@ func build(host: Node3D) -> void:
 			"kit": kit, "key": key, "v": 0, "x": x, "y": hy, "z": z, "ry": ry, "w": w, "d": d, "h": h,
 		})
 
-	# Central Rainbow Temple Mountain (-1894 m central terrace)
-	add_lot.call("qiblai", "qb_temple_mountain", 0.0, -32.0, 0.0, 42.0, 42.0, 26.0)
-	add_lot.call("qiblai", "qb_hall_decree", -58.0, 0.0, PI * 0.5, 22.0, 18.0, 12.0)
-
-	# Prismarchy Kora Square Ring (r ~ 88 m)
-	for side_i in range(4):
-		var a := float(side_i) * PI * 0.5
-		var cx := sin(a) * 88.0
-		var cz := cos(a) * 88.0
-		add_lot.call("qiblai", "qb_gate_temple", cx, cz, a + PI, 16.0, 12.0, 12.0)
-		add_lot.call("qiblai", "qb_kora_arcade", cx + cos(a) * 32.0, cz - sin(a) * 32.0, a, 20.0, 8.0, 6.0)
-		add_lot.call("qiblai", "qb_kora_arcade", cx - cos(a) * 32.0, cz + sin(a) * 32.0, a, 20.0, 8.0, 6.0)
-		var cnr_a := a + PI * 0.25
-		add_lot.call("qiblai", "qb_kora_corner", sin(cnr_a) * 116.0, cos(cnr_a) * 116.0, a, 12.0, 12.0, 7.0)
-		add_lot.call("qiblai", "qb_chorten", sin(cnr_a) * 96.0, cos(cnr_a) * 96.0, a, 8.0, 8.0, 11.0)
-
-	# 8 Monasteries along the 8 spokes (r ~ 168 m)
-	for sp in range(8):
-		var a := float(sp) * TAU / 8.0
-		add_lot.call("qiblai", "qb_monastery", sin(a) * 168.0, cos(a) * 168.0, a + PI, 28.0, 24.0, 12.0)
-
-	# Concentric Rich / Mid / Poor Mandala Lay Quarters mixing Qiblai & Xanadu kits
-	var ring_defs := [
-		{"r": 218.0, "n": 16, "keys": ["qb_row_rich", "xa_rich_a", "qb_great_wheel", "qb_row_rich"]},
-		{"r": 268.0, "n": 20, "keys": ["qb_row_mid", "xa_mid_a", "xa_mid_b", "qb_row_mid"]},
-		{"r": 318.0, "n": 24, "keys": ["qb_row_poor", "xa_poor_a", "xa_poor_b", "qb_row_poor"]},
+	# Exclusion zones for systemic venues & cardinal avenues so zero lots overlap
+	var keep_clear := [
+		Vector3(-310.0, -32.0, 34.0),   # transshipment_caravanserai
+		Vector3(60.0, 290.0, 36.0),     # magistrate_court
+		Vector3(-290.0, 50.0, 30.0),    # mercenary_bourse
 	]
-	for rd_v: Variant in ring_defs:
+	var sq_rings := [
+		{"half": 248.0, "step": 26.0, "keys": ["qb_row_rich", "xa_rich_a", "qb_great_wheel", "qb_row_rich"]},
+		{"half": 286.0, "step": 28.0, "keys": ["qb_row_mid", "xa_mid_a", "xa_mid_b", "qb_row_mid"]},
+		{"half": 322.0, "step": 30.0, "keys": ["qb_row_poor", "xa_poor_a", "xa_poor_b", "qb_row_poor"]},
+	]
+	var lot_counter := 0
+	for rd_v: Variant in sq_rings:
 		var rd: Dictionary = rd_v
-		var rad := float(rd["r"])
-		var cnt := int(rd["n"])
+		var half := float(rd["half"])
+		var step := float(rd["step"])
 		var keys: Array = rd["keys"] as Array
-		for idx in range(cnt):
-			var a := float(idx) * TAU / float(cnt) + 0.08
-			# Keep cardinal avenues clear
-			if absf(sin(a)) < 0.14 or absf(cos(a)) < 0.14:
-				continue
-			var lx := sin(a) * rad
-			var lz := cos(a) * rad
-			var k := str(keys[idx % keys.size()])
-			var kit := "xanadu" if k.begins_with("xa_") else "qiblai"
-			add_lot.call(kit, k, lx, lz, a + PI, 13.0, 11.0, 8.0)
+		for side_i in range(4):
+			var a := float(side_i) * PI * 0.5
+			var nrm := Vector2(sin(a), cos(a))
+			var tan_v := Vector2(cos(a), -sin(a))
+			# Trim corners on E/W sides so perpendicular rows never collide at square corners
+			var u_lim := half - (16.0 if side_i % 2 == 0 else 36.0)
+			var u := -u_lim
+			while u <= u_lim + 0.1:
+				if absf(u) >= 24.0:
+					var p2 := nrm * half + tan_v * u
+					var ok_spot := true
+					for kc: Vector3 in keep_clear:
+						if Vector2(p2.x - kc.x, p2.y - kc.y).length() < kc.z:
+							ok_spot = false
+							break
+					if ok_spot:
+						var k := str(keys[lot_counter % keys.size()])
+						var kit := "xanadu" if k.begins_with("xa_") else "qiblai"
+						add_lot.call(kit, k, p2.x, p2.y, a + PI, 13.0, 11.0, 8.0)
+						lot_counter += 1
+				u += step
 
 	# Outer Mandala Wall & 4 Cardinal Gate Markets (half-width ~ 365 m)
 	var wall_r := 365.0
@@ -113,19 +125,9 @@ func build(host: Node3D) -> void:
 		add_lot.call("qiblai", "qb_wall_corner", sin(ca) * wall_r * 1.414, cos(ca) * wall_r * 1.414, a, 16.0, 16.0, 12.0)
 
 	add_lot.call("xanadu", "xa_caravanserai", -310.0, -32.0, PI * 0.5, 28.0, 22.0, 9.0)
-
-	# Systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3; their sim places: qiblai/qb_sim.gd VENUE_PLACES). The
-	# West Gate caravanserai above is the 2.02 atm Catch tank-wagon & camel transshipment yard (the camel train's end); the
-	# saffron spoke's monastery (spoke 7 in the Hall's colour order) is the Order of Historians' HM-03 house
-	# (core/region/MONASTERY-NETWORK-SCOPE.md). Two new buildings from the full Qiblai and Highlands packs (res://data/kits,
-	# drawn in their own batch): the Prismatic Council Magistrate Tribunal on the square beside the +z gate market, its front to
-	# the market, and the Two Horns Muster Court (core/region/MERCENARIES-SCOPE.md 3 no. 6, shared with Strongbow) facing the
-	# caravanserai across the West Gate avenue; both clear of every lot's real footprint and of the avenues by >= 8 m.
 	lots[lots.size() - 1]["venue"] = "transshipment_caravanserai"
-	for L_v: Variant in lots:
-		var Lm: Dictionary = L_v
-		if str(Lm["key"]) == "qb_monastery" and is_equal_approx(float(Lm["ry"]), 7.0 * TAU / 8.0 + PI):
-			Lm["venue"] = "order_chapterhouse"
+
+	# Systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3)
 	var venue_lots: Array = []
 	var add_venue := func(venue: String, kit: String, key: String, x: float, z: float, ry: float, w: float, d: float, h: float) -> void:
 		add_lot.call(kit, key, x, z, ry, w, d, h)
@@ -138,22 +140,20 @@ func build(host: Node3D) -> void:
 
 	host.call("place_multidir_kit_lots", kit_dirs, lots, "QiblaiMandala")
 	host.call("place_multidir_kit_lots", {"qiblai": "res://data/kits", "highlands-rustic": "res://data/kits"}, venue_lots, "QiblaiVenues")
-	placed_lots = lots + venue_lots
 
-	# 3. 4 Cardinal Great Prayer Wheels along the Kora Plaza on textured stone pedestals
-	var kora_nodes: Array[Vector2] = [
-		Vector2(0.0, 32.0),
-		Vector2(52.0, -32.0),
-		Vector2(-46.0, -68.0),
-		Vector2(44.0, 52.0),
-	]
-	for pi_idx in range(kora_nodes.size()):
-		var pt: Vector2 = kora_nodes[pi_idx]
-		var py := float(host.call("height_at", pt.x, pt.y)) + 0.35
-		_add_pbr_box(town_root, static_body, "PrayerPlinth_%d" % pi_idx, Vector3(pt.x, py - 0.9, pt.y), Vector3(3.4, 1.8, 3.4), mats["ashlar_plinth"] as Material)
-		host.call("place_runtime_glb", town_root, "res://data/xanadu/theodiga_great_prayer_wheel.glb",
-			"KoraGreatWheel_%d" % pi_idx, Vector3(pt.x, py, pt.y), float(pi_idx) * PI * 0.5, 1.0, Vector3(2.8, 3.8, 2.8), static_body)
-		metrics["prayer_wheels"] += 1
+	# Register our bespoke Saffron History Monks Monastery (Order of Longsong, HM-03) at (+116, -116)
+	# in placed_lots so qb_sim.gd & qiblai_test.gd anchor order_chapterhouse right at its Parabolic Gate!
+	var saf_x := 116.0
+	var saf_z := -116.0
+	var saf_lot := {
+		"id": "qb.monastery.saffron",
+		"venue": "order_chapterhouse",
+		"kit": "qiblai", "key": "qb_monastery", "v": 0,
+		"x": saf_x, "y": float(host.call("height_at", saf_x, saf_z)) - 0.1, "z": saf_z,
+		"ry": atan2(-saf_x, -saf_z),   # faces SW toward the Rainbow Temple down the NE Diagonal Avenue
+		"w": 52.0, "d": 52.0, "h": 14.0,
+	}
+	placed_lots = lots + venue_lots + [saf_lot]
 
 	# 4. Qiblai Oilfield outside the West Gate (timber derricks, oil seep pools, pitch cisterns)
 	var oil_root := Node3D.new()
@@ -180,21 +180,19 @@ func build(host: Node3D) -> void:
 			_add_pbr_box(oil_root, static_body, "PitchCistern_%d" % di, Vector3(dx - 11.0, dy + 0.9, dz + 10.0), Vector3(6.2, 2.2, 6.2), m_sand)
 			metrics["oil_seeps"] += 1
 
-	# Walking-beam pump & bitumen still between the two derrick rows (ASSETS-NEEDED A)
+	# Walking-beam pump & bitumen still between the two derrick rows
 	var still_y := float(host.call("height_at", -490.0, -12.0))
 	var pump: Node3D = KratorHeroStationRig.make("qiblai_oilfield_pump_and_still",
 		Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-490.0, still_y, -12.0)))
 	if pump != null:
 		oil_root.add_child(pump)
 
-	# Guild and Order stations (GUILDS-FITS-PROPS-SCOPE.md sections 4 and 8), clear of every lot above by >= 3 m. The spokes
-	# take the Hall's colour order (spoke 3 violet: the Tempest's daughter house; spoke 4 white: the White Lily's house).
-	var wa := TAU * 2.0 / 16.0 + 0.08   # the first great-wheel lot of the rich ring: the wheel works
+	# Guild and Order stations placed cleanly outside the Sacred Precinct perimeter (clear of every lot >= 4 m)
 	var guild_st := [
-		["xg_prayer_wheel_lathe_rig", Vector3(sin(wa) * 218.0 + cos(wa) * 11.0, 0.0, cos(wa) * 218.0 - sin(wa) * 11.0), wa],
-		["xg_spice_quern_rig", Vector3(17.0, 0.0, 338.0), PI],                                  # beside the north gate market
-		["tempest_archery_butts_and_target_wheel", Vector3(sin(TAU * 3.0 / 8.0) * 200.0, 0.0, cos(TAU * 3.0 / 8.0) * 200.0), TAU * 3.0 / 8.0 + PI],
-		["lily_opium_cake_press", Vector3(14.0, 0.0, -197.0), PI],                             # behind the White house, off the avenue
+		["xg_prayer_wheel_lathe_rig", Vector3(232.0, 0.0, 42.0), -PI * 0.5],
+		["xg_spice_quern_rig", Vector3(17.0, 0.0, 338.0), PI],
+		["tempest_archery_butts_and_target_wheel", Vector3(-234.0, 0.0, 34.0), PI * 0.5],
+		["lily_opium_cake_press", Vector3(-232.0, 0.0, -228.0), PI * 0.25],
 	]
 	for gs_v: Variant in guild_st:
 		var gs: Array = gs_v
@@ -204,124 +202,15 @@ func build(host: Node3D) -> void:
 		if grig != null:
 			town_root.add_child(grig)
 
-	# 5. Gap-Free World-PBR Interiors (Hall of Decree with 8 Prismarchy Pillar Colors + Pilgrim Hospice)
-	var ibody := StaticBody3D.new()
-	ibody.name = "QiblaiInteriorColliders"
-	interiors_root.add_child(ibody)
-
-	# 8 Prismarchy spoke colors: crimson, gold, turquoise, violet, white, viridian, azure, saffron
-	var spoke_colors := [
-		Vector3(0.68, 0.12, 0.10),
-		Vector3(0.86, 0.68, 0.18),
-		Vector3(0.14, 0.58, 0.56),
-		Vector3(0.46, 0.20, 0.64),
-		Vector3(0.92, 0.91, 0.88),
-		Vector3(0.16, 0.52, 0.26),
-		Vector3(0.16, 0.36, 0.72),
-		Vector3(0.88, 0.44, 0.12),
-	]
-	var spoke_mats: Array = []
-	for sc: Vector3 in spoke_colors:
-		spoke_mats.append(helper.call("make_tinted_marble", sc, 2.2))
-
-	var decree_x := 0.0
-	var decree_z := 58.0
-	var decree_y := float(host.call("height_at", decree_x, decree_z)) + 0.45
-	XaInteriorBuilder.build_hall(interiors_root, ibody, {
-		"name": "HallOfDecreeSanctum",
-		"origin": Vector3(decree_x, decree_y, decree_z),
-		"w": 22.0, "d": 16.0, "h": 6.8, "plinth_depth": 5.0,
-		"cols_x": 5, "cols_z": 4,
-		"back_wall": "north", "step_sides": ["south"], "side_wainscot": true, "roof_tiers": 2,
-		"floor_mat": "marble_floor", "plinth_mat": "ashlar_plinth", "pillar_mat": "marble_wall",
-		"pillar_mats": spoke_mats,
-		"wall_mat": "ganch_plaster", "mural_mat": "temple_mural", "beam_mat": "carved_wood",
-		"soffit_mat": "temple_coffer", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
-		"dado_mat": "temple_tile_crimson", "carpet_mat": "crimson_carpet",
-		"painting": "patterns/xanadu/damsel-mural", "saf_tint": Color(0.62, 0.25, 0.21),
-	}, mats)
-	metrics["interiors"] += 1
-
-	# the gilder's scaffold (settlements/xanadu/GOLD-PROPS-SCOPE.md 7.1) against the sanctum's east eaves (the roof slab's edge
-	# at x = w / 2 + 0.925), its platform (8.0 m up) level with the roof's top (h + 0.79) so the gilders step onto the roof to
-	# lay the gilt crown; where the ground stands higher than that its poles are sunk to meet it
-	var gild_top := decree_y + 6.8 + 0.79
-	var gsx := decree_x + 11.0 + 0.925 + 0.06 + 0.92
-	var gsz := decree_z - 4.0
-	var g_min := float(host.call("height_at", gsx, gsz))
-	for o: Vector2 in [Vector2(-1.0, -1.7), Vector2(1.7, -1.7), Vector2(1.7, 1.4), Vector2(-1.0, 1.4)]:
-		g_min = minf(g_min, float(host.call("height_at", gsx + o.x, gsz + o.y)))
-	var gild: Node3D = KratorHeroStationRig.make("xau_gilders_roof_scaffold",
-		Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(gsx, minf(gild_top - 8.0, g_min - 0.02), gsz)))
-	if gild != null:
-		gild.set_meta("roof_top_y", gild_top)
-		town_root.add_child(gild)
-
-	var hospice_x := 128.0
-	var hospice_z := 0.0
-	var hospice_y := float(host.call("height_at", hospice_x, hospice_z)) + 0.42
-	XaInteriorBuilder.build_hall(interiors_root, ibody, {
-		"name": "KoraPilgrimHospice",
-		"origin": Vector3(hospice_x, hospice_y, hospice_z),
-		"w": 14.0, "d": 10.0, "h": 4.8, "plinth_depth": 4.5,
-		"cols_x": 4, "cols_z": 3,
-		"back_wall": "east", "step_sides": ["west"], "side_wainscot": true, "roof_tiers": 1,
-		"floor_mat": "timber_floor", "plinth_mat": "sandstone_ashlar", "pillar_mat": "raw_beam",
-		"wall_mat": "white_stucco", "mural_mat": "dream_mural", "beam_mat": "timber_beam",
-		"soffit_mat": "star_ceiling", "roof_mat": "celadon_roof", "trim_mat": "gold_trim",
-		"dado_mat": "yeseria_trim",
-	}, mats)
-	metrics["interiors"] += 1
-
-	var pkeys := [
-		"xanadu_court_peacock_throne", "xanadu_court_council_table", "xanadu_court_great_wheel",
-		"dasri_qishr_brazier_hearth", "generic_trade_bunk", "generic_trade_barrel", "generic_trade_bin",
-	]
-	var prop_recs := [
-		{"key": "xanadu_court_peacock_throne", "x": decree_x, "y": decree_y + 0.03, "z": decree_z - 4.4, "ry": 0.0},
-		{"key": "xanadu_court_council_table", "x": decree_x, "y": decree_y + 0.03, "z": decree_z + 1.4, "ry": 0.0},
-		{"key": "xanadu_court_great_wheel", "x": decree_x - 6.8, "y": decree_y + 0.03, "z": decree_z - 2.0, "ry": 0.4},
-		{"key": "xanadu_court_great_wheel", "x": decree_x + 6.8, "y": decree_y + 0.03, "z": decree_z - 2.0, "ry": -0.4},
-		{"key": "dasri_qishr_brazier_hearth", "x": decree_x - 4.8, "y": decree_y + 0.03, "z": decree_z + 4.2, "ry": 0.0},
-		{"key": "dasri_qishr_brazier_hearth", "x": decree_x + 4.8, "y": decree_y + 0.03, "z": decree_z + 4.2, "ry": 0.0},
-		{"key": "generic_trade_bunk", "x": hospice_x + 4.0, "y": hospice_y + 0.03, "z": hospice_z - 2.6, "ry": -1.57},
-		{"key": "generic_trade_bunk", "x": hospice_x + 4.0, "y": hospice_y + 0.03, "z": hospice_z + 2.4, "ry": -1.57},
-		{"key": "generic_trade_barrel", "x": hospice_x - 2.8, "y": hospice_y + 0.03, "z": hospice_z + 2.5, "ry": 0.0},
-		{"key": "dasri_qishr_brazier_hearth", "x": hospice_x, "y": hospice_y + 0.03, "z": hospice_z, "ry": 0.0},
-	]
-	metrics["props"] = int(host.call("place_catalog_props", interiors_root, prop_recs, pkeys, ibody))
-
-	# Wire existing Kora trailside sanctuary monuments, Royal Palanquin & Hospice trade stores
-	host.call("place_runtime_glb_node", town_root, "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
-		"Oidong_ZenGraniteTriadAndManiWall", "KoraManiWall", Vector3(-18.0, float(host.call("height_at", -18.0, 34.0)), 34.0), 0.0, 1.0, Vector3(3.2, 2.6, 1.6), static_body)
-	host.call("place_runtime_glb_node", town_root, "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
-		"Longsong_QuietVaultStele", "KoraQuietStele", Vector3(18.0, float(host.call("height_at", 18.0, 34.0)), 34.0), -0.3, 1.0, Vector3(1.8, 2.8, 1.8), static_body)
+	# Ceremonial Decree Palanquin waiting cleanly on South-East Kora Plaza
 	host.call("place_runtime_glb", town_root, "res://data/vehicles/xanadu_palanquin.glb",
-		"DecreePalanquin", Vector3(16.0, float(host.call("height_at", 16.0, 62.0)), 62.0), 0.35, 1.0, Vector3(2.4, 2.2, 3.4), static_body)
-	host.call("place_runtime_glb", interiors_root, "res://data/props/trade/kalamkari_cloth_bolt.glb",
-		"HospiceClothBolt", Vector3(hospice_x - 3.6, hospice_y + 0.03, hospice_z - 2.4), 0.2, 1.0, Vector3(0.9, 0.7, 0.9), ibody)
-	host.call("place_runtime_glb", interiors_root, "res://data/props/trade/stone_honey_jar_crate.glb",
-		"HospiceHoneyCrate", Vector3(hospice_x - 3.6, hospice_y + 0.03, hospice_z + 0.4), -0.1, 1.0, Vector3(0.9, 0.8, 0.9), ibody)
+		"DecreePalanquin", Vector3(24.0, QbPrecinct.Y_KORA, 56.0), 0.35, 1.0, Vector3(2.4, 2.2, 3.4), static_body)
 
-	# Wire rigged bactrian-camel caravan train arriving at Qiblai West Gate & Caravanserai
+	# Rigged bactrian-camel caravan train arriving at Qiblai West Gate & Caravanserai
 	var qb_pts := PackedVector3Array([
 		Vector3(-410.0, BASE_Y, -32.0),
-		Vector3(-340.0, BASE_Y, -28.0),
-		Vector3(-270.0, BASE_Y, -24.0),
-		Vector3(-210.0, BASE_Y, -10.0),
+		Vector3(-348.0, BASE_Y, -28.0),
+		Vector3(-288.0, BASE_Y, -24.0),
+		Vector3(-238.0, BASE_Y, -14.0),
 	])
 	host.call("add_caravan_train", "bactrian-camel", 4, 5.5, qb_pts, 1.35)
-
-	# 6. Four Corner Meditation Garden Flora
-	var tree_pts := []
-	for ci in range(4):
-		var ang := float(ci) * PI * 0.5 + PI * 0.25
-		var gx := sin(ang) * 320.0
-		var gz := cos(ang) * 320.0
-		for j in range(12):
-			var ta := float(j) * TAU / 12.0
-			var tr := 10.0 + float(j % 3) * 9.0
-			var px := gx + cos(ta) * tr
-			var pz := gz + sin(ta) * tr
-			tree_pts.append({"pos": Vector3(px, float(host.call("height_at", px, pz)) - 0.1, pz), "scale": 1.0 + float(j % 2) * 0.35, "ry": ta})
-	host.call("build_simple_trees", tree_pts)

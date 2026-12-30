@@ -1,0 +1,84 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+// QIBLAI ORDER BANNERS: woven brocade/silk hanging banners waving softly in the wind, with gilt hem and optional Order device.
+// UV.y = 0 at top bar, 1 at bottom hem. UV.x = fract(UV.x) 0..1 across width.
+uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 primary = vec3(0.65, 0.08, 0.10);
+uniform vec3 border_col = vec3(0.85, 0.62, 0.14);
+uniform vec3 band_col = vec3(0.22, 0.06, 0.08);
+uniform vec3 device_col = vec3(0.12, 0.32, 0.65);
+uniform int device_kind = 0;  // 0: 8-spoked wheel emblem, 1: History Monks blue square-in-white, 2: White Lily diamond-petal
+uniform float sway = 0.16;
+varying vec2 buv;
+
+void vertex() {
+	buv = UV;
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float hang = smoothstep(0.05, 0.95, buv.y);
+	float ph = w.x * 0.22 + w.z * 0.19 + TIME * 1.65;
+	float wave = sin(ph + buv.y * 4.2) * 0.65 + 0.35 * sin(ph * 1.8 - buv.x * 3.1 + buv.y * 6.0);
+	VERTEX += NORMAL * (wave * sway * hang);
+}
+
+void fragment() {
+	vec2 u = buv;
+	vec3 tex = texture(alb, u * vec2(2.0, 4.0)).rgb;
+	float l = dot(tex, vec3(0.2126, 0.7152, 0.0722));
+	vec3 col = primary * (0.68 + 0.64 * l);
+
+	// Side gilt borders & bottom dark hem band
+	float edge_x = min(u.x, 1.0 - u.x);
+	if (edge_x < 0.085) {
+		col = border_col * (0.75 + 0.45 * l);
+	} else if (edge_x < 0.115) {
+		col = band_col * (0.75 + 0.45 * l);
+	}
+	if (u.y > 0.84) {
+		col = band_col * (0.75 + 0.45 * l);
+	} else if (u.y > 0.80) {
+		col = border_col * (0.75 + 0.45 * l);
+	} else if (u.y < 0.06) {
+		col = border_col * (0.75 + 0.45 * l);
+	}
+
+	// Centered device (upper-mid field, y around 0.38)
+	vec2 d = vec2((u.x - 0.5) * 1.0, (u.y - 0.38) * 2.1);
+	float r = length(d);
+	if (device_kind == 1) {
+		// History Monks (Order of Longsong): blue square inside crisp white border, gold core
+		float m = max(abs(d.x), abs(d.y));
+		if (m < 0.28 && m >= 0.22) {
+			col = vec3(0.92, 0.90, 0.84) * (0.8 + 0.35 * l);
+		} else if (m < 0.22) {
+			col = device_col * (0.75 + 0.45 * l);
+			if (r < 0.075) col = border_col * 1.1;
+		}
+	} else if (device_kind == 2) {
+		// White Lily: jade medallion with 3 stylized golden lily petals
+		if (r < 0.26) {
+			col = vec3(0.14, 0.38, 0.24) * (0.78 + 0.4 * l);
+			if (r > 0.225) col = border_col;
+			float stem = step(abs(d.x), 0.018) * step(0.0, d.y) * step(d.y, 0.16);
+			float p0 = step(length((d - vec2(0.0, -0.07)) * vec2(2.2, 1.0)), 0.11);
+			float p1 = step(length((d - vec2(-0.08, -0.02)) * vec2(1.4, 1.6)), 0.09);
+			float p2 = step(length((d - vec2(0.08, -0.02)) * vec2(1.4, 1.6)), 0.09);
+			if (max(max(stem, p0), max(p1, p2)) > 0.5) col = border_col * 1.15;
+		}
+	} else {
+		// Canonical Eight-Spoked Wheel of the Decree (no rays outside rim, clean wheel)
+		float rim = step(0.18, r) * step(r, 0.23);
+		float hub = step(r, 0.055);
+		float ang = atan(d.y, d.x);
+		float sp = step(abs(sin(ang * 4.0)), 0.09) * step(0.04, r) * step(r, 0.20);
+		if (max(max(rim, hub), sp) > 0.5) {
+			col = border_col * 1.12;
+		}
+	}
+
+	ALBEDO = col;
+	NORMAL_MAP = texture(nrm, u * vec2(2.0, 4.0)).rgb;
+	NORMAL_MAP_DEPTH = 0.4;
+	ROUGHNESS = 0.72;
+	SPECULAR = 0.18;
+}
