@@ -91,6 +91,7 @@ const TICK := 0.1
 
 var k := 0.692126
 var X := Transform3D.IDENTITY
+var skip_parts: Array = []            # ring/part ids handed off to strongbow/inside/sbi_mounted.gd (empty under --legacy-strongbow-rooms)
 var flats: Array = []                 # a storey: {id, xf, half (its box), h, parts, rooms, node, body}
 var lots: Array = []                  # what sb_furnish.gd furnishes: a room, or a storey's gallery or corridors
 var stats := {"storeys": 0, "rooms": 0, "bodies": 0, "worst_ms": 0.0}
@@ -104,7 +105,7 @@ static var _glass: StandardMaterial3D = null
 
 # ---------------------------------------------------------------- the shell's cuts (page boxes to the design's)
 
-static func cuts(kk: float) -> Array:
+static func cuts(kk: float, skip: Array = []) -> Array:
 	var out := []
 	var box := func(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> void:
 		out.append(AABB(Vector3(x0, y0, z0) + PAGE, Vector3(x1 - x0, y1 - y0, z1 - z0)))
@@ -114,6 +115,8 @@ static func cuts(kk: float) -> Array:
 	box.call(float(NECK["x1"]), float(NECK["hole"]), 138.4, 142.4, float(NECK["z"]) - nw, float(NECK["z"]) + nw)
 	var tall := 2.6 / kk
 	for id: String in RINGS:
+		if id in skip:
+			continue
 		var R: Dictionary = RINGS[id]
 		if bool(R["cut"]):
 			var at := (R["c"] as Vector2) + Vector2.from_angle(deg_to_rad(float(R["door"]))) * float(R["r"])
@@ -650,9 +653,10 @@ static func _mats() -> Dictionary:
 	return o
 
 
-func build(p_X: Transform3D, p_k: float, furnisher: Node3D = null) -> void:
+func build(p_X: Transform3D, p_k: float, furnisher: Node3D = null, p_skip_parts: Array = []) -> void:
 	X = p_X
 	k = p_k
+	skip_parts = p_skip_parts.duplicate()
 	var h := _drum_h()
 	for id: String in DRUMS:
 		var d: Dictionary = DRUMS[id]
@@ -667,6 +671,8 @@ func build(p_X: Transform3D, p_k: float, furnisher: Node3D = null) -> void:
 			_drum_rooms(F, id, i)
 	_flat("neck", Transform3D.IDENTITY, Vector3.ZERO, 6.0, [_part("neck", _neck)], AABB(at(-17.0, 134.0, 105.87) - Vector3(5.0, 0.0, 2.0), Vector3(10.0, 6.0, 4.0)))
 	for id: String in RINGS:
+		if id in skip_parts:
+			continue
 		var R: Dictionary = RINGS[id]
 		var c: Vector2 = R["c"]
 		var r := float(R["r"]) * k

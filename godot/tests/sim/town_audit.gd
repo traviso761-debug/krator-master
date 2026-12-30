@@ -39,6 +39,7 @@ const ADAPTERS := {
 	"loj_twenny": "res://tests/sim/adapters/loj_twenny.gd",
 	"kautoa": "res://tests/sim/adapters/kautoa.gd",
 	"valapo": "res://tests/sim/adapters/kautoa.gd",
+	"strongbow": "res://tests/sim/adapters/strongbow.gd",
 }
 const RULES := ["P1 pace", "H1 day fixed", "H2 two clocks", "C1 teleport", "C6a stuck walking", "C6b walking share", "C7 work",
 	"C8 off bed", "C8 housed past beds", "C9 meals", "C10 seats", "C11 stacked", "I1 lost", "I2 teleport", "I3 used remote",
