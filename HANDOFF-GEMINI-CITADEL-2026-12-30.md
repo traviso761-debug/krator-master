@@ -75,11 +75,12 @@ python3 godot/citadel/tools/all_tests.py ways week
 
 ## 5. Changed in code, not yet seen in a picture: look at these first
 
-One command draws most of them: `look.py --views=67,68,69,75,82,83,88,96,111,114,115,116,117`.
+One command draws most of them: `look.py --views=68,69,75,82,83,88,96,111,114,115,116,117`.
+Seen on 30 Dec and good: the eastern road that now joins at the head of the white water (67), the three real mirrors in the robing room.
 
 | Picture | What was changed | What to look for |
 |---|---|---|
-| 67 | the eastern avenue goes on to the basin at the head of the white water, where straw lay (`cd_town.gd`, `EAST`) | the two arms join cleanly, no grass through the paving, kerbs stop where the roads meet |
+| 68 | the verge and the crops beside the road up to the great stair | nothing grows out of the paving |
 | 69 | small window panes that each lean a little; a young ginkgo with a trunk instead of a pillar of leaves | the window in the stone foot no longer reads as a hole |
 | 82, 111 and every hoop lamp | the oil glasses are shorter and the flame stands over the lip (seen in the studio only) | no more "bulbs hanging head down" |
 | 83 | corbels where the bridge meets the wall; the painted leaves under the stair laid without mirroring | the upper flight visibly rests on something |
@@ -88,7 +89,7 @@ One command draws most of them: `look.py --views=67,68,69,75,82,83,88,96,111,114
 | 114 | the Bowl's steps have pale edges, a gauge beside them | the steps read from above |
 | 115 | the Night Garden's hour lamp: a copper pan with linen like a drum's skin; the hour stones' edges turned right side out | (20.5 h) |
 | 116, 117 | a short weeping willow and a golden ginkgo in the household's court; greener flax, deeper oranges, brushed lime on the trunks, thinner cords in the orchard | |
-| `decree` `robing`, `closet` | the three glasses are real mirrors (`cd_twin.gd`, `glass`) with standing lamps beside them; the closet's lamp lights the ear-trumpet in its wall | |
+| `decree` `closet` | the listening tube stood backwards in its wall and is turned round, its small end over the cushion; more lamp | one sees at once what the room is for: `look.py --places=decree.closet` |
 | `mint`, `divan` ledger presses | dark blue lacquered doors instead of plain boards | |
 
 Then the atlas: `look.py --places=<zone>` for the zones whose standpoints were moved but not looked at since: **wheel sultan divan kitchen

@@ -1131,10 +1131,10 @@ static func _back(z: Node3D, k: Cd) -> void:
 	# THE CLOSET from which one listens: dark, a cushion, and in the wall towards the hall the small end of something
 	var cl := Rooms.dress(z, "decree.closet", {"floor": {"key": "floorw"}, "bands": [[0.0, 99.0, "pt.#231d18"]], "ceil": {"k": "flat", "key": "pt.#17130f"}, "door": doors})
 	k.put(Parts.cushion(k, "vt.#2a2622", 0.8, 0.8, 0.22, "vt.#2a2622"), Transform3D(Basis.IDENTITY, Rooms.p3(cl, -0.2, 0.01, -1.9)))
-	k.put(Craft.ear(k), Transform3D(Basis(Vector3.UP, PI), Rooms.p3(cl, -0.2, 1.05, -2.98)))
+	k.put(Craft.ear(k), Transform3D(Basis.IDENTITY, Rooms.p3(cl, -0.2, 1.05, -2.98)))      # (its mouth in the wall, and the small end at the ear of whoever sits on the cushion)
 	Rooms.furnish(z, cl, [["xanadu_court_low_table", 0.9, -1.8, 0], ["xanadu_common_stool", 1.2, 1.2, 0]], PALE)
 	k.put(_stand(k), Transform3D(Basis.IDENTITY, Rooms.p3(cl, 1.5, 0.0, -0.4)))
-	z.omni(Rooms.p3(cl, 1.42, 1.32, -0.4), WARM, 1.25, 4.6, {})
+	z.omni(Rooms.p3(cl, 1.30, 1.36, -0.6), WARM, 2.3, 6.0, {})
 	# THE GONG and the hour
 	var go := Rooms.dress(z, "decree.gongs", {"floor": {"key": "floorw"}, "bands": [[0.0, 1.25, "wal.p"], [1.25, 1.27, "beam.k", 0.010], [1.27, 99.0, "pt.#b3a992"]], "corn": {"mould": "beam.k", "h": 0.14, "d": 0.10}, "ceil": bare["ceil"], "door": doors})
 	Rooms.furnish(z, go, [["xanadu_common_alarm_gong", 0.0, -2.0, 0], ["xanadu_common_water_clock", -1.5, 0.9, 90], ["xanadu_common_stool", 0.9, 0.2, 200], ["xanadu_common_wall_shelves", 1.95, 0.6, -90]], PALE)
