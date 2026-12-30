@@ -45,6 +45,7 @@ const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const LtGoods := preload("res://loj_twenny/lt_goods.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const KPerson := preload("res://krator/sim/town/kperson.gd")
 
 static var WALK_MPS: float = KGamePace.TOWN_WALK_MPS   # a figure's walk in world seconds: the one town pace (RECONCILE step 2)
 const SLICE_MIN := 1.0
@@ -2074,12 +2075,30 @@ func _tier_of(c: Dictionary) -> String:
 	return "crew"
 
 
+## WHO A CITIZEN IS: name, body, temper and skills (krator/sim/town/kperson.gd), the same each time
+func person(ci: int) -> Dictionary:
+	var c: Dictionary = citizens[ci]
+	var parents: Array = []
+	if str(c["age"]) == "child":
+		for id: String in (_hh(c)["members"] as Array):
+			var q := _cit(id)
+			if str(q["age"]) != "child" and parents.size() < 2:
+				parents.append(person(int(q["i"])))
+	var facts := {"id": c["id"], "born": "%s/%s" % [c["berth"], c["slot"]], "age": c["age"], "people": "tungang", "tier": _tier_of(c),
+		"body": "mpfb_male" if _h(absi(str(c["berth"]).hash()) % 100003, 9, str(c["slot"]).hash() % 1009) < 0.5 else "mpfb_female"}
+	return KPerson.of("loj_twenny", facts, parents)
+
+
+func _look_of(id: String) -> Dictionary:
+	return KPerson.look(person(int(_cit(id)["i"])))
+
+
 func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 	if crowd == null:
 		return
 	var npcs: Array = crowd.get("npcs")
 	if reassign:
-		var cands := {}
+		var cands: Array = []
 		for c_v: Variant in citizens:
 			var c: Dictionary = c_v
 			if str(c["age"]) == "child":
@@ -2089,17 +2108,9 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				continue
 			var d: float = (cp["pos3"] as Vector3).distance_to(viewer)
 			if d < EMBODY_RADIUS:
-				var tr := _tier_of(c)
-				if not cands.has(tr):
-					cands[tr] = []
-				(cands[tr] as Array).append([d, c["id"]])
-		for g: Variant in cands:
-			(cands[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-		_slot_to_cit = {}
-		for i in range(npcs.size()):
-			var lst: Array = cands.get(str(_pool_groups.get(i, "crew")), [])
-			if not lst.is_empty():
-				_slot_to_cit[i] = str((lst.pop_front() as Array)[1])
+				cands.append([d, c["id"]])
+		cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		_slot_to_cit = crowd.call("deal", _slot_to_cit, cands, range(npcs.size()))
 		metrics["rigged"] = _slot_to_cit.size()
 	for i: int in _slot_to_cit.keys():
 		if i >= npcs.size():
@@ -2122,4 +2133,4 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		e["yaw"] = float(cp2["yaw"])
 		e["moving"] = bool(cp2["moving"]) and time_moves
 		e["idle_clip"] = "idle"
-	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
+	crowd.call("step_external_pool", dt, viewer, crowd.call("stand_for", _slot_to_cit, _look_of))

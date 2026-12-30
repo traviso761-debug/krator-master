@@ -270,12 +270,23 @@ static func log_end() -> PackedStringArray:
 	return out
 
 
+# headless only: the dummy renderer's list of textures takes no lock (krator/kworkers.gd pump()), and kmat.gd's prefetch makes a
+# pack's maps on every core at once ("Initializing already initialized RID", 2026-12-29): the maps are decoded side by side, and
+# made one at a time
+static var _made_mx := Mutex.new()
+
+
 # the same as a texture
 static func texture_file(path: String, role := "albedo") -> ImageTexture:
 	var img := image_file(path, role)
 	if img == null:
 		return null
+	var alone := DisplayServer.get_name() == "headless"
+	if alone:
+		_made_mx.lock()
 	var t := ImageTexture.create_from_image(img)
+	if alone:
+		_made_mx.unlock()
 	upload_throttle(img.get_data_size())
 	return t
 
@@ -303,6 +314,9 @@ static func mesh_bytes(arrays: Array) -> int:
 	return n
 
 
+const KWorkers := preload("res://krator/kworkers.gd")
+
+
 static func upload_throttle(bytes: int) -> void:
 	if bytes <= 0 or OS.get_thread_caller_id() == OS.get_main_thread_id() or DisplayServer.get_name() == "headless":
 		return
@@ -317,7 +331,7 @@ static func upload_throttle(bytes: int) -> void:
 	if not over:
 		return
 	var t0 := Time.get_ticks_msec()
-	while Engine.get_process_frames() == f and Time.get_ticks_msec() - t0 < UPLOAD_WAIT_MS:
+	while Engine.get_process_frames() == f and Time.get_ticks_msec() - t0 < UPLOAD_WAIT_MS and not KWorkers.hurried():
 		OS.delay_msec(1)
 
 

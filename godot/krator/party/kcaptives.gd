@@ -1111,7 +1111,7 @@ func _messenger(rec: Dictionary) -> Node3D:
 
 func _pay(rec: Dictionary, mess: Node3D) -> void:
 	var rs: Dictionary = rec["ransom"]
-	var to: Node3D = rs.get("to")
+	var to: Node3D = rs.get("to") if is_instance_valid(rs.get("to")) else null
 	if to == null or not is_instance_valid(to):
 		to = party.call("leader")
 	var inv: RefCounted = to.get("inv")
@@ -1129,8 +1129,8 @@ func _pay(rec: Dictionary, mess: Node3D) -> void:
 func _step_walkers(dt: float) -> void:
 	for w_v: Variant in walkers.duplicate():
 		var w: Dictionary = w_v
-		var m: Node3D = w["m"]
-		if not is_instance_valid(m):
+		var m: Node3D = w["m"] if is_instance_valid(w["m"]) else null      # (one freed cannot be put in a typed variable: the town's fight took him back)
+		if m == null:
 			walkers.erase(w)
 			continue
 		if float(w.get("wait", 0.0)) > 0.0:

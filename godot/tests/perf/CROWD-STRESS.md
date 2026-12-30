@@ -104,7 +104,9 @@ nothing is built when the switch is off.
 - **The pool's loop** is GDScript: about 10 microseconds a figure a frame on average. Past about 2,000
   people the far tier wants one `MultiMesh` with a baked vertex-animation texture, not a node a person.
 - **Spawning**: 100 to 200 ms a figure (the materials and the skin's hidden regions), so a thousand people take two to
-  three minutes to load. A host needs to spread it, or the figures need a shared material per outfit.
+  three minutes to load. A host needs to spread it, or the figures need a shared material per outfit. (2026-12-25: part of it
+  was looking a garment up by going through the whole kit for each one worn. By a table, `KChar.items_at`, a record takes 0.9 ms
+  instead of 44.8, in a container of four cores; the same 426 records come out. 180 of the Sanctum's residents take 7.3 s there.)
 - **Memory**: about 1.3 GB and 1.15 GB of video memory for a thousand figures (2.1 GB and 1.7 GB for two thousand).
 - A far mesh has no cloth solve, no garment push, no gaze, and no shadow (the pool casts none past 28 m anyway).
 

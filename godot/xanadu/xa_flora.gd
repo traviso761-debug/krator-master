@@ -70,6 +70,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 		return false
 	var h: Node3D = (get_script() as GDScript).new()
 	h.set("kit", kit)
+	h.set("maquis_on", maquis_on)
 	_lib_helper = h
 	_lib_task = WorkerThreadPool.add_task(func() -> void:
 		var t0 := Time.get_ticks_msec()
@@ -87,7 +88,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 			ck = KBC.key(["xa_flora library", h.call("_lib_dir"), KBC.dir_stat(h.call("_lib_dir")),
 				KBC.dir_stat("res://data/xanadu-sphere/biomes"), KBC.dir_stat("res://data/biome-testbed/opalvalley"),
 				KBC.dir_stat(repo_l + "/biomes/xanadu/tex"), KBC.dir_stat(repo_l + "/core/materials/library"),
-				KBC.env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]), KratorKmat.vram_mode()])
+				KBC.env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]), KratorKmat.vram_mode()], ["res://xanadu/xa_flora.gd"])
 			# (the KLPLANT swap's switches are not in the key: the swap runs after the cache, every launch, on what it holds)
 			hit = bool(h.call("_lib_from_cache", KBC.load_entry(LIB_CACHE, ck)))
 			if not hit:
@@ -152,7 +153,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					lp_st["cache_hits"] = int(KLPlantLibS.disk_stats["hits"]) - c0
 					h.set("lplant_stats", lp_st)
 			# Opal Valley's natives on KLPLANT (on by default; KRATOR_LPLANT_OPAL=0 keeps original, <species>,... swaps only those): baked here, adopted
-			# in _adopt_lib after the dresser. The mask is read on a hit too (_lib_from_cache), so loaded() holds either way
+			# in _finish_lib before the dresser, which passes them over. The mask is read on a hit too (_lib_from_cache), so loaded() holds either way
 			var lpop_env := OS.get_environment("KRATOR_LPLANT_OPAL").strip_edges()
 			if lpop_env != "0" and XaOpal.loaded() \
 					and not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("opal"):
@@ -162,6 +163,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					var op_t0 := Time.get_ticks_msec()
 					h.set("_opal_lp_baked", Swap.bake(op_job, 7))
 					h.set("_opal_lp_ms", Time.get_ticks_msec() - op_t0)
+			h.call("_finish_lib")
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	preload("res://krator/kworkers.gd").track(_lib_task, "xa_flora library read")
 	return true
@@ -347,6 +349,26 @@ func _prune_foreign_protos() -> void:
 			protos.erase(pkey)
 
 
+## THE LIBRARY'S LAST STEPS, ON ITS WORKER (2026-12-24): the maquis, Opal Valley's KLPLANT trees taken in and every part's material
+## dressed, all on the helper's own prototypes. On the main thread, in _adopt_lib, they held one frame 1.4 to 1.9 s
+func _finish_lib() -> void:
+	var KW: GDScript = preload("res://krator/kworkers.gd")
+	_lib_line = [lib_counts(protos), lib_signature(protos, by_species)]   # (the library as read or built, before these steps)
+	if maquis_on:
+		_add_maquis()
+	if not _opal_lp_baked.is_empty() and not KW.cancelled():
+		_opal_lp_st = Swap.adopt(protos, _opal_lp_baked, {"opal_dressed": true})
+	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
+	_dump_lib("adopted")
+	if OS.get_environment("KRATOR_XA_PASS") != "0" and not KW.cancelled():
+		_dress_lib()
+	_dump_lib("dressed")
+
+
+var _lib_line: Array = []           # [lib_counts, lib_signature] of the library as read or built
+var _opal_lp_st := {}
+
+
 ## the helper's read done: its prototypes are this node's, and the first lattice is asked for
 func _adopt_lib() -> void:
 	preload("res://krator/kworkers.gd").join(_lib_task, "xa_flora library read")
@@ -356,10 +378,11 @@ func _adopt_lib() -> void:
 	protos = _lib_helper.get("protos")
 	by_species = _lib_helper.get("by_species")
 	lib_cached = bool(_lib_helper.get("lib_cached"))
-	if lib_ok:
-		var lc := lib_counts(protos)
+	_lib_line = _lib_helper.get("_lib_line")
+	if lib_ok and not _lib_line.is_empty():
+		var lc: Vector3i = _lib_line[0]
 		print("xa_flora: the library %s in %d ms: %d prototypes, %d parts, %d vertices, signature %s" % ["read from the build cache" if lib_cached else "built",
-			lib_ms, lc.x, lc.y, lc.z, lib_signature(protos, by_species)])
+			lib_ms, lc.x, lc.y, lc.z, _lib_line[1]])
 	cypress_stats = _lib_helper.get("cypress_stats")
 	soft_stats = _lib_helper.get("soft_stats")
 	trumpet_stats = _lib_helper.get("trumpet_stats")
@@ -397,24 +420,18 @@ func _adopt_lib() -> void:
 			crown_stats.get("rods", 0), crown_stats["seated"], crown_stats.get("twigs", 0), crown_stats["meshes"], crown_stats["ms"]])
 	if not oriental_stats.is_empty():
 		print("xa_flora: built %d orientalist flora prototypes (%d species) in %d ms" % [oriental_stats["protos"], oriental_stats["species"], oriental_stats["ms"]])
-	var op_baked: Dictionary = _lib_helper.get("_opal_lp_baked")
+	var op_st: Dictionary = _lib_helper.get("_opal_lp_st")
 	var op_lp_ms := int(_lib_helper.get("_opal_lp_ms"))
+	dressed = _lib_helper.get("dressed")
 	_lib_helper.free()
-	if lib_ok and maquis_on:
-		_add_maquis()
 	_lib_helper = null
-	if lib_ok and not op_baked.is_empty():
-		var op_st: Dictionary = Swap.adopt(protos, op_baked, {"opal_dressed": true})
+	if lib_ok and not op_st.is_empty():
 		var op_far: Dictionary = op_st.get("far", {})
 		if not op_far.is_empty():
 			lplant_far.merge(op_far, true)
 		print("xa_flora: lplant opal: %d prototypes of %d species, %d triangles (old %d), in %d ms on worker, %d far impostors" % [op_st["protos"], op_st["species"], op_st["tris"], op_st["kit_tris"], op_lp_ms, op_far.size()])
-	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
-	_dump_lib("adopted")
 	if lib_ok and OS.get_environment("KRATOR_XA_PASS") != "0":
-		_dress_lib()
 		_ensure_dream_air()
-	_dump_lib("dressed")
 	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again (waited
 	# on before the library grows below: that lattice reads protos and by_species on its worker)
 	if _task != -1:
@@ -436,7 +453,7 @@ func _adopt_lib() -> void:
 			var oh_hit := false
 			if KBC.enabled():
 				ck_oh = KBC.key(["xa_oh protos", KBC.dir_stat("res://data/xanadu-sphere/biomes"), KBC.dir_stat(repo_oh + "/core/materials/library"),
-					KBC.args(), KratorKmat.vram_mode()])
+					KBC.args(), KratorKmat.vram_mode()], ["res://xanadu/xa_oh.gd", "res://xanadu/xa_flora.gd"])
 				var r: Resource = KBC.load_entry("xa_oh_protos", ck_oh)
 				var d: Dictionary = r.get_meta("d") if r != null and r.has_meta("d") else {}
 				if d.get("protos") is Dictionary and KBC.deps_ok(d.get("deps")) \
@@ -469,6 +486,7 @@ func _adopt_lib() -> void:
 					oh_lp_st = Swap.adopt(P, oh_baked, {"oh_dressed": true})
 					oh_lp_ms = Time.get_ticks_msec() - oh_t0
 			_oh_lib = {"protos": P, "by_species": B, "stats": st, "lplant_stats": oh_lp_st, "lplant_ms": oh_lp_ms}, true, "xa_flora: Oidong & High Rift")
+		preload("res://krator/kworkers.gd").track(_oh_task, "xa_flora Oidong library")
 	# KLPLANT TWIGS ON THE KITS' TREES (krator/lplant/README.md), off unless asked: KRATOR_LPLANT_GRAFT=<species>,... grows
 	# L-system twig sprays off those species' rod boughs, one more part a prototype (awaiting the owner's look, 2026-12-15)
 	var lp_sp := OS.get_environment("KRATOR_LPLANT_GRAFT").split(",", false)
@@ -3827,7 +3845,7 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	if base != "" and alpine > 0.35 and KRand.unit(KRand.cell(SEED + 931, int(floor(x / 4.0)), int(floor(z / 4.0)))) < smoothstep(0.35, 0.75, alpine):
 		return ""
 	if base != "" and ((cold_st > 0.3 and HOT_DRY.has(base)) or (float(Z.get("steppe", 0.0)) > 0.3 and VALE_ORNAMENT.has(base))):
-		return "agatepine" if (by_species.has("agatepine") and u2 < 0.25 * cold_st) else ""
+		return "agatepine" if (has_st and u2 < 0.25 * cold_st) else ""
 	# the stations' kin of the country's species: the floor's tall cousins, the cloud forest's (in the fog belt and the wettest
 	# cool air: Cfb, ~1,300 mm), the cloud cherry among them
 	if has_st and base != "":
@@ -4039,6 +4057,7 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 ## --flora-untiled: the Vale's one MultiMesh a prototype, for an A/B in the perf gate
 var UNTILED := OS.get_cmdline_user_args().has("--flora-untiled")
 var tile_pools := {}                # "pkey" (near) or "pkey@q" (far, quadrant q) -> Array of MultiMeshInstance3D (one a part)
+var plant_lod_bias := 1.0           # the scene's (xa_look.gd plant_lod_bias), set before setup()
 var tile_boxes := {}                # the same keys -> AABB of its instances (padded by the prototype's height)
 
 
@@ -4072,6 +4091,7 @@ func _tile_pool(tkey: String, pkey: String) -> Array:
 			mmi.multimesh = mm
 			mmi.material_override = pt["material"]
 			mmi.cast_shadow = dr[1]
+			mmi.lod_bias = plant_lod_bias
 			add_child(mmi)
 			nodes.append(mmi)
 			pi += 1
@@ -4662,7 +4682,7 @@ func _process_parts() -> void:
 ## Oidong's and the High Rift's library, built on its worker, joins the placer's: only here, with no lattice in flight (a
 ## lattice reads protos and by_species on its worker), and the lattice asked for again so it draws them
 func _merge_oh() -> void:
-	WorkerThreadPool.wait_for_task_completion(_oh_task)
+	preload("res://krator/kworkers.gd").join(_oh_task)
 	_oh_task = -1
 	if _oh_lib.is_empty():
 		return

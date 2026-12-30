@@ -228,3 +228,44 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 - **People outside the sim's loops** (Mav's C8, C9): the 44 named NPCs were never fed and the 20 canopy porters had
   no bed record, so "sharing a bed" and missed meals were people no rule reached. List every person the audit sees
   and the rule that feeds and beds each; a bed record needs a drawn bed (Lease IV's bunkhouse replaced six undrawn).
+
+## 12. A placed town's people on a mount that adds its parts over frames (2026-12-27, the merge of the open world's people)
+
+- **Start the people from the last part's arrival, not the build's end.** The sim lists the town's wall bodies when it
+  starts (`_tell_floors`); on a staged add most are not in the tree yet. `xa_erehwon_city_mount.gd` starts or wakes it in
+  `_mounted`, which both the staged and the at-once path end in.
+- **Clear the job before calling what may start another.** `_finish` ran `_mounted(nd, _job)` and then `_job = {}`: with the
+  sim started inside `_mounted`, that wiped the sim's own job. Take the job into a local, clear the field, then call.
+- **One owner for the wall cells.** The staged add's `_strip` splits the shape bodies itself; the at-once path needs
+  `_in_cells`. A town dropped half in goes through `KLetGo` too, once its parts not yet added are freed.
+- **"Take their file" can drop your lines.** Outside the conflict marks git had doubled three functions of `town_audit.gd`,
+  so the whole file was taken from the branch, but that lost this side's Sanctum adapter. List the lines only your side has
+  (`git diff HEAD <commit> -- <file>`, the `-` lines) before taking a file whole.
+- **A frame limit on a machine out of memory fails on any part.** The city's drop read 416 ms on one small lamp mesh with
+  under 1 GB free, 33 ms on the second drop of the same run, and passed on a re-run. Read which part it names, then re-run.
+- **A full card is slow for good, not only while it is over** (2026-12-28, 8 GB RTX 5060). With Erehwon City's sixty figures at
+  full size the open world used 7.5 GB by Godot's count: about 8 fps, still 8 with the figures hidden and then freed, 41 without
+  them ever loaded; at 7.38 GB and under it never happened. So "hide it and time again" clears the guilty part. Look at the bus:
+  `nvidia-smi dmon -s ut -d 5` (rxpci 0.3 GB/s as normal, up to 9 when textures spill) and Windows' counter
+  `\GPU Process Memory(*)\Shared Usage`. Filling memory with textures nothing draws proves nothing: they are pushed out free.
+- **Crowd figures are loaded through `glb_mips.gd` with a size cap** (`KCharFigure.LITE_TEX_PX`): mipmaps, 512 px, S3TC. 7.50 GB
+  down to 7.14, and 22 fps with the people, 42 without. A new crowd loader should ask the same way. `KRATOR_CROWD_PACK=0` turns
+  the packing off, to compare.
+- **What sixty people cost after the 12-28 fixes** (`HANDOFF-GEMINI-PERF-2026-12-28.md` sections 4, 5): 27-30 fps with, 41 without; 5.5 ms the sim's tick, the
+  rest 38 draws a person. The two bodies and their clothes take about 900 MB of system memory, which on a 15 GB machine pages.
+- **The first figure of each body pays for the body.** `KCharFigure`'s table of which clothes hide which skin had 4.4 million entries built on the
+  first use, 1.4-1.6 s a body. Build such a table with the mesh, packed, and warm a crowd with `KratorSimCrowd.prewarm(specs)` on a worker.
+
+## 13. Who a citizen is, and which figure is theirs (2026-12-28, the owner: "bodies must be stable between npcs")
+
+- **Never deal figures by distance rank.** Two people passing each other swap ranks, so they swap bodies. `KratorSimCrowd.deal(held, cands, slots)` lets a
+  person keep a figure while near; a free figure goes to the nearest without one, and a taken one moves only to somebody 12 m nearer.
+- **A figure is dressed as the person, not the person matched to a figure.** `stand_for(slots, look)` dresses one figure a frame at most (about 17 ms) and gives
+  back only the slots already dressed. `entry["who"]` says whom: a slot whose `who` is another id is not drawn, so tests and fights skip it.
+- **Everything about a person comes from `KPerson.of(town, citizen, parents, culture)`** (`krator/sim/town/kperson.gd`), seeded by `town:born`: name by the culture's
+  rules, sex, age, people, build, height, temper, traits, habit, stats. Nothing is saved, and asking in another order gives the same person. A town needs `"born"` on each
+  citizen, `person(ci)` and `_look_of(id)`.
+- **Citizens no longer carry `"name"`** unless they are heroes. Ask `sim.person(ci)["name"]`.
+- **Test it with a negative**: count how often dealing by rank would have swapped the same crowd (`tests/town_people_test.gd`). It shows nothing where everybody
+  stands still, so put the eye where people pass each other.
+- Not on the registry yet: Girder, Mav's Refuge, Skywatch, and the small sites (Oidong, Skyroost, Kyrene, the bands).

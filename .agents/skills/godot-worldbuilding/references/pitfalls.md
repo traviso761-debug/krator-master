@@ -697,3 +697,81 @@ Run and inspected on RTX shots (`tests/streets/lamp_glow_test.gd`, `tests/street
 - **A floor and a ceiling in one plane flicker**: the houses had 12,000 m2 of them. Set the two sheets 8 mm apart.
 - **A town with a climate needs a pin with that climate**: Solta makes salt by drying brine and its pin had 815 mm of rain a year. Read rain and distance to the shore at the pin, and let the test hold both.
 - **A barrier at a work box's edge must fade in**: a terrain edit that began at full height on its box's first row left a straight wall 1,900 m high and 120 km long. Check the step across the edges of every box an edit writes.
+
+## 65. Graphics Memory: Measure the Whole Scene (prop audit, `claude/prop-audit-2d5508`, 2026-12-24)
+- **A crash at load with `VkResult -2` is graphics memory running out**, even when it ends as a plain segfault. Find the step: read
+  `RenderingServer.get_rendering_device().get_memory_usage(RenderingDevice.MEMORY_TOTAL)` after each stage of the build. Oidong went from 316 MB to
+  7,248 MB in one, the monastery.
+- **Turn suspects off one at a time in the same session** (`KRATOR_GLB_MIPS=0`, `--no-monastery`). The last change made is often only the last straw: mipmaps
+  added a third, but the cause was 39 kits loaded for seven pieces.
+- **After a change that touches every texture, load the heaviest scene**, not only the pieces that changed.
+- **A probe script must quit itself when a load fails**, or it sits in a GPU lane until the watchdog ends it.
+
+## 66. First Use, Workers Paced by Frames & Tests That Hang on the Broadphase's Order (sweep 2026-12-25, merge-1205)
+- **A hitch as a place finishes is often a first use**: the first brazier's fire (145 ms), door leaf (35 ms) and hardware (44 ms) were read on the
+  main thread as they first drew. Time the first use alone in a small windowed script; if one costs more than a frame, read it ahead on the town's
+  worker (`KitDoors.warm`, `KitLighting.warm`, `KFirePicks.warm`): a budget a frame does not split a single first use.
+- **A worker that waits for the next frame must ask `KWorkers.hurried()`**: at quit, or while the main thread joins it, no frame comes
+  (`KratorCook.upload_throttle` held an exit past 20 s). Test: `tests/kworkers_quit_pace_test.gd`, in a window.
+- **A body moved by its position is blind for one physics step across a town** (2026-12-25; it sank `xs_north_shore_towns_walk_test`'s walkers
+  0.6 m through the ground). `add_child`, then `global_position`, or any teleport or rebase, reads to Godot Physics as a sweep: until the next step
+  the body looks for colliders in a box from the old place to the new, keeps the first 2048 shapes in it (`INTERSECTION_QUERY_MAX`) and drops the
+  rest, the ground's height map among them, silently. Rays still hit it. Which shapes drop goes by the broadphase's order, so one more box anywhere
+  moves the failures about, and the same tree repeats them exactly. Cured for every `CharacterBody3D` by the `KBodyJumps` autoload
+  (`krator/body_jumps.gd`; `tests/body_jumps_test.gd`; `KRATOR_BODY_JUMPS=0` brings the fault back). A body asked with `test_move` in the very step
+  it was moved in is not affected; it is the step after. When failures depend on body order, look for a query that hit its limit.
+- **A worker task is forgotten once joined, and its id then reads "not completed" for ever**: a loop on `is_task_completed` after someone else's join never
+  ends. Join tracked tasks with `KWorkers.join` alone, which remembers them (`tests/kworkers_twice_test.gd`). A scene added in a test's `_init` leaves
+  the tree after the autoloads, so `KRunGuard` drains its tasks first. A run that times out may have passed: read its output before its exit.
+- **A scene's opening hour can fall in the Giant's daily eclipse**: the sun is hidden for up to two hours of mid-morning, at an hour that shifts with the
+  site and the day (about 9:30 round the Bowl; 8:45 to 10:45 at px 922,1595 on day 12). Before setting an hour, read `sky_state(site, hour, day)["eclipse"]`
+  (`krator/sky_model.gd`). `_apply_cli_view_or_batch` takes its yaw in degrees (PI faces a wall). Look at an entry's card picture: it is what a player sees first.
+- **`KratorMinimap.clear()` drops the relief, zoom and pan with the records**: to relabel a map use `xa_map_pins.gd` `_clear_labels`.
+- **A shader's `light()` runs once a light and must add** (`DIFFUSE_LIGHT +=`): `realistic_tree.gdshader` assigned, so the last light replaced the rest:
+  square patches beside lamps, and a light of energy 0 wiped the sun off every leaf. A floor under `ATTENUATION`, or a term without it, is for
+  directional lights only. Test: `tests/lplant/tree_light_shots.gd`.
+- **From the south-east basins (2026-12-26 merge; the whole list is in `openworld/se-basins/PLAN.md`)**:
+  - Key a lake's sheet by its tile and its level, not by a part of its id: a three-part key drew one 15 x 74 km sheet 1 km up. A lake stands no higher
+    than its lowest outlet, and one whose ground a landform has dug away is dry.
+  - Cut a page's landform into drawn ground as depths under the drawn ground, not at the page's own heights: those raise a box where the ground is
+    lower and lose a wall where it falls away.
+  - A builder that reads its page's sky, clock or frame has none in the open world: fog decks drew full day at night, haze glowed white, caravans stood
+    kilometres up. The region sets daylight, sun and haze each frame, and moves each spawner's rig by its parent transform once.
+  - `godot/data` has a `.gdignore`: `load()` finds no importer there, so read a texture from its file.
+  - A shot after a long jump waits for the ground at its spot, then reads heights: before that `height_at` gives the coarse far value.
+- **A test without its arguments fails like a broken world**: the `xanadu_*` tests want `'--' --drawn` (see each header). PowerShell drops a bare
+  `--` in `& godot ... -- --drawn`; quote it, or use Start-Process with a list.
+- **Picture a scene's first view on a real card after merging any change to the look tiers**, beside the published build. The feature-gap branch turned
+  SDFGI on for discrete GPUs, "not judged on a GPU"; every headless test passed and Oidong opened on black (SDFGI takes the sky ambient's place).
+- **The world's build cache is keyed by every script's text**: an edit to any `.gd` between two timed launches makes the second a cold one (90 s becomes
+  200 s). Time a launch on a tree nothing has touched since the last one, and with no other region loading: at 0.05 GB of free RAM the freezes are paging.
+
+## 67. A Ray's Exclude List, Work Keyed Per Vertex & Two Branches That Both Own the Screen (sweep 2026-12-28, merge-1205: city people, Theodiga)
+
+- **A ray query's `exclude` list costs by its length, on every ray.** 6,493 bodies made one downward ray 0.24 ms, 14 ms a frame for
+  sixty people; the ray itself is 0.005 ms. Give what the ray should see its own collision layer, or cast with no list and cast again past a
+  body you did not want (`xa_placed_erehwon_sim.gd` `_stand_y`). Prove the heights equal over thousands of places before dropping the list.
+- **Time one call by hand in the real scene** (4,000 calls in a loop, divided) before explaining a slow frame from reading the code: the
+  first two explanations of the city's frame were wrong, and one timing had a one-time setup inside it.
+- **A worker read belongs to no exclusive queue.** Reading the crowd's clothes inside the city's turn (`is_busy()`) held up every town near by.
+  Give it its own task; only the step that needs the result waits for it, and that step must run from a tick that is called while others are busy.
+- **`mesh_lod_threshold` counts drawn pixels**: multiply it by the 3D scale, or a lower resolution coarsens the meshes too.
+- **Fewer triangles is not a faster frame until triangles are the limit**: 12 to 14 % fewer in Theodiga's far houses showed nothing. Find the limit
+  first (`xanadu_open_perf.gd --ablate`: `up:`, `lodpx:`, `sunshadows`). Interleave the variants in one run: the laptop card drifts
+  4 to 7 ms with heat.
+- **Two branches that both set the anti-aliasing merge without a conflict and then disagree.** One wrote `aa`, the other `aa_mode`, and the
+  second wins in `apply_aa`. After merging anything that touches the look, list who writes each key. A host's own default goes in
+  `host_auto` and gives way to a player's saved choice (`player_view`); `look_gap_test.gd` 5b holds both.
+- **After merging new `class_name` scripts, import before testing**: "Identifier not declared" in every file that names them is the stale class cache.
+- **A submodule pointer can name commits that exist on one computer only.** Before pushing main, check that the pointer is on the submodule's
+  remote (`git -C <submodule> branch -r --contains <sha>`), and push the submodule first.
+- **The card's memory is a cliff, not a slope.** On the 8 GB laptop card Erehwon City drew 28.9 fps at 7,248 MB (Godot's count) and 5.6 at 7,388.
+  FSR 2 alone was the 140 MB. When a frame is suddenly five times slower with the same draws, read `RENDER_VIDEO_MEM_USED` before anything else, and
+  time a new screen effect in the fullest place, not the one it was made for (`tests/perf/city_people_probe.gd`).
+- **A controller that waits for a number of frames never acts when frames are scarce.** `KratorDynRes` wanted 8 frames in half a second, so below
+  16 fps it did nothing. Let a full window of time count as well as a full count.
+- **`ImporterMesh.get_surface_lod_size()` is in world metres**, not a share of the mesh. A threshold of 0.035 refused every LOD: a third of the draws, twice
+  the triangles, and slower (Gemini, `RESULT-GEMINI-PERF.md` section 4).
+- **More workers than cores is slower**: 32 GDScript workers on 16 threads doubled the ground's build time. So does an empty `[]` made on every lookup.
+- **A cache must be computed from what it stores.** Values worked out in 64-bit floats cold and from stored float32 warm differ by one step, and
+  everything keyed on them misses. Derive the cold values from the float32 array too.

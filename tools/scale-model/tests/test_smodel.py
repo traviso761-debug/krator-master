@@ -889,11 +889,11 @@ check('%d unique pins across the 10 stages; the duplicates on the ids Gemini\'s 
 check('the Twins dropped in SETT_DROPPED 5.1e33 and gone from defSetts and every add batch (edit 28)',
       'sthetwins01' not in by_id_21 and "'5.1e33':[\"sthetwins01\"]" in s_src
       and s_src.count('"sthetwins01"') == 1)
-check('the two salt works landed in the reserved batch 5.1e10 as outposts on their own ground (edit 31)',
+check('the two salt works landed in the reserved batch 5.1e10 as outposts on their own ground (edit 31; Solta moved by edit 58)',
       "'5.1e10':" in s_src
       and all(by_id_21[i]['type'] == 'outpost' for i in ('svhmyhf33w', 's0zgu7u6yb'))
       and (by_id_21['svhmyhf33w']['px'], by_id_21['svhmyhf33w']['py']) == (1080, 1428)
-      and (by_id_21['s0zgu7u6yb']['px'], by_id_21['s0zgu7u6yb']['py']) == (1169, 1150))
+      and (by_id_21['s0zgu7u6yb']['px'], by_id_21['s0zgu7u6yb']['py']) == (1168, 1124))
 check('Bab al-Hawa on the Godsgate thalweg at 1027,1258 and Esper named (edits 29 and 31)',
       (by_id_21['sbabalhawa01']['px'], by_id_21['sbabalhawa01']['py']) == (1027, 1258)
       and by_id_21['sq11desertw7']['name'] == 'Esper')
@@ -1655,6 +1655,32 @@ if "'5.1e57':" in s_src:
     for _c57, _old57 in zip(E557.CAMPS, ((1385, 1110), (1106, 1442), (1290, 898))):
         check('5.1e57 negative: %s on its old spot %d,%d fails' % ((_c57[1],) + _old57),
               bool(E557.E55.faults(_c57[:3] + _old57 + _c57[5:], _pr57)))
+# ---- 48. 5.1 edit 58 (records): Solta's pin moved to the lake's north side, where the game stands the town (the owner, 2026-12-24).
+#          The negatives put it back on the old pin, on the lake, and leave one copy of the record behind.
+if "'5.1e58':" in s_src:
+    import edit_558_solta_pin as E558   # noqa: E402
+    _pr58 = E558.E55.probe.Probe(D)
+
+    def _copies58(src_):
+        out_, j_ = [], 0
+        while '"id": "%s"' % E558.ID in src_[j_:]:
+            a_ = src_.rindex('{', 0, src_.index('"id": "%s"' % E558.ID, j_))
+            r_, j_ = _json.JSONDecoder().raw_decode(src_, a_)
+            out_.append(r_)
+        return out_
+
+    def _same58(src_):
+        c_ = _copies58(src_)
+        return len(c_) == 3 and all(r_ == c_[0] and (r_['px'], r_['py']) == E558.NEW and r_['notes'] == E558.NOTES for r_ in c_)
+
+    _mv58 = _json.JSONDecoder().raw_decode(s_src, s_src.index("'5.1e58':") + len("'5.1e58':"))[0]
+    check('5.1e58 Solta stands at %d,%d, the same record in defSetts, SETT_ADDED and SETT_MOVED' % E558.NEW,
+          _same58(s_src) and [r_['id'] for r_ in _mv58] == [E558.ID] and s_src.index('const SETT_MOVED=') < s_src.index("'5.1e58':"))
+    check('5.1e58 negative: a copy left on the old pin fails', not _same58(s_src.replace('"px": 1168, "py": 1124', '"px": 1169, "py": 1150', 1)))
+    check('5.1e58 the pin is dry, at its recorded height, clear of other pins, in Jabal Shiekdom and north of the lake',
+          not E558.faults(E558.NEW, _pr58))
+    check('5.1e58 negative: the old pin, south of the lake, fails', 'not north of the lake' in E558.faults(E558.OLD, _pr58))
+    check('5.1e58 negative: a pin in the lake fails', 'in the water' in E558.faults((1168, 1142), _pr58))
 print('%d checks passed' % ok)
 
 

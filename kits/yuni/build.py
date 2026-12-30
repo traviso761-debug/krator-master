@@ -127,7 +127,7 @@ if __name__ == '__main__' and '--frontier' in sys.argv:
                 fh.write(prev_mf)
     sys.exit(0)
 
-# THE SITES (openworld/PLAN-YUNI-SITES.md 4.1 and 4.2; Travis, 2026-12-15: "build Ranger HQ and Lasso"): python3 build.py --sites
+# THE SITES (openworld/PLAN-YUNI-SITES.md 4.1 and 4.2; Travis, 2026-12-15: "build Ranger HQ and Lasso"); S2 and S3, 2026-12-21: Upsprings, Downback, Spindle Fan (3.2, 3.3, 5.1); S4 to S6: Darling, Ostrukh, Sista Riba, Bissa, Pit-Head 04): python3 build.py --sites
 # writes dist/yuni-sites.html: the sites' records (extra/59s, YSITES, [G data]) drawn through Yuni's engine with the kit's pieces
 # and the sites' own (extra/59t), the sites' pieces in the rows (extra/69 marks the town's as the town's), each site laid out
 # whole below them (extra/71) with its views (extra/90). No other page loads these files.
@@ -137,7 +137,7 @@ SITES_FILES = {f: os.path.join(HERE, 'extra', f) for f in ('59s-yu-sites-record.
 # the interiors (Travis, 2026-12-15: "build interiors"): every 59v building's rooms planned and furnished by 66 (YSF) on the
 # catalog and the interiors core, bundled as 65z as the frontier page does; 'arms' for the racks the barracks, the duty room and
 # the armouries need, 'geomancer' for the Geomancers' rooms at Lasso
-SITES_FURN_CULTURES = FRONTIER_FURN_CULTURES + ['arms', 'geomancer']
+SITES_FURN_CULTURES = FRONTIER_FURN_CULTURES + ['arms', 'geomancer', 'eastabyss']   # eastabyss: Downback's Tabisti houses (the 'tabisti' chain)
 
 
 def sites_bundles():
@@ -149,7 +149,7 @@ def sites_bundles():
 SITES_CONFIG = dict(CONFIG, YS_BUILD='yuni-sites', YS_LIM=120, YS_FAM_ORDER=['prop', 'civic', 'house'],
                     YS_FAM_NAME={'prop': "The sites' pieces: walls, towers, gates, yards", 'civic': "The Rangers' hall",
                                  'house': "The sites' buildings, with their rooms", 'furn': "The Order's furniture (FURN)"})
-SITES_HEAD = dict(HEAD, **{'__TITLE__': 'Yuni — Ranger HQ and Lasso (site plans)', '__LOADING__': 'Laying out Ranger HQ and Lasso…'})
+SITES_HEAD = dict(HEAD, **{'__TITLE__': 'Yuni — site plans (all ten planned Yuni sites)', '__LOADING__': 'Laying out the Yuni sites…'})
 
 if __name__ == '__main__' and '--sites' in sys.argv:
     mf = os.path.join(HERE, 'build-manifest.json')

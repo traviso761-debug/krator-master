@@ -74,6 +74,8 @@ func setup(p_preset: Dictionary, p_ground: Callable) -> void:
 	inv.athletics = athletics
 	fig = PlayerAvatar.spawn_figure_from_preset(preset, false, true)
 	if fig != null:
+		fig.cloth_steps = 2                  # (real time down to 30 frames a second; under it the cloth slows, the frame does not)
+	if fig != null:
 		fig.name = "Figure"
 		# step() poses the figure, so its own _process stays off. Godot turns processing back on at _ready for a script
 		# that overrides _process: set_process(false) before add_child alone left every member's figure posed twice a

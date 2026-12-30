@@ -164,13 +164,14 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 		st["hollow_lots"] = int(st.get("hollow_lots", 0)) + int(st_ll.get("hollow_lots", 0))
 		st["furniture_pieces"] = int(st.get("furniture_pieces", 0)) + int(st_ll.get("furniture_pieces", 0))
 		st["podium_colliders"] = _build_temple_podium_colliders(ll_holder, lll)
-	city.chunk_m = 0.0
+	city.chunk_m = 512.0
 	var g_rep := _build_garden_tiles(parent, gl, city, h_fn)
 	st["garden_lots_placed"] = int(g_rep.get("standing_lots", 0))
 	st["garden_massing_lots"] = int(g_rep.get("massing_lots", 0))
 	st["lots_placed"] = int(st.get("lots_placed", 0)) + int(st["garden_lots_placed"])
 	st["massing_lots"] = int(st.get("massing_lots", 0)) + int(st["garden_massing_lots"])
 
+	city.chunk_m = 0.0
 	var blots := boat_lots()
 	if not blots.is_empty():
 		var br := city.build_plan({"lots": blots}, {})

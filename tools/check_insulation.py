@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fail if Krator's core reaches into the hosting layer or the World Menagerie.
 
-The dependency runs one way: host/ reads Krator's built pages and the Menagerie's files; nothing a world is
-built from may name host/, the synced Menagerie copy, or the WorldMenagerie checkout. Checks the sources
+The dependency runs one way: host/ reads Krator's built pages; nothing a world is built from may name host/ or
+the World Menagerie, which is a separate site in a separate repository. Checks the sources
 (src/, targets/, build.py, verify.py) of every build, and core/.
 
 Usage:  python3 tools/check_insulation.py

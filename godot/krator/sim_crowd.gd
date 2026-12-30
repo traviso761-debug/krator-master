@@ -49,6 +49,7 @@ const TALK_STEP_CLIPS := [
 static var _peoples_by_id: Dictionary = {}
 static var _activities_table: Dictionary = {}
 static var _body_templates: Dictionary = {} # body_id -> Dictionary
+static var _shared_mx := Mutex.new()       # the three above, filled by a worker too (prewarm). Never held while a body is read
 
 var mode := "skywatch"                      # "skywatch" | "oidong"
 var external_sim_driven: bool = false
@@ -73,6 +74,7 @@ var _far_poses := {}                        # "body|clip|phase" -> {holder, sk, 
 ## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
 ## (the goods a carrier walks with: Esper's bag, es_sim_layer.gd)
 var carry_props: bool = false
+var light_layers: int = 1                  # the light layers the figures are drawn on (KCharFigure.render_layers), set before they are spawned: a host whose lamps reach only some gives them its own
 var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
 var _far_spent_us: int = 0
 var _far_frame: int = 0
@@ -120,6 +122,21 @@ static func make_oidong(p_stream: KratorWorldStream, immediate: bool = false) ->
 
 static func has_character_pieces() -> bool:
 	return DirAccess.dir_exists_absolute(CHAR_DIR + "/pieces/mpfb_male") and DirAccess.dir_exists_absolute(CHAR_DIR + "/pieces/mpfb_female")
+
+
+## whether the clothes of one tier of a people are on this machine: the pieces are baked where they are wanted, and a body asked to wear what is not
+## there ends in a script error. A town that draws its people's walks of life by lot asks here first (sanctum/sn_sim_layer.gd `worn_tier`)
+static func has_tier_pieces(people_id: String, tier_id: String, body_id: String) -> bool:
+	_ensure_peoples()
+	var outs: Dictionary = (_peoples_by_id.get(people_id, {}) as Dictionary).get("outfits", {})
+	var o: Variant = (outs.get(body_id.trim_prefix("mpfb_"), {}) as Dictionary).get(tier_id)
+	if not o is Dictionary:
+		return false
+	for slot: String in ["head", "torso", "gloves", "legs", "feet", "back"]:
+		var id: Variant = (o as Dictionary).get(slot)
+		if id != null and not FileAccess.file_exists("%s/pieces/%s/%s.glb" % [CHAR_DIR, body_id, id]):
+			return false
+	return true
 
 
 # ---------------------------------------------------------------------------
@@ -190,6 +207,184 @@ func _process(dt: float) -> void:
 	var rt := _read_host_rate(host) if host != null else current_rate
 	var cam_pos := _read_cam_pos(host)
 	step_crowd(dt, hr, rt, cam_pos)
+
+
+## WHO EACH FIGURE OF A POOL STANDS FOR (2026-12-28). A town has more people than figures, and gives the figures to those near the
+## eye. The nearest used to get figure 0, the next figure 1, each refresh anew, and each figure wore its own clothes whoever it stood
+## for: when one walked past another the two changed bodies. Now
+##   deal(held, cands, slots)  whoever has a figure keeps it for as long as he is among `cands` ([[distance, id]...], nearest first); a free
+##                             one goes to the nearest without; with none free, one nearer by DEAL_M than the farthest who has one takes that
+##   stand_for(slots, look)    each figure dressed as the person it was given to (`look` (id) -> a spec, krator/sim/town/kperson.gd;
+##                             {} leaves the figure as it is). Those not dressed yet are left out of what it returns, for step_external_pool
+const DEAL_M := 12.0
+func deal(held: Dictionary, cands: Array, slots: Array) -> Dictionary:
+	var dist := {}
+	for q: Array in cands:
+		dist[str(q[1])] = float(q[0])
+	var out := {}
+	var has := {}
+	var free: Array = []
+	for s: int in slots:
+		var id := str(held.get(s, ""))
+		if id != "" and dist.has(id) and not has.has(id):
+			out[s] = id
+			has[id] = true
+		else:
+			free.append(s)
+	var far: Array = []                  # those who have one, the farthest last; made when the free ones are gone
+	for q: Array in cands:
+		var id := str(q[1])
+		if has.has(id):
+			continue
+		var s := -1
+		if not free.is_empty():
+			s = _figure_for(id, free)
+			free.erase(s)
+		else:
+			if far.is_empty():
+				for t: int in out:
+					if not _busy_figure(t):
+						far.append([dist[out[t]], t])
+				far.sort()
+			if far.is_empty() or float((far[-1] as Array)[0]) < float(q[0]) + DEAL_M:
+				break
+			s = int((far.pop_back() as Array)[1])
+			has.erase(out[s])
+		out[s] = id
+		has[id] = true
+	return out
+
+
+## the free figure still dressed as this person, else the one longest without anybody
+func _figure_for(id: String, free: Array) -> int:
+	var best := int(free[0])
+	var top := INF
+	for s: int in free:
+		if s >= npcs.size():
+			continue
+		if str(npcs[s].get("who", "")) == id:
+			return s
+		var t := float(npcs[s].get("who_at", -1.0))
+		if t < top:
+			top = t
+			best = s
+	return best
+
+
+func _busy_figure(s: int) -> bool:
+	return s < npcs.size() and (bool(npcs[s].get("talking", false)) or bool(npcs[s].get("fight", false)))
+
+
+var _wear_task := -1            # reads the clothes of those waiting (prewarm, on a worker)
+var _wear_read := {}            # id -> true: read
+var dressed_n := 0              # figures dressed as somebody so far (a test reads it)
+func stand_for(slots: Dictionary, look: Callable, most := 1) -> Dictionary:
+	var out := {}
+	var wait: Array = []
+	for s: int in slots:
+		if s >= npcs.size():
+			continue
+		var id := str(slots[s])
+		if str(npcs[s].get("who", "")) == id or bool(npcs[s].get("fight", false)):
+			out[s] = id
+			npcs[s]["who_at"] = _sim_clock_sec
+		else:
+			wait.append(s)
+	if _wear_task >= 0:
+		if not KWorkers.pump(_wear_task):
+			return out
+		KWorkers.join(_wear_task)
+		_wear_task = -1
+	if wait.is_empty():
+		_wear_read.clear()
+		return out
+	var here := DisplayServer.get_name() == "headless"     # (no worker makes a mesh there)
+	var to_read: Array = []
+	for s: int in wait:
+		var id := str(slots[s])
+		var spec: Dictionary = look.call(id)
+		if spec.is_empty():
+			npcs[s]["who"] = id
+			out[s] = id
+		elif here or _wear_read.has(id):
+			if most > 0:
+				most -= 1
+				dress_as(s, id, spec)
+				out[s] = id
+		else:
+			_wear_read[id] = true
+			to_read.append(spec)
+	if not to_read.is_empty():
+		_wear_task = KWorkers.track(WorkerThreadPool.add_task(prewarm.bind(to_read), false, "clothes of those near"), "clothes of those near")
+	return out
+
+
+## figure `s` made to look like one person, on the figure's own bones when the body is the same
+func dress_as(s: int, id: String, spec: Dictionary) -> void:
+	var e: Dictionary = npcs[s]
+	var fig: Variant = e["fig"]
+	if not (fig is KCharFigure):
+		e["who"] = id
+		return
+	# its stand-ins off and gone: they are the last one's clothes
+	if bool(e.get("far_on", false)):
+		_far_swap(e, fig, 0.0, true)
+	if bool(e.get("mid_on", false)):
+		KCharMid.swap(fig, false)
+		e["mid_on"] = false
+	var far := e.get("far_mesh") as MeshInstance3D
+	if far != null:
+		far.get_parent().remove_child(far)
+		far.queue_free()
+	for k: String in ["far_mesh", "far_hid", "far_none", "seat_k", "last_snap_xz", "last_snap_y", "far_yaw"]:
+		e.erase(k)
+	var body := _body_of(spec, s)
+	if body != str(e["body"]):
+		var holder := e["actor"] as Node3D
+		holder.remove_child(fig)
+		(fig as Node).queue_free()
+		fig = create_cached_figure(body)
+		if light_layers != 1:
+			(fig as KCharFigure).render_layers = light_layers
+		holder.add_child(fig)
+		(fig as Node).set_process(false)
+		e["fig"] = fig
+		e["body"] = body
+		e["carry_shown"] = ""
+		e.erase("carry_base")
+	var kfig := fig as KCharFigure
+	var rec := _record_of(spec, s, kfig.kit)
+	kfig.apply(rec)
+	kfig.drop_unworn()
+	kfig.set_process(false)
+	var sd := int(spec.get("seed", 0))
+	var P: Dictionary = _peoples_by_id.get(str(spec.get("people", "")), {})
+	var tier := str(spec.get("tier", ""))
+	var tier_s := String((P.get("tier_labels", {}) as Dictionary).get(tier, tier.replace("_", " ").capitalize()))
+	e["who"] = id
+	e["who_at"] = _sim_clock_sec
+	e["people"] = str(spec.get("people", ""))
+	e["tier"] = tier
+	e["seed"] = sd
+	e["age"] = rec.get("age")
+	e["label"] = tier_s
+	e["tier_label"] = "%s %s" % [String(P.get("name", "")), tier_s] if String(P.get("name", "")) != "" else tier_s
+	e["talk_name"] = str(spec.get("talk_name", tier_s))
+	e["talk_role"] = tier_s
+	e["cadence_jitter"] = 0.92 + 0.16 * fmod(float(sd) * 0.271, 1.0)
+	(e["actor"] as Node3D).set_meta("krator_piece_record", {"id": (e["actor"] as Node3D).name, "name": str(e["talk_name"]), "key": tier, "family": String(P.get("name", "")),
+		"culture": e["people"]})
+	kfig.play(_resolve_anim(kfig, "idle"))            # (never a frame with its arms out)
+	e["playing_clip"] = "idle"
+	kfig.cloth = false
+	kfig._process(0.12 + fmod(float(sd) * 0.09, 0.55))
+	dressed_n += 1
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _wear_task >= 0:
+		KWorkers.join(_wear_task)
+		_wear_task = -1
 
 
 func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) -> void:
@@ -306,7 +501,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		if actor.rotation.y != yaw_now:
 			actor.rotation.y = yaw_now
 		if fig is KCharFigure or fig.has_method("set_shadow_casting"):
-			fig.set_shadow_casting(cam_dist <= 28.0)
+			fig.set_shadow_casting(cam_dist <= float(e.get("shadow_m", 28.0)))      # (an entry's own "shadow_m": 0 where the host casts its shadow for it)
 		if moved_far:
 			actor.force_update_transform()
 			var hb_n := actor.get_node_or_null("TalkHitbox") as Node3D
@@ -369,7 +564,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		elif in_front and cam_dist < 18.0:
 			fig.cloth = false
 			ik_left -= 1
-			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), ik_left >= 0)
+			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), ik_left >= 0 or bool(e.get("near_pose", false)))      # (an entry's own "near_pose": the host has laid its hands on something)
 		elif in_front and cam_dist < 38.0:
 			fig.cloth = false
 			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), false)
@@ -1179,11 +1374,18 @@ static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 # Fast Cached KCharFigure Spawner (Zero-Lag Shared Kit + AnimationLibrary)
 # ---------------------------------------------------------------------------
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const KCharNativeKits = preload("res://krator/character/kchar_native_kits.gd")
 const KCharFar = preload("res://krator/character/kchar_far.gd")
 const KCharMid = preload("res://krator/character/kchar_mid.gd")
 
 static func _ensure_peoples() -> void:
+	_shared_mx.lock()
+	_read_peoples()
+	_shared_mx.unlock()
+
+
+static func _read_peoples() -> void:
 	if _activities_table.is_empty():
 		var apath := CHAR_DIR + "/activities.json"
 		if FileAccess.file_exists(apath):
@@ -1203,9 +1405,74 @@ static func _ensure_peoples() -> void:
 
 
 static func _get_body_template(body_id: String) -> Dictionary:
-	if _body_templates.has(body_id):
-		return _body_templates[body_id]
+	_shared_mx.lock()
+	var have: Variant = _body_templates.get(body_id)
+	_shared_mx.unlock()
+	if have != null:
+		return have
+	var tpl := _read_body_template(body_id)
+	KChar.items_in(tpl["kit"], "hair")       # (its wardrobe's index, made before anyone shares it)
+	_shared_mx.lock()
+	if not _body_templates.has(body_id):
+		_body_templates[body_id] = tpl
+	tpl = _body_templates[body_id]
+	_shared_mx.unlock()
+	return tpl
 
+
+## what the people of `specs` will need, read and built ahead: each body, and every piece they wear (KCharFigure's crowd cache).
+## For a worker, before the crowd is added: the pieces of Erehwon City's sixty held the main thread 2.6 s and their two bodies 5 s
+## (2026-12-28). A piece not made here is made when its figure is, as before. Headless makes nothing (the dummy renderer takes no
+## lock: krator/kworkers.gd), unless `force` (a test, with nothing else running)
+static func prewarm(specs: Array, force := false) -> void:
+	if not has_character_pieces() or (DisplayServer.get_name() == "headless" and not force):
+		return
+	_ensure_peoples()
+	var done := {}
+	for i in specs.size():
+		if KWorkers.hurried() and not force:
+			return
+		var spec: Dictionary = specs[i]
+		if spec.has("hero_glb") or str(spec.get("tier", "")) == "phil":
+			continue
+		var kit: Dictionary = _get_body_template(_body_of(spec, i))["kit"]
+		var rec := _record_of(spec, i, kit)
+		var kid_w := PackedFloat64Array() if KChar.youth(rec, kit).is_empty() else KChar.small_child_weights(kit)
+		for part: Dictionary in KChar.parts(rec, kit):
+			var glb := "%s/pieces/%s.glb" % [CHAR_DIR, part["key"]]
+			var gk := glb + ("" if kid_w.is_empty() else "#kid")
+			if not done.has(gk) and not (KWorkers.hurried() and not force):
+				done[gk] = true
+				KCharFigure._build(glb, true, kid_w)
+
+
+## the body and the record of spec number `n` of a crowd, as _instantiate_npc dresses it
+static func _body_of(spec: Dictionary, n: int) -> String:
+	return resolve_tier_body(String(spec.get("people", "jimjam")), String(spec.get("tier", "")), String(spec.get("body", BODIES[n % 2])))
+
+
+static func _record_of(spec: Dictionary, n: int, kit: Dictionary) -> Dictionary:
+	var sd := int(spec.get("seed", 100 + n * 37))
+	var people_id := String(spec.get("people", "jimjam"))
+	var rec: Dictionary
+	# a spec with an age under grown (KChar.ADULT) is a child of its people (KChar.child, CHILDREN.md); its tier is ignored
+	if spec.get("age") != null and float(spec["age"]) < KChar.ADULT:
+		rec = build_child_record(sd, kit, people_id, float(spec["age"]))
+	else:
+		rec = build_cultural_record(sd, kit, people_id, String(spec.get("tier", "")), spec.get("region", null))
+	if spec.has("years") and spec.get("age") == null:          # one person's own (krator/sim/town/kperson.gd): his height, his years in face and hair
+		rec["scale"] = float(rec.get("scale", 1.0) if rec.get("scale") != null else 1.0) * float(spec.get("tall", 1.0))
+		var yr := float(spec["years"])
+		if not (rec.get("morph") is Dictionary):
+			rec["morph"] = {}
+		(rec["morph"] as Dictionary)["age"] = snappedf(clampf(remap(yr, 20.0, 82.0, KChar.AGE[0], KChar.AGE[1]), KChar.AGE[0], KChar.AGE[1]), 0.01)
+		if yr > 45.0 and rec.get("hair_color") != null:
+			rec["hair_color"] = KChar._mix(String(rec["hair_color"]), "#b8b4ae", clampf((yr - 45.0) / 25.0, 0.0, 1.0) * (0.6 + 0.4 * fmod(float(sd) * 0.137, 1.0)))
+	_prune_unbaked_pieces(kit, CHAR_DIR, rec)
+	return rec
+
+
+static func _read_body_template(body_id: String) -> Dictionary:
 	var skel: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [CHAR_DIR, body_id]))
 	var kit: Dictionary = KCharNativeKits.merge_kit(CHAR_DIR, body_id, JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [CHAR_DIR, body_id])))
 	var bone_set := {}
@@ -1300,7 +1567,6 @@ static func _get_body_template(body_id: String) -> Dictionary:
 		"posture_clips": posture_clips_map,
 		"morph0": morph0,
 	}
-	_body_templates[body_id] = tpl
 	return tpl
 
 
@@ -1400,8 +1666,8 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 			var want = outfit.get(slot)
 			var valid := false
 			if want != null:
-				for it in kit["items"]:
-					if it["id"] == want and it["slot"] == slot and KChar.fits(it, rec, kit):
+				for it in KChar.items_of(kit, want, slot):
+					if KChar.fits(it, rec, kit):
 						valid = true
 						break
 			rec["armour"][slot] = want if valid else null
@@ -1420,8 +1686,8 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 					var valid_hairs: Array = []
 					for st_id_v: Variant in (st_list as Array):
 						var st_id := String(st_id_v)
-						for it_h in kit["items"]:
-							if it_h["id"] == st_id and it_h["slot"] == "hair" and KChar.fits(it_h, rec, kit):
+						for it_h in KChar.items_of(kit, st_id, "hair"):
+							if KChar.fits(it_h, rec, kit):
 								valid_hairs.append(st_id)
 								break
 					if not valid_hairs.is_empty():
@@ -1654,9 +1920,7 @@ func _spawn_next_batch(max_count: int) -> void:
 		spawned += 1
 
 
-static func _prune_unbaked_pieces(kfig: KCharFigure, rec: Dictionary) -> void:
-	var kit: Dictionary = kfig.kit
-	var base_dir: String = kfig.dir
+static func _prune_unbaked_pieces(kit: Dictionary, base_dir: String, rec: Dictionary) -> void:
 	for sl: String in KChar.SLOTS:
 		var it: Variant = KChar.item(rec, kit, sl)
 		if it is Dictionary:
@@ -1685,7 +1949,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 	var sd := int(spec.get("seed", 100 + npcs.size() * 37))
 	var people_id := String(spec.get("people", "jimjam"))
 	var tier_id := String(spec.get("tier", ""))
-	var body_id := resolve_tier_body(people_id, tier_id, String(spec.get("body", BODIES[npcs.size() % 2])))
+	var body_id := _body_of(spec, npcs.size())
 
 	var holder := Node3D.new()
 	holder.name = String(spec.get("id", "NPC_%02d" % npcs.size())).validate_node_name()
@@ -1703,14 +1967,11 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		fig.set_process(false)
 	else:
 		var kfig := create_cached_figure(body_id)
+		if light_layers != 1:
+			kfig.render_layers = light_layers
 		holder.add_child(kfig)
 		kfig.set_process(false)
-		# a spec with an age under grown (KChar.ADULT) is a child of its people (KChar.child, CHILDREN.md); its tier is ignored
-		if spec.get("age") != null and float(spec["age"]) < KChar.ADULT:
-			rec = build_child_record(sd, kfig.kit, people_id, float(spec["age"]))
-		else:
-			rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
-		_prune_unbaked_pieces(kfig, rec)
+		rec = _record_of(spec, npcs.size(), kfig.kit)
 		kfig.apply(rec)
 		kfig.set_process(false)
 		fig = kfig
@@ -1863,6 +2124,7 @@ func spawn_palanquin_party(route_pts: Array, noble_spec: Dictionary = {}) -> Dic
 	if FileAccess.file_exists(pal_path):
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(ProjectSettings.globalize_path(pal_path), st) == OK:
 			pal_node = doc.generate_scene(st) as Node3D
 	if pal_node != null:

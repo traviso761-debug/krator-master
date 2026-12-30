@@ -53,6 +53,7 @@
             "native:ehighlands",
             "native:greater-xanadu",
             "native:catch-bowl",
+            "native:se-basins",
             "stream:world-oidong-highrift"
           ]
         },
@@ -141,6 +142,9 @@
           "kind": "major",
           "entries": [
             {
+              "id": "native:sanctum"
+            },
+            {
               "id": "native:esper"
             },
             {
@@ -150,10 +154,12 @@
               ]
             },
             {
-              "id": "bookmark:catch-bowl:sa5o6dvjdv",
+              "id": "native:jabal",
               "near": [
                 "native:solta",
-                "bookmark:catch-bowl:sz85a8i5js"
+                "bookmark:catch-bowl:sz85a8i5js",
+                "native:upsprings",
+                "native:wadi-winda"
               ]
             },
             {
@@ -168,13 +174,13 @@
               ]
             },
             {
-              "id": "bookmark:catch-bowl:scyeauyek7",
+              "id": "native:ruinsgate",
               "near": [
                 "bookmark:catch-bowl:sbabalhawa01"
               ]
             },
             {
-              "id": "bookmark:catch-bowl:skz25tuq0w"
+              "id": "native:eidolon"
             },
             {
               "id": "native:skywatch"
@@ -193,6 +199,12 @@
               "id": "native:pinnacle-rock",
               "near": [
                 "stream:world-pinnacle"
+              ]
+            },
+            {
+              "id": "native:kyrene-fall",
+              "near": [
+                "native:darling"
               ]
             },
             {
@@ -229,7 +241,7 @@
       "key": "3",
       "title": "Kits, Fauna + Objects",
       "color": "#2d6a92",
-      "blurb": "Every culture's buildings, the vehicles and vessels, the beasts and the things people own.",
+      "blurb": "Every culture's buildings, the arcologies, the vehicles and vessels, the beasts and the things people own.",
       "groups": [
         {
           "title": "Inspectors",
@@ -239,6 +251,32 @@
             "vehicle:inspector",
             "lab:look"
           ]
+        },
+        {
+          "title": "Arcologies",
+          "kind": "card",
+          "entries": [
+            "native:arcology-menagerie",
+            "native:strongbow",
+            "native:sanctum",
+            "native:ruinsgate",
+            "native:star-arcology",
+            "native:forbidden-city",
+            "native:arcoforte",
+            "native:cascade-arcology",
+            "native:metropolis",
+            "native:the-pile"
+          ]
+        },
+        {
+          "title": "Every arcology, one at a time",
+          "kind": "card",
+          "prefix": "arcology:",
+          "skip": [
+            "arcology:hub01",
+            "arcology:parabola"
+          ],
+          "fold": true
         },
         {
           "title": "Vehicles & vessels",
@@ -288,6 +326,17 @@
           "kind": "link",
           "section": "faction",
           "fold": true
+        },
+        {
+          "title": "More",
+          "rest": true,
+          "skip": [
+            "arcology:parabola"
+          ],
+          "skip_names": [
+            "Hub 01",
+            "Hub01"
+          ]
         }
       ]
     },

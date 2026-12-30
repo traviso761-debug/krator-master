@@ -51,6 +51,9 @@ const SLOT_DEBUG_HEX := {
 
 static var _cache := {}                  # piece path -> Array of built meshes (LRU capped at CACHE_MAX; see _build)
 static var _lite_cache := {}             # piece path -> lightweight zero-blendshape built meshes for crowd_lite NPCs
+static var lite_builds := 0              # crowd pieces read and built so far (a test: none left to build after KratorSimCrowd.prewarm)
+static var _lite_mx := Mutex.new()       # the crowd's cache is filled by a worker too. Held to look and to store, never while a piece is
+                                         # built: a worker's render calls wait for the main thread, which must not wait for the worker here
 static var _prop_cache := {}             # prop glb path -> off-tree Node3D template for instant duplicate()
 static var _anim_lib_cache := {}         # dir|anims_body -> shared retargeted AnimationLibrary
 static var _body_meta_cache := {}        # dir|body -> parsed JSON metadata dict
@@ -74,6 +77,7 @@ var size := 1.0                          # kit.scale: a giant's whole figure (ti
 var cadence := 1.0                       # how fast clips play: 1 / sqrt(size x hips_k)
 var hips_k := 1.0                        # a child's hip height over the adult's (KChar.youth): its clips' hips motion is scaled by it
 var head_k := 1.0                        # a child's head over the adult's: the face's points and the mouth are sized by it
+var _kid_w := PackedFloat64Array()        # a crowd child's shape weights (KChar.small_child_weights), baked into its meshes; empty: grown
 var stride := 1.0                        # size x hips_k: a game moving a figure by a clip's root speed scales that by it
 var body_fix_off := false                # tools: the clip without _body_fix
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
@@ -245,9 +249,16 @@ static func clip_pack_paths(dir: String, anim_body: String) -> PackedStringArray
 	return out
 
 
-static func _scene(path: String) -> Node:
+## a crowd figure's textures: no side over this, and with mipmaps. Without mipmaps the figures were speckled a few metres off; at full
+## size the sixty people of Erehwon City took 432 MB of images, capped 206 MB (2026-12-28)
+const LITE_TEX_PX := 512
+
+
+static func _scene(path: String, lite := false) -> Node:
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	if lite:
+		preload("res://krator/glb_mips.gd").want(st, LITE_TEX_PX)
 	var err := doc.append_from_file(path, st)
 	assert(err == OK, "KCharFigure: cannot read " + path)
 	return doc.generate_scene(st)
@@ -281,10 +292,17 @@ static func _gsh(path: String) -> Dictionary:
 # one built mesh per MeshInstance3D of the GLB: { mesh: ArrayMesh, skin: Skin, shapes: PackedInt32Array (target per
 # blend shape), regions: Array (per surface: whether it is the joined skin), cover: per skin region the kit.items indices
 # that hide it, ground: the skin's lowest vertices or null }
-static func _build(glb: String, lite: bool = false) -> Array:
+# kid_w (lite only): the shape weights of a crowd's child, laid into the vertices themselves, so its meshes still hold no blend shapes;
+# one set of weights a body, so one more mesh a piece whatever the ages
+static func _build(glb: String, lite: bool = false, kid_w := PackedFloat64Array()) -> Array:
+	var kid := lite and not kid_w.is_empty()
+	var lite_key := glb + "#kid" if kid else glb
 	if lite:
-		if _lite_cache.has(glb):
-			return _lite_cache[glb]
+		_lite_mx.lock()
+		var have: Variant = _lite_cache.get(lite_key)
+		_lite_mx.unlock()
+		if have != null:
+			return have
 	elif _cache.has(glb):
 		var hit: Array = _cache[glb]
 		_cache.erase(glb)
@@ -294,7 +312,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 	var H: Dictionary = {"meshes": {}, "whole": false}
 	var B := PackedByteArray()
 	var o0: int = 0
-	if (not lite) or is_base_glb:
+	if (not lite) or is_base_glb or kid:
 		var gsh_path := glb.trim_suffix(".glb") + ".gshapes.bin"
 		if is_base_glb:
 			var nat_gsh := glb.trim_suffix(".glb") + "_godot_native.gshapes.bin"
@@ -305,7 +323,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			H = g["h"]
 			B = g["b"]
 			o0 = g["base"]
-	var scene := _scene(glb)
+	var scene := _scene(glb, lite)
 	var sks := scene.find_children("*", "Skeleton3D", true, false)
 	var gen: Skeleton3D = sks[0] if not sks.is_empty() else null
 	var built := []
@@ -313,14 +331,22 @@ static func _build(glb: String, lite: bool = false) -> Array:
 		var src: Mesh = mi.mesh
 		var m0 := src.surface_get_material(0)
 		var info: Dictionary = H["meshes"].get(m0.resource_name if m0 else "", {"shapes": [], "surfaces": []})
-		var shapes := PackedInt32Array() if lite else PackedInt32Array(info["shapes"])
+		var shapes := PackedInt32Array()
+		var sh_at := PackedInt32Array()       # where each stands in the file's own list
+		if not lite or kid:
+			for si in (info["shapes"] as Array).size():
+				var t_i := int(info["shapes"][si])
+				if not kid or (t_i < kid_w.size() and kid_w[t_i] != 0.0):
+					shapes.append(t_i)
+					sh_at.append(si)
 		var mesh := ArrayMesh.new()
 		# whole shapes (make_mpfb.py godot_shapes): NORMALIZED blends base * (1 - sum w) + sum w * shape, so the
 		# normals blend linearly too; an older file has offsets, blended RELATIVE with the base's normals
 		var whole: bool = H.get("whole", false)
 		mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED if whole else Mesh.BLEND_SHAPE_MODE_RELATIVE
 		for t in shapes:
-			mesh.add_blend_shape("t%d" % t)
+			if not kid:
+				mesh.add_blend_shape("t%d" % t)
 		# shapes the piece itself carries (therian/lizard/frog 'blink' & 'talk_open', tools/heads.py), plus synthesized
 		# lower-mandible 'talk_open' for existing therian heads and 'brow_up' for human eyebrow meshes
 		var blink: int = -1
@@ -398,8 +424,8 @@ static func _build(glb: String, lite: bool = false) -> Array:
 				for k in shapes.size():
 					var sh := []
 					sh.resize(Mesh.ARRAY_MAX)
-					if k < sf["pos"].size():
-						var off: int = o0 + int(sf["pos"][k])
+					if sh_at[k] < sf["pos"].size():
+						var off: int = o0 + int(sf["pos"][sh_at[k]])
 						sh[Mesh.ARRAY_VERTEX] = B.slice(off, off + 12 * int(sf["n"])).to_vector3_array()
 					elif whole:
 						sh[Mesh.ARRAY_VERTEX] = arr[Mesh.ARRAY_VERTEX]
@@ -407,8 +433,8 @@ static func _build(glb: String, lite: bool = false) -> Array:
 						var zero := PackedVector3Array()
 						zero.resize(arr[Mesh.ARRAY_VERTEX].size())
 						sh[Mesh.ARRAY_VERTEX] = zero
-					if whole and k < sf.get("nrm", []).size():
-						var offn: int = o0 + int(sf["nrm"][k])
+					if whole and sh_at[k] < sf.get("nrm", []).size():
+						var offn: int = o0 + int(sf["nrm"][sh_at[k]])
 						sh[Mesh.ARRAY_NORMAL] = B.slice(offn, offn + 12 * int(sf["n"])).to_vector3_array()
 					else:
 						# the base's own normal: no turn either way (RELATIVE adds weight * normal before normalising)
@@ -416,6 +442,9 @@ static func _build(glb: String, lite: bool = false) -> Array:
 					if arr[Mesh.ARRAY_TANGENT] != null:
 						sh[Mesh.ARRAY_TANGENT] = arr[Mesh.ARRAY_TANGENT]
 					bs.append(sh)
+				if kid and sf.has("keep"):
+					_lay_in(arr, bs, shapes, kid_w, whole)
+					bs = []
 				if sf.has("keep"):
 					# a region of the skin: joined to the others below, each vertex carrying its region (CUSTOM0)
 					_join(joined, arr, bs, int(sf["region"]))
@@ -439,8 +468,11 @@ static func _build(glb: String, lite: bool = false) -> Array:
 				flags |= Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
 				if verts0 == null:
 					verts0 = arr[Mesh.ARRAY_VERTEX]
-					for sh in bs:
+					for sh in ([] if kid else bs):
 						offs0.append(sh[Mesh.ARRAY_VERTEX])
+				if kid:                           # (after the rest heights, which the shaders take as a grown figure's)
+					_lay_in(arr, bs, shapes, kid_w, whole)
+					bs = []
 				if blink >= 0:
 					var sb: Array = src.surface_get_blend_shape_arrays(s)[blink]
 					var dv: PackedVector3Array = sb[Mesh.ARRAY_VERTEX]
@@ -544,12 +576,24 @@ static func _build(glb: String, lite: bool = false) -> Array:
 		for sf in info["surfaces"]:
 			if sf.get("region") != null:
 				ground = H.get("ground")
-		built.append({"mesh": mesh, "skin": skin, "shapes": shapes, "regions": regions, "ground": ground, "verts0": verts0, "offs0": offs0,
-			"whole": whole, "cover": H.get("cover", []), "cover_items": H.get("cover_items", {}), "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
+		built.append({"mesh": mesh, "skin": skin, "shapes": PackedInt32Array() if kid else shapes, "laid": shapes if kid else PackedInt32Array(), "regions": regions, "ground": ground, "verts0": verts0, "offs0": offs0,
+			"whole": whole, "cover_n": (H.get("cover", []) as Array).size(), "cover_by": {}, "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
 			"blink": blink_idx, "talk_open": talk_extra_idx, "brow_up": brow_extra_idx})
 	scene.free()
+	for b0: Dictionary in built:
+		if (b0["regions"] as Array).has(true):
+			var cb := _cover_by(H)
+			for b1: Dictionary in built:
+				b1["cover_by"] = cb
+			break
 	if lite:
-		_lite_cache[glb] = built
+		# (two threads may have built it at once: the first one stored is everybody's)
+		_lite_mx.lock()
+		lite_builds += 1
+		if not _lite_cache.has(lite_key):
+			_lite_cache[lite_key] = built
+		built = _lite_cache[lite_key]
+		_lite_mx.unlock()
 		return built
 	while _cache.size() >= CACHE_MAX:
 		var evicted := false
@@ -563,6 +607,73 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			break
 	_cache[glb] = built
 	return built
+
+
+# a surface's shapes laid into its own vertices and normals at their weights
+static func _lay_in(arr: Array, bs: Array, shapes: PackedInt32Array, kid_w: PackedFloat64Array, whole: bool) -> void:
+	if bs.is_empty():
+		return
+	var v0: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var n0: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var v := v0.duplicate()
+	var nn := n0.duplicate()
+	for k in bs.size():
+		var x := float(kid_w[shapes[k]])
+		var sv: PackedVector3Array = bs[k][Mesh.ARRAY_VERTEX]
+		var sn: PackedVector3Array = bs[k][Mesh.ARRAY_NORMAL]
+		for q in v.size():
+			v[q] += (sv[q] - v0[q]) * x if whole else sv[q] * x
+			nn[q] += (sn[q] - n0[q]) * x
+	for q in nn.size():
+		nn[q] = nn[q].normalized()
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = nn
+
+
+# the skin regions each item covers, by the item's id: the bin lists for each of some 2,900 regions every item that could cover
+# it, 4.4 million entries a body. Turned round here, with the mesh (a crowd's on a worker: KratorSimCrowd.prewarm): done at the
+# first figure dressed it held the game 1.5 s a body (2026-12-28). An index the bin gives no id for stays an index into kit.items
+# (merge_native_overlay.py; refresh_base_cover.py writes the ids)
+static func _cover_by(H: Dictionary) -> Dictionary:
+	var cover: Array = H.get("cover", [])
+	var ids: Dictionary = H.get("cover_items", {})
+	var slot := {}                         # the bin's index -> its place in lists
+	var keys := []
+	var lists: Array[PackedInt32Array] = []
+	var by_key := {}
+	for ck: Variant in ids:
+		var id := str(ids[ck])
+		if not by_key.has(id):
+			by_key[id] = keys.size()
+			keys.append(id)
+			lists.append(PackedInt32Array())
+		slot[int(ck)] = by_key[id]
+	for r in cover.size():
+		for i: int in (cover[r] as Array):
+			var at: int = slot.get(i, -1)
+			if at < 0:
+				at = keys.size()
+				slot[i] = at
+				keys.append(i)
+				lists.append(PackedInt32Array())
+			lists[at].append(r)
+	var out := {}
+	for k in keys.size():
+		out[keys[k]] = lists[k]
+	if ids.is_empty() and not cover.is_empty():
+		out["by_index"] = true
+	return out
+
+
+# the regions covered by item number `wi` of the kit. Of items sharing an id (a set's pieces) the last stands for it
+func _covered(cover_by: Dictionary, wi: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var id := str((kit["items"][wi] as Dictionary).get("id", ""))
+	if cover_by.has(id) and KChar.last_at(kit, id) == wi:
+		out.append_array(cover_by[id])
+	if cover_by.has(wi):
+		out.append_array(cover_by[wi])
+	return out
 
 
 # the skin's regions as one surface: each region's arrays and shapes appended, its indices moved past the vertices
@@ -651,17 +762,47 @@ static func _pick(arr, keep: PackedInt32Array, nv: int):
 
 var _bone_ix := {}                         # bone name -> its index in this figure's skeleton (_live_meshes)
 
+## the light layers everything it wears and holds is drawn on: 1, as ever, unless a host's lamps reach only some of them (the Sanctum lights each
+## of its rooms by itself: on layer 1 a dressed figure stood black in a lit hall, the owner, 2026-12-25). What it puts on later has them too
+var render_layers := 1:
+	set(v):
+		render_layers = v
+		_lay(self)
+
+
+func _lay(n: Node) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).layers = render_layers
+	for c in n.get_children():
+		_lay(c)
+
+
+## the pieces not worn now, let go: a crowd figure dressed as one person after another would keep all their clothes, and a hidden mesh
+## still takes every pose
+func drop_unworn() -> void:
+	for id: String in _live.keys():
+		var mi: MeshInstance3D = _live[id]
+		if mi.visible:
+			continue
+		_live.erase(id)
+		var pt: Dictionary = mi.get_meta("part") if mi.has_meta("part") else {}
+		if _cloth.has(pt.get("key", "")):
+			(_cloth[pt["key"]]["meshes"] as Array).erase(mi)
+		skeleton.remove_child(mi)
+		mi.free()
+
 
 func _live_meshes(part: Dictionary) -> Array:
-	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite)
+	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite, _kid_w)
 	var out := []
 	for n in built.size():
-		var id: String = part["key"] + "|" + str(n)
+		var id: String = part["key"] + "|" + str(n) + ("" if _kid_w.is_empty() else "#kid")
 		if not _live.has(id):
 			var b: Dictionary = built[n]
 			var mi := MeshInstance3D.new()
 			mi.name = id.replace("|", "__").replace("/", "_")
 			mi.mesh = b["mesh"]
+			mi.layers = render_layers
 			# a kilt or skirt (kchar_skirt.gd): its rest shape repaired; simulated in _skirts_step
 			# (not a `loose` piece: those take the hull in kc_push; not one with cloth joints: those are chains)
 			if skirt_sim and String(part.get("slot", "")) == "legs" and not _is_loose(part) and _cloth_of(part).is_empty():
@@ -735,6 +876,23 @@ func set_shadow_casting(on: bool) -> void:
 			mi.cast_shadow = mode
 
 
+## whether this body's pieces were built with the child shapes (CHILDREN.md; the pieces are not in git, and a set may be older)
+func _has_child_shapes() -> bool:
+	var K: Array = kit.get("morph", {}).get("child", [])
+	if K.is_empty():
+		return false
+	for b: Dictionary in _build("%s/pieces/%s.glb" % [dir, KChar.key(kit["base_glb"])]):
+		if (b["shapes"] as PackedInt32Array).has(int(K[0][1])):
+			return true
+	return false
+
+
+func _under_head(bone: int) -> bool:
+	while bone >= 0 and bone != _head:
+		bone = skeleton.get_bone_parent(bone)
+	return bone >= 0
+
+
 func apply(rec: Dictionary) -> void:
 	if crowd_lite:
 		set_process(false)
@@ -743,6 +901,16 @@ func apply(rec: Dictionary) -> void:
 	var rec_sc := float(rec["scale"]) if rec.get("scale") != null else 1.0
 	# a child (CHILDREN.md; KCharFigure apply): its stature, its legs (the clips' hips motion, a quicker cadence), its head
 	var yo := KChar.youth(rec, kit) if String(kit.get("style", "")) == "mpfb" else {}
+	# without the child shapes (KChar.small_child): the grown body at a child's stature, its head larger (kid_head, in the binds below)
+	var small := not yo.is_empty() and (crowd_lite or not _has_child_shapes())
+	var kid_head := 1.0
+	_kid_w = PackedFloat64Array()
+	if small:
+		yo = KChar.small_child(rec, kit)
+		yo["hips"] = 1.0
+		kid_head = float(yo["head"])
+		if crowd_lite:
+			_kid_w = KChar.small_child_weights(kit)
 	size = base_sc * rec_sc * (float(yo["scale"]) if not yo.is_empty() else 1.0)
 	hips_k = float(yo["hips"]) if not yo.is_empty() else 1.0
 	head_k = float(yo["head"]) if not yo.is_empty() else 1.0
@@ -791,7 +959,7 @@ func apply(rec: Dictionary) -> void:
 		skeleton.remove_child(mi_rm)
 		mi_rm.free()
 	_clear_eyes()
-	var w := KChar.morph_weights({} if crowd_lite else rec, kit)
+	var w := _kid_w if not _kid_w.is_empty() else (KChar.small_child_weights(kit, rec) if small else KChar.morph_weights({} if crowd_lite else rec, kit))
 	_morph_w = w
 	morph = KChar.morph_joints(skel, kit, w)
 	var d: Array = morph["d"]
@@ -806,8 +974,8 @@ func apply(rec: Dictionary) -> void:
 		var w_it = KChar.item(rec, kit, sl_k)
 		if w_it != null:
 			worn_ids[w_it["id"]] = w_it["slot"]
-	for i in items.size():
-		if worn_ids.get(items[i]["id"]) == items[i]["slot"]:
+	for id_w in worn_ids:
+		for i in KChar.items_at(kit, id_w, str(worn_ids[id_w])):
 			worn[i] = true
 	for m in KChar.mods(rec, kit):            # a mod that replaces part of the body covers its skin too
 		var mi := items.find(m)
@@ -886,6 +1054,9 @@ func apply(rec: Dictionary) -> void:
 			feet_top = maxf(feet_top, float(mi.get_meta("built")["y_hi"]))
 		elif pt["role"] == "armour" and pt["slot"] == "torso":
 			hem = minf(hem, float(mi.get_meta("built")["y_lo"]))
+	var head_at := Vector3.ZERO              # the head's joint in the mesh's own space
+	if kid_head != 1.0 and _head >= 0:
+		head_at = skeleton.get_bone_global_rest(_head).origin + (d[_head] as Vector3)
 	for mi in want:
 		var b: Dictionary = mi.get_meta("built")
 		var shapes: PackedInt32Array = b["shapes"]
@@ -896,7 +1067,11 @@ func apply(rec: Dictionary) -> void:
 			for k in mi.skin.get_bind_count():
 				var bone: int = mi.skin.get_bind_bone(k)
 				if bone < d.size():                  # a cloth chain's bind is set by _cloth_rest
-					mi.skin.set_bind_pose(k, bind0[k] * Transform3D(Basis(), -d[bone]))
+					var bp: Transform3D = bind0[k] * Transform3D(Basis(), -d[bone])
+					if kid_head != 1.0 and _under_head(bone):
+						# the head and all on it, larger about the head's own joint
+						bp = bp * Transform3D(Basis.from_scale(Vector3.ONE * kid_head), head_at * (1.0 - kid_head))
+					mi.skin.set_bind_pose(k, bp)
 		var part: Dictionary = mi.get_meta("part")
 		for s in mi.mesh.get_surface_count():
 			var surf_fmt: int = mi.mesh.surface_get_format(s)
@@ -937,38 +1112,17 @@ func apply(rec: Dictionary) -> void:
 				nm.normal_texture = det_tex[1]
 				nm.uv1_scale = Vector3(float(det["repeat"]), float(det["repeat"]), 1.0)
 			if b["regions"][s]:
-				var nreg: int = maxi(1, b["cover"].size())
+				var nreg: int = maxi(1, int(b["cover_n"]))
 				var hide := Image.create(nreg, 1, false, Image.FORMAT_R8)
-				# the regions each item covers, turned round once for the mesh (it is shared by every figure): a figure
-				# then asks only for the few items it wears, not every region's list of the thousands that could cover it
-				# cover's indices are kit.items' when the bin was built (merge_native_overlay.py); a bin that names their
-				# ids (cover_items: refresh_base_cover.py) is read by id, so a kit that moved since cannot hide the wrong skin
-				if not b.has("cover_by_item"):
-					var remap := {}
-					var c_ids: Dictionary = b.get("cover_items", {})
-					if not c_ids.is_empty():
-						var at := {}
-						for k in items.size():
-							at[str(items[k].get("id", ""))] = k
-						for ck_s in c_ids:
-							remap[int(ck_s)] = int(at.get(str(c_ids[ck_s]), -1))
-					elif not b["cover"].is_empty():
-						# by index only: right only while the kit has not moved since the bin was built (the Bus Wizard's hands)
-						push_warning("KCharFigure: the skin cover names items by index, not id; if skin shows through or vanishes, run godot/tools/godot_native_garments/refresh_base_cover.py")
-					var by_item := {}
-					for r in b["cover"].size():
-						for i in b["cover"][r]:
-							var ck := int(remap.get(int(i), int(i)))
-							if ck < 0:
-								continue
-							if not by_item.has(ck):
-								by_item[ck] = []
-							(by_item[ck] as Array).append(r)
-					b["cover_by_item"] = by_item
-				var cover_by: Dictionary = b["cover_by_item"]
+				# the regions each worn item covers (_cover_by: by its id, made with the mesh and shared by every figure)
+				var cover_by: Dictionary = b["cover_by"]
+				if cover_by.has("by_index"):
+					# by index only: right only while the kit has not moved since the bin was built (the Bus Wizard's hands)
+					push_warning("KCharFigure: the skin cover names items by index, not id; if skin shows through or vanishes, run godot/tools/godot_native_garments/refresh_base_cover.py")
+					cover_by.erase("by_index")
 				for wi in worn:
-					for r in (cover_by.get(int(wi), []) as Array):
-						hide.set_pixel(int(r), 0, Color(1, 0, 0))
+					for r in _covered(cover_by, int(wi)):
+						hide.set_pixel(r, 0, Color(1, 0, 0))
 				m = _skin_mat(m as BaseMaterial3D, hide)
 				if not det_tex.is_empty():
 					var dsm := m as ShaderMaterial
@@ -993,8 +1147,8 @@ func apply(rec: Dictionary) -> void:
 					edge = Image.create(nreg, 1, false, Image.FORMAT_R8)
 					for wi in worn:
 						if not furred.has(int(wi)):
-							for r in (cover_by.get(int(wi), []) as Array):
-								edge.set_pixel(int(r), 0, Color(1, 0, 0))
+							for r in _covered(cover_by, int(wi)):
+								edge.set_pixel(r, 0, Color(1, 0, 0))
 				_coat(m, b, mi, rec, gain, hide, edge)
 			if part["role"] == "armour" or part["role"] == "mod":
 				var legs: bool = part["slot"] == "legs"
@@ -1014,10 +1168,10 @@ func apply(rec: Dictionary) -> void:
 			var low := INF
 			for k in G["y0"].size():
 				var y: float = G["y0"][k]
-				for s in shapes.size():
-					var col = G["dy"].get(str(shapes[s]))
+				for t_g: int in (shapes if _kid_w.is_empty() else (b["laid"] as PackedInt32Array)):
+					var col = G["dy"].get(str(t_g))
 					if col != null:
-						y += w[shapes[s]] * float(col[k])
+						y += w[t_g] * float(col[k])
 				low = minf(low, y)
 			skeleton.position.y = (float(G["y0"][0]) - low) * size
 	_cloth_rest(want, w)
@@ -1329,6 +1483,8 @@ func hold(want: Dictionary) -> void:
 					gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					gmi.visibility_range_end = 58.0
 					gmi.visibility_range_end_margin = 6.0
+			if render_layers != 1 and m != null:
+				_lay(m)
 			if is_sheath:
 				var hip_holder := _hip_sheath_holder(side)
 				hip_holder.add_child(m)
@@ -2418,12 +2574,24 @@ func _grip() -> void:
 
 # a bone's pose in the skeleton's space, from the local poses (Skeleton3D's global cache refreshes on its own time)
 func _gp(b: int) -> Transform3D:
+	if _gp_held:
+		var m: Variant = _gp_memo.get(b)
+		if m != null:
+			return m
 	var t := skeleton.get_bone_pose(b)
 	var p := skeleton.get_bone_parent(b)
 	while p >= 0:
 		t = skeleton.get_bone_pose(p) * t
 		p = skeleton.get_bone_parent(p)
+	if _gp_held:
+		_gp_memo[b] = t
 	return t
+
+
+## while the cloth is stepped the body's pose stands: each joint's place is worked out once (_cloth_step holds it, and lets
+## it go before it turns a joint)
+var _gp_held := false
+var _gp_memo := {}
 
 
 func _support() -> Array:
@@ -4017,6 +4185,7 @@ func _bow_string(dt: float) -> void:
 # stiffness, under Krator's gravity and the dense air's drag (and the wind of a loop's root_speed), kept to its
 # length, near its neighbours, out of the body's capsules and above the floor; each bone turns to the next particle
 var cloth := true
+var cloth_steps := 4                 # the most steps of C_STEP a frame may take to catch up (a slow frame then costs the next no more)
 # the spike (REPORT.md): Godot's SpringBoneSimulator3D drives the chains instead of the Verlet below. Set before
 # apply(): each chain gets a tip bone, and one simulator (a setting per chain, the capsules as collision children)
 # is rebuilt on every apply. Off by default: the Verlet path is the twin of the page's
@@ -4051,8 +4220,8 @@ func _cloth_of(part: Dictionary) -> Dictionary:
 	if _cloth.has(part["key"]):
 		return _cloth[part["key"]]
 	var it = null
-	for x in kit["items"]:
-		if "pieces/%s.glb" % part["key"] == x["glb"] and x.has("cloth"):
+	for x in KChar.items_drawn_by(kit, "pieces/%s.glb" % part["key"]):
+		if x.has("cloth"):
 			it = x
 	if it == null:
 		return {}
@@ -4731,7 +4900,10 @@ func _cloth_step(dt: float) -> void:
 			grav = dn.normalized() * (C_GRAV / size)
 			ground = -1e9
 	for c in items:
+		_gp_held = false                     # (a garment's own joints may be set here)
 		_place_chains(c, player != null and player.is_playing())
+		_gp_held = true
+		_gp_memo.clear()
 		for ch in c["chains"]:
 			_rigid(ch)
 			if c["reset"] or ch["x"].size() != ch["p"].size() or (ch["tw"][0] - ch["x"][0]).length() > 0.4:
@@ -4747,8 +4919,17 @@ func _cloth_step(dt: float) -> void:
 	var up_body := hu_y_up > 0.55 and hip_r_up > 0.60
 	var seated := {} if tilted else _seated_shelf()
 	var max_step := 0.07 / size
+	# what _collide asks of every point, once: the hips, the way across them, each capsule's axis
+	var hip_c := _gp(_hips).origin
+	var lat_c := _gp(skeleton.find_bone("LeftUpLeg")).origin - _gp(skeleton.find_bone("RightUpLeg")).origin
+	lat_c.y = 0.0
+	lat_c = lat_c.normalized()
+	for cp in W:
+		var ab_c: Vector3 = cp["b"] - cp["a"]
+		cp["ab"] = ab_c
+		cp["lsq"] = maxf(1e-9, ab_c.length_squared())
 	# cloth off: no swing; each frame starts from the rigid rest and only the collisions move the chains
-	_cacc = minf(_cacc + dt, 4 * C_STEP) if cloth else C_STEP
+	_cacc = minf(_cacc + dt, clampi(cloth_steps, 1, 4) * C_STEP) if cloth else C_STEP
 	var h := C_STEP
 	while _cacc >= h:
 		_cacc -= h
@@ -4792,10 +4973,10 @@ func _cloth_step(dt: float) -> void:
 						xa[k] += mv
 						xb[k] -= mv
 				for ch in c["chains"]:
-					_collide(ch, W, ground, up_body, seated)
+					_collide(ch, W, ground, up_body, seated, hip_c, lat_c)
 			for ch in c["chains"]:
 				_keep_len(ch)
-				_collide(ch, W, ground, up_body, seated)
+				_collide(ch, W, ground, up_body, seated, hip_c, lat_c)
 				var x: Array = ch["x"]
 				var tw_arr: Array = ch["tw"]
 				var p_arr: Array = ch["p"]
@@ -4805,7 +4986,7 @@ func _cloth_step(dt: float) -> void:
 							var p: Vector3 = x[k]
 							p.y = minf((x[k - 1] as Vector3).y - 0.01, (x[k + 1] as Vector3).y + 0.015)
 							x[k] = p
-				_collide(ch, W, ground, up_body, seated)
+				_collide(ch, W, ground, up_body, seated, hip_c, lat_c)
 			for r in c["ring"]:
 				var xa: Array = r[0]["x"]
 				var xb: Array = r[1]["x"]
@@ -4821,9 +5002,11 @@ func _cloth_step(dt: float) -> void:
 			# the capsules once more after the ring: a neighbour round the skirt pulled a point back into the thigh the
 			# last collide had cleared (clothStep in 50-figure.js; Stage 8 round 6)
 			for ch in c["chains"]:
-				_collide(ch, W, ground, up_body, seated)
+				_collide(ch, W, ground, up_body, seated, hip_c, lat_c)
 			if up_body:
 				_layered(c, items)
+	_gp_held = false
+	_gp_memo.clear()
 	for c in items:
 		for ch in c["chains"]:
 			var M := _rigid(ch)
@@ -4976,29 +5159,28 @@ func _clamp_seated_point(p: Vector3, sh: Dictionary) -> Vector3:
 	return p
 
 
-func _collide(ch: Dictionary, W: Array, ground: float, up_body := true, seated: Dictionary = {}) -> void:
+## `hip`: the hips' place; `lat`: across the hips, level (the side a leg's capsule lies on). W's "ab", "lsq": _cloth_step's
+func _collide(ch: Dictionary, W: Array, ground: float, up_body: bool, seated: Dictionary, hip: Vector3, lat: Vector3) -> void:
 	var x: Array = ch["x"]
-	var hip := _gp(_hips).origin
 	var seat_on := bool(seated.get("on", false))
-	# across the hips, level: the side a leg's capsule lies on
-	var lat := _gp(skeleton.find_bone("LeftUpLeg")).origin - _gp(skeleton.find_bone("RightUpLeg")).origin
-	lat.y = 0.0
-	lat = lat.normalized()
 	for k in range(1, x.size()):
 		var p: Vector3 = x[k]
 		var up: Vector3 = x[k - 1]
 		var rw: Vector3 = ch["tw"][k]
 		for cp in W:
-			var ab: Vector3 = cp["b"] - cp["a"]
-			var lsq := maxf(1e-9, ab.length_squared())
+			var ca: Vector3 = cp["a"]
+			var ab: Vector3 = cp["ab"]
+			var lsq: float = cp["lsq"]
+			var t := clampf((p - ca).dot(ab) / lsq, 0.0, 1.0)
+			var q: Vector3 = ca + ab * t
+			var dd := p.distance_to(q)
+			if dd >= float(cp["r"]):
+				continue                         # (r below is never more than this: clear of the limb)
 			# no further out than the point's own rest lies (a chain's root inside the trunk threw the point below it out
 			# sideways: the fold; collide() in 50-figure.js), but out of a leg at least to the bare limb (a skirt's rest
 			# follows the hips, and a thigh swung forward over it would take the cloth in)
-			var rq: Vector3 = cp["a"] + ab * clampf((rw - cp["a"]).dot(ab) / lsq, 0.0, 1.0)
+			var rq: Vector3 = ca + ab * clampf((rw - ca).dot(ab) / lsq, 0.0, 1.0)
 			var r := minf(float(cp["r"]), maxf(rw.distance_to(rq), float(cp.get("r0", 0.0)) if cp.get("leg", false) else 0.0))
-			var t := clampf((p - cp["a"]).dot(ab) / lsq, 0.0, 1.0)
-			var q: Vector3 = cp["a"] + ab * t
-			var dd := p.distance_to(q)
 			if dd < r and dd > 1e-6:
 				# across a limb nearer level than upright (a seated thigh, a raised arm), out on the side of the point
 				# above, so the chain drapes over it; along an upright one, out the side away from the body's axis
@@ -5038,12 +5220,24 @@ func _collide(ch: Dictionary, W: Array, ground: float, up_body := true, seated: 
 # body's vertical axis, against the lower layers' chain segments near it (as layered() in 50-figure.js)
 const LGAP := 0.042
 func _layered(c: Dictionary, items: Array) -> void:
+	var top := 0
+	for ch in c["chains"]:
+		top = maxi(top, int(ch.get("layer", 0)))
+	if top == 0:
+		return                                   # (a lowest layer: nothing for it to stay outside of)
 	var hip := _gp(_hips).origin
 	var segs := []
 	for o in items:
 		for ch in o["chains"]:
+			var lay := int(ch.get("layer", 0))
+			if lay >= top:
+				continue
 			for k in ch["x"].size() - 1:
-				segs.append([ch["x"][k], ch["x"][k + 1], int(ch.get("layer", 0)), bool(ch.get("whole", false))])
+				var s0: Vector3 = ch["x"][k]
+				var s1: Vector3 = ch["x"][k + 1]
+				segs.append([s0, s1, lay, bool(ch.get("whole", false)), minf(s0.y, s1.y) - 0.141, maxf(s0.y, s1.y) + 0.141])
+	if segs.is_empty():
+		return
 	for ch in c["chains"]:
 		var L: int = int(ch.get("layer", 0))
 		if L == 0:
@@ -5059,8 +5253,8 @@ func _layered(c: Dictionary, items: Array) -> void:
 				continue
 			var rq := 0.0
 			for sg in segs:
-				if sg[2] >= L or (sg[3] and not whole):
-					continue
+				if p.y < sg[4] or p.y > sg[5] or sg[2] >= L or (sg[3] and not whole):
+					continue                     # (level with no part of it: the 0.14 below)
 				var ab: Vector3 = sg[1] - sg[0]
 				var t := clampf((p - sg[0]).dot(ab) / maxf(1e-9, ab.length_squared()), 0.0, 1.0)
 				var q: Vector3 = sg[0] + ab * t
@@ -5085,10 +5279,9 @@ func _item_of(part: Dictionary) -> Dictionary:
 	var g_key := "pieces/%s.glb" % part["key"]
 	if _item_by_glb.has(g_key):
 		return _item_by_glb[g_key]
-	for x in kit["items"]:
-		if g_key == x["glb"]:
-			_item_by_glb[g_key] = x
-			return x
+	for x in KChar.items_drawn_by(kit, g_key):
+		_item_by_glb[g_key] = x
+		return x
 	return {}
 
 
@@ -7171,6 +7364,8 @@ func _mouth_bag() -> void:
 		if k == 1:
 			_teeth_lo = mi
 			_teeth_lip = lip
+	if render_layers != 1:
+		_lay(fr)
 
 
 # ---- the teeth, the gums and the tongue (the twin of mouthParts in 50-figure.js), in the lips' frame (x left, y up, z
@@ -7400,8 +7595,29 @@ func _skirt_caps() -> Array:
 	return caps
 
 
+## both thighs up (sitting, or knelt back on the heels): the ring cannot hang from the hips and lie on two raised thighs at once, and never
+## comes to rest: the hem of a clerk at a desk leapt half a metre a frame (the owner, 2026-12-25; tests/character/seated_skirt_test.gd). A
+## skirt somebody sits in is not simulated: it wears the still mesh, which rides the thighs
+const SEATED_UP := 0.62            # the cosine of 52 degrees from hanging: past it with BOTH thighs one sits, and not again until 44
+const SEATED_DOWN := 0.72
+var _seated := false
+
+
+func _sits() -> bool:
+	var most := -1.0                 # the thigh that hangs the straighter
+	for side: String in ["Left", "Right"]:
+		var a := skeleton.find_bone(side + "UpLeg")
+		var b := skeleton.find_bone(side + "Leg")
+		if a < 0 or b < 0:
+			return false
+		var way := skeleton.get_bone_global_pose(b).origin - skeleton.get_bone_global_pose(a).origin
+		most = maxf(most, -way.normalized().y)
+	_seated = most < (SEATED_DOWN if _seated else SEATED_UP)
+	return _seated
+
+
 func _skirts_step(dt: float) -> void:
-	if not skirt_sim or not cloth:
+	if not skirt_sim or not cloth or _sits():
 		_skirts_off()
 		return
 	if not _skirts_set:

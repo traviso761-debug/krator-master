@@ -12,6 +12,30 @@ static var opened_from_home := false      # the home screen (res://home.tscn) op
 static var home_hub := ""                 # ... and the quadrant it was opened from, shown again on the way back
 static var home_redirect_done := false    # a plain launch of the Gallery is shown the home screen first, once a run
 
+## the scenes with a party to command (krator/game_mode.gd attached): where the menus' Party choice means something
+const PARTY_SCENES := ["res://girder.tscn", "res://mavs_refuge.tscn", "res://party_yard.tscn", "res://xanadu_sphere.tscn", "res://xanadu_open.tscn"]
+
+## scenes that are the menus themselves, or a tool with no place to look at: every other scene at the project's root has a card
+const MENU_SCENES := ["home", "gallery", "demo_launcher", "loading", "main"]
+## what an uncurated scene's card says: [name, section, blurb]; one not named here is a lab under its file's name
+const SCENE_CARDS := {
+	"battered_port": ["The Battered Port — Bè-tõ-pò", "world", "The Exiles' crater-rim town on the Battered Isle over the Kettle, with its drowned crater harbour."],
+	"valapo": ["Valapo — Isle Town", "world", "Valapo on its own ground, with its people about their day."],
+	"pher": ["Phēr — Seat of Nōrth-Shor", "world", "The north shore's seat, some 6,000 people: its lower main square, three harbour quays, dugout beach and caravanserai."],
+	"thalaba": ["Thalaba — Market Town", "world", "The central market square, the Rare Devisers' House, the Temple of the Decree and the spring-fed bathhouse."],
+	"oidong": ["The Oidong Valley — A Station", "world", "A place to stand in the walled valley under the High Rift, on its own baked ground."],
+	"grand_chapels": ["Qiblai's Grand Chapels & the History Monks' Houses", "world", "Eight grand chapels and the History Monks' two houses in a row, lit from the sky's clock."],
+	"xanadu_sphere": ["The Xanadu Sphere — The Party's Travel Map", "openworld", "The whole sphere, 1,160 by 886 km, at a coarse scale: in party mode the party walks its roads from town to town (M: the map)."],
+	"ehighlands_map": ["The Eastern Highlands — The Plateau's Map", "openworld", "The whole plateau at a coarse scale with its ley lines."],
+	"mycelia": ["Mycelia — The Fungal Rift", "biome", "The Rift as a fungal, glowing forest."],
+	"crater_fire": ["The Crater Drylands, Burning", "biome", "A wildfire run on the burn history's fuel, the bloom after it, and a camp in its path."],
+	"oidong_kit": ["The Oidong Village Kit's Sheet", "kit", "Every piece of the Oidong village kit in a row on a meadow."],
+	"plateau_kit": ["The Plateau Kits' Showcase", "kit", "Every Guari and Hill Talei building on Guari's own ground."],
+	"creature_arena": ["The Creature Arena", "lab", "Animals and walkers fighting on open ground, nobody at the keys."],
+	"destruct_yard": ["The Destruction Yard", "lab", "Four real buildings of different materials to burn, blast and ram."],
+	"proto_lab": ["The Prototype Showcase Lab", "lab", "Side by side comparisons of rendering and building methods."],
+}
+
 const SECTIONS := [
 	{
 		"key": "openworld",
@@ -47,6 +71,11 @@ const SECTIONS := [
 		"key": "vehicle",
 		"title": "Krator Objects",
 		"note": "Placeable Krator world objects: watercraft moored at true waterline, articulated war-walkers & mechs, motor vehicles & rail, cultural carts, fauna, resource nodes, plants, and master catalog props."
+	},
+	{
+		"key": "model",
+		"title": "Models & Props",
+		"note": "Every folder of the game's own models that no other card shows: props and trade goods, workshop rigs, statues, furniture, a people's odd pieces. Listed by itself as a folder appears."
 	},
 	{
 		"key": "thirdparty",
@@ -134,6 +163,79 @@ const CURATED := {
 		"data_dir": "res://data/catch-bowl",
 		"blurb": "Six provinces across 1,284 x 1,058 km (-2,595 m salt pan to +15,527 m Godthrone shoulder): 7 weather modes, 23 surface & lava-tube routes, 7 moving caravan/Ranger rounds, and live ambient hazards."
 	},
+	"native:se-basins": {
+		"name": "The South-East Basins — Loom Chasms, Siphon Pits & Ricochet Peaks",
+		"section": "openworld",
+		"source": "openworld/se-basins",
+		"tag": "New",
+		"scene": "res://se_basins_open.tscn",
+		"data_dir": "res://data/se-basins-drawn",
+		"blurb": "The Loom Chasms, the Siphon Pits, the Slabfields and the Ricochet crater range in one streamed world: slot canyons strung with cables, fog pooled in the maars at dawn, alien grass on the pit floors, the Yuni towns, and Kyrene's wreck lying across it. The views list jumps to every station.",
+	},
+	"native:kyrene-fall": {
+		"name": "Kyrene Fall — The Wreck and Its Debris Field",
+		"section": "world",
+		"source": "openworld/kyrene-fall",
+		"tag": "New",
+		"scene": "res://kyrene_fall/kf_sites.tscn",
+		"data_dir": "res://data/kyrene-fall",
+		"blurb": "A habitat that fell from the sky on the day of the Cataclysm, at true scale. Walk the debris field, search the wreckage for salvage, climb the fallen sun tube to the hub, and find the way into the dark rooms behind it. Opens where you left off.",
+	},
+	"native:darling": {
+		"name": "Darling — The Scrap Town in Kyrene's Debris",
+		"section": "world",
+		"source": "openworld/kyrene-fall",
+		"tag": "New",
+		"scene": "res://kyrene_fall/kf_sites.tscn",
+		"args": ["--kf-site=kf-darling"],
+		"data_dir": "res://data/kyrene-fall",
+		"blurb": "The hub of the basin, 2,000 people in a town built of Kyrene's plates: the great gate and the crooked main street, the market hall under the sun tube, the breakers' yard, the ranger post, and furnished rooms behind the doors.",
+	},
+	"native:jabal": {
+		"name": "Jabal — The Sheikhdom's Seat on the Hmm Delta",
+		"section": "world",
+		"source": "settlements/jabal",
+		"tag": "New",
+		"scene": "res://jabal.tscn",
+		"data_dir": "res://data/jabal",
+		"blurb": "The walled city of 15,000 that keeps the Train of Jabal, the Dasri salt caravans: the souq and its tower houses, the Friday mosque's court, the citadel on its rise, the date gardens down to the levee and the bridge over the Hmm.",
+	},
+	"native:eidolon": {
+		"name": "Eidolon — The Legion's Town round the Citadel",
+		"section": "world",
+		"source": "settlements/eidolon",
+		"tag": "New",
+		"scene": "res://eidolon.tscn",
+		"data_dir": "res://data/eidolon",
+		"blurb": "Iziz's garrison and caravan town on the Bowl's rim, 2,119 m up: a walled town of three peoples' building round the refurbished arcology in its pit, the sunken highway beside it, the Forgemasters' mech paddock and the pitches outside the Godsgate.",
+	},
+	"native:wadi-winda": {
+		"name": "Wadi Winda — The Winda Riba Oasis",
+		"section": "world",
+		"source": "settlements/wadi-winda",
+		"tag": "New",
+		"scene": "res://wadi_winda.tscn",
+		"data_dir": "res://data/wadi-winda",
+		"blurb": "A Dasri farming village of 450 in Iziz land, on a terrace over the river: the green and the elder's house, the date gardens and garden beds, and the leat that waters them.",
+	},
+	"native:upsprings": {
+		"name": "Upsprings — The Muster Ground",
+		"section": "world",
+		"source": "settlements/upsprings",
+		"tag": "New",
+		"scene": "res://upsprings.tscn",
+		"data_dir": "res://data/upsprings",
+		"blurb": "The last water before the Stalker Range, where caravans gather and wait for a Ranger escort: the muster yard and its gate gun, the Yuni village on the fan, the spring and the Order's well-house.",
+	},
+	"native:ruinsgate": {
+		"name": "Ruinsgate — The Severed Arcology",
+		"section": "world",
+		"source": "settlements/ruinsgate",
+		"tag": "New",
+		"scene": "res://ruinsgate.tscn",
+		"data_dir": "res://data/ruinsgate",
+		"blurb": "The Bowl's ruined arcology on the outer wall's flank, its core blown out: the east half lies in wrecks and rubble, the west half still stands, and 450 divers, salvagers and post keepers live round the rain lake in its pit. The highway's end, the divers' camp and the cistern shelves are in the views list.",
+	},
 	"native:esper": {
 		"name": "Esper — Caravan Town on the Reg",
 		"section": "world",
@@ -142,6 +244,14 @@ const CURATED := {
 		"scene": "res://esper.tscn",
 		"data_dir": "res://data/esper",
 		"blurb": "A Dasri caravan town of the Catch-Bowl built and run in Godot from its baked records: the walls and gates, the market, the townspeople on their day, raids and the town's answer.",
+	},
+	"native:sanctum": {
+		"name": "The Sanctum — Inside Fulcrum's Arcology",
+		"section": "world",
+		"source": "kits/ancients/targets/sanctum",
+		"tag": "Godot Native · Interior",
+		"scene": "res://sanctum.tscn",
+		"blurb": "The True Heirs' house at the middle of Fulcrum, walked from the gate under the clouds to the roof garden over them: the Hall of Petitions and the back of its screen, the undercroft's black water, the climb nobody may ride, the Forum lit by mirrors, two gold suites, the gallery of the dead.",
 	},
 	"native:loj-twenny": {
 		"name": "Loj Twenny — The Hold on the Line",
@@ -819,6 +929,7 @@ const SKIP_DIRS := {
 	"lizardmen": true,
 	"m1_slice": true,
 	"modhouse": true,  # the modular kits' drawlists (tools/modhouse/export_drawlists.js): read by the kits' own scenes, not a region
+	"se-basins-drawn": true,   # the south-east basins' git-ignored bake: read by se_basins_open.tscn (native:se-basins), not walk.tscn
 	"sky": true,
 	"south-sites": true,
 	"strongbow": true,
@@ -826,6 +937,8 @@ const SKIP_DIRS := {
 	"west-rift-sphere": true,
 	"xanadu-corridor": true,   # the Xanadu sphere's git-ignored bakes (openworld/xanadu-sphere/tools): data for xanadu_open.tscn,
 	"xanadu-drawn": true,      # not streamed regions (their index.json is the bake's, not walk.tscn's); Greater Xanadu's row is curated
+	"xanadu-drawn-west": true,  # the expansions' own bakes, merged into xanadu-drawn
+	"xanadu-drawn-se": true,
 	"xanadu-ground": true,
 	"xanadu-lods": true,
 	"xanadu-sphere": true,     # retired alpha sphere data dir (table & masks read by Greater Xanadu, not a separate Gallery card)
@@ -1375,6 +1488,49 @@ static func discover_entries() -> Array:
 				"blurb": "%s%s: %s." % [str(P[0]), (" by " + str(P[1])) if str(P[1]) != "" else "", str(P[2])],
 			})
 
+	# 7. Every folder of the game's own models no other card shows (krator/model_shelves.gd), in the same viewer
+	if res_exists("res://third_party_viewer.tscn"):
+		for sh: Dictionary in (load("res://krator/model_shelves.gd") as GDScript).call("all"):
+			entries.append({
+				"id": "model:" + str(sh["id"]),
+				"tp_key": "dir:" + str((sh["dirs"] as Array)[0]),
+				"name": str(sh["name"]),
+				"section": "model",
+				"source": "godot/data/" + str(sh["id"]),
+				"tag": "%d models · %d folder%s" % [int(sh["count"]), (sh["dirs"] as Array).size(), "" if (sh["dirs"] as Array).size() == 1 else "s"],
+				"scene": "res://third_party_viewer.tscn",
+				"data_dir": "",
+				"records": int(sh["count"]),
+				"exists": true,
+				"ready": not is_lfs_pointer(str(sh["first"])),
+				"mb": 0.0,
+				"pointers": PackedStringArray(),
+				"lfs_hint": "git lfs pull --include=\"godot/data/%s/**\"" % str(sh["id"]),
+				"blurb": "%s: %d models laid out in rows, each to be picked from the list and looked at." % [str(sh["name"]), int(sh["count"])],
+			})
+
+	# 8. Every scene at the project's root that has no card yet
+	var carded := {}
+	for e_c: Dictionary in entries:
+		carded[str(e_c.get("scene", ""))] = true
+	var scene_names := {}
+	for f0: String in DirAccess.get_files_at("res://"):
+		var f1 := f0.trim_suffix(".remap")
+		if f1.ends_with(".tscn") and not MENU_SCENES.has(f1.get_basename()) and not carded.has("res://" + f1):
+			scene_names[f1.get_basename()] = true
+	var scene_list := scene_names.keys()
+	scene_list.sort()
+	for sn: String in scene_list:
+		var sc: Array = SCENE_CARDS.get(sn, [_pretty_slug(sn), "lab", "The scene %s.tscn." % sn])
+		entries.append(_finalize_entry("scene:" + sn, {
+			"name": sc[0],
+			"section": sc[1],
+			"source": "godot/%s.gd" % sn,
+			"tag": "Scene",
+			"scene": "res://%s.tscn" % sn,
+			"blurb": sc[2],
+		}))
+
 	return entries
 
 
@@ -1393,6 +1549,8 @@ static func open_entry(tree: SceneTree, entry: Dictionary) -> int:
 			resolved = merged
 	pending_entry = resolved
 	opened_from_gallery = true
+	# the worlds screen's Dev / Party switch; a saved game's place starts as that place does
+	KGameMode.from_menu = "" if raw_id.begins_with("game:") else KGameMode.menu_choice()
 	var scene_path := str(resolved.get("scene", "res://main.tscn"))
 	# through the loader: the page's files read with the bar moving, then it is built behind the loading screen
 	return SceneLoader.go(tree, scene_path, str(resolved.get("title", resolved.get("name", ""))))

@@ -1218,9 +1218,9 @@ def compile_piece(
     clamp_non_head_parts_z(parts, slot)
     orig_gsh = gnat._write_direct_gshapes
 
-    def _pre_sanitized_gsh(glb_path: Path, gsh_out: Path, g_id: str) -> int:
+    def _pre_sanitized_gsh(glb_path: Path, gsh_out: Path, g_id: str, **kw: Any) -> int:
         sanitize_glb_weights_and_red(glb_path, slot, culture)
-        return orig_gsh(glb_path, gsh_out, g_id)
+        return orig_gsh(glb_path, gsh_out, g_id, **kw)
 
     gnat._write_direct_gshapes = _pre_sanitized_gsh
     try:
@@ -1336,20 +1336,11 @@ def build_head_slot(culture: str, gid: str, label: str, spec: Dict[str, Any]) ->
     if style == "kasa_hat":
         bowl = pf.forged_skull_bowl(f"{gid}_cowl", p_main, f_brow=bf, f_low=-0.10, ease=0.0175, rows=14, n=38, medial_comb=0.001)
         bowl.paint = p_main
-        # Seat geometric kasa cone directly onto `bowl` zenith (`-2 mm` sink) so 0 mm float on both male & female!
-        z_zen = float(bowl.P[:, :, 2].max())
+        # The kasa sits on the bowl: its tip as low as the whole cone clears it, on both male & female
         y_zen = float(bowl.P[-1, :, 1].mean())
         z_rim = float(a_s[2]) + (bf + 0.035) * h_ab
         r_kasa = float(spec.get("r_kasa", 0.235))
-        R_k, C_k = 7, 36
-        angs_k = np.linspace(0.0, 2.0 * math.pi, C_k, endpoint=False)
-        Q_k = np.zeros((R_k, C_k, 3), dtype=np.float64)
-        for ri in range(R_k):
-            vf = ri / float(R_k - 1)
-            rad_k = 0.006 + r_kasa * (vf ** 0.92)
-            pz_k = (z_zen + 0.004) * (1.0 - vf) + z_rim * vf
-            for cj, an in enumerate(angs_k):
-                Q_k[ri, cj] = [math.cos(an) * rad_k, y_zen + math.sin(an) * rad_k * 1.03, pz_k]
+        Q_k = pf.cone_hat_grid(bowl, y_zen, z_rim, r_kasa)
         cone = pf.solidify_plate_grid(f"{gid}_kasa", Q_k, p_trim, ref_origin=a_s, thick=0.0042, rim_lip=0.0018, rigid_joint="Head", no_conform=True)
         cone.paint = p_trim
         pts = [bowl, cone]

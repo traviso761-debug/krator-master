@@ -160,7 +160,6 @@ You will see the **Krator Worlds** gallery. Click any picture to open that world
 |---|---|
 | (nothing) | the Krator Worlds gallery |
 | `/voth` | Voth, the city of cantons |
-| `/menagerie` | the World Menagerie and all of its worlds |
 
 **Tip:** bookmark the gallery (**Ctrl+D** on Windows and Linux, **⌘+D** on a Mac, or the star in the address bar),
 so next time you only need to start Krator and click the bookmark.
@@ -174,7 +173,7 @@ so next time you only need to start Krator and click the bookmark.
 **Use the Krator bar in every world.** It sits at the top centre, or wherever that world's own buttons leave room
 (often the bottom):
 
-- **Scenes** opens a list of every Krator world; click one to go there. The World Menagerie is at the end of the list.
+- **Scenes** opens a list of every Krator world; click one to go there.
 - **LOD** sets the level of detail (see below).
 - **Home** goes back to the Krator Worlds gallery.
 
@@ -187,8 +186,7 @@ so next time you only need to start Krator and click the bookmark.
 | **low** | a softer picture, no shadows, no edge smoothing, and a steady 30 frames a second: for older or smaller computers, phones and tablets |
 
 The page reloads with the new level, and that browser remembers your choice for that world. The biggest landscapes
-start at **medium**. If a world is slow, jerky, or makes Chrome close the tab, try **low**. (The World Menagerie's
-pages have their own buttons and settings, and no Krator bar.)
+start at **medium**. If a world is slow, jerky, or makes Chrome close the tab, try **low**.
 
 **While you explore:**
 

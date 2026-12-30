@@ -708,6 +708,7 @@ func _build_azure_dream_monastery() -> void:
 	if FileAccess.file_exists(cot_path):
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(cot_path, st) == OK:
 			var proto := doc.generate_scene(st)
 			if proto != null:
@@ -756,6 +757,7 @@ func _build_azure_dream_monastery() -> void:
 	if FileAccess.file_exists(pw_path):
 		var d2 := GLTFDocument.new()
 		var s2 := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(s2)
 		if d2.append_from_file(pw_path, s2) == OK:
 			var pw := d2.generate_scene(s2) as Node3D
 			if pw != null:

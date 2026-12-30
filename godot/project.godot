@@ -23,6 +23,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 
 Atmos="*res://krator/atmos.gd"
 KRunGuard="*res://krator/run_guard.gd"
+KBodyJumps="*res://krator/body_jumps.gd"
 
 [display]
 
@@ -99,6 +100,10 @@ atm_hour={
 atm_night={
 "type": "float",
 "value": 0.0
+}
+atm_leaf_sun={
+"type": "float",
+"value": 1.0
 }
 atm_time={
 "type": "float",

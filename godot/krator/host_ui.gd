@@ -105,6 +105,20 @@ func _ready() -> void:
 	if get_viewport() != null:
 		get_viewport().size_changed.connect(_place_minimap)
 	call_deferred("_finalize_capabilities")
+	call_deferred("_make_region_map")
+
+
+## THE REGION MAP on M (krator/region_map.gd), beside this UI and not in it: game mode hides the UI, and the map serves both modes
+var region_map: CanvasLayer = null
+
+
+func _make_region_map() -> void:
+	if get_parent() == null or region_map != null:
+		return
+	region_map = (load("res://krator/region_map.gd") as GDScript).new()
+	region_map.name = "RegionMap"
+	region_map.set("host_ui", self)
+	get_parent().add_child(region_map)
 
 
 func _process(dt: float) -> void:
@@ -374,7 +388,7 @@ func _build_ui() -> void:
 	)
 	r_lay.add_child(btn_gi)
 
-	btn_map = _make_btn("Map (M)", "Show / hide the 2D minimap (M)", true)
+	btn_map = _make_btn("Map", "Show / hide the small map (Shift+M). M opens the whole region", true)
 	btn_map.button_pressed = true
 	btn_map.toggled.connect(func(on: bool):
 		if not _syncing:
@@ -591,7 +605,7 @@ func _build_ui() -> void:
 	btn_map_size = _make_btn("Large", "Toggle map size 256 / 384 px")
 	btn_map_size.pressed.connect(func(): set_minimap_big(not _minimap_big))
 	mh.add_child(btn_map_size)
-	var b_mx := _make_btn("x", "Close map (M)")
+	var b_mx := _make_btn("x", "Close the small map (Shift+M)")
 	b_mx.pressed.connect(func(): set_minimap_open(false))
 	mh.add_child(b_mx)
 
@@ -1610,7 +1624,10 @@ func _rebuild_shortcuts_popup() -> void:
 	# 4. World, Layers & Time
 	pop.add_separator("WORLD, LAYERS & UI")
 	if btn_map != null and btn_map.visible:
-		nid = _add_popup_entry(pop, nid, "toggle_map", "Show / Hide 2D Minimap", "M", func() -> void: toggle_minimap())
+		nid = _add_popup_entry(pop, nid, "region_map", "Region Map (zoom, click to go)", "M", func() -> void:
+			if region_map != null:
+				region_map.call("toggle"))
+		nid = _add_popup_entry(pop, nid, "toggle_map", "Show / Hide 2D Minimap", "Shift+M", func() -> void: toggle_minimap())
 	if btn_flora != null and btn_flora.visible and not get_signal_connection_list("layer_toggled").is_empty():
 		nid = _add_popup_entry(pop, nid, "toggle_flora", "Toggle Flora Layer", "Shift+1", func() -> void:
 			var nf := not btn_flora.button_pressed

@@ -22,8 +22,9 @@ func _flat(_x: float, _z: float) -> float:
 func _ready() -> void:
 	_parse_base_cli()
 	if _cli_day < 0.0:
-		_cli_day = 12.0   # day 30 (the base's) puts the giant across the sun at mid-morning here
-	_setup_sky_and_roots(Vector2(922.0, 1595.0), 1.0, 10.4, 320.0)
+		_cli_day = 12.0
+	# (the Giant hides the sun here from about 8:45 to 10:45 that day: 10:24 opened in the dark)
+	_setup_sky_and_roots(Vector2(922.0, 1595.0), 1.0, 11.5, 320.0)
 	_setup_player_and_camera()
 	enable_crowd = false
 	build_heightfield_terrain(81, 16.0, Callable(self, "_flat"), "xanadu", -99999.0, {
@@ -52,7 +53,7 @@ func _ready() -> void:
 	_setup_standard_hud(pois)
 	_apply_named_view()
 	var s0: Dictionary = (halls.get("streets") as Array)[0] if not (halls.get("streets") as Array).is_empty() else {"z": 0.0}
-	_apply_cli_view_or_batch(Vector2(0.0, float(s0["z"]) + 12.0), 180.0)
+	_apply_cli_view_or_batch(Vector2(0.0, float(s0["z"]) + 12.0), 0.0)   # (the halls stand north of the street)
 	_update_lights(0.0)
 
 

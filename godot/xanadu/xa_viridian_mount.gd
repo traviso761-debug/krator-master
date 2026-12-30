@@ -354,29 +354,33 @@ func mount_now() -> void:
 	_finish()
 
 
-## the open world's heights by the streams under the villages' ways (XaBridges.bank_heights), on the main thread
-func _bank_over() -> Dictionary:
+## the open world's heights by the streams under the villages' ways (XaBridges.bank_heights): 0.7 s, so the build's worker reads
+## them (2026-12-24; height_at is the plants' workers' too). The frames are taken here, on the main thread, as the build starts
+func _bank_frame() -> Dictionary:
 	if region == null or holder == null or not holder.is_inside_tree() or not FileAccess.file_exists(VILLAGES) \
 			or OS.get_cmdline_user_args().has("--no-viridian-villages"):
 		return {}
 	var groot: Node3D = region.get("root")
 	if groot == null or not groot.is_inside_tree():
 		return {}
+	return {"to": groot.global_transform.affine_inverse() * holder.global_transform * xf_pin}
+
+
+func _bank_over(F: Dictionary) -> Dictionary:
+	if F.is_empty():
+		return {}
 	var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES))
 	var FEj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/viridian/estate-ground-features.json"))
 	if not (V is Dictionary) or not (FEj is Dictionary):
 		return {}
-	var over := XaBridges.bank_heights((V as Dictionary).get("ways", []), (FEj as Dictionary).get("rivers", []), region,
-		groot.global_transform.affine_inverse() * holder.global_transform * xf_pin)
-	stats["bank_nodes"] = over.size()
-	return over
+	return XaBridges.bank_heights((V as Dictionary).get("ways", []), (FEj as Dictionary).get("rivers", []), region, F["to"])
 
 
 func _start() -> void:
 	var nd := Node3D.new()
 	nd.name = "ViridianEstate"
 	nd.transform = xf
-	_job = {"node": nd, "t0": Time.get_ticks_msec(), "over": _bank_over()}
+	_job = {"node": nd, "t0": Time.get_ticks_msec(), "bank": _bank_frame()}
 
 
 func _build(J: Dictionary) -> void:
@@ -402,7 +406,8 @@ func _build(J: Dictionary) -> void:
 		Vt.data_dir = "res://data/viridian/"
 		Vt.laid_file = VILLAGES.get_file()
 		Vt.ground_base = "res://data/viridian/estate-ground"
-		Vt.ground_over = J.get("over", {})
+		J["over"] = _bank_over(J["bank"])
+		Vt.ground_over = J["over"]
 		if Vt.load_data():
 			var vn := Node3D.new()
 			vn.name = "ViridianVillages"
@@ -427,6 +432,7 @@ func _finish() -> void:
 	stats["mounted"] += 1
 	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
 	stats["estate"] = (town.get("stats") as Dictionary).duplicate()
+	stats["bank_nodes"] = (_job.get("over", {}) as Dictionary).size()
 	villages = _job.get("villages", null)
 	grange = _job.get("grange", null)
 	if villages != null:

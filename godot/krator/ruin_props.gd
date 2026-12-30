@@ -50,8 +50,11 @@ static func load_glb(glb_path: String) -> int:
 		return 0
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
-	if doc.append_from_file(ProjectSettings.globalize_path(glb_path), st) != OK:
+	var abs_p := ProjectSettings.globalize_path(glb_path)
+	preload("res://krator/glb_mips.gd").want(st)
+	if doc.append_from_file(abs_p, st) != OK:
 		return 0
+	preload("res://krator/glb_tex_share.gd").share_file(st, abs_p)
 	var scene := doc.generate_scene(st) as Node3D
 	if scene == null:
 		return 0

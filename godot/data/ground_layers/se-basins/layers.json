@@ -1,0 +1,86 @@
+{
+  "format": "krator-ground-layers",
+  "version": 1,
+  "size": 512,
+  "layers": [
+    {
+      "index": 0,
+      "name": "valley_floor",
+      "library": "ground.steppe",
+      "tile_m": 1.8,
+      "mean_linear": [
+        0.2548,
+        0.21015,
+        0.15757
+      ],
+      "albedo": "tex/layer_0_valley_floor.albedo.webp",
+      "normal_rough": "tex/layer_0_valley_floor.nr.webp"
+    },
+    {
+      "index": 1,
+      "name": "lake_shore",
+      "library": "ground.moss002",
+      "tile_m": 1.6,
+      "mean_linear": [
+        0.07225,
+        0.13654,
+        0.01076
+      ],
+      "albedo": "tex/layer_1_lake_shore.albedo.webp",
+      "normal_rough": "tex/layer_1_lake_shore.nr.webp"
+    },
+    {
+      "index": 2,
+      "name": "alpine",
+      "library": "ground.tundra",
+      "tile_m": 2.2,
+      "mean_linear": [
+        0.21171,
+        0.17144,
+        0.11566
+      ],
+      "albedo": "tex/layer_2_alpine.albedo.webp",
+      "normal_rough": "tex/layer_2_alpine.nr.webp"
+    },
+    {
+      "index": 3,
+      "name": "desert_pavement",
+      "library": "ground.pavement.desert",
+      "tile_m": 2.4,
+      "mean_linear": [
+        0.25083,
+        0.15414,
+        0.09382
+      ],
+      "albedo": "tex/layer_3_desert_pavement.albedo.webp",
+      "normal_rough": "tex/layer_3_desert_pavement.nr.webp"
+    },
+    {
+      "index": 4,
+      "name": "flood_basalt",
+      "library": "rock.basalt.flowbanded",
+      "tile_m": 3.2,
+      "mean_linear": [
+        0.10412,
+        0.11292,
+        0.12765
+      ],
+      "albedo": "tex/layer_4_flood_basalt.albedo.webp",
+      "normal_rough": "tex/layer_4_flood_basalt.nr.webp"
+    },
+    {
+      "index": 5,
+      "name": "flag_basalt",
+      "library": "stone.flag.basalt",
+      "tile_m": 2.0,
+      "mean_linear": [
+        0.1081,
+        0.10552,
+        0.09935
+      ],
+      "albedo": "tex/layer_5_flag_basalt.albedo.webp",
+      "normal_rough": "tex/layer_5_flag_basalt.nr.webp"
+    }
+  ],
+  "set": "se-basins"
+}

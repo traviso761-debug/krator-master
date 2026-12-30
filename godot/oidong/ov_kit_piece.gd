@@ -23,6 +23,7 @@ static func _scene(glb: String) -> Node3D:
 		return null
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(ProjectSettings.globalize_path(glb), st) != OK:
 		push_warning("ov_kit_piece: cannot read %s" % glb)
 		return null

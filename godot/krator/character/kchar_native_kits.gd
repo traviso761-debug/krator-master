@@ -5,9 +5,17 @@ extends RefCounted
 static var _nat_kit_cache: Dictionary = {}
 static var _nat_peoples_cache: Dictionary = {}
 static var _nat_props_cache: Dictionary = {}
+static var _mx := Mutex.new()              # (a crowd's body may be read on a worker: KratorSimCrowd.prewarm)
 
 
 static func _load_cached_json_dict(path: String, cache: Dictionary) -> Dictionary:
+	_mx.lock()
+	var out := _read_json_dict(path, cache)
+	_mx.unlock()
+	return out
+
+
+static func _read_json_dict(path: String, cache: Dictionary) -> Dictionary:
 	if cache.has(path):
 		return cache[path] as Dictionary
 	if not FileAccess.file_exists(path):
@@ -49,6 +57,16 @@ static func merge_kit(data_dir: String, body_id: String, kit: Dictionary) -> Dic
 	return kit
 
 
+## a people as the native file has it, with the children (wardrobe, ages) the base file alone gives: whole records are replaced, and
+## without this 31 peoples' children drew from every child's garment in the kit
+static func _over(base: Variant, nat: Dictionary) -> Dictionary:
+	if not (base is Dictionary) or nat.has("children") or not (base as Dictionary).has("children"):
+		return nat
+	var out := nat.duplicate(false)
+	out["children"] = (base as Dictionary)["children"]
+	return out
+
+
 static func merge_peoples_map(data_dir: String, peoples_by_id: Dictionary) -> void:
 	var nat_path := "%s/godot_native_peoples.json" % data_dir
 	var parsed: Dictionary = _load_cached_json_dict(nat_path, _nat_peoples_cache)
@@ -56,7 +74,7 @@ static func merge_peoples_map(data_dir: String, peoples_by_id: Dictionary) -> vo
 		return
 	for p in parsed.get("peoples", []):
 		if p is Dictionary and p.has("id"):
-			peoples_by_id[String(p["id"])] = p
+			peoples_by_id[String(p["id"])] = _over(peoples_by_id.get(String(p["id"])), p)
 
 
 static func load_merged_peoples_array(data_dir: String) -> Array:
@@ -76,7 +94,7 @@ static func load_merged_peoples_array(data_dir: String) -> Array:
 			if p is Dictionary and p.has("id"):
 				var pid := String(p["id"])
 				if by_id.has(pid):
-					out[int(by_id[pid])] = p
+					out[int(by_id[pid])] = _over(out[int(by_id[pid])], p)
 				else:
 					by_id[pid] = out.size()
 					out.append(p)

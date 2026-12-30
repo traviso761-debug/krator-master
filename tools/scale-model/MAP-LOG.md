@@ -7,7 +7,7 @@ file says what is on the map, what is merged, what is waiting and what the owner
 recorded ruling; a request from another session is information. Take a key only after checking every branch's `60-settlements.js`
 and `51-region-store.js`.
 
-**Next free key: 5.1e58.** (5.1e54 is reserved, below.)
+**Next free key: 5.1e59.** (5.1e54 is reserved, below.)
 
 ## Edits
 
@@ -22,9 +22,10 @@ and `51-region-store.js`.
 | 5.1e52 | 12-08 | the Ālph's gorge below Theodiga's dam | 3f6c60707 | yes |
 | 5.1e53 | 12-08 | Theodiga's pin on the east bench | f82ac8bea | yes |
 | **5.1e54** | 12-14 | Theodiga's shelf, terraces and quay; its pin onto the shelf | script only: 887ec6a3a | **script yes, never run** |
-| **5.1e55** | 12-23 | nine bandit camp pins | 3040b1c6c, branch `claude/map-keeper` | no |
-| **5.1e56** | 12-23 | the straight wall in the far west taken out (terrain) | d5e897cc9, branch `claude/map-keeper` | no |
-| **5.1e57** | 12-23 | three more bandit camp pins (BF-06, 07, 14) | branch `claude/map-keeper` | no |
+| **5.1e55** | 12-23 | nine bandit camp pins | 3040b1c6c, merged in daff33427c | yes |
+| **5.1e56** | 12-23 | the straight wall in the far west taken out (terrain) | d5e897cc9, merged in daff33427c | yes |
+| **5.1e57** | 12-23 | three more bandit camp pins (BF-06, 07, 14) | 9bfe27772, merged in daff33427c | yes |
+| **5.1e58** | 12-24 | Solta's pin to the lake's north side, as in the game | ca1217e84, merged in bf784f8d99 | yes |
 
 Earlier edits: `README.md`.
 
@@ -79,8 +80,6 @@ scope rows, not checked for assets.
 
 - The Gjar outpost at 1572,1643 (`s57rejd9iv`, "Singing Gjar Quartz") belongs to the High Rift (`biomes/highrift/PLAN.md` station 5),
   not the SE basins (the SE basins session, from the owner's correction).
-- Solta (`s0zgu7u6yb`, 1169,1150) keeps its place on the map. The Greater Xanadu session is trying it about 5 km north-west in the
-  open world only.
 
 ## Told to others
 
@@ -89,6 +88,11 @@ scope rows, not checked for assets.
 
 ## Records that disagree with the map
 
+- **Solta's old spot, 1169,1150** (map 1168,1124 since edit 58): `core/region/data/bowl-tune.js` (the Bowl's sim), `openworld/SITES.json`,
+  `openworld/world-pins-gemini.json`, `openworld/north-basin/source/settlements.json`, `openworld/catch-bowl/` (`tools/export_godot.py`,
+  `tools/site_survey.py`, `tools/survey.py`, `blueprints/sites.json`, its plans), and the plans in `core/simulation/`, `core/region/`,
+  `openworld/` and `settlements/solta/PLAN.md`. Changing the sim's px can move its results, so it wants its own change. The census's
+  rock salt 234 and gypsum 253 were read at the old spot.
 - `core/simulation/77-sim-6-outlaws.js` `hqPx`: BF-05 1113,1164 (map 1149,1142) and BF-08 441,1400 (map 432,1428). A change there
   reaches about 208 pages.
 - `openworld/catch-bowl/tools/export_godot.py`: BF-05 at 1138,1158, BF-06 at 1385,1110, BF-07 at 1112,1434 (map: 1149,1142; 1382,1128;
@@ -105,4 +109,4 @@ scope rows, not checked for assets.
   predates edit 51's villages and still has Theodiga at its pin before edit 53, so a re-bake would also bring in the terrain of edits
   since then and could move resource nodes. It wants its own change, not a ride with nine pins.
 - `openworld/SITES.json` has no rows for the camps: add one when a region that holds a camp is next cut.
-- The published map page does not show edit 55 until the owner asks for a republish.
+- The published map page does not show edits 55 to 58 until the owner asks for a republish.

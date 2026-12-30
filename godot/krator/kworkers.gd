@@ -20,13 +20,24 @@ const WARN_MS := 30000
 
 static var _mx := Mutex.new()
 static var _tracked := {}            # task id -> label
+static var _reaped := {}             # tracked task ids already joined (an id is never used twice)
 static var _cancel := false
+static var _joining := 0             # joins the main thread is in now
 
 
 ## wait for task `id`, the render server pumped on the main thread. max_ms >= 0: give up after that long and return false
 ## without joining (the task stays tracked); otherwise wait until it ends. Returns true once it is joined.
+##
+## A tracked task may be joined twice: drain() at quit, then its owner's _exit_tree (a scene added before the autoloads leaves the
+## tree after KRunGuard). The pool forgets a joined task and says "not completed" of its id for ever, so the second join looped
+## until the run was stopped (2026-12-26, tests/kyrene_darling_field_test.gd; tests/kworkers_twice_test.gd)
 static func join(id: int, label := "", max_ms := -1) -> bool:
 	if id < 0:
+		return true
+	_mx.lock()
+	var gone := _reaped.has(id)
+	_mx.unlock()
+	if gone:
 		return true
 	if OS.get_thread_caller_id() == OS.get_main_thread_id():
 		var t0 := Time.get_ticks_msec()
@@ -34,19 +45,23 @@ static func join(id: int, label := "", max_ms := -1) -> bool:
 		# in a window nothing else is waited for, so the calls are answered back to back: a sleep between them is a millisecond
 		# or more on Windows, and a town makes tens of thousands. Headless keeps the sleep, for the reason pump() gives
 		var tight := DisplayServer.get_name() != "headless"
+		_joining += 1
 		while not WorkerThreadPool.is_task_completed(id):
 			RenderingServer.force_sync()
 			if not tight:
 				OS.delay_usec(POLL_USEC)
 			var el := Time.get_ticks_msec() - t0
 			if max_ms >= 0 and el > max_ms:
+				_joining -= 1
 				return false
 			if not warned and el > WARN_MS:
 				warned = true
 				push_warning("KWorkers: task %d (%s) still running after %d ms of pumping" % [id, label, el])
+		_joining -= 1
 	WorkerThreadPool.wait_for_task_completion(id)
 	_mx.lock()
-	_tracked.erase(id)
+	if _tracked.erase(id):
+		_reaped[id] = true
 	_mx.unlock()
 	return true
 
@@ -63,6 +78,21 @@ static func join(id: int, label := "", max_ms := -1) -> bool:
 const PUMP_MS := 2.0
 static var _pump_frame := -1
 static var _pump_us := 0
+
+
+## without a window only: wait for the tracked tasks to end before the main thread builds a great many meshes at once itself
+## (the same lists without a lock; a game begun in Erehwon, 2026-12-29). Nothing is joined: each task's owner still finds it done
+static func settle_headless(max_ms := 120000) -> void:
+	if DisplayServer.get_name() != "headless" or OS.get_thread_caller_id() != OS.get_main_thread_id():
+		return
+	_mx.lock()
+	var ids := _tracked.keys()
+	_mx.unlock()
+	var t0 := Time.get_ticks_msec()
+	for id: int in ids:
+		while not WorkerThreadPool.is_task_completed(id) and Time.get_ticks_msec() - t0 < max_ms:
+			RenderingServer.force_sync()
+			OS.delay_usec(POLL_USEC)
 
 
 static func pump(id: int) -> bool:
@@ -96,6 +126,12 @@ static func track(id: int, label := "") -> int:
 ## true once drain() has begun: a tracked task's steps may stop early
 static func cancelled() -> bool:
 	return _cancel
+
+
+## true while the main thread waits on a worker, or the run is ending: no frame comes, so a worker that paces itself by the frames
+## (krator/cook.gd upload_throttle) must not wait for one
+static func hurried() -> bool:
+	return _cancel or _joining > 0
 
 
 ## join every tracked task (finished ones are only reaped) within max_ms in all (-1: no limit). Returns

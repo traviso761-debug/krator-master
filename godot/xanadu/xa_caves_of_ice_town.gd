@@ -177,6 +177,7 @@ static func extract_glb_node(glb_path: String, root_name: String) -> Node3D:
 	var doc := GLTFDocument.new()
 	var gst := GLTFState.new()
 	var tex_h := _GlbTexShare.image_hashes(glb_path)
+	preload("res://krator/glb_mips.gd").want(gst)
 	if doc.append_from_file(glb_path, gst) != OK:
 		return null
 	_GlbTexShare.share(gst, tex_h)

@@ -310,6 +310,8 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 		if bool(L.get("walk_through", false)) and not XaRooms.walkable(str(L.get("key", "")), int(L.get("v", 0))):
 			continue
 		var nr := XaRooms.add_colliders(L, body)
+		if nr > 0 and str(L.get("key", "")) == "xa_caravanserai":
+			nb += _serai_colliders(L, body)
 		if nr > 0:
 			nb += nr
 			st["hollow_lots"] = int(st.get("hollow_lots", 0)) + 1
@@ -363,6 +365,38 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 	ms["plinths"] = Time.get_ticks_msec() - tb
 	st["build_ms"] = ms
 	return st
+
+
+## THE CARAVANSERAI'S COURT (2026-12-29: the caravaneer's game starts in it): its ranges are rooms (xa_rooms.gd); what they
+## leave out is here, by the kit's plan (kits/xanadu/src/88c-xa-caravanserai.js: 48 m square on a 0.6 m plinth): the court's
+## floor, the corner towers, the gate's piers and what is over its passage, the fountain and trough. [centre, size], lot's frame
+const SERAI := [
+	[Vector3(0.0, 0.2, 0.0), Vector3(48.8, 0.8, 48.8)],
+	[Vector3(-19.3, 5.4, -19.3), Vector3(9.4, 9.8, 9.4)], [Vector3(19.3, 5.4, -19.3), Vector3(9.4, 9.8, 9.4)],
+	[Vector3(-20.2, 5.4, 19.3), Vector3(7.6, 9.8, 9.4)], [Vector3(20.2, 5.4, 19.3), Vector3(7.6, 9.8, 9.4)],
+	[Vector3(-5.1, 5.7, 20.5), Vector3(3.2, 10.2, 7.9)], [Vector3(5.1, 5.7, 20.5), Vector3(3.2, 10.2, 7.9)], [Vector3(0.0, 10.3, 20.5), Vector3(7.4, 1.4, 7.9)],
+	[Vector3(0.0, 1.0, 2.0), Vector3(3.4, 0.9, 3.4)], [Vector3(0.0, 0.9, 7.2), Vector3(6.0, 0.6, 1.0)], [Vector3(12.4, 1.1, -8.4), Vector3(4.0, 1.0, 2.2)],
+]
+
+
+static func _serai_colliders(L: Dictionary, body: Node) -> int:
+	var xf := Transform3D(Basis(Vector3.UP, float(L["ry"])), Vector3(float(L["x"]), float(L["y"]), float(L["z"])))
+	for r: Array in SERAI:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = r[1]
+		cs.shape = bs
+		cs.transform = xf * Transform3D(Basis.IDENTITY, r[0] as Vector3)
+		body.add_child(cs)
+	# the flight before the gate, a ramp under the foot
+	var rs := CollisionShape3D.new()
+	var rb := BoxShape3D.new()
+	rb.size = Vector3(7.0, 0.4, 1.9)
+	rs.shape = rb
+	var tilt := Basis(Vector3.RIGHT, atan2(0.6, 1.7))
+	rs.transform = xf * Transform3D(tilt, Vector3(0.0, 0.3, 25.2) - tilt.y * 0.2)
+	body.add_child(rs)
+	return SERAI.size() + 1
 
 
 ## the page's ways (the shore road, the side roads up the slope, the lanes along each bench, the tracks) draped on `height` in

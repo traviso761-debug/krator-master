@@ -883,8 +883,11 @@ static func _ensure_packaging_kit() -> void:
 	_packaging_loaded = true
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
-	if doc.append_from_file(ProjectSettings.globalize_path(CULTURAL_PACKAGING_GLB), st) != OK:
+	var abs_p := ProjectSettings.globalize_path(CULTURAL_PACKAGING_GLB)
+	preload("res://krator/glb_mips.gd").want(st)
+	if doc.append_from_file(abs_p, st) != OK:
 		return
+	preload("res://krator/glb_tex_share.gd").share_file(st, abs_p)
 	var scene_root := doc.generate_scene(st) as Node3D
 	if scene_root == null:
 		return
@@ -1934,7 +1937,10 @@ func _extract_glb_meshes_and_sockets(res_path: String, max_extent_target: float,
 	var root: Node = null
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
-	if doc.append_from_file(ProjectSettings.globalize_path(res_path), st) == OK:
+	var abs_p := ProjectSettings.globalize_path(res_path)
+	preload("res://krator/glb_mips.gd").want(st)
+	if doc.append_from_file(abs_p, st) == OK:
+		preload("res://krator/glb_tex_share.gd").share_file(st, abs_p)
 		root = doc.generate_scene(st)
 	elif ResourceLoader.exists(res_path):
 		var sc_res := load(res_path)

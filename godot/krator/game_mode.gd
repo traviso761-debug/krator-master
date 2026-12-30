@@ -67,6 +67,8 @@ static func attach(host: Node, o: Dictionary = {}) -> KGameMode:
 		if gm.clock.hud != null:
 			gm.register_game(gm.clock.hud)
 	var start := str(o.get("start", "dev"))
+	if from_menu != "":
+		start = from_menu
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--mode="):
 			start = a.trim_prefix("--mode=")
@@ -75,6 +77,28 @@ static func attach(host: Node, o: Dictionary = {}) -> KGameMode:
 	if start == "game":
 		gm.set_game(true)
 	return gm
+
+
+## THE MENUS' CHOICE (krator/home/mode_switch.gd): the mode a world opened from the home screen or the Gallery starts in. Kept
+## between runs; a headless run reads no one's choice unless a test names a file of its own
+static var choice_path := "user://worlds_mode.txt" if DisplayServer.get_name() != "headless" else ""
+static var from_menu := ""                # set as an entry opens (KratorGalleryNav.open_entry); "" when nothing was
+static var _choice := ""
+
+
+static func menu_choice() -> String:
+	if _choice == "":
+		_choice = "game" if choice_path != "" and FileAccess.file_exists(choice_path) \
+			and FileAccess.get_file_as_string(choice_path).strip_edges() == "game" else "dev"
+	return _choice
+
+
+static func set_menu_choice(mode: String) -> void:
+	_choice = "game" if mode == "game" else "dev"
+	if choice_path != "":
+		var f := FileAccess.open(choice_path, FileAccess.WRITE)
+		if f != null:
+			f.store_string(_choice)
 
 
 ## the toggle of the scene `n` stands in (the first in its tree), or null

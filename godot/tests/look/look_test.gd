@@ -49,7 +49,7 @@ func _initialize() -> void:
 		and str(s["aa"]) == "smaa" and float(s["scale"]) == 0.5 and float(s["shadow_angular"]) == 0.5 and bool(s["vfog"]) and float(s["aerial"]) == 0.4,
 		"--look and ten switches land on the spec")
 	var plain := KratorLook.from_args(PackedStringArray(["--look=high"]))
-	ok(bool(plain["sdfgi"]) == KratorLook.discrete_gi_adapter() and bool(plain["ssao"]) and float(plain["shadow_angular"]) == 0.25, "negative: without a switch the tier's own values stand")
+	ok(not bool(plain["sdfgi"]) and bool(plain["ssao"]) and float(plain["shadow_angular"]) == 0.25, "negative: without a switch the tier's own values stand")
 	var au := KratorLook.from_args(PackedStringArray([]))
 	ok(str(au["tier"]) in ["low", "high"] and str(au["tier"]) == KratorLook.auto_tier(), "no --look takes the adapter's tier (%s here)" % au["tier"])
 

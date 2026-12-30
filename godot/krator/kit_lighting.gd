@@ -317,6 +317,18 @@ static func _get_shared_meshes() -> Dictionary:
 	return _mesh_cache
 
 
+## the lamps' shared meshes, their materials and the brazier's fire made ahead on a town's worker: the first building lit in the
+## open world held the frame 0.34 s for them
+static func warm() -> void:
+	for me_v: Variant in _get_shared_meshes().values():
+		var me := me_v as PrimitiveMesh
+		me.get_rid()
+		if me.material != null:
+			me.material.get_rid()
+	if KFxSwitch.on("town_fire"):
+		KFirePicks.warm("brazier")
+
+
 static func _build_default_room_tex() -> Dictionary:
 	# 3-column room_light_tex: col 0 = electrified room, col 1 = traditional room, col 2 = dim vault
 	var img := Image.create_empty(3, 2, false, Image.FORMAT_RGBAF)
@@ -1233,7 +1245,9 @@ static func _lazy_note_built(rig: Dictionary, b_all: Array) -> void:
 	rig.erase("_bnext")
 
 
-static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, override_mode := MODE_AUTO, time_sec := 0.0) -> Dictionary:
+## `budget_ms` (>= 0): a lazy rig's buildings are lit until it is spent (one at least a call), rig["_waiting"] those left dark for
+## the next call: a city's first tick lit every building round the eye in one frame
+static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, override_mode := MODE_AUTO, time_sec := 0.0, budget_ms := -1.0) -> Dictionary:
 	if rig.is_empty():
 		return {"active_buildings": 0, "active_artificial_lights": 0, "active_portal_lights": 0, "active_probes": 0, "day_factor": 1.0, "night_factor": 0.0}
 
@@ -1255,6 +1269,8 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 
 	var t_m1 := Time.get_ticks_usec()
 	var n_mat := 0
+	var us_mat := 0
+	var waiting := 0
 	var active_buildings := 0
 	var active_art := 0
 	var active_port := 0
@@ -1283,8 +1299,13 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 		if lazy:
 			var built := holder != null and is_instance_valid(holder)
 			if not built and dist_gain > 0.002:
+				if budget_ms >= 0.0 and n_mat > 0 and us_mat > int(budget_ms * 1000.0):
+					waiting += 1
+					continue
 				n_mat += 1
+				var t_mat := Time.get_ticks_usec()
 				_materialize(rig, bset)
+				us_mat += Time.get_ticks_usec() - t_mat
 				holder = bset.get("holder", null)
 			elif built and edge_dist > fade_m * 1.6:
 				_dematerialize(bset)
@@ -1407,6 +1428,7 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 
 	var t_m2 := Time.get_ticks_usec()
 	rig["_pf"] = pf
+	rig["_waiting"] = waiting
 	if lazy:
 		_lazy_note_built(rig, rig.get("buildings", []))
 	var active_probes := 0

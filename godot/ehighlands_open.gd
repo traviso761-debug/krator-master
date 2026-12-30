@@ -71,6 +71,16 @@ func _ready() -> void:
 	print("[ehighlands load] %d ms: %s" % [int(metrics["load_ms"]), line])
 
 
+## the whole region on M (krator/region_map.gd finds this)
+var _region_map_src: RefCounted = null
+
+
+func region_map_source() -> RefCounted:
+	if _region_map_src == null and region != null:
+		_region_map_src = preload("res://krator/region_map_ground.gd").of_region(self, region)
+	return _region_map_src
+
+
 func site_subtitle() -> String:
 	return "The Guari and Hill Talei country · the megabreccia puna streamed to the horizon, its towns, trails, apachetas and megaliths"
 

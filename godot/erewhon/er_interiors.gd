@@ -202,8 +202,10 @@ func build(parent: Node3D, ground: RefCounted, lots: Array = []) -> void:
 			continue
 		var gdoc := GLTFDocument.new()
 		var gst := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(gst)
 		if gdoc.append_from_file(gpath, gst) != OK:
 			continue
+		preload("res://krator/glb_tex_share.gd").share_file(gst, gpath)
 		var gnode: Node = gdoc.generate_scene(gst)
 		if gnode == null or not (gnode is Node3D):
 			if gnode != null:

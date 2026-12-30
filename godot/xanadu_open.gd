@@ -185,6 +185,8 @@ func site_subtitle() -> String:
 
 
 func _ready() -> void:
+	if DisplayServer.get_name() != "headless":
+		_light_ms = 4.0      # a town's doors and lamps round the eye made a few milliseconds a frame (0.6 s in one frame at Erehwon)
 	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	var steps: Array = []
 	var t := Time.get_ticks_msec()
@@ -238,6 +240,13 @@ func _parse_cli_args() -> void:
 			cloud_quality = a.get_slice("=", 1)
 		elif a.begins_with("--look-region="):
 			look_region = a.get_slice("=", 1)
+	game = KGame.for_scene()
+	if not game.is_empty():
+		drawn = true
+		if game.get("hour") != null:
+			_cli_hour = float(game["hour"])
+		if game.get("day") != null:
+			_cli_day = float(game["day"])
 
 
 ## the sky (esper.gd's) dressed in the sphere's look
@@ -286,6 +295,7 @@ func _setup_life() -> void:
 		var t0 := Time.get_ticks_msec()
 		flora = XaFlora.new()
 		flora.name = "XanaduFlora"
+		flora.set("plant_lod_bias", XaLook.plant_lod_bias(look_region, float(look.get("lod_px", 1.0))))
 		anchor.add_child(flora)
 		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))
 		# the Rift's own plants, as its stations' builder made them, lent to the open country's placer (the stations are placed
@@ -1370,6 +1380,11 @@ static func station_keep_rects(anchor_node: Node3D) -> Array:
 	return out
 
 func _start_point() -> Vector2:
+	if not game.is_empty():
+		if _game_at.is_empty():
+			_game_at = XaPartyMode.game_spot(self, game)
+		if not _game_at.is_empty():
+			return _game_at["at"]
 	if _cli_start != "":
 		if _cli_start.contains(","):
 			return Vector2(float(_cli_start.get_slice(",", 0)), float(_cli_start.get_slice(",", 1)))
@@ -1387,15 +1402,24 @@ func _start_point() -> Vector2:
 func _settle_ground(at_scene: Vector3) -> void:
 	var t0 := Time.get_ticks_msec()
 	var at_local: Vector3 = region.call("scene_to_local", at_scene)
+	region.set("settling_blocking", true)
 	region.call("cache_begin", "xanadu-drawn" if drawn else "xanadu", [KBuildCacheEnv.args()])
+	var timed_out := false
 	while true:
+		var prev_chunks := int((region.get("stats") as Dictionary).get("ground_chunks", 0))
+		var prev_tasks := int(region.get("_tasks"))
 		region.call("update_local", at_local)
 		if bool(region.call("is_settled")):
 			break
 		if Time.get_ticks_msec() - t0 > 120000:
 			push_warning("xanadu_open: the ground did not settle in 120 s")
+			timed_out = true
 			break
-		OS.delay_msec(4)
+		if int(region.get("_tasks")) == prev_tasks and int((region.get("stats") as Dictionary).get("ground_chunks", 0)) == prev_chunks:
+			OS.delay_msec(1)
+	region.set("settling_blocking", false)
+	if timed_out:
+		region.call("_visibility")
 	region.call("cache_end")
 	metrics["chunk_cache"] = (region.get("chunk_cache_stats") as Dictionary).duplicate()
 	_settle_ms = Time.get_ticks_msec() - t0
@@ -1410,13 +1434,26 @@ func _apply_initial_view() -> void:
 		var o: Vector2 = region.get("origin") if region != null else Vector2.ZERO
 		var st := _start_point()
 		_cli_walk = Vector2(st.x - o.x, st.y - o.y)
+	if not _game_at.is_empty():
+		_cli_yaw = float(_game_at["yaw"])
 	super._apply_initial_view()
+	_setup_party()
 
 
 ## the ground under a local-frame point (every esper.gd caller passes local metres)
 ## THE MAP AND THE PINS (xanadu/xa_map_pins.gd): the host's minimap painted from the ground round the eye, and the owner's pins
 ## (double-click the ground; K the list), saved to openworld/xanadu-sphere/pins.json. --no-map leaves the map blank
 var map_pins: Node = null
+
+
+## PARTY MODE (xanadu/xa_party_mode.gd): F9, or the menus' Dev / Party switch; a game begun here (krator/kgame.gd: the
+## caravaneer at Erehwon's caravanserai, the novice at Longsong) opens in it. --no-party leaves it out
+const XaPartyMode := preload("res://xanadu/xa_party_mode.gd")
+const KGame := preload("res://krator/kgame.gd")
+var party_mode: Node3D = null
+var game_mode: KGameMode = null
+var game: Dictionary = {}
+var _game_at: Dictionary = {}
 
 
 var air_gauges: Control = null
@@ -1450,8 +1487,42 @@ func _setup_hud() -> void:
 	map_pins.call("setup", self)
 
 
+func _setup_party() -> void:
+	if region == null or not metrics.get("ground_loaded", false) or OS.get_cmdline_user_args().has("--no-party"):
+		return
+	party_mode = XaPartyMode.new()
+	add_child(party_mode)
+	party_mode.call("setup", self)
+	var dev: Array = [polity_hud]
+	if host != null:
+		dev.append(host.get("ui"))
+	if map_pins != null:
+		dev.append(map_pins.get("markers"))
+	party_mode.call("attach_mode", dev, "dev")
+	game_mode = party_mode.get("gm")
+	if not game.is_empty():
+		party_mode.call("start_game", game)
+		game_mode.set_game(true)
+
+
+## the whole drawn world on M (krator/region_map.gd finds this)
+var _region_map_src: RefCounted = null
+
+
+func region_map_source() -> RefCounted:
+	if region == null or not metrics.get("ground_loaded", false):
+		return null
+	if _region_map_src == null:
+		_region_map_src = preload("res://krator/region_map_ground.gd").of_region(self, region, "res://xanadu/xa_region_map.gd")
+	return _region_map_src
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if dev_notes != null and bool(dev_notes.get("is_open")):
+		return
+	if party_mode != null and bool(party_mode.call("active")):
+		if bool(party_mode.call("handle_input", ev)):
+			get_viewport().set_input_as_handled()
 		return
 	if weather_ctl != null and bool(weather_ctl.call("handle_input", ev)):
 		get_viewport().set_input_as_handled()
@@ -1470,6 +1541,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _physics_process(dt: float) -> void:
 	if dev_notes != null and bool(dev_notes.get("is_open")):
 		return
+	if party_mode != null and bool(party_mode.call("active")):
+		return                                    # (the walker and the camera are the party's)
 	if strongbow != null and walker != null:
 		strongbow.call("let_through", walker)     # in a house in the hillside: the hill is not there
 	super._physics_process(dt)
@@ -1522,6 +1595,8 @@ var _noise_o := Vector2(INF, INF)
 
 
 func _rebase_locals() -> void:
+	if party_mode != null and bool(party_mode.call("fighting")):
+		return                                    # (not under a fight: its blows and fallen are in this frame)
 	var eye: Vector3 = cam.global_position
 	var delta: Vector3 = region.call("maybe_rebase", eye)
 	if delta == Vector3.ZERO:
@@ -1677,6 +1752,8 @@ func gate_sites() -> void:
 
 
 func _process(dt: float) -> void:
+	if party_mode != null and bool(party_mode.call("active")) and not (dev_notes != null and bool(dev_notes.get("is_open"))):
+		party_mode.call("frame", dt)
 	if not perf_skip.has("super"):
 		super._process(dt)
 	if region == null or cam == null or not metrics.get("ground_loaded", false):
@@ -1734,7 +1811,7 @@ func _process(dt: float) -> void:
 		var lt_busy := lake_towns != null and bool(lake_towns.call("is_busy"))
 		var ph_busy := pher_mount != null and int(pher_mount.get("_task")) >= 0
 		var tb_busy := thalaba_mount != null and int(thalaba_mount.get("_task")) >= 0
-		var er_busy := erehwon_mount != null and int(erehwon_mount.get("_task")) >= 0
+		var er_busy := erehwon_mount != null and bool(erehwon_mount.call("is_busy"))
 		var ci_busy := caves_of_ice_mount != null and int(caves_of_ice_mount.get("_task")) >= 0
 		var ss_busy := south_sites_mount != null and int(south_sites_mount.get("_task")) >= 0
 		var tt_busy := twins_tubes_mount != null and bool(twins_tubes_mount.call("is_busy"))
@@ -1749,7 +1826,7 @@ func _process(dt: float) -> void:
 			lw_busy = int(lightwall_mount.get("_task")) >= 0
 		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			erehwon_mount.call("update", cam.global_position)
-			er_busy = int(erehwon_mount.get("_task")) >= 0
+			er_busy = bool(erehwon_mount.call("is_busy"))
 		if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			caves_of_ice_mount.call("update", cam.global_position)
 			ci_busy = int(caves_of_ice_mount.get("_task")) >= 0
@@ -2551,42 +2628,44 @@ func _step_mount_all_queue(per_frame: int = 2) -> void:
 func _collect_city_roots_in(nd: Node3D, out: Array) -> void:
 	if nd == null or not is_instance_valid(nd):
 		return
-	var b := nd.get_node_or_null("Buildings") as Node3D
-	if b != null and b.has_meta("door_rig"):
-		out.append(b)
-		return
 	for ch: Node in nd.get_children():
-		if ch is Node3D and ch.has_meta("door_rig"):
-			out.append(ch)
+		if not (ch is Node3D):
+			continue
+		var ch3 := ch as Node3D
+		if ch3.has_meta("door_rig") or ch3.has_meta("shadow_chunks") or ch3.has_meta("hlod_chunks"):
+			out.append(ch3)
+		elif ch3.name == "LowerLakeBuildings":
+			for sub: Node in ch3.get_children():
+				if sub is Node3D and (sub.has_meta("door_rig") or sub.has_meta("shadow_chunks") or sub.has_meta("hlod_chunks")):
+					out.append(sub)
 
 
 func _active_city_roots() -> Array:
 	var out: Array = []
-	var ref_p := walker.global_position if (walk_mode and walker != null) else (cam.global_position if cam != null else Vector3.ZERO)
 	for m: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount, landing_mount]:
 		if m != null:
 			var nd := (m as RefCounted).get("node") as Node3D
-			if nd != null and is_instance_valid(nd) and nd.global_position.distance_to(ref_p) < 2200.0:
+			if nd != null and is_instance_valid(nd):
 				_collect_city_roots_in(nd, out)
 	if lake_towns != null:
 		for T_v: Variant in (lake_towns.get("towns") as Array):
 			var nd_t := (T_v as Dictionary).get("node") as Node3D
-			if nd_t != null and is_instance_valid(nd_t) and nd_t.global_position.distance_to(ref_p) < 1200.0:
+			if nd_t != null and is_instance_valid(nd_t):
 				_collect_city_roots_in(nd_t, out)
 	if south_sites_mount != null:
 		for S_v: Variant in (south_sites_mount.get("sites") as Array):
 			var nd_s := (S_v as Dictionary).get("node") as Node3D
-			if nd_s != null and is_instance_valid(nd_s) and nd_s.global_position.distance_to(ref_p) < 1400.0:
+			if nd_s != null and is_instance_valid(nd_s):
 				_collect_city_roots_in(nd_s, out)
 	if lower_villages_mount != null:
 		for LV_v: Variant in (lower_villages_mount.get("villages") as Array):
 			var nd_lv := (LV_v as Dictionary).get("node") as Node3D
-			if nd_lv != null and is_instance_valid(nd_lv) and nd_lv.global_position.distance_to(ref_p) < 600.0:
+			if nd_lv != null and is_instance_valid(nd_lv):
 				_collect_city_roots_in(nd_lv, out)
 	if placed_sites_mount != null:
 		for P_v: Variant in (placed_sites_mount.get("sites") as Array):
 			var nd_p := (P_v as Dictionary).get("node") as Node3D
-			if nd_p != null and is_instance_valid(nd_p) and nd_p.visible and nd_p.to_global(Vector3(((P_v as Dictionary)["centre"] as Vector2).x, 0.0, ((P_v as Dictionary)["centre"] as Vector2).y)).distance_to(ref_p) < 2400.0:
+			if nd_p != null and is_instance_valid(nd_p) and nd_p.visible:
 				_collect_city_roots_in(nd_p, out)
 	if anchor != null:
 		var dw := anchor.get_node_or_null("TheodigaDam") as Node3D
@@ -2594,7 +2673,7 @@ func _active_city_roots() -> Array:
 			var tm := dw.get_meta("town_mount") as RefCounted
 			if tm != null:
 				var nd_d := tm.get("node") as Node3D
-				if nd_d != null and is_instance_valid(nd_d) and nd_d.global_position.distance_to(ref_p) < 1200.0:
+				if nd_d != null and is_instance_valid(nd_d):
 					_collect_city_roots_in(nd_d, out)
 	return out
 

@@ -101,6 +101,8 @@ func step(dt: float) -> void:
 		_get_up("es.cit.")                       # the all-clear: the lancers who fell are on their feet
 	forming = st == "fight" and not active
 	if st != "fight":
+		if active:
+			_release_all()                       # (rolled after all, nobody watching: its people and the clock are the sim's again)
 		return
 	# (the raiders are still running in from their camels)
 	if not active and float(sim.get("clock_min")) < float(raid["t_contact"]) - 0.15:
@@ -204,8 +206,8 @@ func _enlist_drawn() -> void:
 		var e: Dictionary = npcs[slot]
 		var fig := e.get("fig") as KCharFigure
 		var holder := e.get("actor") as Node3D
-		if fig == null or holder == null or fig.skeleton == null:
-			continue
+		if fig == null or holder == null or fig.skeleton == null or str(e.get("who", "")) != id:
+			continue                              # (not dressed as him yet: he comes in when he is)
 		var grp := str(groups.get(slot, ""))
 		var side := ""
 		var who := ""
@@ -226,7 +228,7 @@ func _enlist_drawn() -> void:
 			if (cp["pos"] as Vector2).distance_to(tp) > NEAR_LINE_M:
 				continue
 			side = _town()
-			who = str(c.get("name", "Lancer %s" % id.get_slice(".", 2)))
+			who = str((sim.call("person", int(id.get_slice(".", 2))) as Dictionary)["name"])
 			stats = LANCER.duplicate()
 			hold = LANCER_HOLD
 		if side == "":

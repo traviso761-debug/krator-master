@@ -135,7 +135,31 @@ static func _convex(body: Node, xf: Transform3D, pts: PackedVector3Array, nm: St
 	body.add_child(cs)
 
 
+## A FLOOR THAT IS A RECTANGLE IS ONE BOX (2026-12-24): the rectangle of a four-cornered floor square to the axes, else none. Two
+## triangular slabs filled the same space, 40,398 convex hulls in the rooms' record (19,670 of its 19,775 floors are rectangles),
+## and the physics server sets a worker's hulls up on the main thread in one go: the open world's Erehwon City held a frame 2 to
+## 5 s as its build began (tests/xa_room_floors_test.gd)
+static func _rect_of(poly: PackedVector2Array) -> Rect2:
+	if poly.size() != 4:
+		return Rect2()
+	var r := Rect2(poly[0], Vector2.ZERO)
+	for q: Vector2 in poly:
+		r = r.expand(q)
+	if minf(r.size.x, r.size.y) < 0.05:
+		return Rect2()
+	for k in 4:
+		var q := poly[k]
+		var n := poly[(k + 1) % 4]
+		# each point a corner of the box, each side along one axis
+		if (not is_equal_approx(q.x, r.position.x) and not is_equal_approx(q.x, r.end.x)) \
+				or (not is_equal_approx(q.y, r.position.y) and not is_equal_approx(q.y, r.end.y)) \
+				or is_equal_approx(q.x, n.x) == is_equal_approx(q.y, n.y):
+			return Rect2()
+	return r
+
+
 ## Shared Shape3D template per `(key, v)` prototype so 2,000+ mounted houses reuse ~3,000 Shape3D RIDs instead of overflowing 65,536
+const SHAPE_COST := 65536   # one shape as the limiter counts it: about 250 a frame
 static func _proto_shapes(key: String, v: int) -> Dictionary:
 	var ck := "%s#%d" % [key, v]
 	_mutex.lock()
@@ -159,6 +183,12 @@ static func _proto_shapes(key: String, v: int) -> Dictionary:
 		var poly := PackedVector2Array()
 		for p_v: Variant in (f["pts"] as Array):
 			poly.append(Vector2(float((p_v as Array)[0]), float((p_v as Array)[1])))
+		var rc := _rect_of(poly)
+		if rc.has_area():
+			var bs_f := BoxShape3D.new()
+			bs_f.size = Vector3(rc.size.x, FLOOR_T, rc.size.y)
+			entries.append([bs_f, Transform3D(Basis.IDENTITY, Vector3(rc.get_center().x, y - FLOOR_T * 0.5, rc.get_center().y)), "RoomFloor"])
+			continue
 		var tri := Geometry2D.triangulate_polygon(poly)
 		for t in range(0, tri.size(), 3):
 			var pts := PackedVector3Array()
@@ -212,6 +242,8 @@ static func _proto_shapes(key: String, v: int) -> Dictionary:
 	_mutex.lock()
 	_shape_cache[ck] = built
 	_mutex.unlock()
+	# a worker's shapes are set up on the main thread at the next physics step: a slice of them a frame (the upload limiter's)
+	KratorCook.upload_throttle(entries.size() * SHAPE_COST)
 	return built
 
 

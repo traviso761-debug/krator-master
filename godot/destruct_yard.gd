@@ -255,6 +255,7 @@ func _aim(mark: Vector3) -> Vector3:
 func _fire_at(mark: Vector3) -> void:
 	var mouth := _aim(mark)
 	rockets.fire(mouth, mark)
+	fx.muzzle(mouth, mark - mouth, "launcher")
 	fx.spark(mouth, Color(1.0, 0.7, 0.35))
 
 

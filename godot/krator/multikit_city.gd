@@ -27,6 +27,7 @@ var loaded_kits := {}
 var missing_kits := {}
 var kit_fams := {}       # kit_id -> { fam_name -> [F_dict, tex_dir] }
 var mural_mat_cache := {}
+var _shared_mat_cache := {}   # shared across kits in this city so identical pack/plain materials merge into one draw call
 var protos := {}   # "<kitId>:<pieceKey>#<v>" -> { "surfaces": [{mesh, material, tris, quantiles}], "meta": Dictionary }
 ## optional: "<kitId>:<pieceKey>#<v>" -> true. When set, ensure_kit prepares only these prototypes (the crease bake and the
 ## colour conversion are the costly part of a kit's load); empty, every prototype as before.
@@ -66,6 +67,19 @@ var shadow_min_h := 0.0
 ## Godot's own glTF import makes them; a runtime-parsed pack gets none), so a chunk's MultiMesh draws fewer triangles as it
 ## falls away. --no-mesh-lods turns it off (A/B)
 var mesh_lods := false
+## > 0 (the open world's shared city, with chunk_m and keep_arrays=false): THE FAR HLOD CELLS.
+## Every chunk whose nearest building (and shadow-stand-in centre) is past hlod_near_m from the eye hides its
+## per-(proto, surface, indoor/outdoor) MultiMeshes and draws one material-merged ArrayMesh per HLOD cell
+## (layers = 1, simplified CPU LOD from ImporterMesh.generate_lods). Cuts lake-city overview draws 10-20x.
+## --no-city-hlod turns off both within-proto surface merging and far HLOD cells (same-build A/B).
+var hlod_near_m := 125.0
+const HLOD_HYST_M := 16.0
+const HLOD_MIN_CELL_M := 192.0
+const HLOD_LOD_SIZE_MIN := 0.22
+const HLOD_LOD_SIZE_MAX := 1.80
+const HLOD_LOD_REL := 0.14
+const HLOD_MIN_RATIO := 0.16
+const HLOD_MIN_TRIS := 12
 ## true: THE INDOOR LAYERS (krator/indoor_split.gd). A piece that records its rooms (the native packs) has each surface cut
 ## into the faces that look into a room, drawn on layers 1 + 2, and those that look out, on layer 1 alone, and its lamps in
 ## enclosed rooms light layer 2 only (KitLighting INDOOR LAYERS): no lamp light through a wall or a roof onto the outside
@@ -78,8 +92,8 @@ var indoor_split_us := 0   # the time the cuts took, all pieces (load profile)
 
 
 ## a surface's GPU mesh (its pack material), made once from its arrays; `lods`: with meshoptimizer LODs (0.8 ms a surface,
-## LOD1 ~37% of the triangles, LOD2 ~11% on the xanadu kit)
-static func _surface_mesh(surf: Dictionary, lods := false, part := "") -> ArrayMesh:
+## LOD1 ~37% of the triangles, LOD2 ~11% on the xanadu kit); `want_hlod`: also extract compacted CPU LOD arrays before drop
+static func _surface_mesh(surf: Dictionary, lods := false, part := "", want_hlod := false) -> ArrayMesh:
 	var ck := "_sm_" + part
 	var single: ArrayMesh = surf.get(ck, null)
 	if single != null:
@@ -87,11 +101,16 @@ static func _surface_mesh(surf: Dictionary, lods := false, part := "") -> ArrayM
 	var arrs: Variant = surf.get("arrays", null) if part == "" else (surf.get("indoor", {}) as Dictionary).get(part, null)
 	if not (arrs is Array) or (arrs as Array).is_empty():
 		return null
+	var im: ImporterMesh = null
 	if lods and (arrs as Array)[Mesh.ARRAY_INDEX] is PackedInt32Array and int(surf.get("tris", 0)) >= LOD_MIN_TRIS:
-		var im := ImporterMesh.new()
+		im = ImporterMesh.new()
 		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrs as Array, [], {}, surf.get("material"))
 		im.generate_lods(25.0, 60.0, [])
 		single = im.get_mesh()
+	if want_hlod:
+		var ha := _extract_hlod_arrays(arrs as Array, im)
+		if not ha.is_empty():
+			surf["_hlod_" + part] = ha
 	if single == null:
 		single = ArrayMesh.new()
 		single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs as Array)
@@ -100,6 +119,316 @@ static func _surface_mesh(surf: Dictionary, lods := false, part := "") -> ArrayM
 	surf[ck] = single
 	KratorCook.upload_throttle(KratorCook.mesh_bytes(arrs as Array) * (2 if lods else 1))   # a worker's uploads a slice a frame
 	return single
+
+
+static func _hlod_wanted() -> bool:
+	return not OS.get_cmdline_user_args().has("--no-city-hlod")
+
+
+## Extract compact CPU arrays for far HLOD directly from ImporterMesh's generated LOD index buffer (no GPU readback,
+## no extra generate_lods call). Drops UV2 (edge bevel fades out past 25 m).
+static func _extract_hlod_arrays(arrs: Array, im: ImporterMesh) -> Array:
+	if arrs.size() < Mesh.ARRAY_MAX or not (arrs[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+		return []
+	var src_v: PackedVector3Array = arrs[Mesh.ARRAY_VERTEX]
+	var nv := src_v.size()
+	if nv < 3:
+		return []
+	var src_n: PackedVector3Array = arrs[Mesh.ARRAY_NORMAL] if arrs[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
+	var src_uv: PackedVector2Array = arrs[Mesh.ARRAY_TEX_UV] if arrs[Mesh.ARRAY_TEX_UV] is PackedVector2Array else PackedVector2Array()
+	var src_t: PackedFloat32Array = arrs[Mesh.ARRAY_TANGENT] if arrs[Mesh.ARRAY_TANGENT] is PackedFloat32Array else PackedFloat32Array()
+	var src_c: PackedColorArray = arrs[Mesh.ARRAY_COLOR] if arrs[Mesh.ARRAY_COLOR] is PackedColorArray else PackedColorArray()
+	var src_i: PackedInt32Array = arrs[Mesh.ARRAY_INDEX] if arrs[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+
+	var use_idx := src_i
+	var picked_lod := false
+	if im != null and not src_i.is_empty():
+		var n_lods := im.get_surface_lod_count(0)
+		if n_lods > 0:
+			var sm_bb := im.get_mesh().get_aabb()
+			var max_ax := maxf(0.5, sm_bb.get_longest_axis_size())
+			# Godot's ImporterMesh.get_surface_lod_size() is in world metres (error * mesh_scale).
+			# At hlod_near_m (125 m, 900p, 70° FOV), 1 px ≈ 0.194 m; capping at 0.08..0.55 m keeps
+			# crisp building silhouettes while collapsing 10k-tri ornament surfaces to ~15-30%.
+			var max_lod_sz := clampf(max_ax * HLOD_LOD_REL, HLOD_LOD_SIZE_MIN, HLOD_LOD_SIZE_MAX)
+			var min_idx := maxi(HLOD_MIN_TRIS * 3, int(float(src_i.size()) * HLOD_MIN_RATIO))
+			for li in range(n_lods):
+				if im.get_surface_lod_size(0, li) <= max_lod_sz:
+					var cand := im.get_surface_lod_indices(0, li)
+					if cand.size() >= min_idx and cand.size() < src_i.size():
+						use_idx = cand
+						picked_lod = true
+			# Fallback for dense ornament surfaces whose first LOD step exceeds max_lod_sz
+			if not picked_lod and src_i.size() >= 600 and im.get_surface_lod_size(0, 0) <= maxf(max_lod_sz * 2.5, max_ax * 0.25):
+				var cand0 := im.get_surface_lod_indices(0, 0)
+				if cand0.size() >= min_idx and cand0.size() < src_i.size():
+					use_idx = cand0
+					picked_lod = true
+
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	if not picked_lod:
+		out[Mesh.ARRAY_VERTEX] = src_v.duplicate()
+		if src_n.size() == nv:
+			out[Mesh.ARRAY_NORMAL] = src_n.duplicate()
+		if src_uv.size() == nv:
+			out[Mesh.ARRAY_TEX_UV] = src_uv.duplicate()
+		if src_t.size() == nv * 4:
+			out[Mesh.ARRAY_TANGENT] = src_t.duplicate()
+		if src_c.size() == nv:
+			out[Mesh.ARRAY_COLOR] = src_c.duplicate()
+		if not src_i.is_empty():
+			out[Mesh.ARRAY_INDEX] = src_i.duplicate()
+		else:
+			var seq := PackedInt32Array()
+			seq.resize(nv)
+			for k in range(nv):
+				seq[k] = k
+			out[Mesh.ARRAY_INDEX] = seq
+		return out
+
+	# Compact only vertices referenced by the chosen LOD index buffer
+	var remap := PackedInt32Array()
+	remap.resize(nv)
+	remap.fill(-1)
+	var new_idx := PackedInt32Array()
+	new_idx.resize(use_idx.size())
+	var keep := PackedInt32Array()
+	var next_v := 0
+	for k in range(use_idx.size()):
+		var ov := use_idx[k]
+		if ov < 0 or ov >= nv:
+			return []
+		var nv_i := remap[ov]
+		if nv_i < 0:
+			nv_i = next_v
+			remap[ov] = nv_i
+			keep.append(ov)
+			next_v += 1
+		new_idx[k] = nv_i
+	var kv := keep.size()
+	var new_v := PackedVector3Array()
+	new_v.resize(kv)
+	for i in range(kv):
+		new_v[i] = src_v[keep[i]]
+	out[Mesh.ARRAY_VERTEX] = new_v
+	if src_n.size() == nv:
+		var new_n := PackedVector3Array()
+		new_n.resize(kv)
+		for i in range(kv):
+			new_n[i] = src_n[keep[i]]
+		out[Mesh.ARRAY_NORMAL] = new_n
+	if src_uv.size() == nv:
+		var new_uv := PackedVector2Array()
+		new_uv.resize(kv)
+		for i in range(kv):
+			new_uv[i] = src_uv[keep[i]]
+		out[Mesh.ARRAY_TEX_UV] = new_uv
+	if src_t.size() == nv * 4:
+		var new_t := PackedFloat32Array()
+		new_t.resize(kv * 4)
+		for i in range(kv):
+			var s4 := keep[i] * 4
+			var d4 := i * 4
+			new_t[d4] = src_t[s4]
+			new_t[d4 + 1] = src_t[s4 + 1]
+			new_t[d4 + 2] = src_t[s4 + 2]
+			new_t[d4 + 3] = src_t[s4 + 3]
+		out[Mesh.ARRAY_TANGENT] = new_t
+	if src_c.size() == nv:
+		var new_c := PackedColorArray()
+		new_c.resize(kv)
+		for i in range(kv):
+			new_c[i] = src_c[keep[i]]
+		out[Mesh.ARRAY_COLOR] = new_c
+	out[Mesh.ARRAY_INDEX] = new_idx
+	return out
+
+
+## Concatenate multiple compatible surface array dicts into one Mesh array (used both for within-proto
+## same-material merging and for combining _hlod_in + _hlod_ex).
+static func _concat_surface_arrays(arr_list: Array) -> Array:
+	if arr_list.is_empty():
+		return []
+	if arr_list.size() == 1:
+		return arr_list[0] as Array
+	var any_n := false
+	var any_uv := false
+	var any_uv2 := false
+	var any_t := false
+	var any_c := false
+	var tot_v := 0
+	var tot_i := 0
+	for a_v: Variant in arr_list:
+		var a: Array = a_v
+		if a.size() < Mesh.ARRAY_MAX or not (a[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+			continue
+		var nv := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		if nv == 0:
+			continue
+		tot_v += nv
+		if a[Mesh.ARRAY_INDEX] is PackedInt32Array and not (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			tot_i += (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+		else:
+			tot_i += nv
+		if a[Mesh.ARRAY_NORMAL] is PackedVector3Array and (a[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() == nv:
+			any_n = true
+		if a[Mesh.ARRAY_TEX_UV] is PackedVector2Array and (a[Mesh.ARRAY_TEX_UV] as PackedVector2Array).size() == nv:
+			any_uv = true
+		if a[Mesh.ARRAY_TEX_UV2] is PackedVector2Array and (a[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).size() == nv:
+			any_uv2 = true
+		if a[Mesh.ARRAY_TANGENT] is PackedFloat32Array and (a[Mesh.ARRAY_TANGENT] as PackedFloat32Array).size() == nv * 4:
+			any_t = true
+		if a[Mesh.ARRAY_COLOR] is PackedColorArray and (a[Mesh.ARRAY_COLOR] as PackedColorArray).size() == nv:
+			any_c = true
+	if tot_v == 0 or tot_i == 0:
+		return []
+	var dst_v := PackedVector3Array()
+	var dst_n := PackedVector3Array()
+	var dst_uv := PackedVector2Array()
+	var dst_uv2 := PackedVector2Array()
+	var dst_t := PackedFloat32Array()
+	var dst_c := PackedColorArray()
+	var dst_i := PackedInt32Array()
+	dst_i.resize(tot_i)
+	var v_base := 0
+	var i_pos := 0
+	for a_v2: Variant in arr_list:
+		var a2: Array = a_v2
+		if a2.size() < Mesh.ARRAY_MAX or not (a2[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+			continue
+		var sv: PackedVector3Array = a2[Mesh.ARRAY_VERTEX]
+		var nv2 := sv.size()
+		if nv2 == 0:
+			continue
+		dst_v.append_array(sv)
+		if any_n:
+			if a2[Mesh.ARRAY_NORMAL] is PackedVector3Array and (a2[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() == nv2:
+				dst_n.append_array(a2[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+			else:
+				var fn := PackedVector3Array()
+				fn.resize(nv2)
+				fn.fill(Vector3.UP)
+				dst_n.append_array(fn)
+		if any_uv:
+			if a2[Mesh.ARRAY_TEX_UV] is PackedVector2Array and (a2[Mesh.ARRAY_TEX_UV] as PackedVector2Array).size() == nv2:
+				dst_uv.append_array(a2[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
+			else:
+				var fuv := PackedVector2Array()
+				fuv.resize(nv2)
+				fuv.fill(Vector2.ZERO)
+				dst_uv.append_array(fuv)
+		if any_uv2:
+			if a2[Mesh.ARRAY_TEX_UV2] is PackedVector2Array and (a2[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).size() == nv2:
+				dst_uv2.append_array(a2[Mesh.ARRAY_TEX_UV2] as PackedVector2Array)
+			else:
+				var fuv2 := PackedVector2Array()
+				fuv2.resize(nv2)
+				fuv2.fill(Vector2.ZERO)
+				dst_uv2.append_array(fuv2)
+		if any_t:
+			if a2[Mesh.ARRAY_TANGENT] is PackedFloat32Array and (a2[Mesh.ARRAY_TANGENT] as PackedFloat32Array).size() == nv2 * 4:
+				dst_t.append_array(a2[Mesh.ARRAY_TANGENT] as PackedFloat32Array)
+			else:
+				var ft := PackedFloat32Array()
+				ft.resize(nv2 * 4)
+				for ti in range(nv2):
+					ft[ti * 4] = 1.0
+					ft[ti * 4 + 3] = 1.0
+				dst_t.append_array(ft)
+		if any_c:
+			if a2[Mesh.ARRAY_COLOR] is PackedColorArray and (a2[Mesh.ARRAY_COLOR] as PackedColorArray).size() == nv2:
+				dst_c.append_array(a2[Mesh.ARRAY_COLOR] as PackedColorArray)
+			else:
+				var fc := PackedColorArray()
+				fc.resize(nv2)
+				fc.fill(Color.WHITE)
+				dst_c.append_array(fc)
+		if a2[Mesh.ARRAY_INDEX] is PackedInt32Array and not (a2[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			var si2: PackedInt32Array = a2[Mesh.ARRAY_INDEX]
+			for k in range(si2.size()):
+				dst_i[i_pos + k] = si2[k] + v_base
+			i_pos += si2.size()
+		else:
+			for k in range(nv2):
+				dst_i[i_pos + k] = k + v_base
+			i_pos += nv2
+		v_base += nv2
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = dst_v
+	if any_n:
+		out[Mesh.ARRAY_NORMAL] = dst_n
+	if any_uv:
+		out[Mesh.ARRAY_TEX_UV] = dst_uv
+	if any_uv2:
+		out[Mesh.ARRAY_TEX_UV2] = dst_uv2
+	if any_t:
+		out[Mesh.ARRAY_TANGENT] = dst_t
+	if any_c:
+		out[Mesh.ARRAY_COLOR] = dst_c
+	out[Mesh.ARRAY_INDEX] = dst_i
+	return out
+
+
+static func _is_wall_mural_fam(raw_sfam: String) -> bool:
+	var sfam_tail := raw_sfam.get_slice(".", 1) if raw_sfam.contains(".") else raw_sfam
+	return sfam_tail.begins_with("xatM_") and not (sfam_tail in [
+		"xatM_tri_frieze", "xatM_tri_sunset", "xatM_lotus_xanadu", "xatM_greca_sanjuan",
+		"xatM_sprites_band", "xatM_zocalo_guatape", "xatM_zigzag", "xatM_lozenge",
+		"xatM_bird", "xatM_deer"
+	])
+
+
+## Merge surfaces within one prototype that resolved to the exact same upgraded Material and flags.
+## Zero extra VRAM, 100% visually identical at 0 m, reduces near-chunk MultiMeshes and IndoorSplit work.
+static func _merge_proto_surfaces(surfaces: Array) -> Array:
+	if surfaces.size() < 2:
+		return surfaces
+	var groups := {}
+	var order: Array = []
+	for s_v: Variant in surfaces:
+		var s: Dictionary = s_v
+		var raw_f := str(s.get("fam", "")) if s.get("fam", null) != null else ""
+		var mtag := raw_f if _is_wall_mural_fam(raw_f) else ""
+		var arrs: Array = s["arrays"]
+		var has_t := arrs.size() > Mesh.ARRAY_TANGENT and arrs[Mesh.ARRAY_TANGENT] is PackedFloat32Array and not (arrs[Mesh.ARRAY_TANGENT] as PackedFloat32Array).is_empty()
+		var key := [s.get("material"), bool(s.get("glass", false)), bool(s.get("emissive", false)), bool(s.get("non_structural", false)), mtag, has_t]
+		if not groups.has(key):
+			groups[key] = []
+			order.append(key)
+		(groups[key] as Array).append(s)
+	if order.size() == surfaces.size():
+		return surfaces
+	var out: Array = []
+	for k: Variant in order:
+		var grp: Array = groups[k]
+		if grp.size() == 1:
+			out.append(grp[0])
+			continue
+		var arr_list: Array = []
+		var tot_tris := 0
+		for g_v: Variant in grp:
+			var g: Dictionary = g_v
+			arr_list.append(g["arrays"])
+			tot_tris += int(g.get("tris", 0))
+		var first: Dictionary = grp[0]
+		var merged := _concat_surface_arrays(arr_list)
+		if merged.is_empty():
+			continue
+		out.append({
+			"arrays": merged,
+			"surface_index": int(first.get("surface_index", 0)),
+			"material": first.get("material"),
+			"tris": tot_tris,
+			"fam": first.get("fam", null),
+			"lib": first.get("lib", null),
+			"glass": bool(first.get("glass", false)),
+			"emissive": bool(first.get("emissive", false)),
+			"non_structural": bool(first.get("non_structural", false)),
+			"quantiles": [],
+		})
+	return out
 
 
 const LOD_MIN_TRIS := 64   # a surface this small gains nothing from LODs
@@ -201,7 +530,7 @@ func ensure_kit(kit_id: String) -> bool:
 	var kmat_report := {}
 	if load_textures:
 		var tex_dirs := _resolve_tex_dirs(kit_id, tex_rel)
-		kmat_report = _upgrade_kit_scene_materials(scene, state, tex_dirs, repo_root, kit_id)
+		kmat_report = _upgrade_kit_scene_materials(scene, state, tex_dirs, repo_root, kit_id, _shared_mat_cache)
 		kit_fams[kit_id] = kmat_report.get("_fams", {})
 		kmat_report.erase("_fams")
 		for mk in ["ms_prefetch", "ms_make", "ms_apply", "ms_winds", "ms_set", "ms_twosided", "ms_basemat", "ms_imp", "ms_get"]:
@@ -306,6 +635,8 @@ func ensure_kit(kit_id: String) -> bool:
 					})
 					s_idx += 1
 		if not surfaces.is_empty():
+			if not keep_arrays and _hlod_wanted():
+				surfaces = _merge_proto_surfaces(surfaces)
 			# THE INDOOR LAYERS: a piece that records its enclosed rooms has each surface cut into the faces that look into a
 			# room and those that look out (glass and glow are drawn whole on both layers)
 			# (made when a plan first lays the piece, _indoor_split, so a kit's pieces no town lays cost nothing; now when the
@@ -343,18 +674,27 @@ func ensure_kit(kit_id: String) -> bool:
 	# arrays-dropping cities: each surface onto the GPU now (after the parsed scene's own meshes are gone, so the two
 	# never coexist), then its CPU-side copy released
 	if not keep_arrays:
+		var want_hlod := _hlod_wanted()
 		for np_v: Variant in new_pids:
 			for s_d: Variant in ((protos[np_v] as Dictionary)["surfaces"] as Array):
-				if (s_d as Dictionary).has("indoor"):
-					# a cut surface draws as its two parts only
-					var ind: Dictionary = (s_d as Dictionary)["indoor"]
+				var sd: Dictionary = s_d
+				if sd.has("indoor"):
+					# a cut surface draws as its two parts only; far HLOD keeps only exterior faces ("ex")
+					var ind: Dictionary = sd["indoor"]
 					for part: String in ["in", "ex"]:
 						if not (ind[part] as Array).is_empty():
-							_surface_mesh(s_d as Dictionary, mesh_lods and _lods_wanted(), part)
+							var part_hlod := want_hlod and part == "ex"
+							_surface_mesh(sd, mesh_lods and _lods_wanted(), part, part_hlod)
+							if part_hlod and sd.has("_hlod_ex"):
+								sd["_hlod"] = sd["_hlod_ex"]
+								sd.erase("_hlod_ex")
 						ind[part] = []
 				else:
-					_surface_mesh(s_d as Dictionary, mesh_lods and _lods_wanted())
-				(s_d as Dictionary)["arrays"] = []
+					_surface_mesh(sd, mesh_lods and _lods_wanted(), "", want_hlod)
+					if want_hlod and sd.has("_hlod_"):
+						sd["_hlod"] = sd["_hlod_"]
+						sd.erase("_hlod_")
+				sd["arrays"] = []
 	_lap(km, "gpu_meshes")
 	km.erase("_t")
 	km["end"] = Time.get_ticks_msec()
@@ -397,6 +737,9 @@ func _indoor_split(P: Dictionary) -> int:
 ## piece's cut is its own (IndoorSplit is static, on that piece's arrays only), so a kit's pieces are cut as one group task
 ## across the pool. Returns the wall-clock microseconds; indoor_split_us still sums each piece's own time.
 ## --serial-indoor-split cuts them one by one as before (the A/B)
+## HALF THE POOL, NOT ALL OF IT (2026-12-24): the renderer culls and sorts each frame with tasks in this same pool, and the
+## main thread waits for them. With a task on every thread a frame stood still for as long as the kit's cut took (2.8 s in
+## xanadu.glb's 3.3 s, 1.3 of 1.5 in xanadu-atitlan's, 0.9 of 1.3 in qiblai's)
 func _indoor_split_all(Ps: Array) -> int:
 	if Ps.is_empty():
 		return 0
@@ -405,7 +748,7 @@ func _indoor_split_all(Ps: Array) -> int:
 		for P_v: Variant in Ps:
 			_indoor_split(P_v as Dictionary)
 		return Time.get_ticks_usec() - ts
-	var gid := WorkerThreadPool.add_group_task(_indoor_cut_at.bind(Ps), Ps.size(), -1, true, "indoor split")
+	var gid := WorkerThreadPool.add_group_task(_indoor_cut_at.bind(Ps), Ps.size(), maxi(2, OS.get_processor_count() / 2), true, "indoor split")
 	WorkerThreadPool.wait_for_group_task_completion(gid)
 	for P_v: Variant in Ps:
 		indoor_split_us += int((P_v as Dictionary).get("_cut_us", 0))
@@ -796,7 +1139,7 @@ static func _match_family(ex: Dictionary, fams: Dictionary, by_lib: Dictionary) 
 	return []
 
 
-static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs: Array, p_repo_root := "", p_kit_id := "") -> Dictionary:
+static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs: Array, p_repo_root := "", p_kit_id := "", p_mat_cache: Variant = null) -> Dictionary:
 	var out := {"replaced": 0, "vertex_colored": 0, "families": {}, "unmatched": {}, "detailed": {}}
 	var t_up := Time.get_ticks_usec()
 	var fams := {}        # fam -> [F_dict, tex_dir]
@@ -856,7 +1199,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 	var gmats: Array = state.json.get("materials", [])
 	var imported: Array = state.get_materials()
 	var swap := {}
-	var cache := {}
+	var cache: Dictionary = p_mat_cache if p_mat_cache is Dictionary else {}
 	# only the materials the scene's meshes draw with (perf, 2026-12-14): a pruned pack (_prune_unused_protos) keeps a few
 	# hundred of its thousands of meshes, and making a material for every one of the pack's materials (xanadu-citadel: 315
 	# for the 15 meshes of its 2 protos) cost tens of seconds of map loads the scene never used
@@ -927,6 +1270,21 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 			if not fams.has(fc_key):
 				fc_key = "f_" + fam_tail
 			var ds_cat := bool(gmat.get("doubleSided", false)) or bm_cat.cull_mode == BaseMaterial3D.CULL_DISABLED
+			var cat_tex_id := bm_cat.albedo_texture.get_rid().get_id() if bm_cat.albedo_texture != null else 0
+			var cat_ckey := "cat|%s|%d|%s|%d|%.3f|%.3f|%.3f" % [
+				fc_key if fams.has(fc_key) else fam_tail,
+				1 if ds_cat else 0,
+				bm_cat.albedo_color.to_html(false),
+				cat_tex_id,
+				clampf(bm_cat.roughness, 0.04, 1.0),
+				clampf(bm_cat.metallic, 0.0, 1.0),
+				clampf(bm_cat.metallic_specular, 0.0, 1.0),
+			]
+			if cache.has(cat_ckey):
+				swap[imp] = cache[cat_ckey]
+				if fams.has(fc_key) and bm_cat.albedo_texture != null:
+					out["detail"] = int(out.get("detail", 0)) + 1
+				continue
 			var sm_cat := ShaderMaterial.new()
 			sm_cat.shader = KratorKmat.variant(ds_cat)
 			var cat_lin := bm_cat.albedo_color.srgb_to_linear()
@@ -959,6 +1317,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 			sm_cat.set_shader_parameter("crease_uv2", true)
 			sm_cat.set_shader_parameter("edge_bevel", _bevel_for_class(cat_cls))
 			sm_cat.set_meta("srgb_vcol", true)
+			cache[cat_ckey] = sm_cat
 			swap[imp] = sm_cat
 			continue
 
@@ -1038,43 +1397,68 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 			var skip_plain_lib := is_glow or is_glass or is_fake_room or bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or bm.albedo_color.a < 0.99 or bm.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or (cf_low in ["leafy", "leafcard", "hkweed", "moss", "fungus", "water", "mawater", "flumewater", "fig", "dark", "void"])
 			if not skip_plain_lib:
 				var ds_pl := bool(gmat.get("doubleSided", false)) or bm.cull_mode == BaseMaterial3D.CULL_DISABLED
-				var sm_pl := ShaderMaterial.new()
-				sm_pl.shader = KratorKmat.variant(ds_pl)
-				var pl_lin := bm.albedo_color.srgb_to_linear()
-				sm_pl.set_shader_parameter("colour", Vector3(pl_lin.r, pl_lin.g, pl_lin.b))
-				sm_pl.set_shader_parameter("tint", true)
-				sm_pl.set_shader_parameter("has_albedo", bm.albedo_texture != null)
-				if bm.albedo_texture != null:
-					sm_pl.set_shader_parameter("albedo_tex", bm.albedo_texture)
-					sm_pl.set_shader_parameter("uv_scale", bm.uv1_scale)
-					sm_pl.set_shader_parameter("uv_offset", bm.uv1_offset)
-				sm_pl.set_shader_parameter("has_normal", bm.normal_enabled and bm.normal_texture != null)
-				if bm.normal_enabled and bm.normal_texture != null:
-					sm_pl.set_shader_parameter("normal_tex", bm.normal_texture)
-					sm_pl.set_shader_parameter("normal_scale", bm.normal_scale)
-				sm_pl.set_shader_parameter("has_rough", bm.roughness_texture != null)
-				if bm.roughness_texture != null:
-					sm_pl.set_shader_parameter("rough_tex", bm.roughness_texture)
-				sm_pl.set_shader_parameter("roughness_k", clampf(bm.roughness, 0.04, 1.0))
-				sm_pl.set_shader_parameter("metal", clampf(bm.metallic, 0.0, 1.0))
-				sm_pl.set_shader_parameter("specular_k", clampf(bm.metallic_specular, 0.0, 1.0))
 				var pl_cls := KratorWeather.class_of(lib_id, clean_fam)
-				sm_pl.set_shader_parameter("weather_k", KratorWeather.amounts(lib_id, clean_fam))
-				KratorDetail.set_on(sm_pl, pl_cls, Vector2(1.0, 1.0) if bool(ex.get("uvMetres", false)) else Vector2(2.0, 2.0))
-				sm_pl.set_shader_parameter("crease_uv2", true)
-				sm_pl.set_shader_parameter("edge_bevel", _bevel_for_class(pl_cls))
-				if bm.roughness_texture != null:
-					sm_pl.set_shader_parameter("pom_depth", _pom_for_class(pl_cls))
-				var DF: Dictionary = detail_fams.get(str(DETAIL_FAMS.get(cf_low, "")), {}) if bm.albedo_texture == null else {}
-				if not DF.is_empty():
-					var dt := KratorKmat._tex(p_repo_root + "/" + DETAIL_PACK + "/" + str((DF["files"] as Dictionary)["map"]), {})
-					if dt != null:
-						sm_pl.set_shader_parameter("has_albedo", true)
-						sm_pl.set_shader_parameter("albedo_tex", dt)
-						sm_pl.set_shader_parameter("triplanar", true)
-						sm_pl.set_shader_parameter("tri_per_m", 1.0 / maxf(float((DF.get("scale", [1.0]) as Array)[0]), 0.01))
-						sm_pl.set_shader_parameter("tri_gain", pow(1.0 / maxf(float((DF.get("tint", {}) as Dictionary).get("mean", 0.5)), 0.05), 2.2))
+				var pl_wk := KratorWeather.amounts(lib_id, clean_fam)
+				var pl_df_name := str(DETAIL_FAMS.get(cf_low, "")) if bm.albedo_texture == null else ""
+				var pl_has_uv := bm.albedo_texture != null and (bm.uv1_scale != Vector3.ONE or bm.uv1_offset != Vector3.ZERO)
+				var pl_ckey := "pl|%d|%s|%d|%d|%d|%.3f|%.3f|%.3f|%s|%s|%d|%s" % [
+					1 if ds_pl else 0,
+					bm.albedo_color.to_html(false),
+					bm.albedo_texture.get_rid().get_id() if bm.albedo_texture != null else 0,
+					bm.normal_texture.get_rid().get_id() if (bm.normal_enabled and bm.normal_texture != null) else 0,
+					bm.roughness_texture.get_rid().get_id() if bm.roughness_texture != null else 0,
+					clampf(bm.roughness, 0.04, 1.0),
+					clampf(bm.metallic, 0.0, 1.0),
+					clampf(bm.metallic_specular, 0.0, 1.0),
+					pl_cls,
+					str(pl_wk),
+					1 if bool(ex.get("uvMetres", false)) else 0,
+					pl_df_name,
+				]
+				var sm_pl: ShaderMaterial = null
+				if not pl_has_uv and cache.has(pl_ckey):
+					sm_pl = cache[pl_ckey]
+					if pl_df_name != "" and detail_fams.has(pl_df_name):
 						(out["detailed"] as Dictionary)[clean_fam] = true
+				else:
+					sm_pl = ShaderMaterial.new()
+					sm_pl.shader = KratorKmat.variant(ds_pl)
+					var pl_lin := bm.albedo_color.srgb_to_linear()
+					sm_pl.set_shader_parameter("colour", Vector3(pl_lin.r, pl_lin.g, pl_lin.b))
+					sm_pl.set_shader_parameter("tint", true)
+					sm_pl.set_shader_parameter("has_albedo", bm.albedo_texture != null)
+					if bm.albedo_texture != null:
+						sm_pl.set_shader_parameter("albedo_tex", bm.albedo_texture)
+						sm_pl.set_shader_parameter("uv_scale", bm.uv1_scale)
+						sm_pl.set_shader_parameter("uv_offset", bm.uv1_offset)
+					sm_pl.set_shader_parameter("has_normal", bm.normal_enabled and bm.normal_texture != null)
+					if bm.normal_enabled and bm.normal_texture != null:
+						sm_pl.set_shader_parameter("normal_tex", bm.normal_texture)
+						sm_pl.set_shader_parameter("normal_scale", bm.normal_scale)
+					sm_pl.set_shader_parameter("has_rough", bm.roughness_texture != null)
+					if bm.roughness_texture != null:
+						sm_pl.set_shader_parameter("rough_tex", bm.roughness_texture)
+					sm_pl.set_shader_parameter("roughness_k", clampf(bm.roughness, 0.04, 1.0))
+					sm_pl.set_shader_parameter("metal", clampf(bm.metallic, 0.0, 1.0))
+					sm_pl.set_shader_parameter("specular_k", clampf(bm.metallic_specular, 0.0, 1.0))
+					sm_pl.set_shader_parameter("weather_k", pl_wk)
+					KratorDetail.set_on(sm_pl, pl_cls, Vector2(1.0, 1.0) if bool(ex.get("uvMetres", false)) else Vector2(2.0, 2.0))
+					sm_pl.set_shader_parameter("crease_uv2", true)
+					sm_pl.set_shader_parameter("edge_bevel", _bevel_for_class(pl_cls))
+					if bm.roughness_texture != null:
+						sm_pl.set_shader_parameter("pom_depth", _pom_for_class(pl_cls))
+					var DF: Dictionary = detail_fams.get(pl_df_name, {}) if pl_df_name != "" else {}
+					if not DF.is_empty():
+						var dt := KratorKmat._tex(p_repo_root + "/" + DETAIL_PACK + "/" + str((DF["files"] as Dictionary)["map"]), {})
+						if dt != null:
+							sm_pl.set_shader_parameter("has_albedo", true)
+							sm_pl.set_shader_parameter("albedo_tex", dt)
+							sm_pl.set_shader_parameter("triplanar", true)
+							sm_pl.set_shader_parameter("tri_per_m", 1.0 / maxf(float((DF.get("scale", [1.0]) as Array)[0]), 0.01))
+							sm_pl.set_shader_parameter("tri_gain", pow(1.0 / maxf(float((DF.get("tint", {}) as Dictionary).get("mean", 0.5)), 0.05), 2.2))
+							(out["detailed"] as Dictionary)[clean_fam] = true
+					if not pl_has_uv:
+						cache[pl_ckey] = sm_pl
 				swap[imp] = sm_pl
 				out["vertex_colored"] = int(out["vertex_colored"]) + 1
 				if clean_fam != "":
@@ -1327,12 +1711,22 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 	var n_imap_batches := 0
 	var sh_on := chunk_m > 0.0 and shadow_near_m > 0.0
 	var sh_casters := {}   # chunk -> the chunk's shadow-casting MultiMeshInstance3Ds (THE SHADOW STAND-INS)
+	var hlod_on := chunk_m > 0.0 and hlod_near_m > 0.0 and not keep_arrays and _hlod_wanted()
+	var hlod_mult := maxi(1, int(ceil(HLOD_MIN_CELL_M / chunk_m))) if hlod_on else 1
+	var hlod_near_holders := {}   # Vector2i hck -> Node3D holding that cell's near MultiMeshInstance3Ds
+	var hlod_jobs := {}           # Vector2i hck -> {aabb, have_aabb, casts_shadow, buckets: {[mat, has_tan] -> Array}}
 	for pid0 in batch_keys:
 		var pid := str(pid0)
 		var kit_id_b := pid.get_slice(":", 0)
 		var P2: Dictionary = protos[pid]
 		_indoor_split(P2)   # THE INDOOR LAYERS, the first time a plan lays this piece
 		var lots_list: Array = batches[pid]
+		var proto_no_hlod := kit_id_b == "tempest"
+		if not proto_no_hlod and hlod_on:
+			for L_sp: Variant in lots_list:
+				if str((L_sp as Dictionary).get("spoke", "")) != "":
+					proto_no_hlod = true
+					break
 		var surfs: Array = P2["surfaces"]
 		var parsed_im := KratorKits.parse_key(pid.split("#")[0], default_kit)
 		var kid_im := str(parsed_im.get("kitId", default_kit))
@@ -1341,12 +1735,7 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 			if birdseye_lightweight and (bool(surf.get("non_structural", false)) or bool(surf.get("glass", false))):
 				continue
 			var raw_sfam := str(surf.get("fam", "")) if surf.get("fam", null) != null else ""
-			var sfam_tail := raw_sfam.get_slice(".", 1) if raw_sfam.contains(".") else raw_sfam
-			var is_wall_mural := sfam_tail.begins_with("xatM_") and not (sfam_tail in [
-				"xatM_tri_frieze", "xatM_tri_sunset", "xatM_lotus_xanadu", "xatM_greca_sanjuan",
-				"xatM_sprites_band", "xatM_zocalo_guatape", "xatM_zigzag", "xatM_lozenge",
-				"xatM_bird", "xatM_deer"
-			])
+			var is_wall_mural := _is_wall_mural_fam(raw_sfam)
 			var sub_groups := {}
 			if is_wall_mural:
 				for L_m in lots_list:
@@ -1424,44 +1813,101 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 						cells[Vector2i.ZERO] = g_lots
 					var small := bool(surf.get("non_structural", false)) or bool(surf.get("glass", false))
 					var sfx := ("_" + mk_s) if mk_s != "" else ""
+					var surf_hlod: Array = surf.get("_hlod", []) if (hlod_on and not proto_no_hlod and surf.has("_hlod")) else []
+					var surf_has_hlod := not surf_hlod.is_empty()
+					var eff_mat: Material = g_ov if g_ov != null else (surf.get("material") as Material)
+					var hlod_has_t := surf_has_hlod and surf_hlod[Mesh.ARRAY_TANGENT] is PackedFloat32Array and not (surf_hlod[Mesh.ARRAY_TANGENT] as PackedFloat32Array).is_empty()
+					var bkey: Array = [eff_mat, hlod_has_t]
 					for ck_v in cells.keys():
+						var ck_i: Vector2i = ck_v
+						var c_lots: Array = cells[ck_v]
+						var mmi_parent: Node3D = inst_parent
+						var hck := Vector2i(floori(float(ck_i.x) / float(hlod_mult)), floori(float(ck_i.y) / float(hlod_mult)))
+						if surf_has_hlod:
+							if not hlod_near_holders.has(hck):
+								var nh := Node3D.new()
+								nh.name = "NearHLOD_%d_%d" % [hck.x, hck.y]
+								inst_parent.add_child(nh)
+								hlod_near_holders[hck] = nh
+							mmi_parent = hlod_near_holders[hck] as Node3D
+						var c_xfs: Array[Transform3D] = []
+						c_xfs.resize(c_lots.size())
+						var y_sum_c := 0.0
+						for li_x in c_lots.size():
+							var L_x: Dictionary = c_lots[li_x]
+							c_xfs[li_x] = _lot_transform(L_x)
+							y_sum_c += float(L_x.get("y", 0.0))
+						var any_casts_c := false
+						var part_aabb := AABB()
+						var have_paabb := false
 						for part_v: Variant in parts:
 							var single: ArrayMesh = (part_v as Array)[0]
-							var c_lots: Array = cells[ck_v]
+							var sa := single.get_aabb()
+							part_aabb = sa if not have_paabb else part_aabb.merge(sa)
+							have_paabb = true
 							var mm := MultiMesh.new()
 							mm.transform_format = MultiMesh.TRANSFORM_3D
 							mm.mesh = single
 							mm.instance_count = c_lots.size()
 							for li in c_lots.size():
-								mm.set_instance_transform(li, _lot_transform(c_lots[li]))
+								mm.set_instance_transform(li, c_xfs[li])
 							var mmi := MultiMeshInstance3D.new()
 							if g_ov != null:
 								mmi.material_override = g_ov
-							mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + str((part_v as Array)[2]) + ("_c%d_%d" % [ck_v.x, ck_v.y] if chunk_m > 0.0 else "")).validate_node_name()
+							mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + str((part_v as Array)[2]) + ("_c%d_%d" % [ck_i.x, ck_i.y] if chunk_m > 0.0 else "")).validate_node_name()
 							mmi.multimesh = mm
 							mmi.layers = int((part_v as Array)[1])
 							if str((part_v as Array)[2]) != "":
 								mmi.set_meta("krator_indoor_part", str((part_v as Array)[2]).substr(1))
-							if birdseye_lightweight or bool(surf.get("non_structural", false)) or (shadow_min_h > 0.0 and single.get_aabb().end.y < shadow_min_h):
+							if birdseye_lightweight or bool(surf.get("non_structural", false)) or (shadow_min_h > 0.0 and sa.end.y < shadow_min_h):
 								mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 							else:
 								mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+								any_casts_c = true
 							if chunk_m > 0.0 and small and small_vis_m > 0.0:
 								# trim, glass and decor fade out past small_vis_m (from the chunk's centre, so a chunk's half-diagonal more)
 								mmi.visibility_range_end = small_vis_m + chunk_m * 0.71
 								mmi.visibility_range_end_margin = 20.0
 							mmi.set_meta("krator_proto", pid)
 							mmi.set_meta("krator_count", c_lots.size())
-							inst_parent.add_child(mmi)
+							mmi_parent.add_child(mmi)
 							mm_nodes += 1
 							if sh_on and mmi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 								if not sh_casters.has(ck_v):
 									sh_casters[ck_v] = []
 								(sh_casters[ck_v] as Array).append(mmi)
+						if surf_has_hlod:
+							var hj: Dictionary
+							if not hlod_jobs.has(hck):
+								hj = {"aabb": AABB(), "have_aabb": false, "casts_shadow": false, "sub_cks": {}, "buckets": {}}
+								hlod_jobs[hck] = hj
+							else:
+								hj = hlod_jobs[hck]
+							(hj["sub_cks"] as Dictionary)[ck_i] = true
+							if any_casts_c:
+								hj["casts_shadow"] = true
+							var bdict: Dictionary = hj["buckets"]
+							if not bdict.has(bkey):
+								bdict[bkey] = []
+							var blist: Array = bdict[bkey]
+							blist.append([surf_hlod, c_xfs])
+							if have_paabb:
+								var c_bb: AABB = hj["aabb"]
+								var have_cb := bool(hj["have_aabb"])
+								for xf_h: Transform3D in c_xfs:
+									var wa := xf_h * part_aabb
+									c_bb = wa if not have_cb else c_bb.merge(wa)
+									have_cb = true
+								hj["aabb"] = c_bb
+								hj["have_aabb"] = have_cb
 
 	var sh_chunks := 0
 	if sh_on and not sh_casters.is_empty():
 		sh_chunks = _build_shadow_stand_ins(root, inst_parent, batches, batch_keys, sh_casters)
+
+	var hlod_chunks := 0
+	if hlod_on and not hlod_jobs.is_empty():
+		hlod_chunks = _build_hlod_cells(root, inst_parent, hlod_jobs, hlod_near_holders, sh_on)
 
 	var light_rig := {}
 	var lit_buildings := 0
@@ -1531,6 +1977,12 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 					"lighting": lmeta_d,
 				}, true)
 		root.set_meta("door_rig", door_rig)
+	# what the first lamps and doors round the eye would read on the main thread, read here when this is a worker
+	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+		if lazy_doors and not door_rig.is_empty():
+			KratorKitDoors.warm(door_rig)
+		if lazy_lighting and not light_rig.is_empty():
+			KitLighting.warm()
 
 	var fountains_parent := Node3D.new()
 	fountains_parent.name = "Fountains"
@@ -1597,6 +2049,7 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		"light_fixtures": int(light_rig.get("total_fixtures", 0)),
 		"doors": (door_rig.get("doors", []) as Array).size(),
 		"shadow_chunks": sh_chunks,
+		"hlod_chunks": hlod_chunks,
 	})
 	return root
 
@@ -1657,10 +2110,266 @@ func _build_shadow_stand_ins(root: Node3D, inst_parent: Node3D, batches: Diction
 		px.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		px.visible = false
 		inst_parent.add_child(px)
-		recs.append({"proxy": px, "casters": sh_casters[ck], "near": true,
+		recs.append({"ck": ck, "proxy": px, "casters": sh_casters[ck], "near": true,
 			"c": Vector3((float(ck.x) + 0.5) * chunk_m, float(per[ck][1]) / float(xfs.size()), (float(ck.y) + 0.5) * chunk_m)})
 	root.set_meta("shadow_chunks", {"near_m": shadow_near_m, "chunks": recs})
 	return recs.size()
+
+
+## Merge one HLOD cell's material buckets into CPU surface arrays (pure, safe on WorkerThreadPool).
+static func _build_one_hlod_cell_cpu(job: Dictionary) -> Array:
+	var bdict: Dictionary = job["buckets"]
+	var out_surfs: Array = []   # [[arrays, material], ...]
+	for bkey_v: Variant in bdict.keys():
+		var bkey: Array = bkey_v
+		var mat: Material = bkey[0] as Material
+		var items: Array = bdict[bkey]
+		var any_n := false
+		var any_uv := false
+		var any_t := false
+		var any_c := false
+		var tot_v := 0
+		var tot_i := 0
+		for it_v: Variant in items:
+			var it: Array = it_v
+			var ha: Array = it[0]
+			var xfs: Array = it[1]
+			var sv: PackedVector3Array = ha[Mesh.ARRAY_VERTEX]
+			var si: PackedInt32Array = ha[Mesh.ARRAY_INDEX]
+			var nv := sv.size()
+			var ni := si.size()
+			var cnt := xfs.size()
+			if nv == 0 or ni == 0 or cnt == 0:
+				continue
+			tot_v += nv * cnt
+			tot_i += ni * cnt
+			if ha[Mesh.ARRAY_NORMAL] is PackedVector3Array and (ha[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() == nv:
+				any_n = true
+			if ha[Mesh.ARRAY_TEX_UV] is PackedVector2Array and (ha[Mesh.ARRAY_TEX_UV] as PackedVector2Array).size() == nv:
+				any_uv = true
+			if ha[Mesh.ARRAY_TANGENT] is PackedFloat32Array and (ha[Mesh.ARRAY_TANGENT] as PackedFloat32Array).size() == nv * 4:
+				any_t = true
+			if ha[Mesh.ARRAY_COLOR] is PackedColorArray and (ha[Mesh.ARRAY_COLOR] as PackedColorArray).size() == nv:
+				any_c = true
+		if tot_v == 0 or tot_i == 0:
+			continue
+		var dst_v := PackedVector3Array()
+		var dst_n := PackedVector3Array()
+		var dst_uv := PackedVector2Array()
+		var dst_t := PackedFloat32Array()
+		var dst_c := PackedColorArray()
+		var dst_i := PackedInt32Array()
+		dst_i.resize(tot_i)
+		if any_t:
+			dst_t.resize(tot_v * 4)
+		var v_base := 0
+		var i_pos := 0
+		for it_v2: Variant in items:
+			var it2: Array = it_v2
+			var ha2: Array = it2[0]
+			var xfs2: Array = it2[1]
+			var sv2: PackedVector3Array = ha2[Mesh.ARRAY_VERTEX]
+			var si2: PackedInt32Array = ha2[Mesh.ARRAY_INDEX]
+			var nv2 := sv2.size()
+			var ni2 := si2.size()
+			if nv2 == 0 or ni2 == 0:
+				continue
+			var has_n2 := ha2[Mesh.ARRAY_NORMAL] is PackedVector3Array and (ha2[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() == nv2
+			var sn2: PackedVector3Array = ha2[Mesh.ARRAY_NORMAL] if has_n2 else PackedVector3Array()
+			var has_uv2 := ha2[Mesh.ARRAY_TEX_UV] is PackedVector2Array and (ha2[Mesh.ARRAY_TEX_UV] as PackedVector2Array).size() == nv2
+			var suv2: PackedVector2Array = ha2[Mesh.ARRAY_TEX_UV] if has_uv2 else PackedVector2Array()
+			var has_t2 := ha2[Mesh.ARRAY_TANGENT] is PackedFloat32Array and (ha2[Mesh.ARRAY_TANGENT] as PackedFloat32Array).size() == nv2 * 4
+			var st2: PackedFloat32Array = ha2[Mesh.ARRAY_TANGENT] if has_t2 else PackedFloat32Array()
+			var has_c2 := ha2[Mesh.ARRAY_COLOR] is PackedColorArray and (ha2[Mesh.ARRAY_COLOR] as PackedColorArray).size() == nv2
+			var sc2: PackedColorArray = ha2[Mesh.ARRAY_COLOR] if has_c2 else PackedColorArray()
+			var fill_n := PackedVector3Array()
+			if any_n and not has_n2:
+				fill_n.resize(nv2)
+				fill_n.fill(Vector3.UP)
+			var fill_uv := PackedVector2Array()
+			if any_uv and not has_uv2:
+				fill_uv.resize(nv2)
+				fill_uv.fill(Vector2.ZERO)
+			var fill_c := PackedColorArray()
+			if any_c and not has_c2:
+				fill_c.resize(nv2)
+				fill_c.fill(Color.WHITE)
+			for xf_v: Variant in xfs2:
+				var xf: Transform3D = xf_v
+				dst_v.append_array(xf * sv2)
+				if any_n:
+					if has_n2:
+						dst_n.append_array(Transform3D(xf.basis, Vector3.ZERO) * sn2)
+					else:
+						dst_n.append_array(fill_n)
+				if any_uv:
+					dst_uv.append_array(suv2 if has_uv2 else fill_uv)
+				if any_c:
+					dst_c.append_array(sc2 if has_c2 else fill_c)
+				if any_t:
+					var t_off := v_base * 4
+					if has_t2:
+						var bx := xf.basis.x
+						var by := xf.basis.y
+						var bz := xf.basis.z
+						for ti in range(nv2):
+							var s4 := ti * 4
+							var tx := st2[s4]
+							var ty := st2[s4 + 1]
+							var tz := st2[s4 + 2]
+							var d4 := t_off + s4
+							dst_t[d4] = bx.x * tx + by.x * ty + bz.x * tz
+							dst_t[d4 + 1] = bx.y * tx + by.y * ty + bz.y * tz
+							dst_t[d4 + 2] = bx.z * tx + by.z * ty + bz.z * tz
+							dst_t[d4 + 3] = st2[s4 + 3]
+					else:
+						for ti in range(nv2):
+							var d4 := t_off + ti * 4
+							dst_t[d4] = 1.0
+							dst_t[d4 + 3] = 1.0
+				for ki in range(ni2):
+					dst_i[i_pos + ki] = si2[ki] + v_base
+				i_pos += ni2
+				v_base += nv2
+		var arr: Array = []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = dst_v
+		if any_n:
+			arr[Mesh.ARRAY_NORMAL] = dst_n
+		if any_uv:
+			arr[Mesh.ARRAY_TEX_UV] = dst_uv
+		if any_t:
+			arr[Mesh.ARRAY_TANGENT] = dst_t
+		if any_c:
+			arr[Mesh.ARRAY_COLOR] = dst_c
+		arr[Mesh.ARRAY_INDEX] = dst_i
+		out_surfs.append([arr, mat])
+	return out_surfs
+
+
+## Merge one HLOD cell's material buckets into a distance-LOD'd ArrayMesh (safe on WorkerThreadPool).
+static func _build_one_hlod_cell_mesh(job: Dictionary, gen_lods: bool) -> Array:
+	var surfs_out := _build_one_hlod_cell_cpu(job)
+	if surfs_out.is_empty():
+		return [null, 0]
+	var cell_bytes := 0
+	var am: ArrayMesh = null
+	if gen_lods:
+		var im := ImporterMesh.new()
+		for so_v: Variant in surfs_out:
+			var so: Array = so_v
+			var arr: Array = so[0]
+			var mat: Material = so[1] as Material
+			im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, mat)
+			cell_bytes += KratorCook.mesh_bytes(arr)
+		im.generate_lods(25.0, 60.0, [])
+		am = im.get_mesh()
+	else:
+		am = ArrayMesh.new()
+		var si_out := 0
+		for so_v: Variant in surfs_out:
+			var so: Array = so_v
+			var arr: Array = so[0]
+			var mat: Material = so[1] as Material
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			if mat != null:
+				am.surface_set_material(si_out, mat)
+			cell_bytes += KratorCook.mesh_bytes(arr)
+			si_out += 1
+	return [am, cell_bytes]
+
+
+## THE FAR HLOD CELLS: one material-merged, distance-LOD'd MeshInstance3D per HLOD cell (layers = 1),
+## hidden until update_hlod finds the cell past hlod_near_m (and all its sub-chunk ShadowStandIns active).
+func _build_hlod_cells(root: Node3D, inst_parent: Node3D, hlod_jobs: Dictionary, hlod_near_holders: Dictionary, sh_on: bool) -> int:
+	var keys: Array = hlod_jobs.keys()
+	var results: Array = []
+	results.resize(keys.size())
+	var gen_lods := mesh_lods and _lods_wanted()
+	if keys.size() >= 4:
+		var work := func(i: int) -> void:
+			results[i] = _build_one_hlod_cell_mesh(hlod_jobs[keys[i]] as Dictionary, gen_lods)
+		var gid := WorkerThreadPool.add_group_task(work, keys.size(), maxi(2, OS.get_processor_count() / 2), true, "city hlod")
+		WorkerThreadPool.wait_for_group_task_completion(gid)
+	else:
+		for i in range(keys.size()):
+			results[i] = _build_one_hlod_cell_mesh(hlod_jobs[keys[i]] as Dictionary, gen_lods)
+
+	var sh_by_ck := {}
+	if sh_on and root.has_meta("shadow_chunks"):
+		var S_meta: Dictionary = root.get_meta("shadow_chunks")
+		for srec_v: Variant in (S_meta.get("chunks", []) as Array):
+			var srec: Dictionary = srec_v
+			if srec.has("ck"):
+				sh_by_ck[srec["ck"]] = srec
+
+	var recs: Array = []
+	for i in range(keys.size()):
+		var hck: Vector2i = keys[i]
+		var res: Array = results[i]
+		var am: ArrayMesh = res[0] as ArrayMesh
+		var cell_bytes := int(res[1])
+		if am == null or am.get_surface_count() == 0:
+			continue
+		var hj: Dictionary = hlod_jobs[hck]
+		KratorCook.upload_throttle(cell_bytes)
+		var mi := MeshInstance3D.new()
+		mi.name = "HLOD_c%d_%d" % [hck.x, hck.y]
+		mi.mesh = am
+		mi.layers = 1
+		mi.visible = false
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if (sh_on or not bool(hj["casts_shadow"])) else GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+		inst_parent.add_child(mi)
+		var sh_recs: Array = []
+		if sh_on:
+			for sck_v: Variant in (hj["sub_cks"] as Dictionary).keys():
+				if sh_by_ck.has(sck_v):
+					sh_recs.append(sh_by_ck[sck_v])
+		recs.append({
+			"hlod": mi,
+			"near_node": hlod_near_holders[hck],
+			"aabb": hj["aabb"],
+			"sh_recs": sh_recs,
+			"near": true,
+		})
+	if not recs.is_empty():
+		root.set_meta("hlod_chunks", {"near_m": hlod_near_m, "chunks": recs})
+	return recs.size()
+
+
+## THE FAR HLOD CELLS' switch (see hlod_near_m), from update_lighting: any HLOD cell whose nearest
+## building is past hlod_near_m (with HLOD_HYST_M hysteresis) AND whose sub-chunk ShadowStandIns are
+## already active hides its near MultiMeshes and shows its material-merged HLOD ArrayMesh.
+static func update_hlod(city_root: Node3D, cam_pos: Vector3) -> int:
+	if city_root == null or not city_root.has_meta("hlod_chunks") or not city_root.is_inside_tree():
+		return 0
+	var H: Dictionary = city_root.get_meta("hlod_chunks")
+	var near_m := float(H["near_m"])
+	var cam_local := city_root.global_transform.affine_inverse() * cam_pos
+	var far_n := 0
+	for rec_v: Variant in (H["chunks"] as Array):
+		var rec: Dictionary = rec_v
+		var hlod: MeshInstance3D = rec["hlod"] as MeshInstance3D
+		var near_nd: Node3D = rec["near_node"] as Node3D
+		if not is_instance_valid(hlod) or not hlod.is_inside_tree() or not is_instance_valid(near_nd) or not near_nd.is_inside_tree():
+			continue
+		var bb: AABB = rec["aabb"]
+		var clamped := cam_local.clamp(bb.position, bb.end)
+		var d := cam_local.distance_to(clamped)
+		var near := bool(rec["near"])
+		var want := d < near_m + (HLOD_HYST_M if near else -HLOD_HYST_M)
+		if not want:
+			for sr_v: Variant in (rec["sh_recs"] as Array):
+				if bool((sr_v as Dictionary)["near"]):
+					want = true
+					break
+		if want != near:
+			rec["near"] = want
+			near_nd.visible = want
+			hlod.visible = not want
+		if not want:
+			far_n += 1
+	return far_n
 
 
 ## THE SHADOW STAND-INS' switch (see shadow_near_m), from update_lighting: a chunk past shadow_near_m (with SHADOW_HYST_M
@@ -1703,11 +2412,17 @@ static func update_doors(city_root: Node3D, dt: float) -> int:
 static var last_us := {}
 
 
-static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: float, override_mode := "auto", time_sec := 0.0) -> Dictionary:
+## `budget_ms` (>= 0): the doors and the lamps made in this call, each held to it; last_waiting: how many are left for the next
+static var last_waiting := 0
+
+
+static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: float, override_mode := "auto", time_sec := 0.0, budget_ms := -1.0) -> Dictionary:
+	last_waiting = 0
 	if city_root == null:
 		return {}
 	var t0 := Time.get_ticks_usec()
 	update_shadow_stand_ins(city_root, cam_pos)
+	update_hlod(city_root, cam_pos)
 	var t1 := Time.get_ticks_usec()
 	last_us = {"stand_ins": t1 - t0, "doors": 0, "rig": 0}
 	# lazy door rigs stream their leaves and colliders round the eye at the lighting's 4 Hz (KratorKitDoors.stream)
@@ -1716,7 +2431,8 @@ static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: fl
 		if bool(drig.get("lazy", false)):
 			var droot: Node3D = drig.get("root", null)
 			if droot != null and is_instance_valid(droot) and droot.is_inside_tree():
-				KratorKitDoors.stream(drig, droot.global_transform.affine_inverse() * cam_pos, float(drig.get("stream_m", 60.0)))
+				KratorKitDoors.stream(drig, droot.global_transform.affine_inverse() * cam_pos, float(drig.get("stream_m", 60.0)), budget_ms)
+				last_waiting = int(drig.get("_waiting", 0))
 	var t2 := Time.get_ticks_usec()
 	last_us["doors"] = t2 - t1
 	if not city_root.has_meta("lighting_rig"):
@@ -1728,7 +2444,8 @@ static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: fl
 	var rig_root: Node3D = rig.get("root", null)
 	if rig_root != null and is_instance_valid(rig_root) and rig_root.is_inside_tree():
 		cam_local = rig_root.global_transform.affine_inverse() * cam_pos
-	var res: Dictionary = KitLighting.update_rig(rig, cam_local, sun_alt_rad, override_mode, time_sec)
+	var res: Dictionary = KitLighting.update_rig(rig, cam_local, sun_alt_rad, override_mode, time_sec, budget_ms)
+	last_waiting += int(rig.get("_waiting", 0))
 	last_us["rig"] = Time.get_ticks_usec() - t2
 	for k: String in ["us_mats", "us_buildings", "materialized", "visited", "indoor_mats", "active_buildings", "active_artificial_lights"]:
 		last_us[k] = res.get(k, 0)

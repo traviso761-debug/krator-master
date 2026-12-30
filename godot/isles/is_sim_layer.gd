@@ -23,6 +23,7 @@ extends Node3D
 ## walk of every record; the nav graph is joined in a spatial hash; the job plan is indexed.
 
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const KPerson := preload("res://krator/sim/town/kperson.gd")
 const EsperInteriors := preload("res://esper/es_interiors.gd")
 const EsperClimate := preload("res://esper/es_climate.gd")
 const EsGoods := preload("res://esper/es_goods.gd")
@@ -858,14 +859,13 @@ func _populate() -> void:
 			post_grid[k] = []
 		(post_grid[k] as Array).append(id3)
 	var ci := 0
-	var sur := ["Ama", "Kahi", "Ruo", "Tevake", "Malo", "Hiko", "Lanu", "Wairua", "Taio", "Mehe", "Ranu", "Kalea"]
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		var n: int = int(p.get("people", 0))
 		if n <= 0 or (p["beds"] as Array).is_empty():
 			continue
 		var hh: Dictionary = {"id": "hh.%d" % households.size(), "home": id, "members": [], "pantry": {"rice": 3.0, "taro": 3.0, "fish": 1.0},
-			"purse0": 20.0 + 40.0 * _h(ci, 7), "surname": sur[households.size() % sur.size()]}
+			"purse0": 20.0 + 40.0 * _h(ci, 7)}
 		households.append(hh)
 		hh_by_id[hh["id"]] = hh
 		_open_purse(hh)
@@ -965,19 +965,12 @@ func _new_citizen(ci: int, home: String, hh: Dictionary, k: int, age: String) ->
 		"age": age, "people": look[0], "tier": look[1], "body": "mpfb_male" if _h(ci, 9) < 0.5 else "mpfb_female", "role": "household",
 		"group": "town", "work": "", "shift": "day", "off": -1, "needs": {"eat": 0.55 + 0.4 * _h(ci, 11), "drink": 0.6 + 0.35 * _h(ci, 12),
 		"sleep": 0.6, "social": 0.6, "rest": 0.7}, "act": "IDLE", "place": home, "spot": p["door"], "pos": p["door"], "path": [],
-		"t0": 0.0, "t1": 0.0, "task_end": 0.0, "name": _given_name(ci) + " " + str(hh["surname"]), "seed": ci, "bag": {}}
+		"t0": 0.0, "t1": 0.0, "task_end": 0.0, "born": "%s/%d" % [home, bed_i], "seed": ci, "bag": {}}
 	c["carry_kg"] = float(CARRY_KG.get(age, 20.0))
 	(p["residents"] as Array).append(c["id"])
 	if bed_i >= beds.size():
 		metrics["homeless"] += 1
 	return c
-
-
-const GIVEN := ["Aru", "Hina", "Kalani", "Moana", "Tane", "Lea", "Rangi", "Mere", "Koa", "Ana", "Pita", "Sina", "Eru", "Tia", "Nalu", "Ola"]
-
-
-func _given_name(ci: int) -> String:
-	return str(GIVEN[int(_h(ci, 17) * GIVEN.size()) % GIVEN.size()])
 
 
 # ================================================================================================================ the day
@@ -1832,7 +1825,7 @@ func _open_accounts() -> void:
 
 func _open_purse(hh: Dictionary) -> void:
 	kmoney.call("account", {"id": "hh:" + str(hh["id"]), "owner": str(hh["id"]), "kind": "household", "currency": CURRENCY,
-		"settlement": town_id, "name": "the house of %s" % str(hh["surname"])})
+		"settlement": town_id, "name": "house %s" % str(hh["home"])})
 
 
 func _bal(acct: String) -> float:
@@ -3046,12 +3039,13 @@ func get_citizen_status_data(ci: int) -> Dictionary:
 	var moving: bool = clock_min < float(c["t1"])
 	var n: Dictionary = c["needs"]
 	var hh := _hh(c)
+	var pr := person(ci)
 	return {
-		"kind": "npc", "citizen_idx": ci, "id": str(c["id"]), "badge": "SIM CITIZEN", "name": str(c["name"]),
-		"subtitle": "%s · %s · %s" % [str(c["role"]).capitalize(), str(c["tier"]).replace("_", " "), str(c["age"])],
+		"kind": "npc", "citizen_idx": ci, "id": str(c["id"]), "badge": "SIM CITIZEN", "name": str(pr["name"]), "person": pr,
+		"subtitle": "%s · %s · %s" % [str(c["role"]).capitalize(), str(c["tier"]).replace("_", " "), KPerson.line(pr)],
 		"activity_code": ("WALK -> " + str(c["act"])) if moving else str(c["act"]),
 		"activity_text": ("Walking to %s (%s)" % [pname, str(c["act"]).to_lower()]) if moving else ("%s at %s" % [str(c["act"]).capitalize(), pname]),
-		"household_summary": "%s · %d in the house · purse %.1f shells" % [str(hh["surname"]), (hh["members"] as Array).size(), _bal("hh:" + str(hh["id"]))],
+		"household_summary": "%d in the house · purse %.1f shells" % [(hh["members"] as Array).size(), _bal("hh:" + str(hh["id"]))],
 		"social_ties": [], "combat_summary": "", "combat_bars": [], "limbs": [],
 		"need_bars": [
 			{"label": "Food", "pct": snappedf(float(n["eat"]) * 100.0, 5.0)}, {"label": "Water", "pct": snappedf(float(n["drink"]) * 100.0, 5.0)},
@@ -3125,6 +3119,22 @@ func _configure_pool() -> void:
 	crowd.set("far_mesh_dist", FAR_MESH_M)
 
 
+## WHO A CITIZEN IS: name, body, temper and skills (krator/sim/town/kperson.gd), the same each time
+func person(ci: int) -> Dictionary:
+	var c: Dictionary = citizens[ci]
+	var parents: Array = []
+	if str(c["age"]) == "child":
+		for id: String in (_hh(c)["members"] as Array):
+			var q := _cit(id)
+			if str(q["age"]) != "child" and parents.size() < 2:
+				parents.append(person(int(id.get_slice(".", 2))))
+	return KPerson.of(town_id, c, parents, "islanders_w" if str(c["tier"]).begins_with("west_") else "")
+
+
+func _look_of(id: String) -> Dictionary:
+	return KPerson.look(person(int(id.get_slice(".", 2))))
+
+
 func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 	if crowd == null:
 		return
@@ -3148,9 +3158,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				cands.append([d, c["id"]])
 		metrics["outdoor"] = outdoor
 		cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-		_slot_to_cit = {}
-		for i in range(mini(npcs.size(), cands.size())):
-			_slot_to_cit[i] = str((cands[i] as Array)[1])
+		_slot_to_cit = crowd.call("deal", _slot_to_cit, cands, range(npcs.size()))
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, cands.size() - _slot_to_cit.size())
 	for i: int in _slot_to_cit.keys():
@@ -3177,7 +3185,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		e["world_pos"] = Vector3(pos2.x, ground.call("height_at", pos2.x, pos2.y), pos2.y)
 		e["yaw"] = float(cp2["yaw"])
 		e["moving"] = bool(cp2["moving"]) and time_moves
-	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
+	crowd.call("step_external_pool", dt, viewer, crowd.call("stand_for", _slot_to_cit, _look_of))
 
 
 func format_sim_hud() -> String:

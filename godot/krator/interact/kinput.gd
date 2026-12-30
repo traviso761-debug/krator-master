@@ -33,6 +33,9 @@ const ACTIONS := {
 	"k_map": [KEY_M, JOY_BUTTON_DPAD_UP, "Map"],
 	"k_clock_slower": [KEY_COMMA, JOY_BUTTON_DPAD_LEFT, "Clock Slower"],
 	"k_clock_faster": [KEY_PERIOD, JOY_BUTTON_DPAD_RIGHT, "Clock Faster"],
+	"k_reveal": [KEY_ALT, JOY_BUTTON_LEFT_SHOULDER, "Show What Can Be Used (hold)"],       # (khighlight.gd: outlines while it is held)
+	"k_goods": [KEY_CTRL, JOY_BUTTON_RIGHT_SHOULDER, "Show What Can Be Taken (hold)"],     # (... only of what holds things and what can be taken)
+	"k_bag": [KEY_I, JOY_BUTTON_DPAD_UP, "Inventory"],
 }
 ## analogue action -> [default keys (first: primary, second: alternate), default stick axis, its sign, label]
 const AXES := {

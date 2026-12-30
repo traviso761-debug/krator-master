@@ -186,6 +186,8 @@ func _make_stops() -> void:
 			var e3: Vector3 = dx * Vector3(1150.0, 720.0, -380.0)
 			var t3: Vector3 = dx * Vector3(1050.0, 560.0, 200.0)
 			stops.append(["theodiga", e3, t3])
+			# facing the town's terrace walls from 300 m (the finest ground, krator/kground_fine.gd: --no-fine-ground to compare)
+			stops.append(["theodiga-walls", dx * Vector3(250.0, 430.0, 330.0), dx * Vector3(560.0, 400.0, 290.0)])
 	# twins tubes (opt-in, --twins-tubes): inside A1, at the summit skylight, and inside the Hall of the Tally-Marks
 	if OS.get_cmdline_user_args().has("--twins-tubes"):
 		var tt: Variant = scene.get("twins_tubes_mount")
@@ -321,7 +323,7 @@ func _process(_dt: float) -> bool:
 		return false
 	_finish_job()
 	# --ablate: after the last stop, at its pose, each group hidden in turn and the render CPU measured without it
-	if job + 1 >= stops.size() * hours.size() and (OS.get_cmdline_user_args().has("--ablate") or OS.get_cmdline_user_args().has("--ablate=settings") or OS.get_cmdline_user_args().has("--ablate=ground")) and abl_i < 0:
+	if job + 1 >= stops.size() * hours.size() and (OS.get_cmdline_user_args().has("--ablate") or OS.get_cmdline_user_args().has("--ablate=settings") or OS.get_cmdline_user_args().has("--ablate=keys") or OS.get_cmdline_user_args().has("--ablate=ground")) and abl_i < 0:
 		_ablate_start()
 		return false
 	_next()
@@ -373,9 +375,31 @@ func _ablate_start() -> void:
 							for k2: Node in k.get_children():
 								if k2 is Node3D:
 									cands.append(k2)
+			# Theodiga's (the frame holds the town, the town its parts and the villages, the buildings their kit city's); the
+			# groups alone, never the batches in them (3,395 steps, over six hours)
+			if str(c.name) == "TheodigaTownFrame":
+				for t: Node in c.get_children():
+					for k: Node in t.get_children():
+						if k is Node3D:
+							cands.append(k)
+							if str(k.name) in ["Buildings", "TheodigaVillages"]:
+								for k2: Node in k.get_children():
+									if k2 is Node3D and not (k2 is CollisionObject3D or k2 is GeometryInstance3D):
+										cands.append(k2)
 	var abl_ground := OS.get_cmdline_user_args().has("--ablate=ground")
 	if OS.get_cmdline_user_args().has("--ablate=settings"):
 		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) in ["TerrainRoot", "XanaduWorld"])
+	# --ablate=keys: the steps of --ablate-keys alone, each with a baseline beside it; a key named again is measured again
+	# (hide:<path>[+<path>] the nodes at those paths under the anchor hidden, noshadow:<path>[+...] casting no shadow)
+	# what limits the frame (2026-12-26): scale:<k> the 3D drawn at k of its size, the mesh LODs held as they were, so the
+	# pixels alone fall; up:<bilinear|fsr1|fsr2>:<k> the same through that upscaler (<k> of the window; fsr2 without MSAA: it smooths over frames itself, the others with 2x); lodpx:<px> coarser meshes, so the triangles alone fall; atlas:<px> the sun's shadow map that size;
+	# sunshadows no shadow from any directional light, set after the scene's own frame (sun_shadow is set back by it);
+	# unshaded every surface without light. What the sun's shadows cost: shdist:<m> their reach, shblend:0 no blending between
+	# the splits, shfilter:<0-5> the filter, splits2 two splits, noshadowin:<path>[+<path>] everything under those paths casting
+	# none. lodin:<px>:<path>[+<path>] coarser meshes under those paths alone (<path>/<start>* as for hide). --ablate-shots: a picture of each step as it is first measured (step-<n>-<key>.png)
+	var abl_keys := OS.get_cmdline_user_args().has("--ablate=keys")
+	if abl_keys:
+		cands = []
 	if abl_ground:
 		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) == "TerrainRoot")
 	for c: Node3D in cands:
@@ -405,7 +429,7 @@ func _ablate_start() -> void:
 		keys = ["msaa", "msaa2", "gshader:const1", "gshader:const2", "gshader:const4", "gshader:const8", "gshader:const16", "gshader:const31", "gshader:base", "gshader:noshadow"]
 	for k: String in keys:
 		abl.append([k, k])
-		if abl_ground:
+		if abl_ground or abl_keys:
 			abl.append(["(baseline)", null])   # the GPU drifts up to 4 ms over a run: a baseline beside each step
 	abl.append(["(baseline again)", null])
 	abl_i = 0
@@ -456,10 +480,61 @@ func _setting(k: String, on: bool) -> void:
 			vp.msaa_3d = abl_saved if on else Viewport.MSAA_DISABLED
 		"msaa2":
 			vp.msaa_3d = abl_saved if on else Viewport.MSAA_2X
+		"sunshadows":
+			if on:
+				_dark = false
+				for lv: Array in (abl_saved as Array):
+					(lv[0] as DirectionalLight3D).shadow_enabled = lv[1]
+			elif not _dark:
+				_dark = true
+				if not RenderingServer.frame_pre_draw.is_connected(_no_sunshadows):
+					RenderingServer.frame_pre_draw.connect(_no_sunshadows)
+		"splits2":
+			if sun: sun.directional_shadow_mode = abl_saved if on else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		_ when k.begins_with("shdist:"):
+			if sun: sun.directional_shadow_max_distance = abl_saved if on else float(k.substr(7))
+		_ when k.begins_with("shblend:"):
+			if sun: sun.directional_shadow_blend_splits = abl_saved if on else k.substr(8) == "1"
+		_ when k.begins_with("shfilter:"):
+			if on or abl_wait == 0:
+				RenderingServer.directional_soft_shadow_filter_set_quality(abl_saved if on else int(k.substr(9)))
+		_ when k.begins_with("lodin:"):
+			if on or abl_wait == 0:
+				for nv: Array in (abl_saved as Array):
+					if is_instance_valid(nv[0]):
+						(nv[0] as GeometryInstance3D).lod_bias = nv[1] * (1.0 if on else vp.mesh_lod_threshold / float(k.get_slice(":", 1)))
+		_ when k.begins_with("noshadowin:"):
+			if on or abl_wait == 0:
+				for nv: Array in (abl_saved as Array):
+					if is_instance_valid(nv[0]):
+						(nv[0] as GeometryInstance3D).cast_shadow = nv[1] if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		"unshaded":
+			vp.debug_draw = abl_saved if on else Viewport.DEBUG_DRAW_UNSHADED
+		_ when k.begins_with("scale:"):
+			vp.scaling_3d_scale = abl_saved[0] * (1.0 if on else float(k.substr(6)))
+			vp.mesh_lod_threshold = abl_saved[1] * (1.0 if on else float(k.substr(6)))
+		_ when k.begins_with("up:"):
+			var um := k.get_slice(":", 1)
+			var uk := float(k.get_slice(":", 2))
+			vp.scaling_3d_mode = abl_saved[2] if on else {"fsr1": Viewport.SCALING_3D_MODE_FSR, "fsr2": Viewport.SCALING_3D_MODE_FSR2, "bilinear": Viewport.SCALING_3D_MODE_BILINEAR}[um]
+			vp.msaa_3d = abl_saved[3] if on else (Viewport.MSAA_DISABLED if um == "fsr2" else Viewport.MSAA_2X)
+			vp.scaling_3d_scale = abl_saved[0] if on else uk   # of the window, whatever the look draws at
+			vp.mesh_lod_threshold = abl_saved[1] * (1.0 if on else uk / float(abl_saved[0]))
+		_ when k.begins_with("lodpx:"):
+			vp.mesh_lod_threshold = abl_saved[1] if on else float(k.substr(6))
+		_ when k.begins_with("atlas:"):
+			if on or abl_wait == 0:
+				RenderingServer.directional_shadow_atlas_set_size(abl_saved if on else int(k.substr(6)), true)
 		"sun_shadow":
 			if sun: sun.shadow_enabled = abl_saved if on else false
 		"root_process":
 			scene.set_process(on)
+		_ when k.begins_with("hide:") or k.begins_with("noshadow:"):
+			for nv: Array in (abl_saved as Array):
+				if k.begins_with("hide:"):
+					(nv[0] as Node3D).visible = nv[1] if on else false
+				else:
+					(nv[0] as GeometryInstance3D).cast_shadow = nv[2] if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_ when k.begins_with("ground:"):
 			var gm: ShaderMaterial = (scene.get("region") as Object).get("mat_ground")
 			gm.set_shader_parameter("perf_off", 0 if on else int(k.substr(7)))
@@ -632,6 +707,15 @@ func _ground_variant(kind: String, active: bool) -> void:
 					(gi2 as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+var _dark := false
+
+
+func _no_sunshadows() -> void:
+	if _dark:
+		for lv: Array in (abl_saved as Array):
+			(lv[0] as DirectionalLight3D).shadow_enabled = false
+
+
 func _setting_get(k: String) -> Variant:
 	var env := _env()
 	match k:
@@ -642,14 +726,83 @@ func _setting_get(k: String) -> Variant:
 		"ssil": return env.ssil_enabled if env else false
 		"glow": return env.glow_enabled if env else false
 		"msaa", "msaa2": return root.get_viewport().msaa_3d
+		"sunshadows": return root.find_children("*", "DirectionalLight3D", true, false).map(func(l: DirectionalLight3D) -> Array: return [l, l.shadow_enabled])
+		"splits2": return _sun().directional_shadow_mode
+		_ when k.begins_with("shdist:"): return _sun().directional_shadow_max_distance
+		_ when k.begins_with("shblend:"): return _sun().directional_shadow_blend_splits
+		_ when k.begins_with("shfilter:"): return int(KratorLook.TIERS["high"]["shadow_filter"])
+		_ when k.begins_with("lodin:"):
+			var ls: Array = []
+			for np: String in k.get_slice(":", 2).split("+", false):
+				var star := np.ends_with("*")
+				var up: Node = (scene.get("anchor") as Node3D).get_node_or_null(np.get_base_dir() if star else np)
+				if up == null:
+					push_error("--ablate-keys: no such node %s" % np)
+					continue
+				var st := np.get_file().trim_suffix("*")
+				for g: Node in up.get_children() if star else [up] + up.find_children("*", "GeometryInstance3D", true, false):
+					if g is GeometryInstance3D and (not star or str(g.name).begins_with(st.trim_prefix("!")) != st.begins_with("!")):
+						ls.append([g, (g as GeometryInstance3D).lod_bias])
+			return ls
+		_ when k.begins_with("noshadowin:"):
+			var cs: Array = []
+			for np: String in k.substr(11).split("+", false):
+				var up: Node = (scene.get("anchor") as Node3D).get_node_or_null(np)
+				if up == null:
+					push_error("--ablate-keys: no such node %s" % np)
+					continue
+				for g: Node in [up] + up.find_children("*", "GeometryInstance3D", true, false):
+					if g is GeometryInstance3D and (g as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+						cs.append([g, (g as GeometryInstance3D).cast_shadow])
+			return cs
+		"unshaded": return root.get_viewport().debug_draw
+		_ when k.begins_with("up:"):
+			var uv := root.get_viewport()
+			return [uv.scaling_3d_scale, uv.mesh_lod_threshold, uv.scaling_3d_mode, uv.msaa_3d]
+		_ when k.begins_with("scale:") or k.begins_with("lodpx:"):
+			return [root.get_viewport().scaling_3d_scale, root.get_viewport().mesh_lod_threshold]
+		_ when k.begins_with("atlas:"):
+			return 4096   # (xanadu/xa_look.gd "shadow_atlas")
 		"sun_shadow": return _sun().shadow_enabled if _sun() else false
 		"cloud_ta", "cloud_front", "cloud_screen":
 			var sc: Object = _screen_clouds()
 			return [sc.get("ta_on"), sc.get("front_on")] if sc else null
+		_ when k.begins_with("hide:") or k.begins_with("noshadow:"):
+			var out: Array = []
+			for np: String in k.get_slice(":", 1).split("+", false):
+				# (<path>/<start>*: the children there whose names start so, <path>/!<start>*: the others)
+				if np.ends_with("*"):
+					var up: Node = (scene.get("anchor") as Node3D).get_node_or_null(np.get_base_dir())
+					var st := np.get_file().trim_suffix("*")
+					for ch: Node in (up.get_children() if up != null else []):
+						if ch is GeometryInstance3D and str(ch.name).begins_with(st.trim_prefix("!")) != st.begins_with("!") and (ch as Node3D).visible:
+							out.append([ch, true, (ch as GeometryInstance3D).cast_shadow])
+					continue
+				var n3: Node = (scene.get("anchor") as Node3D).get_node_or_null(np)
+				if n3 is Node3D and (k.begins_with("hide:") or n3 is GeometryInstance3D):
+					out.append([n3, (n3 as Node3D).visible, (n3 as GeometryInstance3D).cast_shadow if n3 is GeometryInstance3D else 0])
+				else:
+					push_error("--ablate-keys: no such node %s" % np)
+			return out
 	return null
 
 
+## --ablate-move: the camera walks (1.4 m/s) and turns (15 degrees a second) through each step, by the frame count at 60 a
+## second, and ends it at the stop's own pose, so each step's picture is one place seen in motion: an upscaler or an
+## anti-aliasing that gathers frames smears what moves, and a still camera hides it
+func _ablate_move() -> void:
+	var st: Array = stops[-1]
+	var o: Vector2 = region.get("origin")
+	var eye := Vector3(st[1].x - o.x, st[1].y, st[1].z - o.y)
+	var dir := Vector3(st[2].x - o.x, st[2].y, st[2].z - o.y) - eye
+	var left := float(ABL_WARM + ABL_FRAMES - abl_wait) / 60.0
+	eye -= Vector3(dir.x, 0.0, dir.z).normalized() * 1.4 * left
+	scene.call("_look_from", eye, eye + dir.rotated(Vector3.UP, deg_to_rad(15.0 * left)))
+
+
 func _ablate_step() -> bool:
+	if OS.get_cmdline_user_args().has("--ablate-move"):
+		_ablate_move()
 	var e: Array = abl[abl_i]
 	if e[1] is String:
 		if abl_wait == 0:
@@ -683,6 +836,10 @@ func _ablate_step() -> bool:
 	var prims: float = abl_prims[abl_prims.size() / 2]
 	abl_res.append({"group": e[0], "render_cpu_ms": snappedf(cpu, 0.01), "gpu_ms": snappedf(gpu, 0.01), "prims": int(prims), "frame_ms": snappedf(ms, 0.01), "slow": slow})
 	print("    %-60s render cpu %6.2f ms  gpu %6.2f ms  frame %6.2f ms  prims %8d  slow %3d" % [str(e[0]).left(60), cpu, gpu, ms, int(prims), slow])
+	if OS.get_cmdline_user_args().has("--ablate-shots") and not abl_res.slice(0, -1).any(func(x: Dictionary) -> bool: return x["group"] == e[0]):
+		var shot: Image = root.get_viewport().get_texture().get_image()
+		if shot != null:
+			shot.save_png(out_dir.path_join("step-%02d-%s.png" % [abl_i, str(e[0]).get_slice("/", 0).validate_filename()]))
 	if e[1] is String:
 		_setting(e[1], true)
 	elif e[1] != null:

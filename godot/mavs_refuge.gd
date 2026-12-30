@@ -995,6 +995,19 @@ func _setup_ui_and_game_mode() -> void:
 		game_mode.clock.level_changed.connect(func(_lvl: int, sc: float) -> void: clock_rate = sc)
 
 
+## the site's map at full size on M (krator/region_map.gd finds this): the camera's in dev mode, the party's in game mode
+func region_map_source() -> RefCounted:
+	var s: RefCounted = (load("res://krator/region_map_source.gd") as GDScript).call("from_ui", host_ui)
+	if s != null and game_mode != null and party_mode != null:
+		s.set("game_fn", Callable(game_mode, "is_game"))
+		s.set("go_fn", Callable(party_mode, "map_go"))
+		s.set("viewer_fn", func() -> Array:
+			if game_mode.is_game():
+				return party_mode.call("map_viewer")
+			return [host_ui.minimap.viewer_xz, host_ui.minimap.viewer_dir])
+	return s
+
+
 func _refresh_poly_detail() -> void:
 	if host_ui == null:
 		return

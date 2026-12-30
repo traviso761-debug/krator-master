@@ -40,6 +40,8 @@ var interiors: RefCounted = null
 var desert: Node3D = null
 var _cli_no_desert := false
 var _light_acc := 1.0
+var _light_ms := -1.0       # a live scene's budget for the doors and lamps made in a tick (xanadu_open.gd); < 0: all at once
+var _light_waiting := 0     # those left: the next frame goes on with them
 var world_root: Node3D = null
 var terrain_root: Node3D = null
 var water_root: Node3D = null
@@ -786,6 +788,19 @@ func _place_walker(x: float, z: float) -> void:
 	_vel_y = 0.0
 
 
+## a site that opens with no hour given and no town clock running (no sim) opens once the sun is out: the Giant hides it for up
+## to two hours of every mid-morning on this side of the world (krator/sky_model.gd eclipse), about 9:30, the hour above
+func _open_past_eclipse() -> void:
+	if _cli_hour >= 0.0:
+		return
+	if _cli_day >= 0.0:
+		sky.day = _cli_day
+	sky._update()
+	while float((sky.state as Dictionary).get("eclipse", 0.0)) > 0.0 and sky.hour < 14.0:
+		sky.hour += 0.25
+		sky._update()
+
+
 func _apply_initial_view() -> void:
 	if _cli_hour >= 0.0:
 		sky.hour = _cli_hour
@@ -829,6 +844,16 @@ var _drag_moved := 0.0            # how far it has moved, pixels (a left press t
 ## the mouse on the view, as Skywatch's host has it: a drag begins with a press on the view (not on a panel: that press
 ## goes to the panel and never gets here), and is followed in _input from then on, where a panel under the cursor
 ## cannot take the motion. Left or right drag looks; middle drag pans; the wheel moves the eye in and out.
+## the town's whole ground on M (krator/region_map.gd finds this; null on another kind of ground: the minimap at full size)
+var _town_map_src: RefCounted = null
+
+
+func region_map_source() -> RefCounted:
+	if _town_map_src == null and ground != null:
+		_town_map_src = (load("res://krator/region_map_ground.gd") as GDScript).call("of_town", self)
+	return _town_map_src
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton:
 		var mb := ev as InputEventMouseButton
@@ -1033,14 +1058,18 @@ func _process(dt: float) -> void:
 		var u1 := Time.get_ticks_usec()
 		# the lamps follow the sun and the walker slowly: four times a second is enough (Skywatch's throttled lighting tick)
 		_light_acc += dt
-		if _light_acc >= 0.25:
+		if _light_acc >= 0.25 or _light_waiting > 0:
 			_light_acc = 0.0
+			_light_waiting = 0
+			# a picture's frames are counted: everything stands at once for it
+			var ms := _light_ms if _batch_i < 0 and _shot_path == "" else -1.0
 			var now_s := Time.get_ticks_msec() / 1000.0
 			var s_alt := _sun_alt()
 			for cr_v2: Variant in city_roots:
 				var cr_l := cr_v2 as Node3D
 				if cr_l != null and is_instance_valid(cr_l):
-					KratorMultikitCity.update_lighting(cr_l, cam.global_position, s_alt, "auto", now_s)
+					KratorMultikitCity.update_lighting(cr_l, cam.global_position, s_alt, "auto", now_s, ms)
+					_light_waiting += KratorMultikitCity.last_waiting
 					if _light_prof:
 						print("light-prof %s %s" % [cr_l.name, JSON.stringify(KratorMultikitCity.last_us)])
 		var u2 := Time.get_ticks_usec()

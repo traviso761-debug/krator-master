@@ -107,6 +107,7 @@ func _load_glb(res_path: String) -> Node3D:
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
 	st.base_path = abs_p.get_base_dir()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(abs_p, st) != OK:
 		_gltf_cache[res_path] = null
 		return null

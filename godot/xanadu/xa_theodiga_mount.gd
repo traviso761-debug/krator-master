@@ -24,6 +24,7 @@ var drop_r := 16000.0
 var town: RefCounted = null
 var villages: RefCounted = null    # the villages' drawer (XaTown on villages-laid.json), built with the town
 var node: Node3D = null
+var _boxes_at := 0   # ms: the next shadow-box tick
 var _task := -1
 ## driven by the camera each frame (xanadu_open); a test drives it itself. Off in a headless run (the tools, the tests): a scene
 ## that quits while the worker builds never exits (the build's RenderingServer calls wait on a main thread that has stopped:
@@ -71,6 +72,7 @@ const CUT_NEAR := 30.0
 ## its terrace, pts [6] the verge to the wall's foot, up to 22 m; the owner, 2026-12-19, fronts outward): from the street alone the
 ## 20 m weight cells faded the cut out under the houses and the open world's slope ran over their feet and the walls
 var cut_record := {}
+var col_ground: RefCounted = null   # the TownGround whose col_low_at the region's collision worker calls (kept alive here)
 
 
 func _cut_benches(L: Dictionary) -> void:
@@ -139,6 +141,26 @@ func _cut_benches(L: Dictionary) -> void:
 	cuts.append(cut_record)
 	region.call("set_town_cuts", cuts)
 	stats["bench_cut_cells"] = gn * gn
+	# the walker's 4 m cells held under the town's own ground body at the walls (XaTown.TownGround.col_low_at, build_ground_body)
+	if not G.col_low.is_empty() and region.has_method("set_col_lows"):
+		col_ground = G
+		var lows: Array = []
+		for r_v: Variant in (region.get("col_lows") as Array):
+			if str((r_v as Dictionary).get("key", "")) != BENCH_CUT_KEY:
+				lows.append(r_v)
+		lows.append({"key": BENCH_CUT_KEY, "box": bx, "inv": to_region.affine_inverse(), "at": Callable(G, "col_low_at"), "dy": to_region.origin.y})
+		region.call("set_col_lows", lows)
+		stats["bench_col_low"] = true
+	# the ground as drawn split to the town's 1 m at the walls (krator/kground_fine.gd): its 4 m cells sloped through the faces
+	if not G.col_body.is_empty() and region.has_method("set_fine_grounds") and not OS.get_cmdline_user_args().has("--no-fine-ground"):
+		var fines: Array = []
+		for r_v: Variant in (region.get("fine_grounds") as Array):
+			if str((r_v as Dictionary).get("key", "")) != BENCH_CUT_KEY:
+				fines.append(r_v)
+		fines.append({"key": BENCH_CUT_KEY, "box": bx, "inv": to_region.affine_inverse(), "grid": XaTown.draw_ground(G, L), "n": G.cn, "cell": G.ccell,
+			"x0": G.cx0, "z0": G.cz0, "dy": to_region.origin.y})
+		region.call("set_fine_grounds", fines)
+		stats["bench_fine_ground"] = true
 
 
 ## THE FIELDS IN THE REGION'S GROUND (xanadu/xa_fields.gd cut_records): the town's fields and the villages' farmland drawn on the
@@ -147,8 +169,9 @@ func _cut_benches(L: Dictionary) -> void:
 const FIELD_CUT_KEY := "theodiga_fields"
 
 
-## the open world's heights by the streams under the villages' ways (XaBridges.bank_heights), on the main thread
-func _bank_over() -> Dictionary:
+## the open world's heights by the streams under the villages' ways (XaBridges.bank_heights), read by the build's worker
+## (2026-12-24, as Misṭ-Gārḍan's: xa_viridian_mount.gd). The region and the frames are taken here, on the main thread
+func _bank_frame() -> Dictionary:
 	if not holder.is_inside_tree() or not FileAccess.file_exists(VILLAGES) or OS.get_cmdline_user_args().has("--no-theodiga-villages"):
 		return {}
 	var region: Object = null
@@ -163,14 +186,17 @@ func _bank_over() -> Dictionary:
 	var groot: Node3D = region.get("root")
 	if groot == null or not groot.is_inside_tree():
 		return {}
+	return {"region": region, "to": groot.global_transform.affine_inverse() * holder.global_transform}
+
+
+func _bank_over(F: Dictionary) -> Dictionary:
+	if F.is_empty():
+		return {}
 	var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES))
 	var PGj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/theodiga/province-ground.json"))
 	if not (V is Dictionary) or not (PGj is Dictionary):
 		return {}
-	var over := XaBridges.bank_heights((V as Dictionary).get("ways", []), (PGj as Dictionary).get("rivers", []), region,
-		groot.global_transform.affine_inverse() * holder.global_transform)
-	stats["bank_nodes"] = over.size()
-	return over
+	return XaBridges.bank_heights((V as Dictionary).get("ways", []), (PGj as Dictionary).get("rivers", []), F["region"], F["to"])
 
 
 func _cut_fields(L: Dictionary) -> void:
@@ -249,6 +275,7 @@ func paving() -> Dictionary:
 			p2.append([float((p_v as Array)[0]), float((p_v as Array)[2])])
 		w["pts"] = p2
 		ways.append(w)
+	ways.append_array(XaTown.top_walk_ways(D))   # (grass stood up through their flags)
 	var W: Variant = D.get("water", null)
 	if W is Dictionary:
 		for s_v: Variant in ((W as Dictionary).get("leat", []) as Array):
@@ -321,9 +348,10 @@ func update(cam_global: Vector3) -> void:
 		KWorkers.join(_task)
 		_task = -1
 		_finish()
+	_shadow_boxes(cam_global)
 	var d := distance_to(cam_global)
 	if node == null and d < mount_r and not _failed:
-		_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "over": _bank_over()}
+		_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "bank": _bank_frame()}
 		(_job["node"] as Node3D).name = "TheodigaTown"
 		_task = KWorkers.track(WorkerThreadPool.add_task(_build.bind(_job), false, "theodiga town"), "theodiga town")
 	elif node != null and d > drop_r:
@@ -334,14 +362,49 @@ func update(cam_global: Vector3) -> void:
 		stats["dropped"] += 1
 
 
+## four times a second: the far houses joined (XaTown._merge_far) and their shadows by their boxes (XaTown._tune_city), the
+## town's and the villages' (the open world's own tick, esper.gd _process, reaches the town's buildings alone, and only within 1200 m)
+func _shadow_boxes(cam_global: Vector3) -> void:
+	var now := Time.get_ticks_msec()
+	if node == null or now < _boxes_at:
+		return
+	_boxes_at = now + 250
+	for T: Variant in [town, villages]:
+		var cr: Node3D = (T as Object).get("city_root") if T != null else null
+		if cr != null and is_instance_valid(cr) and cr.is_inside_tree():
+			KratorMultikitCity.update_shadow_stand_ins(cr, cam_global)
+			(T as Object).call("update_far", cam_global)
+			(T as Object).call("update_plants", cam_global)
+
+
 ## at once on the main thread (a shot's jump, a test)
 func mount_now() -> void:
 	if node != null or holder == null:
 		return
-	_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "over": _bank_over()}
+	_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "bank": _bank_frame()}
 	(_job["node"] as Node3D).name = "TheodigaTown"
 	_build(_job)
 	_finish()
+
+
+## the falls' foam held to the river they land in (its apron ran on over the bank's grass): the river's width at the cascade's
+## foot from the region's lead (xa_dam.gd join_river)
+func _fit_falls() -> void:
+	var n: Node = holder
+	var lead: Dictionary = {}
+	while n != null and lead.is_empty():
+		var r: Variant = n.get("region")
+		if r is Object and (r as Object).get("dam") is Dictionary:
+			lead = ((r as Object).get("dam") as Dictionary).get("lead", {})
+		n = n.get_parent()
+	if lead.is_empty() or holder.get_parent() == null:
+		return
+	var w := INF
+	for i in mini(3, (lead["pts"] as Array).size()):
+		w = minf(w, float((lead["pts"] as Array)[i][3]))
+	for d: Node in holder.get_parent().find_children("FallDress_*", "Node3D", true, false):
+		if d is KFallDress:
+			stats["fall_apron"] = (d as KFallDress).hold_apron(w * 0.45)
 
 
 func _build(J: Dictionary) -> void:
@@ -354,7 +417,8 @@ func _build(J: Dictionary) -> void:
 	if FileAccess.file_exists(VILLAGES) and not OS.get_cmdline_user_args().has("--no-theodiga-villages"):
 		var Vt := XaTown.new()
 		Vt.laid_file = VILLAGES.get_file()
-		Vt.ground_over = J.get("over", {})
+		J["over"] = _bank_over(J["bank"])
+		Vt.ground_over = J["over"]
 		if Vt.load_data():
 			var vn := Node3D.new()
 			vn.name = "TheodigaVillages"
@@ -375,9 +439,11 @@ func _finish() -> void:
 	town = _job["town"]
 	villages = _job.get("villages", null)
 	holder.add_child(node)
+	_fit_falls()
 	stats["mounted"] += 1
 	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
 	stats["town"] = (town.get("stats") as Dictionary).duplicate()
+	stats["bank_nodes"] = (_job.get("over", {}) as Dictionary).size()
 	if villages != null:
 		stats["villages"] = (villages.get("stats") as Dictionary).duplicate()
 	_job = {}

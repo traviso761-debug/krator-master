@@ -50,6 +50,17 @@ func split(cell_m: float, min_shapes := 64) -> Array:
 	return out
 
 
+## Freed with its shapes still on it, the body is emptied by the physics server from the front: every shape taken off moves all
+## those behind it, so a body of n costs n x n (2026-12-25). Taken off here from the end first, each costs one. Only the
+## queued ones: a CollisionShape3D child's shapes were on before them and are its own to take off
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and not kept.is_empty():
+		var rid := get_rid()
+		var n := PhysicsServer3D.body_get_shape_count(rid)
+		for i in range(n - 1, maxi(n - kept.size(), 0) - 1, -1):
+			PhysicsServer3D.body_remove_shape(rid, i)
+
+
 func _enter_tree() -> void:
 	if pending.is_empty():
 		return
