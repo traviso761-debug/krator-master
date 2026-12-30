@@ -125,9 +125,26 @@ func _exit_tree() -> void:
 			print("KRunGuard: %s still blocked %d ms after quit; ending the process with the run's result, exit %d" % [
 				", ".join(d["stuck"] as Array), ms, code])
 			_end_process(code)
+	if OS.get_environment("KRATOR_KEEP_ORPHANS") == "":
+		free_patterns(get_tree().root)
 	if _logger != null:
 		OS.remove_logger(_logger)
 		_logger = null
+
+
+## THE PATTERNS NOBODY FREES (2026-12-29). A dozen static caches keep a model outside the tree to copy from (the props in hand, the
+## goods, the caravans' beasts, a room's furniture). A node that is in no tree is never freed at quit: what it draws is still in the
+## render server when that goes, and each is a "Leaked instance dependency" at exit (the Black Ninth: 201, and Girder, Longsong and
+## the Sanctum theirs). So they go here, when every scene has left the tree and no worker runs.
+## Only where the engine lists them (a debug build: the editor's binary, which Krator.exe is too). -> how many went
+static func free_patterns(except: Node) -> int:
+	var n := 0
+	for id: int in Node.get_orphan_node_ids():
+		var q := instance_from_id(id) as Node      # (null: it went with one before it)
+		if q != null and q != except and q.get_parent() == null and not q.is_inside_tree():
+			q.free()
+			n += 1
+	return n
 
 
 ## the last resort of a --script run whose worker cannot end: the process stopped with `code` (Windows: TerminateProcess

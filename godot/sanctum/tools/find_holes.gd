@@ -46,7 +46,7 @@ func _initialize() -> void:
 			backs = true
 		elif a == "--corners":
 			corners = true
-	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
+	host = (load(preload("res://sanctum/tools/which.gd").scene()) as PackedScene).instantiate()
 	root.add_child(host)
 
 

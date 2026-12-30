@@ -137,10 +137,73 @@ T.fromGila=function(R){if(!R)return null;const people=R.castes.reduce((n,c)=>n+c
  Object.keys(R.goods).forEach(g=>{if(g==='bronze')return;const need=R.seasons.reduce((n,s)=>n+(R.goods[g].need[s]||0),0)*1000;if(need)eat[g]=need/people;});
  return{people,make,eat};};
 const gilaRec=()=>typeof GL_REC!=='undefined'?GL_REC:(typeof require==='function'?(()=>{try{return require('../../../settlements/gila/src/88-gl-records.js');}catch(e){return null;}})():null);
+/* Planned discrete Lizardman settlements (docs/west-rift-godot/01-LIZARDMAN-SETTLEMENTS-GODOT.md, west_rift_sites.json &
+   LIZARDMEN-CENSUS.md §4): carved cleanly from warrens-w2/w3/e1/e3 without double-counting when o.plannedSites === true,
+   alongside The Tubes' 6,500-pop subterranean tube_rift_08 cavern-city upgrade. */
+T.plannedPlaces=[
+ {id:'lz.caiman',key:'lz.caiman',name:'Caiman, the western sea-head bastion and Third Reliquary (mg_caiman_reliquary on LEY-5)',
+  px:506,py:1431,people:450,carveFrom:'warrens-w3',diet:'warren',
+  make:{grain:105000,produce:40000,fish:24000,meat_hide:20000,relics:600},smiths:true,raider:true,sink:'reliquary-west',
+  why:'01-LIZARDMAN-SETTLEMENTS-GODOT.md §2.1 & west_rift_sites.json: Western Terminal Sea head bastion beside mg_caiman_reliquary (LEY-5 amber; senses Chimes Station-6 surges)'},
+ {id:'lz.draco',key:'lz.draco',name:'Draco, the south-shore Western Sea muster warren below Draco-Wall Bench',
+  px:584,py:1523,people:400,carveFrom:'warrens-w3',diet:'warren',
+  make:{grain:96000,produce:35000,fish:20000,meat_hide:18000},smiths:true,raider:true,
+  why:'01-LIZARDMAN-SETTLEMENTS-GODOT.md §2.1 & SOUTH-RIM-CLIFF-PEOPLE-SCOPE.md: South-shore Western Sea muster warren probing Draco-Wall Bench toes below Warden High-Eave'},
+ {id:'lz.narrows-ne',key:'lz.narrows-ne',name:'Narrows NE Slip, the north-east paddled lz-barge ferry landing',
+  px:645,py:1518,people:160,carveFrom:'warrens-w2',diet:'warren',
+  make:{grain:42000,produce:14000,fish:18000,meat_hide:7000},smiths:true,
+  why:'01-LIZARDMAN-SETTLEMENTS-GODOT.md §2.1 & LIZARDMEN-CENSUS.md §4d: NE paddled lz-barge (class: vessel) ferry slip for the 66 km Western Sea crossing'},
+ {id:'lz.narrows-sw',key:'lz.narrows-sw',name:'Narrows SW Slip, the south-west paddled lz-barge ferry landing and sea-weir',
+  px:615,py:1536,people:160,carveFrom:'warrens-w3',diet:'warren',
+  make:{grain:38000,produce:14000,fish:28000,meat_hide:7000},smiths:true,
+  why:'01-LIZARDMAN-SETTLEMENTS-GODOT.md §2.1 & LIZARDMEN-CENSUS.md §4d: SW paddled lz-barge ferry landing linking Gila/Skink to The Tubes'},
+ {id:'lz.cataract-foot',key:'lz.cataract-foot',name:'Cataract-Foot, the drift-timber booms and giant river-weirs below Nahr ash-Shalalat',
+  px:864,py:1594,people:520,carveFrom:'warrens-e3',diet:'warren',
+  make:{grain:140000,produce:44000,fish:48000,meat_hide:22000},smiths:true,
+  why:'01-LIZARDMAN-SETTLEMENTS-GODOT.md §2.2 & LIZARDMEN-CENSUS.md §4a (agreed 2026-11-17): drift-timber catch booms below Xanadu\'s 1,180 m3/s cataract'},
+ {id:'lz.garth-placer',key:'lz.garth-placer',name:'Garth-Placer, the Garth Warra south-shore delta and cassiterite tin reserve',
+  px:791,py:1603,people:450,carveFrom:'warrens-e1',diet:'warren',
+  make:{grain:135000,produce:38000,fish:22000,meat_hide:18000,tin:1200},smiths:true,
+  why:'01-LIZARDMAN-SETTLEMENTS-GODOT.md §2.2 & LIZARDMEN-CENSUS.md §4a: largest south-shore river (r066, 63.8 m3/s) & high-grade tin placer'}];
+
 T.valley=function(o){o=o||{};const K=o.scale==null?10:o.scale,KB=o.bulk==null?200:o.bulk,days=o.days==null?120:o.days;
+ const planned=!!o.plannedSites;
  const rate=(perYr,crew,k)=>perYr/(Math.max(1,Math.round(crew/k))*k*yr*12);
  const G=T.fromGila(gilaRec());
- const S=T.places.map(P=>{const k=P.bulk?KB:K,p=T.px(P.px,P.py),works=[];let n=P.people,diet,make;
+ let placesList=T.places;
+ if(planned){
+  const carvePop={},carveMake={};
+  T.plannedPlaces.forEach(pp=>{
+   carvePop[pp.carveFrom]=(carvePop[pp.carveFrom]||0)+pp.people;
+   const cm=carveMake[pp.carveFrom]=(carveMake[pp.carveFrom]||{});
+   ['grain','produce','meat_hide'].forEach(g=>{cm[g]=(cm[g]||0)+Math.round((pp.make[g]||0)*0.85);});
+  });
+  placesList=T.places.map(P=>{
+   if(P.key==='tubes'){
+    return Object.assign({},P,{
+     people:6500,
+     name:'The Tubes, the 6,500-pop subterranean tube_rift_08 cavern city and ruined Station 8',
+     make:{produce:780000,fish:260000,meat_hide:130000,relics:6000}
+    });
+   }
+   if(P.key==='iguana'){
+    return Object.assign({},P,{make:Object.assign({},P.make,{grain:4250000})});
+   }
+   if(P.key==='warrens-e2'){
+    return Object.assign({},P,{make:Object.assign({},P.make,{copper:16000})});
+   }
+   if(P.key==='warrens-w1'){
+    return Object.assign({},P,{make:Object.assign({},P.make,{grain:1750000})});
+   }
+   if(carvePop[P.key]){
+    const nm=Object.assign({},P.make);
+    Object.keys(carveMake[P.key]||{}).forEach(g=>{if(nm[g]!=null)nm[g]=Math.max(20000,nm[g]-carveMake[P.key][g]);});
+    return Object.assign({},P,{people:Math.max(200,P.people-carvePop[P.key]),make:nm});
+   }
+   return P;
+  }).concat(T.plannedPlaces);
+ }
+ const S=placesList.map(P=>{const k=P.bulk?KB:K,p=T.px(P.px,P.py),works=[];let n=P.people,diet,make;
   if(P.gila){if(!G)throw new Error('LZ_TUNE: Gila\'s records (settlements/gila/src/88-gl-records.js) are not loaded');n=G.people;make=G.make;diet=Object.assign({},G.eat);}
   else{make=P.make||{};diet=Object.assign({},typeof P.diet==='string'?T.diet[P.diet]:(P.diet||{}));
    Object.keys(P.extra||{}).forEach(g=>{diet[g]=(diet[g]||0)+P.extra[g];});}
@@ -151,8 +214,8 @@ T.valley=function(o){o=o||{};const K=o.scale==null?10:o.scale,KB=o.bulk==null?20
    works.push({id:P.key+'.'+g,kind:g,name:P.key+'\'s '+g,crew,out:[g],rate:rate(make[g],crew,k)});});
   if(P.smiths){const need=(diet.bronze_ware||0)*n,crew=Math.max(k,Math.round(need/1000*6));   /* a smith reworks about 170 kg a year */
    works.push({id:P.key+'.smiths',kind:'smithy',name:'the smiths',crew,batch:T.chain.rework,cap:Math.ceil(need*60/yr)});}   /* they rework to sixty days of ware ahead, no more: the rest of the bronze is the plan's */
-  if(P.cast)works.push({id:P.key+'.hall',kind:'bronze-hall',name:'the bronze and stone hall',crew:90,batch:T.chain.cast});
-  if(P.raider)works.push({id:P.key+'.plunder',kind:'warehouse',name:'the plunder warehouse (the steel of the Vale, kept and never used) and the yard of the bone hall',crew:10,out:[],rate:0});
+  if(P.cast)works.push({id:P.key+'.hall',kind:'bronze-hall',name:'the bronze and stone hall',crew:Math.max(90,k),batch:T.chain.cast});
+  if(P.raider)works.push({id:P.key+'.plunder',kind:'warehouse',name:'the plunder warehouse (the steel of the Vale, kept and never used) and the yard of the bone hall',crew:Math.min(10,k),out:[],rate:0});
   const start={};Object.keys(diet).forEach(g=>{start[g]=Math.ceil(n*diet[g]*D*days);});
   if((make.salt||0)>n*20)start.salt=(start.salt||0)+Math.round(make.salt*45/yr);
   if(P.smiths)start.bronze=Math.ceil((diet.bronze_ware||0)*n*D*days);
@@ -165,7 +228,20 @@ T.valley=function(o){o=o||{};const K=o.scale==null?10:o.scale,KB=o.bulk==null?20
   const bronze=S.reduce((m,s)=>m+(s.plan.use.bronze||0),0);
   S.filter(s=>s.cast).forEach(s=>{s.plan.make.bronze=bronze;s.plan.use.copper=bronze*.9;s.plan.use.tin=bronze*.1;delete s.cast;});
  const V={seed:20261117,scale:K,start:0,goods:T.goods,factions:[T.faction],relations:[],settlements:S,roads:[],transfers:[]};
- if(o.allot!==false&&o.allot!=null)V.allot=Object.assign({coil:T.coil},T.allot,o.allot===true?{}:o.allot);
+ if(o.allot!==false&&o.allot!=null){
+  const coilUse=planned?{
+   hub:T.coil.hub,
+   loops:{
+    west:['basilisk','iguana','warrens-w1','skink','warrens-w2','gila','reliquary-west','lz.narrows-ne','lz.caiman','lz.draco','lz.narrows-sw','tubes','warrens-w3','warrens-w4'],
+    east:['basilisk','warrens-e4','reliquary-east','tuatara','warrens-e2','lz.cataract-foot','warrens-e3','komodo','lz.garth-placer','warrens-e1']
+   },
+   seasons:T.coil.seasons.slice(),
+   dir:Object.assign({},T.coil.dir)
+  }:T.coil;
+  const weightUse=Object.assign({},T.allot.weight);
+  if(planned)T.plannedPlaces.forEach(pp=>{weightUse[pp.key]=1;});
+  V.allot=Object.assign({coil:coilUse},T.allot,{weight:weightUse},o.allot===true?{}:o.allot);
+ }
  if(o.raids)V.raids=T.raidSpec(o.raids===true?{}:o.raids);
  return V;};
 /* Z4, THE RAIDS (core/camp/PLAN.md section 6.1; core/region/52-region-raid.js). The lore: "raids reach as far as the Vale, for

@@ -1,12 +1,12 @@
 {
-	"_note": "The origins a new game starts from (krator/korigins.gd; the creator's Pick Origin panel). An origin sets the clothes, the stats, the kit and where the game opens; the look (people, ancestry, face, build) stays the player's. gear: per body, slot -> piece id or '-' for nothing. stats: the KCombatStats skills the preset carries (they replace the build's own). items: [id, count]; 'meta' on the member (a waterskin's draughts). location: the scene and its station.",
+	"_note": "The origins a new game starts from (krator/korigins.gd; the creator's Pick Origin panel). An origin sets the clothes, the stats, the kit and where the game opens; the look (people, ancestry, face, build) stays the player's. gear: per body, slot -> piece id or '-' for nothing. stats: the KCombatStats skills the preset carries (they replace the build's own). items: [id, count]; 'meta' on the member (a waterskin's draughts). location: the scene and its station (args: what the scene is opened with); its spot is {monastery: [x, y, z], face} in Longsong's page frame, or {town: erehwon, at: [x, y, z], face: [x, y, z]} in the city plan's metres (y the floor stood on; [x, z] for the land) (xanadu/xa_party_mode.gd). beasts: KMount species led from the start.",
 	"origins": [
 		{
 			"id": "history_monk_novice",
 			"name": "History Monk Novice",
 			"tag": "Order of Historians · Novice",
 			"text": "After a long journey, you have arrived at Longsong, grand monastery of the Monks of History, where they have accepted you among their number. You must prove yourself before you are allowed more responsibility; talk to Brother Tenzin to progress in your training.",
-			"location": {"scene": "res://oidong.tscn", "station": "longsong", "label": "Longsong, the grand monastery of the Monks of History (the Oidong Valley)",
+			"location": {"scene": "res://xanadu_open.tscn", "args": ["--drawn"], "station": "longsong", "label": "Longsong, the grand monastery of the Monks of History (Greater Xanadu)",
 				"spot": {"monastery": [0, -7.5, -188], "face": [0, -7.5, -150], "note": "just inside the ward's outer gatehouse, on the avenue, facing up it to the rock and the White Palace (monastery-sim.json ward node w48_0), in the case's page frame"}},
 			"gear": {
 				"male": {"head": "-", "torso": "order_m_novice_shirt", "gloves": "-", "legs": "order_m_novice_skirt", "feet": "order_m_sandals", "back": "-"},
@@ -38,9 +38,61 @@
 					]
 				}
 			]
+		},
+		{
+			"id": "caravaneer",
+			"name": "Caravaneer",
+			"tag": "Tea and silk road · Caravan hand",
+			"text": "You have walked in with a tea and silk caravan to Erehwon, and it breaks up here: the loads are sold, the hands are paid and the beasts are stabled. Your wage was a yak, a few bricks of tea and what you are wearing. Caravan-master Dorje Namgyal is still in the caravanserai's court; talk to him before you choose your next road.",
+			"location": {"scene": "res://xanadu_open.tscn", "args": ["--drawn"], "station": "erehwon", "label": "The caravanserai of Erehwon (Greater Xanadu)",
+				"spot": {"town": "erehwon", "at": [-816, 14.95, 94], "face": [-810, 14.95, 108], "note": "the caravanserai's open court (the plan's lot er:lm:1083 at y 14.35, 54 by 56 m, its gate on +z; the court's floor 0.6 m over it), beside the fountain, facing the gate"}},
+			"gear": {
+				"male": {"head": "ctc_m_karavan_kalpak", "torso": "ctc_m_karavan_chuba", "gloves": "ctc_m_karavan_gauntlets", "legs": "ctc_m_karavan_breeches", "feet": "ctc_m_karavan_lham", "back": "ctc_m_karavan_chest"},
+				"female": {"head": "ctc_f_karavan_kalpak", "torso": "ctc_f_karavan_chuba", "gloves": "ctc_f_karavan_gauntlets", "legs": "ctc_f_karavan_breeches", "feet": "ctc_f_karavan_lham", "back": "ctc_f_karavan_chest"}
+			},
+			"stats": {"martial_arts": 20, "melee_atk": 28, "melee_def": 28, "dodge": 28, "toughness": 38, "strength": 44, "dexterity": 32, "athletics": 46, "stealth": 20, "leadership": 26},
+			"items": [["tea_brick", 6], ["ration", 6], ["bandage", 3], ["waterskin", 1]],
+			"meta": {"skin_draughts": 6},
+			"beasts": ["yak"],
+			"objective": {"id": "caravaneer_dorje", "text": "Talk to Caravan-master Dorje in the court"},
+			"npcs": [
+				{
+					"id": "dorje",
+					"name": "Dorje Namgyal",
+					"role": "Caravan-master · Tea and silk road",
+					"preset": {"id": "npc_dorje_namgyal", "name": "Dorje Namgyal", "culture": "catch_twins_caravaneers", "gender": "male", "tier": "xan_silk_karavan_bashi", "preset_kind": "pc", "seed": 1083,
+						"morph": {"height": 0.04, "muscle": 0.30, "weight": 0.22, "age": 0.55}, "subtitle": "Caravan-master"},
+					"spot": {"town": "erehwon", "at": [-816, 14.95, 99], "face": [-816, 14.95, 94], "note": "between the fountain and the gate, facing the caravaneer"},
+					"talks": [
+						{"objective": "caravaneer_dorje",
+						 "lines": [
+							"There you are. The tea is sold and the silk is counted, and nobody died. I call that a good road.",
+							"The yak is yours, as we agreed. Lead him and he carries; ride him and he sulks, but he goes.",
+							"Tea buys bread anywhere between here and the lakes. Do not sell all of it in one town.",
+							"I leave again when I have loads and hands. Until then the gate is open. Look at your map, pick a road, and keep your water full."
+						 ],
+						 "done": "caravaneer_dorje",
+						 "next": {"id": "caravaneer_first_road", "text": "Look at the map (M) and choose a road out of Erehwon"}},
+						{"lines": ["No loads yet. Come and find me here when you are tired of your own cooking."]}
+					]
+				}
+			]
 		}
 	],
 	"items": {
+		"ctc_m_karavan_kalpak": {"n": "Qiblai Karavan-Bashi Yak-Fur Kalpak & Eight-Spoke Badge", "kg": 0.55, "cat": "clothing", "slot": "head", "mat": "fur", "glb": "pieces/mpfb_male/ctc_m_karavan_kalpak.glb"},
+		"ctc_m_karavan_chuba": {"n": "Qiblai & Longsong Oiled Khalat-Brocade Caravan-Master Chuba", "kg": 2.4, "cat": "clothing", "slot": "torso", "mat": "wool", "glb": "pieces/mpfb_male/ctc_m_karavan_chuba.glb"},
+		"ctc_m_karavan_gauntlets": {"n": "Xanadu Silk-Lined Chahar-Aina Caravan Gauntlets", "kg": 0.3, "cat": "clothing", "slot": "gloves", "mat": "leather", "glb": "pieces/mpfb_male/ctc_m_karavan_gauntlets.glb"},
+		"ctc_m_karavan_breeches": {"n": "Xanadu Quilted Silk-Train Riding Breeches", "kg": 0.7, "cat": "clothing", "slot": "legs", "mat": "wool", "glb": "pieces/mpfb_male/ctc_m_karavan_breeches.glb"},
+		"ctc_m_karavan_lham": {"n": "Xanadu Upturned Cholet-Trimmed Pass Lham Boots", "kg": 1.3, "cat": "clothing", "slot": "feet", "mat": "leather", "glb": "pieces/mpfb_male/ctc_m_karavan_lham.glb"},
+		"ctc_m_karavan_chest": {"n": "Longsong Pewter-Seamed Brick-Tea Chest & Oiled Silk-Bolt Rolls", "kg": 3.2, "cat": "pack", "slot": "back", "mat": "leather", "glb": "pieces/mpfb_male/ctc_m_karavan_chest.glb", "pack": {"slots": 12, "reduce": 0.25, "litres": 7.0}},
+		"ctc_f_karavan_kalpak": {"n": "Qiblai Karavan-Bashi Yak-Fur Kalpak & Eight-Spoke Badge", "kg": 0.55, "cat": "clothing", "slot": "head", "mat": "fur", "glb": "pieces/mpfb_female/ctc_f_karavan_kalpak.glb"},
+		"ctc_f_karavan_chuba": {"n": "Qiblai & Longsong Oiled Khalat-Brocade Caravan-Master Chuba", "kg": 2.4, "cat": "clothing", "slot": "torso", "mat": "wool", "glb": "pieces/mpfb_female/ctc_f_karavan_chuba.glb"},
+		"ctc_f_karavan_gauntlets": {"n": "Xanadu Silk-Lined Chahar-Aina Caravan Gauntlets", "kg": 0.3, "cat": "clothing", "slot": "gloves", "mat": "leather", "glb": "pieces/mpfb_female/ctc_f_karavan_gauntlets.glb"},
+		"ctc_f_karavan_breeches": {"n": "Xanadu Quilted Silk-Train Riding Breeches", "kg": 0.7, "cat": "clothing", "slot": "legs", "mat": "wool", "glb": "pieces/mpfb_female/ctc_f_karavan_breeches.glb"},
+		"ctc_f_karavan_lham": {"n": "Xanadu Upturned Cholet-Trimmed Pass Lham Boots", "kg": 1.3, "cat": "clothing", "slot": "feet", "mat": "leather", "glb": "pieces/mpfb_female/ctc_f_karavan_lham.glb"},
+		"ctc_f_karavan_chest": {"n": "Longsong Pewter-Seamed Brick-Tea Chest & Oiled Silk-Bolt Rolls", "kg": 3.2, "cat": "pack", "slot": "back", "mat": "leather", "glb": "pieces/mpfb_female/ctc_f_karavan_chest.glb", "pack": {"slots": 12, "reduce": 0.25, "litres": 7.0}},
+		"tea_brick": {"n": "Brick of tea", "kg": 1.5, "cat": "goods", "mat": "food", "stack": 6, "goods": true, "desc": "Tea steamed and pressed into a brick for the road. It keeps for years, and it is taken as money in most towns between Erehwon and the lakes."},
 		"white_belt": {"n": "White belt", "kg": 0.12, "cat": "gear", "mat": "cloth", "stack": 1, "rank": "novice",
 			"desc": "A plain white cotton belt, given to a novice of the Order of Historians on acceptance at Longsong: the lowest rank, worn until the brothers judge you have proved yourself."}
 	}

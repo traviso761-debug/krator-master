@@ -1,19 +1,26 @@
 extends RefCounted
-## The 7 remaining Lower Lake (Lake Qiblai) fishing villages (`T.lowerLake`: Sekrid, Phisharī,
-## Kāko-Bāgh, Rīd, Timbar, Rāis-Teras, Katal) plus Kirstabal's shore hamlet `Jāl` (`ll.hamlet.jal`),
-## mounted in the 1:20 drawn Xanadu Sphere open world (`res://xanadu_open.tscn --drawn`).
+## Lower Lake (Lake Qiblai) shoreline settlements (`T.lowerLake`: Sekrid, Phisharī, Kāko-Bāgh,
+## Rīd, Shel-Hīru, Krimsan-Grōbh/Timbar, Shāh-Isṭabal, Rāis-Teras, Katal) plus Kirstabal's shore
+## hamlet `Jāl` (`ll.hamlet.jal`), mounted in the 1:20 drawn Xanadu Sphere open world
+## (`res://xanadu_open.tscn --drawn`).
 ##
-## One clean manager wraps all 8 shoreline villages using `XsLakeTownBuild` and donor
-## `res://data/xanadu-lake/kits/{xanadu,xanadu-garden}.glb` (ZERO missing keys, ZERO extra packs):
-##   - Registers feathered per-village `cut_records` (strictly `mask == 0` over Lake Qiblai, rivers, and shores `z <= 8`)
-##   - Relocates / adds `flora.towns_r` clearings and merges lot/way `keep_bins` into `flora.trail_bins`
-##   - Streams each village on a serialized `WorkerThreadPool` task when within `mount_r`, drops past `drop_r`
-##   - Attaches floating-origin-safe `LocalBoatFleet` fishing skiffs out in Lake Qiblai clear of quays
-##   - Manages a single horizon LOD shell per village (`lower_villages_lod.glb`) without touching donor `xanadu-lods/`.
+## One clean manager wraps all shoreline settlements using `XsLakeTownBuild` and donor
+## `res://data/xanadu-lake/kits/{xanadu,xanadu-garden}.glb` plus `res://data/kits/dasri.glb`
+## (via `XsLakeTownBuild`'s `extra_kit_dirs`), and builds hero landmarks procedurally when declared:
+##   - `hero_pueblo`: `XaKimrPueblo` (Shel-Hīru's rounded whitewashed pueblo with circular Xanadu courtyard)
+##   - `hero_park`:   `XaLacquerPark` (Krimsan-Grōbh's public park with 16 gilded lacquer panels)
+##   - Registers feathered per-settlement `cut_records` (strictly `mask == 0` over Lake Qiblai, rivers, and `z <= 8`)
+##   - Relocates / adds `flora.towns_r` clearings and merges lot/way/hero `keep_bins` into `flora.trail_bins`
+##   - Streams each settlement on a serialized `WorkerThreadPool` task when within `mount_r`, drops past `drop_r`
+##   - Manages a single horizon LOD shell per settlement (`lower_villages_lod.glb`) without touching donor `xanadu-lods/`.
 
 const KWorkers := preload("res://krator/kworkers.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
+const XaKimrPueblo := preload("res://xanadu/xa_kimr_pueblo.gd")
+const XaLacquerPark := preload("res://xanadu/xa_lacquer_park.gd")
+const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const XaLowerLakeSim := preload("res://xanadu/xa_lower_lake_sim.gd")
 
 const LAID_PATH := "res://data/lower-lake-survey/lower-villages-laid.json"
 const CUT_BIN_PATH := "res://data/lower-lake-survey/lower-villages-cut-ground.bin"
@@ -23,19 +30,26 @@ const LOT_PAD := 2.2
 const WAY_PAD := 1.0
 const WARM_K := 2.0
 const FADE_SPEED := 3.2
+const SIM_ON_WORKER := ["climate", "nav", "lots", "gathering", "people_open", "depots", "containers_open",
+	"containers", "keeps", "people", "posts", "seats", "stocks", "accounts", "ledger", "clock", "supply", "warm"]
+const FLOORS := ["KimrPuebloColliders", "LacquerParkColliders"]
 
 var region: RefCounted = null
 var holder: Node3D = null
 var laid: Dictionary = {}
-var villages: Array = []          # {key, id, name, pop, trade, doc, origin_sc, xf, centre_local, mount_r, drop_r, warm_r, node, lod_mi, lod_alpha, failed, stats}
+var villages: Array = []          # {key, id, name, pop, trade, doc, origin_sc, xf, centre_local, mount_r, drop_r, warm_r, node, lod_mi, lod_alpha, failed, stats, people, sim, crowd}
 var cut_records: Array = []
 var keep_bins := {}
 var auto := DisplayServer.get_name() != "headless"
-var stats := {"villages": 0, "mounted": 0, "dropped": 0, "failed": 0, "total_lots": 0, "total_boats": 0, "keep_bins": 0, "built": {}}
+var with_sim := not OS.get_cmdline_user_args().has("--no-lower-villages-sim")
+var with_crowd := DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--no-crowd")
+var stats := {"villages": 0, "mounted": 0, "dropped": 0, "failed": 0, "total_lots": 0, "total_boats": 0, "keep_bins": 0, "built": {}, "sims": {}}
 
 var _city: KratorMultikitCity = null
 var _all_proto_lots: Array = []
 var _task := -1
+var _dress := -1
+var _sim_queue: Array = []
 var _warm_failed := false
 var _job: Dictionary = {}
 
@@ -70,26 +84,34 @@ func setup(p_region: RefCounted, p_holder: Node3D) -> int:
 		_all_proto_lots.append_array(v_lots)
 		_all_proto_lots.append_array(v_boats)
 
+		var trade_s := str(v.get("trade", "hamlet"))
+		var is_town := trade_s == "stud" or trade_s == "lacquer"
 		var rec := {
 			"key": str(v["key"]),
 			"id": str(v["id"]),
 			"name": str(v["name"]),
 			"pop": int(v.get("pop", 700)),
-			"trade": str(v.get("trade", "hamlet")),
+			"trade": trade_s,
 			"doc": v,
 			"datum_m": datum_m,
 			"origin_sc": origin_sc,
 			"xf": xf,
 			"centre_xz": Vector2(float(ctr[0]), float(ctr[1])),
 			"centre_local": c_local,
-			"mount_r": 2200.0,
-			"drop_r": 3600.0,
+			"mount_r": 2800.0 if is_town else 2200.0,
+			"drop_r": 4400.0 if is_town else 3600.0,
 			"warm_r": 0.0,
 			"node": null,
 			"lod_mi": null,
 			"lod_alpha": 1.0,
 			"failed": false,
 			"stats": {},
+			"cut_h_fn": _height_fn_for(v, raw_cuts),
+			"people": null,
+			"sim": null,
+			"crowd": null,
+			"sim_new": null,
+			"asleep": false,
 		}
 		villages.append(rec)
 		var creg := _build_cut_record(v, origin_sc, rot, raw_cuts)
@@ -123,13 +145,21 @@ func _build_cut_record(v: Dictionary, origin_sc: Vector2, rot: float, raw_cuts: 
 		var q := raw_cuts.decode_s16(coff + idx * 2)
 		grid[idx] = 0.0 if q == -32768 else float(q) * 0.1
 
-	var is_hamlet := str(v.get("trade", "")) == "hamlet"
-	var max_x := 95.0 if is_hamlet else 145.0
-	var max_z := 115.0 if is_hamlet else 165.0
+	var trade_s := str(v.get("trade", ""))
+	var is_hamlet := trade_s == "hamlet"
+	var is_town := trade_s == "stud" or trade_s == "lacquer"
+	var max_x := 95.0 if is_hamlet else (165.0 if is_town else 145.0)
+	var max_z := 115.0 if is_hamlet else (195.0 if is_town else 165.0)
 	var cut_cell := 10.0
 	var mn := int(round(2.0 * ghalf / cut_cell)) + 1
 	var mask := PackedFloat32Array()
 	mask.resize(mn * mn)
+	var has_pueblo := v.has("hero_pueblo")
+	var hp_x := float((v["hero_pueblo"] as Dictionary).get("x", 0.0)) if has_pueblo else 0.0
+	var hp_z := float((v["hero_pueblo"] as Dictionary).get("z", 98.0)) if has_pueblo else 98.0
+	var has_park := v.has("hero_park")
+	var pk_x := float((v["hero_park"] as Dictionary).get("x", 0.0)) if has_park else 0.0
+	var pk_z := float((v["hero_park"] as Dictionary).get("z", 96.0)) if has_park else 96.0
 	for j in range(mn):
 		var lz := -ghalf + float(j) * cut_cell
 		for i in range(mn):
@@ -140,7 +170,15 @@ func _build_cut_record(v: Dictionary, origin_sc: Vector2, rot: float, raw_cuts: 
 			var w_z := smoothstep(8.0, 28.0, lz) * (1.0 - smoothstep(max_z, max_z + 55.0, lz))
 			var w_x := 1.0 - smoothstep(max_x, max_x + 55.0, absf(lx))
 			var edge := 1.0 - smoothstep(ghalf - 50.0, ghalf - 8.0, maxf(absf(lx), absf(lz)))
-			mask[j * mn + i] = w_z * w_x * edge * 0.85
+			var mv := w_z * w_x * edge * 0.85
+			if has_pueblo:
+				var dp := Vector2(lx - hp_x, lz - hp_z).length()
+				mv = maxf(mv, 1.0 - smoothstep(28.5, 39.0, dp))
+			if has_park:
+				var dkx := maxf(0.0, absf(lx - pk_x) - 28.0)
+				var dkz := maxf(0.0, absf(lz - pk_z) - 23.0)
+				mv = maxf(mv, 1.0 - smoothstep(0.0, 9.5, Vector2(dkx, dkz).length()))
+			mask[j * mn + i] = clampf(mv, 0.0, 1.0)
 
 	var xf := Transform3D(Basis(Vector3.UP, rot), Vector3(origin_sc.x, 0.0, origin_sc.y))
 	var bx := Rect2(origin_sc, Vector2.ZERO)
@@ -194,8 +232,10 @@ func view_entries() -> Array:
 		var c3: Vector3 = (V["xf"] as Transform3D) * Vector3(float((V["centre_xz"] as Vector2).x), 0.0, float((V["centre_xz"] as Vector2).y))
 		var e3: Vector3 = (V["xf"] as Transform3D) * Vector3(135.0, 0.0, -240.0)
 		var dm := float(V["datum_m"])
+		var tr_s := str(V.get("trade", ""))
+		var prefix := "Lake town" if (tr_s == "stud" or tr_s == "lacquer") else "Lake village"
 		out.append({
-			"label": "Lake village · %s" % str(V["name"]),
+			"label": "%s · %s" % [prefix, str(V["name"])],
 			"scene_eye": Vector3(e3.x, dm + 105.0, e3.z),
 			"scene_at": Vector3(c3.x, dm + 8.0, c3.z),
 			"back": 280.0,
@@ -205,6 +245,19 @@ func view_entries() -> Array:
 
 func _stamp_scene(p: Vector2) -> void:
 	keep_bins[Vector2i(floori(p.x / KEEP_BIN), floori(p.y / KEEP_BIN))] = true
+
+
+func _stamp_disc(xf: Transform3D, cx: float, cz: float, rad: float) -> void:
+	var r2 := rad * rad
+	var u := -rad
+	while u <= rad + 0.01:
+		var vv := -rad
+		while vv <= rad + 0.01:
+			if u * u + vv * vv <= r2:
+				var s := xf * Vector3(cx + u, 0.0, cz + vv)
+				_stamp_scene(Vector2(s.x, s.z))
+			vv += KEEP_BIN * 0.5
+		u += KEEP_BIN * 0.5
 
 
 func keep_plants(flora: Object) -> void:
@@ -218,9 +271,17 @@ func keep_plants(flora: Object) -> void:
 		var doc: Dictionary = V["doc"]
 		var ctr: Vector2 = V["centre_xz"]
 		var c3 := xf * Vector3(ctr.x, 0.0, ctr.y)
-		var core_r := 120.0 if str(V["trade"]) == "hamlet" else 175.0
-		var foot_r := 210.0 if str(V["trade"]) == "hamlet" else 280.0
+		var tr_s := str(V["trade"])
+		var is_town := tr_s == "stud" or tr_s == "lacquer"
+		var core_r := 120.0 if tr_s == "hamlet" else (210.0 if is_town else 175.0)
+		var foot_r := 210.0 if tr_s == "hamlet" else (315.0 if is_town else 280.0)
 		trs.append([c3.x, c3.z, core_r, foot_r])
+		if doc.has("hero_pueblo"):
+			var hp: Dictionary = doc["hero_pueblo"]
+			_stamp_disc(xf, float(hp.get("x", 0.0)), float(hp.get("z", 98.0)), float(hp.get("clear_r", 36.0)))
+		if doc.has("hero_park"):
+			var pk: Dictionary = doc["hero_park"]
+			_stamp_disc(xf, float(pk.get("x", 0.0)), float(pk.get("z", 96.0)), float(pk.get("clear_r", 36.0)))
 		for L_v: Variant in (doc.get("lots", []) as Array):
 			var L: Dictionary = L_v
 			var lx := float(L["x"])
@@ -349,14 +410,14 @@ func update_lod(cam_global: Vector3, dt: float, instant: bool = false) -> void:
 
 
 func is_busy() -> bool:
-	return _task >= 0
+	return _task >= 0 or _sim_queue.size() > 1
 
 
 func update(cam_global: Vector3) -> void:
 	if holder == null or not holder.is_inside_tree() or villages.is_empty():
 		return
 	var hxf := holder.global_transform
-	# Drop far villages
+	# Drop far villages (keeping their sim books asleep so returning catches up without re-seeding)
 	for V_v: Variant in villages:
 		var V: Dictionary = V_v
 		var nd: Node3D = V.get("node")
@@ -366,12 +427,21 @@ func update(cam_global: Vector3) -> void:
 				nd.queue_free()
 				V["node"] = null
 				stats["dropped"] += 1
+				_sim_awake(V, false)
+	if _dress >= 0 and KWorkers.pump(_dress):
+		KWorkers.join(_dress)
+		_dress = -1
+	if _task < 0 and not _sim_queue.is_empty():
+		_run_sim_queue(1)
+		if not _sim_queue.is_empty():
+			return
 	if _task >= 0:
 		if not KWorkers.pump(_task):
 			return
 		KWorkers.join(_task)
 		_task = -1
 		_finish()
+		return
 	if not auto:
 		return
 	# Find nearest unmounted village
@@ -400,26 +470,49 @@ func update(cam_global: Vector3) -> void:
 func mount_now(only_key: String = "", near_cam: Vector3 = Vector3.INF) -> void:
 	if holder == null or villages.is_empty():
 		return
+	if _dress >= 0:
+		KWorkers.join(_dress)
+		_dress = -1
 	if _task >= 0:
 		KWorkers.join(_task)
 		_task = -1
 		_finish()
+	_run_sim_queue(1 << 20)
 	if _city == null:
 		_city = XsLakeTownBuild.new_city(XsLakeTownBuild.kit_dir(), _all_proto_lots)
 	var hxf := holder.global_transform if holder.is_inside_tree() else holder.transform
+	if near_cam != Vector3.INF:
+		for F_v: Variant in villages:
+			var F: Dictionary = F_v
+			var fnd: Node3D = F.get("node")
+			if fnd != null and is_instance_valid(fnd):
+				var fp: Vector3 = hxf * ((F["xf"] as Transform3D) * (F["centre_local"] as Vector3))
+				if fp.distance_to(near_cam) > float(F["drop_r"]):
+					fnd.queue_free()
+					F["node"] = null
+					stats["dropped"] += 1
+					_sim_awake(F, false)
 	for V_v: Variant in villages:
 		var V: Dictionary = V_v
-		if V.get("node") != null:
-			continue
 		if only_key != "" and str(V["key"]) != only_key:
 			continue
 		if near_cam != Vector3.INF:
 			var p: Vector3 = hxf * ((V["xf"] as Transform3D) * (V["centre_local"] as Vector3))
 			if p.distance_to(near_cam) > float(V["mount_r"]):
 				continue
+		if V.get("node") != null:
+			if with_sim:
+				if V.get("people") == null:
+					_start_sim(V, true)
+					_run_sim_queue(1 << 20)
+				else:
+					_sim_awake(V, true)
+			continue
 		_job = _new_build_job(V)
+		_job["sync"] = true
 		_build_worker(_job)
 		_finish()
+		_run_sim_queue(1 << 20)
 
 
 func _new_build_job(V: Dictionary) -> Dictionary:
@@ -489,6 +582,14 @@ func _build_worker(J: Dictionary) -> void:
 	_city.chunk_m = prev_chunk
 	st["ways"] = XsLakeTownBuild.build_ways(nd, ways, h_fn, bl)
 	st["lamps"] = _build_street_lamps(nd, doc.get("lamps", []) as Array, h_fn)
+	if doc.has("hero_pueblo"):
+		var hp_res := XaKimrPueblo.build(nd, doc["hero_pueblo"] as Dictionary, h_fn)
+		st["hero_pueblo"] = true
+		st["furniture_pieces"] = int(st.get("furniture_pieces", 0)) + int(hp_res.get("furniture_pieces", 0))
+	if doc.has("hero_park"):
+		var pk_res := XaLacquerPark.build(nd, doc["hero_park"] as Dictionary, h_fn)
+		st["hero_park_panels"] = int(pk_res.get("panels", 0))
+		st["furniture_pieces"] = int(st.get("furniture_pieces", 0)) + int(pk_res.get("furniture_pieces", 0))
 	J["stats"] = st
 
 
@@ -545,6 +646,10 @@ func _build_street_lamps(parent: Node3D, lamps: Array, h_fn: Callable) -> int:
 func _finish() -> void:
 	if _job.is_empty():
 		return
+	if bool(_job.get("sim", false)):
+		stats["sim_worker_ms"] = Time.get_ticks_msec() - int(_job["t0"])
+		_job = {}
+		return
 	if bool(_job.get("warm", false)):
 		_city = _job.get("city")
 		if _city == null:
@@ -557,6 +662,7 @@ func _finish() -> void:
 	var V: Dictionary = _job["V"]
 	var nd: Node3D = _job["node"]
 	var st: Dictionary = _job.get("stats", {})
+	var sync_sim := bool(_job.get("sync", false))
 	if st.is_empty():
 		V["failed"] = true
 		stats["failed"] += 1
@@ -572,3 +678,143 @@ func _finish() -> void:
 		str(V["name"]), int(st.get("lots_placed", 0)), int(st.get("hollow_lots", 0)),
 		int(st.get("furniture_pieces", 0)), int(st.get("boats_placed", 0)), Time.get_ticks_msec() - int(_job["t0"])])
 	_job = {}
+	if with_sim:
+		if V.get("people") == null:
+			_start_sim(V, sync_sim)
+		else:
+			_sim_awake(V, true)
+
+
+func _village_height_fn(V: Dictionary) -> Callable:
+	var xf_v: Transform3D = V["xf"]
+	var cut_fn: Callable = V["cut_h_fn"]
+	var reg_ref := region
+	return func(x: float, z: float) -> float:
+		if reg_ref != null:
+			var s := xf_v * Vector3(x, 0.0, z)
+			var rh := float(reg_ref.call("height_at", s.x, s.z))
+			if is_finite(rh):
+				return rh
+		return float(cut_fn.call(x, z))
+
+
+func _start_sim(V: Dictionary, sync_now: bool = false) -> void:
+	var vkey := str(V["key"])
+	var ppl := Node3D.new()
+	ppl.name = ("LowerVillagePeople_" + vkey).validate_node_name()
+	ppl.transform = V["xf"] as Transform3D
+	holder.add_child(ppl)
+	V["people"] = ppl
+	var h_fn := _village_height_fn(V)
+	var cr: Node3D = null
+	if with_crowd and KratorSimCrowdScript.has_character_pieces():
+		cr = KratorSimCrowdScript.new()
+		cr.name = ("LowerVillageCrowd_" + vkey).validate_node_name()
+		cr.set("mode", "gihon")
+		cr.set("ground_fn", h_fn)
+		cr.set("cloth_hero_dist", 0.0)
+	var sm := XaLowerLakeSim.new()
+	sm.name = ("LowerVillageSim_" + vkey).validate_node_name()
+	sm.set("village_key", vkey)
+	sm.set("trade_kind", str(V.get("trade", "lacquer")))
+	sm.set("budget_ms", XaLowerLakeSim.TICK_MS)
+	V["sim_new"] = sm
+	var day := 30.0
+	var hour := 9.5
+	var host := holder.get_parent()
+	while host != null and not ("sky" in host and host.get("sky") != null):
+		host = host.get_parent()
+	if host != null:
+		day = float((host.get("sky") as Object).get("day"))
+		hour = float((host.get("sky") as Object).get("hour"))
+		if host.has_method("open_nearest_town_trade") and sm.has_signal("trade_requested"):
+			var h_ref := host
+			var s_ref := sm
+			sm.connect("trade_requested", func(_pid: String) -> void: h_ref.call("open_nearest_town_trade", s_ref))
+	var a: Array = XaLowerLakeSim.adapt_village_doc(V["doc"] as Dictionary, h_fn, float(V["datum_m"]))
+	var on_worker: Array = []
+	for st: Array in sm.call("setup_steps", a[0], a[1], day, hour, cr):
+		if SIM_ON_WORKER.has(str(st[0])):
+			on_worker.append(st)
+			continue
+		if str(st[0]) == "caravans":
+			_sim_queue.append({"wait_dress": false, "fn": func() -> void: ppl.add_child(sm)})
+		_sim_queue.append({"wait_dress": false, "fn": sm.call.bind("run_step", st)})
+	_sim_queue.append({"wait_dress": true, "fn": func() -> void:
+		if cr != null:
+			ppl.add_child(cr)
+		V["crowd"] = cr
+		V["sim"] = sm
+		V["sim_new"] = null
+		V["asleep"] = false
+		_tell_floors(V)
+		(stats["sims"] as Dictionary)[vkey] = sm.call("city_report")})
+	if sync_now:
+		_sim_worker(sm, on_worker)
+		if cr != null:
+			KratorSimCrowdScript.prewarm(sm.call("pool_specs"))
+		_run_sim_queue(1 << 20)
+	else:
+		_job = {"sim": true, "t0": Time.get_ticks_msec()}
+		_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(sm, on_worker), false, "lower village people " + vkey), "lower village people " + vkey)
+		if cr != null:
+			_dress = KWorkers.track(WorkerThreadPool.add_task(KratorSimCrowdScript.prewarm.bind(sm.call("pool_specs")), false, "lower village clothes " + vkey), "lower village clothes " + vkey)
+
+
+func _sim_worker(sm: Node3D, steps: Array) -> void:
+	for st: Array in steps:
+		sm.call("run_step", st)
+
+
+func _run_sim_queue(n: int) -> void:
+	for _k in range(mini(n, _sim_queue.size())):
+		var item: Dictionary = _sim_queue[0]
+		if bool(item.get("wait_dress", false)) and _dress >= 0:
+			return
+		_sim_queue.pop_front()
+		var t := Time.get_ticks_usec()
+		(item["fn"] as Callable).call()
+		stats["sim_step_ms_max"] = maxf(float(stats.get("sim_step_ms_max", 0.0)), (Time.get_ticks_usec() - t) / 1000.0)
+
+
+func _tell_floors(V: Dictionary) -> void:
+	var sm: Node3D = V.get("sim")
+	var nd: Node3D = V.get("node")
+	if sm == null or nd == null or not is_instance_valid(sm) or not is_instance_valid(nd):
+		return
+	var out := {}
+	for b: Node in nd.find_children("*", "CollisionObject3D", true, false):
+		if not FLOORS.has(str(b.name)):
+			out[(b as CollisionObject3D).get_rid()] = true
+	var ppl: Node3D = V.get("people")
+	if ppl != null and is_instance_valid(ppl):
+		for b2: Node in ppl.find_children("*", "CollisionObject3D", true, false):
+			out[(b2 as CollisionObject3D).get_rid()] = true
+	sm.set("not_floor", out)
+
+
+func _sim_awake(V: Dictionary, on: bool) -> void:
+	var ppl: Node3D = V.get("people")
+	if ppl == null or not is_instance_valid(ppl):
+		return
+	V["asleep"] = not on
+	if on:
+		_tell_floors(V)
+	ppl.visible = on
+	ppl.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+func tick(dt: float, day: float, hour: float, cam_global: Vector3) -> void:
+	if _dress >= 0 and KWorkers.pump(_dress):
+		KWorkers.join(_dress)
+		_dress = -1
+	if _dress < 0 and _task < 0 and not _sim_queue.is_empty():
+		_run_sim_queue(1)
+	for V_v: Variant in villages:
+		var V: Dictionary = V_v
+		var nd: Node3D = V.get("node")
+		var sm: Node3D = V.get("sim")
+		var ppl: Node3D = V.get("people")
+		if nd == null or sm == null or ppl == null or not is_instance_valid(sm) or not ppl.visible:
+			continue
+		sm.call("tick_frame", dt, day, hour, ppl.global_transform.affine_inverse() * cam_global)

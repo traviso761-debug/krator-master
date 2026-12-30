@@ -6,7 +6,7 @@ uniform vec3 tint = vec3(0.95, 0.62, 0.18);
 uniform float body = 0.30;
 void fragment() {
 	float c = abs(dot(normalize(NORMAL), normalize(VIEW)));
-	ALBEDO = tint * body * mix(1.0, 2.2, pow(1.0 - c, 3.0));
+	ALBEDO = tint * body * mix(1.0, 2.2, pow(max(1.0 - c, 0.0), 3.0));
 	ROUGHNESS = 0.08;
 	SPECULAR = 0.8;
 	ALPHA = 1.0;

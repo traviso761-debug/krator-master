@@ -50,12 +50,14 @@ const SWAP_S := 0.45                # the origin's shift between two seated clip
 const LOW_SWAP_S := 0.5             # ... and between the floor and a low seat: about as fast as the legs fold and unfold (KCharFigure.DOWN_FADE), or the hips dip into it, or hop
 const THEN := {DOWN_CLIP: "ual_sit", UP_CLIP: "idle"}      # these play once: what a figure goes on with, until it is told
 ## what each purpose is sat for with
-const CLIPS := {"eat": "sit_drink", "drink": "sit_drink", "relax": "ual_sit", "social": "ual_sit_talk", "sit": "ual_sit"}
+const CLIPS := {"eat": "sit_drink", "drink": "sit_drink", "relax": "ual_sit", "social": "ual_sit_talk", "sit": "ual_sit", "write": "write"}
 ## each seated clip's hips over its own origin: (height, how far in front: - behind). The neutral man's, whose standing hips are at MAN_HIPS; a body whose clip sits lower, as the
 ## woman's do, is lifted up to them as it is loaded (character/kchar_tread.gd), so a new seated clip for another height of seat goes in here
 const HIPS := {"ual_sit": Vector2(0.62, -0.27), "ual_sit_talk": Vector2(0.62, -0.27), "ual_sit_down": Vector2(0.62, -0.27),
 	"ual_sit_up": Vector2(0.62, -0.27), "sit_drink": Vector2(0.57, 0.01), "clap_sit": Vector2(0.62, -0.05),
-	"sit_crosslegged": Vector2(0.13, -0.01)}
+	"sit_crosslegged": Vector2(0.13, -0.01), "write": Vector2(0.64, -0.33)}
+const ASIDE := {"write": 0.18}
+const BODY := {"mpfb_male": 1.0, "mpfb_female": 0.88}
 const MAN_HIPS := 1.004
 
 var seats: Array = []               # [{id, piece, key, room, at, floor_y, h, yaw, backed, table, hearth, by}]
@@ -342,7 +344,7 @@ func origin(id: String, clip: String, k: float = 1.0) -> Vector3:
 	var hp: Vector2 = HIPS.get(clip, HIPS["ual_sit"])
 	var f := Vector3(sin(float(s["yaw"])), 0.0, cos(float(s["yaw"])))
 	var at: Vector3 = s["at"]
-	var o := at - f * hp.y * k
+	var o := at - f * hp.y * k - Vector3(f.z, 0.0, -f.x) * float(ASIDE.get(clip, 0.0)) * k
 	o.y = at.y if low(id) else float(s["floor_y"])       # (cross-legged one sits with all of it on the ground: character/kchar_ground.gd)
 	return o
 

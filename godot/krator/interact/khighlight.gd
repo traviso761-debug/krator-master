@@ -11,7 +11,7 @@ extends Node3D
 ##   each frame: hl.step(dt, ctx, KHighlight.asked())                        # ctx: KInteract.ctx, with "eye" (the camera's place) if it is not the feet
 ## A RECORD, one thing a hand can do something with where it stands:
 ##   {id, kind: "use" | "read" | "look" | "talk" | "store" | "take", at: Vector3 (world), name, shapes: Array, far: metres (48)}
-## shapes: what is to be outlined, each a Node3D (it and every mesh under it, followed as it moves), [Mesh, Transform3D], or {v, n, i, xf}
+## shapes: what is to be outlined, each a Node3D (it and every mesh under it, followed as it moves, a body in its pose), [Mesh, Transform3D], or {v, n, i, xf}
 ## (corners, joined normals and triangles worked out before: cut_ready()); `make`: a Callable(KHighlight, ref) -> Node3D instead, for a shape that
 ## poses itself (a figure). `shapes` may be a Callable that gives them, asked once, when the outline is first drawn. A thing without any gets a
 ## small mark in the air where it is.
@@ -233,6 +233,7 @@ func _make(r: Dictionary) -> void:
 	var ref := _ref_for(r["at"])
 	var n: Node3D
 	var live: Array = []
+	var posed: Array = []
 	var whole := AABB()
 	var rank := rank_of(1.8)
 	if r.get("make") is Callable:
@@ -243,7 +244,15 @@ func _make(r: Dictionary) -> void:
 		for s: Variant in ((ss as Callable).call() if ss is Callable else ss):
 			if s is Node3D and is_instance_valid(s):
 				for mi: MeshInstance3D in _meshes(s):
-					var g := _ghost(welded(mi.mesh))
+					# a body on a skeleton is outlined on the same skeleton, in the pose it is in; with its corners joined it would have lost its bones
+					# and stand there with its arms out
+					var bones := mi.get_node_or_null(mi.skeleton) as Skeleton3D if mi.skin != null and not mi.skeleton.is_empty() else null
+					var g := _ghost(mi.mesh if bones != null else welded(mi.mesh))
+					if bones != null:
+						g.skin = mi.skin
+						for j in mi.get_blend_shape_count():
+							g.set_blend_shape_value(j, mi.get_blend_shape_value(j))
+						posed.append([g, bones])
 					if mi.is_inside_tree():
 						g.transform = mi.global_transform
 					n.add_child(g)
@@ -271,6 +280,8 @@ func _make(r: Dictionary) -> void:
 	n.name = "O_" + str(r["id"]).validate_node_name()
 	n.visible = false
 	add_child(n)
+	for q: Array in posed:
+		(q[0] as MeshInstance3D).skeleton = (q[0] as Node).get_path_to(q[1] as Node)
 	var parts: Array = []
 	for g: Node in ([n] + n.find_children("*", "GeometryInstance3D", true, false)):
 		if g is GeometryInstance3D:

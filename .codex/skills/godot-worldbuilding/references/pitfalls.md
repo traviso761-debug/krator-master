@@ -770,3 +770,57 @@ Run and inspected on RTX shots (`tests/streets/lamp_glow_test.gd`, `tests/street
   SDFGI on for discrete GPUs, "not judged on a GPU"; every headless test passed and Oidong opened on black (SDFGI takes the sky ambient's place).
 - **The world's build cache is keyed by every script's text**: an edit to any `.gd` between two timed launches makes the second a cold one (90 s becomes
   200 s). Time a launch on a tree nothing has touched since the last one, and with no other region loading: at 0.05 GB of free RAM the freezes are paging.
+
+## 67. A Ray's Exclude List, Work Keyed Per Vertex & Two Branches That Both Own the Screen (sweep 2026-12-28, merge-1205: city people, Theodiga)
+
+- **A ray query's `exclude` list costs by its length, on every ray.** 6,493 bodies made one downward ray 0.24 ms, 14 ms a frame for
+  sixty people; the ray itself is 0.005 ms. Give what the ray should see its own collision layer, or cast with no list and cast again past a
+  body you did not want (`xa_placed_erehwon_sim.gd` `_stand_y`). Prove the heights equal over thousands of places before dropping the list.
+- **Time one call by hand in the real scene** (4,000 calls in a loop, divided) before explaining a slow frame from reading the code: the
+  first two explanations of the city's frame were wrong, and one timing had a one-time setup inside it.
+- **A worker read belongs to no exclusive queue.** Reading the crowd's clothes inside the city's turn (`is_busy()`) held up every town near by.
+  Give it its own task; only the step that needs the result waits for it, and that step must run from a tick that is called while others are busy.
+- **`mesh_lod_threshold` counts drawn pixels**: multiply it by the 3D scale, or a lower resolution coarsens the meshes too.
+- **Fewer triangles is not a faster frame until triangles are the limit**: 12 to 14 % fewer in Theodiga's far houses showed nothing. Find the limit
+  first (`xanadu_open_perf.gd --ablate`: `up:`, `lodpx:`, `sunshadows`). Interleave the variants in one run: the laptop card drifts
+  4 to 7 ms with heat.
+- **Two branches that both set the anti-aliasing merge without a conflict and then disagree.** One wrote `aa`, the other `aa_mode`, and the
+  second wins in `apply_aa`. After merging anything that touches the look, list who writes each key. A host's own default goes in
+  `host_auto` and gives way to a player's saved choice (`player_view`); `look_gap_test.gd` 5b holds both.
+- **After merging new `class_name` scripts, import before testing**: "Identifier not declared" in every file that names them is the stale class cache.
+- **A submodule pointer can name commits that exist on one computer only.** Before pushing main, check that the pointer is on the submodule's
+  remote (`git -C <submodule> branch -r --contains <sha>`), and push the submodule first.
+- **The card's memory is a cliff, not a slope.** On the 8 GB laptop card Erehwon City drew 28.9 fps at 7,248 MB (Godot's count) and 5.6 at 7,388.
+  FSR 2 alone was the 140 MB. When a frame is suddenly five times slower with the same draws, read `RENDER_VIDEO_MEM_USED` before anything else, and
+  time a new screen effect in the fullest place, not the one it was made for (`tests/perf/city_people_probe.gd`).
+- **A controller that waits for a number of frames never acts when frames are scarce.** `KratorDynRes` wanted 8 frames in half a second, so below
+  16 fps it did nothing. Let a full window of time count as well as a full count.
+- **`ImporterMesh.get_surface_lod_size()` is in world metres**, not a share of the mesh. A threshold of 0.035 refused every LOD: a third of the draws, twice
+  the triangles, and slower (Gemini, `RESULT-GEMINI-PERF.md` section 4).
+- **More workers than cores is slower**: 32 GDScript workers on 16 threads doubled the ground's build time. So does an empty `[]` made on every lookup.
+- **A cache must be computed from what it stores.** Values worked out in 64-bit floats cold and from stored float32 warm differ by one step, and
+  everything keyed on them misses. Derive the cold values from the float32 array too.
+
+## 68. A House Built on Another House's Scripts, Merged (sweep 2026-12-29, merge-1205: the Black Ninth)
+
+- **What a child script uses of its parent can go without a conflict.** Main took the dealt pool of bodies out of `sn_sim_layer.gd` while the branch's
+  `bn_sim_layer.gd` still used `_pool_groups`, `_acc_embody` and `EMBODY_EVERY` and overrode a function that had lost a parameter. Git merged both cleanly;
+  the scene would not have loaded. After a merge, for every script somebody `extends`: list the names the parent lost and look for them in the
+  children, and compare the parameters of every function both have.
+- **What the parent gains, the child gets too.** The Sanctum's new plans in the corner would have shown up in the Black Ninth, with the Sanctum's
+  floors on them and its floors under one's feet. Whatever a shared host starts to do for one house goes through a seam (`its_map`; null: as before).
+- **Two branches that add to the end of the same list conflict as one block.** All seven conflicts here were "keep both"; the trap was a shared tail (the
+  three `_lock` lines after two new functions), which belongs to both and stands in the file once.
+- **Generated pieces a branch needs are not in its commits.** Copy them by name (`bdt_?_bf11*`, `bdt_xb_*`), never the whole folder: 222 other pieces there
+  differed from this checkout's, and none of them were the branch's business.
+- **Never put a scripted object in `Engine.set_meta()`.** The engine lets go of its own metas after GDScript has gone, and a scripted
+  object freed then ends the process in an access violation (exit -1073741819, `ntdll.dll+1ceed`, a write to 0x1b0) with nothing in the
+  log. Five lines reproduce it: set a meta to a `RefCounted` with a script, quit. The Black Ninth's table of materials was held so and the
+  house crashed at every close, window or not, after its test had already printed its result. Plain values (a string, a number) are
+  safe there. An object belongs in a script's `static var`, weakly if somebody else owns it (`black_ninth/bn_mats.gd` `table()`).
+- **A crash with an empty log still has a dump.** Windows' Application log names the module and the offset, and
+  `%LOCALAPPDATA%\CrashDumps` holds the stack: the same offset in every one means one bug, and return addresses that end in the engine's
+  own `main` mean its last clean-up, not the scene. A louder message in the same log can be a different fault: here 201 "Leaked instance
+  dependency" warnings were a real leak (patterns kept outside the tree by static caches; `krator/run_guard.gd` `free_patterns` lets
+  them go at quit now), and the crash stayed when they were gone.
+- **Exit 3 from `tools/harness.py lock` is a wait that ran out** ("GPU lock still not free after ..."), not the game's own result.

@@ -15,8 +15,15 @@ const WHOLE := 32.0                    # metres: a part wider than this is a pie
 ## what a prompt's first word says of the thing (a use may say otherwise: "kind")
 const VERBS := {"Look": "look", "Lean": "look", "Watch": "look", "Listen": "look", "Read": "read", "Speak": "talk", "Address": "talk", "Open": "store", "Take": "use"}
 
-static var data := "res://sanctum/things.json"      # (another building sets its own before its zones are finished)
+const OURS := "res://sanctum/things.json"
+static var data := OURS:               # (another building sets its own before its zones are finished, and OURS again when it goes: what was read is thrown away with it)
+	set(path):
+		if path != data:
+			_all = {}
+			_canon = {}
+		data = path
 static var keep := false               # (tools/outline_boxes.gd: the raw triangles stay with their zone)
+static var foliage := "l."             # what the keys of leaves begin with (another building's: its host says so)
 static var _all := {}
 static var _canon := {}               # zone -> {id: the first id of the same shape}
 
@@ -28,11 +35,19 @@ static func boxes(zone: String) -> Dictionary:
 	return _all.get(zone, {})
 
 
+## round to one decimal, half to even (matching glibc printf %.1f on Windows, where exact .25 quarter-floats round away from zero)
+static func _tenth(v: float) -> String:
+	var q := v * 4.0
+	if q == roundf(q) and (absi(roundi(q)) & 3) == 1:
+		v -= signf(v) * 0.05
+	return "%.1f" % v
+
+
 static func id_of(u: Dictionary) -> String:
 	if u.has("id"):
 		return str(u["id"])
 	var p: Vector3 = u["p"]
-	return "%s@%.1f,%.1f,%.1f" % [str(u["prompt"]).to_lower(), p.x, p.y, p.z]
+	return "%s@%s,%s,%s" % [str(u["prompt"]).to_lower(), _tenth(p.x), _tenth(p.y), _tenth(p.z)]
 
 
 static func kind_of(u: Dictionary) -> String:
@@ -50,8 +65,12 @@ class Cut:
 
 
 ## stuffs that are no part of any thing's shape (a leaf is a picture on a card, and what would be outlined is the card)
+static var thin := PackedStringArray()      # (another building's names for the same: how its keys of water, light and shade begin)
 static func _air(key: String) -> bool:
-	return key.begins_with("water") or key.begins_with("mist") or key.begins_with("shaft") or key == "glass" or key.begins_with("l.")
+	for q: String in thin:
+		if key.begins_with(q):
+			return true
+	return key.begins_with("water") or key.begins_with("mist") or key.begins_with("shaft") or key == "glass" or key.begins_with(foliage)
 
 
 ## of several things of a room that are one and the same shape (a heap to look at, and to lay one's own on), the one the others go by
@@ -96,7 +115,12 @@ static func cut(z: Node3D) -> void:
 					for w in range(lo.z, hi.z + 1):
 						(cells.get_or_add(Vector3i(x, y, w), []) as Array).append(bs.size())
 			bs.append([b, c])
-	var k: RefCounted = z.get("k")
+	for k: RefCounted in (z.call("kits") if z.has_method("kits") else [z.get("k")]):      # (a zone may be drawn into several: a storey that can be put away whole)
+		_cut_kit(k, cells, bs)
+	z.set("cuts", cuts)
+
+
+static func _cut_kit(k: RefCounted, cells: Dictionary, bs: Array) -> void:
 	var bufs: Dictionary = k.get("bufs")
 	for key: String in bufs:
 		if _air(key):
@@ -119,7 +143,7 @@ static func cut(z: Node3D) -> void:
 	var puts: Dictionary = k.get("puts")
 	for nm: String in puts:
 		var own := part_box(parts[nm])
-		var leaves: bool = (parts[nm].get("bufs") as Dictionary).keys().any(func(q: String) -> bool: return q.begins_with("l."))
+		var leaves: bool = (parts[nm].get("bufs") as Dictionary).keys().any(func(q: String) -> bool: return q.begins_with(foliage))
 		for t: Transform3D in puts[nm]:
 			var m := t * own
 			for e in bs.size():            # (a window of a shop, a drawer of a wall of them: what lies in a part is cut out of it)
@@ -137,7 +161,6 @@ static func cut(z: Node3D) -> void:
 					_cut_part(parts[nm], t, bs[e][0], bs[e][1])
 				else:
 					(bs[e][1] as Cut).parts.append([nm, t])
-	z.set("cuts", cuts)
 
 
 static func _cut_part(p: RefCounted, t: Transform3D, b: AABB, c: Cut) -> void:
@@ -172,9 +195,39 @@ static func part_box(p: RefCounted) -> AABB:
 	return b
 
 
+## what a builder draws with its own hands and no box can find (a creature, a curtain of threads, a cushion on a slab that nobody is to notice): the zone's meta
+## "lines", {id: Callable -> shapes, or [names of what moves or stands in the zone]}; the id without its number or its place
+static func more(z: Node3D, id: String) -> Callable:
+	var by: Dictionary = z.get_meta("lines", {})
+	var q: Variant = by.get(id, by.get(id.get_slice("#", 0).get_slice("@", 0)))
+	if q is Array:
+		return func() -> Array:
+			return standing(z).filter(func(t: Array) -> bool: return str(t[2]) in (q as Array)).map(func(t: Array) -> Variant: return t[1])
+	return q if q is Callable else Callable()
+
+
+## the triangles of something that moves which lie in a box (in its own axes), as a shape that goes with it
+static func piece_of(n: Node3D, b: AABB) -> Dictionary:
+	var v := PackedVector3Array()
+	for g: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var m := (g as MeshInstance3D).mesh
+		var t := n.global_transform.affine_inverse() * (g as Node3D).global_transform
+		if m == null:
+			continue
+		var f := m.get_faces()
+		for j in range(0, f.size(), 3):
+			if b.has_point(t * f[j]) and b.has_point(t * f[j + 1]) and b.has_point(t * f[j + 2]):
+				for e in 3:
+					v.append(t * f[j + e])
+	return Highlight.cut_ready(v, PackedInt32Array(range(v.size())), n.global_transform)
+
+
 ## what KHighlight is to draw round
 static func shapes(z: Node3D, id: String, lift := Vector3.ZERO) -> Array:      # (lift: metres that what is cut out of the room is drawn before its place)
 	var out: Array = []
+	var own := more(z, id)
+	if own.is_valid():
+		return own.call()
 	var stands := z.global_transform.translated_local(lift)
 	var cuts: Dictionary = z.get("cuts")
 	id = canon(str(z.get("id")), id)
@@ -185,15 +238,30 @@ static func shapes(z: Node3D, id: String, lift := Vector3.ZERO) -> Array:      #
 			out.append(Highlight.cut_ready(c.v, ix, stands))
 		for q: Array in c.parts:
 			for tail: String in ["", "_lit"]:
-				var n := z.get_node_or_null(NodePath(("P_" + str(q[0]) + tail).validate_node_name())) as MultiMeshInstance3D
-				if n != null:
-					out.append([n.multimesh.mesh, stands * (q[1] as Transform3D)])
+				var m: Mesh = _meshes(z).get(("P_" + str(q[0]) + tail).validate_node_name())
+				if m != null:
+					out.append([m, stands * (q[1] as Transform3D)])
 	for q: Array in (boxes(str(z.get("id"))).get(id, []) as Array):
 		var b := box(q)
 		for t: Array in standing(z):
 			if b.encloses(t[0]):
 				out.append(t[1])
 	return out
+
+
+## the mesh of every part a zone was built of, by its node's name. (A zone whose meshes are cut between several boxes of light has one node a box,
+## "P_cup_r0", "P_cup_r1"; and a storey of its own hangs under a node of its own)
+static func _meshes(z: Node3D) -> Dictionary:
+	if not z.has_meta("part_meshes"):
+		var by := {}
+		for n: Node in z.find_children("P_*", "MultiMeshInstance3D", true, false):
+			var nm := str(n.name)
+			var cut_ := nm.rfind("_r")
+			if cut_ > 0 and nm.substr(cut_ + 2).is_valid_int():
+				by.get_or_add(nm.left(cut_), (n as MultiMeshInstance3D).multimesh.mesh)
+			by[nm] = (n as MultiMeshInstance3D).multimesh.mesh
+		z.set_meta("part_meshes", by)
+	return z.get_meta("part_meshes")
 
 
 ## what stands in a zone as a thing of its own: [its box, a Node3D or [Mesh, Transform3D]]

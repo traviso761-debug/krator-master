@@ -388,6 +388,7 @@
 | [settlements/solta/PLAN.md](file:///C:/Users/travi/Documents/krator-garments/settlements/solta/PLAN.md) | `132` | Solta: the Train of Jabal's salt works on the sabkha, native Godot (plan, 2026-11-30) |
 | [settlements/span/PLAN.md](file:///C:/Users/travi/Documents/krator-garments/settlements/span/PLAN.md) | `376` | Span: the plan (draft, 2026-10-27) |
 | [settlements/strongbow/PLAN.md](file:///C:/Users/travi/Documents/krator-garments/settlements/strongbow/PLAN.md) | `328` | Strongbow today: the town and the ruin (plan, draft, 2026-11-11) |
+| [HANDOFF-STRONGBOW-INTERIOR-2026-12-30.md](HANDOFF-STRONGBOW-INTERIOR-2026-12-30.md) | `616` | Strongbow's inside in the open world, to be built anew: lived-in levels, the Rare Devisers' guildhouse, the ruin as a delve (hand-off, 2026-12-30) |
 | [settlements/strongwall/PLAN.md](file:///C:/Users/travi/Documents/krator-garments/settlements/strongwall/PLAN.md) | `540` | Strongwall, the Master of Mines' fort in the Gold March, and the Xanadui fort asset (proposal, 2026-11-16) |
 | [settlements/tempest/PLAN.md](file:///C:/Users/travi/Documents/krator-garments/settlements/tempest/PLAN.md) | `38` | The House of the Tempest: the build plan |
 | [settlements/thalaba/PLAN.md](file:///C:/Users/travi/Documents/krator-garments/settlements/thalaba/PLAN.md) | `408` | Thalaba, the town at the mouth of Godshearth: a site plan (proposal, 2026-11-16) |

@@ -1172,7 +1172,7 @@ error panel (rust is procedural, so the ruins looked right): `git lfs pull --inc
 ## Theodiga: the Dome on the Water (2026-11-11)
 
 The owner settled Xanadu's faith as the Decree and the Broken Wheel (LORE 6.13, `kits/qiblai/PLAN.md` section 2a): the
-Station is "the dome in air", and Theodiga, the arcology the Xanadui descend from, is to be "the dome on earth", the
+Station is "the dome in air", and Theodiga, one of the two arcologies the Xanadui descend from, is to be "the dome on earth", the
 stately pleasure-dome of the Song. Of three massings (one great dome over the crest; a chain of nine domes along it;
 domed towers on the upper fins) the owner chose the first.
 

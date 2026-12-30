@@ -62,6 +62,8 @@ uniform sampler2D leaf_scattering_texture : source_color, repeat_disable, filter
 #include "res://shaders/lib/crown_light.gdshaderinc"
 // the share of the sky's lights a leaf takes in the old light (krator/sky.gd leaf_sun by day, 1 at night and with no KratorSky)
 global uniform float atm_leaf_sun;
+uniform bool lamp_light = false;
+uniform float leaf_edge_on : hint_range(0.0, 0.5, 0.01) = 0.0;
 
 group_uniforms trunk_textures;
 
@@ -265,6 +267,11 @@ void fragment() {
 			cut = mix(mix(mix(mix(cut, leaf_cut_far.x, k.x), leaf_cut_far.y, k.y), leaf_cut_far.z, k.z), leaf_cut_far.w, k.w);
 		}
 		ALPHA_SCISSOR_THRESHOLD = cut;
+		if (leaf_edge_on > 0.0) {
+			vec3 eye14 = CAMERA_POSITION_WORLD - v_wp;
+			float face14 = abs(dot(normalize(cross(dpdx, dpdy) + vec3(1e-12)), normalize(eye14)));
+			ALPHA *= step(leaf_edge_on * (1.0 - smoothstep(10.0, 26.0, length(eye14))), face14);
+		}
 		ROUGHNESS = leaf_roughness;
 		float ls = clamp(leaf_specular * 0.5, 0.0, 1.0);
 		SPECULAR = ls;

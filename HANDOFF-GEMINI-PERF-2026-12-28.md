@@ -1,7 +1,8 @@
 # Hand-off for Gemini: the state of open-world performance, 2026-12-28
 
 For a reviewer with no history in this work. It covers the Xanadu open world (`godot/xanadu_open.tscn`, `--drawn`): frame
-rate, video memory, stutter and load time. Code: main at `25848b0b7d`.
+rate, video memory, stutter and load time. Code: main at the commit that carries this version of the file. Sections 4 and 5 were
+rewritten on the evening of 12-28: the first version's explanations of both were wrong.
 
 `HANDOFF-OPEN-WORLD-PERF-2026-12-14.md` has the detailed breakdown of the ground shader and the city's draws, and a list of
 things already tried. Read its "Tried and found to give nothing" and "Constraints" sections before proposing anything there.
@@ -18,11 +19,12 @@ Every number below says when it was measured. Anything marked **untested** is an
 | 1. Qiblai, Laitwal: too many draw calls | 21-36 fps (12-19 to 12-21) | main thread, submitting draws | **Gemini, first choice** |
 | 2. First load after any script change | 187-223 s, against about 70 s with the cache | main thread, two steps | **Gemini, second choice** |
 | 3. Video memory nearly full | 7.14 GB of 8 GB at Erehwon City | textures and meshes | **Gemini, third choice** |
-| 4. Erehwon City with its people | 22 fps, against 42 with them hidden (12-28) | main thread | Claude, in progress |
-| 5. Stutter as those people load | 2-3 fps for about 20 s (12-28) | main thread | Claude, in progress |
+| 4. Erehwon City with its people | 27-30 fps, against 41 with them hidden (12-28, was 19-20) | main thread, then GPU | Claude |
+| 5. The freeze as those people appear | 0.6 s, once (12-28, was 4.1 s) | main thread | Claude |
+| 7. System memory | 0.4-0.9 GB of 15.4 free in the city (12-28) | what the game and the other programs hold | open |
 | 6. The near ground's shading | 7-10 ms of GPU at Erehwon City (12-14) | GPU | open, hard, much already tried |
 
-**Please leave these files alone until Claude's work on 4 and 5 lands:** `godot/krator/sim_crowd.gd`,
+**Please leave these files alone while Claude works on 4, 5 and 7:** `godot/krator/sim_crowd.gd`,
 `godot/krator/character/kchar_figure.gd`, `godot/krator/glb_mips.gd`, `godot/erewhon/er_sim_layer.gd`,
 `godot/xanadu/xa_placed_erehwon_sim.gd`, `godot/xanadu/xa_erehwon_city_mount.gd`. Ideas about them are welcome as text.
 
@@ -115,31 +117,71 @@ targets, shadow atlases) taken in the running world is the first step. A share o
 `godot/krator/glb_mips.gd` shows how the people's textures are capped and packed at load; `godot/krator/kmat.gd` does the kits'.
 A smaller-texture setting for 8 GB cards is a look decision for the owner.
 
+### FSR 2 puts Erehwon City over the card's limit (Claude, later on 2026-12-28)
+
+One run each, 1600 x 900, 16:30, both at a 3D scale of 0.60 (`tests/perf/city_people_probe.gd`):
+
+| Edges | People drawn | People hidden | Video memory (Godot's count) |
+|---|---|---|---|
+| FSR 2 (the high tier's default) | 5.6 fps, GPU 173.8 ms | 43.8 fps, 17.7 ms | 7,388 MB |
+| MSAA (`--aa-mode=msaa`) | 28.9 fps, GPU 21.0 ms | 43.8 fps, 18.6 ms | 7,248 MB |
+| FSR 2, `gemini/open-world-perf` merged (ccd71f740c), first launch | 33.5 fps, GPU 21.2 ms | 46.8 fps, 17.2 ms | 6,111 MB |
+| the same, second launch | 33.1 fps, GPU 21.1 ms | 46.6 fps, 17.3 ms | 5,988 MB |
+
+About 140 MB decides it. The people's own figures are not the cause: dressing sixty figures as 360 different people one after
+another added 13 MB. Gemini's packed textures made the room, and FSR 2 stays the default. With the people drawn a frame is now 30 ms and
+the GPU 21 of them, so the main thread is the next thing to look at.
+
 ## 4. Erehwon City's people: frame time (Claude)
 
-Sixty people drawn take the frame from about 24 to 45 ms. GPU time and render CPU each rise by about 1 ms, so roughly 20 ms is
-other main-thread work. The town simulation is probably not the cause: with the simulation running and nobody drawn, the city
-held 40-42 fps.
+**Found and fixed on 12-28:** each drawn person asks once a frame how high the floor under them is, with a ray that was handed a list
+of 6,493 bodies to ignore. The list, not the ray, cost 0.22-0.24 ms a person, about 14 ms a frame for sixty. The ray now has no
+list: it asks again past a body only when it meets one that is not a floor. 0.005 ms, and the same height to 0.00000 m at
+4,000 places.
 
-It is far more than the figures should cost: `godot/tests/perf/CROWD-STRESS.md` measured **200** people at 9.1 ms for the whole
-frame on this machine.
+The rest, one run in the real city after the fix (sixty people drawn, 1600 x 900, MSAA, before FSR 2 was merged):
 
-**Suspects from reading the code, both untested:**
-- `xa_placed_erehwon_sim.gd` `_stand_y` casts a ray for each drawn person each frame, and gives it a list of nearly every solid
-  body in the city to ignore (`not_floor`). A collision layer for floors would need no list. A timing of this is queued.
-- The city's crowd sets only `far_mesh_dist`. Girder, Mav's Refuge and Skyroost also set `far_share_dist`, `near_ik_max`,
-  `mid_mesh_dist` and a shorter `cull_dist`.
+| | fps | Frame | GPU | Render CPU | All scripts | Draws |
+|---|---|---|---|---|---|---|
+| Everything on | 27.1, 29.6 | 36.9, 33.8 ms | 23.0, 24.4 ms | 11.7, 10.6 ms | 9.7, 9.0 ms | 7,687 |
+| Simulation not ticked | 32.6 | 30.6 ms | 25.7 ms | 11.0 ms | 3.5 ms | 7,687 |
+| People hidden, simulation stopped | 40.9 | 24.4 ms | 20.1 ms | 9.1 ms | 3.4 ms | 5,409 |
 
-## 5. Erehwon City's people: stutter (Claude)
+- About 5.5 ms is the simulation's tick, about 1.7 ms of it moving the figures. Drawing the people is the rest: 2,278 draws, 38 each.
+- **Untested:** the city's crowd sets only `far_mesh_dist`. Girder, Mav's Refuge and Skyroost also set `far_share_dist`,
+  `near_ik_max`, `mid_mesh_dist` and a shorter `cull_dist`.
+- Without the people the city is still under the 50 fps gate. That part is section 1's.
 
-The figures are built one a frame on the main thread, about 350 ms each, 60 in a row. The plan is to read and build their pieces
-on a worker first, then add them over many frames. The builder's shared caches have no lock, so this takes care.
+## 5. Erehwon City's people: the freeze (Claude)
+
+**Found and fixed on 12-28.** Three things ran on the main thread as the first people appeared: each of the two bodies built a
+4.4-million-entry table of which clothes hide which skin (1.4-1.6 s each), the wardrobe was searched from end to end for every piece, and
+the clothes were read from disk. The table is now packed and made with the mesh, the wardrobe has an index, and the clothes are read on
+a worker that no longer holds up the towns near by.
+
+| | Before | After |
+|---|---|---|
+| The longest frame as they appear | 4.1 s | 0.6 s |
+| First people, after the city stands | 65 s | 27 s |
+| Dressing sixty people (headless) | 10.9 s | 2.7 s |
+
+**What is left:** in the test the camera jumps to the city, and for the next 16 s or so there are frames of 0.3-1.3 s. No person exists
+yet then: it is land, trees and buildings streaming in. A player walking there meets less of it. Nobody has split it up yet.
 
 ## 6. The ground
 
 At `city_block` the nearest two rings of ground cost about 10 ms of GPU, nearly all of it shading (12-14). A control map, a
 cheaper noise hash, and compiling blocks out by region were tried and gained little or nothing. MSAA off saves 11-13 ms of GPU
 there, but only 2-5 fps, because the main thread is then the limit (12-17). That is why the draw calls come first.
+
+## 7. System memory
+
+The computer ran with 8 to 950 MB free during these runs. In one, with memory exhausted, single frames took up to 16.7 s; it did not happen
+again. Free memory is worth writing beside every timing here.
+
+- The game holds about 3.4 GB before the city's people and 4.3 GB after: the two bodies and their clothes take **about 900 MB**. Claude
+  means to look at this next.
+- Nobody has listed what the other 3.4 GB is.
 
 ## How to measure
 
@@ -161,7 +203,9 @@ python tools\harness.py lock --lane rtx --stall 400 --desc "gemini: city people"
 - `Performance.TIME_PROCESS` is **not** script time here. Rendering runs on the main thread, so it includes waiting for the GPU.
 - The laptop GPU drifts by 3-4 ms as it warms. Compare inside one run, or repeat.
 - The kit packs are not in git. If more than half a city draws as plain boxes, they are missing and the numbers mean nothing.
-- `city_people_probe.gd` was adapted from the script behind the tables above and has not been run from its new place yet.
+- **Xanadu's high tier now draws through FSR 2 at 77 %**, and `dyn_res` may take it down to 60 %. Every table above is from before that.
+  To compare with sections 3 and 4 add `--aa-mode=msaa` (`dyn_res` was on in those runs too). The stops of `xanadu_open_perf.gd` hold
+  the scale still by themselves.
 
 ## Rules for any change
 

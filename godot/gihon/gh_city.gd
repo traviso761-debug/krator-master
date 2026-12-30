@@ -1,7 +1,8 @@
 extends RefCounted
-## Gihon — Lower Xanadu Lake Garrison City, Inner "Forbidden City", Sultan's Mint & Fifth Hall,
-## Golden Tears Head House, and Opal River Waterfront (`godot/gihon/gh_city.gd`).
-## Canonical `settlements/gihon/PLAN.md` (`px 955, 1607`, Lower Lake `-1,685 m`, pop 8,500).
+## Gihon — Domain of the Sultan's Heir, Lower Xanadu Lake Garrison City, Inner "Forbidden City",
+## Palace Audience Pavilion of the Sultan's Heir, Sultan's Mint & Fifth Hall, Golden Tears Head House,
+## and Opal River Waterfront (`godot/gihon/gh_city.gd`).
+## Canonical `settlements/gihon/PLAN.md` (`px 955, 1607`, Lower Lake `-1,685 m`, pop 8,500; 2026-12-29: Heir's domain).
 
 const WatercraftScript := preload("res://krator/watercraft_spline.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
@@ -173,15 +174,47 @@ func build(host: Node3D) -> void:
 	}, mats)
 	metrics["interiors"] += 1
 
-	var pkeys := ["xanadu_court_council_table", "generic_trade_display", "generic_trade_barrel", "dasri_qishr_brazier_hearth"]
+	# Palace Audience Pavilion of the Sultan's Heir inside the Forbidden City south-central court (0, 82), facing north across the court
+	var heir_x := 0.0
+	var heir_z := 82.0
+	var heir_y := float(host.call("height_at", heir_x, heir_z)) + 0.42
+	XaInteriorBuilder.build_hall(interiors_root, ibody, {
+		"name": "HeirsAudiencePavilion",
+		"origin": Vector3(heir_x, heir_y, heir_z),
+		"w": 16.0, "d": 14.0, "h": 6.2, "plinth_depth": 4.8,
+		"cols_x": 4, "cols_z": 4,
+		"back_wall": "south", "step_sides": ["north"], "side_wainscot": true, "roof_tiers": 2,
+		"floor_mat": "marble_floor", "plinth_mat": "ashlar_plinth", "pillar_mat": "marble_wall",
+		"wall_mat": "ganch_plaster", "mural_mat": "temple_mural", "beam_mat": "carved_wood",
+		"soffit_mat": "temple_coffer", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
+		"dado_mat": "yeseria_trim", "carpet_mat": "crimson_carpet",
+		"pillar_wrap": "patterns/xanadu/column-diaper",
+	}, mats)
+	metrics["interiors"] += 1
+
+	var pkeys := [
+		"xanadu_court_peacock_throne", "xanadu_court_state_bed", "xanadu_court_council_table",
+		"xanadu_common_bench", "generic_trade_display", "generic_trade_barrel", "dasri_qishr_brazier_hearth",
+	]
 	var prop_recs := [
-		{"key": "xanadu_court_council_table", "x": mint_x, "y": mint_y + 0.03, "z": mint_z + 1.6, "ry": 0.0},
-		{"key": "generic_trade_display", "x": mint_x - 7.4, "y": mint_y + 0.03, "z": mint_z + 1.6, "ry": 1.57},
-		{"key": "generic_trade_barrel", "x": mint_x + 7.4, "y": mint_y + 0.03, "z": mint_z - 3.6, "ry": 0.0},
-		{"key": "dasri_qishr_brazier_hearth", "x": mint_x - 4.6, "y": mint_y + 0.03, "z": mint_z + 4.4, "ry": 0.0},
-		{"key": "xanadu_court_council_table", "x": tears_x - 1.5, "y": tears_y + 0.03, "z": tears_z, "ry": 0.0},
-		{"key": "generic_trade_display", "x": tears_x - 1.5, "y": tears_y + 0.03, "z": tears_z - 3.6, "ry": 0.0},
-		{"key": "dasri_qishr_brazier_hearth", "x": tears_x + 2.4, "y": tears_y + 0.03, "z": tears_z + 2.8, "ry": 0.0},
+		{"key": "xanadu_court_council_table", "x": mint_x, "y": mint_y + 0.03, "z": mint_z + 1.6, "ry": 0.0, "room": "gh.hall.mint"},
+		{"key": "xanadu_common_bench", "x": mint_x, "y": mint_y + 0.03, "z": mint_z + 2.7, "ry": PI, "room": "gh.hall.mint"},
+		{"key": "generic_trade_display", "x": mint_x - 7.4, "y": mint_y + 0.03, "z": mint_z + 1.6, "ry": 1.57, "room": "gh.hall.mint"},
+		{"key": "generic_trade_barrel", "x": mint_x + 7.4, "y": mint_y + 0.03, "z": mint_z - 3.6, "ry": 0.0, "room": "gh.hall.mint"},
+		{"key": "dasri_qishr_brazier_hearth", "x": mint_x - 4.6, "y": mint_y + 0.03, "z": mint_z + 4.4, "ry": 0.0, "room": "gh.hall.mint"},
+		{"key": "xanadu_court_council_table", "x": tears_x - 1.5, "y": tears_y + 0.03, "z": tears_z, "ry": 0.0, "room": "gh.hall.tears"},
+		{"key": "xanadu_common_bench", "x": tears_x - 1.5, "y": tears_y + 0.03, "z": tears_z + 1.15, "ry": PI, "room": "gh.hall.tears"},
+		{"key": "xanadu_common_bench", "x": tears_x - 1.5, "y": tears_y + 0.03, "z": tears_z - 1.15, "ry": 0.0, "room": "gh.hall.tears"},
+		{"key": "generic_trade_display", "x": tears_x - 1.5, "y": tears_y + 0.03, "z": tears_z - 3.6, "ry": 0.0, "room": "gh.hall.tears"},
+		{"key": "dasri_qishr_brazier_hearth", "x": tears_x + 2.4, "y": tears_y + 0.03, "z": tears_z + 2.8, "ry": 0.0, "room": "gh.hall.tears"},
+		# Sultan's Heir's Audience Pavilion (throne against south wall facing north across Forbidden City court)
+		{"key": "xanadu_court_peacock_throne", "x": heir_x, "y": heir_y + 0.03, "z": heir_z + 4.4, "ry": PI, "room": "gh.hall.heir"},
+		{"key": "xanadu_court_council_table", "x": heir_x, "y": heir_y + 0.03, "z": heir_z - 0.6, "ry": 0.0, "room": "gh.hall.heir"},
+		{"key": "xanadu_common_bench", "x": heir_x, "y": heir_y + 0.03, "z": heir_z - 1.75, "ry": 0.0, "room": "gh.hall.heir"},
+		{"key": "xanadu_common_bench", "x": heir_x, "y": heir_y + 0.03, "z": heir_z + 0.55, "ry": PI, "room": "gh.hall.heir"},
+		{"key": "xanadu_court_state_bed", "x": heir_x + 5.2, "y": heir_y + 0.03, "z": heir_z + 2.6, "ry": -PI * 0.5, "room": "gh.hall.heir"},
+		{"key": "dasri_qishr_brazier_hearth", "x": heir_x - 4.4, "y": heir_y + 0.03, "z": heir_z + 3.2, "ry": 0.0, "room": "gh.hall.heir"},
+		{"key": "dasri_qishr_brazier_hearth", "x": heir_x - 4.4, "y": heir_y + 0.03, "z": heir_z - 2.8, "ry": 0.0, "room": "gh.hall.heir"},
 	]
 	metrics["props"] = int(host.call("place_catalog_props", interiors_root, prop_recs, pkeys, ibody))
 
@@ -194,16 +227,10 @@ func build(host: Node3D) -> void:
 		"MintGoldPouch", Vector3(mint_x - 2.6, mint_y + 0.03, mint_z - 2.4), 0.0, 1.0, Vector3(0.6, 0.5, 0.6), ibody)
 	host.call("place_runtime_glb", interiors_root, "res://data/props/trade/container_treasury_coffer.glb",
 		"TearsTreasuryCoffer", Vector3(tears_x + 2.6, tears_y + 0.03, tears_z - 2.6), 0.2, 1.0, Vector3(1.0, 0.8, 0.8), ibody)
+	host.call("place_runtime_glb", interiors_root, "res://data/props/trade/talent_coffer.glb",
+		"HeirAppanageCoffer", Vector3(heir_x - 5.4, heir_y + 0.03, heir_z + 4.4), 0.35, 1.0, Vector3(1.0, 0.8, 0.8), ibody)
 	host.call("place_runtime_glb", town_root, "res://data/vehicles/xanadu_palanquin.glb",
 		"ForbiddenGatePalanquin", Vector3(18.0, float(host.call("height_at", 18.0, -56.0)), -56.0), 0.15, 1.0, Vector3(2.4, 2.2, 3.4), static_body)
-
-	var gh_pts := PackedVector3Array([
-		Vector3(-190.0, CITY_Y, 40.0),
-		Vector3(-140.0, CITY_Y, 42.0),
-		Vector3(-115.0, CITY_Y, 96.0),
-		Vector3(-165.0, CITY_Y, 145.0),
-	])
-	host.call("add_caravan_train", "pack-glyptodont", 4, 6.0, gh_pts, 1.05, ["Slot_Tack_Howdah"])
 
 	# Treadwheel wharf crane on the Lake Gate quay, its jib out over the barges (ASSETS-NEEDED A)
 	var crane: Node3D = KratorHeroStationRig.make("gihon_opal_barge_wharf_crane",

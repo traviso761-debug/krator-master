@@ -2,18 +2,24 @@ extends SceneTree
 ## The Sanctum walked: the whole building is built without its light, its floors are flooded from the gate (krator/walk_audit.gd), and
 ## then a visitor goes the visitor's way with the host's own keys and a real body: gate, petition, threshold after threshold, the Roll,
 ## the Forum, a gold house, the last rites, the Quiet, the roof.
-##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd [-- --part=names|things|reach|look|lamps|unseen|walk]
+##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd [-- --part=names|things|doors|map|reach|held|look|lamps|unseen|walk]
 ## `--part=reach`: every room, prompt and resident's spot can be walked to; no unguarded drop, no leak, nobody's way through a wall.
 ## `--part=reach --prompts=<folder>`: and writes <folder>/<zone>.json, a batch of pictures: from every [E] prompt, where the body that presses it stands. The
 ## standard views are the ones somebody chose; these are the places the building sends people to (views: sanctum.gd `--shot-batch=`).
 ## `--part=names`: only that every zone draws with materials of its own (tools/key_clash.gd); in the reach part too.
 ## `--part=look`: from wherever one can stand, nobody sees the back of a face or out of the house through a crack (krator/look_audit.gd, a
 ##   million rays a zone). `--in=a,b`: only from these zones; `--rays=0.3`: fewer; `--verbose`: the small finds as well.
+## `--part=held`: whatever stops a visitor can be seen: from wherever one can stand one goes on in eight directions, and where one is stopped
+##   something must be drawn (the same audit; `--in=`, `--verbose` as above).
 ## `--part=lamps`: no lamp lights a room through its wall (the same audit; `--in=`, `--rays=` as above).
 ## `--part=unseen`: what is drawn and can be seen from nowhere one can stand, by part and stuff, and which of it lies IN something: a knob in its own
 ##   wall, a line of gold in the plaster. Fails on light and gilding that is buried so; the rest is to be read (`--in=`, `--verbose` as above).
 ## `--part=things`: what can be used, read, taken or opened (sn_touch.gd): each has a shape to outline, what lies about lies on something, what is
 ##   opened holds what it is said to hold, a hand takes, lays down and leaves things, the residents' stores are looked into and lose nothing.
+## `--part=doors`: every door that wants something is walked up to from either side with nothing on and nothing done: it opens, or there is a prompt at it
+##   that says what it wants. And the mask that is to be taken is one, and stands apart from those on the wall.
+## `--part=map`: the plans in the corner of the screen (sn_map.gd) show the building as it stands: the residents' ways lie on open floor in them and the
+##   doors where their brass is, every zone's first place has a storey and a name, and a click puts one down on that storey's floor.
 ## `--part=walk`: the way itself, its doors and what they ask. `--from=<name>`, `--to=<name>`: only from one named step to another (gate,
 ##   petitions, register, undercroft, throat, roll, forum, house, kept, held, gallery, lastlight, quiet, ring, roof, down).
 const Plan := preload("res://sanctum/sn_plan.gd")
@@ -32,6 +38,26 @@ const Goods := preload("res://sanctum/sn_goods.gd")
 const Things := preload("res://sanctum/sn_things.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
+
+## another house on this machinery (tests/black_ninth_walk_test.gd extends this one) says its own in _init, and overrides `_flood`, `_to_the_sky`, `_own_things`, `_people`, `_route`
+var its_name := "sanctum_walk"
+var its_scene := "res://sanctum.tscn"
+var its_plan: GDScript = Plan
+var its_sim_plan: GDScript = SimPlan
+var its_step := 0.5                           # (the flood's cells)
+var its_not_said := "you|your|yours|player|click|quest|inventory|npc|spawn|level up|save game"
+var its_views := "res://sanctum/views.json"
+var its_notes: Dictionary = Lore.NOTES
+var its_goods: GDScript = Goods
+var its_lies: Array = Goods.LIES.keys()
+var its_reach: Dictionary = REACH
+var its_out: Array = OUT                      # (the zones from which one sees the house from outside)
+var its_skin: Array = SKIN
+var its_loose: Array = []                     # (zones that have no rooms: what is drawn there stands beside none)
+var its_patience := 40                        # (steps for which one waits before a thing until it is offered)
+var its_casts := 0                            # (the layer of what some lamps' shadows know, and nothing else: those lamps are asked too, for the walls are not on it)
+var its_across := false                       # (the looking test asks as well what one goes through sideways: a wall drawn over a doorway)
+var least := {"gaze": 250, "words": 5000, "shapes": 200, "pieces": 12, "chests": 6, "lies": 15, "parts": 15}      # (a test that has found next to nothing has not looked)
 
 var host: Node3D = null
 var a: RefCounted = null
@@ -82,8 +108,10 @@ func _initialize() -> void:
 		elif q.begins_with("--sweep="):      # zone,x,y,z,x,y,z: what stands on that straight way (to find out why a place is not reached)
 			sweeps.append(q.get_slice("=", 1).split(","))
 	t0 = Time.get_ticks_msec()
-	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
+	host = (load(its_scene) as PackedScene).instantiate()
 	(host.get("_opt") as Dictionary)["gi"] = false
+	if part == "doors" and not look_in.is_empty():      # (`--in=` here: only these zones are built)
+		(host.get("_opt") as Dictionary)["zones"] = ",".join(look_in)
 	host.set("enable_crowd", false)
 	root.add_child(host)
 
@@ -98,6 +126,16 @@ func _physics_process(_dt: float) -> bool:
 		_names()
 		_end()
 		return false
+	if part == "doors":
+		if _doors(1.0 / 60.0):
+			_end()
+		return false
+	if part == "map":
+		if frame == 4:
+			_map()
+		if _clicks():
+			_end()
+		return false
 	if frame == 4 and part == "things":
 		_things()      # (it waits for frames of its own, and ends the run)
 	if part == "things":
@@ -109,19 +147,24 @@ func _physics_process(_dt: float) -> bool:
 		return false
 	if frame == 4:
 		_flood()
-		if part == "unseen":
+		if part == "unseen" or part == "eyes":      # (eyes: all three that look, one load for them all)
+			if part == "eyes":
+				_look(1.0)
+				_lamps(1.0)
 			_unseen()
 			_end()
 			return false
-		if part not in ["walk", "look", "lamps"]:
+		if part not in ["walk", "look", "lamps", "held"]:
 			_reach()
+		if part == "held" or part == "":
+			_held()
 		if part == "look" or part == "":
 			_look(1.0 if part == "look" else 0.15)      # (on the way through everything a short look, on its own a long one)
 		if part == "lamps" or part == "":
 			_lamps(1.0)      # (with a third of its rays it calls a lamp a leak that is none)
 		if part == "":
 			_things(false)
-		if part in ["reach", "look", "lamps"]:
+		if part in ["reach", "held", "look", "lamps"]:
 			_end()
 		else:
 			_route()
@@ -131,9 +174,242 @@ func _physics_process(_dt: float) -> bool:
 	return false
 
 
+## the doors that want something, one after another and from both sides: [zone, door, side, where one stands (the zone's own axes), which way one looks]
+var gates: Array = []
+var gate_t := -1.0
+var gate_w := 0.0
+var gate_n := 0
+func _doors(dt: float) -> bool:
+	var zones: Dictionary = host.get("zones")
+	if gate_t < 0.0:
+		gate_t = 0.0
+		var space := host.get_world_3d().direct_space_state
+		for id: String in zones:
+			for d: Dictionary in (zones[id].get("doors") as Array):
+				if not (d["when"] as Callable).is_valid():
+					continue
+				for side: float in [1.0, -1.0]:
+					var at: Vector3 = (d["xf"] as Transform3D) * Vector3(0.12, 0.05, side * 1.25)
+					var g := (zones[id] as Node3D).transform * at
+					var q := PhysicsRayQueryParameters3D.create(g + Vector3(0, 1.0, 0), g - Vector3(0, 0.6, 0))
+					if space.intersect_ray(q).is_empty():      # (behind the trunk's doors there is a shaft, and nobody)
+						continue
+					var to := (d["xf"] as Transform3D) * Vector3(0.12, 0.05, 0.0) - at
+					gates.append([id, d, side, at, rad_to_deg(atan2(-to.x, -to.z))])
+		gates.sort_custom(func(x: Array, y: Array) -> bool: return x[2] > y[2] if x[2] != y[2] else str(x[0]) + str(x[1]["name"]) < str(y[0]) + str(y[1]["name"]))      # (first all of them from before, then all from behind: each has time to shut)
+		ok("there are doors that want something (%d places before them)" % gates.size(), gates.size() > (12 if look_in.is_empty() else 0))
+	if gate_n >= gates.size():
+		if zones.has("throat"):      # (with `--in=` it may not be built)
+			_one_mask()
+		return true
+	var q: Array = gates[gate_n]
+	var d: Dictionary = q[1]
+	if gate_t == 0.0:
+		if float(d["open"]) > 0.01 and gate_w < 9.0:      # (it still stands open for the one who was before it)
+			gate_w += dt
+			return false
+		host.call("stand", q[0], q[3], q[4])
+	gate_t += dt
+	if float(d["open"]) < 0.5 and gate_t < 4.0:
+		return false
+	var says: Array = []
+	if float(d["open"]) < 0.5:
+		var cam: Node3D = host.get("cam")
+		cam.global_position = w(q[0], q[3]) + Vector3(0, 1.62, 0)
+		cam.global_transform.basis = (host.get("frames") as Dictionary)[q[0]].basis * Basis(Vector3.UP, deg_to_rad(q[4]))
+		var c := KInteract.ctx(cam.global_position - Vector3(0, 1.62, 0), -cam.global_transform.basis.z, {}, {"host": host})
+		for o: Dictionary in ((host.get("touch") as Node).call("offers", c) as Array):
+			var u: Dictionary = o.get("u", {})
+			if u.is_empty() or str(u.get("door", d["name"])) != str(d["name"]) or ((d["xf"] as Transform3D).affine_inverse() * (u["p"] as Vector3)).length() > 3.4:
+				continue
+			says.append(str(u["prompt"]))
+	ok("%s, %s, from %s: %s" % [q[0], d["name"], "before it" if q[2] > 0.0 else "behind it", "it opens" if float(d["open"]) >= 0.5 else (says[0] if not says.is_empty() else "shut")],
+		float(d["open"]) >= 0.5 or not says.is_empty(), "it stays shut, and nothing says why")
+	gate_n += 1
+	gate_t = 0.0
+	gate_w = 0.0
+	return false
+
+
+# ------------------------------------------------------------------ the map
+var spots: Array = []            # [sheet, where one clicked, where that puts one]
+var spot := {}
+var fell: Array = []
+var stood := 0
+
+## what a sheet shows at a place
+func _shows(chart: Node, s: Dictionary, p: Vector3) -> String:
+	var c: Color = chart.call("ink", s, Vector2(p.x, p.z))
+	if c.a < 0.5:
+		return "nothing"
+	var best := ""
+	var bv := INF
+	for q: Array in [["floor", 88, 80, 64], ["floor", 138, 122, 90], ["floor", 56, 53, 46], ["drop", 27, 34, 41], ["stone", 226, 211, 174], ["water", 46, 100, 112], ["door", 240, 176, 62]]:
+		var v := Vector3(c.r8 - q[1], c.g8 - q[2], c.b8 - q[3]).length()
+		if v < bv:
+			bv = v
+			best = q[0]
+	return best
+
+
+## the zone in one of whose rooms a point is, "" for none
+func _in_room(p: Vector3) -> String:
+	for r: Dictionary in host.get("rooms"):
+		if p.y > float(r["y0"]) - 0.5 and p.y < float(r["y1"]) and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), r["wp"]):
+			return r["zone"]
+	return ""
+
+
+func _map() -> void:
+	var chart: Node = host.get("chart")
+	var mm: KratorMinimap = chart.get("mm")
+	var sheets: Array = chart.get("sheets")
+	ok("a plan of every storey (%d)" % sheets.size(), sheets.size() >= 14 and (chart.get("pictures") as Dictionary).size() == sheets.size())
+	# who walks, walks on open floor; and three metres beside his way he often would not: the check can tell a plan that lies wrong
+	var ways: PackedVector3Array = (((host.get("sim") as Node).get("plan") as Object).get("walk") as Object).get("pos")
+	var count := func(off: Vector3) -> Array:
+		var bad: Array = []
+		var n := 0
+		for p: Vector3 in ways:
+			if _in_room(p) == "":      # (their own ways behind the walls are on no visitor's plan)
+				continue
+			var s: Dictionary = chart.call("sheet_at", p, _in_room(p))
+			if s.is_empty():
+				bad.append("%s on no sheet" % l(p))
+			elif absf(p.y - float(chart.call("level", Vector2(p.x, p.z), s))) < 1.0:      # (a stair that goes on up through the hall's height is over its plan)
+				n += 1
+				if _shows(chart, s, p + off) not in ["floor", "water", "door"]:
+					bad.append("%s %s: %s" % [s["id"], l(p), _shows(chart, s, p + off)])
+		return [n, bad]
+	var good: Array = count.call(Vector3.ZERO)
+	if verbose:
+		print("\n".join(good[1]))
+	var wrong: Array = count.call(Vector3(3, 0, 0))
+	ok("the residents' ways lie on its open floor (%d places, %d not; three metres beside them %d are not)" % [good[0], (good[1] as Array).size(), (wrong[1] as Array).size()],
+		(good[1] as Array).size() <= int(good[0]) / 50 and (wrong[1] as Array).size() > (good[1] as Array).size() * 3, "draw the plans again (tools/floor_maps.py): " + _list(good[1], 12))
+	var off: Array = []
+	var n := 0
+	for id: String in (host.get("zones") as Dictionary):
+		var z: Node3D = (host.get("zones") as Dictionary)[id]
+		for d: Dictionary in (z.get("doors") as Array):
+			var p := z.transform * (d["xf"] as Transform3D).origin
+			var s: Dictionary = chart.call("sheet_at", p + Vector3(0, 0.1, 0), id)
+			n += 1
+			if s.is_empty() or _shows(chart, s, p) != "door":
+				off.append("%s %s" % [id, d["name"]])
+	ok("its doors are where the doors are (%d)" % n, off.is_empty() and n > 20, _list(off))
+	# every place one can be put down at has its storey, its name, and a room's width round it
+	off = []
+	for id: String in host.get("ORDER"):
+		if not (host.get("zones") as Dictionary).has(id) or not Plan.ZONES.has(id):
+			continue
+		var s: Array = ((host.get("zones") as Dictionary)[id] as Node3D).get_meta("start", [Vector3(0, 0.2, -2), 0.0])
+		host.call("stand", id, s[0], s[1])
+		chart.call("tick")
+		var af := mm.active_frame()
+		print("       %-11s %-10s %-28s %.0f m across, %d names" % [id, (chart.get("sheet") as Dictionary)["id"], chart.get("room"), float(af[1]) - float(af[0]), mm.records.filter(func(r: Dictionary) -> bool: return r["kind"] == "label").size()])
+		if mm.relief_tex == null or not ((chart.get("sheet") as Dictionary)["zones"] as Array).has(id) or str(chart.get("room")) == "" or _shows(chart, chart.get("sheet"), host.call("eye_feet")) not in ["floor", "water"] \
+				or absf(float(af[1]) - float(af[0]) - 64.0) > 1.0:
+			off.append(id)
+	ok("from every zone's first place one sees the storey one is on, and what it is called", off.is_empty(), _list(off))
+	# clicks: on open floor, on a drop, beside the building
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var bad: Array = []
+	var asked := 0
+	var none := 0
+	for s: Dictionary in sheets:
+		chart.call("_show", s)
+		var f: Array = s["frame"]
+		var on := 0
+		var over := 0
+		for i in 4000:
+			if on >= 30 and over >= 10:
+				break
+			var at := Vector2(rng.randf_range(f[0], f[1]), rng.randf_range(f[2], f[3]))
+			var what := _shows(chart, s, Vector3(at.x, 0, at.y))
+			if what == "floor" and on < 30:
+				on += 1
+				asked += 1
+				var q: Vector3 = chart.call("floor_at", at)
+				if not q.is_finite():
+					none += 1
+				elif absf(q.y - float(chart.call("level", Vector2(q.x, q.z)))) > 3.2 or Vector2(q.x, q.z).distance_to(at) > 1.05:
+					bad.append("%s %s -> %s" % [s["id"], at, q])
+				elif on % 10 == 0:
+					spots.append([s, at, q])
+			elif what in ["drop", "nothing"] and over < 10:
+				over += 1
+				var q: Vector3 = chart.call("floor_at", at)
+				if q.is_finite() and (what == "nothing" or Vector2(q.x, q.z).distance_to(at) < 0.4):
+					bad.append("%s %s: %s, and one stands at %s" % [s["id"], at, what, q])
+	ok("a click on open floor finds a floor there (%d of %d), and none on a drop or beside the house" % [asked - none, asked], bad.is_empty() and none * 12 < asked, "%d found none; %s" % [none, _list(bad, 8)])
+
+
+## three clicks a storey made for good: one comes down there and stays, the telemetry has that floor, and so has who lets himself down from the air
+func _clicks() -> bool:
+	var chart: Node = host.get("chart")
+	var body: CharacterBody3D = host.get("walker")
+	if spot.is_empty():
+		if spots.is_empty():
+			ok("one stands where one clicked (%d times), and the ground under one is that floor" % stood, fell.is_empty() and stood > 20, _list(fell, 8))
+			return true
+		var q: Array = spots.pop_back()
+		chart.call("_show", q[0])
+		host.set("walk_mode", true)
+		host.call("_map_picked", q[1], true)
+		spot = {"q": q, "n": 0, "up": false}
+		return false
+	spot["n"] += 1
+	if spot["n"] < 30:
+		return false
+	var q: Array = spot["q"]
+	var at: Vector3 = q[2]
+	var under: float = host.call("ground_under", (host.get("cam") as Camera3D).global_position)
+	if not body.is_on_floor() or absf(body.global_position.y - at.y) > 0.4 or absf(under - body.global_position.y) > 0.25:
+		fell.append("%s %s%s: at %.2f on a floor of %.2f, ground %.2f" % [q[0]["id"], q[1], " let down" if spot["up"] else "", body.global_position.y, at.y, under])
+	if not spot["up"]:
+		host.set("walk_mode", false)
+		(host.get("cam") as Camera3D).global_position = at + Vector3(0, 1.9, 0)
+		host.set("walk_mode", true)
+		host.call("_drop_walker")
+		spot["up"] = true
+		spot["n"] = 0
+		return false
+	stood += 1
+	spot = {}
+	return false
+
+
+## the one that is to be taken: one prompt, one shape of its own, a good way from every other mask, near the door that wants it, and gone once it is worn
+func _one_mask() -> void:
+	var z: Node3D = (host.get("zones") as Dictionary)["throat"]
+	var takes: Array = (z.get("uses") as Array).filter(func(u: Dictionary) -> bool: return "mask" in str(u["prompt"]).to_lower() and Things.kind_of(u) == "use")
+	ok("one mask is to be taken in the Throat, and one only", takes.size() == 1, str(takes.size()))
+	if takes.is_empty():
+		return
+	var u: Dictionary = takes[0]
+	var own: AABB = (host.get("touch") as Node).call("box_of", z, u)
+	var near := INF
+	for c: Node in z.get_children():
+		if c is MultiMeshInstance3D and str(c.name).begins_with("P_mask"):
+			var mm := (c as MultiMeshInstance3D).multimesh
+			var xs: Array = c.get_meta("xfs", [])
+			for j in mm.instance_count:
+				var t: Transform3D = (c as Node3D).global_transform * (xs[j] if j < xs.size() else mm.get_instance_transform(j))
+				near = minf(near, t.origin.distance_to(own.get_center()))
+	ok("... it is no part of the wall of masks (the next of them %.1f m off)" % near, near > 2.5 and near < 1e6)
+	var d: Dictionary = (z.get("doors") as Array).filter(func(q: Dictionary) -> bool: return q["name"] == "Robing")[0]
+	var far := (z.transform * (d["xf"] as Transform3D).origin).distance_to(own.get_center() - Vector3(0, 1.4, 0))
+	ok("... it is held out beside the door that wants it (%.1f m)" % far, far < 3.2)
+	ok("... it stands out of the wall behind it (%.2f m across)" % own.size.length(), own.size.length() > 0.5 and own.size.length() < 1.6)
+	(u["act"] as Callable).call({})
+	ok("... and worn, it is offered no more", host.call("has", "mask") and bool((u["until"] as Callable).call()))
+
+
 func _end() -> void:
 	done = true
-	print("sanctum_walk: %d passed, %d failed (%.0f s)" % [passed, failed, (Time.get_ticks_msec() - t0) / 1000.0])
+	print("%s: %d passed, %d failed (%.0f s)" % [its_name, passed, failed, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("KTEST-END code=%d" % (1 if failed > 0 else 0))
 	quit(1 if failed > 0 else 0)
 
@@ -237,12 +513,13 @@ func _reach() -> void:
 					m += 1
 			n[q["id"]] = maxi(int(n.get(q["id"], 0)), m / 16)
 	var none: Array = []
+	var per := roundi(1.0 / (its_step * its_step))
 	for q: Dictionary in rooms:
 		if verbose:
-			print("       %-18s %5d m2 of %5d" % [q["id"], int(n.get(q["id"], 0)) / 4, int(Plan.area(q["wp"]))])
-		if not n.has(q["id"]) or float(n[q["id"]]) / 4.0 < minf(6.0, Plan.area(q["wp"]) * 0.15):
-			none.append("%s: %d m2 of %d" % [q["id"], int(n.get(q["id"], 0)) / 4, int(Plan.area(q["wp"]))])
-	ok("every room of the plan (%d) is walked into" % rooms.size(), none.is_empty(), _list(none))
+			print("       %-18s %5d m2 of %5d" % [q["id"], int(n.get(q["id"], 0)) / per, int(its_plan.call("area", q["wp"]))])
+		if not n.has(q["id"]) or float(n[q["id"]]) / per < minf(6.0, float(its_plan.call("area", q["wp"])) * 0.15):
+			none.append("%s: %d m2 of %d" % [q["id"], int(n.get(q["id"], 0)) / per, int(its_plan.call("area", q["wp"]))])
+	ok("every room (%d) is walked into" % rooms.size(), none.is_empty(), _list(none))
 	# what can be pressed
 	var bad: Array = []
 	var many := 0
@@ -300,8 +577,8 @@ func _reach() -> void:
 	# that view, and nobody could ever have had it. "free" in views.json says why one of them may be from somewhere else)
 	var off: Array = []
 	var taken := 0
-	for v: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string("res://sanctum/views.json")) as Array):
-		if v.has("free"):
+	for v: Dictionary in ((JSON.parse_string(FileAccess.get_file_as_string(its_views)) as Array) if FileAccess.file_exists(its_views) else []):
+		if v.has("free") or not zones.has(v.get("zone", zones.keys()[0])):      # (with --zones: only those of the zones that are built)
 			continue
 		taken += 1
 		var e := Vector3(v["eye"][0], v["eye"][1], v["eye"][2])
@@ -315,7 +592,7 @@ func _reach() -> void:
 			off.append("%s: %s" % [v["name"], l(e)])
 	ok("every standard view (%d) is from where one can stand" % taken, off.is_empty(), _list(off))
 	# edges and holes
-	var dr: Array = Audit.gathered(a.get("drops"), 1.6)
+	var dr: Array = Audit.gathered((a.get("drops") as Array).filter(func(q: Dictionary) -> bool: return not _caught(q)), 1.6)
 	dr.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["n"]) > int(y["n"]))
 	ok("no edge to walk off", dr.is_empty(), _list(dr.map(func(q: Dictionary) -> String: return "%s: %s m down, %d cells, on %s" % [l(q["p"]), "a bottomless way" if is_inf(q["fall"]) else "%.1f" % float(q["fall"]), q["n"], _thing(a.call("under", q["p"]))])))
 	if verbose:
@@ -405,7 +682,7 @@ func _gaze() -> void:
 		z.visible = false
 	for id: String in zones:
 		(zones[id] as Node3D).visible = was[id]
-	ok("whoever looks straight at a thing (%d, %d looks) is offered that, and not its neighbour" % [many, looks], bad.is_empty() and many > 250, _list(bad))
+	ok("whoever looks straight at a thing (%d, %d looks) is offered that, and not its neighbour" % [many, looks], bad.is_empty() and many > int(least["gaze"]), _list(bad))
 	ok("and of two things to do with one thing each is offered from somewhere", hid.is_empty(), _list(hid))
 
 
@@ -414,10 +691,10 @@ func _gaze() -> void:
 const REACH := {"gate": [97.0, 3.0, 12.0], "well": [17.0, 62.0, 192.0], "roof": [270.0, 14.0, 70.0], "shell": [400.0, 400.0, 400.0]}
 
 ## every part stands in or beside its own zone's rooms. (A part put with a frame that was pushed already lands at twice the distance, in the
-## dark outside the walls, and no picture shows that it is missing: the Throat's sixty masks were lost so, and the arcade's lamps.)
+## dark outside the walls, and no picture shows that it is missing: the Throat's masks were lost so, and the arcade's lamps.)
 func _strays() -> void:
 	var by := {}
-	for r: Dictionary in Plan.rooms():
+	for r: Dictionary in (its_plan.call("rooms") as Array):
 		if not by.has(r["zone"]):
 			by[r["zone"]] = []
 		(by[r["zone"]] as Array).append(r)
@@ -425,9 +702,9 @@ func _strays() -> void:
 	var n := 0
 	var zones: Dictionary = host.get("zones")
 	for id: String in zones:
-		if not (zones[id] as Node).has_meta("where"):
+		if not (zones[id] as Node).has_meta("where") or id in its_loose:
 			continue
-		var lim: Array = REACH.get(id, [3.0, 2.0, 0.6])
+		var lim: Array = its_reach.get(id, [3.0, 2.0, 0.6])
 		var where: Dictionary = (zones[id] as Node).get_meta("where")
 		for nm: String in where:
 			if nm.begins_with("far"):      # (the city beyond the forecourt)
@@ -489,10 +766,10 @@ func _drawn() -> void:
 func _names() -> void:
 	var mats: Object = host.get("mats")
 	var zones: Dictionary = host.get("zones")
-	var half: Array = ((host.get_script() as Script).get_script_constant_map()["ORDER"] as Array).filter(func(id: String) -> bool:
+	var half: Array = its_zones().filter(func(id: String) -> bool:
 		return not zones.has(id) or int(((zones[id] as Node).get("stats") as Dictionary).get("tris", 0)) == 0)
 	ok("every zone was built to its end (%d)" % zones.size(), half.is_empty(), _list(half))      # (a script error in one stops it there and goes on)
-	var two := Clash.clashes(mats)
+	var two := Clash.clashes(mats, its_plan != Plan)
 	ok("no name of a material (%d given by the zones) stands for two" % (mats.get("gave") as Dictionary).size(), two.is_empty(), _list(two))
 	var not_own := Clash.borrowed(mats)
 	ok("every zone is drawn with materials of its own or the common ones (%d names)" % (mats.get("asked") as Dictionary).size(), not_own.is_empty(), _list(not_own))
@@ -504,22 +781,23 @@ func _told() -> void:
 	var zones: Dictionary = host.get("zones")
 	var bad: Array = []
 	var n := 0
-	for id: String in Lore.NOTES:
+	for id: String in its_notes:
 		var want := 0
-		for q: Dictionary in Lore.NOTES[id]:
+		for q: Dictionary in its_notes[id]:
 			want += (q["at"] as Array).size() if q.has("at") else 1
 		var have := (zones[id].get("uses") as Array).filter(func(u: Dictionary) -> bool: return u.has("note")).size()
 		n += have
 		if have != want:
 			bad.append("%s: %d of %d" % [id, have, want])
-	ok("every note stands in its room (%d in %d rooms)" % [n, Lore.NOTES.size()], bad.is_empty() and n > 0, _list(bad))
+	ok("every note stands in its room (%d in %d rooms)" % [n, its_notes.size()], bad.is_empty() and n > 0, _list(bad))
 	# (what the visitor says is said by somebody of that State, to nobody: what others say to one, in quotation marks, may be anything)
-	var out := RegEx.create_from_string("(?i)\\b(you|your|yours|player|click|quest|inventory|npc|spawn|level up|save game)\\b")
+	var out := RegEx.create_from_string("(?i)\\b(%s)\\b" % its_not_said)
 	var said := RegEx.create_from_string("“[^”]*”")
 	var words := 0
 	bad.clear()
-	for id: String in Lore.NOTES:
-		for q: Dictionary in Lore.NOTES[id]:
+	var items: Dictionary = its_goods.get("ITEMS")
+	for id: String in its_notes:
+		for q: Dictionary in its_notes[id]:
 			for f: String in ["text", "note"]:
 				var t := said.sub(str(q.get(f, "")), "", true)
 				words += t.split(" ", false).size()
@@ -527,12 +805,12 @@ func _told() -> void:
 					bad.append("%s %s: “%s”" % [id, q["id"], out.search(t).get_string()])
 			if str(q.get("text", q.get("note", ""))).length() < 40:
 				bad.append("%s %s: nothing is said of it" % [id, q["id"]])
-	for id: String in Goods.ITEMS:
-		var t := said.sub(str((Goods.ITEMS[id] as Dictionary).get("say", "")), "", true)
+	for id: String in items:
+		var t := said.sub(str((items[id] as Dictionary).get("say", "")), "", true)
 		words += t.split(" ", false).size()
 		if out.search(t) != null:
 			bad.append("%s: “%s”" % [id, out.search(t).get_string()])
-	ok("nothing in them is said to whoever sits before the screen (%d words)" % words, bad.is_empty() and words > 5000, _list(bad))
+	ok("nothing in them is said to whoever sits before the screen (%d words)" % words, bad.is_empty() and words > int(least["words"]), _list(bad))
 
 
 # ------------------------------------------------------------------ what a hand can do
@@ -549,12 +827,31 @@ func _find(zone: String, what: String) -> Dictionary:
 	return {}
 
 
+## the zones that were to be built
+func its_zones() -> Array:
+	return host.get("its_order")
+
+
+## an edge that is meant to be walked off: what lies under it catches one
+func _caught(_drop: Dictionary) -> bool:
+	return false
+
+
+func _pre() -> String:
+	return str(its_goods.get("PRE"))
+
+
+## the thing itself, as a hand holds it (whoever asks frees it)
+func _model(item: String) -> Node3D:
+	return its_goods.call("model", item) if its_goods == Goods else its_goods.call("model", item, host.get("mats"))
+
+
 func _laid(item: String) -> Array:
 	var out: Array = []
 	var zones: Dictionary = host.get("zones")
 	for id: String in zones:
 		for u: Dictionary in (zones[id].get("uses") as Array):
-			if str(u.get("item", "")) == Goods.PRE + item:
+			if str(u.get("item", "")) == _pre() + item:
 				out.append([zones[id], u])
 	return out
 
@@ -575,17 +872,23 @@ func _things(ends := true) -> void:
 			kinds[Things.kind_of(u)] = int(kinds.get(Things.kind_of(u), 0)) + 1
 			if u.has("stands") or bool(u.get("view", false)):
 				continue
+			if Things.more(zones[id], Things.id_of(u)).is_valid():      # (its builder gives the shape itself: something that moves)
+				continue
 			if (u["shapes"] as Array).is_empty() if u.has("shapes") else (Things.boxes(id).get(Things.id_of(u), []) as Array).is_empty():
 				bad.append("%s %s" % [id, Things.id_of(u)])
 	ok("everything a hand can do something with has a shape to outline (%d: %s)" % [n, ", ".join(kinds.keys().map(func(k: String) -> String: return "%d to %s" % [kinds[k], k]))], bad.is_empty(), _list(bad))
 	bad = []
 	n = 0
 	for id: String in zones:
+		var views := {}      # (a prospect: its box is for the eye to be turned to, and nothing is outlined)
+		for u: Dictionary in (zones[id].get("uses") as Array):
+			if bool(u.get("view", false)):
+				views[Things.id_of(u)] = true
 		for q: String in Things.boxes(id):
 			n += 1
-			if Things.shapes(zones[id], q).is_empty():
+			if not views.has(q) and Things.shapes(zones[id], q).is_empty():
 				bad.append("%s %s" % [id, q])
-	ok("and in every shape (%d) there is something to draw a line round" % n, bad.is_empty() and n > 200, _list(bad))
+	ok("and in every shape (%d) there is something to draw a line round" % n, bad.is_empty() and n > int(least["shapes"]), _list(bad))
 	bad = []
 	n = 0
 	for id: String in zones:
@@ -601,7 +904,7 @@ func _things(ends := true) -> void:
 				n += int(not has.is_empty())
 				if not has.is_empty() and has.size() < (whole[w] as Array).size():
 					bad.append("%s %s: %d of the %d meshes of %s" % [id, q, has.size(), (whole[w] as Array).size(), w])
-	ok("a piece of furniture is outlined whole, whatever it is made of (%d)" % n, bad.is_empty() and n > 12, _list(bad))
+	ok("a piece of furniture is outlined whole, whatever it is made of (%d)" % n, bad.is_empty() and n > int(least["pieces"]), _list(bad))
 	bad = []
 	n = 0
 	for id: String in zones:
@@ -610,19 +913,20 @@ func _things(ends := true) -> void:
 				n += 1
 				if ((r["shapes"] as Callable).call() as Array).is_empty():
 					bad.append(str(r["id"]))
-	ok("a chest of drawers (%d) has a line round the whole of it, for whoever sees it from the side" % n, bad.is_empty() and n == 6, _list(bad))
+	ok("a chest of drawers (%d) has a line round the whole of it, for whoever sees it from the side" % n, bad.is_empty() and n == int(least["chests"]), _list(bad))
 	bad = []
-	for it: String in Goods.ITEMS:
-		var m := Goods.model(it)
+	var items: Dictionary = its_goods.get("ITEMS")
+	for it: String in items:
+		var m := _model(it)
 		var b := KItemThumbs.bounds(m)
-		if str(Goods.ITEMS[it]["say"]).length() < 24 or b.size.length() < 0.02 or b.size[b.size.max_axis_index()] > 0.6 or absf(b.position.y) > 0.002:
-			bad.append("%s: says %d letters, is %s, its foot at %.4f" % [it, str(Goods.ITEMS[it]["say"]).length(), b.size, b.position.y])
+		if str(items[it]["say"]).length() < 24 or b.size.length() < 0.02 or b.size[b.size.max_axis_index()] > 0.6 or absf(b.position.y) > 0.002:
+			bad.append("%s: says %d letters, is %s, its foot at %.4f" % [it, str(items[it]["say"]).length(), b.size, b.position.y])
 		m.free()
-	ok("everything that can be carried (%d) is drawn, stands on its own foot and has something said about it" % Goods.ITEMS.size(), bad.is_empty(), _list(bad))
+	ok("everything that can be carried (%d) is drawn, stands on its own foot and has something said about it" % items.size(), bad.is_empty(), _list(bad))
 	# --- what lies about lies on something, with all four corners
 	bad = []
 	n = 0
-	for id: String in Goods.LIES:
+	for id: String in its_lies:
 		var L := Look.new()
 		L.add(id, zones[id], func(g: Node) -> bool: return not str((zones[id] as Node).get_path_to(g)).contains("Lies_"))
 		var tm: TriangleMesh = (L.get("_g") as Dictionary)[id]["tm"]
@@ -638,7 +942,7 @@ func _things(ends := true) -> void:
 				most = d if absf(d) > absf(most) else most
 			if absf(most) > 0.005:
 				bad.append("%s %s at %s: %.0f mm" % [id, u["name"], u["on"], most * 1000.0])
-	ok("what lies about (%d) lies on something, corner by corner" % n, bad.is_empty() and n > 15, _list(bad))
+	ok("what lies about (%d) lies on something, corner by corner" % n, bad.is_empty() and n > int(least["lies"]), _list(bad))
 	# --- every drawer, lid and door: what is in it is in it, and seen in it
 	bad = []
 	n = 0
@@ -656,7 +960,7 @@ func _things(ends := true) -> void:
 				var k := int(q[1]) if q is Array else 1
 				want += k
 				seen += mini(k, 4)
-				if not Goods.ITEMS.has(Goods.PRE + str(q[0] if q is Array else q)):
+				if not items.has(_pre() + str(q[0] if q is Array else q)):
 					bad.append("%s %s: no such thing as %s" % [id, u["id"], q])
 			var have := 0
 			for st: Variant in (u["inv"].body as Array):
@@ -677,11 +981,11 @@ func _things(ends := true) -> void:
 			if str((touch.get("wood").call("active_compartment") as Dictionary).get("id", "")) != "":
 				bad.append("%s %s: does not shut" % [id, u["id"]])
 	bag.call("close")
-	ok("every drawer, lid and door (%d) opens, shuts, and holds what it is said to hold" % n, bad.is_empty() and n > 15, _list(bad))
+	ok("every drawer, lid and door (%d) opens, shuts, and holds what it is said to hold" % n, bad.is_empty() and n > int(least["parts"]), _list(bad))
 	# --- taken, and laid down
 	bad = []
 	n = 0
-	for id: String in Goods.LIES:
+	for id: String in its_lies:
 		for u: Dictionary in (zones[id].get("uses") as Array).duplicate():
 			if not u.has("item"):
 				continue
@@ -690,12 +994,52 @@ func _things(ends := true) -> void:
 			if not bool(touch.call("take", zones[id], u)) or int(inv.call("count", u["item"])) != had + int(u["n"]) or u in (zones[id].get("uses") as Array):
 				bad.append("%s %s" % [id, u["name"]])
 			inv.call("remove", u["item"], int(u["n"]))
-	ok("what lies about (%d) can be taken, and is gone from where it lay" % n, bad.is_empty() and n > 15, _list(bad))
-	inv.call("add", Goods.PRE + "cup", 1)
-	inv.call("remove", Goods.PRE + "cup", 1)
+	ok("what lies about (%d) can be taken, and is gone from where it lay" % n, bad.is_empty() and n > int(least["lies"]), _list(bad))
+	inv.call("add", _pre() + "cup", 1)
+	inv.call("remove", _pre() + "cup", 1)
 	var before := _laid("cup").size()
-	ok("a cup laid down is on the floor before one's feet, and can be taken again", bool(touch.call("put_down", Goods.PRE + "cup", 1)) and _laid("cup").size() == before + 1
+	ok("a cup laid down is on the floor before one's feet, and can be taken again", bool(touch.call("put_down", _pre() + "cup", 1)) and _laid("cup").size() == before + 1
 		and absf(((_laid("cup")[-1][0] as Node3D).transform * (_laid("cup")[-1][1]["on"] as Vector3)).y - (host.call("eye_feet") as Vector3).y) < 0.4)
+	_own_things()
+	# --- the keys themselves, as a hand presses them
+	if ends:
+		for q: Array in [[KEY_I, "[I] opens the bag, and shuts it"]]:
+			await process_frame
+			_tap(q[0])
+			await process_frame
+			var up: bool = (bag.get("win") as Control).visible
+			_tap(q[0])
+			await process_frame
+			ok(q[1], up and not (bag.get("win") as Control).visible)
+		_tap(KEY_I)
+		await process_frame
+		_tap(KEY_ESCAPE)
+		await process_frame
+		ok("Escape shuts it too", not (bag.get("win") as Control).visible)
+		var hl: Node = touch.get("hl")
+		for q: Array in [[KEY_ALT, "all", "Alt"], [KEY_CTRL, "goods", "Ctrl"]]:
+			_key(q[0], true)
+			for j in 30:
+				await process_frame
+			var got: Array = hl.call("shown")
+			var other := got.filter(func(r: Array) -> bool: return not str(r[1]) in ["store", "take"]).size()
+			ok("%s held outlines %d things (%d of them neither hold anything nor can be taken), and lets them go" % [q[2], got.size(), other], str(hl.get("showing")) == q[1] and got.size() > 0 and (other > 0) == (q[1] == "all"), str(got.slice(0, 6)))
+			_key(q[0], false)
+			for j in 40:
+				await process_frame
+			if str(hl.get("showing")) != "":
+				ok("%s let go: nothing is outlined" % q[2], false)
+		_end()
+
+
+## what only this house has: the petition, the proxy with a voice, the residents' stores
+func _own_things() -> void:
+	var zones: Dictionary = host.get("zones")
+	var touch: Node = host.get("touch")
+	var bag: Node = touch.get("bag")
+	var sim: Node = host.get("sim")
+	var bad: Array = []
+	var n := 0
 	# --- the petition the visitor carries: three places to leave it, one after the other
 	bad = []
 	for q: Array in [["petitions", "Lay my own in the middle one", true], ["quiet", "Lay my own on the heap", true], ["roof", "Leave mine beside it", false]]:
@@ -749,35 +1093,6 @@ func _things(ends := true) -> void:
 		if stock.hash() != was.hash():
 			bad.append("%s: looking into it changed it" % pid)
 	ok("the residents' stores (%d sorts of sack, crate, jar and bale in %d places) are looked into, and nothing leaves them" % [n, some_places], bad.is_empty(), _list(bad))
-	# --- the keys themselves, as a hand presses them
-	if ends:
-		for q: Array in [[KEY_I, "[I] opens the bag, and shuts it"]]:
-			await process_frame
-			_tap(q[0])
-			await process_frame
-			var up: bool = (bag.get("win") as Control).visible
-			_tap(q[0])
-			await process_frame
-			ok(q[1], up and not (bag.get("win") as Control).visible)
-		_tap(KEY_I)
-		await process_frame
-		_tap(KEY_ESCAPE)
-		await process_frame
-		ok("Escape shuts it too", not (bag.get("win") as Control).visible)
-		var hl: Node = touch.get("hl")
-		for q: Array in [[KEY_ALT, "all", "Alt"], [KEY_CTRL, "goods", "Ctrl"]]:
-			_key(q[0], true)
-			for j in 30:
-				await process_frame
-			var got: Array = hl.call("shown")
-			var other := got.filter(func(r: Array) -> bool: return not str(r[1]) in ["store", "take"]).size()
-			ok("%s held outlines %d things (%d of them neither hold anything nor can be taken), and lets them go" % [q[2], got.size(), other], str(hl.get("showing")) == q[1] and got.size() > 0 and (other > 0) == (q[1] == "all"), str(got.slice(0, 6)))
-			_key(q[0], false)
-			for j in 40:
-				await process_frame
-			if str(hl.get("showing")) != "":
-				ok("%s let go: nothing is outlined" % q[2], false)
-		_end()
 
 
 ## the engine takes 32 lamps into a room's bounced light, the neighbours' that reach in from next door among them (sn_light.gd): of more than
@@ -813,8 +1128,9 @@ func _all_drawn() -> RefCounted:
 				names[(made[k] as Material).get_instance_id()] = k
 	var stuff := func(m: Material) -> String: return "" if m == null else str(names.get(m.get_instance_id(), m.resource_name))
 	for id: String in zones:
-		L.add(id, zones[id], func(n: Node) -> bool: return not str((zones[id] as Node).get_path_to(n)).contains("Blind_") and not String(n.name) in SKIN, stuff)
-	L.add("skin", zones["shell"], func(n: Node) -> bool: return String(n.name) in SKIN, stuff)
+		L.add(id, zones[id], func(n: Node) -> bool: return not str((zones[id] as Node).get_path_to(n)).contains("Blind_") and not String(n.name) in its_skin, stuff)
+	if not its_skin.is_empty():
+		L.add("skin", zones["shell"], func(n: Node) -> bool: return String(n.name) in its_skin, stuff)
 	print("  %d triangles in %.1f s" % [L.tris, (Time.get_ticks_msec() - t) / 1000.0])
 	return L
 
@@ -851,6 +1167,64 @@ func _by_room() -> Dictionary:
 	return by
 
 
+## whatever stops one can be seen. The body is let go on from every place at the edge of the floor: from half a hand over the step it can climb
+func _held() -> void:
+	var t := Time.get_ticks_msec()
+	var L := _all_drawn()
+	var zones: Dictionary = host.get("zones")
+	var space := host.get_world_3d().direct_space_state
+	var body := CylinderShape3D.new()
+	body.radius = 0.34
+	body.height = 1.28
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = body
+	q.exclude = [(host.get("walker") as CollisionObject3D).get_rid()]
+	var asked := 0
+	var bad: Array = []
+	var by := _by_room()
+	for at: String in by:
+		var zn: String = by[at][0]
+		if not zones.has(zn) or not look_in.is_empty() and not look_in.has(zn):
+			continue
+		var feet := PackedVector3Array()
+		var ways := PackedVector3Array()
+		for p: Vector3 in (by[at][1] as PackedVector3Array):
+			q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 1.10, 0))
+			for k in 8:
+				var d := Vector3(cos(TAU * k / 8.0), 0, sin(TAU * k / 8.0))
+				q.motion = d * 0.6
+				var far := space.cast_motion(q)
+				if far[1] < 1.0 and far[0] > 0.0:
+					feet.append(p + d * 0.6 * far[0])
+					ways.append(d)
+		asked += feet.size()
+		var ids: Array = [zn] + ((zones[zn].get("spec") as Dictionary).get("sees", []) as Array) + (["skin"] if zn in OUT else [])
+		var by_body := {}      # (one body, one line: how often, and where it is worst)
+		for g: Dictionary in L.held(ids, feet, ways, 0.3):
+			q.transform = Transform3D(Basis.IDENTITY, (g["p"] as Vector3) + Vector3(0, 1.10, 0) + (g["d"] as Vector3) * 0.08)
+			var hits := space.intersect_shape(q, 1)
+			if hits.is_empty():      # (it had only brushed what it was leaving: from here it goes on)
+				continue
+			var who := _thing(a.call("_what", hits[0]))
+			if not by_body.has(who):
+				by_body[who] = [0, g["p"], g["d"], who, 0.0]
+			by_body[who][0] += 1
+			if float(g["wide"]) > float(by_body[who][4]):
+				by_body[who] = [by_body[who][0], g["p"], g["d"], who, g["wide"]]
+		var inv: Transform3D = ((host.get("frames") as Dictionary)[zn] as Transform3D).affine_inverse()
+		for c: String in by_body:
+			var o: Array = by_body[c]
+			var d3: Vector3 = inv.basis * (o[2] as Vector3)
+			var line := "%s: stopped %.2f m before anything one sees, at %s going (%.1f, %.1f), %d times, by %s" % [at, o[4], l(o[1]), d3.x, d3.z, o[0], o[3]]
+			if int(o[0]) >= 3:
+				bad.append([o[4], line])
+			elif verbose:
+				print("       small, ", line)
+	bad.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
+	print("  stopped %d times, %.1f million rays, in %.1f s" % [asked, L.rays / 1e6, (Time.get_ticks_msec() - t) / 1000.0])
+	ok("whatever stops a visitor can be seen", bad.is_empty() and asked > 0, _list(bad.map(func(x: Array) -> String: return x[1]), 200))
+
+
 ## no lamp lights a room through its wall. Most lamps here throw no shadow, for the sake of the frame: they light what is in their reach, whatever stands
 ## between, and the servants' passage had one amber wall by the light of the room beside it. A lamp none of whose light can come to a room by itself
 ## gets a shadow, or a shorter reach
@@ -863,6 +1237,12 @@ func _lamps(share: float) -> void:
 	var n := 0
 	var asked := {}
 	var stand := {}
+	var few: RefCounted = null
+	var some_know := 0
+	if its_casts != 0:
+		few = Look.new()
+		for id: String in zones:
+			few.add(id, zones[id], func(q: Node) -> bool: return (q as VisualInstance3D).layers & its_casts != 0 and not str((zones[id] as Node).get_path_to(q)).contains("Blind_"))
 	for at: String in by:
 		var zn: String = by[at][0]
 		if not zones.has(zn) or not look_in.is_empty() and not look_in.has(zn):
@@ -875,9 +1255,19 @@ func _lamps(share: float) -> void:
 		box = box.grow(6.0)
 		var own: Array = []
 		var list: Array = []
-		for l: Light3D in (zones[zn].get("lamps") as Array):
+		var lamps: Array = (zones[zn].get("lamps") as Array).duplicate()
+		var bit: int = (zones[zn] as Node).call("layers")
+		var whose := {}
+		for o: String in zones:      # (and those of a neighbour that have been told to light what stands here: bn_zone.gd, lights_too)
+			if o != zn and int((zones[o] as Node).call("layers")) != bit:
+				for l: Light3D in (zones[o].get("lamps") as Array):
+					if l.light_cull_mask & bit != 0:
+						lamps.append(l)
+						whose[l] = o + "'s "
+		for l: Light3D in lamps:
 			var e := l.light_energy * l.light_color.srgb_to_linear().get_luminance()
-			if l.shadow_enabled or not l.visible or e <= 0.0 or not (l is OmniLight3D or l is SpotLight3D):
+			var half := l.shadow_enabled and its_casts != 0 and l.shadow_caster_mask == its_casts
+			if (l.shadow_enabled and not half) or not l.visible or e <= 0.0 or not (l is OmniLight3D or l is SpotLight3D):
 				continue
 			if l.has_meta("stands"):
 				stand[l.get_meta("stands")] = true
@@ -889,6 +1279,9 @@ func _lamps(share: float) -> void:
 			var q := {"p": l.global_position, "r": r, "e": e, "att": (l as SpotLight3D).spot_attenuation if spot else (l as OmniLight3D).omni_attenuation}
 			if spot:
 				q.merge({"d": -l.global_basis.z, "ang": deg_to_rad((l as SpotLight3D).spot_angle), "edge": (l as SpotLight3D).spot_angle_attenuation})
+			if half:
+				q["by"] = few
+				some_know += 0 if asked.has(l) else 1
 			own.append(l)
 			list.append(q)
 			asked[l] = true
@@ -901,23 +1294,40 @@ func _lamps(share: float) -> void:
 		for i in maxi(1, ceili(want / 24.0)):
 			var p := cells[rng.randi() % cells.size()]
 			eyes.append(p + Vector3(rng.randf_range(-0.1, 0.1), rng.randf_range(1.3, 1.72), rng.randf_range(-0.1, 0.1)))
-		var got: Array = L.shines([zn] + ((zones[zn].get("spec") as Dictionary).get("sees", []) as Array), eyes, 24, list, hash(at))
+		var got: Array = []
+		for g: Array in _together(zn, eyes):
+			var some: Array = L.shines(g[0], g[1], 24, list, hash(at))
+			if got.is_empty():
+				got = some
+				continue
+			for j in some.size():      # (the same lamps, asked with other rooms open to one: it adds up)
+				if float(some[j]["most"]) > float(got[j]["most"]):
+					got[j]["most"] = some[j]["most"]
+					got[j]["p"] = some[j]["p"]
+				for q: String in ["lost", "free", "n"]:
+					got[j][q] += some[j][q]
 		n += eyes.size() * 24
 		for j in got.size():
 			var o: Dictionary = got[j]
 			var mean := float(o["lost"]) / (eyes.size() * 24)
 			if float(o["lost"]) < 9.0 * float(o["free"]) or int(o["n"]) < 6 or (mean < 0.001 and (float(o["most"]) < 0.04 or mean < 0.00005)):
 				if verbose and float(o["lost"]) > 9.0 * float(o["free"]) and float(o["most"]) > 0.012:
-					print("       small, %s: %s, %.5f on the average, %.3f at most" % [at, (own[j] as Node).name, mean, o["most"]])
+					print("       small, %s: %s%s, %.5f on the average, %.3f at most" % [at, whose.get(own[j], ""), (own[j] as Node).name, mean, o["most"]])
 				continue
 			var a3: Vector3 = inv * (list[j]["p"] as Vector3)
 			var b3: Vector3 = inv * (o["p"] as Vector3)
-			bad.append([mean, "%s: %s at (%.2f, %.2f, %.2f), e %.2f, reach %.1f: %.4f on the average, %.3f at (%.2f, %.2f, %.2f)" % [at, (own[j] as Node).name, a3.x, a3.y, a3.z,
+			bad.append([mean, "%s: %s%s at (%.2f, %.2f, %.2f), e %.2f, reach %.1f: %.4f on the average, %.3f at (%.2f, %.2f, %.2f)" % [at, whose.get(own[j], ""), (own[j] as Node).name, a3.x, a3.y, a3.z,
 				(own[j] as Light3D).light_energy, list[j]["r"], mean, o["most"], b3.x, b3.y, b3.z]])
 	bad.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
-	print("  %.1f million rays for %d lamps without a shadow in %.1f s" % [n / 1e6, asked.size(), (Time.get_ticks_msec() - t) / 1000.0])
+	print("  %.1f million rays for %d lamps without a shadow%s in %.1f s" % [n / 1e6, asked.size() - some_know, " and %d whose shadow knows only some things" % some_know if some_know > 0 else "", (Time.get_ticks_msec() - t) / 1000.0])
 	print("       not asked, they stand for a whole surface: %s" % ", ".join(stand.keys()))
 	ok("no lamp lights a room through its wall", bad.is_empty(), _list(bad.map(func(q: Array) -> String: return q[1]), 200))
+
+
+## what is drawn together for whoever stands in this zone: [[the zones, those places from which it is these], ...]. Another house may show some of its
+## neighbours near a door only
+func _together(zn: String, eyes: PackedVector3Array) -> Array:
+	return [[[zn] + ((((host.get("zones") as Dictionary)[zn] as Node).get("spec") as Dictionary).get("sees", []) as Array), eyes]]
 
 
 func _look(share: float) -> void:
@@ -933,6 +1343,18 @@ func _look(share: float) -> void:
 	var bad: Array = []
 	var thin: Array = []
 	var n := 0
+	var on := {}      # each place -> those beside it to which one can go (each two once)
+	if its_across:
+		for f: RefCounted in [a] + fine:
+			var star: AStar3D = f.get("star")
+			var pos: PackedVector3Array = f.get("pos")
+			for i: int in star.get_point_ids():
+				var to := PackedVector3Array()
+				for j: int in star.get_point_connections(i):
+					if j > i and pos[i].distance_to(pos[j]) < 1.2:
+						to.append(pos[j])
+				if not to.is_empty():
+					on[pos[i]] = to
 	for at: String in by:
 		var zn: String = by[at][0]
 		if not zones.has(zn) or not look_in.is_empty() and not look_in.has(zn):
@@ -946,13 +1368,23 @@ func _look(share: float) -> void:
 		for i in again:
 			for p: Vector3 in cells:
 				eyes.append(p + Vector3(rng.randf_range(-0.1, 0.1), rng.randf_range(1.5, 1.72), rng.randf_range(-0.1, 0.1)))
-		var ids: Array = [zn] + ((zones[zn].get("spec") as Dictionary).get("sees", []) as Array)
-		if zn in OUT:
-			ids.append("skin")
-		var got: Array = L.look(ids, eyes, clampi(ceili(want / eyes.size()), 3, 64), hash(at), not open.has(at) and zn not in ["shell"])
+		var skin: Array = ["skin"] if zn in its_out and not its_skin.is_empty() else []
+		var got: Array = []
+		for g: Array in _together(zn, eyes):
+			got.append_array(L.look((g[0] as Array) + skin, g[1], clampi(ceili(want / eyes.size()), 3, 64), hash(at), not open.has(at) and zn not in ["shell"]))
 		got = got.filter(func(q: Dictionary) -> bool: return q["what"] != "nothing" or not _to_the_sky(zn, q["eye"], q["d"], open))
 		var solid: Array = got.filter(func(q: Dictionary) -> bool: return q["what"] == "inside" and not _soft(L.names[q["who"]]))
-		solid.append_array(L.stands(ids, cells).filter(func(q: Dictionary) -> bool: return not _soft(L.names[q["who"]]) and not _is_solid(q["p"])))
+		for g: Array in _together(zn, cells):
+			solid.append_array(L.stands((g[0] as Array) + skin, g[1]).filter(func(q: Dictionary) -> bool: return not _soft(L.names[q["who"]]) and not _is_solid(q["p"])))
+		if its_across:      # (from each place to the ones beside it)
+			for g2: Array in _together(zn, cells):
+				var fr := PackedVector3Array()
+				var to := PackedVector3Array()
+				for p: Vector3 in (g2[1] as PackedVector3Array):
+					for q2: Vector3 in (on.get(p, PackedVector3Array()) as PackedVector3Array):
+						fr.append(p)
+						to.append(q2)
+				solid.append_array(L.across((g2[0] as Array) + skin, fr, to).filter(func(q: Dictionary) -> bool: return not _soft(L.names[q["who"]])))
 		var g: Array = L.gathered(got.filter(func(q: Dictionary) -> bool: return q["what"] != "inside"))
 		var inv: Transform3D = ((host.get("frames") as Dictionary)[zn] as Transform3D).affine_inverse()      # (places are said in the axes of the zone one looks from)
 		n += eyes.size()
@@ -971,7 +1403,7 @@ func _look(share: float) -> void:
 			var where: Array = (q["at"] as Array).map(func(e: Array) -> String:
 				var p4: Vector3 = inv * (e[0] as Vector3)
 				return "(%.2f, %.2f, %.2f)" % [p4.x, p4.y, p4.z])
-			thin.append("%s: one %s %s/%s, %d times: %s" % [at, "stands inside" if q["what"] == "inside" else "walks through", L.names[q["who"]][0], L.names[q["who"]][1], q["n"], " ".join(where)])
+			thin.append("%s: one %s %s/%s, %d times: %s" % [at, {"inside": "stands inside", "across": "goes across"}.get(q["what"], "walks through"), L.names[q["who"]][0], L.names[q["who"]][1], q["n"], " ".join(where)])
 	print("  %.1f million rays from %d places in %.1f s" % [L.rays / 1e6, n, (Time.get_ticks_msec() - t) / 1000.0])
 	ok("what looks solid is solid", thin.is_empty(), _list(thin, 200))
 	ok("nobody sees the back of a face, or out of the house through a crack", bad.is_empty(), _list(bad, 200))
@@ -984,14 +1416,18 @@ func _unseen() -> void:
 	var zones: Dictionary = host.get("zones")
 	var by := _by_room()
 	var eyes := {}
-	var sees := {"skin": ["shell"]}
+	var sees := {} if its_skin.is_empty() else {"skin": ["shell"]}
 	for at: String in by:
 		var zn: String = by[at][0]
 		if not zones.has(zn):
 			continue
 		if not eyes.has(zn):
 			eyes[zn] = PackedVector3Array()
-			sees[zn] = ((zones[zn].get("spec") as Dictionary).get("sees", []) as Array) + (["skin"] if zn in OUT else [])
+			sees[zn] = (["skin"] if zn in its_out and not its_skin.is_empty() else [])
+			for g: Array in _together(zn, by[at][1]):
+				for o: String in g[0]:
+					if o != zn and o not in sees[zn]:
+						(sees[zn] as Array).append(o)
 		for p: Vector3 in (by[at][1] as PackedVector3Array):
 			eyes[zn].append(p + Vector3(0, 1.62, 0))
 	var got: Array = L.unseen(eyes, sees)
@@ -1028,6 +1464,12 @@ func _unseen() -> void:
 	print("  %d things that nobody can see, %d faces of %d, in %.1f s; %d of them are IN something:" % [got.size(), faces, L.tris, (Time.get_ticks_msec() - t) / 1000.0, sunk.size()])
 	for s: String in sunk:
 		print("       in: ", s)
+	# and the things of which nothing at all is seen: somebody made them (a hidden board for a lamp's shadow is one, and rightly)
+	for q: Dictionary in L.whole(got):
+		var zn: String = q["id"]
+		if (host.get("frames") as Dictionary).has(zn) and (look_in.is_empty() or look_in.has(zn)):
+			var p3: Vector3 = ((host.get("frames") as Dictionary)[zn] as Transform3D).affine_inverse() * (q["p"] as Vector3)
+			print("       whole: %s %s at (%.2f, %.2f, %.2f), %.2f m, %d faces, in %d places" % [zn, q["name"], p3.x, p3.y, p3.z, q["size"], q["n"], q["of"]])
 	ok("no light and no gilding lies buried in something", lost.is_empty(), _list(lost, 80))
 
 
@@ -1067,7 +1509,7 @@ func _to_the_sky(zn: String, p: Vector3, d: Vector3, open: Dictionary) -> bool:
 
 
 func _people() -> void:
-	var sp: RefCounted = SimPlan.make()
+	var sp: RefCounted = its_sim_plan.call("make")
 	var walk: RefCounted = sp.get("walk")
 	var tag: PackedStringArray = walk.get("tag")      # ("in": behind a curtained door, where nothing is drawn and nobody is seen)
 	var pos: PackedVector3Array = walk.get("pos")
@@ -1088,7 +1530,7 @@ func _people() -> void:
 			continue
 		for i in (p["spots"] as Array).size():
 			var q: Vector3 = p["spots"][i]
-			if tag[int(p["spot_node"][i])] == "in":
+			if tag[int(p["spot_node"][i])] == "in" or not _asked(q):
 				continue
 			n += 1
 			var f: Dictionary = a.call("floor_at", q.x, q.z, q.y, 0.35, 0.5)
@@ -1110,7 +1552,7 @@ func _people() -> void:
 	var kinds := {}
 	for i in pos.size():
 		for e: Array in (walk.get("adj") as Array)[i]:
-			if int(e[0]) < i or tag[i] == "in" or tag[int(e[0])] == "in":
+			if int(e[0]) < i or tag[i] == "in" or tag[int(e[0])] == "in" or not _asked(pos[i]) or not _asked(pos[int(e[0])]):
 				continue
 			kinds[e[2]] = int(kinds.get(e[2], 0)) + 1
 			if str(e[2]) != "walk" and str(e[2]) != "stair":
@@ -1120,6 +1562,11 @@ func _people() -> void:
 			if not g.is_empty():
 				ways.append({"p": g["p"], "t": "%s to %s, at %s: %s" % [key[i], key[int(e[0])], l(g["p"]), _thing(g["what"])]})
 	ok("nobody's way (%d of them) goes through one" % links, ways.is_empty(), "%s%s" % [str(kinds), _list(ways.map(func(q: Dictionary) -> String: return q["t"]), 60)])
+
+
+## (another house's test: is this place in a part of it that is there?)
+func _asked(_p: Vector3) -> bool:
+	return true
 
 
 func _thing(q: Dictionary) -> String:
@@ -1206,7 +1653,7 @@ func _route() -> void:
 		["ok", "the Closed Eye stays shut to a face that looks at it", func() -> bool: return float(door.call("throat", "eye_door")["open"]) < 0.02],
 		["use", "throat", "Lower the eyes", 0], ["until", "... and opens to a bowed one", func() -> bool: return float(door.call("throat", "eye_door")["open"]) > 0.6, 8.0],
 		["go", "throat", past.call(0, 20.0)],
-		["go", "throat", past.call(1, 6.0)], ["use", "throat", "Take a mask", 0], ["ok", "one has a mask on", has.call("mask")],
+		["go", "throat", past.call(1, 6.0)], ["use", "throat", "Put on the mask", 0], ["ok", "one has a mask on", has.call("mask")],
 		["go", "throat", past.call(1, 47.0)],
 		["go", "throat", past.call(2, 9.0)], ["until", "the Visor reads one", has.call("read"), 9.0], ["go", "throat", past.call(2, 23.0)], ["use", "throat", "Look at the mask", 0],
 		["use", "throat", "Call the trunk car", 0], ["until", "the trunk car comes up in the Roll", func() -> bool: return str(host.get("active")) == "roll" and not (host.get("_ride") as Dictionary).has("t"), 8.0],
@@ -1434,6 +1881,17 @@ func _face(p: Vector3, level := true) -> void:
 		host.set("pitch", clampf(atan2(d.y - 1.62, maxf(Vector2(d.x, d.z).length(), 0.05)), -1.2, 1.2))
 
 
+## the key belongs to what is open (the line at the foot of the screen says so): one shuts that first, as anybody would. True: it has been pressed for that
+func _shut_first() -> bool:
+	var t: Object = host.get("touch")
+	if t == null or not t.has_method("_over") or not bool(t.call("_over")) or int(run.get("shut", 0)) > 20:
+		return false
+	run["shut"] = int(run.get("shut", 0)) + 1
+	run["look"] = 0
+	_tap(KEY_E)
+	return true
+
+
 ## one step's worth: true when the way is done
 func _walk(dt: float) -> bool:
 	if at >= steps.size() or (to != "" and str(steps[at][0]) == "name" and str(steps[at][1]) == to):
@@ -1577,14 +2035,32 @@ func _press(s: Array, dt: float) -> bool:
 	var d := Vector2(p.x - b.global_position.x, p.z - b.global_position.z).length()
 	if not run.has("there") and str(s[2]) not in ["Up", "Down"]:
 		if (run["way"] as PackedVector3Array).is_empty():
+			var where := ""
 			for f: RefCounted in [a] + fine:      # (a room behind a hidden door is on the fine grid only)
-				var i: int = f.call("near", p - Vector3(0, 1.1, 0), float(u["reach"]) * 0.9, 1.9, 0.45 if f == a else 0.30)
-				if i >= 0:
-					run["way"] = f.call("path", b.global_position, (f.get("pos") as PackedVector3Array)[i])
+				var here: Array = []
+				for i: int in (f.call("around", p - Vector3(0, 1.1, 0), float(u["reach"]) * 0.9, 1.9) as PackedInt32Array):
+					var c: Vector3 = (f.get("pos") as PackedVector3Array)[i]
+					var e := Vector2(c.x - p.x, c.z - p.z).length()
+					if e >= (0.45 if f == a else 0.30):
+						here.append([e, c])
+				here.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+				var no: Array = []      # (the nearest place may be the top of the thing itself, which nobody walks to: then the next one that is not of the same piece)
+				for q: Array in here:
+					var c: Vector3 = q[1]
+					if no.size() > 11:
+						break
+					if no.any(func(v: Vector3) -> bool: return absf(v.y - c.y) < 0.03 and Vector2(v.x - c.x, v.z - c.z).length() < 0.8):
+						continue
+					run["way"] = f.call("path", b.global_position, c)
+					if not (run["way"] as PackedVector3Array).is_empty():
+						break
+					no.append(c)
+				if not here.is_empty():
+					where = ", to be done from %s, and one stands by %s" % [l(here[0][1]), l((f.get("pos") as PackedVector3Array)[maxi(0, int(f.call("near", b.global_position, 2.0, 1.2)))])]
 				if not (run["way"] as PackedVector3Array).is_empty():
 					break
 			if (run["way"] as PackedVector3Array).is_empty():
-				ok("%s: a way to \"%s\"" % [zone, s[2]], false, "from %s to %s" % [l(b.global_position), l(p)])
+				ok("%s: a way to \"%s\"" % [zone, s[2]], false, "from %s to %s%s" % [l(b.global_position), l(p), where])
 				_next()
 				return false
 		if d > float(u["reach"]) * 0.55 or absf(p.y - b.global_position.y) > 2.4:
@@ -1602,10 +2078,15 @@ func _press(s: Array, dt: float) -> bool:
 		return false
 	var got: Dictionary = (host.get("picker") as RefCounted).get("last")
 	if str(got.get("prompt", "")) != str(s[2]):
-		if int(run["look"]) > 40:
-			ok("%s: \"%s\"" % [zone, s[2]], false, "at %s one is offered \"%s\"" % [l(b.global_position), str(got.get("prompt", ""))])
+		if int(run["look"]) > its_patience:
+			var t: Object = host.get("touch")
+			var seen: bool = t == null or not t.has_method("_sees") or bool(t.call("_sees", (host.get("cam") as Node3D).global_position, p, float(u.get("wide", 1.0))))
+			ok("%s: \"%s\"" % [zone, s[2]], false, "at %s one is offered \"%s\"; the thing is %s, %.2f m off with a reach of %.2f, and %s from there" % [l(b.global_position), str(got.get("prompt", "")),
+				"gone for now" if u.has("until") and bool((u["until"] as Callable).call()) else "there", d, float(u["reach"]), "seen" if seen else "not seen"])
 			host.set("pitch", 0.0)
 			_next()
+		return false
+	if _shut_first():
 		return false
 	_tap(KEY_E)
 	host.set("pitch", 0.0)

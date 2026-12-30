@@ -326,3 +326,15 @@ where they work and the scrap set's buildings, plus the Order's and the outcasts
 
 Still *proposed*, for the owner to correct: who the outcasts are; the balloon shed and signal mast on the Nock; the fire in the
 foot's east wing; the burned run from T2 to T3; the trades' numbers.
+
+### Answered since (the owner, 2026-12-30)
+
+These outrank whatever above says otherwise. The plan for the inside that follows from them is `HANDOFF-STRONGBOW-INTERIOR-2026-12-30.md` at the root of the repo.
+
+1. **Where the Xanadui come from**: "strongbow is one of the origins of the xanadui people, once abandoned, now re-occupied". Its people founded Gihon ("strongbow ----> gihon"); so Theodiga's founded Erewhon.
+2. **The refuge**: "strongbow was reoccupied as a place of refuge during the great lizardman invasion".
+3. **How much is lived in**: "after the cataclysm the survivors of strongbow and theodiga fanned out into the countryside and left the arcologies more or less abandoned. in subsequent generations certain levels have been
+   re-occupied and a subset of people truly live and work in them again, but most of the structure is in ruins (potentially lootable by player - with most rewarding loot hid deepest behind the most obstacles and hazards)".
+   What section 3 calls reclaimed, and the 54 % in `AREAS.md`, are older than this.
+4. **The Rare Devisers** have a guildhouse in the arcology: "the new plan shoudl also incorporate a guildhouse for the rare devisers".
+5. **The style of the inside**: "more ruind and more likely to be refurnished in Xanadu style".

@@ -866,7 +866,9 @@ static func _ensure_trailside_loaded() -> void:
 		if inst == null and FileAccess.file_exists(abs_p):
 			var doc := GLTFDocument.new()
 			var st := GLTFState.new()
+			preload("res://krator/glb_mips.gd").want(st)
 			if doc.append_from_file(abs_p, st) == OK:
+				preload("res://krator/glb_tex_share.gd").share_file(st, abs_p)
 				inst = doc.generate_scene(st) as Node3D
 		if inst == null:
 			continue

@@ -188,9 +188,24 @@ Source: `settlements/kirstabal/src/42-ks-ring.js` (`KS_RING.ring`, `KS_RING.shor
 | Lower Lake | `ll.phishari` | Phisharī | `975.0, 1587.0` | `30000.0, 94000.0` | `-222731.9, -57392.0` | `village` / fishing | 1400 | — |
 | Lower Lake | `ll.kako-bagh` | Kāko-Bāgh | `963.0, 1586.0` | `6000.0, 92000.0` | `-223986.8, -57412.1` | `village` / fishing | 1200 | — |
 | Lower Lake | `ll.rid` | Rīd | `948.0, 1589.0` | `-24000.0, 98000.0` | `-225610.1, -56953.4` | `village` / fishing | 700 | — |
-| Lower Lake | `ll.timbar` | Timbar | `938.0, 1606.0` | `-44000.0, 132000.0` | `-226845.7, -55009.0` | `village` / fishing | 700 | — |
+| Lower Lake | `ll.shel-hirw` | Shel-Hīru (*Tawn Shel-Hirw*, proposed) | `938.0, 1593.0` | `-44000.0, 106000.0` | `-226728.8, -56422.1` | `village` / glyptodonts & fishing | 700 | — |
+| Lower Lake | `ll.timbar` | Krimsan-Grōbh *(formerly Timbar)* | `938.0, 1606.0` | `-44000.0, 132000.0` | `-226845.7, -55009.0` | `town` / lacquerware, temple & park | 2200 | — |
+| Lower Lake | `ll.shahi-istabal` | Shāh-Isṭabal (proposed) | `944.0, 1608.0` | `-32000.0, 136000.0` | `-226207.5, -54844.4` *(1:20 shore anchor `-225520, -54980`)* | `town` / royal stud & herds | 2000 | — |
 | Lower Lake | `ll.rais-teras` | Rāis-Teras | `967.0, 1606.0` | `14000.0, 132000.0` | `-223717.6, -55244.6` | `village` / fishing | 1000 | — |
 | Lower Lake | `ll.kattal` | Katal | `979.0, 1605.0` | `38000.0, 130000.0` | `-222439.8, -55440.7` | `village` / fishing | 700 | — |
+
+---
+
+## Owner Additions (2026-12-30) — Three Lower Lake Settlement Updates
+
+1. **Shel-Hīru (*Tawn Shel-Hirw*, `ll.shel-hirw`, `px 938, 1593`, NW shore meadow `937, 1594`–`938, 1593`, 700 pop.):**
+   - Kimr-descended glyptodont-herding village (descendants of Kimr champions who marched east during the Great Lizardman Invasion to prove their heroism). Core: a **rounded whitewashed pueblo with a circular inner courtyard, furnished in Xanadu style** (`godot/xanadu/xa_kimr_pueblo.gd`), flanked by glyptodont corrals, pack-stalls, and shore racks. Plan: `settlements/kirstabal/shel-hirw/PLAN.md`.
+   - `1:20` drawn target: `(-226728.8, -56422.1)` (`280.3 m` clear of The Landing's `CITY_EXCL` box; `858.5 m` SW of `Rīd`). Search box added to `godot/tools/lower_lake_villages_ground.gd` (`hint (-226680, -56430)`, `search_x [-226900, -226350]`, `search_z [-56850, -56200]`, `side = "north"`).
+2. **Shāh-Isṭabal (`ll.shahi-istabal`, `px 944, 1608`, SW shore, 2,000 pop.):**
+   - Mixed **Xanadu / Dasri** (Bowl & Free Dasri) royal horse & herds town housing the Sultan's Royal Stud and Crown herds, staffed by recruited Bowl and Free Dasri horse breeders and handlers (`kits/xanadu` + `kits/dasri`). Plan: `settlements/kirstabal/shahi-istabal/PLAN.md`.
+   - `1:20` drawn note: raw pin `px (944, 1608)` maps to `(-226207.5, -54844.4)`, only `145 m` from `Krimsan-Grōbh`'s (`timbar`) shifted drawn shore anchor `(-226260, -54980)`. Its `1:20` shore search box in `lower_lake_villages_ground.gd` therefore anchors on the open south-shore meadow between `Krimsan-Grōbh` and `Gihon` (`hint (-225520, -54980)`, `search_x [-225800, -225150]`, `search_z [-55450, -54680]`, `side = "south"` — `~740 m` east of `Krimsan-Grōbh` and `~920 m` west of `Gihon`'s box, clear of *Sitār Ḍrāi*'s mouth).
+3. **Krimsan-Grōbh (*Crimson Grove*, formerly *Timbar*, `ll.timbar`, `px 938, 1606`, SW shore, 2,200 pop.):**
+   - Expanded from a 700-person logging shore into the Lower Lake's **lacquerware center** (`trade: "lacquer"`), with four damp-curing `xa_lacquer_works`, an elaborate tiered Decree temple precinct (`xa_temple_palopo`, `xa_stupa` ×2, `xa_lhakhang`, `xa_wheel_house` ×2), and a central **public Lacquer-Panel Park** (`godot/xanadu/xa_lacquer_park.gd`) showcasing 16 rain-eaved crimson, azure, and gold-inlaid lacquer gallery panels around a gilded viewing pavilion. Plan: `settlements/kirstabal/krimsan-grobh/PLAN.md`.
 
 ---
 

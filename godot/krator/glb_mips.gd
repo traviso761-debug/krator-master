@@ -35,6 +35,11 @@ func _import_preflight(state: GLTFState, _extensions: PackedStringArray) -> Erro
 # an image left empty here (a format or bytes this cannot read) goes to the engine's own decoder, as before
 func _parse_image_data(state: GLTFState, data: PackedByteArray, mime: String, img: Image) -> Error:
 	var err := ERR_SKIP
+	# by what the bytes are, not the label: a kimono's two PNGs say they are JPEGs
+	if data.size() > 4 and data[0] == 0x89 and data[1] == 0x50:
+		mime = "image/png"
+	elif data.size() > 4 and data[0] == 0xFF and data[1] == 0xD8:
+		mime = "image/jpeg"
 	var t0 := Time.get_ticks_usec()
 	match mime:
 		"image/jpeg": err = img.load_jpg_from_buffer(data)

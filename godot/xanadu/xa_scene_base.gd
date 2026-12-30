@@ -15,6 +15,9 @@ const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const XaShore := preload("res://xanadu/xa_shore.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+const KSeats := preload("res://krator/kseats.gd")
+const KBeast := preload("res://krator/kbeast.gd")
+const TradeWindow := preload("res://krator/items/trade_window.gd")
 
 const GROUND_SHADER := preload("res://esper/es_ground.gdshader")
 const STILL_SHADER := preload("res://shaders/water_still.gdshader")
@@ -46,6 +49,9 @@ var _h_water := -99999.0
 var _glb_cache: Dictionary = {}
 var _caravan_spawner: Node3D = null
 var _caravan_trains: Array = []   # [{"rigs": Array, "pts": PackedVector3Array, "len": float, "speed": float, "s": float, "spacing": float}]
+var furnish_records: Array = []
+var _trade_layer: CanvasLayer = null
+var _trade_win: Control = null
 
 var stats := {
 	"kit_lots": 0,
@@ -183,6 +189,7 @@ func _clear_world_children() -> void:
 	_glb_cache.clear()
 	_caravan_spawner = null
 	_caravan_trains.clear()
+	furnish_records.clear()
 	for r: Node3D in [terrain_root, water_root, town_root, interiors_root, flora_root, people_root]:
 		if r == null:
 			continue
@@ -194,6 +201,12 @@ func _clear_world_children() -> void:
 		static_body = StaticBody3D.new()
 		static_body.name = "WorldColliders"
 		town_root.add_child(static_body)
+
+
+## the floor under a point: here the ground's height. A building of several storeys answers with the floor one would come down on, and NAN where
+## there is none (sanctum.gd)
+func ground_under(p: Vector3) -> float:
+	return height_at(p.x, p.z)
 
 
 func height_at(x: float, z: float) -> float:
@@ -210,6 +223,10 @@ func height_at(x: float, z: float) -> float:
 	var c0 := _h_grid[(j + 1) * grid_n + i]
 	var d0 := _h_grid[(j + 1) * grid_n + i + 1]
 	return (a0 + (b0 - a0) * tx) * (1.0 - tz) + (c0 + (d0 - c0) * tx) * tz
+
+
+func terrain_h(x: float, z: float) -> float:
+	return height_at(x, z)
 
 
 static var _ground_slot_cache := {}
@@ -390,6 +407,7 @@ func place_runtime_glb(parent: Node3D, glb_path: String, nm: String, pos: Vector
 		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(glb_path, st) != OK:
 			return null
+		preload("res://krator/glb_tex_share.gd").share_file(st, glb_path)
 		var node: Node = doc.generate_scene(st)
 		if node == null or not (node is Node3D):
 			if node != null:
@@ -426,6 +444,7 @@ func place_runtime_glb_node(parent: Node3D, glb_path: String, node_name: String,
 		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(glb_path, st) != OK:
 			return null
+		preload("res://krator/glb_tex_share.gd").share_file(st, glb_path)
 		var gen: Node = doc.generate_scene(st)
 		if gen == null or not (gen is Node3D):
 			if gen != null:
@@ -473,7 +492,9 @@ func add_caravan_train(fauna_key: String, count: int, spacing: float, pts3: Pack
 	if rigs.is_empty():
 		return
 	var tr := {
+		"fauna": fauna_key,
 		"rigs": rigs,
+		"beasts": [],
 		"pts": pts3,
 		"len": L,
 		"speed": speed_mps,
@@ -481,8 +502,31 @@ func add_caravan_train(fauna_key: String, count: int, spacing: float, pts3: Pack
 		"spacing": spacing,
 		"dir": 1.0,
 	}
+	for bi2 in range(rigs.size()):
+		(tr["beasts"] as Array).append({})
 	_caravan_trains.append(tr)
 	step_caravan_trains(0.0)
+
+
+static func _polyline_sample_xz(pts: PackedVector3Array, dist_m: float) -> Dictionary:
+	var n := pts.size()
+	if n == 0:
+		return {"pos": Vector2.ZERO, "dir": Vector2(0.0, 1.0)}
+	if n == 1:
+		return {"pos": Vector2(pts[0].x, pts[0].z), "dir": Vector2(0.0, 1.0)}
+	var rem := maxf(0.0, dist_m)
+	for i in range(n - 1):
+		var a := Vector2(pts[i].x, pts[i].z)
+		var b := Vector2(pts[i + 1].x, pts[i + 1].z)
+		var seg := a.distance_to(b)
+		if rem <= seg or i == n - 2:
+			var t := clampf(rem / maxf(seg, 1e-5), 0.0, 1.0)
+			var d := (b - a).normalized() if seg > 1e-5 else Vector2(0.0, 1.0)
+			return {"pos": a.lerp(b, t), "dir": d}
+		rem -= seg
+	var p_end := Vector2(pts[n - 1].x, pts[n - 1].z)
+	var p_prev := Vector2(pts[n - 2].x, pts[n - 2].z)
+	return {"pos": p_end, "dir": (p_end - p_prev).normalized()}
 
 
 func step_caravan_trains(dt: float) -> void:
@@ -504,11 +548,33 @@ func step_caravan_trains(dt: float) -> void:
 			tr["dir"] = 1.0
 		tr["s"] = s
 		var rigs: Array = tr["rigs"] as Array
+		var beasts: Array = tr.get("beasts", []) as Array
+		while beasts.size() < rigs.size():
+			beasts.append({})
 		var pts: PackedVector3Array = tr["pts"]
 		var spacing := float(tr["spacing"])
+		var fauna := str(tr.get("fauna", "mule"))
+		var blen := KBeast.length_of(fauna)
+		var pace := maxf(0.35, float(tr["speed"]))
+		var dir_sign := float(tr["dir"])
 		for bi in range(rigs.size()):
-			var b_s := clampf(s - float(bi) * spacing * float(tr["dir"]), 0.0, L)
-			_caravan_spawner.call("pose_along_polyline", rigs[bi], pts, b_s, float(tr["speed"]), dt)
+			var b_s := clampf(s - float(bi) * spacing * dir_sign, 0.0, L)
+			var smp := _polyline_sample_xz(pts, b_s)
+			var ahd := _polyline_sample_xz(pts, clampf(b_s + KBeast.AHEAD_M * dir_sign, 0.0, L))
+			var road_dir: Vector2 = (smp["dir"] as Vector2) * dir_sign
+			if road_dir.length_squared() < 1e-6:
+				road_dir = Vector2(0.0, 1.0)
+			var st: Dictionary = KBeast.on_road(beasts[bi] as Dictionary, smp["pos"], ahd["pos"], road_dir, dt > 0.0, maxf(dt, 0.0), pace,
+				{"len": blen, "seed": bi + 1, "keep_right": float(tr.get("keep_right", KBeast.KEEP_RIGHT_M)), "drift": float(tr.get("drift", KBeast.DRIFT_M))})
+			var p2: Vector2 = st["pos"]
+			var yaw_b := float(st["yaw"])
+			var rig: Dictionary = rigs[bi]
+			var br: Node3D = rig.get("beast_root") as Node3D
+			if br != null and is_instance_valid(br):
+				var lie_rot := KBeast.lie(self, p2, yaw_b, blen)
+				br.position = Vector3(p2.x, height_at(p2.x, p2.y), p2.y)
+				br.rotation = lie_rot
+			KBeast.legs(rig, float(st["v"]), dt)
 
 
 func place_catalog_props(parent: Node3D, records: Array, prop_keys: Array, body: StaticBody3D = null) -> int:
@@ -520,6 +586,8 @@ func place_catalog_props(parent: Node3D, records: Array, prop_keys: Array, body:
 	var by_key := {}
 	for r_v: Variant in records:
 		var r: Dictionary = r_v
+		if r.has("room"):
+			furnish_records.append(r)
 		var k := str(r["key"])
 		if not by_key.has(k):
 			by_key[k] = []
@@ -618,10 +686,75 @@ func furnish_hollow_lots(lots: Array, batch_name: String = "Buildings") -> Node3
 		recs.append_array(XaFurnish.plan_lot(L)["records"])
 	if recs.is_empty():
 		return null
+	furnish_records.append_array(recs)
 	var fz := XaFurnish.new()
 	var root := fz.draw(interiors_root if interiors_root != null else town_root, recs, batch_name + "Furniture")
 	stats["room_pieces"] = int(stats.get("room_pieces", 0)) + int(fz.stats.get("pieces", 0))
 	return root
+
+
+func build_seats_for_places(place_map: Dictionary) -> RefCounted:
+	if furnish_records.is_empty():
+		return null
+	var ld: KratorVehiclesLoader = XaFurnish._shared_loader
+	if ld == null:
+		ld = KratorVehiclesLoader.new("res://data/vehicles")
+		for r0_v: Variant in furnish_records:
+			ld.only_protos["%s:%s#0" % [XaFurnish.COL, str((r0_v as Dictionary).get("key", ""))]] = true
+		if not ld.ensure_collection(XaFurnish.COL):
+			return null
+	var S := KSeats.new()
+	var heights := {}
+	var room_place := {}
+	for r_v: Variant in furnish_records:
+		var r: Dictionary = r_v
+		var key := str(r.get("key", ""))
+		if KSeats.kind_of(key) == "" or not r.has("room"):
+			continue
+		var room := str(r["room"])
+		if not room_place.has(room):
+			var pl := room
+			while pl != "" and not place_map.has(pl) and pl.contains("."):
+				pl = pl.substr(0, pl.rfind("."))
+			room_place[room] = pl if place_map.has(pl) else room
+		var target_room := str(room_place[room])
+		if not place_map.has(target_room):
+			continue
+		var P: Dictionary = ld.get_proto(XaFurnish.COL, key, 0)
+		if P.is_empty():
+			continue
+		var m: Dictionary = P["meta"]
+		if not heights.has(key):
+			var arrs: Array = []
+			for s_v: Variant in (P["surfaces"] as Array):
+				arrs.append((s_v as Dictionary)["arrays"])
+			heights[key] = KSeats.seat_height(arrs) if KSeats.kind_of(key) == "seat" else NAN
+		S.add_piece(key, Vector3(float(r["x"]), float(r["y"]), float(r["z"])), float(r.get("ry", 0.0)),
+			Vector3(float(m.get("w", 1.0)), float(m.get("h", 1.0)), float(m.get("d", 1.0))), target_room, float(heights[key]))
+	S.link()
+	return S
+
+
+func open_town_trade() -> void:
+	var s_node: Variant = get("sim")
+	if not (s_node is Node) or not (s_node as Node).has_method("shop_record"):
+		return
+	var sim_n := s_node as Node
+	var shop: Dictionary = sim_n.call("shop_record")
+	if shop.is_empty():
+		return
+	if _trade_win == null:
+		_trade_layer = CanvasLayer.new()
+		_trade_layer.layer = 20
+		add_child(_trade_layer)
+		_trade_win = TradeWindow.new()
+		_trade_layer.add_child(_trade_win)
+		_trade_win.connect("traded", func(kind: String, good: String, n: int, _r: Dictionary) -> void:
+			if sim_n != null and is_instance_valid(sim_n):
+				sim_n.call("book_player_trade", kind, good, n))
+	_trade_win.call("bind", sim_n.get("kmoney"), shop, sim_n.call("get_player_inv"), "player")
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_trade_win.position = Vector2(maxf(12.0, (vp.x - 660.0) * 0.5), maxf(12.0, (vp.y - 460.0) * 0.5))
 
 
 func build_simple_trees(pts: Array, mat_bark: Material = null, mat_leaf: Material = null) -> void:
@@ -781,12 +914,12 @@ func _setup_standard_hud(pois: Array, cases: Array = [], active_case: String = "
 	ui.walk_toggled.connect(func(on: bool) -> void:
 		walk_mode = on
 		if on:
-			_place_walker(cam.global_position.x, cam.global_position.z)
+			_drop_walker()
 	)
 	ui.first_person_toggled.connect(func(on: bool) -> void: first_person = on)
 	ui.ground_requested.connect(func() -> void:
 		walk_mode = true
-		_place_walker(cam.global_position.x, cam.global_position.z)
+		_drop_walker()
 	)
 	ui.speed_selected.connect(func(m: float) -> void: speed_mult = m)
 	ui.layer_toggled.connect(func(lname: String, on: bool) -> void:
@@ -808,20 +941,28 @@ func _setup_standard_hud(pois: Array, cases: Array = [], active_case: String = "
 			sky._update()
 	)
 	ui.clock_rate_selected.connect(func(rv: float) -> void: clock_rate = rv)
-	ui.minimap_picked.connect(func(xz: Vector2, shift_p: bool, _rec: Dictionary) -> void:
-		var gy_m := height_at(xz.x, xz.y)
-		if shift_p:
-			walk_mode = true
-			_place_walker(xz.x, xz.y)
-		else:
-			walk_mode = false
-			_look_from(Vector3(xz.x - 38.0, gy_m + 34.0, xz.y + 42.0), Vector3(xz.x, gy_m + 2.0, xz.y))
-	)
+	ui.minimap_picked.connect(func(xz: Vector2, shift_p: bool, _rec: Dictionary) -> void: _map_picked(xz, shift_p))
 	if ui.minimap != null and _h_grid.size() == grid_n * grid_n and grid_half > 10.0:
 		var mm := ui.minimap
 		mm.set_frame(-grid_half, grid_half, -grid_half, grid_half)
 		mm.build_relief_from_callable(func(x: float, z: float) -> float: return height_at(x, z), _h_water, 84, _h_water > -90000.0)
 	ui.set_chrome_visible(not _cli_hide_ui)
+
+
+## out of the air and on to one's feet, under the camera
+func _drop_walker() -> void:
+	_place_walker(cam.global_position.x, cam.global_position.z)
+
+
+## a click on the map in the corner: the camera goes there, with Shift the walker
+func _map_picked(xz: Vector2, shift: bool) -> void:
+	var gy_m := height_at(xz.x, xz.y)
+	if shift:
+		walk_mode = true
+		_place_walker(xz.x, xz.y)
+	else:
+		walk_mode = false
+		_look_from(Vector3(xz.x - 38.0, gy_m + 34.0, xz.y + 42.0), Vector3(xz.x, gy_m + 2.0, xz.y))
 
 
 func _apply_cli_view_or_batch(default_walk: Vector2, default_yaw_deg: float = 0.0) -> void:
@@ -848,6 +989,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 			walk_mode = not walk_mode
 		elif k == KEY_H and ui != null:
 			ui.set_chrome_visible(not ui.chrome_visible)
+		elif k == KEY_T:
+			open_town_trade()
+		elif k == KEY_BRACKETRIGHT:
+			var one_x := KGamePace.game_min_per_s() * 60.0
+			clock_rate = one_x if clock_rate <= 0.0 else minf(clock_rate * 4.0, 3840.0)
+		elif k == KEY_BRACKETLEFT:
+			var one_x2 := KGamePace.game_min_per_s() * 60.0
+			clock_rate = 0.0 if clock_rate <= one_x2 + 0.01 else maxf(one_x2, clock_rate / 4.0)
 
 
 func _input(ev: InputEvent) -> void:
@@ -913,7 +1062,10 @@ func _on_batch_hook(_job: Dictionary) -> void:
 func _tick_shots_and_cam(dt: float, title_str: String, extra_hud: String) -> void:
 	cam.rotation = Vector3(pitch, yaw, 0.0)
 	if clock_rate > 0.0 and sky != null:
-		sky.hour = fposmod(sky.hour + dt * clock_rate / 3600.0, 24.0)
+		var nh := float(sky.hour) + dt * clock_rate / 3600.0
+		if nh >= 24.0:
+			sky.day = float(sky.day) + floorf(nh / 24.0)
+		sky.hour = fposmod(nh, 24.0)
 		sky._update()
 	if ui != null and sky != null:
 		var gi_now: bool = sky.env.sdfgi_enabled if sky.env != null else false
@@ -928,7 +1080,7 @@ func _tick_shots_and_cam(dt: float, title_str: String, extra_hud: String) -> voi
 			ui.btn_fp.text = "1st Person (V)" if first_person else "3rd Person (V)"
 		ui._syncing = false
 		var p := cam.global_position
-		ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, height_at(p.x, p.z), null, extra_hud)
+		ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, ground_under(p), null, extra_hud)
 		if ui.minimap_open and ui.minimap != null:
 			var cf := -cam.global_transform.basis.z
 			ui.minimap.set_viewer(Vector2(p.x, p.z), Vector2(cf.x, cf.z))
@@ -951,6 +1103,10 @@ func _next_batch_job() -> void:
 		return
 	var j: Dictionary = _batch_jobs[_batch_i]
 	_on_batch_hook(j)
+	if j.has("day") and sky != null:
+		sky.day = float(j["day"])
+	if j.has("clock_rate"):
+		clock_rate = float(j["clock_rate"])
 	if j.has("hour") and sky != null:
 		sky.hour = float(j["hour"])
 		sky._update()

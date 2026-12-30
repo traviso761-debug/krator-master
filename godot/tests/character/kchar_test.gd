@@ -170,7 +170,7 @@ func _init() -> void:
 			ok(wok, "blend shape weights are the record's")
 			# the sweater hides skin: the skin is one surface, some of its regions drawn as nothing, and not all of them
 			var hid := 0
-			var nreg: int = base.get_meta("built")["cover"].size()
+			var nreg: int = int(base.get_meta("built")["cover_n"])
 			var joined := 0
 			for s in base.mesh.get_surface_count():
 				if base.get_meta("built")["regions"][s]:

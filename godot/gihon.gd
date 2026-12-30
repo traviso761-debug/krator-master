@@ -1,9 +1,9 @@
 extends "res://xanadu/xa_scene_base.gd"
-## Gihon — Lower Xanadu Lake Garrison City & Sultan's Mint (`res://gihon.tscn`, R2).
-## Canonical `settlements/gihon/PLAN.md` (`px 955, 1607`, Lower Lake `-1,685 m`, pop 8,500):
-## Outer walled irregular-square city, inner "Forbidden City" fortress, Sultan's Mint & Fifth
-## Hall (`gihon_fifth_bullion_scale.glb` + `gihon_qud_coin_press.glb`), Golden Tears house,
-## and Lower Lake / Opal River watercraft.
+## Gihon — Domain of the Sultan's Heir, Lower Xanadu Lake Garrison City & Sultan's Mint (`res://gihon.tscn`, R2).
+## Canonical `settlements/gihon/PLAN.md` (`px 955, 1607`, Lower Lake `-1,685 m`, pop 8,500; 2026-12-29: Heir's domain):
+## Outer walled irregular-square city, inner "Forbidden City" fortress housing the Palace Audience Pavilion
+## of the Sultan's Heir, Sultan's Mint & Fifth Hall (`gihon_fifth_bullion_scale.glb` + `gihon_qud_coin_press.glb`),
+## Golden Tears head house, and Lower Lake / Opal River watercraft.
 
 const GhCity := preload("res://gihon/gh_city.gd")
 const GhSim := preload("res://gihon/gh_sim.gd")
@@ -47,6 +47,7 @@ func _ready() -> void:
 
 	var pois := [
 		{"label": "Sultan's Mint & Coin Press Interior (walk)", "walk": true, "walk_pos": Vector3(0.0, height_at(0.0, 41.0) + 0.45, 41.0), "yaw_deg": 0.0},
+		{"label": "Heir's Audience Pavilion — Forbidden City (walk)", "walk": true, "walk_pos": Vector3(0.0, height_at(0.0, 72.5) + 0.45, 72.5), "yaw_deg": 180.0},
 		{"label": "Golden Tears Head House (walk)", "walk": true, "walk_pos": Vector3(-35.0, height_at(-35.0, 72.0) + 0.45, 72.0), "yaw_deg": 90.0},
 		{"label": "Forbidden City North Gate (walk)", "walk": true, "walk_pos": Vector3(0.0, height_at(0.0, -45.0) + 0.45, -45.0), "yaw_deg": 180.0},
 		{"label": "Lake Gate Quays & Barges (walk)", "walk": true, "walk_pos": Vector3(0.0, -1682.4, -258.0), "yaw_deg": 0.0},
@@ -80,17 +81,21 @@ func _place_gold_mint_stations() -> void:
 
 func _physics_process(dt: float) -> void:
 	_physics_step_walker(dt)
-	if sim != null and gh_city != null:
-		sim.call("step_sim", dt, gh_city.get("vessels"))
+	if gh_city != null:
+		for v_v: Variant in (gh_city.get("vessels") as Array):
+			(v_v as Node3D).call("step", dt)
 	step_caravan_trains(dt)
-	step_crowd_safe(dt)
 
 
 func _process(dt: float) -> void:
+	if sim != null and sky != null:
+		sim.call("tick_frame", dt, float(sky.day), float(sky.hour), cam.global_position if cam != null else Vector3.ZERO)
 	var gm: Dictionary = gh_city.get("metrics") if gh_city != null else {}
 	var rep: Dictionary = sim.call("get_ledger_report") if sim != null else {"ok": true}
-	var extra := "Gihon (px 955,1607 · Lower Lake -1,685 m)\nLots: %d kit (%d Forbidden City) · Vessels: %d\nQud struck: %d · Ledger %s" % [
-		int(stats["kit_lots"]), int(gm.get("forbidden_lots", 0)), int(gm.get("watercraft_count", 0)),
+	var cits_n: int = (sim.get("citizens") as Array).size() if sim != null else 0
+	var extra := "Gihon · Domain of the Sultan's Heir (-1,685 m) · %d citizens\nLots: %d kit (%d Forbidden City) · Vessels: %d\nQud struck: %d · Bullion: %.1f kg · Ledger %s" % [
+		cits_n, int(stats["kit_lots"]), int(gm.get("forbidden_lots", 0)), int(gm.get("watercraft_count", 0)),
 		int(sim.get("qud_struck")) if sim != null else 0,
+		float(sim.get("gold_bullion_kg")) if sim != null else 0.0,
 		"closed" if bool(rep.get("ok", false)) else "OFF"]
-	_tick_shots_and_cam(dt, "GIHON · Sultan's Mint & Forbidden City", extra)
+	_tick_shots_and_cam(dt, "GIHON · Domain of the Sultan's Heir & Sultan's Mint", extra)

@@ -23,7 +23,7 @@ var SOUTH_JOIN = (function () {
 
     const V1 = EAST_RIFT.valley(Px, Pl, { scale: (o.scale == null ? 200 : o.scale), lsScale: (o.lsScale == null ? 50 : o.lsScale) });
     const V2 = CATCH_TUNE.join(V1, {});
-    const V3 = BOWL_TUNE.join(V2, {});
+    const V3 = BOWL_TUNE.join(V2, { gxPlaced: !!o.gxPlaced, scale: o.bowlScale });
     const V4 = STALKER_TUNE.join(V3, {});
     const V5 = WR_TUNE.join(V4, {
       slice: o.wrSlice || 'full',
@@ -33,10 +33,14 @@ var SOUTH_JOIN = (function () {
       bulkScale: (o.bulkScale == null ? 500 : o.bulkScale)
     });
 
-    const L = LZ_TUNE.valley({
+    const lzOpts = {
       allot: o.allot !== false,
-      raids: o.raids === false ? false : { offMap: false }
-    });
+      raids: o.raids === false ? false : { offMap: false },
+      plannedSites: !!o.plannedSites
+    };
+    if (o.lzScale != null) lzOpts.scale = o.lzScale;
+    if (o.lzBulk != null) lzOpts.bulk = o.lzBulk;
+    const L = LZ_TUNE.valley(lzOpts);
 
     const ids = new Set(V5.settlements.map(function (s) { return s.id; }));
     const clash = L.settlements.filter(function (s) { return ids.has(s.id); }).map(function (s) { return s.id; });
@@ -105,7 +109,11 @@ var SOUTH_JOIN = (function () {
     const ledger = runRes.ledger || { ok: false, problems: [] };
     const cgRoad = (V.roads || []).find(function (r) { return r.id === 'caravan.great'; }) || {};
     const cgRep = trade['caravan.great'] || {};
-    const lzIds = new Set(LZ_TUNE.places.map(function (p) { return p.key; }));
+    const lzIds = new Set(
+      LZ_TUNE.places.map(function (p) { return p.key; }).concat(
+        (V.settlements || []).filter(function (s) { return s && s.faction === 'lizardmen'; }).map(function (s) { return s.id; })
+      )
+    );
     const raidsDone = ((S.raiding || {}).raids || []).filter(function (r) { return !!r.band; });
     const allotLoads = ((S.allot || {}).loads || []).length;
 

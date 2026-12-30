@@ -44,6 +44,9 @@ const NAMES := {
 	"sn_grille": "the Sanctum's well: its parapets openwork near by, not plates of bronze (sanctum/shaders/sn_grille.gdshader)",
 	"sn_glim": "the Sanctum: a breath of light in a drawer that stands open, as much as the room's exposure lets one see (sanctum/sn_touch.gd _look_in)",
 	"sn_airs": "the Sanctum's air room by room: how thick it is and how far the eye opens (sanctum.gd _room_air)",
+	"muzzle": "a gun's flash at its mouth, Binbun's pack (krator/combat/kcombat_fx.gd muzzle; kparty_combat, the launchers)",
+	"sea_fft": "the FFT open sea, the licensed pack, when present (krator/water_fx/ksea_fft.gd)",
+	"fall_dress": "the Stylized Waterfall dressing on hero falls, the licensed pack, when present (krator/water_fx/kfall_dress.gd)",
 }
 
 static var _off = null   # name -> true, read from the command line once

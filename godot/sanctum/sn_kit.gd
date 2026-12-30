@@ -15,7 +15,7 @@ extends RefCounted
 ##   lathe / tube / ball / sheet          turned, bent, round and draped things, smooth
 ##   stair                                treads and a ramp under them for the feet
 ##   part(name) -> kit; put(name, xf)     a part, and where it stands (its colliders with it)
-##   sol_box / sol_hull / sol_cyl         colliders: boxes, convex hulls, cylinders; never a one-sided trimesh
+##   sol_box / sol_hull / sol_cyl / sol_prism     colliders: boxes, convex hulls, cylinders, a level outline's hull; never a one-sided trimesh
 ## Winding: Godot's front face is clockwise; every face here is wound from its normal, whatever order its corners come in.
 
 const Self := preload("res://sanctum/sn_kit.gd")
@@ -27,6 +27,7 @@ class Buf:
 	var t := PackedFloat32Array()
 	var u := PackedVector2Array()
 	var i := PackedInt32Array()
+	var fitted := false      # (some of it was cut smaller for a lamp: it has to stay so)
 
 
 var bufs := {}
@@ -38,6 +39,7 @@ var part_far := {}            # name -> metres past which it is not drawn
 var part_calm := {}           # name -> true: it throws no shadow (small, many, or flat against what does)
 var part_stands := {}         # name -> true: it is in STANDS too
 var pid := 0                  # the next panel's number: it stands in the whole part of a panel's u
+var apart: Array[AABB] = []   # the rooms of a zone of many rooms, each to be meshes of its own (`_pieces`)
 var _st: Array = []
 
 
@@ -377,7 +379,7 @@ func pier(key: String, c: Vector2, y0: float, y1: float, hw: float, hd: float, n
 		var pl := cruci(hw + g, hd + g, n, s, c)
 		prism(str(o.get("headkey", key)), pl, top + j * hh, top + (j + 1) * hh, {"top": j == head - 1 and bool(o.get("top", false)), "bot": true})
 	if o.get("solid", true):
-		sol_box(c.x - hw - bs * base, y0, c.y - hd - bs * base, c.x + hw + bs * base, minf(y1, y0 + 6.0), c.y + hd + bs * base)
+		sol_prism(cruci(hw + bs * base, hd + bs * base, n, s, c), y0, minf(y1, y0 + 6.0))
 
 
 # ------------------------------------------------------------------ mouldings
@@ -710,6 +712,19 @@ func wall(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, o
 				if not op.get("shut", false) and ym > float(op.get("y", 0.0)) and ym < float(op.get("y", 0.0)) + float(op["h"]) - float(op.get("rise", 0.0)) * 0.5:
 					iv.append(Vector2(float(op["s"]) - float(op["w"]) * 0.5, float(op["s"]) + float(op["w"]) * 0.5))
 			for s: Vector2 in _sub([Vector2(0, L)], iv):
+				var cut := os * orders      # (where the opening narrows in steps the wall's body goes in with it, along their corners: a square one stopped whoever came in aslant, at nothing)
+				if cut > 0.1 and iv.size() > 0:
+					var f0 := s.x + (cut if s.x > 1e-4 else 0.0)
+					var f1 := s.y - (cut if s.y < L - 1e-4 else 0.0)
+					if f1 < f0 + 0.02:
+						f0 = (f0 + f1) * 0.5
+						f1 = f0
+					var pts := PackedVector3Array()
+					for y: float in [ev[q], ev[q + 1]]:
+						for e: Vector2 in [Vector2(f0, 0.0), Vector2(f1, 0.0), Vector2(s.y, od * orders), Vector2(s.y, t), Vector2(s.x, t), Vector2(s.x, od * orders)]:
+							pts.append(P.call(e.x, y, e.y))
+					sol_hull(pts)
+					continue
 				var c: Vector3 = P.call((s.x + s.y) * 0.5, ym, t * 0.5)
 				cols.append({"k": "box", "xf": xf * Transform3D(Basis(Vector3.UP, yaw), c), "size": Vector3(s.y - s.x, ev[q + 1] - ev[q], t)})
 
@@ -780,6 +795,9 @@ func sheet(key: String, rows: Array, closed := false, sg := 1.0, both := false, 
 			var c0 := c - 1 if c > 0 else (m - 2 if closed else 0)
 			var du := row[c1 if not (closed and c == m - 1) else 1] - row[c0]
 			var dv := up[c] - dn[c]
+			if du.length_squared() < 1e-10:      # (a row that has shrunk to a point, a dome's crown, runs nowhere: it goes by the row beside it, or its normal has no length)
+				var by := up if r < nr - 1 else dn
+				du = by[c1 if not (closed and c == m - 1) else 1] - by[c0]
 			var n := (xf.basis * du.cross(dv)).normalized() * sg
 			var T := (xf.basis * du).normalized()
 			if c > 0:
@@ -972,7 +990,8 @@ func stair(key: String, x0: float, y0: float, z0: float, w: float, rise: float, 
 
 
 ## a winding stair about c (x, z): n wedge steps from the angle th0 (from +x toward +z), dth each, r0..r1 across; one part drawn n
-## times, a ramp for the feet every few steps. o: thick, nose
+## times, a ramp for the feet every few steps. o: thick, nose, per (the steps to a ramp, 5: a hull bends over them along a diagonal, so a tight
+## stair, r0 below about 1 m, wants 1: with r0 0.34 and five steps to a hull there was a ledge of 34 cm in the middle of the way)
 func helix(key: String, c: Vector2, r0: float, r1: float, y0: float, th0: float, dth: float, rise: float, n: int, o := {}) -> void:
 	var th: float = o.get("thick", 0.4)
 	var nm := "wedge_%s_%d_%d_%d_%d" % [key, int(r0 * 100), int(r1 * 100), int(dth * 1e5), int(rise * 1e4)]
@@ -1132,6 +1151,15 @@ func sol_hull(pts: PackedVector3Array) -> void:
 	cols.append({"k": "hull", "xf": xf, "pts": pts})
 
 
+## the hull of a level outline: for a stepped pier, whose corners a box would fill with something nobody sees
+func sol_prism(poly: PackedVector2Array, y0: float, y1: float) -> void:
+	var p := PackedVector3Array()
+	for q: Vector2 in Geometry2D.convex_hull(poly):
+		p.append(Vector3(q.x, y0, q.y))
+		p.append(Vector3(q.x, y1, q.y))
+	sol_hull(p)
+
+
 func sol_cyl(c: Vector3, r: float, h: float) -> void:
 	cols.append({"k": "cyl", "xf": xf * Transform3D(Basis.IDENTITY, c + Vector3(0, h * 0.5, 0)), "r": r, "h": h})
 
@@ -1147,10 +1175,40 @@ func sol_floor(poly: PackedVector2Array, y: float, t := 0.5) -> void:
 
 
 # ------------------------------------------------------------------ the nodes
-static func _mesh(k: Self, mats: Object, keys: Array) -> ArrayMesh:
+## A part of so many triangles or more gets coarser versions of itself, and the engine draws the one whose faults are smaller than a pixel. 0: none does. A house
+## with carved giants in it sets this before it builds (black_ninth.gd)
+static var coarse_from := 0
+static var _bent := {}
+
+
+## a shader that moves the corners itself needs all of them: a flat sheet that sways would be two triangles to whoever counts only where it lies
+static func _bends(m: Material) -> bool:
+	var sm := m as ShaderMaterial
+	if sm == null or sm.shader == null:
+		return false
+	if not _bent.has(sm.shader):
+		var code := sm.shader.code
+		for q: RegExMatch in RegEx.create_from_string("#include\\s+\"([^\"]+)\"").search_all(code):
+			var f := q.get_string(1)
+			code += FileAccess.get_file_as_string(f if f.begins_with("res://") else sm.shader.resource_path.get_base_dir().path_join(f))
+		_bent[sm.shader] = RegEx.create_from_string("\\bVERTEX(\\.[xyz]+)?\\s*[-+*]?=[^=]").search(code) != null
+	return _bent[sm.shader]
+
+
+static func _coarser(arr: Array) -> Array:
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr)
+	im.generate_lods(25.0, 60.0, [])
+	var out := {}
+	for j in im.get_surface_lod_count(0):
+		out[im.get_surface_lod_size(0, j)] = im.get_surface_lod_indices(0, j)
+	return [im.get_surface_arrays(0), out]
+
+
+static func _mesh(k: Self, mats: Object, keys: Array, part := false, only: Buf = null) -> ArrayMesh:
 	var am := ArrayMesh.new()
 	for key: String in keys:
-		var b: Buf = k.bufs[key]
+		var b: Buf = only if only != null else k.bufs[key]
 		if b.i.is_empty():
 			continue
 		var arr := []
@@ -1160,8 +1218,13 @@ static func _mesh(k: Self, mats: Object, keys: Array) -> ArrayMesh:
 		arr[Mesh.ARRAY_TANGENT] = b.t
 		arr[Mesh.ARRAY_TEX_UV] = b.u
 		arr[Mesh.ARRAY_INDEX] = b.i
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		am.surface_set_material(am.get_surface_count() - 1, mats.call("mat", key))
+		var mat: Material = mats.call("mat", key)
+		if part and coarse_from > 0 and b.i.size() >= coarse_from * 3 and not b.fitted and not _bends(mat):
+			var q := _coarser(arr)
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, q[0], [], q[1])
+		else:
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		am.surface_set_material(am.get_surface_count() - 1, mat)
 	return am
 
 
@@ -1257,6 +1320,7 @@ static func _fit(b: Buf, lamps: Array) -> int:
 			out.append(ix[j + 2])
 	if cut.is_empty():
 		return 0
+	b.fitted = true
 	var n := b.n
 	var t := b.t
 	var u := b.u
@@ -1307,6 +1371,176 @@ static func _fit(b: Buf, lamps: Array) -> int:
 	return out.size() / 3 - was
 
 
+# ------------------------------------------------------------------ a zone of many rooms
+## `apart`: boxes in the kit's own axes that do not overlap, one for each room (or each lot of rooms) that is to be meshes of its own. None, and a zone is one mesh to a
+## stone. The engine gives a mesh the bounced light of TWO boxes and no more (4.7.2), and asks only whether the mesh's bounds touch them: a stone that runs through three
+## galleries round a hall touches the hall's box and its own three, and gets whichever two of them were lit first. One gallery had its light and the next had none.
+## And cut like this it costs less: what is behind one is not drawn, nor into the shadow of a lamp three rooms away. What lies in none of them goes to the nearest
+
+
+static func span(a: Vector3, b: Vector3) -> AABB:
+	return AABB(a, b - a)
+
+
+func _room(p: Vector3) -> int:
+	var best := 0
+	var least := INF
+	for j in apart.size():
+		var b := apart[j]
+		var d := p.distance_squared_to(p.clamp(b.position, b.end))
+		if d < least:
+			least = d
+			best = j
+			if d == 0.0:
+				break
+	return best
+
+
+## the buffer cut by rooms: [[which room, Buf], ...], of those that have anything in it
+func _pieces(b: Buf) -> Array:
+	if apart.size() < 2 or b.v.is_empty():
+		return [[0, b]]
+	var v := b.v
+	var at := PackedInt32Array()      # (which room each corner lies in. They come in runs, a face, a sheet: the room of the last one is asked first)
+	var since := PackedInt32Array()   # (and from which corner on they have all lain in that one)
+	at.resize(v.size())
+	since.resize(v.size())
+	var r := _room(v[0])
+	var one := true
+	var box := apart[r]
+	for j in v.size():
+		var p := v[j]
+		if not box.has_point(p):
+			var was := r
+			r = _room(p)
+			one = one and r == was
+			box = apart[r]
+		at[j] = r
+		since[j] = since[j - 1] if j > 0 and at[j - 1] == r else j
+	if one:
+		return [[r, b]]
+	var out: Array = []
+	var new: Array = []               # (for each room: {a corner that was laid far from its fellows: its place in the piece})
+	for j in apart.size():
+		var o := Buf.new()
+		o.fitted = b.fitted
+		out.append([j, o])
+		new.append({})
+	var i := b.i
+	var n := i.size()
+	var over := PackedInt32Array()    # (what goes across: three corners each)
+	var j := 0
+	while j < n:
+		var w := at[i[j]]
+		if at[i[j + 1]] != w or at[i[j + 2]] != w:
+			over.append(i[j])
+			over.append(i[j + 1])
+			over.append(i[j + 2])
+			j += 3
+			continue
+		# a run of faces whose corners were laid one after the other, and all of them in this room: a mesh is as large as all its corners, whether a face has them or not
+		var lo := i[j]
+		var hi := lo
+		var e := j
+		while e < n and at[i[e]] == w and at[i[e + 1]] == w and at[i[e + 2]] == w:
+			var a := mini(lo, mini(i[e], mini(i[e + 1], i[e + 2])))
+			var c := maxi(hi, maxi(i[e], maxi(i[e + 1], i[e + 2])))
+			if since[c] > a or (e > j and c - a > e - j + 64):
+				break
+			lo = a
+			hi = c
+			e += 3
+		var o: Buf = out[w][1]
+		if e == j or hi - lo > 2 * (e - j) + 8:      # a carved thing, its corners in no order: one by one, each once. (Taken in runs like the rest, a mouth of 200,000 corners became 40 million)
+			e = maxi(e, j + 3)
+			var mine: Dictionary = new[w]
+			for q in range(j, e):
+				var g := i[q]
+				var h: int = mine.get(g, -1)
+				if h < 0:
+					h = o.v.size()
+					mine[g] = h
+					o.v.append(v[g])
+					o.n.append(b.n[g])
+					o.u.append(b.u[g])
+					o.t.append_array(b.t.slice(g * 4, g * 4 + 4))
+				o.i.append(h)
+			j = e
+			continue
+		var to := o.v.size() - lo
+		o.v.append_array(v.slice(lo, hi + 1))
+		o.n.append_array(b.n.slice(lo, hi + 1))
+		o.u.append_array(b.u.slice(lo, hi + 1))
+		o.t.append_array(b.t.slice(lo * 4, hi * 4 + 4))
+		for q in range(j, e):
+			o.i.append(i[q] + to)
+		j = e
+	for q in range(0, over.size(), 3):
+		_across(b, over[q], over[q + 1], over[q + 2], out)
+	return out.filter(func(q: Array) -> bool: return not (q[1] as Buf).i.is_empty())
+
+
+## (what goes across from one room to another is cut where their boxes end, to the hair: a piece that sticks out into the next room counts there too, and of two boxes of bounced
+## light a mesh takes no third)
+func _across(b: Buf, i0: int, i1: int, i2: int, out: Array) -> void:
+	var todo: Array = [[i0, i1, i2].map(func(j: int) -> Array: return [b.v[j], b.n[j], b.u[j], Vector3(b.t[j * 4], b.t[j * 4 + 1], b.t[j * 4 + 2])])]
+	var lo := b.v[i0].min(b.v[i1]).min(b.v[i2])
+	var hi := b.v[i0].max(b.v[i1]).max(b.v[i2])
+	for box: AABB in apart:
+		if hi.x < box.position.x or hi.y < box.position.y or hi.z < box.position.z or lo.x > box.end.x or lo.y > box.end.y or lo.z > box.end.z:
+			continue
+		for a in 3:
+			for c: float in [box.position[a], box.end[a]]:
+				if c > lo[a] + 1e-4 and c < hi[a] - 1e-4:
+					var cut: Array = []
+					for q: Array in todo:
+						_halves(q, a, c, cut)
+					todo = cut
+	for q: Array in todo:
+		var mid := Vector3.ZERO
+		for g: Array in q:
+			mid += g[0]
+		var o: Buf = out[_room(mid / q.size())][1]
+		var n0 := o.v.size()
+		for g: Array in q:
+			var t: Vector3 = g[3]
+			o.v.append(g[0])
+			o.n.append(g[1])
+			o.u.append(g[2])
+			o.t.append_array(PackedFloat32Array([t.x, t.y, t.z, b.t[i0 * 4 + 3]]))
+		for j in range(1, q.size() - 1):
+			o.i.append_array(PackedInt32Array([n0, n0 + j, n0 + j + 1]))
+
+
+## the flat many-cornered face `q` in two, where its coordinate `a` is `c`. (The new corner between two old ones is reckoned from the lesser to the greater of them, whichever way round
+## the face runs: the face on the other side of that edge gets the same one)
+static func _halves(q: Array, a: int, c: float, out: Array) -> void:
+	var under: Array = []
+	var over: Array = []
+	for j in q.size():
+		var g: Array = q[j]
+		var h: Array = q[(j + 1) % q.size()]
+		var x: float = (g[0] as Vector3)[a] - c
+		var y: float = (h[0] as Vector3)[a] - c
+		if x <= 0.0:
+			under.append(g)
+		if x >= 0.0:
+			over.append(g)
+		if x * y < 0.0:
+			var l: Array = g if (g[0] as Vector3) < (h[0] as Vector3) else h
+			var m: Array = h if l == g else g
+			var f: float = (c - (l[0] as Vector3)[a]) / ((m[0] as Vector3)[a] - (l[0] as Vector3)[a])
+			var p := (l[0] as Vector3).lerp(m[0], f)
+			p[a] = c
+			var new := [p, (l[1] as Vector3).lerp(m[1], f).normalized(), (l[2] as Vector2).lerp(m[2], f), (l[3] as Vector3).lerp(m[3], f).normalized()]
+			under.append(new)
+			over.append(new)
+	if under.size() > 2:
+		out.append(under)
+	if over.size() > 2:
+		out.append(over)
+
+
 ## the zone's meshes under `parent`, one a material (so each keeps its own shadow and GI ways), its parts, and its colliders on `body`; `folded`: the
 ## lamps `fit` asks for
 func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, folded := []) -> Dictionary:
@@ -1317,18 +1551,18 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, f
 	if not folded.is_empty():
 		st["fitted"] = fit(folded, mats)
 	for key: String in bufs:
-		var am := _mesh(self, mats, [key])
-		if am.get_surface_count() == 0:
+		if (bufs[key] as Buf).i.is_empty():
 			continue
-		var mi := MeshInstance3D.new()
-		mi.name = "M_" + key.replace(".", "_")
-		mi.mesh = am
-		mi.set_meta("laid", laid[key])
-		mi.layers = layers
-		_dress(mi, mats, key)
-		parent.add_child(mi)
-		st["tris"] += (bufs[key] as Buf).i.size() / 3
-		st["meshes"] += 1
+		for q: Array in _pieces(bufs[key]):
+			var mi := MeshInstance3D.new()
+			mi.name = "M_" + key.replace(".", "_") + ("_r%d" % q[0] if apart.size() > 1 else "")
+			mi.mesh = _mesh(self, mats, [key], false, q[1])
+			mi.set_meta("laid", laid[key] if apart.size() < 2 else hash([laid[key], q[0]]))
+			mi.layers = layers
+			_dress(mi, mats, key)
+			parent.add_child(mi)
+			st["tris"] += (q[1] as Buf).i.size() / 3
+			st["meshes"] += 1
 	var where := {}      # (where every part stands: the reach test looks for the ones that have gone astray)
 	for name: String in puts:
 		var pk: Self = parts[name]
@@ -1339,11 +1573,19 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, f
 		for key: String in pk.bufs:
 			(split[bool(mats.call("casts", key)) and not part_calm.has(name)] as Array).append(key)
 		for casts: bool in split:
-			var am := _mesh(pk, mats, split[casts])
+			var am := _mesh(pk, mats, split[casts], true)
 			if am.get_surface_count() == 0:
 				continue
 			var far := float(part_far.get(name, 0.0))
 			var herds := herd(xs, far)
+			if apart.size() > 1:
+				var by: Array = []
+				for q: Array in herds:
+					var rooms := {}
+					for x: Transform3D in q:
+						(rooms.get_or_add(_room(x.origin), []) as Array).append(x)
+					by.append_array(rooms.values())
+				herds = by
 			for h in herds.size():
 				var here: Array = herds[h]
 				var mm := MultiMesh.new()

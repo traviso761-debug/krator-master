@@ -28,6 +28,7 @@ var _x0 := 0.0
 var _z0 := 0.0
 var _step := 4.0
 var _datum_m := -65.0
+var replace_dalab_biohub := true
 
 var stats := {}
 
@@ -80,14 +81,59 @@ func height_at(x: float, z: float) -> float:
 	)
 
 
+static func is_biohub_overlap_lot(L: Dictionary) -> bool:
+	if str(L.get("kit", "")) == "dalab" or str(L.get("key", "")).begins_with("dalab_"):
+		return true
+	var lx := float(L.get("x", 0.0))
+	var lz := float(L.get("z", 0.0))
+	return lx >= 355.0 and lx <= 470.0 and lz >= 43.0 and lz <= 149.0
+
+
 func page_lots() -> Array:
 	var out: Array = []
 	for L_v: Variant in (laid.get("lots", []) as Array):
-		var L: Dictionary = (L_v as Dictionary).duplicate()
+		var L0: Dictionary = L_v
+		if replace_dalab_biohub and is_biohub_overlap_lot(L0):
+			continue
+		var L: Dictionary = L0.duplicate()
 		L["y"] = _datum_m + float(L.get("y", 0.0))
 		if L.has("base"):
 			L["base"] = _datum_m + float(L["base"])
 		out.append(L)
+	return out
+
+
+func page_ways() -> Array:
+	var raw_ways: Array = laid.get("ways", [])
+	if not replace_dalab_biohub:
+		return raw_ways
+	# Clip way segments that pass through the 8-Zone Dalab Bio-Hub slab footprint ([364..465] x [52..140])
+	# so East Bench Avenue terminates flush at the Tiwanaku Toll Trilithon threshold (x = 364.0) without z-fighting.
+	var out: Array = []
+	for w_v: Variant in raw_ways:
+		var w: Dictionary = w_v
+		var pts: Array = w.get("pts", [])
+		var run: Array = []
+		var any_clipped := false
+		for p_v: Variant in pts:
+			var p: Array = p_v
+			var px := float(p[0])
+			var pz := float(p[1])
+			if px > 350.5 and px < 465.2 and pz > 52.0 and pz < 140.0:
+				any_clipped = true
+				if run.size() >= 2:
+					var w_sub := w.duplicate()
+					w_sub["pts"] = run
+					out.append(w_sub)
+				run = []
+			else:
+				run.append(p)
+		if not any_clipped:
+			out.append(w)
+		elif run.size() >= 2:
+			var w_tail := w.duplicate()
+			w_tail["pts"] = run
+			out.append(w_tail)
 	return out
 
 
@@ -108,7 +154,7 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	var h_fn: Callable = ext_height if ext_height.is_valid() else Callable(self, "height_at")
 	var city: KratorMultikitCity = p_city if p_city != null else new_city()
 	var plots := page_lots()
-	var ways: Array = laid.get("ways", [])
+	var ways: Array = page_ways()
 
 	var st := XsLakeTownBuild.build_buildings(parent, plots, city, h_fn, ways)
 	st["ways"] = XsLakeTownBuild.build_ways(parent, ways, h_fn, plots)

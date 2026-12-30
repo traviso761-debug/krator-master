@@ -133,6 +133,11 @@ inlaid in black.
 | "read (books, signs) or observed (statues, machinery, etc)" | 123 notes (110 to look at, 13 to read), standing in 145 places in 15 rooms | `sn_lore.gd` |
 | "non-fourth wall breaking lore ... from the POV of a high ranking member of the state bureaucracy" | one person, whom one gets to know; a test keeps the words of the keyboard out of their mouth | `sn_lore.gd`, `PLAN.md` 6.10 |
 
+## 2d. The owner's notes from walking it
+
+With the dressed characters, on a real card: people who change, open hats, black people, flapping robes, an empty map, a door and a mask one cannot make out. What each was and what was done: `NOTES.md` 8. The checks that would
+have found them: `tests/sanctum_people_test.gd`, `tests/character/seated_skirt_test.gd`, and `--part=doors` and `--part=map` of the walk test.
+
 ## 3. Rubric (`VISUAL-BAR.md` section 7)
 
 The first and third columns are the two critics', of the first and of the second draft. The middle one is what the maker had given the second draft before the
@@ -206,7 +211,7 @@ names, the Long Quiet).
 
 In the order of what they would bring.
 
-1. Walk it on a GPU, with the characters installed. Everything here has been judged from stills of a building whose people move, whose water falls and whose dust drifts.
+1. Its frame rate with everybody dressed, on a GPU. The owner's pictures show 27 frames a second in the Register and 58 in the Throat (before the last changes); where the time goes has not been measured there (`tools/frame_time.gd`).
 2. Worn tracks on the floors from the sim's own walk graph: it knows where people go.
 3. Falling water as a sheet, and rings where something drops into still water.
 4. A second model for what is seen from afar (arches, tags, storeys): the parts have distances, not levels.

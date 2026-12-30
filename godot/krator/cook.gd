@@ -270,12 +270,23 @@ static func log_end() -> PackedStringArray:
 	return out
 
 
+# headless only: the dummy renderer's list of textures takes no lock (krator/kworkers.gd pump()), and kmat.gd's prefetch makes a
+# pack's maps on every core at once ("Initializing already initialized RID", 2026-12-29): the maps are decoded side by side, and
+# made one at a time
+static var _made_mx := Mutex.new()
+
+
 # the same as a texture
 static func texture_file(path: String, role := "albedo") -> ImageTexture:
 	var img := image_file(path, role)
 	if img == null:
 		return null
+	var alone := DisplayServer.get_name() == "headless"
+	if alone:
+		_made_mx.lock()
 	var t := ImageTexture.create_from_image(img)
+	if alone:
+		_made_mx.unlock()
 	upload_throttle(img.get_data_size())
 	return t
 

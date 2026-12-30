@@ -579,7 +579,8 @@ func _ensure_figs() -> void:
 		if Vector2(p3.x, p3.z).distance_to(Vector2(v.x, v.z)) > 140.0:
 			continue
 		var n := int(id.get_slice(".", 1))
-		var body_id := "mpfb_male" if n % 4 != 3 else "mpfb_female"
+		var look: Dictionary = sim.call("_look_of", str(rec["of"])) if str(rec.get("of", "")) != "" else {}      # (as he was)
+		var body_id := str(look["body"]) if not look.is_empty() else ("mpfb_male" if n % 4 != 3 else "mpfb_female")
 		var fig: KCharFigure = KratorSimCrowdScript.create_cached_figure(body_id)
 		if fig == null:
 			continue
@@ -589,7 +590,8 @@ func _ensure_figs() -> void:
 		b.position = p3
 		b.add_child(fig)
 		var enemy := str(rec["side"]) == "enemy"
-		fig.apply(KratorSimCrowdScript.build_cultural_record(9100 + n * 17, fig.kit, "dasri", "dune_raider" if enemy else "peasant"))
+		fig.apply(KratorSimCrowdScript._record_of(look, n, fig.kit) if not look.is_empty()
+			else KratorSimCrowdScript.build_cultural_record(9100 + n * 17, fig.kit, "dasri", "dune_raider" if enemy else "peasant"))
 		fig.set_process(false)
 		b.rotation.y = float(rec["yaw"])
 		if fig.player.has_animation("knock_down"):

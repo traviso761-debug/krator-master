@@ -480,6 +480,69 @@ func travel_to(row: Dictionary) -> int:
 	return march.size()
 
 
+## THE MAP'S ORDERS (M: xsphere/xs_region_map.gd): the party sent to a town by the road, or to a spot. Each returns what to tell
+func _why_not() -> String:
+	if party == null or not spawned:
+		return "There is no party yet"
+	if not fight.is_empty():
+		return "Not while the party is fighting"
+	if not riding.is_empty():
+		return "Not while the party is taking the ferry (G to leave it)"
+	return ""
+
+
+func send_to(row: Dictionary) -> String:
+	var no := _why_not()
+	if no != "":
+		return no
+	travel_to(row)
+	return "To %s, %.0f km by the road" % [str(row["name"]), _march_len() / 1000.0]
+
+
+## to a point of the world: straight there when that is dry land all the way and the road is no shorter way round, else by the
+## road, leaving it at the nearest place to the point. Never onto the water
+const ROUND_K := 2.0
+
+
+func travel_to_point(w: Vector2) -> String:
+	var no := _why_not()
+	if no != "":
+		return no
+	if float(sphere.call("coast_c_at", w.x, w.y)) <= 0.0:
+		return "That is water: the party goes on foot"
+	var lw := leader_world()
+	var from := Vector2(lw.x, lw.z)
+	var by_road := road_to(from, {"pin": w})
+	var road_m := 0.0
+	var p := from
+	for q: Vector2 in by_road:
+		road_m += p.distance_to(q)
+		p = q
+	var straight := from.distance_to(w)
+	if dry_between(from, w) and road_m > straight * ROUND_K:
+		by_road = []
+		var n := maxi(1, int(ceil(straight / WAYPOINT_M)))
+		for i in range(1, n + 1):
+			by_road.append(from.lerp(w, float(i) / float(n)))
+	march = by_road
+	march_to = {"id": "", "name": "the marked place", "pin": w}
+	march_held = false
+	_next_leg()
+	var t := "To the marked place, %.1f km" % (_march_len() / 1000.0)
+	_say(t)
+	return t
+
+
+## dry land all along the straight line between two points
+func dry_between(a: Vector2, b: Vector2) -> bool:
+	var n := maxi(1, int(ceil(a.distance_to(b) / 500.0)))
+	for i in range(1, n + 1):
+		var q := a.lerp(b, float(i) / float(n))
+		if float(sphere.call("coast_c_at", q.x, q.y)) <= 0.0:
+			return false
+	return true
+
+
 ## on along the road after a fight
 func go_on() -> void:
 	march_held = false
@@ -781,7 +844,7 @@ func _world_line() -> void:
 		lines.append("Fighting %s (%d of them)" % [str(fight["label"]), int(fight["n"])])
 	if not mounts.is_empty():
 		var rid := mounts.filter(func(k: KMount) -> bool: return k.is_ridden()).size()
-		lines.append("%d beast%s, %d ridden  (M: mount or dismount)" % [mounts.size(), "" if mounts.size() == 1 else "s", rid])
+		lines.append("%d beast%s, %d ridden  (Shift+M: mount or dismount)" % [mounts.size(), "" if mounts.size() == 1 else "s", rid])
 	if fight.is_empty() and not stable_here().is_empty():
 		lines.append("H: the stable here (hire or buy a horse or a yak)")
 	var ledger: Array = sim.get("ledger")
@@ -1104,6 +1167,8 @@ func handle_input(ev: InputEvent) -> bool:
 			toggle_walk(false)
 			return true
 		KEY_M:
+			if not k.shift_pressed:
+				return false                   # (M is the region map's: krator/region_map.gd)
 			toggle_mount()
 		KEY_H:
 			toggle_stable()
@@ -1426,7 +1491,7 @@ func _not_yet(hook: String) -> Dictionary:
 const MOUNT_LABOUR := 0.15                 # STAND-IN for travel.labour.mount: the rider's labour (half a walk's)
 const STABLE_KINDS := ["city", "town", "fort", "arcology"]
 const MOUNT_SPECIES := ["horse", "yak"]
-const MOUNT_REACH_M := 8.0                 # a beast this near is mounted (M); farther, she is told to come to it
+const MOUNT_REACH_M := 8.0                 # a beast this near is mounted (Shift+M); farther, she is told to come to it
 ## items.mounts: a beast's price (STAND-INS, the Sim master's: a horse a dear thing, a yak less)
 static var MOUNT_PRICE: Dictionary = KGamePace.read("items.mounts", {
 	"horse": {"units": 6000.0, "dagod_tokens": 3}, "yak": {"units": 4000.0, "dagod_tokens": 2}})
@@ -1622,7 +1687,7 @@ func fetch_stabled() -> int:
 	return n
 
 
-## M: each of `who` (the selected, else the leader) up into the saddle of a near beast (her own first, else one no one
+## Shift+M: each of `who` (the selected, else the leader) up into the saddle of a near beast (her own first, else one no one
 ## rides), or down from the one she rides. -> how many changed
 func toggle_mount(who: Array = []) -> int:
 	if party == null:

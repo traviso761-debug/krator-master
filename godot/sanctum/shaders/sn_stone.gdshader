@@ -21,7 +21,16 @@ uniform vec3 mean_c = vec3(0.5);
 uniform float turn_k = 0.0;             // stones without courses: a second sample, turned and larger, mixed in by patches
 uniform float under = 1.0;              // how much of the open sky's light comes here: a gallery's floor has a ceiling over it, and was blue
 uniform bool blocks = false;            // the marble ashlar, its blocks shuffled and turned (sn_laid.gdshaderinc)
+uniform bool loose = false;             // a scan with marks one knows again (a flake in plaster, a scar in lacquer): laid by patches, each from another place of it, so that none of them stands on a wall a second time, a tile farther on
 #include "sn_laid.gdshaderinc"
+
+float lh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float lv(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(lh(i), lh(i + vec2(1.0, 0.0)), f.x), mix(lh(i + vec2(0.0, 1.0)), lh(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 
 void fragment() {
 	vec2 uv = UV / tile;
@@ -40,6 +49,20 @@ void fragment() {
 		n = textureGrad(nrm, at, gx, gy).rgb;
 		n.xy = 0.5 + (n.xy - 0.5) * turned;
 		r = mix(textureGrad(rgh, at, gx, gy).r, 0.9, joint);
+	} else if (loose) {
+		// eight places of the scan, one after another as a slow noise rises and falls: from each to the next they are laid over one another
+		vec2 gx = dFdx(uv);
+		vec2 gy = dFdy(uv);
+		float w = (0.65 * lv(uv * 0.62 + 3.7) + 0.35 * lv(uv * 1.37 + 11.3)) * 9.0;
+		float i = floor(w);
+		vec2 o1 = vec2(lh(vec2(i, 1.7)), lh(vec2(i, 9.2)));
+		vec2 o2 = vec2(lh(vec2(i + 1.0, 1.7)), lh(vec2(i + 1.0, 9.2)));
+		vec3 a1 = textureGrad(alb, uv + o1, gx, gy).rgb;
+		vec3 a2 = textureGrad(alb, uv + o2, gx, gy).rgb;
+		float m = smoothstep(0.25, 0.75, w - i + 0.6 * dot(a2 - a1, vec3(0.333)));
+		a = mix(a1, a2, m);
+		n = mix(textureGrad(nrm, uv + o1, gx, gy).rgb, textureGrad(nrm, uv + o2, gx, gy).rgb, m);
+		r = mix(textureGrad(rgh, uv + o1, gx, gy).r, textureGrad(rgh, uv + o2, gx, gy).r, m);
 	} else {
 		a = texture(alb, uv).rgb;
 		n = texture(nrm, uv).rgb;

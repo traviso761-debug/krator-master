@@ -391,6 +391,77 @@ func tracer(a: Vector3, b: Vector3, c: Color) -> void:
 	_flashes.append({"node": mi, "t": 0.0, "life": maxf(0.06, L / 260.0), "kind": "tracer", "a": a, "b": b, "seg": seg})
 
 
+## a gun's flash at its mouth, from Binbun's Muzzle Flash VFX (CC0, vendored at res://addons/binbun_vfx, LICENSES.md):
+## a family by the weapon (MUZZLE: the pack's folder, a scale, and whether a supporter flare goes with it); one of its
+## six variants each shot. `dir` is the way the round goes. Gives the flash's node, or null when the "muzzle" switch is
+## off. Only MUZZLE_LIGHTS flashes at once light their surroundings (the light is most of a flash's cost).
+const MUZZLE_ROOT := "res://addons/binbun_vfx/muzzle_flash/effects/"
+const MUZZLE := {
+	"pistol": ["short_flash", 0.45, false], "rifle": ["muzzle_flash", 0.6, false], "flintlock": ["big_flash", 0.75, true],
+	"cannon": ["big_flash", 1.7, true], "launcher": ["wide_flash", 1.0, false],
+}
+const MUZZLE_LIGHTS := 4
+const MUZZLE_FLARES := ["res://addons/binbun_vfx/flare/flare_01.png", "res://addons/binbun_vfx/flare/flare_02.png",
+	"res://addons/binbun_vfx/flare/flare_03.png", "res://addons/binbun_vfx/flare/flare_04.png"]
+static var _muzzle_scenes := {}   # path -> PackedScene
+var _muzzle_n := 0
+
+
+## the family a weapon's flash is drawn from (a weapon not listed fires a rifle's)
+static func muzzle_family(weapon_id: String) -> String:
+	for k: String in MUZZLE:
+		if weapon_id.contains(k):
+			return k
+	return "rifle"
+
+
+func muzzle(at: Vector3, dir: Vector3, family := "rifle", variant := -1) -> Node3D:
+	if not KFxSwitch.on("muzzle") or dir.length_squared() < 1e-8:
+		return null
+	var row: Array = MUZZLE.get(family, MUZZLE["rifle"])
+	_muzzle_n += 1
+	var v := (variant if variant >= 0 else _muzzle_n) % 6 + 1
+	var path := "%s%s/%s_%02d.tscn" % [MUZZLE_ROOT, row[0], row[0], v]
+	if not _muzzle_scenes.has(path):
+		_muzzle_scenes[path] = load(path) if ResourceLoader.exists(path) else null
+	var ps: PackedScene = _muzzle_scenes[path]
+	if ps == null:
+		return null
+	var n := ps.instantiate() as Node3D
+	n.set("one_shot", true)       # (the pack's controller loops its flash unless it is told it is one shot)
+	var lit := 0
+	for f: Dictionary in _flashes:
+		if String(f["kind"]) == "muzzle" and bool(f["lit"]):
+			lit += 1
+	n.set("light_enable", lit < MUZZLE_LIGHTS)
+	add_child(n)
+	# the pack's flash points along its +X
+	var d := dir.normalized()
+	var up := Vector3.UP if absf(d.dot(Vector3.UP)) < 0.98 else Vector3.FORWARD
+	var y := (up - d * up.dot(d)).normalized()
+	n.global_transform = Transform3D(Basis(d, y, d.cross(y)).scaled(Vector3.ONE * float(row[1])), at)
+	var flare: MeshInstance3D = null
+	if bool(row[2]):
+		flare = MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * 2.4 * float(row[1])
+		flare.mesh = q
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.no_depth_test = false
+		m.albedo_texture = load(MUZZLE_FLARES[v % MUZZLE_FLARES.size()])
+		m.albedo_color = Color(1.0, 0.78, 0.45)
+		flare.material_override = m
+		flare.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(flare)
+		flare.global_position = at + d * 0.25 * float(row[1])
+	_flashes.append({"node": n, "t": 0.0, "life": 0.35, "kind": "muzzle", "lit": lit < MUZZLE_LIGHTS, "flare": flare})
+	return n
+
+
 ## where a round strikes: a spray of sparks
 func spark(at: Vector3, c: Color) -> void:
 	var p := puff({"kind": 2, "c": [Color(1, 1, 1), c, c.darkened(0.5)], "amount": 18, "life": 0.35, "speed": 4.0, "up": -6.0, "size": Vector2(0.04, 0.04),
@@ -604,7 +675,13 @@ func _step_flashes(dt: float) -> void:
 				var tip := fa.lerp(fb, clampf(float(f["t"]) / 0.12, 0.0, 1.0))
 				_span(f["line"] as MeshInstance3D, fa, tip)
 				(f["claw"] as Node3D).global_position = tip
+			"muzzle":
+				var fm = f["flare"]
+				if fm != null and is_instance_valid(fm):
+					((fm as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = clampf(1.0 - u * 2.5, 0.0, 1.0)
 		if u >= 1.0:
+			if String(f["kind"]) == "muzzle" and f["flare"] != null and is_instance_valid(f["flare"]):
+				(f["flare"] as Node3D).queue_free()
 			n.queue_free()
 			_flashes.remove_at(i)
 

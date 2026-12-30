@@ -403,7 +403,7 @@ static func _kept(kind: String, args: Array, make: Callable) -> ArrayMesh:
 	if not KBuildCache.enabled():
 		return make.callv(args)
 	var id := "mtn_%s_%s" % [kind, var_to_bytes(args).hex_encode().md5_text().left(16)]
-	var k := KBuildCache.key([id])
+	var k := KBuildCache.key([id], ["res://catch_twins_bowl/sw_mountain_relief.gd"])
 	var got := KBuildCache.load_entry(id, k) as ArrayMesh
 	if got != null:
 		return got

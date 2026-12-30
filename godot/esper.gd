@@ -848,6 +848,16 @@ var _drag_moved := 0.0            # how far it has moved, pixels (a left press t
 ## the mouse on the view, as Skywatch's host has it: a drag begins with a press on the view (not on a panel: that press
 ## goes to the panel and never gets here), and is followed in _input from then on, where a panel under the cursor
 ## cannot take the motion. Left or right drag looks; middle drag pans; the wheel moves the eye in and out.
+## the town's whole ground on M (krator/region_map.gd finds this; null on another kind of ground: the minimap at full size)
+var _town_map_src: RefCounted = null
+
+
+func region_map_source() -> RefCounted:
+	if _town_map_src == null and ground != null:
+		_town_map_src = (load("res://krator/region_map_ground.gd") as GDScript).call("of_town", self)
+	return _town_map_src
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton:
 		var mb := ev as InputEventMouseButton

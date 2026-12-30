@@ -7,13 +7,15 @@ extends SceneTree
 ## "along"; "top": only so many metres of it from above, the hand's rail of a fretted one), "plate": [x0, y, z0, x1, z1], a place on a floor, "view": a prospect; with none of the others it has no outline, and its
 ## diamond stands at the "mark". Run it after a room has been rebuilt; --part=things in tests/sanctum_walk_test.gd says when that is due.
 ##   python3 tools/harness.py lock --lane auto --stall 5 -- godot --headless --path godot --script res://sanctum/tools/outline_boxes.gd -- --no-gi [--of=gate,roof] [--dump=<dir>]
-## Another building of the same zones and kit: --scene=res://<it>.tscn; its host sets Things.data, the file that is written.
+## Another building of the same zones and kit: --scene=res://<it>.tscn; its host sets Things.data, the file that is written. --whole=<metres>: where an
+## arm's reach finds nothing, the one part, statue or piece of furniture that stands at the very place, though it be as long as that (a column, a boat).
 const Things := preload("res://sanctum/sn_things.gd")
 var host: Node = null
 var n := 0
 var only: PackedStringArray = []
 var dump := ""
 var scene := "res://sanctum.tscn"
+var big_to := 0.0
 
 
 func _initialize() -> void:
@@ -24,6 +26,8 @@ func _initialize() -> void:
 			dump = a.get_slice("=", 1)
 		elif a.begins_with("--scene="):
 			scene = a.get_slice("=", 1)
+		elif a.begins_with("--whole="):
+			big_to = float(a.get_slice("=", 1))
 	Things.keep = true
 	host = (load(scene) as PackedScene).instantiate()
 	root.add_child(host)
@@ -33,17 +37,19 @@ func _process(_dt: float) -> bool:
 	n += 1
 	if n < 4:
 		return false
-	var all := {}
-	if FileAccess.file_exists(Things.data):
-		all = JSON.parse_string(FileAccess.get_file_as_string(Things.data))
+	var fresh := {}
 	var zones: Dictionary = host.get("zones")
 	for id: String in zones:
 		if not only.is_empty() and not id in only:
 			continue
 		var t0 := Time.get_ticks_msec()
 		var got := _zone(zones[id])
-		all[id] = got
+		fresh[id] = got
 		print("== %s: %d things in %d ms" % [id, got.size(), Time.get_ticks_msec() - t0])
+	var all := {}      # (read only now: another run may have written its own rooms meanwhile)
+	if FileAccess.file_exists(Things.data):
+		all = JSON.parse_string(FileAccess.get_file_as_string(Things.data))
+	all.merge(fresh, true)
 	var f := FileAccess.open(Things.data, FileAccess.WRITE)
 	var ks := all.keys()
 	ks.erase("-")
@@ -90,44 +96,50 @@ func _zone(z: Node3D) -> Dictionary:
 	var near: Array = []
 	for ui in uses.size():
 		near.append([])
-	var bufs: Dictionary = k.get("bufs")
+	var kits: Array = z.get("kept_all") if z.get("kept_all") is Array else [k]      # (a zone may be drawn with several: a storey of its own)
 	var T: Array = []                      # PackedVector3Array of corners, three a triangle
 	var V := PackedVector3Array()
-	for key: String in bufs:
-		if Things._air(key):
-			continue
-		var v: PackedVector3Array = bufs[key].v
-		var ix: PackedInt32Array = bufs[key].i
-		for j in range(0, ix.size(), 3):
-			var l: Variant = cells.get(Vector3i(v[ix[j]].floor()))
-			if l == null:
+	for kit: RefCounted in kits:
+		var bufs: Dictionary = kit.get("bufs")
+		for key: String in bufs:
+			if Things._air(key):
 				continue
-			for ui: int in l:
-				(near[ui] as Array).append(V.size())
-			V.append(v[ix[j]])
-			V.append(v[ix[j + 1]])
-			V.append(v[ix[j + 2]])
+			var v: PackedVector3Array = bufs[key].v
+			var ix: PackedInt32Array = bufs[key].i
+			for j in range(0, ix.size(), 3):
+				var l: Variant = cells.get(Vector3i(v[ix[j]].floor()))
+				if l == null:
+					continue
+				for ui: int in l:
+					(near[ui] as Array).append(V.size())
+				V.append(v[ix[j]])
+				V.append(v[ix[j + 1]])
+				V.append(v[ix[j + 2]])
 	T.append(V)
 	var own: Array = []                    # the things that are things already
-	var parts: Dictionary = k.get("parts")
-	var puts: Dictionary = k.get("puts")
-	for nm: String in puts:
-		var pb := Things.part_box(parts[nm])
-		for t: Transform3D in puts[nm]:
-			own.append([t * pb, "part " + nm, t, parts[nm]])
-	var whole := {}                        # (a piece of the catalogue is a mesh a stuff, and one thing to whoever looks for it)
+	for kit: RefCounted in kits:
+		var parts: Dictionary = kit.get("parts")
+		var puts: Dictionary = kit.get("puts")
+		for nm: String in puts:
+			var pb := Things.part_box(parts[nm])
+			for t: Transform3D in puts[nm]:
+				own.append([t * pb, "part " + nm, t, parts[nm]])
+	var pieces := {}                        # (a piece of the catalogue is a mesh a stuff, and one thing to whoever looks for it)
 	for s: Array in Things.standing(z):
 		var o: Array = [s[0], str(s[2])]
 		if s[1] is Array:
 			var at := "%s %s" % [s[2], ((s[1] as Array)[1] as Transform3D).origin.snappedf(0.001)]
-			if whole.has(at):
-				whole[at][0] = (whole[at][0] as AABB).merge(s[0])
+			if pieces.has(at):
+				pieces[at][0] = (pieces[at][0] as AABB).merge(s[0])
 				continue
-			whole[at] = o
+			pieces[at] = o
 		own.append(o)
 	for ui in uses.size():
 		var u: Dictionary = uses[ui]
 		var id := Things.id_of(u)
+		if u.get("bare", false):      # (a floor, a wall, the light: marked where it is, and that is all)
+			print("   %s: left bare" % id)
+			continue
 		if u.get("view", false) and not ["box", "boxes", "like", "plate", "seek"].any(func(s: String) -> bool: return u.has(s)):
 			print("   %s: a view; %s" % [id, _about({"p": u.get("toward", u["p"])}, own, 7)])
 			continue
@@ -137,9 +149,31 @@ func _zone(z: Node3D) -> Dictionary:
 			continue
 		out[id] = res[0]
 		print("   %s: %s" % [id, res[1]])
+		if not Things.more(z, id).is_valid() and not _something(res[0], V, near[ui], own):      # (a box that was given by hand, and beside the thing)
+			print("   -- %s: NOTHING IN IT %s; %s" % [id, str(res[0]).left(150), _about({"p": Things.box((res[0] as Array)[0]).get_center()}, own, 7)])
 		if dump != "":
 			_dump(z, id, u, V, near[ui], own, res[0])
 	return out
+
+
+## is there a triangle, a part or anything else in one of these boxes (sn_things.gd cut() and shapes(), in short)
+static func _something(boxes: Array, V: PackedVector3Array, near: Array, own: Array) -> bool:
+	for q: Array in boxes:
+		if q.size() > 6:
+			return true
+		var b := Things.box(q)
+		for t: int in near:
+			if b.has_point(V[t]) and b.has_point(V[t + 1]) and b.has_point(V[t + 2]):
+				return true
+		for o: Array in own:
+			if b.encloses(o[0]):
+				return true
+			if o.size() > 3 and (o[0] as AABB).has_point(b.get_center()):
+				var c := Things.Cut.new()
+				Things._cut_part(o[3], o[2], b, c)
+				if not c.v.is_empty():
+					return true
+	return false
 
 
 ## (what stands nearest, by name, for writing the hint)
@@ -240,6 +274,15 @@ func _one(u: Dictionary, V: PackedVector3Array, near: Array, own: Array) -> Arra
 			sd = d
 			seed = pc
 	if seed == null or sd > r + 0.6:
+		var big: Piece = null
+		for pc: Piece in ps:
+			var s := pc.b.size
+			if pc.what == "" or pc.what.begins_with("Plants") or maxf(s.x, maxf(s.y, s.z)) > big_to or s[s.min_axis_index()] < 0.03 and s.y < 0.5 or _far(pc.b, p) > 0.7:
+				continue
+			if big == null or _far(pc.b, p) + 0.02 * s.length() < _far(big.b, p) + 0.02 * big.b.size.length():
+				big = pc
+		if big != null:
+			return [[_nums(big.b)], "%.2f x %.2f x %.2f, whole: %s" % [big.b.size.x, big.b.size.y, big.b.size.z, big.what]]
 		return [[], ""]
 	var got: Array = [seed]
 	if not u.get("only", false):
@@ -273,6 +316,8 @@ func _one(u: Dictionary, V: PackedVector3Array, near: Array, own: Array) -> Arra
 		for pc: Piece in sorted:
 			if not bs.any(func(b: AABB) -> bool: return b.grow(0.002).encloses(pc.b)):
 				bs.append(pc.b)
+		if bs.size() > 40 and big_to > 0.0:      # (a hundred small things in a frame: the frame, and whatever else is in it)
+			bs = [whole]
 	var tris := 0
 	var names := {}
 	for pc: Piece in got:

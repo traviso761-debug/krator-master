@@ -6,6 +6,8 @@ extends RefCounted
 ##   nothing    no face in that direction, and no glass either: a slit, a corner nobody closed. It is told by what stands at its rim
 ##   inside     one stands in a drawn thing: a pier, a cistern, a statue's base that nobody made solid
 ##   through    ... or in a low one, a bench or a desk, up to the waist: stands()
+##   held       and the other way about: one is stopped, and nothing is drawn there. A wall's box straight across its own reveal: held()
+##   across     ... or goes from one place to the next through something upright: a wall that was drawn over a doorway: across()
 ## and of the light: which lamps shine into a room through its wall: shines()
 ## and of the things themselves: which of them nobody can see at all, from anywhere: unseen()
 ## No picture shows the first (it reads as a slightly odd version of the thing), and a picture shows the second only from where one thought of
@@ -37,12 +39,14 @@ var rays := 0
 var _g := {}                # id -> {tm, gl, f, end, who, two}
 var _ids: Array = []
 var _eyes := PackedVector3Array()
+var _ways := PackedVector3Array()
 var _each := 0
 var _salt := 0
 var _holes := true
 var _lo := 0.3
 var _hi := 1.6
 var _lamps: Array = []
+var _to := PackedVector3Array()
 var _got: Array = []
 var _sees := {}
 var _from := {}             # place -> [its eyes, {a cube of three metres: the eyes in it}]
@@ -185,10 +189,31 @@ func stands(ids: Array, feet: PackedVector3Array, lo := 0.3, hi := 1.6) -> Array
 	return _ask(_down, ids, feet)
 
 
+## WHAT STOPS ONE AND IS NOT DRAWN. feet: where a body on its way was stopped; ways: which way it was going, for each. Something must be drawn within `slack` of
+## its skin there, before it or to a side, at some height between its feet and the top of its head; glass will do. r, tall: the body.
+## {what: held, p and eye (the feet), d (the way it went), who: -1, wide (how far off its skin the nearest drawn thing is, 3 m at the most)}
+func held(ids: Array, feet: PackedVector3Array, ways: PackedVector3Array, slack := 0.3, r := 0.36, tall := 1.74) -> Array:
+	_ways = ways
+	_least = r
+	_lo = r + slack
+	_hi = tall
+	rays += feet.size() * 126
+	return _ask(_felt, ids, feet)
+
+
+## whoever goes from one place (`from`) to the one beside it (`to`, the same index) goes through something drawn: a line from the one to the other at the height
+## of a knee, a belt and a chin meets a face. stands() looks down and cannot see this: a wall is a line from above, and a wall of another part of the house that was
+## drawn over a door has no body to stop anybody. What moves, and what is drawn from both sides (a curtain, a hanging), is let by. {what: across, p, eye, who}
+func across(ids: Array, from: PackedVector3Array, to: PackedVector3Array) -> Array:
+	_to = to
+	rays += from.size() * 3
+	return _ask(_over, ids, from)
+
+
 ## LIGHT THAT COMES THROUGH A WALL. A lamp without a shadow lights whatever is in its reach, the room next door too, and there a wall stands in a
 ## warm light that nobody can explain. Looks round from `eyes` as look() does, and asks of every face it meets what each lamp gives it, by the engine's
 ## own rule, and whether something stands between the two. lamps: [{p, r (its reach), att, e (how strong), and of a spot d (which way), ang
-## (radians), edge}]. Returns for each lamp {free, lost (the light that came straight and the light that came through something, over all the faces
+## (radians), edge; by: another of these, that holds only what this lamp's shadow knows}]. Returns for each lamp {free, lost (the light that came straight and the light that came through something, over all the faces
 ## asked), n (how many it reached through something), most, p, eye (where that is worst)}: a lamp that has next to no `free` here belongs to
 ## another room
 func shines(ids: Array, eyes: PackedVector3Array, each: int, lamps: Array, salt := 0) -> Array:
@@ -252,6 +277,33 @@ func unseen(eyes: Dictionary, sees: Dictionary, least := 0.02) -> Array:
 				things.append_array(q)
 	things.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["size"]) > float(y["size"]))
 	return things
+
+
+## what `unseen` gave, gathered by the piece it belongs to: the pieces of which nothing, or nearly nothing, can be seen from anywhere. Somebody made each of them, and it stands in
+## a wall, in the rock or behind a cloth. [{id, name, p, size, n (its faces), of (in how many places)}], the largest first. (What is laid straight into a room's own mesh has no name.)
+func whole(got: Array, share := 0.9) -> Array:
+	var all := {}
+	for id: String in _g:
+		var g: Dictionary = _g[id]
+		for run in (g["end"] as PackedInt32Array).size():
+			var nm: Array = names[(g["who"] as PackedInt32Array)[run]]
+			if not nm[2] and not str(nm[0]).begins_with("M_"):
+				var k := "%s/%s" % [id, nm[0]]
+				all[k] = int(all.get(k, 0)) + int((g["one"] as PackedInt32Array)[run])
+	var gone := {}
+	for q: Dictionary in got:
+		var k := "%s/%s" % [q["id"], names[q["who"]][0]]
+		if not all.has(k):
+			continue
+		if not gone.has(k):
+			gone[k] = {"id": q["id"], "name": names[q["who"]][0], "n": 0, "of": q["of"], "p": q["p"], "size": q["size"]}
+		gone[k]["n"] += int(q["n"])
+	var out: Array = []
+	for k: String in gone:
+		if int(gone[k]["n"]) >= share * int(all[k]):
+			out.append(gone[k])
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["size"]) > float(y["size"]))
+	return out
 
 
 ## one surface of one piece, taken apart into what hangs together
@@ -450,6 +502,8 @@ func _lit(i: int) -> void:
 				if there.is_empty() or float(there[0]) > v.length() - SHADE:
 					o[0] += k
 					continue
+				if l.has("by") and (l["by"] as RefCounted).stops(p + n * 0.02, v):      # (its shadow knows of what stands there)
+					continue
 				o[1] += k
 				o[2] += 1
 				if k > float(o[3]):
@@ -463,6 +517,19 @@ func _lit(i: int) -> void:
 	_lock.lock()
 	_got[i] = out
 	_lock.unlock()
+
+
+## whether something that was added here stands between p and p + v
+func stops(p: Vector3, v: Vector3) -> bool:
+	var d := v.normalized()
+	for id: String in _g:
+		var tm: TriangleMesh = _g[id]["tm"]
+		if tm == null:
+			continue
+		var hit := tm.intersect_ray(p, d)
+		if not hit.is_empty() and ((hit["position"] as Vector3) - p).dot(d) < v.length() - 0.05:
+			return true
+	return false
 
 
 func _ask(what: Callable, ids: Array, eyes: PackedVector3Array) -> Array:
@@ -498,6 +565,62 @@ func _down(i: int) -> void:
 	_lock.lock()
 	_got[i] = out
 	_lock.unlock()
+
+
+## nine ways over the half circle before it, at fourteen heights: each a little aside of the one below and over the one beside. Where none of them meets
+## anything it looks again, every two degrees and every six centimetres: a rod as thick as a finger is something one sees
+func _felt(i: int) -> void:
+	var out: Array = []
+	for e in range(i * CHUNK, mini((i + 1) * CHUNK, _eyes.size())):
+		var best := 3.0 + _least
+		for j in 126:
+			var a := float(j % 9)
+			var h := float(j / 9)
+			var way := _ways[e].rotated(Vector3.UP, deg_to_rad(-90.0 + 20.0 * a + 20.0 * h / 14.0))
+			best = _near(_eyes[e] + Vector3(0, _hi * (h + 0.3 + a / 9.0) / 15.0, 0), way, best)
+			if best < _lo:
+				break
+		if best >= _lo:
+			for j in 91 * 29:
+				best = _near(_eyes[e] + Vector3(0, _hi * (float(j / 91) + 0.5) / 29.0, 0), _ways[e].rotated(Vector3.UP, deg_to_rad(-90.0 + 2.0 * (j % 91))), best)
+				if best < _lo:
+					break
+		if best >= _lo:
+			out.append({"what": "held", "p": _eyes[e], "eye": _eyes[e], "d": _ways[e], "who": -1, "wide": best - _least})
+	_lock.lock()
+	_got[i] = out
+	_lock.unlock()
+
+
+func _over(i: int) -> void:
+	var out: Array = []
+	for e in range(i * CHUNK, mini((i + 1) * CHUNK, _eyes.size())):
+		for h: float in [0.5, 0.95, 1.45]:
+			var p := _eyes[e] + Vector3(0, h, 0)
+			var v := _to[e] - _eyes[e]
+			var long := v.length()
+			var hit := _first(p, v / long)
+			if hit.is_empty() or float(hit[0]) > long:
+				continue
+			var run := _run(hit[1], hit[2])
+			var nm: int = (_g[hit[1]]["who"] as PackedInt32Array)[run]
+			if not names[nm][2] and (_g[hit[1]]["two"] as PackedByteArray)[run] != 1:
+				out.append({"what": "across", "p": p + v / long * float(hit[0]), "eye": _eyes[e], "d": v / long, "who": nm, "wide": 0.0})
+				break
+	_lock.lock()
+	_got[i] = out
+	_lock.unlock()
+
+
+## how far it is to the first drawn thing, glass and all: `far` where there is none nearer
+func _near(from: Vector3, d: Vector3, far: float) -> float:
+	for id: String in _ids:
+		for k: String in ["tm", "gl"]:
+			if _g[id][k] != null:
+				var hit: Dictionary = (_g[id][k] as TriangleMesh).intersect_ray(from, d)
+				if not hit.is_empty():
+					far = minf(far, ((hit["position"] as Vector3) - from).dot(d))
+	return far
 
 
 ## the first face on the way: [how far, in which place, its index], or []

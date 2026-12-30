@@ -32,7 +32,7 @@ const FIRST := ["use", "store", "take", "talk", "read", "look"]
 const VIEW_M := 95.0                   # a whole wall, a mirror of the choir: as far off as one looks at it from
 const GLIM := 0.10                     # the light in what is open, at an exposure of one
 const LEAVE_M := 2.6                   # from an open drawer it shuts itself
-const SHAPE := ["plate", "mark", "r", "max", "only", "seek", "box", "boxes", "flat", "like", "along", "top", "lift"]      # how tools/outline_boxes.gd finds a thing
+const SHAPE := ["plate", "mark", "r", "max", "only", "seek", "box", "boxes", "flat", "like", "along", "top", "lift", "bare"]      # how tools/outline_boxes.gd finds a thing
 
 var words: GDScript = Lore             # WHO, of(zone) -> notes, hint(zone, prompt, at) -> options
 var wares: GDScript = Goods            # PRE, ITEMS, BROUGHT, STORES, register(mats), furnish(zone), open_up(zones, wood), lay(zone, item, n, at, yaw, sub, up)
@@ -62,12 +62,15 @@ static func furnish(z: Node3D, p_words: GDScript = Lore, p_wares: GDScript = Goo
 	var zid := str(z.get("id"))
 	for q: Dictionary in (p_words.call("of", zid) as Array):
 		var o := {"kind": q["kind"], "id": q["id"], "name": q["name"], "reach": float(q.get("reach", 3.0)), "sub": str(q.get("sub", "")), "note": q}
-		for s: String in ["wide", "until", "view", "toward"] + SHAPE:
+		for s: String in ["wide", "until", "view", "toward", "first"] + SHAPE:
 			if q.has(s):
 				o[s] = q[s]
-		if q.has("till"):      # (a note that is true only until something has happened)
-			var flag: String = q["till"]
-			o["until"] = func() -> bool: return bool((z.get("host") as Node).call("has", flag))
+		if q.has("till") or q.has("after"):      # (a note that is true only until something has happened, or one of several; or only from then on; or between the two)
+			var till: Array = [] if not q.has("till") else (q["till"] if q["till"] is Array else [q["till"]])
+			var since: String = q.get("after", "")
+			o["until"] = func() -> bool:
+				var h: Node = z.get("host")
+				return till.any(func(f: String) -> bool: return bool(h.call("has", f))) or since != "" and not bool(h.call("has", since))
 		z.call("use", q["p"], str(q["say"]), func(_c: Dictionary) -> bool:
 			((z.get("host") as Node).get("touch") as Node).call("tell", q)
 			return true, o)
@@ -118,6 +121,7 @@ func setup(p_host: Node) -> void:
 	wares.call("open_up", host.get("zones"), wood)
 	_stores()
 	hl = KHighlight.new()
+	hl.top_level = true      # (what it draws is laid out in the world, wherever the host itself stands)
 	add_child(hl)
 	hl.call("family", "robe", load("res://sanctum/shaders/sn_hl_fill.gdshader"), load("res://sanctum/shaders/sn_hl_line.gdshader"))
 	hl.set("gain", func() -> float: return 1.0 / maxf(float(((host.get("sky") as Node).get("env") as Environment).tonemap_exposure), 0.01))
@@ -239,7 +243,7 @@ func step(dt: float, ctx: Dictionary, walking: bool, hud: CanvasLayer) -> void:
 	_flash = maxf(0.0, _flash - dt)
 	var what: String = forced if forced != "" else (KHighlight.asked() if _flash <= 0.0 else _flash_what)
 	hl.set("focus", str(best.get("hl", "")))
-	hl.call("step", dt, ctx.merged({"eye": (host.get("cam") as Node3D).global_position}), what)
+	hl.call("step", dt, ctx.merged({"eye": (host.get("cam") as Node3D).global_position}, true), what)
 	if not _ahead.is_empty():
 		if not bool(hl.call("prepare", _ahead)):
 			_ahead = []
@@ -326,6 +330,8 @@ func offers(c: Dictionary) -> Array:
 			var p := z.transform * (u["p"] as Vector3)
 			if absf(p.y - v.y) > 3.0:
 				continue
+			if u.has("front") and (z.transform.basis * (u["front"] as Vector3)).dot(eye - p) < -0.05:      # (a leaf has two sides and a word for each: open, one sees both of them)
+				continue
 			var f := KInteract.facing(c, p)
 			var off := INF
 			for b in _parts(z, u):
@@ -337,10 +343,11 @@ func offers(c: Dictionary) -> Array:
 			if u.has("toward") and off > PROSPECT:
 				continue
 			var kind := Things.kind_of(u)
-			# what one looks straight at goes before what only lies nearer, and of two of them the smaller: the cup, and not the bench it stands on
+			# what one looks straight at goes before what only lies nearer, and of two of them the smaller: the cup, and not the bench it stands on.
+			# (`first`: by so many metres a use goes before what stands about it: one needle among forty, the only way out of a trap)
 			var gaze := clampf(1.0 - off / 0.12, 0.0, 1.0)
 			var small := clampf(1.0 - box_of(z, u).size.length() / 3.0, 0.0, 1.0)
-			out.append(KInteract.cand(kind, KInteract.score(f.x, f.y, 1.15, float(BIAS.get(kind, 0.0))) + 0.7 * off - (0.5 + 1.1 * small) * gaze, str(u["prompt"]), str(u["sub"]), u["act"], {"u": u, "hl": hl_id(z, u)}))
+			out.append(KInteract.cand(kind, KInteract.score(f.x, f.y, 1.15, float(BIAS.get(kind, 0.0)) - float(u.get("first", 0.0))) + 0.7 * off - (0.5 + 1.1 * small) * gaze, str(u["prompt"]), str(u["sub"]), u["act"], {"u": u, "hl": hl_id(z, u)}))
 	var folk: Node = host.get("folk")
 	if folk != null and out.is_empty():
 		var who: Dictionary = folk.call("facing", eye, c["ray_dir"])
@@ -349,6 +356,16 @@ func offers(c: Dictionary) -> Array:
 				host.call("_speak", who)
 				return true, {"hl": "folk/" + str(who["id"])}))
 	return out
+
+
+## A host may stand somewhere in a larger world (the citadel does): its feet, its zones and all that is reckoned here are then in its own metres, and only the engine's rays and
+## what is drawn are in the world's. From the one to the other, and back; for a host that stands at the world's zero they are the same
+func _out(p: Vector3) -> Vector3:
+	return host.call("there", p) if host.has_method("there") else p
+
+
+func _in(p: Vector3) -> Vector3:
+	return host.call("here", p) if host.has_method("here") else p
 
 
 ## (a host that has no such question to ask of its walls sees everything within reach)
@@ -407,7 +424,7 @@ func _record(z: Node3D, u: Dictionary) -> Dictionary:
 	elif shapes == null:
 		var l: Array = u.get("lift", [0.0, 0.0, 0.0])      # (a pane that lies deep in its reveal: the line would run behind the jambs)
 		shapes = func() -> Array: return Things.shapes(z, Things.id_of(u), Vector3(l[0], l[1], l[2]))
-	return {"id": id, "kind": kind, "at": box_of(z, u).get_center(), "name": str(u.get("name", u["prompt"])), "far": TAKE_M if kind == "take" else (VIEW_M if u.get("view", false) else 48.0), "shapes": shapes}
+	return {"id": id, "kind": kind, "at": _out(box_of(z, u).get_center()), "name": str(u.get("name", u["prompt"])), "far": TAKE_M if kind == "take" else (VIEW_M if u.get("view", false) else 48.0), "shapes": shapes}
 
 
 func _records(z: Node3D) -> Array:
@@ -424,7 +441,7 @@ func _records(z: Node3D) -> Array:
 		if u.has("part") and u.get("root") is Node3D and is_same((u.get("shapes", []) as Array)[0], u["part"]) and not cases.has(u["root"]):
 			cases[u["root"]] = true
 			var root: Node3D = u["root"]
-			out.append({"id": "%s.%s" % [z.get("id"), str(u["id"]).get_slice(".", 0)], "kind": "store", "at": box_of(z, u).get_center(), "name": "", "far": 48.0,
+			out.append({"id": "%s.%s" % [z.get("id"), str(u["id"]).get_slice(".", 0)], "kind": "store", "at": _out(box_of(z, u).get_center()), "name": "", "far": 48.0,
 				"shapes": func() -> Array: return root.get_children().filter(func(c: Node) -> bool: return c is GeometryInstance3D)})
 	return out
 
@@ -438,7 +455,7 @@ func _things(_c: Dictionary) -> Array:
 	return out
 
 
-## whoever is near enough to be spoken to in a step or two: the same robe, posed as it is posed
+## whoever is near enough to be spoken to in a step or two: the same robe, posed as it is posed, or the dressed body itself
 func _people(c: Dictionary) -> Array:
 	var out: Array = []
 	var folk: Node = host.get("folk")
@@ -450,9 +467,16 @@ func _people(c: Dictionary) -> Array:
 		var at: Vector3 = s["at"]
 		if not bool(s.get("on", false)) or at.distance_to(c["viewer"]) > TALK_M:
 			continue
-		var cit: Dictionary = (host.get("sim") as Node).call("_cit", id)
-		out.append({"id": "folk/" + id, "kind": "talk", "at": at + Vector3(0, 1.2, 0), "name": str(((host.get("sim") as Node).call("describe", cit) as Array)[0]), "far": TALK_M + 2.0,
-			"make": _figure.bind(cit), "pose": _pose.bind(id)})
+		var sim: Node = host.get("sim")
+		var cit: Dictionary = sim.call("_cit", id)
+		var r := {"id": "folk/" + id, "kind": "talk", "at": at + Vector3(0, 1.2, 0), "name": str((sim.call("describe", cit) as Array)[0]), "far": TALK_M + 2.0}
+		var fig: Variant = (sim.call("body_of", cit) as Dictionary).get("fig")
+		if fig is Node3D:
+			r["shapes"] = [fig]
+		else:
+			r["make"] = _figure.bind(cit)
+			r["pose"] = _pose.bind(id)
+		out.append(r)
 	return out
 
 
@@ -546,16 +570,16 @@ func put_down(id: String, n: int) -> bool:
 	for d: float in [0.8, 0.6, 1.0, 0.45]:
 		for side: float in [0.0, 0.35, -0.35, 0.7, -0.7]:
 			var to := feet + ahead.rotated(Vector3.UP, side) * d
-			var over := PhysicsRayQueryParameters3D.create(feet + Vector3(0, 0.5, 0), to + Vector3(0, 0.5, 0))
+			var over := PhysicsRayQueryParameters3D.create(_out(feet) + Vector3(0, 0.5, 0), _out(to) + Vector3(0, 0.5, 0))
 			over.exclude = [(host.get("walker") as CollisionObject3D).get_rid()]
 			if not space.intersect_ray(over).is_empty():
 				continue
-			var down := PhysicsRayQueryParameters3D.create(to + Vector3(0, 0.5, 0), to + Vector3(0, -0.5, 0))
+			var down := PhysicsRayQueryParameters3D.create(_out(to) + Vector3(0, 0.5, 0), _out(to) + Vector3(0, -0.5, 0))
 			down.exclude = over.exclude
 			var hit := space.intersect_ray(down)
 			if hit.is_empty() or (hit["normal"] as Vector3).y < 0.9:
 				continue
-			var at: Vector3 = hit["position"]
+			var at := _in(hit["position"])
 			var zid: String = host.call("zone_of" if host.has_method("zone_of") else "_zone_at", at + Vector3(0, 0.8, 0))
 			if not (host.get("zones") as Dictionary).has(zid) or _crowded(at):
 				continue

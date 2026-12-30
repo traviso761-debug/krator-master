@@ -127,7 +127,7 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	var ways: Array = laid.get("ways", [])
 
 	var prev_chunk := city.chunk_m
-	city.chunk_m = 512.0
+	city.chunk_m = 256.0
 	var st := XsLakeTownBuild.build_buildings(parent, bldg_lots, city, h_fn, ways)
 	city.chunk_m = prev_chunk
 	var lll := ll_lots()
@@ -138,7 +138,7 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 		city_ll.light_full_m = 80.0
 		city_ll.light_fade_m = 110.0
 		city_ll.lazy_doors = true
-		city_ll.chunk_m = 512.0
+		city_ll.chunk_m = 256.0
 		city_ll.small_vis_m = 0.0
 		city_ll.shadow_near_m = 0.0 if OS.get_cmdline_user_args().has("--no-shadow-stand-ins") else 150.0
 		city_ll.shadow_min_h = 1.0
@@ -253,7 +253,7 @@ func _build_extra_pack_lots(parent: Node3D, lots: Array) -> Dictionary:
 	city_f.light_full_m = 80.0
 	city_f.light_fade_m = 110.0
 	city_f.lazy_doors = true
-	city_f.chunk_m = 0.0
+	city_f.chunk_m = 256.0
 	city_f.small_vis_m = 0.0
 	city_f.shadow_near_m = 0.0 if OS.get_cmdline_user_args().has("--no-shadow-stand-ins") else 150.0
 	city_f.shadow_min_h = 1.0
@@ -503,27 +503,45 @@ static func add_grand_chapels(town_node: Node3D, laid_doc: Dictionary, datum_m: 
 			var ext_holder := Node3D.new()
 			ext_holder.name = "Exterior"
 			cnode.add_child(ext_holder)
+			var ext_surfs: Array = EP.get("surfaces", []) as Array
+			var use_hlod_merge := not OS.get_cmdline_user_args().has("--no-city-hlod")
+			if use_hlod_merge:
+				ext_surfs = KratorMultikitCity._merge_proto_surfaces(ext_surfs)
+			var im_solid := ImporterMesh.new()
+			var solid_cnt := 0
 			var esi := 0
-			for s_v: Variant in (EP.get("surfaces", []) as Array):
+			for s_v: Variant in ext_surfs:
 				var surf: Dictionary = s_v
 				var earr: Array = surf.get("arrays", [])
 				if earr.is_empty():
 					continue
+				var sm: Material = surf.get("material", null)
+				var is_gl := bool(surf.get("glass", false))
+				if use_hlod_merge and not is_gl:
+					im_solid.add_surface(Mesh.PRIMITIVE_TRIANGLES, earr, [], {}, sm)
+					solid_cnt += 1
+					continue
 				var am := ArrayMesh.new()
 				am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, earr)
-				var sm: Material = surf.get("material", null)
 				if sm != null:
 					am.surface_set_material(0, sm)
 				var mi := MeshInstance3D.new()
 				mi.name = "ext_s%d" % esi
 				mi.mesh = am
-				if bool(surf.get("glass", false)) and sm is BaseMaterial3D:
+				if is_gl and sm is BaseMaterial3D:
 					var dup := (sm as BaseMaterial3D).duplicate() as BaseMaterial3D
 					window_mats.append(dup)
 					mi.material_override = dup
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if bool(surf.get("glass", false)) else GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if is_gl else GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 				ext_holder.add_child(mi)
 				esi += 1
+			if solid_cnt > 0:
+				im_solid.generate_lods(25.0, 60.0, [])
+				var mi_s := MeshInstance3D.new()
+				mi_s.name = "ext_solid"
+				mi_s.mesh = im_solid.get_mesh()
+				mi_s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+				ext_holder.add_child(mi_s)
 
 		# 2. Married interior hall (xa_temple_grand_hall#spoke aligned at y = floor_y - hall_floor)
 		var hnode := Node3D.new()
@@ -606,6 +624,7 @@ static func add_grand_chapels(town_node: Node3D, laid_doc: Dictionary, datum_m: 
 					imi.layers = KitLighting.INDOOR_LAYER
 					imi.mesh = im
 					imi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					imi.visibility_range_end = 150.0
 					hnode.add_child(imi)
 
 		# 3. Catalog furniture pieces inside hall

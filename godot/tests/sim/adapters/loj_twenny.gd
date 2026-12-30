@@ -14,6 +14,7 @@ extends RefCounted
 ## watched whole; this adapter says the same to the runner (every person away_day, no worked places, at the midnight that
 ## closes a day not watched whole), so the runner's C7 and C9 read the days the reference audit reads.
 const LtGoods := preload("res://loj_twenny/lt_goods.gd")
+const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
 const KTrade := preload("res://krator/items/ktrade.gd")
 const EPS := 1e-5
 const USE_ACTS := ["EAT", "PAIL", "WORK"]   # I3: the reference audit's users (a drink is not one of them)
@@ -328,6 +329,15 @@ func trade_once() -> Variant:
 
 func extra_report() -> void:
 	var mt: Dictionary = sim.get("metrics")
+	for line: String in KTownLines.report(mt["line_diag"], {}):
+		print("  " + line)
+	print("  refused by the gate: %s; lamps lit %s" % [str(mt["gate_refused"]), str(sim.get("lamps_lit"))])
+	for g: String in ledger_cols():
+		var L: Dictionary = (sim.get("ledger") as Dictionary)[g]
+		print("  %s: made %.0f, used %.0f, in %.0f, out %.0f, rotted %.0f" % [g, float(L["made"]), float(L["consumed"]), float(L["imported"]),
+			float(L["exported"]), float(L["spoiled"])])
+	print("  the loj's allowance: %d times, %.0f chits" % [int(mt["allowances"]), float(mt["allowance_chits"])])
+	print("  the chest %.0f chits, the Line's purse %.0f" % [float((sim.call("get_ledger_report") as Dictionary)["chest"]), float(sim.call("_bal", "line:g2"))])
 	print("  people: %d citizens, %d households, %d meals, %d pails, %d drinks, %d purchases, %d hungry" % [cits.size(),
 		(sim.get("households") as Array).size(), int(mt.get("meals", 0)), int(mt.get("pails", 0)), int(mt.get("drinks", 0)),
 		int(mt.get("purchases", 0)), int(mt.get("hungry", 0))])

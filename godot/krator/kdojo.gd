@@ -630,11 +630,31 @@ func _call(t: String) -> void:
 		lines.pop_front()
 
 
+## no one by: neither the player's own nor the eye within REST_M of the mat, and the player neither at its things nor in its
+## line. Its class rests then where it stands (they are a dozen dressed figures: 40 ms a frame in Longsong's court, 2026-12-29)
+const REST_M := 60.0
+
+func _asleep() -> bool:
+	var pi := player_index()   # (the player is in `fighters` from the start; in the contest only when in its line or its bout)
+	if member == null or not is_instance_valid(member) or queue.has(pi) or in_bout(pi) or (training.get("trainees") as Dictionary).has(member):
+		return false
+	var c: Array = (D["mat"] as Dictionary)["centre"]
+	var at := _w([float(c[0]), float(c[1]), float(c[2])])
+	if (member.call("feet") as Vector3).distance_to(at) < REST_M:
+		return false
+	var vc := get_viewport().get_camera_3d() if is_inside_tree() else null
+	return vc == null or vc.global_position.distance_to(at) >= REST_M
+
+
 func _process(dt: float) -> void:
 	_t += dt
 	if not _layered and _t > 1.0:
 		_layers(root)
 		_layered = true
+	if _asleep():
+		if panel != null:
+			panel.visible = false
+		return
 	training.call("step", dt)
 	if master != null:
 		master.call("step", dt)

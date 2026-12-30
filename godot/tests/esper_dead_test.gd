@@ -61,7 +61,7 @@ func _process(_dt: float) -> bool:
 	var lc: Dictionary = citizens[lancer_ci]
 	lc["dead"] = true
 	sim.call("_choose_task", lc)
-	var lancer := str(dl.call("unseen", str(lc["name"]), "friend", Vector2(float(fn["x"]) + 5.0, float(fn["z"])), str(lc["id"])))
+	var lancer := str(dl.call("unseen", str((sim.call("person", lancer_ci) as Dictionary)["name"]), "friend", Vector2(float(fn["x"]) + 5.0, float(fn["z"])), str(lc["id"])))
 	var far := str(dl.call("unseen", "A traveller", "neutral", Vector2(900.0, 700.0)))
 	var far_salted := str(dl.call("unseen", "Another traveller", "neutral", Vector2(-950.0, 650.0)))
 	ok("salting a body (es_dead.preserve)", bool(dl.call("preserve", far_salted, "salted")))

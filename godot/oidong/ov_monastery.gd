@@ -42,6 +42,8 @@ var _meadow_mask := PackedByteArray() # 1 = unpaved, non-rock, non-building mead
 var _lamp_pool: Array = []            # Array[OmniLight3D] in page frame
 var _lamp_accum := 0.0
 var _last_lamp_pos := Vector3(INF, INF, INF)
+var _furn_cells := {}                 # FURN_CELL cell of the page frame -> the furniture nodes with a piece in it
+var _furn_casting := {}               # the furniture nodes that cast now: those by the room's shadowed lamps
 var props: RefCounted = null
 var vault: RefCounted = null
 var stats := {}
@@ -111,6 +113,7 @@ func dress(defer_figures := false) -> void:
 	vault.set("defer_figures", defer_figures)
 	stats["vault"] = vault.call("build", node)
 	stats["ramps"] = MonasteryRamps.new().build(node)
+	stats["furn_quiet"] = _quiet_furniture()
 	var items := node.get_node_or_null("Items")
 	stats["items"] = items.get_child_count() if items != null else 0
 	stats["rooms"] = (imeta.get("rooms", []) as Array).size()
@@ -694,6 +697,62 @@ func update(sun_up: float, eye_world: Vector3 = Vector3(INF, INF, INF), dt: floa
 			_update_lamp_pool(eye_world, sun_up)
 
 
+## THE ROOMS' FURNITURE CASTS NO SUN SHADOW (2026-12-29). It stands in closed rooms on the indoor layer, which the sun does not
+## light, yet its 18,000 nodes were three quarters of the frame's 13,000 draws, in the sun's shadow maps. A room's shadowed
+## lamps (two, _update_lamp_pool) still want the pieces about them, so those alone cast (_lamp_casters). What stands outdoors
+## (the Debate Court's) casts as it did. Returns the nodes put to rest. (walk.gd's Longsong has all of them off)
+const FURN_CELL := 8.0
+
+
+func _quiet_furniture() -> int:
+	var items := node.get_node_or_null("Items")
+	if items == null:
+		return 0
+	var mo: Array = node.get_meta("origin", [0.0, 0.0, 0.0])
+	var org := Vector3(float(mo[0]), float(mo[1]), float(mo[2]))
+	var n := 0
+	for ch: Node in items.get_children():
+		var f := ch as MultiMeshInstance3D
+		if f == null or not f.has_meta("furn_pts") or f.layers != KInteriorsLight.INDOOR_LAYER \
+				or f.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n += 1
+		var seen := {}
+		for p: Vector3 in (f.get_meta("furn_pts") as PackedVector3Array):
+			var c := Vector3i(((p + org) / FURN_CELL).floor())
+			if not seen.has(c):
+				seen[c] = true
+				if not _furn_cells.has(c):
+					_furn_cells[c] = []
+				(_furn_cells[c] as Array).append(f)
+	return n
+
+
+## the furniture within reach of the shadowed lamps casts, and what cast before and is not there any more stops
+func _lamp_casters(lamps: Array) -> void:
+	var now := {}
+	for c_v: Variant in lamps:
+		var c: Dictionary = c_v
+		if not bool(c.get("shadow", false)):
+			continue
+		var r := Vector3.ONE * float(c["range"])
+		var lo := Vector3i((((c["pos"] as Vector3) - r) / FURN_CELL).floor())
+		var hi := Vector3i((((c["pos"] as Vector3) + r) / FURN_CELL).floor())
+		for x in range(lo.x, hi.x + 1):
+			for yy in range(lo.y, hi.y + 1):
+				for z in range(lo.z, hi.z + 1):
+					for f: MultiMeshInstance3D in _furn_cells.get(Vector3i(x, yy, z), []):
+						now[f] = true
+	for f_v: Variant in _furn_casting:
+		if not now.has(f_v) and is_instance_valid(f_v):
+			(f_v as MultiMeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for f_v: Variant in now:
+		if not _furn_casting.has(f_v):
+			(f_v as MultiMeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_furn_casting = now
+
+
 func _setup_lamp_pool() -> void:
 	var holder := Node3D.new()
 	holder.name = "MonasteryLampPool"
@@ -773,6 +832,7 @@ func _update_lamp_pool(eye_world: Vector3, sun_up: float) -> void:
 		for oi in range(mini(LAMP_POOL_SIZE / 2, o_cand.size())):
 			chosen.append(o_cand[oi])
 
+	_lamp_casters(chosen.slice(0, _lamp_pool.size()))
 	for i in range(_lamp_pool.size()):
 		var ol := _lamp_pool[i] as OmniLight3D
 		if i < chosen.size():

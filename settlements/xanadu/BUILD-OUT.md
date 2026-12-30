@@ -48,7 +48,7 @@ The Sultanate's settlements as the tune holds them (people are the tune's), with
 | `s4zvgepuru` | **Theodiga**, seat of P2 | 908,1535 | 6,000 | town (Ancient arcology and town) | **in progress** | `kits/ancients --target theodiga-today` (merged); T-econ-2 on `claude/theodiga-floorplan`, 1 ahead |
 | `sfgtxw10kr` | **Strongbow** (the Royal Opal Gate) | 1001,1596 | 4,000 | town (Ancient cliff arcology, the lift) | **in progress** | `settlements/strongbow` on `claude/keen-swanson-68a311`, 34 ahead, unmerged |
 | `sl758m2396` | **Kirstabal**, seat of P5 | 989,1600 | 3,000 | town (barge port) | **in progress** | page merged (`dist/kirstabal.html`); K5 on `claude/kirstabal-plan-3bc37d`, 1 ahead; K6 (the lake's villages on the open world) open |
-| `xan.pher` | **Phēr**, seat of P7 (the heir) | 843,1491 | 6,000 | town (lake hub) | **in progress** | page merged; P6-P7 on `claude/pher-plan-55d3f2`, 1 ahead |
+| `xan.pher` | **Phēr**, seat of P7 (North-Shore Governor; Heir's domain moved to **Gihon** 2026-12-29) | 843,1491 | 6,000 | town (lake hub) | **in progress** | page merged; P6-P7 on `claude/pher-plan-55d3f2`, 1 ahead |
 | `slaitwal0001` | **Lāiṭwāl** (the Light Wall), seat of P6 | 1028,1653 | 5,000 | town (half Glaziers) | **in progress** | page merged; 3 ahead on `claude/lightwall-50feb4` |
 | `xan.thalaba` | **Thalaba** | 840,1463 | 2,400 | town | **in progress** | page merged; T6 (the expedition road) on `claude/thalaba-plan-a99fd7`, 4 ahead |
 | `sxan7r1sln` | **Strongwall** (the Master of Mines' fort), seat of P4 | 912,1640 | 250 | fort | **in progress** | `PLAN.md` merged; the fort asset F1-F4 on `claude/strongwall-plan-c1ee33`, 1 ahead; no page (S1 open) |
@@ -115,9 +115,8 @@ step: the regions draw what the town pages leave to them".
 
 ### 1d. Kirstabal's lake (the Lower Xanadu Lake)
 
-Eight villages (Ōpal-Māuṭh became Gihon, 2026-11-22), all P5, hub Kirstabal (`ll.<key>`, `T.lowerLake`). Their records and layouts exist in Kirstabal's
-`src/42-ks-ring.js` (`KS_RING.lake`, held equal to the tune by its node test), but they are not drawn: they stand 25-115 km
-off the page (Kirstabal's K6). State: **planned** for all nine.
+Ten shore settlements (Ōpal-Māuṭh became Gihon, 2026-11-22; Shel-Hīru and Shāh-Isṭabal added by the owner, 2026-12-30), all P5, hub Kirstabal (`ll.<key>`, `T.lowerLake`). Their records and layouts exist in Kirstabal's
+`src/42-ks-ring.js` (`KS_RING.lake`, held equal to the tune by its node test), and their Godot open-world shoreline pipeline is `godot/tools/lower_lake_villages_ground.gd` + `settlements/kirstabal/world/lay_lower_villages.js` + `godot/xanadu/xa_lower_villages_mount.gd`.
 
 | Id | Name | px | People | Trade |
 |---|---|---|---|---|
@@ -125,8 +124,10 @@ off the page (Kirstabal's K6). State: **planned** for all nine.
 | `ll.phishari` | Phisharī | 975,1587 | 1,400 | fish |
 | `ll.kako-bagh` | Kāko-Bāgh | 963,1586 | 1,200 | cacao 30 t, fruit 120 t |
 | `ll.rid` | Rīḍ | 948,1589 | 700 | mats 30 t |
+| `ll.shel-hirw` | Shel-Hīru (*Tawn Shel-Hirw*, proposed; `settlements/kirstabal/shel-hirw/PLAN.md`) | 938,1593 | 700 | Kimr-descended glyptodont herding (fodder 40 t, pack-glyptodont stock), fish |
 | `ll.landing` | The Landing (the barges' stop, the portage road's head, on its stone piers) | 932,1600 | 2,500 | portage (no dugouts) |
-| `ll.timbar` | Ṭimbar | 938,1606 | 700 | timber 600 t |
+| `ll.timbar` | Krimsan-Grōbh (*Crimson Grove*, formerly *Ṭimbar*; `settlements/kirstabal/krimsan-grobh/PLAN.md`) | 938,1606 | 2,200 | lacquerware center (timber 600 t, lacquersap 300 kg, damp-cured lacquerware), elaborate temple & public lacquer-panel park, fish |
+| `ll.shahi-istabal` | Shāh-Isṭabal (proposed; `settlements/kirstabal/shahi-istabal/PLAN.md`) | 944,1608 | 2,000 | mixed Xanadu/Dasri royal horse & Crown herds (fodder 120 t, dairy 90 t), fish |
 | `ll.rais-teras` | Rāis-Ṭeras | 967,1606 | 1,000 | grain 300 t |
 | `ll.kattal` | Kaṭal | 979,1605 | 700 | dairy 60 t |
 

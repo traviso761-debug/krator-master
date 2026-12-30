@@ -198,6 +198,16 @@ python3 godot/sanctum/tools/draw_plan.py sheets <dir>/plan.json <dir> godot/sanc
 python3 godot/sanctum/tools/draw_plan.py rooms <dir>/plan.json godot/sanctum/PLAN.md
 ```
 
+`maps/` holds the plans the map in the corner of the screen shows (`sn_map.gd`), one a storey and five for the Throat's stair. Nobody draws those either: `tools/dump_tris.gd` writes down
+every triangle of the building and the places where people walk, and `tools/floor_maps.py` cuts it 1.35 m over each floor. What the cut meets is wall; what can be reached from where people walk, and the
+largest free piece of each planned room, is floor; drops, water, steps and door leaves have their own colours. After a wall has moved:
+
+```
+python3 tools/harness.py lock --desc "the Sanctum's triangles" --lane auto -- \
+  godot --headless --path godot --script res://sanctum/tools/dump_tris.gd -- --out=<dir>/tris
+python3 godot/sanctum/tools/floor_maps.py <dir>/tris <dir>/plan.json godot/sanctum/maps
+```
+
 ## 6. For the owner to rule on
 
 The source plan's ten forks stand. This build adds:

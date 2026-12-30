@@ -209,6 +209,27 @@ func _phase_mount() -> void:
 	var lod_mi: MeshInstance3D = qm.get("lod_mi")
 	ok("horizon LOD shell hidden when QiblaiCity mounted", lod_mi != null and not lod_mi.visible)
 
+	# Full open-world city sim mounted and ticked on Qiblai
+	var qsim: Node = qm.get("sim")
+	var qpeople: Node3D = qm.get("people")
+	ok("PlacedQiblaiSim mounted with QiblaiPeople and >= 1000 embodied citizens",
+		qsim != null and qpeople != null and qpeople.visible and (qsim.get("citizens") as Array).size() >= 1000,
+		"citizens=%d" % ((qsim.get("citizens") as Array).size() if qsim != null else 0))
+	if qsim != null:
+		var t0 := float(qsim.get("clock_min"))
+		qm.call("tick", 0.05, 30.0, 10.0, qm.call("centre_global"))
+		var t1 := float(qsim.get("clock_min"))
+		var lrep: Dictionary = qsim.call("get_ledger_report")
+		var mt: Dictionary = qsim.get("metrics")
+		var refused: Array = mt.get("gate_refused", [])
+		ok("Qiblai open-world sim ticks on world clock with closed ledger, 0 gate refusals, and 0 route failures",
+			t1 > t0 and bool(lrep.get("ok", false)) and refused.is_empty() and int(mt.get("route_failures", -1)) == 0,
+			"t0=%.1f t1=%.1f max_err=%.5f refused=%s route_failures=%d" % [t0, t1, float(lrep.get("max_err", 99.0)), str(refused), int(mt.get("route_failures", -1))])
+		var qb_who: Array = qsim.call("find_actors_by_name", "a")
+		ok("Qiblai citizens carry KPerson ethnic names and open-world market shop_record()",
+			not qb_who.is_empty() and not (qsim.call("shop_record") as Dictionary).is_empty(),
+			"named=%d" % qb_who.size())
+
 	# Grounding & dry-land check on all lots (sampled every lot for lake, grounded via town height_at)
 	var town: RefCounted = qm.get("town")
 	var laid: Dictionary = qm.get("laid")
@@ -295,5 +316,7 @@ func _phase_mount() -> void:
 
 func _phase_drop() -> void:
 	ok("QiblaiCity drops past drop_r", qm.get("node") == null and int((qm.get("stats") as Dictionary).get("dropped", 0)) >= 1)
+	var qpeople: Node3D = qm.get("people")
+	ok("QiblaiPeople put to sleep when QiblaiCity drops past drop_r", qpeople != null and not qpeople.visible)
 	var lod_mi: MeshInstance3D = qm.get("lod_mi")
 	ok("horizon LOD shell re-shown after drop", lod_mi != null and lod_mi.visible)

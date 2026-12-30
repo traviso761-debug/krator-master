@@ -1,0 +1,5605 @@
+{
+  "format": "krator-upper-lake-villages-laid",
+  "version": 1,
+  "datum_m": -520.0,
+  "total_lots": 299,
+  "total_boats": 15,
+  "villages": [
+    {
+      "key": "great_isle_west",
+      "id": "xl.great-isle-west",
+      "name": "West-En (Great Isle West End)",
+      "pop": 250,
+      "px": [
+        834.5,
+        1503.5
+      ],
+      "kind": "island_village",
+      "is_island": true,
+      "trade": "fishery",
+      "origin_sphere": [
+        -240753.9,
+        -65061.6
+      ],
+      "rot_rad": 0.1211,
+      "centre": [
+        0.0,
+        52.0
+      ],
+      "mount_r": 4200.0,
+      "drop_r": 7500.0,
+      "lots": [
+        {
+          "id": "uv.great_isle_west.quay",
+          "kit": "xanadu",
+          "key": "xa_quay",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 6.0,
+          "ry": 3.141592653589793,
+          "w": 18.0,
+          "d": 10.0,
+          "h": 3.0,
+          "water_quay": true
+        },
+        {
+          "id": "uv.great_isle_west.boatshed",
+          "kit": "xanadu",
+          "key": "xa_boatshed",
+          "v": 0,
+          "x": -24.0,
+          "y": 0.0,
+          "z": 8.0,
+          "ry": 3.141592653589793,
+          "w": 14.0,
+          "d": 16.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.great_isle_west.racks_w",
+          "kit": "xanadu",
+          "key": "xa_fish_racks",
+          "v": 0,
+          "x": 24.0,
+          "y": 0.0,
+          "z": 11.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 8.0,
+          "h": 4.0
+        },
+        {
+          "id": "uv.great_isle_west.racks_e",
+          "kit": "xanadu",
+          "key": "xa_fish_racks",
+          "v": 0,
+          "x": 40.0,
+          "y": 0.0,
+          "z": 13.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 8.0,
+          "h": 4.0
+        },
+        {
+          "id": "uv.great_isle_west.netloft",
+          "kit": "xanadu",
+          "key": "xa_net_loft",
+          "v": 0,
+          "x": -42.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 6.5
+        },
+        {
+          "id": "uv.great_isle_west.shops_a",
+          "kit": "xanadu",
+          "key": "xa_shops",
+          "v": 0,
+          "x": -18.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.great_isle_west.shops_b",
+          "kit": "xanadu",
+          "key": "xa_shops",
+          "v": 1,
+          "x": 18.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.great_isle_west.teahouse",
+          "kit": "xanadu",
+          "key": "xa_teahouse",
+          "v": 0,
+          "x": -22.0,
+          "y": 0.0,
+          "z": 56.0,
+          "ry": 1.5707963267948966,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.great_isle_west.warehouse",
+          "kit": "xanadu",
+          "key": "xa_warehouse",
+          "v": 0,
+          "x": 24.0,
+          "y": 0.0,
+          "z": 56.0,
+          "ry": -1.5707963267948966,
+          "w": 18.0,
+          "d": 14.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.great_isle_west.shrine",
+          "kit": "xanadu",
+          "key": "xa_wayside_shrine",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 74.0,
+          "ry": 0.0,
+          "w": 6.0,
+          "d": 6.0,
+          "h": 5.5
+        },
+        {
+          "id": "uv.great_isle_west.matshed",
+          "kit": "xanadu",
+          "key": "xa_mat_shed",
+          "v": 0,
+          "x": 50.0,
+          "y": 0.0,
+          "z": 42.0,
+          "ry": -1.5707963267948966,
+          "w": 12.0,
+          "d": 10.0,
+          "h": 5.5
+        },
+        {
+          "id": "uv.great_isle_west.orchard",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 0,
+          "x": -52.0,
+          "y": 0.0,
+          "z": 62.0,
+          "ry": 0.0,
+          "w": 18.0,
+          "d": 16.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.great_isle_west.house.0",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free+cellar",
+          "v": 0,
+          "x": -42.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.1",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_middle~free+cellar",
+          "v": 1,
+          "x": 42.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.2",
+          "kit": "xanadu",
+          "key": "xa_poor_a~cellar",
+          "v": 2,
+          "x": -60.0,
+          "y": 0.0,
+          "z": 38.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.3",
+          "kit": "xanadu",
+          "key": "xa_mid_a~cellar",
+          "v": 0,
+          "x": 60.0,
+          "y": 0.0,
+          "z": 38.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.4",
+          "kit": "xanadu",
+          "key": "xa_poor_c~cellar",
+          "v": 1,
+          "x": -38.0,
+          "y": 0.0,
+          "z": 58.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.5",
+          "kit": "xanadu",
+          "key": "xa_andean_poor~cellar",
+          "v": 2,
+          "x": 42.0,
+          "y": 0.0,
+          "z": 58.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.6",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free+cellar",
+          "v": 0,
+          "x": -58.0,
+          "y": 0.0,
+          "z": 60.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.7",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_middle~free+cellar",
+          "v": 1,
+          "x": 60.0,
+          "y": 0.0,
+          "z": 60.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.8",
+          "kit": "xanadu",
+          "key": "xa_poor_a~cellar",
+          "v": 2,
+          "x": -28.0,
+          "y": 0.0,
+          "z": 80.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.9",
+          "kit": "xanadu",
+          "key": "xa_mid_a~cellar",
+          "v": 0,
+          "x": -10.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.10",
+          "kit": "xanadu",
+          "key": "xa_poor_c~cellar",
+          "v": 1,
+          "x": 12.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.11",
+          "kit": "xanadu",
+          "key": "xa_andean_poor~cellar",
+          "v": 2,
+          "x": 30.0,
+          "y": 0.0,
+          "z": 80.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.12",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free+cellar",
+          "v": 0,
+          "x": -48.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.13",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_middle~free+cellar",
+          "v": 1,
+          "x": 48.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.14",
+          "kit": "xanadu",
+          "key": "xa_poor_a~cellar",
+          "v": 2,
+          "x": -66.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.15",
+          "kit": "xanadu",
+          "key": "xa_mid_a~cellar",
+          "v": 0,
+          "x": 66.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.16",
+          "kit": "xanadu",
+          "key": "xa_poor_c~cellar",
+          "v": 1,
+          "x": -36.0,
+          "y": 0.0,
+          "z": 102.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.17",
+          "kit": "xanadu",
+          "key": "xa_andean_poor~cellar",
+          "v": 2,
+          "x": -18.0,
+          "y": 0.0,
+          "z": 102.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.18",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free+cellar",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 102.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.19",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_middle~free+cellar",
+          "v": 1,
+          "x": 18.0,
+          "y": 0.0,
+          "z": 102.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.20",
+          "kit": "xanadu",
+          "key": "xa_poor_a~cellar",
+          "v": 2,
+          "x": 36.0,
+          "y": 0.0,
+          "z": 102.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.21",
+          "kit": "xanadu",
+          "key": "xa_mid_a~cellar",
+          "v": 0,
+          "x": -54.0,
+          "y": 0.0,
+          "z": 102.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.22",
+          "kit": "xanadu",
+          "key": "xa_poor_c~cellar",
+          "v": 1,
+          "x": 54.0,
+          "y": 0.0,
+          "z": 102.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_west.house.23",
+          "kit": "xanadu",
+          "key": "xa_andean_poor~cellar",
+          "v": 2,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 118.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        }
+      ],
+      "boats": [
+        {
+          "id": "uv.great_isle_west.boat.0",
+          "kit": "xanadu",
+          "key": "xa_fishing_boat",
+          "v": 0,
+          "x": -28.0,
+          "y": 0.08,
+          "z": -12.0,
+          "ry": -0.5,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        },
+        {
+          "id": "uv.great_isle_west.boat.1",
+          "kit": "xanadu",
+          "key": "xa_fishing_boat",
+          "v": 1,
+          "x": -10.0,
+          "y": 0.08,
+          "z": -12.0,
+          "ry": -0.25,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        },
+        {
+          "id": "uv.great_isle_west.boat.2",
+          "kit": "xanadu",
+          "key": "xa_fishing_boat",
+          "v": 0,
+          "x": 10.0,
+          "y": 0.08,
+          "z": -12.0,
+          "ry": 0.0,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        },
+        {
+          "id": "uv.great_isle_west.boat.3",
+          "kit": "xanadu",
+          "key": "xa_fishing_boat",
+          "v": 1,
+          "x": 26.0,
+          "y": 0.08,
+          "z": -12.0,
+          "ry": 0.25,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        },
+        {
+          "id": "uv.great_isle_west.boat.4",
+          "kit": "xanadu",
+          "key": "xa_barge",
+          "v": 0,
+          "x": -18.0,
+          "y": 0.08,
+          "z": -24.0,
+          "ry": 0.5,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        }
+      ],
+      "ways": [
+        {
+          "id": "uv.great_isle_west.way.shore",
+          "w": 5.2,
+          "pts": [
+            [
+              -64.0,
+              22.0
+            ],
+            [
+              -24.0,
+              20.0
+            ],
+            [
+              0.0,
+              18.0
+            ],
+            [
+              24.0,
+              20.0
+            ],
+            [
+              64.0,
+              22.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.great_isle_west.way.spine",
+          "w": 5.4,
+          "pts": [
+            [
+              0.0,
+              12.0
+            ],
+            [
+              0.0,
+              46.0
+            ],
+            [
+              0.0,
+              68.0
+            ],
+            [
+              0.0,
+              92.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.great_isle_west.way.mid",
+          "w": 4.6,
+          "pts": [
+            [
+              -68.0,
+              48.0
+            ],
+            [
+              -24.0,
+              46.0
+            ],
+            [
+              0.0,
+              46.0
+            ],
+            [
+              24.0,
+              46.0
+            ],
+            [
+              68.0,
+              48.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.great_isle_west.way.upper",
+          "w": 4.4,
+          "pts": [
+            [
+              -66.0,
+              92.0
+            ],
+            [
+              -24.0,
+              92.0
+            ],
+            [
+              0.0,
+              92.0
+            ],
+            [
+              24.0,
+              92.0
+            ],
+            [
+              66.0,
+              92.0
+            ]
+          ]
+        }
+      ],
+      "lamps": [
+        {
+          "x": 0.0,
+          "z": 18.0,
+          "ry": 0.0
+        },
+        {
+          "x": -16.0,
+          "z": 46.0,
+          "ry": 0.0
+        },
+        {
+          "x": 16.0,
+          "z": 46.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": 68.0,
+          "ry": 0.0
+        },
+        {
+          "x": -22.0,
+          "z": 92.0,
+          "ry": 0.0
+        },
+        {
+          "x": 22.0,
+          "z": 92.0,
+          "ry": 0.0
+        }
+      ]
+    },
+    {
+      "key": "great_isle_north",
+      "id": "xl.great-isle-north",
+      "name": "Nor-Shor (Great Isle North Shore)",
+      "pop": 200,
+      "px": [
+        849.7,
+        1501.3
+      ],
+      "kind": "island_village",
+      "is_island": true,
+      "trade": "fishery",
+      "origin_sphere": [
+        -234600.2,
+        -66214.8
+      ],
+      "rot_rad": -2.6994,
+      "centre": [
+        0.0,
+        52.0
+      ],
+      "mount_r": 4200.0,
+      "drop_r": 7500.0,
+      "lots": [
+        {
+          "id": "uv.great_isle_north.quay",
+          "kit": "xanadu",
+          "key": "xa_quay",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 6.0,
+          "ry": 3.141592653589793,
+          "w": 18.0,
+          "d": 10.0,
+          "h": 3.0,
+          "water_quay": true
+        },
+        {
+          "id": "uv.great_isle_north.boatshed",
+          "kit": "xanadu",
+          "key": "xa_boatshed",
+          "v": 0,
+          "x": -24.0,
+          "y": 0.0,
+          "z": 8.0,
+          "ry": 3.141592653589793,
+          "w": 14.0,
+          "d": 16.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.great_isle_north.racks_w",
+          "kit": "xanadu",
+          "key": "xa_fish_racks",
+          "v": 0,
+          "x": 24.0,
+          "y": 0.0,
+          "z": 11.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 8.0,
+          "h": 4.0
+        },
+        {
+          "id": "uv.great_isle_north.racks_e",
+          "kit": "xanadu",
+          "key": "xa_fish_racks",
+          "v": 0,
+          "x": 40.0,
+          "y": 0.0,
+          "z": 13.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 8.0,
+          "h": 4.0
+        },
+        {
+          "id": "uv.great_isle_north.netloft",
+          "kit": "xanadu",
+          "key": "xa_net_loft",
+          "v": 0,
+          "x": -42.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 6.5
+        },
+        {
+          "id": "uv.great_isle_north.shops_a",
+          "kit": "xanadu",
+          "key": "xa_shops",
+          "v": 0,
+          "x": -18.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.great_isle_north.shops_b",
+          "kit": "xanadu",
+          "key": "xa_shops",
+          "v": 1,
+          "x": 18.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.great_isle_north.teahouse",
+          "kit": "xanadu",
+          "key": "xa_teahouse",
+          "v": 0,
+          "x": -22.0,
+          "y": 0.0,
+          "z": 56.0,
+          "ry": 1.5707963267948966,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.great_isle_north.warehouse",
+          "kit": "xanadu",
+          "key": "xa_warehouse",
+          "v": 0,
+          "x": 24.0,
+          "y": 0.0,
+          "z": 56.0,
+          "ry": -1.5707963267948966,
+          "w": 18.0,
+          "d": 14.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.great_isle_north.shrine",
+          "kit": "xanadu",
+          "key": "xa_wayside_shrine",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 74.0,
+          "ry": 0.0,
+          "w": 6.0,
+          "d": 6.0,
+          "h": 5.5
+        },
+        {
+          "id": "uv.great_isle_north.matshed",
+          "kit": "xanadu",
+          "key": "xa_mat_shed",
+          "v": 0,
+          "x": 50.0,
+          "y": 0.0,
+          "z": 42.0,
+          "ry": -1.5707963267948966,
+          "w": 12.0,
+          "d": 10.0,
+          "h": 5.5
+        },
+        {
+          "id": "uv.great_isle_north.orchard",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 0,
+          "x": -52.0,
+          "y": 0.0,
+          "z": 62.0,
+          "ry": 0.0,
+          "w": 18.0,
+          "d": 16.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.great_isle_north.house.0",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free+cellar",
+          "v": 0,
+          "x": -42.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.1",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_middle~free+cellar",
+          "v": 1,
+          "x": 42.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.2",
+          "kit": "xanadu",
+          "key": "xa_poor_a~cellar",
+          "v": 2,
+          "x": -60.0,
+          "y": 0.0,
+          "z": 38.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.3",
+          "kit": "xanadu",
+          "key": "xa_mid_a~cellar",
+          "v": 0,
+          "x": 60.0,
+          "y": 0.0,
+          "z": 38.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.4",
+          "kit": "xanadu",
+          "key": "xa_poor_c~cellar",
+          "v": 1,
+          "x": -38.0,
+          "y": 0.0,
+          "z": 58.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.5",
+          "kit": "xanadu",
+          "key": "xa_andean_poor~cellar",
+          "v": 2,
+          "x": 42.0,
+          "y": 0.0,
+          "z": 58.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.6",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free+cellar",
+          "v": 0,
+          "x": -58.0,
+          "y": 0.0,
+          "z": 60.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.7",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_middle~free+cellar",
+          "v": 1,
+          "x": 60.0,
+          "y": 0.0,
+          "z": 60.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.8",
+          "kit": "xanadu",
+          "key": "xa_poor_a~cellar",
+          "v": 2,
+          "x": -28.0,
+          "y": 0.0,
+          "z": 80.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.9",
+          "kit": "xanadu",
+          "key": "xa_mid_a~cellar",
+          "v": 0,
+          "x": -10.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.10",
+          "kit": "xanadu",
+          "key": "xa_poor_c~cellar",
+          "v": 1,
+          "x": 12.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.11",
+          "kit": "xanadu",
+          "key": "xa_andean_poor~cellar",
+          "v": 2,
+          "x": 30.0,
+          "y": 0.0,
+          "z": 80.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.12",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free+cellar",
+          "v": 0,
+          "x": -48.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.13",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_middle~free+cellar",
+          "v": 1,
+          "x": 48.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.14",
+          "kit": "xanadu",
+          "key": "xa_poor_a~cellar",
+          "v": 2,
+          "x": -66.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.15",
+          "kit": "xanadu",
+          "key": "xa_mid_a~cellar",
+          "v": 0,
+          "x": 66.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.16",
+          "kit": "xanadu",
+          "key": "xa_poor_c~cellar",
+          "v": 1,
+          "x": -36.0,
+          "y": 0.0,
+          "z": 102.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.17",
+          "kit": "xanadu",
+          "key": "xa_andean_poor~cellar",
+          "v": 2,
+          "x": -18.0,
+          "y": 0.0,
+          "z": 102.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.18",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free+cellar",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 102.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_north.house.19",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_middle~free+cellar",
+          "v": 1,
+          "x": 18.0,
+          "y": 0.0,
+          "z": 102.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        }
+      ],
+      "boats": [
+        {
+          "id": "uv.great_isle_north.boat.0",
+          "kit": "xanadu",
+          "key": "xa_fishing_boat",
+          "v": 0,
+          "x": -28.0,
+          "y": 0.08,
+          "z": -12.0,
+          "ry": -0.5,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        },
+        {
+          "id": "uv.great_isle_north.boat.1",
+          "kit": "xanadu",
+          "key": "xa_fishing_boat",
+          "v": 1,
+          "x": -10.0,
+          "y": 0.08,
+          "z": -12.0,
+          "ry": -0.25,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        },
+        {
+          "id": "uv.great_isle_north.boat.2",
+          "kit": "xanadu",
+          "key": "xa_fishing_boat",
+          "v": 0,
+          "x": 10.0,
+          "y": 0.08,
+          "z": -12.0,
+          "ry": 0.0,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        },
+        {
+          "id": "uv.great_isle_north.boat.3",
+          "kit": "xanadu",
+          "key": "xa_fishing_boat",
+          "v": 1,
+          "x": 26.0,
+          "y": 0.08,
+          "z": -12.0,
+          "ry": 0.25,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        },
+        {
+          "id": "uv.great_isle_north.boat.4",
+          "kit": "xanadu",
+          "key": "xa_barge",
+          "v": 0,
+          "x": -18.0,
+          "y": 0.08,
+          "z": -24.0,
+          "ry": 0.5,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        }
+      ],
+      "ways": [
+        {
+          "id": "uv.great_isle_north.way.shore",
+          "w": 5.2,
+          "pts": [
+            [
+              -64.0,
+              22.0
+            ],
+            [
+              -24.0,
+              20.0
+            ],
+            [
+              0.0,
+              18.0
+            ],
+            [
+              24.0,
+              20.0
+            ],
+            [
+              64.0,
+              22.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.great_isle_north.way.spine",
+          "w": 5.4,
+          "pts": [
+            [
+              0.0,
+              12.0
+            ],
+            [
+              0.0,
+              46.0
+            ],
+            [
+              0.0,
+              68.0
+            ],
+            [
+              0.0,
+              92.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.great_isle_north.way.mid",
+          "w": 4.6,
+          "pts": [
+            [
+              -68.0,
+              48.0
+            ],
+            [
+              -24.0,
+              46.0
+            ],
+            [
+              0.0,
+              46.0
+            ],
+            [
+              24.0,
+              46.0
+            ],
+            [
+              68.0,
+              48.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.great_isle_north.way.upper",
+          "w": 4.4,
+          "pts": [
+            [
+              -66.0,
+              92.0
+            ],
+            [
+              -24.0,
+              92.0
+            ],
+            [
+              0.0,
+              92.0
+            ],
+            [
+              24.0,
+              92.0
+            ],
+            [
+              66.0,
+              92.0
+            ]
+          ]
+        }
+      ],
+      "lamps": [
+        {
+          "x": 0.0,
+          "z": 18.0,
+          "ry": 0.0
+        },
+        {
+          "x": -16.0,
+          "z": 46.0,
+          "ry": 0.0
+        },
+        {
+          "x": 16.0,
+          "z": 46.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": 68.0,
+          "ry": 0.0
+        },
+        {
+          "x": -22.0,
+          "z": 92.0,
+          "ry": 0.0
+        },
+        {
+          "x": 22.0,
+          "z": 92.0,
+          "ry": 0.0
+        }
+      ]
+    },
+    {
+      "key": "great_isle_east",
+      "id": "xl.great-isle-east",
+      "name": "Ist-En (Great Isle East End)",
+      "pop": 150,
+      "px": [
+        851.5,
+        1508.8
+      ],
+      "kind": "island_village",
+      "is_island": true,
+      "trade": "herding",
+      "origin_sphere": [
+        -235200.7,
+        -64816.6
+      ],
+      "rot_rad": 0.3199,
+      "centre": [
+        0.0,
+        52.0
+      ],
+      "mount_r": 4200.0,
+      "drop_r": 7500.0,
+      "lots": [
+        {
+          "id": "uv.great_isle_east.quay",
+          "kit": "xanadu",
+          "key": "xa_quay",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 6.0,
+          "ry": 3.141592653589793,
+          "w": 18.0,
+          "d": 10.0,
+          "h": 3.0,
+          "water_quay": true
+        },
+        {
+          "id": "uv.great_isle_east.boatshed",
+          "kit": "xanadu",
+          "key": "xa_boatshed",
+          "v": 0,
+          "x": -24.0,
+          "y": 0.0,
+          "z": 8.0,
+          "ry": 3.141592653589793,
+          "w": 14.0,
+          "d": 16.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.great_isle_east.racks_w",
+          "kit": "xanadu",
+          "key": "xa_fish_racks",
+          "v": 0,
+          "x": 24.0,
+          "y": 0.0,
+          "z": 11.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 8.0,
+          "h": 4.0
+        },
+        {
+          "id": "uv.great_isle_east.racks_e",
+          "kit": "xanadu",
+          "key": "xa_fish_racks",
+          "v": 0,
+          "x": 40.0,
+          "y": 0.0,
+          "z": 13.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 8.0,
+          "h": 4.0
+        },
+        {
+          "id": "uv.great_isle_east.netloft",
+          "kit": "xanadu",
+          "key": "xa_net_loft",
+          "v": 0,
+          "x": -42.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 6.5
+        },
+        {
+          "id": "uv.great_isle_east.shops_a",
+          "kit": "xanadu",
+          "key": "xa_shops",
+          "v": 0,
+          "x": -18.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.great_isle_east.shops_b",
+          "kit": "xanadu",
+          "key": "xa_shops",
+          "v": 1,
+          "x": 18.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.great_isle_east.teahouse",
+          "kit": "xanadu",
+          "key": "xa_teahouse",
+          "v": 0,
+          "x": -22.0,
+          "y": 0.0,
+          "z": 56.0,
+          "ry": 1.5707963267948966,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.great_isle_east.warehouse",
+          "kit": "xanadu",
+          "key": "xa_warehouse",
+          "v": 0,
+          "x": 24.0,
+          "y": 0.0,
+          "z": 56.0,
+          "ry": -1.5707963267948966,
+          "w": 18.0,
+          "d": 14.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.great_isle_east.shrine",
+          "kit": "xanadu",
+          "key": "xa_wayside_shrine",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 74.0,
+          "ry": 0.0,
+          "w": 6.0,
+          "d": 6.0,
+          "h": 5.5
+        },
+        {
+          "id": "uv.great_isle_east.corral",
+          "kit": "xanadu",
+          "key": "xa_corral",
+          "v": 0,
+          "x": 52.0,
+          "y": 0.0,
+          "z": 64.0,
+          "ry": 0.0,
+          "w": 18.0,
+          "d": 16.0,
+          "h": 4.0
+        },
+        {
+          "id": "uv.great_isle_east.orchard",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 0,
+          "x": -52.0,
+          "y": 0.0,
+          "z": 64.0,
+          "ry": 0.0,
+          "w": 18.0,
+          "d": 16.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.great_isle_east.house.0",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free+cellar",
+          "v": 0,
+          "x": -42.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.1",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_middle~free+cellar",
+          "v": 1,
+          "x": 42.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.2",
+          "kit": "xanadu",
+          "key": "xa_poor_a~cellar",
+          "v": 2,
+          "x": -60.0,
+          "y": 0.0,
+          "z": 38.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.3",
+          "kit": "xanadu",
+          "key": "xa_mid_a~cellar",
+          "v": 0,
+          "x": 60.0,
+          "y": 0.0,
+          "z": 38.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.4",
+          "kit": "xanadu",
+          "key": "xa_poor_c~cellar",
+          "v": 1,
+          "x": -38.0,
+          "y": 0.0,
+          "z": 58.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.5",
+          "kit": "xanadu",
+          "key": "xa_andean_poor~cellar",
+          "v": 2,
+          "x": 42.0,
+          "y": 0.0,
+          "z": 58.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.6",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free+cellar",
+          "v": 0,
+          "x": -58.0,
+          "y": 0.0,
+          "z": 60.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.7",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_middle~free+cellar",
+          "v": 1,
+          "x": 60.0,
+          "y": 0.0,
+          "z": 60.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.8",
+          "kit": "xanadu",
+          "key": "xa_poor_a~cellar",
+          "v": 2,
+          "x": -28.0,
+          "y": 0.0,
+          "z": 80.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.9",
+          "kit": "xanadu",
+          "key": "xa_mid_a~cellar",
+          "v": 0,
+          "x": -10.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.10",
+          "kit": "xanadu",
+          "key": "xa_poor_c~cellar",
+          "v": 1,
+          "x": 12.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.11",
+          "kit": "xanadu",
+          "key": "xa_andean_poor~cellar",
+          "v": 2,
+          "x": 30.0,
+          "y": 0.0,
+          "z": 80.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.12",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free+cellar",
+          "v": 0,
+          "x": -48.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.13",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_middle~free+cellar",
+          "v": 1,
+          "x": 48.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        },
+        {
+          "id": "uv.great_isle_east.house.14",
+          "kit": "xanadu",
+          "key": "xa_poor_a~cellar",
+          "v": 2,
+          "x": -66.0,
+          "y": 0.0,
+          "z": 82.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.5,
+          "people": 6
+        }
+      ],
+      "boats": [
+        {
+          "id": "uv.great_isle_east.boat.0",
+          "kit": "xanadu",
+          "key": "xa_fishing_boat",
+          "v": 0,
+          "x": -28.0,
+          "y": 0.08,
+          "z": -12.0,
+          "ry": -0.5,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        },
+        {
+          "id": "uv.great_isle_east.boat.1",
+          "kit": "xanadu",
+          "key": "xa_fishing_boat",
+          "v": 1,
+          "x": -10.0,
+          "y": 0.08,
+          "z": -12.0,
+          "ry": -0.25,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        },
+        {
+          "id": "uv.great_isle_east.boat.2",
+          "kit": "xanadu",
+          "key": "xa_fishing_boat",
+          "v": 0,
+          "x": 10.0,
+          "y": 0.08,
+          "z": -12.0,
+          "ry": 0.0,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        },
+        {
+          "id": "uv.great_isle_east.boat.3",
+          "kit": "xanadu",
+          "key": "xa_fishing_boat",
+          "v": 1,
+          "x": 26.0,
+          "y": 0.08,
+          "z": -12.0,
+          "ry": 0.25,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        },
+        {
+          "id": "uv.great_isle_east.boat.4",
+          "kit": "xanadu",
+          "key": "xa_barge",
+          "v": 0,
+          "x": -18.0,
+          "y": 0.08,
+          "z": -24.0,
+          "ry": 0.5,
+          "w": 3.2,
+          "d": 8.5,
+          "h": 2.4
+        }
+      ],
+      "ways": [
+        {
+          "id": "uv.great_isle_east.way.shore",
+          "w": 5.2,
+          "pts": [
+            [
+              -64.0,
+              22.0
+            ],
+            [
+              -24.0,
+              20.0
+            ],
+            [
+              0.0,
+              18.0
+            ],
+            [
+              24.0,
+              20.0
+            ],
+            [
+              64.0,
+              22.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.great_isle_east.way.spine",
+          "w": 5.4,
+          "pts": [
+            [
+              0.0,
+              12.0
+            ],
+            [
+              0.0,
+              46.0
+            ],
+            [
+              0.0,
+              68.0
+            ],
+            [
+              0.0,
+              92.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.great_isle_east.way.mid",
+          "w": 4.6,
+          "pts": [
+            [
+              -68.0,
+              48.0
+            ],
+            [
+              -24.0,
+              46.0
+            ],
+            [
+              0.0,
+              46.0
+            ],
+            [
+              24.0,
+              46.0
+            ],
+            [
+              68.0,
+              48.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.great_isle_east.way.upper",
+          "w": 4.4,
+          "pts": [
+            [
+              -66.0,
+              92.0
+            ],
+            [
+              -24.0,
+              92.0
+            ],
+            [
+              0.0,
+              92.0
+            ],
+            [
+              24.0,
+              92.0
+            ],
+            [
+              66.0,
+              92.0
+            ]
+          ]
+        }
+      ],
+      "lamps": [
+        {
+          "x": 0.0,
+          "z": 18.0,
+          "ry": 0.0
+        },
+        {
+          "x": -16.0,
+          "z": 46.0,
+          "ry": 0.0
+        },
+        {
+          "x": 16.0,
+          "z": 46.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": 68.0,
+          "ry": 0.0
+        },
+        {
+          "x": -22.0,
+          "z": 92.0,
+          "ry": 0.0
+        },
+        {
+          "x": 22.0,
+          "z": 92.0,
+          "ry": 0.0
+        }
+      ]
+    },
+    {
+      "key": "pher_farm_1",
+      "id": "xan.pher/hamlet/farm-1",
+      "name": "Pher-Phild West-Bench",
+      "pop": 240,
+      "px": [
+        839.37,
+        1489.31
+      ],
+      "kind": "ring_hamlet",
+      "is_island": false,
+      "trade": "pher_ring",
+      "origin_sphere": [
+        -238620.0,
+        -71580.0
+      ],
+      "rot_rad": 0.18,
+      "centre": [
+        0.0,
+        0.0
+      ],
+      "mount_r": 3600.0,
+      "drop_r": 6400.0,
+      "lots": [
+        {
+          "id": "uv.pher_farm_1.granary",
+          "kit": "xanadu",
+          "key": "xa_granary",
+          "v": 0,
+          "x": -20.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 16.0,
+          "d": 14.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.pher_farm_1.shops",
+          "kit": "xanadu",
+          "key": "xa_shops",
+          "v": 1,
+          "x": 20.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.pher_farm_1.teahouse",
+          "kit": "xanadu",
+          "key": "xa_teahouse",
+          "v": 0,
+          "x": -22.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.pher_farm_1.smithy",
+          "kit": "xanadu",
+          "key": "xa_smithy",
+          "v": 0,
+          "x": 22.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 10.0,
+          "h": 6.0
+        },
+        {
+          "id": "uv.pher_farm_1.mill",
+          "kit": "xanadu",
+          "key": "xa_workshop",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": -42.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 9.0
+        },
+        {
+          "id": "uv.pher_farm_1.chapel",
+          "kit": "xanadu-temples",
+          "key": "xa_temple_chapel",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 40.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 12.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.pher_farm_1.field.0",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 0,
+          "x": -74.0,
+          "y": 0.0,
+          "z": -36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_1.field.1",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 1,
+          "x": 74.0,
+          "y": 0.0,
+          "z": -36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_1.field.2",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 0,
+          "x": -74.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_1.field.3",
+          "kit": "xanadu",
+          "key": "xa_corral",
+          "v": 1,
+          "x": 74.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_1.field.4",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 0,
+          "x": -36.0,
+          "y": 0.0,
+          "z": -76.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_1.field.5",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 1,
+          "x": 36.0,
+          "y": 0.0,
+          "z": -76.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_1.house.0",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 0,
+          "x": -44.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.1",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 1,
+          "x": 44.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.2",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 2,
+          "x": -44.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.3",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 0,
+          "x": 44.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.4",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 1,
+          "x": -62.0,
+          "y": 0.0,
+          "z": -14.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.5",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 2,
+          "x": 62.0,
+          "y": 0.0,
+          "z": -14.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.6",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 0,
+          "x": -62.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.7",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 1,
+          "x": 62.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.8",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 2,
+          "x": -28.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.9",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 0,
+          "x": 28.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.10",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 1,
+          "x": -48.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.11",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 2,
+          "x": 48.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.12",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 0,
+          "x": -28.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.13",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 1,
+          "x": 28.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.14",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 2,
+          "x": -48.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.15",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 0,
+          "x": 48.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.16",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 1,
+          "x": -18.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.17",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 2,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.18",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 0,
+          "x": 18.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.19",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 1,
+          "x": -38.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.20",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 2,
+          "x": 38.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_1.house.21",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": -68.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        }
+      ],
+      "boats": [],
+      "ways": [
+        {
+          "id": "uv.pher_farm_1.way.ew",
+          "w": 5.2,
+          "pts": [
+            [
+              -86.0,
+              0.0
+            ],
+            [
+              -40.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              86.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_1.way.ns",
+          "w": 5.2,
+          "pts": [
+            [
+              0.0,
+              -86.0
+            ],
+            [
+              0.0,
+              -30.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              30.0
+            ],
+            [
+              0.0,
+              82.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_1.way.n_lane",
+          "w": 4.4,
+          "pts": [
+            [
+              -64.0,
+              -30.0
+            ],
+            [
+              0.0,
+              -30.0
+            ],
+            [
+              64.0,
+              -30.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_1.way.s_lane",
+          "w": 4.4,
+          "pts": [
+            [
+              -64.0,
+              30.0
+            ],
+            [
+              0.0,
+              30.0
+            ],
+            [
+              64.0,
+              30.0
+            ]
+          ]
+        }
+      ],
+      "lamps": [
+        {
+          "x": -12.0,
+          "z": 0.0,
+          "ry": 0.0
+        },
+        {
+          "x": 12.0,
+          "z": 0.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": -28.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": 28.0,
+          "ry": 0.0
+        }
+      ]
+    },
+    {
+      "key": "pher_farm_2",
+      "id": "xan.pher/hamlet/farm-2",
+      "name": "Pher-Phild High-Rill",
+      "pop": 240,
+      "px": [
+        839.85,
+        1486.49
+      ],
+      "kind": "ring_hamlet",
+      "is_island": false,
+      "trade": "pher_ring",
+      "origin_sphere": [
+        -238400.5,
+        -71373.9
+      ],
+      "rot_rad": -0.15,
+      "centre": [
+        0.0,
+        0.0
+      ],
+      "mount_r": 3600.0,
+      "drop_r": 6400.0,
+      "lots": [
+        {
+          "id": "uv.pher_farm_2.granary",
+          "kit": "xanadu",
+          "key": "xa_granary",
+          "v": 0,
+          "x": -20.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 16.0,
+          "d": 14.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.pher_farm_2.shops",
+          "kit": "xanadu",
+          "key": "xa_shops",
+          "v": 0,
+          "x": 20.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.pher_farm_2.teahouse",
+          "kit": "xanadu",
+          "key": "xa_teahouse",
+          "v": 0,
+          "x": -22.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.pher_farm_2.smithy",
+          "kit": "xanadu",
+          "key": "xa_smithy",
+          "v": 0,
+          "x": 22.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 10.0,
+          "h": 6.0
+        },
+        {
+          "id": "uv.pher_farm_2.mill",
+          "kit": "xanadu",
+          "key": "xa_windmill",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": -42.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 9.0
+        },
+        {
+          "id": "uv.pher_farm_2.chapel",
+          "kit": "xanadu-temples",
+          "key": "xa_temple_chapel",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 40.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 12.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.pher_farm_2.field.0",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 0,
+          "x": -74.0,
+          "y": 0.0,
+          "z": -36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_2.field.1",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 1,
+          "x": 74.0,
+          "y": 0.0,
+          "z": -36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_2.field.2",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 0,
+          "x": -74.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_2.field.3",
+          "kit": "xanadu",
+          "key": "xa_corral",
+          "v": 1,
+          "x": 74.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_2.field.4",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 0,
+          "x": -36.0,
+          "y": 0.0,
+          "z": -76.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_2.field.5",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 1,
+          "x": 36.0,
+          "y": 0.0,
+          "z": -76.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_2.house.0",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 0,
+          "x": -44.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.1",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 1,
+          "x": 44.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.2",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 2,
+          "x": -44.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.3",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 0,
+          "x": 44.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.4",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 1,
+          "x": -62.0,
+          "y": 0.0,
+          "z": -14.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.5",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 2,
+          "x": 62.0,
+          "y": 0.0,
+          "z": -14.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.6",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 0,
+          "x": -62.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.7",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 1,
+          "x": 62.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.8",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 2,
+          "x": -28.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.9",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 0,
+          "x": 28.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.10",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 1,
+          "x": -48.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.11",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 2,
+          "x": 48.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.12",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 0,
+          "x": -28.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.13",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 1,
+          "x": 28.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.14",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 2,
+          "x": -48.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.15",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 0,
+          "x": 48.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.16",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 1,
+          "x": -18.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.17",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 2,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.18",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 0,
+          "x": 18.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.19",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 1,
+          "x": -38.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.20",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 2,
+          "x": 38.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_2.house.21",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": -68.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        }
+      ],
+      "boats": [],
+      "ways": [
+        {
+          "id": "uv.pher_farm_2.way.ew",
+          "w": 5.2,
+          "pts": [
+            [
+              -86.0,
+              0.0
+            ],
+            [
+              -40.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              86.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_2.way.ns",
+          "w": 5.2,
+          "pts": [
+            [
+              0.0,
+              -86.0
+            ],
+            [
+              0.0,
+              -30.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              30.0
+            ],
+            [
+              0.0,
+              82.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_2.way.n_lane",
+          "w": 4.4,
+          "pts": [
+            [
+              -64.0,
+              -30.0
+            ],
+            [
+              0.0,
+              -30.0
+            ],
+            [
+              64.0,
+              -30.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_2.way.s_lane",
+          "w": 4.4,
+          "pts": [
+            [
+              -64.0,
+              30.0
+            ],
+            [
+              0.0,
+              30.0
+            ],
+            [
+              64.0,
+              30.0
+            ]
+          ]
+        }
+      ],
+      "lamps": [
+        {
+          "x": -12.0,
+          "z": 0.0,
+          "ry": 0.0
+        },
+        {
+          "x": 12.0,
+          "z": 0.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": -28.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": 28.0,
+          "ry": 0.0
+        }
+      ]
+    },
+    {
+      "key": "pher_farm_3",
+      "id": "xan.pher/hamlet/farm-3",
+      "name": "Pher-Phild North-Gate",
+      "pop": 240,
+      "px": [
+        844.29,
+        1486.17
+      ],
+      "kind": "ring_hamlet",
+      "is_island": false,
+      "trade": "pher_ring",
+      "origin_sphere": [
+        -236680.0,
+        -72420.0
+      ],
+      "rot_rad": 0.24,
+      "centre": [
+        0.0,
+        0.0
+      ],
+      "mount_r": 3600.0,
+      "drop_r": 6400.0,
+      "lots": [
+        {
+          "id": "uv.pher_farm_3.granary",
+          "kit": "xanadu",
+          "key": "xa_granary",
+          "v": 0,
+          "x": -20.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 16.0,
+          "d": 14.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.pher_farm_3.shops",
+          "kit": "xanadu",
+          "key": "xa_shops",
+          "v": 1,
+          "x": 20.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.pher_farm_3.teahouse",
+          "kit": "xanadu",
+          "key": "xa_teahouse",
+          "v": 0,
+          "x": -22.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.pher_farm_3.smithy",
+          "kit": "xanadu",
+          "key": "xa_smithy",
+          "v": 0,
+          "x": 22.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 10.0,
+          "h": 6.0
+        },
+        {
+          "id": "uv.pher_farm_3.mill",
+          "kit": "xanadu",
+          "key": "xa_workshop",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": -42.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 9.0
+        },
+        {
+          "id": "uv.pher_farm_3.chapel",
+          "kit": "xanadu-temples",
+          "key": "xa_temple_chapel",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 40.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 12.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.pher_farm_3.field.0",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 0,
+          "x": -74.0,
+          "y": 0.0,
+          "z": -36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_3.field.1",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 1,
+          "x": 74.0,
+          "y": 0.0,
+          "z": -36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_3.field.2",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 0,
+          "x": -74.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_3.field.3",
+          "kit": "xanadu",
+          "key": "xa_corral",
+          "v": 1,
+          "x": 74.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_3.field.4",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 0,
+          "x": -36.0,
+          "y": 0.0,
+          "z": -76.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_3.field.5",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 1,
+          "x": 36.0,
+          "y": 0.0,
+          "z": -76.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_3.house.0",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 0,
+          "x": -44.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.1",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 1,
+          "x": 44.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.2",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 2,
+          "x": -44.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.3",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 0,
+          "x": 44.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.4",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 1,
+          "x": -62.0,
+          "y": 0.0,
+          "z": -14.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.5",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 2,
+          "x": 62.0,
+          "y": 0.0,
+          "z": -14.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.6",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 0,
+          "x": -62.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.7",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 1,
+          "x": 62.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.8",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 2,
+          "x": -28.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.9",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 0,
+          "x": 28.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.10",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 1,
+          "x": -48.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.11",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 2,
+          "x": 48.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.12",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 0,
+          "x": -28.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.13",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 1,
+          "x": 28.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.14",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 2,
+          "x": -48.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.15",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 0,
+          "x": 48.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.16",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 1,
+          "x": -18.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.17",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 2,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.18",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 0,
+          "x": 18.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.19",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 1,
+          "x": -38.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.20",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 2,
+          "x": 38.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_3.house.21",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": -68.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        }
+      ],
+      "boats": [],
+      "ways": [
+        {
+          "id": "uv.pher_farm_3.way.ew",
+          "w": 5.2,
+          "pts": [
+            [
+              -86.0,
+              0.0
+            ],
+            [
+              -40.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              86.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_3.way.ns",
+          "w": 5.2,
+          "pts": [
+            [
+              0.0,
+              -86.0
+            ],
+            [
+              0.0,
+              -30.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              30.0
+            ],
+            [
+              0.0,
+              82.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_3.way.n_lane",
+          "w": 4.4,
+          "pts": [
+            [
+              -64.0,
+              -30.0
+            ],
+            [
+              0.0,
+              -30.0
+            ],
+            [
+              64.0,
+              -30.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_3.way.s_lane",
+          "w": 4.4,
+          "pts": [
+            [
+              -64.0,
+              30.0
+            ],
+            [
+              0.0,
+              30.0
+            ],
+            [
+              64.0,
+              30.0
+            ]
+          ]
+        }
+      ],
+      "lamps": [
+        {
+          "x": -12.0,
+          "z": 0.0,
+          "ry": 0.0
+        },
+        {
+          "x": 12.0,
+          "z": 0.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": -28.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": 28.0,
+          "ry": 0.0
+        }
+      ]
+    },
+    {
+      "key": "pher_farm_4",
+      "id": "xan.pher/hamlet/farm-4",
+      "name": "Pher-Phild East-Terrace",
+      "pop": 240,
+      "px": [
+        846.18,
+        1487.82
+      ],
+      "kind": "ring_hamlet",
+      "is_island": false,
+      "trade": "pher_ring",
+      "origin_sphere": [
+        -236050.0,
+        -71180.0
+      ],
+      "rot_rad": -0.28,
+      "centre": [
+        0.0,
+        0.0
+      ],
+      "mount_r": 3600.0,
+      "drop_r": 6400.0,
+      "lots": [
+        {
+          "id": "uv.pher_farm_4.granary",
+          "kit": "xanadu",
+          "key": "xa_granary",
+          "v": 0,
+          "x": -20.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 16.0,
+          "d": 14.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.pher_farm_4.shops",
+          "kit": "xanadu",
+          "key": "xa_shops",
+          "v": 0,
+          "x": 20.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.pher_farm_4.teahouse",
+          "kit": "xanadu",
+          "key": "xa_teahouse",
+          "v": 0,
+          "x": -22.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.pher_farm_4.smithy",
+          "kit": "xanadu",
+          "key": "xa_smithy",
+          "v": 0,
+          "x": 22.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 10.0,
+          "h": 6.0
+        },
+        {
+          "id": "uv.pher_farm_4.mill",
+          "kit": "xanadu",
+          "key": "xa_windmill",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": -42.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 9.0
+        },
+        {
+          "id": "uv.pher_farm_4.chapel",
+          "kit": "xanadu-temples",
+          "key": "xa_temple_chapel",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 40.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 12.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.pher_farm_4.field.0",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 0,
+          "x": -74.0,
+          "y": 0.0,
+          "z": -36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_4.field.1",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 1,
+          "x": 74.0,
+          "y": 0.0,
+          "z": -36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_4.field.2",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 0,
+          "x": -74.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_4.field.3",
+          "kit": "xanadu",
+          "key": "xa_corral",
+          "v": 1,
+          "x": 74.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_4.field.4",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 0,
+          "x": -36.0,
+          "y": 0.0,
+          "z": -76.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_4.field.5",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 1,
+          "x": 36.0,
+          "y": 0.0,
+          "z": -76.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_4.house.0",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 0,
+          "x": -44.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.1",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 1,
+          "x": 44.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.2",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 2,
+          "x": -44.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.3",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 0,
+          "x": 44.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.4",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 1,
+          "x": -62.0,
+          "y": 0.0,
+          "z": -14.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.5",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 2,
+          "x": 62.0,
+          "y": 0.0,
+          "z": -14.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.6",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 0,
+          "x": -62.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.7",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 1,
+          "x": 62.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.8",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 2,
+          "x": -28.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.9",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 0,
+          "x": 28.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.10",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 1,
+          "x": -48.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.11",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 2,
+          "x": 48.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.12",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 0,
+          "x": -28.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.13",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 1,
+          "x": 28.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.14",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 2,
+          "x": -48.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.15",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 0,
+          "x": 48.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.16",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 1,
+          "x": -18.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.17",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 2,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.18",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 0,
+          "x": 18.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.19",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 1,
+          "x": -38.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.20",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 2,
+          "x": 38.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_4.house.21",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": -68.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        }
+      ],
+      "boats": [],
+      "ways": [
+        {
+          "id": "uv.pher_farm_4.way.ew",
+          "w": 5.2,
+          "pts": [
+            [
+              -86.0,
+              0.0
+            ],
+            [
+              -40.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              86.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_4.way.ns",
+          "w": 5.2,
+          "pts": [
+            [
+              0.0,
+              -86.0
+            ],
+            [
+              0.0,
+              -30.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              30.0
+            ],
+            [
+              0.0,
+              82.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_4.way.n_lane",
+          "w": 4.4,
+          "pts": [
+            [
+              -64.0,
+              -30.0
+            ],
+            [
+              0.0,
+              -30.0
+            ],
+            [
+              64.0,
+              -30.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_4.way.s_lane",
+          "w": 4.4,
+          "pts": [
+            [
+              -64.0,
+              30.0
+            ],
+            [
+              0.0,
+              30.0
+            ],
+            [
+              64.0,
+              30.0
+            ]
+          ]
+        }
+      ],
+      "lamps": [
+        {
+          "x": -12.0,
+          "z": 0.0,
+          "ry": 0.0
+        },
+        {
+          "x": 12.0,
+          "z": 0.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": -28.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": 28.0,
+          "ry": 0.0
+        }
+      ]
+    },
+    {
+      "key": "pher_farm_5",
+      "id": "xan.pher/hamlet/farm-5",
+      "name": "Pher-Phild Upper-Vale",
+      "pop": 240,
+      "px": [
+        841.12,
+        1484.0
+      ],
+      "kind": "ring_hamlet",
+      "is_island": false,
+      "trade": "pher_ring",
+      "origin_sphere": [
+        -238180.0,
+        -71880.0
+      ],
+      "rot_rad": 0.08,
+      "centre": [
+        0.0,
+        0.0
+      ],
+      "mount_r": 3600.0,
+      "drop_r": 6400.0,
+      "lots": [
+        {
+          "id": "uv.pher_farm_5.granary",
+          "kit": "xanadu",
+          "key": "xa_granary",
+          "v": 0,
+          "x": -20.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 16.0,
+          "d": 14.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.pher_farm_5.shops",
+          "kit": "xanadu",
+          "key": "xa_shops",
+          "v": 1,
+          "x": 20.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.pher_farm_5.teahouse",
+          "kit": "xanadu",
+          "key": "xa_teahouse",
+          "v": 0,
+          "x": -22.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.pher_farm_5.smithy",
+          "kit": "xanadu",
+          "key": "xa_smithy",
+          "v": 0,
+          "x": 22.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 10.0,
+          "h": 6.0
+        },
+        {
+          "id": "uv.pher_farm_5.mill",
+          "kit": "xanadu",
+          "key": "xa_workshop",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": -42.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 9.0
+        },
+        {
+          "id": "uv.pher_farm_5.chapel",
+          "kit": "xanadu-temples",
+          "key": "xa_temple_chapel",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 40.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 12.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.pher_farm_5.field.0",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 0,
+          "x": -74.0,
+          "y": 0.0,
+          "z": -36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_5.field.1",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 1,
+          "x": 74.0,
+          "y": 0.0,
+          "z": -36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_5.field.2",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 0,
+          "x": -74.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_5.field.3",
+          "kit": "xanadu",
+          "key": "xa_corral",
+          "v": 1,
+          "x": 74.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_5.field.4",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 0,
+          "x": -36.0,
+          "y": 0.0,
+          "z": -76.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_5.field.5",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 1,
+          "x": 36.0,
+          "y": 0.0,
+          "z": -76.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_5.house.0",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 0,
+          "x": -44.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.1",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 1,
+          "x": 44.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.2",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 2,
+          "x": -44.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.3",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 0,
+          "x": 44.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.4",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 1,
+          "x": -62.0,
+          "y": 0.0,
+          "z": -14.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.5",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 2,
+          "x": 62.0,
+          "y": 0.0,
+          "z": -14.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.6",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 0,
+          "x": -62.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.7",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 1,
+          "x": 62.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.8",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 2,
+          "x": -28.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.9",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 0,
+          "x": 28.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.10",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 1,
+          "x": -48.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.11",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 2,
+          "x": 48.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.12",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 0,
+          "x": -28.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.13",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 1,
+          "x": 28.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.14",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 2,
+          "x": -48.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.15",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 0,
+          "x": 48.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.16",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 1,
+          "x": -18.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.17",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 2,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.18",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 0,
+          "x": 18.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.19",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 1,
+          "x": -38.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.20",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 2,
+          "x": 38.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_5.house.21",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": -68.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        }
+      ],
+      "boats": [],
+      "ways": [
+        {
+          "id": "uv.pher_farm_5.way.ew",
+          "w": 5.2,
+          "pts": [
+            [
+              -86.0,
+              0.0
+            ],
+            [
+              -40.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              86.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_5.way.ns",
+          "w": 5.2,
+          "pts": [
+            [
+              0.0,
+              -86.0
+            ],
+            [
+              0.0,
+              -30.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              30.0
+            ],
+            [
+              0.0,
+              82.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_5.way.n_lane",
+          "w": 4.4,
+          "pts": [
+            [
+              -64.0,
+              -30.0
+            ],
+            [
+              0.0,
+              -30.0
+            ],
+            [
+              64.0,
+              -30.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_5.way.s_lane",
+          "w": 4.4,
+          "pts": [
+            [
+              -64.0,
+              30.0
+            ],
+            [
+              0.0,
+              30.0
+            ],
+            [
+              64.0,
+              30.0
+            ]
+          ]
+        }
+      ],
+      "lamps": [
+        {
+          "x": -12.0,
+          "z": 0.0,
+          "ry": 0.0
+        },
+        {
+          "x": 12.0,
+          "z": 0.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": -28.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": 28.0,
+          "ry": 0.0
+        }
+      ]
+    },
+    {
+      "key": "pher_farm_6",
+      "id": "xan.pher/hamlet/farm-6",
+      "name": "Pher-Phild Mouth-Road",
+      "pop": 240,
+      "px": [
+        848.64,
+        1488.95
+      ],
+      "kind": "ring_hamlet",
+      "is_island": false,
+      "trade": "pher_ring",
+      "origin_sphere": [
+        -235735.9,
+        -70430.9
+      ],
+      "rot_rad": -0.35,
+      "centre": [
+        0.0,
+        0.0
+      ],
+      "mount_r": 3600.0,
+      "drop_r": 6400.0,
+      "lots": [
+        {
+          "id": "uv.pher_farm_6.granary",
+          "kit": "xanadu",
+          "key": "xa_granary",
+          "v": 0,
+          "x": -20.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 16.0,
+          "d": 14.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.pher_farm_6.shops",
+          "kit": "xanadu",
+          "key": "xa_shops",
+          "v": 0,
+          "x": 20.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.pher_farm_6.teahouse",
+          "kit": "xanadu",
+          "key": "xa_teahouse",
+          "v": 0,
+          "x": -22.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.0
+        },
+        {
+          "id": "uv.pher_farm_6.smithy",
+          "kit": "xanadu",
+          "key": "xa_smithy",
+          "v": 0,
+          "x": 22.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 10.0,
+          "h": 6.0
+        },
+        {
+          "id": "uv.pher_farm_6.mill",
+          "kit": "xanadu",
+          "key": "xa_windmill",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": -42.0,
+          "ry": 0.0,
+          "w": 14.0,
+          "d": 14.0,
+          "h": 9.0
+        },
+        {
+          "id": "uv.pher_farm_6.chapel",
+          "kit": "xanadu-temples",
+          "key": "xa_temple_chapel",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 40.0,
+          "ry": 3.141592653589793,
+          "w": 12.0,
+          "d": 12.0,
+          "h": 8.0
+        },
+        {
+          "id": "uv.pher_farm_6.field.0",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 0,
+          "x": -74.0,
+          "y": 0.0,
+          "z": -36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_6.field.1",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 1,
+          "x": 74.0,
+          "y": 0.0,
+          "z": -36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_6.field.2",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 0,
+          "x": -74.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_6.field.3",
+          "kit": "xanadu",
+          "key": "xa_corral",
+          "v": 1,
+          "x": 74.0,
+          "y": 0.0,
+          "z": 36.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_6.field.4",
+          "kit": "xanadu",
+          "key": "xa_farm",
+          "v": 0,
+          "x": -36.0,
+          "y": 0.0,
+          "z": -76.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_6.field.5",
+          "kit": "xanadu",
+          "key": "xa_orchard_plot",
+          "v": 1,
+          "x": 36.0,
+          "y": 0.0,
+          "z": -76.0,
+          "ry": 0.0,
+          "w": 20.0,
+          "d": 18.0,
+          "h": 4.5
+        },
+        {
+          "id": "uv.pher_farm_6.house.0",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 0,
+          "x": -44.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.1",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 1,
+          "x": 44.0,
+          "y": 0.0,
+          "z": -18.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.2",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 2,
+          "x": -44.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.3",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 0,
+          "x": 44.0,
+          "y": 0.0,
+          "z": 18.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.4",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 1,
+          "x": -62.0,
+          "y": 0.0,
+          "z": -14.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.5",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 2,
+          "x": 62.0,
+          "y": 0.0,
+          "z": -14.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.6",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 0,
+          "x": -62.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.7",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 1,
+          "x": 62.0,
+          "y": 0.0,
+          "z": 14.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.8",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 2,
+          "x": -28.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.9",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 0,
+          "x": 28.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.10",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 1,
+          "x": -48.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.11",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 2,
+          "x": 48.0,
+          "y": 0.0,
+          "z": -44.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.12",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 0,
+          "x": -28.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.13",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 1,
+          "x": 28.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.14",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 2,
+          "x": -48.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.15",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 0,
+          "x": 48.0,
+          "y": 0.0,
+          "z": 44.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.16",
+          "kit": "xanadu",
+          "key": "xa_andean_poor",
+          "v": 1,
+          "x": -18.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.17",
+          "kit": "xanadu-atitlan",
+          "key": "xa_atl_poor~free",
+          "v": 2,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.18",
+          "kit": "xanadu",
+          "key": "xa_mid_a",
+          "v": 0,
+          "x": 18.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.19",
+          "kit": "xanadu",
+          "key": "xa_poor_a",
+          "v": 1,
+          "x": -38.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.20",
+          "kit": "xanadu",
+          "key": "xa_poor_b",
+          "v": 2,
+          "x": 38.0,
+          "y": 0.0,
+          "z": 66.0,
+          "ry": 3.141592653589793,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        },
+        {
+          "id": "uv.pher_farm_6.house.21",
+          "kit": "xanadu",
+          "key": "xa_poor_c",
+          "v": 0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": -68.0,
+          "ry": 0.0,
+          "w": 10.0,
+          "d": 10.0,
+          "h": 6.0,
+          "people": 6
+        }
+      ],
+      "boats": [],
+      "ways": [
+        {
+          "id": "uv.pher_farm_6.way.ew",
+          "w": 5.2,
+          "pts": [
+            [
+              -86.0,
+              0.0
+            ],
+            [
+              -40.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              86.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_6.way.ns",
+          "w": 5.2,
+          "pts": [
+            [
+              0.0,
+              -86.0
+            ],
+            [
+              0.0,
+              -30.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              30.0
+            ],
+            [
+              0.0,
+              82.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_6.way.n_lane",
+          "w": 4.4,
+          "pts": [
+            [
+              -64.0,
+              -30.0
+            ],
+            [
+              0.0,
+              -30.0
+            ],
+            [
+              64.0,
+              -30.0
+            ]
+          ]
+        },
+        {
+          "id": "uv.pher_farm_6.way.s_lane",
+          "w": 4.4,
+          "pts": [
+            [
+              -64.0,
+              30.0
+            ],
+            [
+              0.0,
+              30.0
+            ],
+            [
+              64.0,
+              30.0
+            ]
+          ]
+        }
+      ],
+      "lamps": [
+        {
+          "x": -12.0,
+          "z": 0.0,
+          "ry": 0.0
+        },
+        {
+          "x": 12.0,
+          "z": 0.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": -28.0,
+          "ry": 0.0
+        },
+        {
+          "x": 0.0,
+          "z": 28.0,
+          "ry": 0.0
+        }
+      ]
+    }
+  ]
+}

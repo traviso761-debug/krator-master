@@ -252,7 +252,9 @@ func _cache_skip() -> Array:
 		# the town cuts' bins: town_cuts again, by square
 		"_town_bins",
 		# the cuts' bins: the lists again, by square, made when a height is first asked
-		"_feat_bins", "_feat_sig", "_feat_mx"]
+		"_feat_bins", "_feat_sig", "_feat_mx",
+		# cached bounds and temporary river-carve build grid / precomputed segment table
+		"_twins_box", "_riv_building", "_riv_build_grid", "_riv_sorted_n", "_riv_pre"]
 
 
 func use_drawn() -> void:
@@ -619,7 +621,11 @@ var town_keep_beds := true            # (the rivers test's negative turns it off
 ## THE TWINS' MOUNTAIN RELIEF (xanadu/xa_twins.gd: the Catch-Bowl region's relief, catch_bowl_relief.gd, carried through the world
 ## map): its offset is the first carve, so the basins, rivers, trails and town cuts cut what the range makes. Set once, before the
 ## first chunks; read on the chunk workers (its arrays never change after build)
-var twins: RefCounted = null
+var twins: RefCounted = null:
+	set(v):
+		twins = v
+		_twins_box = (v.get("box") as Rect2) if (v != null and v.get("box") is Rect2) else Rect2()
+var _twins_box := Rect2()
 
 
 func set_twins(t: RefCounted) -> void:
@@ -697,19 +703,13 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 			return true
 	for S: Dictionary in steps:
 		var sl: Vector2 = S["lip"]
-		var sr: float = float(S["run"]) + float(S["half"]) + float(S["depth"]) * 1.6
+		var sr := step_far(S)
 		if x1 > sl.x - sr and x0 < sl.x + sr and z1 > sl.y - sr and z0 < sl.y + sr:
 			return true
 	for B: Dictionary in basins:
 		var c: Vector2 = B["c"]
 		var o: float = B["out"]
 		if x1 > c.x - o and x0 < c.x + o and z1 > c.y - o and z0 < c.y + o:
-			return true
-	# (2026-12-21, the SE basins' station grounds: a shape on its own, with no scarp or step over its box as Strongbow has,
-	# was in height_at but not in the drawn chunks)
-	for R: Dictionary in shapes:
-		var rb: Rect2 = R["box"]
-		if x1 > rb.position.x and x0 < rb.end.x and z1 > rb.position.y and z0 < rb.end.y:
 			return true
 	if fill_on and x1 > FILL_BOX[0] and x0 < FILL_BOX[2] and z1 > FILL_BOX[1] and z0 < FILL_BOX[3]:
 		return true
@@ -845,8 +845,9 @@ func _laid_h(R: Dictionary, x: float, z: float, h: float, lv: int) -> float:
 	return g if g == h or land_shape == null or not R.get("humps", false) else g + shape_w(R, x, z) * float(land_shape.low_at(self, x, z, g, lv))
 
 
-func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
-	if twins != null:
+## pre-river carves at (x, z) — shared by _carve_h_world() and _carve_rivers_now()'s dry height cache
+func _carve_h_dry(x: float, z: float, h: float, lv: int = 0) -> float:
+	if twins != null and x >= _twins_box.position.x and x <= _twins_box.end.x and z >= _twins_box.position.y and z <= _twins_box.end.y:
 		h += float(twins.call("offset_at", x, z))
 	var in_dam := not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z))
 	var in_block := in_dam and _in_dam_block(x, z)      # (the block lies inside the box: set_dam)
@@ -858,7 +859,8 @@ func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
 		h = _filled(x, z, h, lv)
 	if in_dam:
 		h = dam_h(x, z, h)
-	h = terrace_h(x, z, h)
+	if not terrace.is_empty():
+		h = terrace_h(x, z, h)
 	var near: Variant = _feats_at(x, z)
 	if near != null:
 		for La: Dictionary in ((near as Array)[0] as Array):
@@ -880,6 +882,11 @@ func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
 	if near != null and not in_block:
 		for K: Dictionary in ((near as Array)[4] as Array):
 			h = lake_h(K, x, z, h)
+	return h
+
+
+func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
+	h = _carve_h_dry(x, z, h, lv)
 	var h_dry := h
 	var cut := gully_cut(x - carve_c.x, z - carve_c.y, carve_r, LEVEL_CELLS[lv]) if carve_r > 0.0 else 0.0
 	var h_riv := river_h(x, z, h) if riv_on else h
@@ -897,6 +904,151 @@ func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
 			# trails are first drawn, their benches filled the Āis Drāi's and others' channels where they ran beside them)
 			return minf(hb, h_riv) if h_riv < h_dry - 0.3 else hb
 	return h
+
+
+## per-chunk pre-filtered carving: checks each carve layer's bounds ONCE per chunk instead of 4,489 times per chunk.
+## Produces bit-identical heights to calling _carve_h() per vertex.
+func _carve_chunk_heights(H: PackedFloat32Array, x0: float, z0: float, cell: float, nb: int, lv: int) -> void:
+	var nx := nb - 2
+	var bx0 := x0 - cell
+	var bz0 := z0 - cell
+	var bx1 := x0 + float(nx) * cell
+	var bz1 := z0 + float(nx) * cell
+	var has_twins := twins != null and bx1 >= _twins_box.position.x and bx0 <= _twins_box.end.x and bz1 >= _twins_box.position.y and bz0 <= _twins_box.end.y
+	var tw_x0 := _twins_box.position.x
+	var tw_z0 := _twins_box.position.y
+	var tw_x1 := _twins_box.end.x
+	var tw_z1 := _twins_box.end.y
+	var dam_box := Rect2()
+	var has_dam := false
+	if not dam.is_empty():
+		dam_box = dam["box"]
+		has_dam = bx1 >= dam_box.position.x and bx0 <= dam_box.end.x and bz1 >= dam_box.position.y and bz0 <= dam_box.end.y
+	var TR: Dictionary = terrace
+	var has_terrace := false
+	if not TR.is_empty():
+		var tb: Rect2 = TR["box"]
+		has_terrace = bx1 >= tb.position.x and bx0 <= tb.end.x and bz1 >= tb.position.y and bz0 <= tb.end.y
+	var has_fill := fill_on and bx1 >= FILL_BOX[0] and bx0 <= FILL_BOX[2] and bz1 >= FILL_BOX[1] and bz0 <= FILL_BOX[3]
+	var has_feats_1_4 := false
+	var has_lake_carves := false
+	var chunk_rect := Rect2(bx0, bz0, bx1 - bx0, bz1 - bz0)
+	for La: Dictionary in lands:
+		if (La["box"] as Rect2).intersects(chunk_rect, true):
+			has_feats_1_4 = true
+			break
+	if not has_feats_1_4:
+		for Sc: Dictionary in scarps:
+			if (Sc["box"] as Rect2).intersects(chunk_rect, true):
+				has_feats_1_4 = true
+				break
+	if not has_feats_1_4:
+		for S: Dictionary in steps:
+			var sl: Vector2 = S["lip"]
+			var sr := step_far(S)
+			if bx1 >= sl.x - sr and bx0 <= sl.x + sr and bz1 >= sl.y - sr and bz0 <= sl.y + sr:
+				has_feats_1_4 = true
+				break
+	if not has_feats_1_4:
+		for R: Dictionary in shapes:
+			if (R["box"] as Rect2).intersects(chunk_rect, true):
+				has_feats_1_4 = true
+				break
+	for K: Dictionary in lake_carves:
+		if (K["bb"] as Rect2).intersects(chunk_rect, true):
+			has_lake_carves = true
+			break
+	var has_feats := has_feats_1_4 or has_lake_carves
+	if has_feats and _feat_sig != Vector4i(lands.size() + scarps.size() * 65536, steps.size(), shapes.size(), lake_carves.size()):
+		_bin_feats()
+	var has_basins := false
+	for B: Dictionary in basins:
+		var bc: Vector2 = B["c"]
+		var bo: float = B["out"]
+		if bx1 >= bc.x - bo and bx0 <= bc.x + bo and bz1 >= bc.y - bo and bz0 <= bc.y + bo:
+			has_basins = true
+			break
+	var has_carve := false
+	if carve_r > 0.0:
+		var rr := carve_r * 1.35
+		has_carve = bx1 >= carve_c.x - rr and bx0 <= carve_c.x + rr and bz1 >= carve_c.y - rr and bz0 <= carve_c.y + rr
+	var has_riv := riv_on and bx1 >= riv_box.position.x and bx0 <= riv_box.end.x and bz1 >= riv_box.position.y and bz0 <= riv_box.end.y and _riv_cells(bx0, bz0, bx1, bz1)
+	var near_steps := false
+	if has_riv and not steps.is_empty():
+		for S: Dictionary in steps:
+			var sl: Vector2 = S["lip"]
+			if bx1 >= sl.x - 1500.0 and bx0 <= sl.x + 1500.0 and bz1 >= sl.y - 1500.0 and bz0 <= sl.y + 1500.0:
+				near_steps = true
+				break
+	var has_trail := trail_n > 0 and lv <= TRAIL_LV and bx1 >= trail_box.position.x and bx0 <= trail_box.end.x and bz1 >= trail_box.position.y and bz0 <= trail_box.end.y
+	var has_town := false
+	for r_v: Variant in town_cuts:
+		var cb: Rect2 = (r_v as Dictionary)["box"]
+		if bx1 >= cb.position.x and bx0 <= cb.end.x and bz1 >= cb.position.y and bz0 <= cb.end.y:
+			has_town = true
+			break
+	var has_road := not road_grade.is_empty() and KRoadGrade.hits(road_grade, bx0, bz0, bx1, bz1)
+	if not (has_twins or has_dam or has_terrace or has_fill or has_feats or has_basins or has_carve or has_riv or has_trail or has_town or has_road):
+		return
+	var lv_cell: float = LEVEL_CELLS[lv]
+	var fbins: Dictionary = _feat_bins
+	for jj in range(-1, nx + 1):
+		var z := z0 + jj * cell
+		var rok := (jj + 1) * nb + 1
+		for ii in range(-1, nx + 1):
+			var x := x0 + ii * cell
+			var h := H[rok + ii]
+			if has_twins and x >= tw_x0 and x <= tw_x1 and z >= tw_z0 and z <= tw_z1:
+				h += float(twins.call("offset_at", x, z))
+			var in_dam := has_dam and dam_box.has_point(Vector2(x, z))
+			var in_block := in_dam and _in_dam_block(x, z)
+			if has_fill and not in_block and in_dam:
+				h = _filled(x, z, h, lv)
+			if in_dam:
+				h = dam_h(x, z, h)
+			if has_terrace:
+				h = terrace_h(x, z, h)
+			var near: Variant = null
+			if has_feats:
+				near = fbins.get(Vector2i(floori(x / FEAT_BIN), floori(z / FEAT_BIN)))
+				if near != null and has_feats_1_4:
+					for La: Dictionary in ((near as Array)[0] as Array):
+						h = _laid_h(La, x, z, h, lv)
+					for Sc: Dictionary in ((near as Array)[1] as Array):
+						h = scarp_h(Sc, x, z, h)
+					for S: Dictionary in ((near as Array)[2] as Array):
+						h = step_h(S, x, z, h)
+					for R: Dictionary in ((near as Array)[3] as Array):
+						h = _laid_h(R, x, z, h, lv)
+			if has_basins:
+				var bl: Variant = _basin_bins.get(Vector2i(floori(x / BASIN_BIN), floori(z / BASIN_BIN)))
+				if bl != null:
+					for B: Dictionary in (bl as Array):
+						h = minf(h, basin_h(B, x, z))
+			if has_fill and not in_block and not in_dam:
+				h = _filled(x, z, h, lv)
+			if has_lake_carves and near != null and not in_block:
+				for K: Dictionary in ((near as Array)[4] as Array):
+					h = lake_h(K, x, z, h)
+			var h_dry := h
+			var cut := gully_cut(x - carve_c.x, z - carve_c.y, carve_r, lv_cell) if has_carve else 0.0
+			var h_riv := _river_h_ex(x, z, h, near_steps) if has_riv else h
+			h = minf(h_riv, h_dry - cut)
+			if has_trail:
+				var tn := trail_near(x, z)
+				if tn.x < BENCH_OUT:
+					var hb := lerpf(tn.y, minf(h_riv, h_dry - cut * smoothstep(4.0, 14.0, tn.x)), smoothstep(BENCH_HALF, BENCH_OUT, tn.x))
+					h = minf(hb, h_riv) if h_riv < h_dry - 0.3 else hb
+			if has_town:
+				var t := _town_cut_h(x, z, h)
+				if has_riv and town_keep_beds and t != h:
+					if not river_in_bed(x, z):
+						h = minf(t, _river_h_ex(x, z, t, near_steps))
+				else:
+					h = t
+			if has_road:
+				h = KRoadGrade.apply(road_grade, x, z, h)
+			H[rok + ii] = h
 
 
 ## THE THEODIGA LAKES (the owner, 2026-12-08: "make the lake behind theodiga a smaller, third lake that's about 20m lower than
@@ -1142,6 +1294,7 @@ const RIV_RAMP_CUT := 2.0
 const RIV_RAMP_RUN := 40.0             # the reach's own fall is taken over this either side
 const RIV_RAMP_SUB := 3                # the pieces a graded knot's segment is laid in
 const RIV_FADE_K := 1.7                # (a flat 60 stood 3 m/m steps on the dam canyon's walls, over the 58 m slot below it)
+const RIV_FADE_DENOM := 1.0 / RIV_GRADE + RIV_FADE_K
 ## A RIVER'S OWN WIDTH AND CURRENT (the owner, 2026-12-14: "the alph ought to be wider with a stronger flow, including through the
 ## breach at theodiga"). The drawn bake gives every river w 6 m; a river named here takes its own water width `w` (its ribbon, and
 ## the bed's flat: half of it, never under RIV_HALF) and `flow`, its current over the ribbon's own (the water's speed, its foam).
@@ -1151,6 +1304,7 @@ const RIVER_PROFILE := {
 	"xa.river.r070": {"flow": 2.4},             # the real ground's Ālph: its baked bed (35 m) kept, its current raised
 }
 const RIV_STRIDE := 8                  # riv_seg floats a segment
+const RIV_PRE_STRIDE := 12             # _riv_pre floats a segment: ax, az, dx, dz, ll_safe, ha, hb, reach, reach2, half, g, fade
 ## THE EXPANSIONS' RIVERS (2026-12-22): the SE's and the west's own bakes give their rivers other ids, so they had no bed, width
 ## or rapids and lay on the slopes as flat ribbons. They take all three; not the ends' walk (_connect_rivers): their bakes cut
 ## them at tile edges, and a walk from each cut end would dig a pond there. --no-expansion-beds: as they were
@@ -1166,7 +1320,11 @@ static func has_bed(id: String) -> bool:
 
 var riv_on := false
 var riv_seg := PackedFloat32Array()     # a segment: ax, az, bx, bz, bed a, bed b, reach, the bed's half-width (RIV_STRIDE floats)
+var _riv_pre := PackedFloat32Array()    # precomputed per-segment river_h data (RIV_PRE_STRIDE floats; derived from riv_seg)
 var riv_grid := {}                      # cell key -> PackedInt32Array of segment indices
+var _riv_building := false              # true during _carve_rivers_now(): _riv_add mutates _riv_build_grid Arrays in O(1)
+var _riv_build_grid := {}               # cell key -> Array[int] during _carve_rivers_now(), packed into riv_grid at end
+var _riv_sorted_n := {}                 # cell key -> sorted prefix count in _riv_build_grid (enables exact early break)
 var riv_box := Rect2()
 var riv_stats := {}                     # river id -> {cut: deepest metres the bed lies under the ground, n: knots}
 
@@ -1220,7 +1378,7 @@ const LAKE_SHORE_K := 0.5               # a lake's own shore drains as much as t
 var riv_flow := {}
 
 
-func river_widths() -> void:
+func river_widths(lt: Variant = null) -> void:
 	riv_flow.clear()
 	if OS.get_cmdline_user_args().has("--no-river-widths"):
 		return
@@ -1243,8 +1401,9 @@ func river_widths() -> void:
 	for i in R.size():
 		var P: PackedVector2Array = R[i][1]
 		var e := P[P.size() - 1]
-		var L := lake_at(e.x, e.y)
-		if not L.is_empty() and height_at(e.x, e.y) < float(L["level"]) + 0.5:
+		var he := height_at(e.x, e.y, lt)
+		var L := lake_at(e.x, e.y, lt, he)
+		if not L.is_empty() and he < float(L["level"]) + 0.5:
 			into[i] = str(L.get("id", ""))
 			lake_diag[into[i]] = L
 		else:
@@ -1265,8 +1424,9 @@ func river_widths() -> void:
 			if into.has(i) and into[i] is Array and int(into[i][1]) >= (R[int(into[i][0])][1] as PackedVector2Array).size() - 3:
 				into.erase(i)
 		var s0 := P[0]
-		var Ls := lake_at(s0.x, s0.y)
-		if not Ls.is_empty() and height_at(s0.x, s0.y) < float(Ls["level"]) + OUTLET_SILL:
+		var hs0 := height_at(s0.x, s0.y, lt)
+		var Ls := lake_at(s0.x, s0.y, lt, hs0)
+		if not Ls.is_empty() and hs0 < float(Ls["level"]) + OUTLET_SILL:
 			var lid := str(Ls.get("id", ""))
 			if not (into.get(i) is String and str(into[i]) == lid):
 				src_lake[i] = lid
@@ -1313,7 +1473,7 @@ func river_widths() -> void:
 		var H := PackedFloat32Array()
 		H.resize(n)
 		for k in n:
-			H[k] = height_at(P[k].x, P[k].y)
+			H[k] = height_at(P[k].x, P[k].y, lt)
 		var floor_w := float((RIVER_PROFILE.get(str(S["id"]), {}) as Dictionary).get("w", 0.0))
 		var W0 := PackedFloat32Array()
 		W0.resize(n)
@@ -1361,36 +1521,96 @@ func river_widths() -> void:
 func carve_rivers() -> void:
 	laying_out(true)
 	var hit: bool = KBuildCache.memo_state(self, "xa_rivers", [idx_dir, KBuildCache.dir_stat(idx_dir)], _carve_rivers_now, _cache_skip(),
-		CACHE_SKIP_PREFIX, ["stats"])
+		CACHE_SKIP_PREFIX, ["stats"], ["res://krator/xa_region_ground.gd"])
 	laying_out(false)
 	stats["river_cache"] = "hit" if hit else ("built" if KBuildCache.enabled() else "off")
 	if hit and riv_on:
+		_ensure_riv_pre()
 		_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)
 		if rock_collide and not rocks.is_empty() and OS.get_thread_caller_id() == OS.get_main_thread_id():
 			rock_hulls()
 
 
+func _ensure_riv_pre() -> void:
+	var n_seg := riv_seg.size() / RIV_STRIDE
+	if _riv_pre.size() == n_seg * RIV_PRE_STRIDE:
+		return
+	_riv_pre = PackedFloat32Array()
+	_riv_pre.resize(n_seg * RIV_PRE_STRIDE)
+	for si in n_seg:
+		var o := si * RIV_STRIDE
+		var p := si * RIV_PRE_STRIDE
+		var ax := riv_seg[o]
+		var az := riv_seg[o + 1]
+		var dx := riv_seg[o + 2] - ax
+		var dz := riv_seg[o + 3] - az
+		var ha := riv_seg[o + 4]
+		var hb := riv_seg[o + 5]
+		var reach := riv_seg[o + 6]
+		var half := riv_seg[o + 7]
+		var ll := dx * dx + dz * dz
+		_riv_pre[p] = ax
+		_riv_pre[p + 1] = az
+		_riv_pre[p + 2] = dx
+		_riv_pre[p + 3] = dz
+		_riv_pre[p + 4] = maxf(ll, 1e-6)
+		_riv_pre[p + 5] = ha
+		_riv_pre[p + 6] = hb
+		_riv_pre[p + 7] = reach
+		_riv_pre[p + 8] = reach * reach
+		_riv_pre[p + 9] = half
+		_riv_pre[p + 10] = maxf(RIV_GRADE, 1.5 * absf(ha - hb) / maxf(sqrt(ll), 1.0))
+		_riv_pre[p + 11] = RIV_FADE + RIV_FADE_K * (reach - half - 40.0 - RIV_FADE) / RIV_FADE_DENOM
+
+
+func _carve_dry_h(x: float, z: float, lt: Dictionary) -> float:
+	var rh := _region_h(x + off.x, z + off.y, 0, lt)
+	return _carve_h_dry(x, z, _site_mix(x, z, rh, 0) if not sites.is_empty() else rh)
+
+
+func _has_lake_cand(x: float, z: float) -> bool:
+	if not sites.is_empty():
+		return true
+	var hk := int(floor(x / 2000.0)) * 100003 + int(floor(z / 2000.0))
+	return _lake_hash.has(hk)
+
+
 func _carve_rivers_now() -> void:
+	var lt := {}
+	var laps := {}
+	var tl := Time.get_ticks_msec()
 	river_profiles()
 	# the bake's lakes the ground no longer holds have no water from here on (A LAKE WITH NO BASIN): the beds run through them
-	stats["lakes_dry_judged"] = judge_dry_lakes()
+	stats["lakes_dry_judged"] = judge_dry_lakes(lt)
+	laps["judge_ms"] = Time.get_ticks_msec() - tl; tl = Time.get_ticks_msec()
 	if OS.get_cmdline_user_args().has("--no-river-carve"):
 		return
 	riv_on = false
 	riv_seg = PackedFloat32Array()
+	_riv_pre = PackedFloat32Array()
 	riv_grid.clear()
+	_riv_build_grid.clear()
+	_riv_sorted_n.clear()
+	_riv_building = true
 	riv_stats.clear()
-	riv_ends = _connect_rivers()
+	riv_ends = _connect_rivers(lt)
+	laps["connect_ms"] = Time.get_ticks_msec() - tl; tl = Time.get_ticks_msec()
 	if fill_on:
-		_meander_rivers()
-	river_widths()
+		_meander_rivers(lt)
+	river_widths(lt)
+	laps["widths_ms"] = Time.get_ticks_msec() - tl; tl = Time.get_ticks_msec()
+	var fast_carve := town_cuts.is_empty() and road_grade.is_empty() and trail_n == 0
+	var has_gully := carve_r > 0.0
+	var lv0_cell: float = LEVEL_CELLS[0]
+	var kcache := {}
 	var bx0 := INF
 	var bz0 := INF
 	var bx1 := -INF
 	var bz1 := -INF
 	for S_v: Variant in region_streams:
 		var S: Dictionary = S_v
-		if not has_bed(str(S["id"])):
+		var sid := str(S["id"])
+		if not has_bed(sid):
 			continue
 		var pts: Array = S["pts"]
 		var half := riv_half(S)
@@ -1399,6 +1619,21 @@ func _carve_rivers_now() -> void:
 		var prev := Vector3(0.0, 0.0, NAN)          # x, z, bed of the last knot (bed NAN: none yet, or not carved there)
 		var deepest := 0.0
 		var nk := 0
+		var c_px := PackedFloat64Array()
+		var c_pz := PackedFloat64Array()
+		var c_hf := PackedFloat64Array()
+		var c_ds := PackedFloat64Array()
+		var c_lx := PackedFloat64Array()
+		var c_lz := PackedFloat64Array()
+		var c_rx := PackedFloat64Array()
+		var c_rz := PackedFloat64Array()
+		var c_hdc := PackedFloat64Array()
+		var c_hbc := PackedFloat64Array()
+		var c_hdl := PackedFloat64Array()
+		var c_hbl := PackedFloat64Array()
+		var c_hdr := PackedFloat64Array()
+		var c_hbr := PackedFloat64Array()
+		var c_fl := PackedByteArray()
 		for q in range(pts.size() - 1):
 			var a := Vector2(float(pts[q][0]), float(pts[q][1]))
 			var b := Vector2(float(pts[q + 1][0]), float(pts[q + 1][1]))
@@ -1408,16 +1643,36 @@ func _carve_rivers_now() -> void:
 			var d := (b - a) / L
 			var nrm := Vector2(-d.y, d.x)
 			var n := maxi(int(ceil(L / RIV_STEP)), 1)
+			var step_ds := L / float(n)
 			for k in range(n + (1 if q == pts.size() - 2 else 0)):
 				var p := a + d * (L * float(k) / float(n))
 				half = riv_half_at(S, q, float(k) / float(n))
 				sect = maxf(RIV_SECT, half + 8.0)
 				var bed := NAN
-				var hc := height_at(p.x, p.y)
-				if not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y)):
+				var shut := not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y))
+				var has_lk := _has_lake_cand(p.x, p.y)
+				var hc: float
+				var hdc_v := NAN
+				var hbc_v := NAN
+				var hdl_v := NAN
+				var hbl_v := NAN
+				var hdr_v := NAN
+				var hbr_v := NAN
+				var lx_v := p.x + nrm.x * sect
+				var lz_v := p.y + nrm.y * sect
+				var rx_v := p.x - nrm.x * sect
+				var rz_v := p.y - nrm.y * sect
+				if fast_carve:
+					hdc_v = _carve_dry_h(p.x, p.y, lt)
+					var cut_c := gully_cut(p.x - carve_c.x, p.y - carve_c.y, carve_r, lv0_cell) if has_gully else 0.0
+					hbc_v = hdc_v - cut_c
+					hc = hbc_v
+				else:
+					hc = height_at(p.x, p.y, lt)
+				if shut:
 					lo = minf(lo, hc)
 				else:
-					var lk := lake_at(p.x, p.y)
+					var lk := lake_at(p.x, p.y, lt, hc) if has_lk else {}
 					# a bake's lake standing LAKE_PERCHED over the water the river has already reached is not its water: the
 					# bed is cut on through it and the lake is dry from here on (A LAKE WITH NO BASIN). Below Theodiga's dam the
 					# Ālph runs at the foot's -721 for kilometres through ground the bake drew near -693, so its bed cuts a
@@ -1429,12 +1684,38 @@ func _carve_rivers_now() -> void:
 					if not lk.is_empty():
 						lo = minf(lo, float(lk["level"]))
 					else:
-						var hl := height_at(p.x + nrm.x * sect, p.y + nrm.y * sect)
-						var hr := height_at(p.x - nrm.x * sect, p.y - nrm.y * sect)
+						var hl: float
+						var hr: float
+						if fast_carve:
+							hdl_v = _carve_dry_h(lx_v, lz_v, lt)
+							hbl_v = hdl_v - (gully_cut(lx_v - carve_c.x, lz_v - carve_c.y, carve_r, lv0_cell) if has_gully else 0.0)
+							hl = hbl_v
+							hdr_v = _carve_dry_h(rx_v, rz_v, lt)
+							hbr_v = hdr_v - (gully_cut(rx_v - carve_c.x, rz_v - carve_c.y, carve_r, lv0_cell) if has_gully else 0.0)
+							hr = hbr_v
+						else:
+							hl = height_at(lx_v, lz_v, lt)
+							hr = height_at(rx_v, rz_v, lt)
 						bed = minf(minf(minf(hc, hl), hr) - RIV_SINK, lo)
 						lo = bed
 						deepest = maxf(deepest, hc - bed)
 						nk += 1
+				if fast_carve:
+					c_px.append(p.x)
+					c_pz.append(p.y)
+					c_hf.append(half)
+					c_ds.append(step_ds)
+					c_lx.append(lx_v)
+					c_lz.append(lz_v)
+					c_rx.append(rx_v)
+					c_rz.append(rz_v)
+					c_hdc.append(hdc_v)
+					c_hbc.append(hbc_v)
+					c_hdl.append(hdl_v)
+					c_hbl.append(hbl_v)
+					c_hdr.append(hdr_v)
+					c_hbr.append(hbr_v)
+					c_fl.append((1 if shut else 0) | (2 if has_lk else 0))
 				if not is_nan(bed) and not is_nan(prev.z):
 					var depth := maxf(hc - bed, 1.0)
 					_riv_add(prev.x, prev.y, p.x, p.y, prev.z, bed, depth / RIV_GRADE + half + 40.0 + RIV_FADE + RIV_FADE_K * depth, half)
@@ -1443,41 +1724,127 @@ func _carve_rivers_now() -> void:
 					bx1 = maxf(bx1, maxf(p.x, prev.x))
 					bz1 = maxf(bz1, maxf(p.y, prev.y))
 				prev = Vector3(p.x, p.y, bed)
-		riv_stats[str(S["id"])] = {"cut": snappedf(deepest, 0.1), "n": nk}
+		if fast_carve:
+			kcache[sid] = {"px": c_px, "pz": c_pz, "hf": c_hf, "ds": c_ds, "lx": c_lx, "lz": c_lz, "rx": c_rx, "rz": c_rz,
+				"hdc": c_hdc, "hbc": c_hbc, "hdl": c_hdl, "hbl": c_hbl, "hdr": c_hdr, "hbr": c_hbr, "fl": c_fl}
+		riv_stats[sid] = {"cut": snappedf(deepest, 0.1), "n": nk}
 	if bx0 == INF:
+		_riv_build_grid.clear()
+		_riv_sorted_n.clear()
+		_riv_building = false
 		return
 	var pad := 400.0
 	riv_box = Rect2(bx0 - pad, bz0 - pad, bx1 - bx0 + 2.0 * pad, bz1 - bz0 + 2.0 * pad)
 	riv_on = true
-	# each bed was laid on its own, so where a tributary's cone (its mouth walked onto this river) or a bend's inner bank dug
-	# under the river's own running minimum, its water then climbed out of that pit (xd.river.2: +0.58 m where a cone crossed
-	# it). Walked again on the carved ground, every knot over the lowest ground upstream of it, or less than RIV_SINK under its
-	# banks, is cut down; twice, as one river's cut can dig a pit in another's
-	# and a last walk keeping only the fall, as the banks' cuts can dig a pit in a river already walked
-	# the lips are let down before that last walk, twice: the second for a tributary whose river was graded after it
-	var relaid := [_riv_monotone(true), _riv_monotone(true)]
+	laps["pass1_ms"] = Time.get_ticks_msec() - tl; tl = Time.get_ticks_msec()
+	_sort_riv_build_grid()
+	var m1 := _riv_monotone(true, lt, kcache)
+	laps["mono1_ms"] = Time.get_ticks_msec() - tl; tl = Time.get_ticks_msec()
+	_sort_riv_build_grid()
+	var m2 := _riv_monotone(true, lt, kcache)
+	laps["mono2_ms"] = Time.get_ticks_msec() - tl; tl = Time.get_ticks_msec()
+	var relaid := [m1, m2]
 	if not OS.get_cmdline_user_args().has("--no-river-grade"):
+		_sort_riv_build_grid()
 		var tg := Time.get_ticks_msec()
-		stats["river_graded"] = [_riv_grade(), _riv_grade()]
+		stats["river_graded"] = [_riv_grade(lt, kcache), _riv_grade(lt, kcache)]
 		stats["river_grade_ms"] = Time.get_ticks_msec() - tg
-	relaid.append(_riv_monotone(false))
+	laps["grade_ms"] = Time.get_ticks_msec() - tl; tl = Time.get_ticks_msec()
+	_sort_riv_build_grid()
+	relaid.append(_riv_monotone(false, lt, kcache))
+	laps["mono3_ms"] = Time.get_ticks_msec() - tl; tl = Time.get_ticks_msec()
+	_sort_riv_build_grid()
+	for gk: Variant in _riv_build_grid.keys():
+		riv_grid[gk] = PackedInt32Array(_riv_build_grid[gk] as Array)
+	_riv_build_grid.clear()
+	_riv_sorted_n.clear()
+	_riv_building = false
+	laps["pack_ms"] = Time.get_ticks_msec() - tl; tl = Time.get_ticks_msec()
 	stats["river_relaid"] = relaid
 	stats["river_segments"] = riv_seg.size() / RIV_STRIDE
 	_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)
 	# the rapids' rocks, on the beds as they now lie (RAPIDS AND ROCKS)
-	river_rapids()
+	river_rapids(lt)
+	laps["rapids_ms"] = Time.get_ticks_msec() - tl; tl = Time.get_ticks_msec()
 	# the dam's lead eased onto the Ālph's line as it is now laid (its meanders and widths: THE ĀLPH FROM THE CASCADE'S FOOT)
 	ease_dam_lead()
 	# their collision hulls made now, at the load (the walker's first window must not pay for them)
 	if rock_collide and not rocks.is_empty() and OS.get_thread_caller_id() == OS.get_main_thread_id():
 		rock_hulls()
+	laps["tail_ms"] = Time.get_ticks_msec() - tl
+	stats["riv_laps"] = laps
 
 
-func _riv_monotone(banks: bool) -> int:
+func _riv_monotone(banks: bool, lt: Dictionary = {}, kcache: Dictionary = {}) -> int:
 	var added := 0
+	var has_steps := not steps.is_empty()
+	var has_gully := carve_r > 0.0
+	var lv0_cell: float = LEVEL_CELLS[0]
 	for S_v: Variant in region_streams:
 		var S: Dictionary = S_v
-		if not has_bed(str(S["id"])):
+		var sid := str(S["id"])
+		if not has_bed(sid):
+			continue
+		if kcache.has(sid):
+			var rec: Dictionary = kcache[sid]
+			var c_px: PackedFloat64Array = rec["px"]
+			var c_pz: PackedFloat64Array = rec["pz"]
+			var c_hf: PackedFloat64Array = rec["hf"]
+			var c_lx: PackedFloat64Array = rec["lx"]
+			var c_lz: PackedFloat64Array = rec["lz"]
+			var c_rx: PackedFloat64Array = rec["rx"]
+			var c_rz: PackedFloat64Array = rec["rz"]
+			var c_hdc: PackedFloat64Array = rec["hdc"]
+			var c_hbc: PackedFloat64Array = rec["hbc"]
+			var c_hdl: PackedFloat64Array = rec["hdl"]
+			var c_hbl: PackedFloat64Array = rec["hbl"]
+			var c_hdr: PackedFloat64Array = rec["hdr"]
+			var c_hbr: PackedFloat64Array = rec["hbr"]
+			var c_fl: PackedByteArray = rec["fl"]
+			var lo := INF
+			var prev := Vector3(0.0, 0.0, NAN)
+			var n_k := c_px.size()
+			for idx in n_k:
+				var px := c_px[idx]
+				var pz := c_pz[idx]
+				var fl := c_fl[idx]
+				var hc := minf(_river_h_ex(px, pz, c_hdc[idx], has_steps), c_hbc[idx])
+				var bed := NAN
+				if (fl & 1) != 0:
+					lo = INF
+				elif (fl & 2) != 0 and not lake_at(px, pz, lt, hc).is_empty():
+					lo = INF
+				else:
+					var want := lo
+					if banks:
+						var lxv := c_lx[idx]
+						var lzv := c_lz[idx]
+						var rxv := c_rx[idx]
+						var rzv := c_rz[idx]
+						var hdl_v := c_hdl[idx]
+						if is_nan(hdl_v):
+							hdl_v = _carve_dry_h(lxv, lzv, lt)
+							c_hdl[idx] = hdl_v
+							c_hbl[idx] = hdl_v - (gully_cut(lxv - carve_c.x, lzv - carve_c.y, carve_r, lv0_cell) if has_gully else 0.0)
+							var hdr_v := _carve_dry_h(rxv, rzv, lt)
+							c_hdr[idx] = hdr_v
+							c_hbr[idx] = hdr_v - (gully_cut(rxv - carve_c.x, rzv - carve_c.y, carve_r, lv0_cell) if has_gully else 0.0)
+						var hl := minf(_river_h_ex(lxv, lzv, hdl_v, has_steps), c_hbl[idx])
+						var hr := minf(_river_h_ex(rxv, rzv, c_hdr[idx], has_steps), c_hbr[idx])
+						want = minf(minf(hl, hr) - RIV_SINK, lo)
+					if hc > want + 0.05:
+						bed = want
+						lo = want
+					else:
+						lo = minf(lo, hc)
+				if not is_nan(bed):
+					var pb := prev.z if not is_nan(prev.z) else bed
+					var depth := maxf(hc - bed, 1.0)
+					var half := c_hf[idx]
+					_riv_add(prev.x if not is_nan(prev.z) else px, prev.y if not is_nan(prev.z) else pz, px, pz, pb, bed,
+						depth / RIV_GRADE + half + 40.0 + RIV_FADE + RIV_FADE_K * depth, half)
+					added += 1
+				prev = Vector3(px, pz, bed if not is_nan(bed) else (hc if lo == hc else NAN))
 			continue
 		var pts: Array = S["pts"]
 		var half := riv_half(S)
@@ -1496,18 +1863,18 @@ func _riv_monotone(banks: bool) -> int:
 				var p := a + d * (L * float(k) / float(n))
 				half = riv_half_at(S, q, float(k) / float(n))
 				sect = maxf(RIV_SECT, half + 8.0)
-				var hc := height_at(p.x, p.y)
+				var hc := height_at(p.x, p.y, lt)
 				var bed := NAN
 				if not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y)):
 					lo = INF
-				elif not lake_at(p.x, p.y).is_empty():
+				elif not lake_at(p.x, p.y, lt, hc).is_empty():
 					lo = INF
 				else:
 					# and 1 m under its banks as they now stand (another river's banks beside it lowered the ground between them:
 					# xd.river.7 beside xd.river.5's lower course)
 					var nrm := Vector2(-d.y, d.x)
-					var hl := height_at(p.x + nrm.x * sect, p.y + nrm.y * sect) if banks else INF
-					var hr := height_at(p.x - nrm.x * sect, p.y - nrm.y * sect) if banks else INF
+					var hl := height_at(p.x + nrm.x * sect, p.y + nrm.y * sect, lt) if banks else INF
+					var hr := height_at(p.x - nrm.x * sect, p.y - nrm.y * sect, lt) if banks else INF
 					var want := minf(minf(hl, hr) - RIV_SINK, lo) if banks else lo
 					if hc > want + 0.05:
 						bed = want
@@ -1527,15 +1894,57 @@ func _riv_monotone(banks: bool) -> int:
 ## THE LIPS LET DOWN (RIV_RAMP): every river walked on the carved ground, each stretch between sites, cuts and lakes graded from
 ## its foot up. It only cuts, and a knot never goes under the one below it, so the water still only falls.
 ## Returns {knots cut, lips before, lips after, deepest cut}
-func _riv_grade() -> Dictionary:
+func _riv_grade(lt: Dictionary = {}, kcache: Dictionary = {}) -> Dictionary:
 	var st := {"knots": 0, "lips": 0, "left": 0, "cut": 0.0}
+	var has_steps := not steps.is_empty()
 	for S_v: Variant in region_streams:
 		var S: Dictionary = S_v
-		if not str(S["id"]).begins_with("xd.river."):
+		var sid := str(S["id"])
+		if not sid.begins_with("xd.river."):
 			continue
-		var pts: Array = S["pts"]
 		var run := PackedFloat32Array()             # x, z, the bed, the half-width of each knot
 		var tail := 0.0                             # metres the stretch has been carried on into a lake
+		if kcache.has(sid):
+			var rec: Dictionary = kcache[sid]
+			var c_px: PackedFloat64Array = rec["px"]
+			var c_pz: PackedFloat64Array = rec["pz"]
+			var c_hf: PackedFloat64Array = rec["hf"]
+			var c_ds: PackedFloat64Array = rec["ds"]
+			var c_hdc: PackedFloat64Array = rec["hdc"]
+			var c_hbc: PackedFloat64Array = rec["hbc"]
+			var c_fl: PackedByteArray = rec["fl"]
+			var n_k := c_px.size()
+			for idx in n_k:
+				var fl := c_fl[idx]
+				var shut := (fl & 1) != 0
+				var px := c_px[idx]
+				var pz := c_pz[idx]
+				var hc := 0.0
+				var in_lake := false
+				if not shut:
+					hc = minf(_river_h_ex(px, pz, c_hdc[idx], has_steps), c_hbc[idx])
+					in_lake = (fl & 2) != 0 and not lake_at(px, pz, lt, hc).is_empty()
+				if not shut and in_lake and not run.is_empty() and tail < run[run.size() - 1]:
+					var last_bed := run[run.size() - 2]
+					var last_half := run[run.size() - 1]
+					run.append(px)
+					run.append(pz)
+					run.append(last_bed)
+					run.append(last_half)
+					tail += c_ds[idx]
+					continue
+				if shut or tail > 0.0 or in_lake:
+					_riv_grade_run(run, st)
+					run = PackedFloat32Array()
+					tail = 0.0
+				if not shut and not in_lake:
+					run.append(px)
+					run.append(pz)
+					run.append(hc)
+					run.append(c_hf[idx])
+			_riv_grade_run(run, st)
+			continue
+		var pts: Array = S["pts"]
 		for q in range(pts.size() - 1):
 			var a := Vector2(float(pts[q][0]), float(pts[q][1]))
 			var b := Vector2(float(pts[q + 1][0]), float(pts[q + 1][1]))
@@ -1546,18 +1955,28 @@ func _riv_grade() -> Dictionary:
 			for k in range(n + (1 if q == pts.size() - 2 else 0)):
 				var p := a.lerp(b, float(k) / float(n))
 				var shut := not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y))
+				var hc := 0.0 if shut else height_at(p.x, p.y, lt)
+				var in_lake := false if shut else not lake_at(p.x, p.y, lt, hc).is_empty()
 				# at a lake the stretch is carried on level half a width under its water: the cuts are laid half a width downstream
 				# of what they dig, and stopped at the shore they left the mouth's own lip (the Ālph into xd.lake.794: 0.9 m)
-				if not shut and not lake_at(p.x, p.y).is_empty() and not run.is_empty() and tail < run[run.size() - 1]:
-					run.append_array([p.x, p.y, run[run.size() - 2], run[run.size() - 1]])
+				if not shut and in_lake and not run.is_empty() and tail < run[run.size() - 1]:
+					var last_bed := run[run.size() - 2]
+					var last_half := run[run.size() - 1]
+					run.append(p.x)
+					run.append(p.y)
+					run.append(last_bed)
+					run.append(last_half)
 					tail += L / float(n)
 					continue
-				if shut or tail > 0.0 or not lake_at(p.x, p.y).is_empty():
+				if shut or tail > 0.0 or in_lake:
 					_riv_grade_run(run, st)
 					run = PackedFloat32Array()
 					tail = 0.0
-				if not shut and lake_at(p.x, p.y).is_empty():
-					run.append_array([p.x, p.y, height_at(p.x, p.y), riv_half_at(S, q, float(k) / float(n))])
+				if not shut and not in_lake:
+					run.append(p.x)
+					run.append(p.y)
+					run.append(hc)
+					run.append(riv_half_at(S, q, float(k) / float(n)))
 		_riv_grade_run(run, st)
 	st["cut"] = snappedf(st["cut"], 0.01)
 	return st
@@ -1643,17 +2062,76 @@ static func river_graded(s: PackedFloat32Array, h: PackedFloat32Array, g: Packed
 	return w
 
 
+func _sort_riv_build_grid() -> void:
+	var pre: PackedFloat32Array = _riv_pre
+	for gk: Variant in _riv_build_grid.keys():
+		var arr: Array = _riv_build_grid[gk]
+		var n := arr.size()
+		if int(_riv_sorted_n.get(gk, 0)) == n:
+			continue
+		if n > 1:
+			var packed: Array = []
+			packed.resize(n)
+			for i in n:
+				var si: int = arr[i]
+				var p := si * RIV_PRE_STRIDE
+				var mb := minf(pre[p + 5], pre[p + 6])
+				var key_mm := int(floor(clampf(mb + 20000.0, 0.0, 60000.0) * 1000.0))
+				packed[i] = (key_mm << 24) | si
+			packed.sort()
+			for i in n:
+				arr[i] = int(packed[i]) & 0xFFFFFF
+		_riv_sorted_n[gk] = n
+
+
 func _riv_add(ax: float, az: float, bx: float, bz: float, ha: float, hb: float, reach: float, half := RIV_HALF) -> void:
 	var si := riv_seg.size() / RIV_STRIDE
-	riv_seg.append_array([ax, az, bx, bz, ha, hb, reach, half])
+	var o := si * RIV_STRIDE
+	riv_seg.append(ax)
+	riv_seg.append(az)
+	riv_seg.append(bx)
+	riv_seg.append(bz)
+	riv_seg.append(ha)
+	riv_seg.append(hb)
+	riv_seg.append(reach)
+	riv_seg.append(half)
+	# derive _riv_pre from the exact float32 values stored in riv_seg so cold and cached runs are 100% bit-identical
+	var fax := riv_seg[o]
+	var faz := riv_seg[o + 1]
+	var fdx := riv_seg[o + 2] - fax
+	var fdz := riv_seg[o + 3] - faz
+	var fha := riv_seg[o + 4]
+	var fhb := riv_seg[o + 5]
+	var freach := riv_seg[o + 6]
+	var fhalf := riv_seg[o + 7]
+	var ll := fdx * fdx + fdz * fdz
+	_riv_pre.append(fax)
+	_riv_pre.append(faz)
+	_riv_pre.append(fdx)
+	_riv_pre.append(fdz)
+	_riv_pre.append(maxf(ll, 1e-6))
+	_riv_pre.append(fha)
+	_riv_pre.append(fhb)
+	_riv_pre.append(freach)
+	_riv_pre.append(freach * freach)
+	_riv_pre.append(fhalf)
+	_riv_pre.append(maxf(RIV_GRADE, 1.5 * absf(fha - fhb) / maxf(sqrt(ll), 1.0)))
+	_riv_pre.append(RIV_FADE + RIV_FADE_K * (freach - fhalf - 40.0 - RIV_FADE) / RIV_FADE_DENOM)
 	for cj in range(floori((minf(az, bz) - reach) / RIV_CELL), floori((maxf(az, bz) + reach) / RIV_CELL) + 1):
 		for ci in range(floori((minf(ax, bx) - reach) / RIV_CELL), floori((maxf(ax, bx) + reach) / RIV_CELL) + 1):
 			var key := ci * 65536 + cj
-			if not riv_grid.has(key):
-				riv_grid[key] = PackedInt32Array()
-			var arr: PackedInt32Array = riv_grid[key]
-			arr.append(si)
-			riv_grid[key] = arr
+			if _riv_building:
+				var a: Variant = _riv_build_grid.get(key)
+				if a == null:
+					_riv_build_grid[key] = [si]
+				else:
+					(a as Array).append(si)
+			else:
+				if not riv_grid.has(key):
+					riv_grid[key] = PackedInt32Array()
+				var arr: PackedInt32Array = riv_grid[key]
+				arr.append(si)
+				riv_grid[key] = arr
 
 
 func _riv_cells(x0: float, z0: float, x1: float, z1: float) -> bool:
@@ -1687,18 +2165,19 @@ const RIVER_NEAR := 24.0
 
 
 ## the ground along the straight line from a to b stays under `top` (sampled every 8 m)
-func _outlet_clear(a: Vector2, b: Vector2, top: float) -> bool:
+func _outlet_clear(a: Vector2, b: Vector2, top: float, lt: Variant = null) -> bool:
 	var n := maxi(int(ceil(a.distance_to(b) / 8.0)), 1)
 	for k in range(n + 1):
 		var p := a.lerp(b, float(k) / float(n))
-		if height_at(p.x, p.y) > top:
+		if height_at(p.x, p.y, lt) > top:
 			return false
 	return true
 
 
-func _wet(p: Vector2) -> bool:
-	var L := lake_at(p.x, p.y)
-	return not L.is_empty() and height_at(p.x, p.y) < float(L["level"])
+func _wet(p: Vector2, lt: Variant = null) -> bool:
+	var hp := height_at(p.x, p.y, lt)
+	var L := lake_at(p.x, p.y, lt, hp)
+	return not L.is_empty() and hp < float(L["level"])
 
 
 func _near_river(p: Vector2, skip: String) -> bool:
@@ -1718,7 +2197,7 @@ func _near_river(p: Vector2, skip: String) -> bool:
 	return false
 
 
-func _connect_rivers() -> Dictionary:
+func _connect_rivers(lt: Variant = null) -> Dictionary:
 	var out := {}
 	for S_v: Variant in region_streams:
 		var S: Dictionary = S_v
@@ -1732,13 +2211,13 @@ func _connect_rivers() -> Dictionary:
 		# the mouth
 		var e := Vector2(float(pts[-1][0]), float(pts[-1][1]))
 		var dirv := (e - Vector2(float(pts[-3][0]), float(pts[-3][1]))).normalized()
-		if _wet(e):
+		if _wet(e, lt):
 			rec["mouth_to"] = "water"
 		elif _near_river(e, id):
 			rec["mouth_to"] = "river"
 		else:
 			var added := 0
-			var h := height_at(e.x, e.y)
+			var h := height_at(e.x, e.y, lt)
 			var reached := "none"
 			while added < END_MAX:
 				var best := Vector2.INF
@@ -1749,7 +2228,7 @@ func _connect_rivers() -> Dictionary:
 					if dv.dot(dirv) < cos(deg_to_rad(70.0)):
 						continue
 					var q := e + dv * END_STEP
-					var hq := height_at(q.x, q.y)
+					var hq := height_at(q.x, q.y, lt)
 					if hq < bh:
 						bh = hq
 						best = q
@@ -1761,7 +2240,7 @@ func _connect_rivers() -> Dictionary:
 				h = minf(h, bh)
 				pts.append([e.x, e.y])
 				added += 1
-				if _wet(e):
+				if _wet(e, lt):
 					reached = "water"
 					break
 				if _near_river(e, id):
@@ -1786,7 +2265,7 @@ func _connect_rivers() -> Dictionary:
 						pts[q] = sm[q - i0]
 			if reached == "a hollow":
 				# a river with no way on ends in a pond (a closed basin's water): a bowl dug at its end, a laguna in it
-				var lvl := height_at(e.x, e.y) + 0.6
+				var lvl := height_at(e.x, e.y, lt) + 0.6
 				add_basin(e, POND_R, lvl, 2.4, 30.0)
 				add_laguna("xd.pond.%s" % id, lvl - 0.3, [e.x - POND_R * 2.0, e.y - POND_R * 2.0, e.x + POND_R * 2.0, e.y + POND_R * 2.0])
 				reached = "a pond"
@@ -1796,17 +2275,18 @@ func _connect_rivers() -> Dictionary:
 		# of the low shore: Lake Erehwon's at rivers 3 and 4 lie 2-5 m under its level for over a kilometre) runs in that lake's
 		# water there: the lake laid over the stretch, up to where the ground rises over its level
 		var em := Vector2(float(pts[-1][0]), float(pts[-1][1]))
-		var LM := lake_at(em.x, em.y)
+		var LM := lake_at(em.x, em.y, lt)
 		if not LM.is_empty() and str(rec["mouth_to"]) == "water":
 			var lvl := float(LM["level"])
 			var fb := [INF, INF, -INF, -INF]
 			var nf := 0
 			for q in range(pts.size() - 1, -1, -1):
 				var pq := Vector2(float(pts[q][0]), float(pts[q][1]))
-				var lq := lake_at(pq.x, pq.y)
+				var hpq := height_at(pq.x, pq.y, lt)
+				var lq := lake_at(pq.x, pq.y, lt, hpq)
 				if not lq.is_empty():
 					continue
-				if height_at(pq.x, pq.y) >= lvl:
+				if hpq >= lvl:
 					break
 				fb = [minf(fb[0], pq.x), minf(fb[1], pq.y), maxf(fb[2], pq.x), maxf(fb[3], pq.y)]
 				nf += 1
@@ -1815,8 +2295,8 @@ func _connect_rivers() -> Dictionary:
 				rec["flats"] = nf
 		# the source: a lake's outlet
 		var s0 := Vector2(float(pts[0][0]), float(pts[0][1]))
-		if not _wet(s0):
-			var hs := height_at(s0.x, s0.y)
+		if not _wet(s0, lt):
+			var hs := height_at(s0.x, s0.y, lt)
 			# the raised basin's sill (theo_fill_h) stands a few metres over Erehwon where the Ālph leaves it: there an outlet may
 			# start over its lake's level (the bed is cut through the sill to the lake); elsewhere only a lake at or over the source
 			var sill := OUTLET_SILL if fill_on and s0.x > FILL_BOX[0] and s0.x < FILL_BOX[2] and s0.y > FILL_BOX[1] and s0.y < FILL_BOX[3] else 0.5
@@ -1825,8 +2305,10 @@ func _connect_rivers() -> Dictionary:
 				for k in 32:
 					var ang := TAU * float(k) / 32.0
 					var q := s0 + Vector2(cos(ang), sin(ang)) * float(r)
-					var L := lake_at(q.x, q.y)
-					if not L.is_empty() and float(L["level"]) >= hs - sill and height_at(q.x, q.y) < float(L["level"]) 							and _outlet_clear(s0, q, float(L["level"]) + sill + OUTLET_RISE):
+					var hq := height_at(q.x, q.y, lt)
+					var L := lake_at(q.x, q.y, lt, hq)
+					if not L.is_empty() and float(L["level"]) >= hs - sill and hq < float(L["level"]) \
+							and _outlet_clear(s0, q, float(L["level"]) + sill + OUTLET_RISE, lt):
 						hit = q
 						break
 				if hit != Vector2.INF:
@@ -1879,7 +2361,7 @@ const GORGE_SWAY := 2.0                # the Ḍhom Ḍrāi's gorge: 60 m a bend
 const MEANDER_BOX := [5100.0, -2640.0, 11180.0, 2160.0]  # the 1:30 box [4350, -2600, 8300, 900] carried to 1:20: the basin and the slopes east of it (the Āis Drāi's lower course)
 
 
-func _meander_rivers() -> void:
+func _meander_rivers(lt: Variant = null) -> void:
 	for S_v: Variant in region_streams:
 		var S: Dictionary = S_v
 		if not str(S["id"]).begins_with("xd.river."):
@@ -1894,7 +2376,7 @@ func _meander_rivers() -> void:
 				acc += p.distance_to(Vector2(float(pts[q - 1][0]), float(pts[q - 1][1])))
 			var e := minf(minf(p.x - MEANDER_BOX[0], MEANDER_BOX[2] - p.x), minf(p.y - MEANDER_BOX[1], MEANDER_BOX[3] - p.y))
 			var w := smoothstep(0.0, 300.0, e)
-			if w > 0.0 and _wet(p):
+			if w > 0.0 and _wet(p, lt):
 				w = 0.0
 			# eased along the line too, so a lake's edge does not kink it
 			w = lerpf(w_prev, w, 0.08) if q > 0 else w
@@ -2048,6 +2530,12 @@ func _behind_step(x: float, z: float) -> float:
 
 
 func river_h(x: float, z: float, h: float) -> float:
+	return _river_h_build(x, z, h, not steps.is_empty()) if _riv_building else _river_h_ex(x, z, h, not steps.is_empty())
+
+
+func _river_h_ex(x: float, z: float, h: float, check_steps: bool) -> float:
+	if _riv_building:
+		return _river_h_build(x, z, h, check_steps)
 	var key := floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL)
 	var lst: Variant = riv_grid.get(key)
 	if lst == null:
@@ -2055,35 +2543,109 @@ func river_h(x: float, z: float, h: float) -> float:
 	# the dam's block is the page's canyon: its floor is the Ālph's bed there and its walls stand sheer behind the faces
 	if not dam.is_empty() and _in_dam_block(x, z):
 		return h
-	var segs: PackedInt32Array = lst
 	var h0 := h
-	var behind := _behind_step(x, z) if not steps.is_empty() else -INF
+	var behind := _behind_step(x, z) if check_steps else -INF
+	var segs: PackedInt32Array = lst
+	var pre: PackedFloat32Array = _riv_pre
 	for si in segs:
-		var o := si * RIV_STRIDE
-		var ax := riv_seg[o]
-		var az := riv_seg[o + 1]
-		var dx := riv_seg[o + 2] - ax
-		var dz := riv_seg[o + 3] - az
-		var ll := dx * dx + dz * dz
-		var t := clampf(((x - ax) * dx + (z - az) * dz) / maxf(ll, 1e-6), 0.0, 1.0)
+		var p := si * RIV_PRE_STRIDE
+		var ha := pre[p + 5]
+		var hb := pre[p + 6]
+		if ha >= h and hb >= h:
+			# riv_grid cells are sorted by ascending min(ha, hb) to 1 mm: once above h + 0.002, no later segment can lower h
+			if ha >= h + 0.002 and hb >= h + 0.002:
+				break
+			continue
+		if ha <= behind and hb <= behind:
+			continue
+		var ax := pre[p]
+		var az := pre[p + 1]
+		var dx := pre[p + 2]
+		var dz := pre[p + 3]
+		var t := clampf(((x - ax) * dx + (z - az) * dz) / pre[p + 4], 0.0, 1.0)
 		var px := ax + dx * t - x
 		var pz := az + dz * t - z
-		var d := sqrt(px * px + pz * pz)
-		var reach := riv_seg[o + 6]
-		if d >= reach:
+		var d2 := px * px + pz * pz
+		if d2 >= pre[p + 8]:
 			continue
-		var bed := lerpf(riv_seg[o + 4], riv_seg[o + 5], t)
-		if bed <= behind:
+		var bed := lerpf(ha, hb, t)
+		if bed <= behind or bed >= h:
 			continue
-		# the bank at RIV_GRADE, faded back to the ground over the reach's last RIV_FADE metres (a 400 m lift over 24 m there
-		# stood a wall up wherever the ground beside the bed rose over the bank's line: the dam's canyon below it)
-		# a reach falling faster than RIV_GRADE (a cascade: xd.river.15's walked mouth falls 0.6 m/m) has its banks rise faster
-		# than it falls, or a knot's bank 12 m out lies on the cones of the knots a few metres on, under its bed
-		var g := maxf(RIV_GRADE, 1.5 * absf(riv_seg[o + 4] - riv_seg[o + 5]) / maxf(sqrt(ll), 1.0))
-		var half := riv_seg[o + 7]
-		var cone := bed + maxf(d - half, 0.0) * g
-		var fade := RIV_FADE + RIV_FADE_K * (reach - half - 40.0 - RIV_FADE) / (1.0 / RIV_GRADE + RIV_FADE_K)
-		h = minf(h, lerpf(minf(h0, cone), h0, smoothstep(reach - fade, reach, d)))
+		var d := sqrt(d2)
+		var reach := pre[p + 7]
+		var cone := bed + maxf(d - pre[p + 9], 0.0) * pre[p + 10]
+		h = minf(h, lerpf(minf(h0, cone), h0, smoothstep(reach - pre[p + 11], reach, d)))
+	return h
+
+
+func _river_h_build(x: float, z: float, h: float, check_steps: bool) -> float:
+	var key := floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL)
+	var lst: Variant = _riv_build_grid.get(key)
+	if lst == null:
+		return h
+	if not dam.is_empty() and _in_dam_block(x, z):
+		return h
+	var h0 := h
+	var behind := _behind_step(x, z) if check_steps else -INF
+	var segs: Array = lst
+	var pre: PackedFloat32Array = _riv_pre
+	var sn := int(_riv_sorted_n.get(key, 0))
+	var n_s := segs.size()
+	# check newly appended (unsorted) tail first (usually the lowest overrides), then sorted prefix with exact early break
+	for idx in range(n_s - 1, sn - 1, -1):
+		var si: int = segs[idx]
+		var p := si * RIV_PRE_STRIDE
+		var ha := pre[p + 5]
+		var hb := pre[p + 6]
+		if ha >= h and hb >= h:
+			continue
+		if ha <= behind and hb <= behind:
+			continue
+		var ax := pre[p]
+		var az := pre[p + 1]
+		var dx := pre[p + 2]
+		var dz := pre[p + 3]
+		var t := clampf(((x - ax) * dx + (z - az) * dz) / pre[p + 4], 0.0, 1.0)
+		var px := ax + dx * t - x
+		var pz := az + dz * t - z
+		var d2 := px * px + pz * pz
+		if d2 >= pre[p + 8]:
+			continue
+		var bed := lerpf(ha, hb, t)
+		if bed <= behind or bed >= h:
+			continue
+		var d := sqrt(d2)
+		var reach := pre[p + 7]
+		var cone := bed + maxf(d - pre[p + 9], 0.0) * pre[p + 10]
+		h = minf(h, lerpf(minf(h0, cone), h0, smoothstep(reach - pre[p + 11], reach, d)))
+	for idx in sn:
+		var si: int = segs[idx]
+		var p := si * RIV_PRE_STRIDE
+		var ha := pre[p + 5]
+		var hb := pre[p + 6]
+		if ha >= h and hb >= h:
+			if ha >= h + 0.002 and hb >= h + 0.002:
+				break
+			continue
+		if ha <= behind and hb <= behind:
+			continue
+		var ax := pre[p]
+		var az := pre[p + 1]
+		var dx := pre[p + 2]
+		var dz := pre[p + 3]
+		var t := clampf(((x - ax) * dx + (z - az) * dz) / pre[p + 4], 0.0, 1.0)
+		var px := ax + dx * t - x
+		var pz := az + dz * t - z
+		var d2 := px * px + pz * pz
+		if d2 >= pre[p + 8]:
+			continue
+		var bed := lerpf(ha, hb, t)
+		if bed <= behind or bed >= h:
+			continue
+		var d := sqrt(d2)
+		var reach := pre[p + 7]
+		var cone := bed + maxf(d - pre[p + 9], 0.0) * pre[p + 10]
+		h = minf(h, lerpf(minf(h0, cone), h0, smoothstep(reach - pre[p + 11], reach, d)))
 	return h
 
 
@@ -2095,8 +2657,24 @@ func in_river(x: float, z: float, pad: float) -> bool:
 		return false
 	if not dam.is_empty() and _in_dam_block(x, z):
 		return _in_dam_lead(x, z, pad)
-	var lst: Variant = riv_grid.get(floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL))
+	var key := floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL)
+	var lst: Variant = _riv_build_grid.get(key) if _riv_building else riv_grid.get(key)
 	if lst == null:
+		return false
+	if _riv_building:
+		for si_v: Variant in (lst as Array):
+			var si: int = si_v
+			var o := si * RIV_STRIDE
+			var ax := riv_seg[o]
+			var az := riv_seg[o + 1]
+			var dx := riv_seg[o + 2] - ax
+			var dz := riv_seg[o + 3] - az
+			var t := clampf(((x - ax) * dx + (z - az) * dz) / maxf(dx * dx + dz * dz, 1e-6), 0.0, 1.0)
+			var px := ax + dx * t - x
+			var pz := az + dz * t - z
+			var r := riv_seg[o + 7] - 1.0 + pad
+			if px * px + pz * pz < r * r:
+				return true
 		return false
 	for si in (lst as PackedInt32Array):
 		var o := si * RIV_STRIDE
@@ -2118,10 +2696,28 @@ func in_river(x: float, z: float, pad: float) -> bool:
 ## A river widened past RIV_HALF (river_widths: the segment's own half-width) keeps the same margin past its own bed
 const RIV_BED_KEEP := 10.0
 func river_in_bed(x: float, z: float) -> bool:
-	var lst: Variant = riv_grid.get(floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL))
+	var key := floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL)
+	var lst: Variant = _riv_build_grid.get(key) if _riv_building else riv_grid.get(key)
 	if lst == null:
 		return false
 	if not dam.is_empty() and _in_dam_block(x, z):
+		return false
+	if _riv_building:
+		for si_v: Variant in (lst as Array):
+			var si: int = si_v
+			var o := si * RIV_STRIDE
+			var ax := riv_seg[o]
+			var az := riv_seg[o + 1]
+			var dx := riv_seg[o + 2] - ax
+			var dz := riv_seg[o + 3] - az
+			var t := clampf(((x - ax) * dx + (z - az) * dz) / maxf(dx * dx + dz * dz, 1e-6), 0.0, 1.0)
+			var px := ax + dx * t - x
+			var pz := az + dz * t - z
+			var keep := maxf(RIV_BED_KEEP, riv_seg[o + 7] + RIV_BED_KEEP - RIV_HALF)
+			if px * px + pz * pz < keep * keep:
+				if not steps.is_empty() and lerpf(riv_seg[o + 4], riv_seg[o + 5], t) <= _behind_step(x, z):
+					continue
+				return true
 		return false
 	for si in (lst as PackedInt32Array):
 		var o := si * RIV_STRIDE
@@ -2178,7 +2774,7 @@ func _wander(ri: int, t: float) -> float:
 	return lerpf(a, b, smoothstep(0.0, 1.0, t - float(i)))
 
 
-func river_rapids() -> void:
+func river_rapids(lt: Variant = null) -> void:
 	rocks = PackedFloat32Array()
 	rock_grid = {}
 	rock_of = {}
@@ -2211,7 +2807,7 @@ func river_rapids() -> void:
 			if k > 0:
 				s_at[k] = s_at[k - 1] + Vector2(x - float(pts[k - 1][0]), z - float(pts[k - 1][1])).length()
 			var hb := river_h(x, z, 1.0e6)
-			bed[k] = hb if hb < 1.0e5 and lake_at(x, z).is_empty() and _site_at(x, z).is_empty() else NAN
+			bed[k] = hb if hb < 1.0e5 and lake_at(x, z, lt).is_empty() and _site_at(x, z).is_empty() else NAN
 		var K := PackedFloat32Array()
 		K.resize(n)
 		var F := PackedFloat32Array()
@@ -2269,7 +2865,7 @@ func river_rapids() -> void:
 					var u := ((float(j) + 0.5) / float(cnt) * 2.0 - 1.0) + (KRand.unit(hj) - 0.5) * 0.6 / float(cnt)
 					var r := r_st * (0.6 + 0.8 * KRand.unit(KRand.mix32(hj + 1)))
 					var ia := _rock_add(p + nrm * u * maxf(hw - r * 0.5, 0.2) + dir * (u * skew * w * 0.5 + (KRand.unit(KRand.mix32(hj + 7)) - 0.5) * r),
-						r, r * (0.12 + 0.4 * KRand.unit(KRand.mix32(hj + 2))), hj, kq, dir)
+						r, r * (0.12 + 0.4 * KRand.unit(KRand.mix32(hj + 2))), hj, kq, dir, lt)
 					if ia >= 0:
 						mine.append(ia)
 			else:
@@ -2281,7 +2877,7 @@ func river_rapids() -> void:
 					var u := (KRand.unit(KRand.mix32(hj + 1)) * 2.0 - 1.0) * 0.85
 					var along := (KRand.unit(KRand.mix32(hj + 2)) - 0.5) * sp
 					var em := r * (0.06 + 0.45 * pow(KRand.unit(KRand.mix32(hj + 3)), 1.5) * kq)
-					var ib := _rock_add(p + nrm * u * maxf(hw - r * 0.6, 0.2) + dir * along, r, em, hj, kq, dir)
+					var ib := _rock_add(p + nrm * u * maxf(hw - r * 0.6, 0.2) + dir * along, r, em, hj, kq, dir, lt)
 					if ib >= 0:
 						mine.append(ib)
 			s += sp
@@ -2292,9 +2888,9 @@ func river_rapids() -> void:
 
 ## a rock at p on the bed there: `r` its radius, `em` how far its top stands over the water, `down` the river's way there.
 ## Its index, or -1 off the carve
-func _rock_add(p: Vector2, r: float, em: float, hj: int, kq: float, down: Vector2) -> int:
+func _rock_add(p: Vector2, r: float, em: float, hj: int, kq: float, down: Vector2, lt: Variant = null) -> int:
 	var bed := river_h(p.x, p.y, 1.0e6)
-	if bed > 1.0e5 or not lake_at(p.x, p.y).is_empty() or not _site_at(p.x, p.y).is_empty():
+	if bed > 1.0e5 or not lake_at(p.x, p.y, lt).is_empty() or not _site_at(p.x, p.y).is_empty():
 		return -1
 	if not dam.is_empty() and _in_dam_block(p.x, p.y):
 		return -1
@@ -3039,7 +3635,7 @@ var _dry_ids := {}                    # lake id -> true: judged dry once, on the
 
 ## the bake's lakes with no basin, judged as the drawer judges them (_lake: a clipped laguna never; a row of an unindexed
 ## family never alone), on the ground as it stands before the beds. The count
-func judge_dry_lakes() -> int:
+func judge_dry_lakes(lt: Variant = null) -> int:
 	_dry_ids.clear()
 	if OS.get_cmdline_user_args().has("--keep-dry-lakes"):
 		return 0
@@ -3057,7 +3653,7 @@ func judge_dry_lakes() -> int:
 		if fam_key != "" and fam_dry.has(fam_key):
 			dry = fam_dry[fam_key]
 		else:
-			dry = _basinless(_lake_family.get(fam_key, [L]) as Array)
+			dry = _basinless(_lake_family.get(fam_key, [L]) as Array, lt)
 			if fam_key != "":
 				fam_dry[fam_key] = dry
 		if dry:
@@ -3065,7 +3661,7 @@ func judge_dry_lakes() -> int:
 	return _dry_ids.size()
 
 
-func _basinless(rows: Array) -> bool:
+func _basinless(rows: Array, lt: Variant = null) -> bool:
 	for R_v: Variant in rows:
 		var R: Dictionary = R_v
 		var b: Array = R["box"]
@@ -3074,12 +3670,12 @@ func _basinless(rows: Array) -> bool:
 		var z0 := float(b[1])
 		var x1 := float(b[2])
 		var z1 := float(b[3])
-		if height_at((x0 + x1) * 0.5, (z0 + z1) * 0.5) >= lv:
+		if height_at((x0 + x1) * 0.5, (z0 + z1) * 0.5, lt) >= lv:
 			return false
 		for e in range(16):
 			var f := float(e) / 15.0
 			for q: Vector2 in [Vector2(lerpf(x0, x1, f), z0), Vector2(lerpf(x0, x1, f), z1), Vector2(x0, lerpf(z0, z1, f)), Vector2(x1, lerpf(z0, z1, f))]:
-				if height_at(q.x, q.y) >= lv:
+				if height_at(q.x, q.y, lt) >= lv:
 					return false
 	return true
 
@@ -3172,8 +3768,8 @@ static func _clip_f(K: Array, p: Vector2) -> float:
 	return w - P[P.size() - 1].y
 
 
-func lake_at(x: float, z: float) -> Dictionary:
-	var L := super.lake_at(x, z)
+func lake_at(x: float, z: float, lt: Variant = null, h_known: float = NAN) -> Dictionary:
+	var L := super.lake_at(x, z, lt, h_known)
 	if not L.is_empty() and (_clipped_out(L, x, z) or _dry_ids.has(str(L.get("id", "")))):
 		return {}
 	return L

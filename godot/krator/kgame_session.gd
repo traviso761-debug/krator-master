@@ -67,8 +67,10 @@ func setup(p_host: Node, p_rec: Dictionary) -> bool:
 	member = (party.get("members") as Array)[0]
 	# from her own eyes, her body not drawn: Esper's eye is feet + 1.62 m, inside her head (the first shots looked out
 	# through her lips and lids); KParty.set_first_person hides the figure of the one walked by hand
-	party.set("own_body", false)
-	party.call("set_first_person", true)
+	# (a host that shows her from outside, `third_person`, keeps her drawn: xanadu/xa_party_mode.gd)
+	if host.get("third_person") != true:
+		party.set("own_body", false)
+		party.call("set_first_person", true)
 	var inv: RefCounted = member.get("inv")
 	var saved: Dictionary = rec.get("inventory", {}) if rec.get("inventory") is Dictionary else {}
 	if saved.is_empty():
@@ -107,13 +109,22 @@ func _place_people() -> void:
 	for n_v: Variant in recs:
 		var n: Dictionary = n_v
 		var sp: Dictionary = n.get("spot", {})
-		if not (sp.get("monastery") is Array):
-			continue
-		var at := npc_world(sp["monastery"])
+		var at := Vector3.ZERO
 		var yw := 0.0
-		if sp.get("face") is Array:
-			var f := npc_world(sp["face"])
-			yw = atan2(f.x - at.x, f.z - at.z)
+		if host.has_method("spot_world"):
+			# (a world with several towns finds the spot's own)
+			var w: Array = host.call("spot_world", sp)
+			if w.is_empty():
+				continue
+			at = w[0]
+			yw = atan2((w[1] as Vector3).x - at.x, (w[1] as Vector3).z - at.z)
+		elif sp.get("monastery") is Array:
+			at = npc_world(sp["monastery"])
+			if sp.get("face") is Array:
+				var f := npc_world(sp["face"])
+				yw = atan2(f.x - at.x, f.z - at.z)
+		else:
+			continue
 		var m := _figure(n.get("preset", {}) as Dictionary, at, yw)
 		var e := {"id": "origin_" + str(n.get("id", "")), "actor": m, "fig": m.get("fig"), "talk_name": str(n.get("name", "")),
 			"talk_role": str(n.get("role", "")), "priority": true, "yaw": yw, "talk_lines": []}
@@ -157,6 +168,37 @@ func _figure(preset: Dictionary, at: Vector3, yw: float) -> Node3D:
 	m.call("setup", preset, Callable(host, "height_at") if host.has_method("height_at") else Callable())
 	m.call("place", at, yw)
 	return m
+
+
+## a floating origin moved (xanadu/xa_party_mode.gd): the game's people, its dojo and Phil's record go with the world
+func shift(d: Vector3) -> void:
+	for r_v: Variant in [_people_root, dojo.get("root") if dojo != null else null]:
+		var r := r_v as Node3D
+		if r == null:
+			continue
+		for c: Node in r.get_children():
+			if c is Node3D:
+				(c as Node3D).position += d
+				if c.get("path") is Array:
+					var p: Array = c.get("path")
+					for i in range(p.size()):
+						p[i] = (p[i] as Vector3) + d
+	if _last_feet.x != INF:
+		_last_feet += d
+	if phil != null:
+		var d2 := Vector2(d.x, d.z)
+		phil_rows = host.call("game_towns")
+		if (phil.get("pos") as Vector2) != Vector2.INF:
+			phil.set("pos", (phil.get("pos") as Vector2) + d2)
+		var rt: Array = phil.get("route")
+		for i2 in range(rt.size()):
+			rt[i2] = (rt[i2] as Vector2) + d2
+
+
+## the dojo begun once its monastery is up (a world that streams it in)
+func start_dojo() -> void:
+	if dojo == null:
+		_start_dojo()
 
 
 ## the place's dojo (Longsong's: the White Palace's drill hall), where the host has the monastery it stands in
@@ -295,7 +337,8 @@ func _step_phil(dt: float) -> void:
 			phil_entry["talk_lines"] = lines.duplicate()
 		if bool(phil_entry.get("talking", false)) and phil_entry.has("talk_face_yaw") and str(phil.get("state")) != "leaving":
 			phil_member.set("yaw", lerp_angle(float(phil_member.get("yaw")), float(phil_entry["talk_face_yaw"]), clampf(dt * 6.0, 0.0, 1.0)))
-		phil_member.call("step", dt)
+		if str(phil.get("state")) == "leaving" or _by(phil_member):
+			phil_member.call("step", dt)
 
 
 ## a spot's point (the monastery case's page frame where the host has the case; as written where it has none)
@@ -386,7 +429,18 @@ func _process(dt: float) -> void:
 		var e: Dictionary = pp["entry"]
 		if bool(e.get("talking", false)) and e.has("talk_face_yaw"):
 			m.set("yaw", lerp_angle(float(m.get("yaw")), float(e["talk_face_yaw"]), clampf(dt * 6.0, 0.0, 1.0)))
-		m.call("step", dt)
+		if _by(m) or not (m.get("path") as Array).is_empty():
+			m.call("step", dt)
+
+
+## near enough to be seen moving: one who only stands there is not posed for no one
+const SEEN_M := 80.0
+
+func _by(m: Node3D) -> bool:
+	if member != null and member.position.distance_to(m.position) < SEEN_M:
+		return true
+	var vc := get_viewport().get_camera_3d() if is_inside_tree() else null
+	return vc == null or vc.global_position.distance_to(m.global_position) < SEEN_M
 
 
 func objectives_text() -> String:
@@ -497,6 +551,8 @@ func save() -> bool:
 	loc["pos"] = [snappedf(feet.x, 0.01), snappedf(feet.y, 0.01), snappedf(feet.z, 0.01)]
 	loc["yaw"] = snappedf(float(host.get("yaw")), 0.001)
 	rec["location"] = loc
+	if host.has_method("game_save"):
+		host.call("game_save", rec)          # (a floating frame: its own metres)
 	var sky: Variant = host.get("sky")
 	if sky != null:
 		rec["hour"] = float(sky.get("hour"))

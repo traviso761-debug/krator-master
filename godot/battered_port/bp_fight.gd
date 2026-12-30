@@ -50,8 +50,8 @@ func _enlist_drawn() -> void:
 		var e: Dictionary = npcs[slot]
 		var fig := e.get("fig") as KCharFigure
 		var holder := e.get("actor") as Node3D
-		if fig == null or holder == null or fig.skeleton == null:
-			continue
+		if fig == null or holder == null or fig.skeleton == null or str(e.get("who", "")) != id:
+			continue                              # (not dressed as him yet: he comes in when he is)
 		var grp := str(groups.get(slot, ""))
 		var side := ""
 		var who := ""
@@ -73,7 +73,7 @@ func _enlist_drawn() -> void:
 			if (cp["pos"] as Vector2).distance_to(tp) > NEAR_LINE_M:
 				continue
 			side = _town()
-			who = str(c.get("name", "Guard %s" % id.get_slice(".", 2)))
+			who = str((sim.call("person", int(id.get_slice(".", 2))) as Dictionary)["name"])
 			stats = (GUARD if act == "SALLY" else CREW).duplicate()
 			hold = GUARD_HOLD if act == "SALLY" else CREW_HOLD
 		if side == "":

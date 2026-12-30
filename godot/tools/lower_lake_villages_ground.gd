@@ -34,14 +34,16 @@ const CITY_EXCL := [
 #     wx = -sin(rot), wz = -cos(rot) => rot = atan2(-wx, -wz).
 # Check Kirstabal: water bearing 320 deg => wx = sin(320)=-0.6428, wz = -cos(320)=-0.7660 => atan2(0.6428, 0.7660)=+0.698 rad (+40 deg). Exact!
 const VILLAGES := [
-	{"key": "rid",        "id": "ll.rid",        "name": "Rīd",         "pop": 700,  "trade": "reeds",   "hint": Vector2(-225950.0, -56750.0), "search_x": [-226400.0, -225200.0], "search_z": [-57350.0, -56200.0], "side": "north"},
-	{"key": "kako-bagh",  "id": "ll.kako-bagh",  "name": "Kāko-Bāgh",   "pop": 1200, "trade": "cacao",   "hint": Vector2(-224350.0, -57250.0), "search_x": [-225100.0, -223550.0], "search_z": [-57600.0, -56800.0], "side": "north"},
-	{"key": "phishari",   "id": "ll.phishari",   "name": "Phisharī",    "pop": 1400, "trade": "fishery", "hint": Vector2(-222750.0, -57300.0), "search_x": [-223100.0, -222150.0], "search_z": [-57600.0, -56900.0], "side": "north"},
-	{"key": "sekrid",     "id": "ll.sekrid",     "name": "Sekrid",      "pop": 800,  "trade": "temple",  "hint": Vector2(-221250.0, -56850.0), "search_x": [-221600.0, -220850.0], "search_z": [-57400.0, -56550.0], "side": "east"},
-	{"key": "timbar",     "id": "ll.timbar",     "name": "Timbar",      "pop": 700,  "trade": "timber",  "hint": Vector2(-226250.0, -55050.0), "search_x": [-227100.0, -225450.0], "search_z": [-55500.0, -54700.0], "side": "south"},
-	{"key": "rais-teras", "id": "ll.rais-teras", "name": "Rāis-Teras",  "pop": 1000, "trade": "rice",    "hint": Vector2(-223150.0, -55360.0), "search_x": [-223450.0, -222850.0], "search_z": [-55800.0, -55050.0], "side": "south"},
-	{"key": "kattal",     "id": "ll.kattal",     "name": "Katal",       "pop": 700,  "trade": "cattle",  "hint": Vector2(-222550.0, -55480.0), "search_x": [-222850.0, -222250.0], "search_z": [-55950.0, -55150.0], "side": "south"},
-	{"key": "jal",        "id": "ll.hamlet.jal", "name": "Jāl",         "pop": 150,  "trade": "hamlet",  "hint": Vector2(-221050.0, -56100.0), "search_x": [-221300.0, -220800.0], "search_z": [-56550.0, -55700.0], "side": "east"},
+	{"key": "rid",           "id": "ll.rid",           "name": "Rīd",          "pop": 700,  "trade": "reeds",      "hint": Vector2(-225950.0, -56750.0), "search_x": [-226400.0, -225200.0], "search_z": [-57350.0, -56200.0], "side": "north"},
+	{"key": "shel-hirw",     "id": "ll.shel-hirw",     "name": "Shel-Hīru",    "pop": 700,  "trade": "glyptodont", "hint": Vector2(-226680.0, -56430.0), "search_x": [-226900.0, -226350.0], "search_z": [-56850.0, -56200.0], "side": "north"},
+	{"key": "kako-bagh",     "id": "ll.kako-bagh",     "name": "Kāko-Bāgh",    "pop": 1200, "trade": "cacao",      "hint": Vector2(-224350.0, -57250.0), "search_x": [-225100.0, -223550.0], "search_z": [-57600.0, -56800.0], "side": "north"},
+	{"key": "phishari",      "id": "ll.phishari",      "name": "Phisharī",     "pop": 1400, "trade": "fishery",    "hint": Vector2(-222750.0, -57300.0), "search_x": [-223100.0, -222150.0], "search_z": [-57600.0, -56900.0], "side": "north"},
+	{"key": "sekrid",        "id": "ll.sekrid",        "name": "Sekrid",       "pop": 800,  "trade": "temple",     "hint": Vector2(-221250.0, -56850.0), "search_x": [-221600.0, -220850.0], "search_z": [-57400.0, -56550.0], "side": "east"},
+	{"key": "timbar",        "id": "ll.timbar",        "name": "Krimsan-Grōbh", "pop": 2200, "trade": "lacquer",    "hint": Vector2(-226250.0, -55050.0), "search_x": [-227100.0, -225450.0], "search_z": [-55500.0, -54700.0], "side": "south"},
+	{"key": "shahi-istabal", "id": "ll.shahi-istabal", "name": "Shāh-Isṭabal", "pop": 2000, "trade": "stud",       "hint": Vector2(-225520.0, -54980.0), "search_x": [-225800.0, -225150.0], "search_z": [-55450.0, -54680.0], "side": "south"},
+	{"key": "rais-teras",    "id": "ll.rais-teras",    "name": "Rāis-Teras",   "pop": 1000, "trade": "rice",       "hint": Vector2(-223150.0, -55360.0), "search_x": [-223450.0, -222850.0], "search_z": [-55800.0, -55050.0], "side": "south"},
+	{"key": "kattal",        "id": "ll.kattal",        "name": "Katal",        "pop": 700,  "trade": "cattle",     "hint": Vector2(-222550.0, -55480.0), "search_x": [-222850.0, -222250.0], "search_z": [-55950.0, -55150.0], "side": "south"},
+	{"key": "jal",           "id": "ll.hamlet.jal",    "name": "Jāl",          "pop": 150,  "trade": "hamlet",     "hint": Vector2(-221050.0, -56100.0), "search_x": [-221300.0, -220800.0], "search_z": [-56550.0, -55700.0], "side": "east"},
 ]
 
 var scene: Node3D = null
@@ -292,5 +294,5 @@ func _process(_dt: float) -> bool:
 	}, "  ") + "\n")
 	f_j.close()
 	print("lower_lake_villages_ground: wrote %d villages (h=%d bytes, m=%d bytes)" % [results.size(), h_all.size(), m_all.size()])
-	quit(0 if results.size() >= 7 else 1)
+	quit(0 if results.size() >= VILLAGES.size() else 1)
 	return true

@@ -11,6 +11,8 @@ extends Node3D
 ##     `KratorSimCrowd` 3D character embodiment, market-stall barter walks, and `0` off-bed sleepers at night.
 ##   - `[U]` / `Shift+W` / HUD button toggles Confederacy War-Muster (`20/20` berths pitched simultaneously, exceeding Pinnacle Rock's `18`!).
 
+const KBeast := preload("res://krator/kbeast.gd")
+
 const MOOT_BAND_ROSTER: Array[Dictionary] = [
 	{
 		"id": "moot_sky_outriders",
@@ -1171,18 +1173,45 @@ func _update_band_positions_and_poses(dt: float) -> void:
 				var t_p: Vector3 = slot_d["mount_tether_pos"]
 				cur_xz = Vector2(t_p.x, t_p.z)
 
+			var cmin: float = sim_layer.clock_min if sim_layer != null else 0.0
+			var dt_w: float = KBeast.world_s(cmin - float(slot_d.get("beast_at", cmin))) if sim_layer != null else dt
+			if dt_w <= 0.0 and dt > 0.0:
+				dt_w = dt
+			slot_d["beast_at"] = cmin
+			if not slot_d.has("beast_kb"):
+				var kb_init: Array = []
+				for _kb_i: int in range(b_roots.size()):
+					kb_init.append({})
+				slot_d["beast_kb"] = kb_init
+			var kb_arr: Array = slot_d["beast_kb"]
+			while kb_arr.size() < b_roots.size():
+				kb_arr.append({})
+			var slot_i: int = int(slot_d.get("pad_idx", 0))
 			for bi_g: int in range(b_roots.size()):
 				var broot: Node3D = b_roots[bi_g] as Node3D
 				var frec_g: Dictionary = b_recs[bi_g] if bi_g < b_recs.size() else {}
 				if broot == null or not is_instance_valid(broot):
 					continue
 				var trail_back := Vector2(-sin(cur_yaw), -cos(cur_yaw)) * (float(bi_g) * 6.4)
-				var bx: float = cur_xz.x + trail_back.x
-				var bz: float = cur_xz.y + trail_back.y
-				broot.position = Vector3(bx, layout.terrain_h(bx, bz), bz)
-				broot.rotation.y = cur_yaw
-				if fauna_stations != null and not frec_g.is_empty():
-					fauna_stations.animate_external_beast(frec_g, dt, 1.15 if moving else 0.0)
+				var goal_xz: Vector2 = cur_xz + trail_back
+				var kb_d: Dictionary = kb_arr[bi_g]
+				var sp_nm: String = str(frec_g.get("species", ""))
+				var blen: float = KBeast.length_of(sp_nm)
+				var o_b := {"len": blen, "seed": slot_i * 5 + bi_g, "yaw": cur_yaw}
+				var r_b: Dictionary
+				if moving:
+					var dir_b := Vector2(sin(cur_yaw), cos(cur_yaw))
+					var pace_b: float = 3.2 * (3.5 if war_muster_active else 1.0) * KGamePace.game_min(1.0)
+					r_b = KBeast.on_road(kb_d, goal_xz, goal_xz + dir_b * KBeast.AHEAD_M, dir_b, true, dt_w, maxf(0.8, pace_b), o_b)
+				else:
+					if not (kb_d.get("bm_p") is Vector2) or (kb_d["bm_p"] as Vector2).distance_to(goal_xz) > KBeast.LOST_M:
+						KBeast.place(kb_d, goal_xz, cur_yaw)
+					r_b = KBeast.go(kb_d, goal_xz, dt_w, KGamePace.TOWN_CARAVAN_MPS, o_b)
+				var bp: Vector2 = r_b["pos"]
+				broot.position = Vector3(bp.x, layout.terrain_h(bp.x, bp.y), bp.y)
+				broot.rotation = KBeast.lie(layout, bp, float(r_b["yaw"]), blen)
+				if not frec_g.is_empty():
+					KBeast.legs(frec_g, float(r_b["v"]), dt_w)
 
 			var nidx: int = int(slot_d.get("envoy_npc_idx", -1))
 			if sim_layer != null and nidx >= 0 and nidx < sim_layer.named_npcs.size():

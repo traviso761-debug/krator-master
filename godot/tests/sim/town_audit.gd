@@ -27,6 +27,8 @@ const KResult := preload("res://tests/kresult.gd")
 const KGamePaceRef := preload("res://krator/game_pace.gd")
 const ADAPTERS := {
 	"sanctum": "res://tests/sim/adapters/sanctum.gd",
+	"black_ninth": "res://tests/sim/adapters/black_ninth.gd",
+	"citadel": "res://tests/sim/adapters/citadel.gd",
 	"esper": "res://tests/sim/adapters/esper.gd",
 	"longsong": "res://tests/sim/adapters/longsong.gd",
 	"skywatch": "res://tests/sim/adapters/skywatch.gd",
@@ -39,6 +41,34 @@ const ADAPTERS := {
 	"loj_twenny": "res://tests/sim/adapters/loj_twenny.gd",
 	"kautoa": "res://tests/sim/adapters/kautoa.gd",
 	"valapo": "res://tests/sim/adapters/kautoa.gd",
+	"gihon": "res://tests/sim/adapters/gihon.gd",
+	"gihon_city": "res://tests/sim/adapters/gihon_city.gd",
+	"qiblai": "res://tests/sim/adapters/qiblai.gd",
+	"lightwall": "res://tests/sim/adapters/lightwall.gd",
+	"laitwal": "res://tests/sim/adapters/lightwall.gd",
+	"strongbow": "res://tests/sim/adapters/strongbow.gd",
+	"strongbow_inside": "res://tests/sim/adapters/strongbow_inside.gd",
+	"tuatara": "res://tests/sim/adapters/tuatara.gd",
+	"komodo": "res://tests/sim/adapters/komodo.gd",
+	"shel_hiru": "res://tests/sim/adapters/shel_hiru.gd",
+	"shel-hirw": "res://tests/sim/adapters/shel_hiru.gd",
+	"shah_istabal": "res://tests/sim/adapters/shah_istabal.gd",
+	"shahi-istabal": "res://tests/sim/adapters/shah_istabal.gd",
+	"krimsan_grobh": "res://tests/sim/adapters/krimsan_grobh.gd",
+	"timbar": "res://tests/sim/adapters/krimsan_grobh.gd",
+	"thalaba": "res://tests/sim/adapters/thalaba.gd",
+	"thalaba_dalab": "res://tests/sim/adapters/thalaba.gd",
+	"darling": "res://tests/sim/adapters/darling.gd",
+	"kf-darling": "res://tests/sim/adapters/darling.gd",
+	"guari": "res://tests/sim/adapters/guari.gd",
+	"pher": "res://tests/sim/adapters/pher.gd",
+	"sani_grinari": "res://tests/sim/adapters/sani_grinari.gd",
+	"tea-terraces": "res://tests/sim/adapters/sani_grinari.gd",
+	"gret_ail": "res://tests/sim/adapters/gret_ail.gd",
+	"west_en": "res://tests/sim/adapters/west_en.gd",
+	"great_isle_west": "res://tests/sim/adapters/west_en.gd",
+	"pher_ring": "res://tests/sim/adapters/pher_ring.gd",
+	"pher_farm_1": "res://tests/sim/adapters/pher_ring.gd",
 }
 const RULES := ["P1 pace", "H1 day fixed", "H2 two clocks", "C1 teleport", "C6a stuck walking", "C6b walking share", "C7 work",
 	"C8 off bed", "C8 housed past beds", "C9 meals", "C10 seats", "C11 stacked", "I1 lost", "I2 teleport", "I3 used remote",
@@ -167,7 +197,10 @@ func _run() -> void:
 	var day0 := int(floor(t_start / 1440.0))
 	var c9_tally := {}
 	var c9_roles := {}
+	var t_day := Time.get_ticks_msec()
 	for k: int in range(days * 1440):
+		if k > 0 and k % 720 == 0:          # (a long town's audit is alive: the lane's watchdog kills a silent one)
+			print("  .. %.1f of %d days, %.0f s" % [float(k) / 1440.0, days, float(Time.get_ticks_msec() - t_day) / 1000.0])
 		ad.call("step", 1.0)
 		var t: float = float(ad.call("now"))
 		var day: int = int(floor(t / 1440.0))
@@ -440,14 +473,16 @@ func _hold_pts(h: Array) -> Array:
 ## up): the store's count does not move (it may hold none of it before or after), so the runner sees one carrier's fall
 ## and the other's rise. Passed when a place (a store the adapter reports, empty or not) stands within reach of both
 func _through_store(h0: Dictionary, h1: Dictionary, g: String, from: String, to: String, fl: Array, r: Array) -> bool:
-	if not from.begins_with("cit:") or not to.begins_with("cit:"):
-		return false
+	# (a hoist's cradle is a carrier too: landed and unloaded at the hoist's foot in the one minute)
+	for who: String in [from, to]:
+		if not who.begins_with("cit:") and not who.begins_with("hoist:"):
+			return false
 	var pf: Array = []
 	for f: Array in fl:
 		if str(f[0]) == from:
 			pf = f[2]
 	for k: String in h1:
-		if k.begins_with("cit:"):
+		if k.begins_with("cit:") or k.begins_with("hoist:"):
 			continue
 		var b: Array = h1[k]
 		var pk := _hold_pts(b)

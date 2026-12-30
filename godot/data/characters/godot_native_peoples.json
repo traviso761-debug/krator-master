@@ -30440,7 +30440,7 @@
     "house_golden_tears": "House of the Golden Tears (Armed Rift Gold-Prospector)",
     "house_rare_devisers": "House of the Rare Devisers (Theodiga & Godshearth Delver)",
     "house_two_horns": "Brotherhood of the Two Horns (Twins-Pass Glyptodont Drover)",
-    "sultan_court": "Sultan of Xanadu & Heir at Pher (Pleasure-Dome Regalia)",
+    "sultan_court": "Sultan of Xanadu & Heir at Gihon (Pleasure-Dome Regalia)",
     "mint_assessor": "Master of the Mint & Assessor of the Sultan's Fifth",
     "hired_musketeer": "Hired Northern Musketeer & Cannoneer (Gihon & Strongwall)",
     "glazier_mara": "Laitwal Glazier & Opal-Cutter (Half-Tungang Mara Artisan)",
@@ -34228,22 +34228,6 @@
      0.001992
     ],
     [
-     "bf11_shadow",
-     0.007941
-    ],
-    [
-     "bf11_shadow_pilgrim",
-     0.003969
-    ],
-    [
-     "bf11_ronin_warden",
-     0.005955
-    ],
-    [
-     "bf11_sworn",
-     0.002978
-    ],
-    [
      "bf12_raider",
      0.01191
     ],
@@ -34340,8 +34324,40 @@
      0.006
     ],
     [
-     "boss_shadow_abbot_bf11",
-     0.0
+     "bf11_undyed",
+     0.0035
+    ],
+    [
+     "bf11_sworn",
+     0.0034
+    ],
+    [
+     "bf11_ronin_warden",
+     0.003
+    ],
+    [
+     "bf11_shadow",
+     0.0024
+    ],
+    [
+     "bf11_novice",
+     0.0022
+    ],
+    [
+     "bf11_novice_two",
+     0.0022
+    ],
+    [
+     "bf11_novice_six",
+     0.0022
+    ],
+    [
+     "bf11_shadow_pilgrim",
+     0.0013
+    ],
+    [
+     "bf11_lieutenant",
+     0.000643
     ],
     [
      "boss_old_woman_crow_bf12",
@@ -34434,6 +34450,14 @@
     [
      "boss_ostler_night_bf14",
      0.0
+    ],
+    [
+     "boss_shadow_abbot_bf11",
+     0.0
+    ],
+    [
+     "bf11_sweeper",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -34475,11 +34499,11 @@
     "pf08_speaker": "PF-08 Bargewrecker Speaker of the Thing (by day)",
     "pf08_speaker_night": "PF-08 Bargewrecker Speaker of the Thing (by night, masked)",
     "bf12_raider": "BF-12 Dust-Devil Raider (Buckskin, Goat-Hair Headcloth, the Red Hand)",
-    "bf11_shadow": "BF-11 Black Ninth Shadow (Black Silk, Yak-Hair Veil, Rope)",
-    "bf11_ronin_warden": "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Seal and Musket)",
+    "bf11_shadow": "BF-11 Black Ninth Shadow (Matt Black, a Scarf-Cloak, a Yak-Hair Veil)",
+    "bf11_ronin_warden": "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Dipped Once, the Badge Cut Out)",
     "bf12_scout": "BF-12 Dust-Devil Scout (Litham, Long Gun Case)",
-    "bf11_shadow_pilgrim": "BF-11 Black Ninth Shadow in a Pilgrim's Disguise",
-    "bf11_sworn": "BF-11 Sworn of the Ninth (Black Yak Fur, Crimson-Laced Black Lamellar)",
+    "bf11_shadow_pilgrim": "BF-11 Black Ninth Shadow as a Pilgrim (the Cord of Eight Threads on the Wrong Side)",
+    "bf11_sworn": "BF-11 Sworn of the Ninth (Eight Dyes, Lacquer at Throat and Forearms, an Iron Half-Mask)",
     "bf12_war_party_leader": "BF-12 Dust-Devil War-Party Leader (Ochre Horns, Goat-Hair Cloak)",
     "bf06_apprentice": "BF-06 Glass-Eater Apprentice (Sooted Apron, Fireclay Jars, the Daubed Retort)",
     "bf08_wildcat_hand": "BF-08 Wildcat's Pack: a Hand (Daubed Hide, Fur Collar, the Feather Token)",
@@ -34528,7 +34552,13 @@
     "hl_sixth_bf14": "Sixth \u00b7 Holder of the Clutch (BF-14 Ifrilen)",
     "hl_lacquer_nails_bf14": "Lacquer-Nails \u00b7 the Ifrilen's Fence in Mungo (BF-14)",
     "hl_marta_ninefinger_pf08": "Marta Ninefinger \u00b7 PF-08 Bargewreckers",
-    "hl_ninefingers_hob_bf08": "Ninefingers Hob \u00b7 Bigun of the Crag Drove (BF-08c)"
+    "hl_ninefingers_hob_bf08": "Ninefingers Hob \u00b7 Bigun of the Crag Drove (BF-08c)",
+    "bf11_undyed": "BF-11 Black Ninth Undyed (Raw Yak Wool, a Shawl over One Shoulder, a Rope)",
+    "bf11_novice": "BF-11 Black Ninth Novice, Four Dyes (a Long Robe, a Scapular, a Cloth over the Mouth)",
+    "bf11_novice_two": "BF-11 Black Ninth Novice, Two Dyes",
+    "bf11_novice_six": "BF-11 Black Ninth Novice, Six Dyes",
+    "bf11_lieutenant": "BF-11 Black Ninth Lieutenant (Black Silk Shot with Violet, Light Lamellar, a Tall Veiled Turban)",
+    "bf11_sweeper": "BF-11 Black Ninth Sweeper (Patched Raw Wool)"
    },
    "outfits": {
     "male": {
@@ -35226,13 +35256,13 @@
      },
      "bf11_shadow": {
       "region": "bf11_black_ninth",
-      "label": "BF-11 Black Ninth Shadow (Black Silk, Yak-Hair Veil, Rope)",
-      "head": "bdt_m_hg_bf11_zukin",
-      "torso": "bdt_m_bf11_shadow_silk",
-      "gloves": "bdt_m_bf11_black_gloves",
-      "legs": "bdt_m_bf11_black_trousers",
-      "feet": "bdt_m_bf11_felt_boots",
-      "back": "bdt_m_bf11_rope_pack",
+      "label": "BF-11 Black Ninth Shadow (Matt Black, a Scarf-Cloak, a Yak-Hair Veil)",
+      "head": "bdt_m_bf11_shadow_veil",
+      "torso": "bdt_m_bf11_shadow_coat",
+      "gloves": "bdt_m_bf11_shadow_gloves",
+      "legs": "bdt_m_bf11_shadow_skirt",
+      "feet": "bdt_m_bf11_shadow_boots",
+      "back": "bdt_m_bf11_shadow_scarf",
       "hold": {
        "R": "ord_violet_dao",
        "L": "bdt_xb_caltrop_pouch"
@@ -35242,13 +35272,13 @@
      },
      "bf11_ronin_warden": {
       "region": "bf11_black_ninth",
-      "label": "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Seal and Musket)",
-      "head": "bdt_m_hg_bf11_ichimonji",
-      "torso": "bdt_m_bf11_warden_coat",
-      "gloves": "bdt_m_bf11_black_gloves",
-      "legs": "bdt_m_bf11_black_trousers",
-      "feet": "bdt_m_bf11_felt_boots",
-      "back": "bdt_m_bf11_musket_case",
+      "label": "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Dipped Once, the Badge Cut Out)",
+      "head": "bdt_m_bf11_ronin_cap",
+      "torso": "bdt_m_bf11_ronin_coat",
+      "gloves": "bdt_m_bf11_ronin_gloves",
+      "legs": "bdt_m_bf11_ronin_skirt",
+      "feet": "bdt_m_bf11_ronin_boots",
+      "back": "bdt_m_bf11_ronin_felt",
       "hold": {
        "R": "bdt_xb_dung_smoke_pot",
        "L": "bdt_xb_blacked_wheel"
@@ -35272,31 +35302,31 @@
      },
      "bf11_shadow_pilgrim": {
       "region": "bf11_black_ninth",
-      "label": "BF-11 Black Ninth Shadow in a Pilgrim's Disguise",
-      "head": "bdt_m_hg_bf11_tengai",
-      "torso": "bdt_m_bf11_pilgrim_robe",
-      "gloves": "bdt_m_bf11_black_gloves",
-      "legs": "bdt_m_bf11_black_trousers",
-      "feet": "bdt_m_bf11_felt_boots",
-      "back": "bdt_m_bf11_pilgrim_bundle",
+      "label": "BF-11 Black Ninth Shadow as a Pilgrim (the Cord of Eight Threads on the Wrong Side)",
+      "head": "qbf_m_pilgrim_hat",
+      "torso": "bdt_m_bf11_pilgrim_chuba",
+      "gloves": "qbf_m_pilgrim_wraps",
+      "legs": "bdt_m_bf11_pilgrim_skirt",
+      "feet": "bdt_m_bf11_pilgrim_boots",
+      "back": "qbf_m_pilgrim_pack",
       "hold": {
-       "R": "pil_lacquered_pilgrim_gourd",
-       "L": "bdt_xb_tea_brick"
+       "R": "xan_hand_mani_wheel",
+       "L": "qiblai_honey_milk_ampulla"
       },
       "body_from": "xanadu"
      },
      "bf11_sworn": {
       "region": "bf11_black_ninth",
-      "label": "BF-11 Sworn of the Ninth (Black Yak Fur, Crimson-Laced Black Lamellar)",
-      "head": "bdt_m_hg_bf11_kabuto",
-      "torso": "bdt_m_bf11_sworn_lamellar",
-      "gloves": "bdt_m_bf11_sworn_gauntlets",
-      "legs": "bdt_m_bf11_black_trousers",
-      "feet": "bdt_m_bf11_felt_boots",
-      "back": "bdt_m_bf11_yak_cloak",
+      "label": "BF-11 Sworn of the Ninth (Eight Dyes, Lacquer at Throat and Forearms, an Iron Half-Mask)",
+      "head": "bdt_m_bf11_sworn_mask",
+      "torso": "bdt_m_bf11_sworn_robe",
+      "gloves": "bdt_m_bf11_sworn_guards",
+      "legs": "bdt_m_bf11_sworn_skirt",
+      "feet": "bdt_m_bf11_sworn_boots",
+      "back": "bdt_m_bf11_sworn_cloak",
       "hold": {
        "R": "ord_violet_dao",
-       "L": "ord_violet_recurve_bow"
+       "L": "bdt_xb_tally_stick"
       },
       "body_from": "xanadu",
       "beard": null
@@ -35726,16 +35756,16 @@
       "role": "important_npc",
       "region": "bf11_black_ninth",
       "label": "the Shadow Abbot \u00b7 Master of the BF-11 Black Ninth",
+      "torso": "bdt_m_bf11_abbot_robe",
+      "legs": "bdt_m_bf11_abbot_skirt",
+      "back": "bdt_m_bf11_abbot_cloak",
+      "gloves": "bdt_m_bf11_abbot_hands",
+      "feet": "bdt_m_bf11_abbot_boots",
+      "head": "bdt_m_bf11_abbot_mask",
       "hold": {
        "R": "bdt_xb_violet_storm_sword",
-       "L": "bdt_xb_horse_bow"
+       "L": "bdt_xb_caltrop_rosary"
       },
-      "head": "bdt_m_hero_abbot_jingasa_zukin",
-      "torso": "bdt_m_hero_abbot_kataginu",
-      "gloves": "bdt_m_hero_abbot_tekko",
-      "legs": "bdt_m_hero_abbot_hakama",
-      "feet": "bdt_m_hero_abbot_kyahan",
-      "back": "bdt_m_hero_abbot_quiver",
       "ancestry": {
        "asian": 0.58,
        "caucasian": 0.32,
@@ -35744,18 +35774,18 @@
       "skin": [
        "#b48a63"
       ],
-      "hair": "hair_m_gp_undercut_crop",
+      "hair": null,
       "hair_colors": [
-       "#1b1715"
+       "#8f8a82"
       ],
       "eye_colors": [
        "#3a2a1e"
       ],
-      "beard": null,
+      "beard": "Goatee",
       "morph": {
-       "age": 0.62,
-       "muscle": 0.58,
-       "weight": 0.18,
+       "age": 0.84,
+       "muscle": 0.52,
+       "weight": 0.1,
        "proportions": 0.62
       },
       "signature_clip": "sig_shadow_abbot"
@@ -36215,6 +36245,119 @@
        "muscle": 0.66,
        "weight": 0.12,
        "proportions": 0.58
+      }
+     },
+     "bf11_undyed": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Undyed (Raw Yak Wool, a Shawl over One Shoulder, a Rope)",
+      "head": "bdt_m_bf11_undyed_cap",
+      "torso": "bdt_m_bf11_undyed_robe",
+      "gloves": "bdt_m_bf11_undyed_wraps",
+      "legs": "bdt_m_bf11_undyed_skirt",
+      "feet": "bdt_m_bf11_undyed_boots",
+      "back": "bdt_m_bf11_undyed_shawl",
+      "hold": {
+       "R": "bdt_xb_twig_broom"
+      },
+      "body_from": "xanadu"
+     },
+     "bf11_novice": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Novice, Four Dyes (a Long Robe, a Scapular, a Cloth over the Mouth)",
+      "head": "bdt_m_bf11_novice_wrap",
+      "torso": "bdt_m_bf11_novice_robe",
+      "gloves": "bdt_m_bf11_novice_wraps",
+      "legs": "bdt_m_bf11_novice_skirt",
+      "feet": "bdt_m_bf11_novice_boots",
+      "back": "bdt_m_bf11_novice_scapular",
+      "hold": {
+       "R": "bdt_xb_tally_stick"
+      },
+      "body_from": "xanadu",
+      "beard": null
+     },
+     "bf11_novice_two": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Novice, Two Dyes",
+      "head": "bdt_m_bf11_novice_wrap",
+      "torso": "bdt_m_bf11_novice_two_robe",
+      "gloves": "bdt_m_bf11_novice_wraps",
+      "legs": "bdt_m_bf11_novice_two_skirt",
+      "feet": "bdt_m_bf11_novice_boots",
+      "back": "bdt_m_bf11_novice_two_scapular",
+      "hold": {
+       "R": "bdt_xb_tally_stick"
+      },
+      "body_from": "xanadu",
+      "beard": null
+     },
+     "bf11_novice_six": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Novice, Six Dyes",
+      "head": "bdt_m_bf11_novice_wrap",
+      "torso": "bdt_m_bf11_novice_six_robe",
+      "gloves": "bdt_m_bf11_novice_wraps",
+      "legs": "bdt_m_bf11_novice_six_skirt",
+      "feet": "bdt_m_bf11_novice_boots",
+      "back": "bdt_m_bf11_novice_six_scapular",
+      "hold": {
+       "R": "bdt_xb_tally_stick"
+      },
+      "body_from": "xanadu",
+      "beard": null
+     },
+     "bf11_lieutenant": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Lieutenant (Black Silk Shot with Violet, Light Lamellar, a Tall Veiled Turban)",
+      "head": "bdt_m_bf11_lieutenant_veil",
+      "torso": "bdt_m_bf11_lieutenant_robe",
+      "gloves": "bdt_m_bf11_lieutenant_gloves",
+      "legs": "bdt_m_bf11_lieutenant_skirt",
+      "feet": "bdt_m_bf11_lieutenant_boots",
+      "back": "bdt_m_bf11_lieutenant_cloak",
+      "hold": {
+       "R": "ord_violet_dao",
+       "L": "bdt_xb_cord_of_eight"
+      },
+      "body_from": "xanadu",
+      "beard": null
+     },
+     "bf11_sweeper": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Sweeper (Patched Raw Wool)",
+      "head": "bdt_m_bf11_sweeper_cap",
+      "torso": "bdt_m_bf11_sweeper_robe",
+      "gloves": "bdt_m_bf11_undyed_wraps",
+      "legs": "bdt_m_bf11_sweeper_skirt",
+      "feet": "bdt_m_bf11_undyed_boots",
+      "back": "bdt_m_bf11_sweeper_shawl",
+      "hold": {
+       "R": "bdt_xb_twig_broom"
+      },
+      "ancestry": {
+       "asian": 0.58,
+       "caucasian": 0.32,
+       "african": 0.1
+      },
+      "skin": [
+       "#b48a63"
+      ],
+      "hair": null,
+      "hair_colors": [
+       "#8f8a82"
+      ],
+      "eye_colors": [
+       "#3a2a1e"
+      ],
+      "beard": "Goatee",
+      "morph": {
+       "age": 0.84,
+       "muscle": 0.52,
+       "weight": 0.1,
+       "proportions": 0.62
       }
      }
     },
@@ -36782,13 +36925,13 @@
      },
      "bf11_shadow": {
       "region": "bf11_black_ninth",
-      "label": "BF-11 Black Ninth Shadow (Black Silk, Yak-Hair Veil, Rope)",
-      "head": "bdt_f_hg_bf11_zukin",
-      "torso": "bdt_f_bf11_shadow_silk",
-      "gloves": "bdt_f_bf11_black_gloves",
-      "legs": "bdt_f_bf11_black_trousers",
-      "feet": "bdt_f_bf11_felt_boots",
-      "back": "bdt_f_bf11_rope_pack",
+      "label": "BF-11 Black Ninth Shadow (Matt Black, a Scarf-Cloak, a Yak-Hair Veil)",
+      "head": "bdt_f_bf11_shadow_veil",
+      "torso": "bdt_f_bf11_shadow_coat",
+      "gloves": "bdt_f_bf11_shadow_gloves",
+      "legs": "bdt_f_bf11_shadow_skirt",
+      "feet": "bdt_f_bf11_shadow_boots",
+      "back": "bdt_f_bf11_shadow_scarf",
       "hold": {
        "R": "ord_violet_dao",
        "L": "bdt_xb_caltrop_pouch"
@@ -36797,13 +36940,13 @@
      },
      "bf11_ronin_warden": {
       "region": "bf11_black_ninth",
-      "label": "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Seal and Musket)",
-      "head": "bdt_f_hg_bf11_ichimonji",
-      "torso": "bdt_f_bf11_warden_coat",
-      "gloves": "bdt_f_bf11_black_gloves",
-      "legs": "bdt_f_bf11_black_trousers",
-      "feet": "bdt_f_bf11_felt_boots",
-      "back": "bdt_f_bf11_musket_case",
+      "label": "BF-11 Black Ninth Ronin Warden (an Unpaid Road Warden's Coat, Dipped Once, the Badge Cut Out)",
+      "head": "bdt_f_bf11_ronin_cap",
+      "torso": "bdt_f_bf11_ronin_coat",
+      "gloves": "bdt_f_bf11_ronin_gloves",
+      "legs": "bdt_f_bf11_ronin_skirt",
+      "feet": "bdt_f_bf11_ronin_boots",
+      "back": "bdt_f_bf11_ronin_felt",
       "hold": {
        "R": "bdt_xb_dung_smoke_pot",
        "L": "bdt_xb_blacked_wheel"
@@ -36826,31 +36969,31 @@
      },
      "bf11_shadow_pilgrim": {
       "region": "bf11_black_ninth",
-      "label": "BF-11 Black Ninth Shadow in a Pilgrim's Disguise",
-      "head": "bdt_f_hg_bf11_tengai",
-      "torso": "bdt_f_bf11_pilgrim_robe",
-      "gloves": "bdt_f_bf11_black_gloves",
-      "legs": "bdt_f_bf11_black_trousers",
-      "feet": "bdt_f_bf11_felt_boots",
-      "back": "bdt_f_bf11_pilgrim_bundle",
+      "label": "BF-11 Black Ninth Shadow as a Pilgrim (the Cord of Eight Threads on the Wrong Side)",
+      "head": "qbf_f_pilgrim_hat",
+      "torso": "bdt_f_bf11_pilgrim_chuba",
+      "gloves": "qbf_f_pilgrim_wraps",
+      "legs": "bdt_f_bf11_pilgrim_skirt",
+      "feet": "bdt_f_bf11_pilgrim_boots",
+      "back": "qbf_f_pilgrim_pack",
       "hold": {
-       "R": "pil_lacquered_pilgrim_gourd",
-       "L": "bdt_xb_tea_brick"
+       "R": "xan_hand_mani_wheel",
+       "L": "qiblai_honey_milk_ampulla"
       },
       "body_from": "xanadu"
      },
      "bf11_sworn": {
       "region": "bf11_black_ninth",
-      "label": "BF-11 Sworn of the Ninth (Black Yak Fur, Crimson-Laced Black Lamellar)",
-      "head": "bdt_f_hg_bf11_kabuto",
-      "torso": "bdt_f_bf11_sworn_lamellar",
-      "gloves": "bdt_f_bf11_sworn_gauntlets",
-      "legs": "bdt_f_bf11_black_trousers",
-      "feet": "bdt_f_bf11_felt_boots",
-      "back": "bdt_f_bf11_yak_cloak",
+      "label": "BF-11 Sworn of the Ninth (Eight Dyes, Lacquer at Throat and Forearms, an Iron Half-Mask)",
+      "head": "bdt_f_bf11_sworn_mask",
+      "torso": "bdt_f_bf11_sworn_robe",
+      "gloves": "bdt_f_bf11_sworn_guards",
+      "legs": "bdt_f_bf11_sworn_skirt",
+      "feet": "bdt_f_bf11_sworn_boots",
+      "back": "bdt_f_bf11_sworn_cloak",
       "hold": {
        "R": "ord_violet_dao",
-       "L": "ord_violet_recurve_bow"
+       "L": "bdt_xb_tally_stick"
       },
       "body_from": "xanadu"
      },
@@ -37605,6 +37748,77 @@
        "weight": 0.34,
        "proportions": 0.5
       }
+     },
+     "bf11_undyed": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Undyed (Raw Yak Wool, a Shawl over One Shoulder, a Rope)",
+      "head": "bdt_f_bf11_undyed_cap",
+      "torso": "bdt_f_bf11_undyed_robe",
+      "gloves": "bdt_f_bf11_undyed_wraps",
+      "legs": "bdt_f_bf11_undyed_skirt",
+      "feet": "bdt_f_bf11_undyed_boots",
+      "back": "bdt_f_bf11_undyed_shawl",
+      "hold": {
+       "R": "bdt_xb_twig_broom"
+      },
+      "body_from": "xanadu"
+     },
+     "bf11_novice": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Novice, Four Dyes (a Long Robe, a Scapular, a Cloth over the Mouth)",
+      "head": "bdt_f_bf11_novice_wrap",
+      "torso": "bdt_f_bf11_novice_robe",
+      "gloves": "bdt_f_bf11_novice_wraps",
+      "legs": "bdt_f_bf11_novice_skirt",
+      "feet": "bdt_f_bf11_novice_boots",
+      "back": "bdt_f_bf11_novice_scapular",
+      "hold": {
+       "R": "bdt_xb_tally_stick"
+      },
+      "body_from": "xanadu"
+     },
+     "bf11_novice_two": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Novice, Two Dyes",
+      "head": "bdt_f_bf11_novice_wrap",
+      "torso": "bdt_f_bf11_novice_two_robe",
+      "gloves": "bdt_f_bf11_novice_wraps",
+      "legs": "bdt_f_bf11_novice_two_skirt",
+      "feet": "bdt_f_bf11_novice_boots",
+      "back": "bdt_f_bf11_novice_two_scapular",
+      "hold": {
+       "R": "bdt_xb_tally_stick"
+      },
+      "body_from": "xanadu"
+     },
+     "bf11_novice_six": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Novice, Six Dyes",
+      "head": "bdt_f_bf11_novice_wrap",
+      "torso": "bdt_f_bf11_novice_six_robe",
+      "gloves": "bdt_f_bf11_novice_wraps",
+      "legs": "bdt_f_bf11_novice_six_skirt",
+      "feet": "bdt_f_bf11_novice_boots",
+      "back": "bdt_f_bf11_novice_six_scapular",
+      "hold": {
+       "R": "bdt_xb_tally_stick"
+      },
+      "body_from": "xanadu"
+     },
+     "bf11_lieutenant": {
+      "region": "bf11_black_ninth",
+      "label": "BF-11 Black Ninth Lieutenant (Black Silk Shot with Violet, Light Lamellar, a Tall Veiled Turban)",
+      "head": "bdt_f_bf11_lieutenant_veil",
+      "torso": "bdt_f_bf11_lieutenant_robe",
+      "gloves": "bdt_f_bf11_lieutenant_gloves",
+      "legs": "bdt_f_bf11_lieutenant_skirt",
+      "feet": "bdt_f_bf11_lieutenant_boots",
+      "back": "bdt_f_bf11_lieutenant_cloak",
+      "hold": {
+       "R": "ord_violet_dao",
+       "L": "bdt_xb_cord_of_eight"
+      },
+      "body_from": "xanadu"
      }
     },
     "giant": {

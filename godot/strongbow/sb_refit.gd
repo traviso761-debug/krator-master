@@ -233,18 +233,17 @@ func _caravan() -> void:
 			var p := L[i].lerp(L[i + 1], float(j) / float(n))
 			route.append(Vector3(p.x, height_at(p.x, p.y) + STREET_UP, p.y))
 	add_caravan_train("yak", 3, 5.2, route, 1.15, ["Slot_Tack_Oidong"])
+	for tr: Dictionary in _caravan_trains:
+		tr["keep_right"] = 0.08
+		tr["drift"] = 0.08
+		for b_st: Dictionary in (tr["beasts"] as Array):
+			b_st.clear()
+	step_caravan_trains(0.0)
 	metrics["caravan_beasts"] = int(stats["caravan_beasts"])
 
 
-## the spawner poses its beasts in the world's own frame, and the open world moves and turns this one: the road is given it as it
-## lies in the world now
-var _road_at := Transform3D.IDENTITY
-
+## KBeast poses each rig in `people_root`'s local frame under `sb_refit` (so Strongbow's transform and floating-origin shifts carry them directly)
 func step_caravan_trains(dt: float) -> void:
-	if is_inside_tree() and global_transform != _road_at:
-		_road_at = global_transform
-		for tr: Dictionary in _caravan_trains:
-			tr["pts"] = _road_at * route
 	super.step_caravan_trains(dt)
 
 

@@ -328,6 +328,10 @@ func height_at(x: float, z: float) -> float:
 	return _wide_at(x, z)
 
 
+func terrain_h(x: float, z: float) -> float:
+	return height_at(x, z)
+
+
 # ------------------------------------------------------------------------------------------- the beds of running water
 func _load_beds() -> void:
 	if not FileAccess.file_exists(data_dir + "channels.json"):

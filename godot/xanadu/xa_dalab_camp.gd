@@ -1309,11 +1309,11 @@ func _rebuild_seasonal_crowd(is_summer: bool) -> void:
 			"phase": float(i) * 0.17,
 			"activity": "specimen_assay" if i < 4 else "grove_survey",
 		})
-		crowd_specs.append({
+		var cspec := {
 			"id": cid,
 			"people": people_id,
 			"tier": tier_id,
-			"body": "mpfb_female" if sex == "f" else "mpfb_male",
+			"body": "mpfb_giant" if people_id == "giants" else ("mpfb_female" if sex == "f" else "mpfb_male"),
 			"seed": 7100 + i * 41,
 			"schedules": {
 				"day": [
@@ -1321,7 +1321,11 @@ func _rebuild_seasonal_crowd(is_summer: bool) -> void:
 					KratorSimCrowdScript._wp(work_p, 5.5),
 				],
 			},
-		})
+		}
+		if people_id == "giants":
+			cspec["scale"] = 2.0
+			cspec["mods"] = ["mod_arms_flesh"]
+		crowd_specs.append(cspec)
 
 	# 2. Thirty-Four Thalaba Hired Hands (34): hauling water from Cooled Seep, sorting seed trays, tending cookfire, patrolling tracks
 	var hand_work_posts: Array = [

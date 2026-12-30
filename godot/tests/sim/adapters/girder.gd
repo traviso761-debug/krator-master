@@ -373,7 +373,7 @@ func holders() -> Variant:
 			if float(pt.get("carry_kg", 0.0)) > EPS:
 				out["cit:" + str(pt["id"])] = [_v2(pt["pos"]), {str(pt["good"]): float(pt["carry_kg"])}]
 	for cv: Dictionary in (sim.get("convoys") as Array):
-		out["cv:" + str(cv["id"])] = [_convoy_head(cv), {str(cv["good"]): float(cv.get("carry_kg", 0.0))}]
+		out["cv:" + str(cv["id"])] = [_convoy_head(cv), (cv["load"] as Dictionary).duplicate() if cv.has("load") else {str(cv["good"]): float(cv.get("carry_kg", 0.0))}]
 	return out
 
 
@@ -462,13 +462,21 @@ func carriers() -> Variant:
 	var out: Array = []
 	if host:
 		for pt2: Dictionary in _porters():
-			out.append({"id": "porter %s" % str(pt2["id"]), "kg": KTownCarry.load_kg(pt2["bag"]),
+			out.append({"id": "porter %s" % str(pt2["id"]), "kg": _borne(pt2["bag"]),
 				"cap_kg": float((pt2["carrier"] as Dictionary).get("cap_kg", -1.0))})
 		for r: Array in recs:
 			var c: Dictionary = r[1]
 			if str(r[0]) != "porter" and not _skip(r) and not (c.get("bag", {}) as Dictionary).is_empty():
-				out.append({"id": "%s's bag" % str(c["id"]), "kg": KTownCarry.load_kg(c["bag"]), "cap_kg": KTownCarry.CARRY_KG["adult"]})
+				out.append({"id": "%s's bag" % str(c["id"]), "kg": _borne(c["bag"]), "cap_kg": KTownCarry.CARRY_KG["adult"]})
 		for cv2: Dictionary in (sim.get("convoys") as Array):
+			if cv2.has("load"):
+				# (a pack train's panniers: each good's share of a full bed, summed; the beasts on its lead walk)
+				var full := 0.0
+				for g2: String in (cv2["load"] as Dictionary):
+					if g2 != "livestock":
+						full += float(cv2["load"][g2]) / float(sim.call("_bed_kg", cv2, g2))
+				out.append({"id": "train %s (share of its panniers)" % str(cv2["id"]), "kg": full, "cap_kg": 1.0 + 1e-6})
+				continue
 			out.append({"id": "convoy %s (%d beasts)" % [str(cv2["id"]), (cv2["units"] as Array).size()], "kg": float(cv2.get("carry_kg", 0.0)),
 				"cap_kg": float(cv2.get("cap_kg", -1.0))})
 		return out
@@ -478,6 +486,11 @@ func carriers() -> Variant:
 		out.append({"id": "convoy %s (%d beasts)" % [str(cv["id"]), (cv["units"] as Array).size()], "kg": float(cv.get("carry_kg", 0.0)),
 			"cap_kg": -1.0})
 	return out
+
+
+## what a person carries: a beast on its lead walks (`livestock`)
+func _borne(bag: Dictionary) -> float:
+	return KTownCarry.load_kg(bag) - float(bag.get("livestock", 0.0))
 
 
 ## no holding is a share of a box: Girder draws no store's pieces

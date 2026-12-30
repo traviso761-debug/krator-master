@@ -104,8 +104,11 @@ static func delete(slot: String) -> void:
 
 static func entry_of(rec: Dictionary) -> Dictionary:
 	var loc: Dictionary = rec.get("location", {})
-	return {"id": "game:" + str(rec.get("slot", "")), "name": "%s — %s" % [str(rec.get("name", "")), str(loc.get("label", ""))],
+	var e := {"id": "game:" + str(rec.get("slot", "")), "name": "%s — %s" % [str(rec.get("name", "")), str(loc.get("label", ""))],
 		"scene": str(loc.get("scene", "res://main.tscn"))}
+	if loc.get("args") is Array:
+		e["args"] = (loc["args"] as Array).duplicate()          # (the open Xanadu's --drawn)
+	return e
 
 
 ## the game made current, its character the active one (who the place walks), and its place opened

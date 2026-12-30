@@ -97,7 +97,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 			ck = KBC.key(["xa_flora library", h.call("_lib_dir"), KBC.dir_stat(h.call("_lib_dir")),
 				KBC.dir_stat("res://data/xanadu-sphere/biomes"), KBC.dir_stat("res://data/biome-testbed/opalvalley"),
 				KBC.dir_stat(repo_l + "/biomes/xanadu/tex"), KBC.dir_stat(repo_l + "/core/materials/library"),
-				KBC.env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]), KratorKmat.vram_mode()])
+				KBC.env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]), KratorKmat.vram_mode()], ["res://xanadu/xa_flora.gd"])
 			# (the KLPLANT swap's switches are not in the key: the swap runs after the cache, every launch, on what it holds)
 			hit = bool(h.call("_lib_from_cache", KBC.load_entry(LIB_CACHE, ck)))
 			if not hit:
@@ -474,7 +474,7 @@ func _adopt_lib() -> void:
 			var oh_hit := false
 			if KBC.enabled():
 				ck_oh = KBC.key(["xa_oh protos", KBC.dir_stat("res://data/xanadu-sphere/biomes"), KBC.dir_stat(repo_oh + "/core/materials/library"),
-					KBC.args(), KratorKmat.vram_mode()])
+					KBC.args(), KratorKmat.vram_mode()], ["res://xanadu/xa_oh.gd", "res://xanadu/xa_flora.gd"])
 				var r: Resource = KBC.load_entry("xa_oh_protos", ck_oh)
 				var d: Dictionary = r.get_meta("d") if r != null and r.has_meta("d") else {}
 				if d.get("protos") is Dictionary and KBC.deps_ok(d.get("deps")) \
@@ -509,6 +509,7 @@ func _adopt_lib() -> void:
 					oh_lp_st = Swap.adopt(P, oh_baked, {"oh_dressed": true})
 					oh_lp_ms = Time.get_ticks_msec() - oh_t0
 			_oh_lib = {"protos": P, "by_species": B, "stats": st, "lplant_stats": oh_lp_st, "lplant_ms": oh_lp_ms}, true, "xa_flora: Oidong & High Rift")
+		preload("res://krator/kworkers.gd").track(_oh_task, "xa_flora Oidong library")
 	# KLPLANT TWIGS ON THE KITS' TREES (krator/lplant/README.md), off unless asked: KRATOR_LPLANT_GRAFT=<species>,... grows
 	# L-system twig sprays off those species' rod boughs, one more part a prototype (awaiting the owner's look, 2026-12-15)
 	var lp_sp := OS.get_environment("KRATOR_LPLANT_GRAFT").split(",", false)
@@ -4228,6 +4229,7 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 ## --flora-untiled: the Vale's one MultiMesh a prototype, for an A/B in the perf gate
 var UNTILED := OS.get_cmdline_user_args().has("--flora-untiled")
 var tile_pools := {}                # "pkey" (near) or "pkey@q" (far, quadrant q) -> Array of MultiMeshInstance3D (one a part)
+var plant_lod_bias := 1.0           # the scene's (xa_look.gd plant_lod_bias), set before setup()
 var tile_boxes := {}                # the same keys -> AABB of its instances (padded by the prototype's height)
 
 
@@ -4261,6 +4263,7 @@ func _tile_pool(tkey: String, pkey: String) -> Array:
 			mmi.multimesh = mm
 			mmi.material_override = pt["material"]
 			mmi.cast_shadow = dr[1]
+			mmi.lod_bias = plant_lod_bias
 			add_child(mmi)
 			nodes.append(mmi)
 			pi += 1
@@ -4861,7 +4864,7 @@ func _process_parts() -> void:
 ## Oidong's and the High Rift's library, built on its worker, joins the placer's: only here, with no lattice in flight (a
 ## lattice reads protos and by_species on its worker), and the lattice asked for again so it draws them
 func _merge_oh() -> void:
-	WorkerThreadPool.wait_for_task_completion(_oh_task)
+	preload("res://krator/kworkers.gd").join(_oh_task)
 	_oh_task = -1
 	if _oh_lib.is_empty():
 		return

@@ -223,6 +223,27 @@ func _phase_mount() -> void:
 	ok("0 untextured opaque StandardMaterial3D surfaces", n_untex == 0, "untex=%d" % n_untex)
 	var lod_mi: MeshInstance3D = gm.get("lod_mi")
 	ok("horizon LOD shell hidden when GihonCity mounted", lod_mi != null and not lod_mi.visible)
+	ok("HeirsAudiencePavilion stands inside GihonCity Forbidden City", nd.get_node_or_null("HeirsAudiencePavilion") != null and nd.get_node_or_null("HeirPavilionProps") != null)
+
+	# Full open-world city sim mounted and ticked on Gihon
+	var gsim: Node = gm.get("sim")
+	var gpeople: Node3D = gm.get("people")
+	ok("PlacedGihonSim mounted with GihonPeople and >= 1000 embodied citizens",
+		gsim != null and gpeople != null and gpeople.visible and (gsim.get("citizens") as Array).size() >= 1000,
+		"citizens=%d" % ((gsim.get("citizens") as Array).size() if gsim != null else 0))
+	if gsim != null:
+		var t0 := float(gsim.get("clock_min"))
+		gm.call("tick", 0.05, 30.0, 10.0, gm.call("centre_global"))
+		var t1 := float(gsim.get("clock_min"))
+		var lrep: Dictionary = gsim.call("get_ledger_report")
+		var mt: Dictionary = gsim.get("metrics")
+		ok("Gihon open-world sim ticks on world clock with closed ledger and 0 route failures",
+			t1 > t0 and bool(lrep.get("ok", false)) and int(mt.get("route_failures", -1)) == 0,
+			"t0=%.1f t1=%.1f max_err=%.5f route_failures=%d" % [t0, t1, float(lrep.get("max_err", 99.0)), int(mt.get("route_failures", -1))])
+		var heir_who: Array = gsim.call("find_actors_by_name", "a")
+		ok("Gihon citizens carry KPerson ethnic names and open-world market shop_record()",
+			not heir_who.is_empty() and not (gsim.call("shop_record") as Dictionary).is_empty(),
+			"named=%d" % heir_who.size())
 
 	# Grounding check on buildings (excluding harbour mole/lighthouse/slip over water)
 	var town: RefCounted = gm.get("town")
@@ -279,5 +300,7 @@ func _phase_mount() -> void:
 
 func _phase_drop() -> void:
 	ok("GihonCity drops past drop_r", gm.get("node") == null and int((gm.get("stats") as Dictionary).get("dropped", 0)) >= 1)
+	var gpeople: Node3D = gm.get("people")
+	ok("GihonPeople put to sleep when GihonCity drops past drop_r", gpeople != null and not gpeople.visible)
 	var lod_mi: MeshInstance3D = gm.get("lod_mi")
 	ok("horizon LOD shell re-shown after drop", lod_mi != null and lod_mi.visible)

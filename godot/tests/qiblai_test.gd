@@ -129,8 +129,14 @@ func _initialize() -> void:
 func _physics_process(_dt: float) -> bool:
 	ticks += 1
 	if phase == 0 and ticks == 4:
-		var st: Dictionary = scene.get("stats")
-		var c: RefCounted = scene.get("city")
+		var st_v: Variant = scene.get("stats") if scene != null else null
+		var c_v: Variant = scene.get("city") if scene != null else null
+		if not (st_v is Dictionary) or not (c_v is RefCounted):
+			ok("Qiblai scene script loaded cleanly", false, "stats=%s city=%s" % [str(st_v), str(c_v)])
+			quit(1)
+			return true
+		var st: Dictionary = st_v as Dictionary
+		var c: RefCounted = c_v as RefCounted
 		var cm: Dictionary = c.get("metrics")
 		ok("Qiblai Vale height & river cut valid", absf(float(scene.call("height_at", 0.0, 0.0)) - (-1896.2)) < 4.0 and float(scene.call("height_at", 620.0, 0.0)) < -1904.0)
 		ok("Qiblai mandala kits placed cleanly (0 massing)", int(st.get("kit_lots", 0)) >= 60 and int(st.get("massing_lots", 1)) == 0, "kit=%d" % int(st.get("kit_lots", 0)))

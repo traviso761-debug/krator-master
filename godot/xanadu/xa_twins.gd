@@ -74,7 +74,7 @@ func build(p_off: Vector2, p_drawn: bool, p_k: float) -> bool:
 		return false
 	var ck := ""
 	if drawn and KBuildCache.enabled():
-		ck = KBuildCache.key(["xa_twins", KBuildCache.dir_stat(MASK_JSON.get_base_dir()), KBuildCache.dir_stat(CB_DATA), off, drawn, k])
+		ck = KBuildCache.key(["xa_twins", KBuildCache.dir_stat(MASK_JSON.get_base_dir()), KBuildCache.dir_stat(CB_DATA), off, drawn, k], ["res://xanadu/xa_twins.gd"])
 		var r := KBuildCache.load_entry("xa_twins", ck)
 		if r != null and r.has_meta("d"):
 			var d: Dictionary = r.get_meta("d")

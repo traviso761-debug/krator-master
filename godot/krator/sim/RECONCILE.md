@@ -1560,6 +1560,293 @@ and that work is laid on it.
 
   Skywatch's second failure is C9, one priest's fourth meal in two days: it begins at 00:08, past the audit's midnight, where `main`'s ended at 23:52. On `main`
   he rises the last 6 m to his room through its floor; here he takes the stairs (208 m home from the forecourt instead of 183, `sw_ways.gd`). He misses none.
+**Battered Port on the registry (2026-12-27, `claude/town-audit-adapters-c95cc8`).** Its works ran one invented rate each and
+took no inputs for most goods. They run the registry's recipes through KTownLines now: 27 kinds of lot, none refused by the
+exiles' gate (`bp_sim_layer.gd` `LINES`).
+- **Six new recipes, estimates the owner accepted (2026-12-27):** the sweet potato field, kelp, nickel ore, nickel, nickel steel
+  and potash from kelp. The mapping of works to lines is ours, not yet put to the owner: sake, lime, brick and alkali are made and have no buyer.
+- **The mine was three hours' walk from the houses 51 m off, so nobody worked it.** Ways were joined only within 8.5 m, and
+  the kiln row stops 16 m short of the next street. A dead end now joins the next street within 35 m of clear ground
+  (`_join_dead_ends`), and an ore track runs from the outer ring past the mine to the kiln row (`RIM_TRACKS`). **The track is
+  walked but not drawn.** The mine and quarry are given their hands first.
+- **Orders go to the nearest store that has a load to spare**, one order a good (`_source_for`). They went to the store
+  holding most, two to four hours off, and a new order was opened at each store that had once held the most. Several hands
+  share an order; the hands of a works that has run out go up to 130 minutes for it (60 otherwise).
+- **The governor hears of shortages.** Its `short` was an empty list, so a works out of clay used none, and the quarry was
+  slowed for want of demand. A raw good's most is at least 1.5 times what the works' own bins hold.
+- **A cart's choice gains 10 kg for each hour an order has waited.** The biggest load always went first: in eight days not one
+  of 585 kg of beasts reached a butcher, though four asked.
+- A delivery is set down at the door: at a full bazaar the carrier's stand was 14 m from the goods (I2).
+- **Checked.** Two days 24 / 0, walking 11.8% (the same before the change; the 25th check, seats, does not apply: the town
+  seats nobody). `battered_port_works_test` (new: five days from a tenth of the made goods, food stores whole) 11 / 0: all 35
+  goods made, nobody hungry. `battered_port_sim_test` no failures, `ktown_registry_test` 43 / 0, `ktown_test` 244 / 0. Eight
+  days from the normal opening, before the carts' change: nobody under two meals a day, walking 11.9%, the books close.
+- **The audit's I2 takes a hoist's cradle for a carrier** where a store stands in reach of both hands, as it did two people.
+  Only this town reports cradles, so the other towns' audits were not rerun.
+- **Left open.** From low stores the chains recover slowly, held by the hauling (six carts, 30 kg a hand): in the works test
+  the butchers took 132 kg of 671 raised, and books and paper were a trickle. Sail hemp and books hardly reach the ships, as before.
+  No new pictures: nothing drawn was changed.
+
+**Loj Twenny on the registry (2026-12-27, `claude/town-audit-adapters-c95cc8`).** Its two makers run the registry's recipes through
+KTownLines (`lt_sim_layer.gd` `LINES`): the dark beds `fungus_bed` (1.43 kg a hand-hour, was 1.4), the vein `copper_ore` (6.67, was
+2.0; PLAN.md 1.2 has its ore as copper and rare earths). No new recipe. A hand's efficiency, the blight and a strike scale the
+line's rate as before. The cistern keeps its own 15 kg: water is `gathered`, drawn and not made.
+- **The lamps count.** When the fans' man has no wax the hold is unlit, and the registry's penalty falls on the beds and the vein.
+- **The gap station orders a tonne of ore a day** (the owner, 2026-12-27: "Bigger ore order"; the page's 48 lots, 275 kg, were a
+  fifth of the 24 miners' hours). With no order all the train carried off read as demand: the vein ran up until ore filled the
+  bins. The hold keeps 1200 kg cut and waiting (`STOCK_POLICY`), a train's load and a third.
+- **The Line's purse is made up to 4000 chits as the train comes in**, as a ship's is, and it takes no more than it can pay for. It had
+  run dry and gone on taking ore for nothing.
+- **The loj's allowance.** The chest pays at the market what a house's purse is short of. A house of one wage and five mouths earns 2
+  chits a day and eats 5: two of them missed meals from day 11, the first audit to run past day 10 (nothing here caused it).
+- Four days 25 / 0 with the recipes alone, walking 10.6%, as before the change. Twelve days with the tonne's order 25 / 0: walking
+  11.0%, nobody hungry, the vein at 0.95 of full rate, 12.8 t cut and 12.2 t gone. Twenty days at the page's order 25 / 0: walking 10.8%, nobody
+  hungry, 300 kg of ore and 200 of mash a day, the allowance 146 chits in all, the chest 2000 to 1737. `ktown_registry_test` 46 / 0;
+  `loj_twenny_test`, `loj_twenny_unrest_test` and `loj_twenny_sim_audit_test` pass.
+- **Left open.** The ore pays more than the hold spends: the chest went from 2000 to 6300 chits in twelve days, and nothing
+  draws on it yet.
+
+### Kautoa and Valapo on the registry (2026-12-28)
+
+`isles/is_sim_layer.gd`, one file for both towns. No works states a rate any more: each kind lists its `lines` and
+KTownLines runs them.
+
+- **What each works makes now.** Bakehouses grind rice to flour and bake it (the windmill's flour goes to them); smiths
+  take iron, charcoal and timber; potters clay and fuelwood; tanners bark and hides, a month in the pit; salt pans the sea,
+  three days drying; pens cut fodder and fatten beasts, and the butchers slaughter them (meat, hides, tallow, bone). Before, a
+  pen made meat and hides from water, and the butchers only sold.
+- **Fields.** Every crop has its registry recipe. A crop with no rule used to become rice without a word: Valapo's sugar cane,
+  coffee, cotton and sweet potato fields (17 of its 25) were all "rice". They grow their own crops now, a crop with no recipe is
+  an error, and Valapo buys its rice from Kautoa.
+- **The hills.** The trades no townsman walks to (wood, charcoal, clay, bark, herds; in Valapo bog iron, kava and coir too)
+  are kept in the farms' books, by hands and the same recipes (`HILLS`). Two wood carts, two droves to the butchers' doors (they
+  take the bones and tallow back) and a cart straight to the quay with what is grown for the ships bring it in. Kautoa's quarry
+  stands beyond anyone's walk and has no hands: its clay comes this way.
+- **Porters** take a food shop's load before any other; a works sends for its stuff at half its keep.
+- **Cacao** leaves Kautoa as pods: fermenting beans is Xanadu's craft (the registry's region rule).
+- **Estimates for the owner to accept:** `coir` (a kilo an hour, as hemp), `kava_field` (two hours a kilo dried, as coffee),
+  `mats` (five hours a kilo from 1.1 of coir). Coconut and banana use `orchard`, cloves `spice_field`.
+- **The outlying food shops (an old fault, mended here).** About a third of Kautoa's stood past every porter's beat and ran bare
+  while the stores were full: over twelve days 95 people were short of a meal. Two farm carts (`STALL_CARTS`) now sell at the shops' own
+  doors, the emptiest first. They judge by the shelf alone: counting the loads posted for a shop, which no porter ever took, left
+  six stalls bare for good.
+- **The dole.** All of 846 doles in six days went to houses without a coin, mostly 12 to 18 people with few earners. They were sent to a shop
+  first and only then to the dole; now they go straight there (`_penniless`). About 100 of 654 houses live on it: for the owner.
+- **Fruit and bones.** A shop keeps 80 kg of bananas and 120 of coconuts (`SHELF`), not 240 of each: 17 t of bananas had piled up. Two
+  herds, turn about, clear the butchers of bones and tallow, and the quays keep no bones.
+- **Idle:** potters, smiths and weavers work at about 3% of their pace. No household buys or wears out pots, mats or tools,
+  so the ships and farms are the only buyers.
+
+**Checked on the final code (2026-12-28).** Twelve-day `town_audit`: Kautoa 25 passed, 0 failed (14.2% walking, limit 15%; 43 hungry
+over the run, 268,161 meals, 2,933 doles); Valapo 25 passed, 0 failed (11.3% walking, 0 hungry, 828 doles). Island audit 23/0 in both
+towns, drawn-town test 19/0 in both, `kautoa_hooks_test` 25/0, `ktown_registry_test` 49/0. All headless: no new GPU shots.
+
+### Girder and Pinnacle Rock on the registry (2026-12-28)
+
+`girder/gi_works.gd` (plain data) and `girder/gi_sim_layer.gd`, which Pinnacle Rock's layer extends: one change for both towns.
+No works states a rate any more; KTownLines runs the lines `gi_works.gd` lists.
+
+- **What was wrong.** Every trade had one recipe of its own, and most made goods from nothing or from the wrong thing (a cook
+  turned a kilo of grain into 1.35 kg of roast meat; silk came from cordage). The town now
+  keeps thirteen goods it did not have (bread, fruit, flour, salt, fuelwood, timber, tanbark, raw hides, bone, hemp, spider silk, fodder,
+  livestock), and `livestock` walks: it is led, never carried in a crate.
+- **Pack trains.** One a branch of the country's roads, calling at each hamlet and ranch on it with several goods at once. The drovers
+  load only from a yard by the road (`hold_yard_*`); the site's people bring what it sends there. The yard stands on open ground, at most
+  9 m from the stop. The Talia road's train sells abroad and brings back salt and dried fish.
+- **Beds by the walk.** Households are dealt beds by the real walk to their work, lifts and bridges counted; a hamlet's reeve and a
+  ranch's master sleep at their own place (they walked two hours and more each way from beds in the town).
+- **The visiting bands** have a larder of their own at the camp (`hold_guest_camp`), and an envoy walks to its post instead of being
+  set down there each frame.
+- **Two faults only the ten-day audit showed** (the four-day one passed 25 of 25). A porter put the food it had bought into the nearest
+  store instead of its own pantry, so all sixteen stopped eating on day six, when their opening food ran out. And a house with nothing to eat in
+  reach sent its shopper for the good it was shortest of, however far: three bakers walked five hours for fruit. It takes the nearest now.
+- **Estimates for the owner to accept:** `tack_sewn` (8 h a kilo), `bone_spears` (6 h a 2 kg spear), `fungus_ale` (a week in the vat); and
+  the `reel` marked as the spider-silk culture's own workshop.
+- **Fodder** is most of what Girder makes by weight (26 of about 30 t in ten days, about 20 kg green for a kilo of beast):
+  the herds are replaced as the opening stock is slaughtered.
+- **A shopper's share is kept for it while it walks** (`_kept_for`). A baker of Pinnacle Rock walked about nine hours in one day between
+  stores that had each sold out before he came, and ate once.
+- **Animals have a mover of their own, `krator/kbeast.gd`** (the owner, 2026-12-28: they "aren't supposed to be like trains on
+  tracks"). A pack beast walks its own side of the road near the place its train has there, turns as its length allows, and stands
+  when the clock does; a herd feeds and ambles about its pen; legs go at the rate of the ground covered (`CLIP_MS`, measured from
+  the drawn feet of 70 species). The sim's times and goods do not read it. Beasts ridden in Girder and Mav's Refuge go at
+  `travel.mount`'s pace, not 1.45 times it. A pack train's 1.3 m/s is 2.5 times what the millipede's walk clip covers: its legs run at
+  twice their rate, the cap, and still slide a little. The three-horn, tiger, aurochs and pronghorn hardly lift their feet: new clips are owed.
+- **Packs sit on the back they ride** (measured from each model), and yards stand off the crops and the road.
+
+**Checked:** ten-day audits, Girder 25 of 25 (walking 14.0%, 31,489 kg made), Pinnacle Rock 25 of 25 (walking 13.1%, 10,693 kg made);
+`girder_test` 35, `pinnacle_rock_test` 30, `ktown_registry_test` 52, `kbeast_test` 29, `mavs_refuge_test` 40, none failed; GPU pictures of both
+towns' yards, trains and herds looked at. Girder's audit ran before the last yard change, which its yards never reach (no crops by them).
+In Pinnacle's run before the last one a visiting trader ate once on day 8; it did not come back, and its cause was not found.
+
+### Mav's Refuge on the registry (2026-12-29)
+
+`mavs_refuge/mr_works.gd` (plain data) and `mavs_refuge/mr_sim_layer.gd`, on `KTownLines`. No works states a rate, input or output of its
+own; the Confederacy's trades pass the Beast Riders' gate (`beast_riders`, with `spider_silk` cultural tech) and Lease IV's prism-oil
+refinery passes the Yuni concession's gate (`yuni`, `chemistry_3`).
+
+- **What was wrong.** Before, ten days of `town_audit` passed 22 of 25 (`C9` meals 215, `C11` stacked 77,281, `G1` ungoverned 1;
+  walking 9.6%, 28,989 kg made). Every trade had a rate of its own and made goods from nothing or from the wrong thing (cooks made
+  skewers without meat or fuel; cordwainers sewed tack from rawsilk; the Yuni retort distilled prism oil from resin with no fuel). The
+  town now keeps thirteen intermediate and gathered goods it lacked (grain, flour, bread, fruit, fodder, livestock, raw hides, leather,
+  bone, fuelwood, charcoal, timber, tanbark), and `livestock` walks: it is never boxed in a crate.
+- **Roadside yards, pack trains and porters.** Each root camp and ranch has a drawn roadside yard (`hold_yard_*`) within 9 m of its
+  convoy stop, clear of the road and crops; workers carry out to it and convoys load only there. Twenty canopy porters carry inputs and
+  shelf restocks from the upper lift terminals and baobab vaults to the workshops and stalls, with beds in the central canopy near Mav's
+  Crown and larder shelves reserved for them. Valley-floor fungus beds draw hands by the routed lift walk rather than horizontal proximity
+  across the gorge, and Lease IV's workers are housed within 125 m of the enclave.
+- **Beasts on `KBeast`.** Pack trains (`mr_sim_layer.gd`) move by `KBeast.on_road` and `KBeast.lie` with packs seated at
+  measured spine heights (`_back_y`, never floating or driven when the clock pauses); the root-hollow and valley pastures and
+  pens (`mr_fauna_stations.gd`) and the visiting nomad moot's tethered mounts (`mr_nomad_camp.gd`, flyers left alone) move by
+  `KBeast.graze`, `KBeast.go`, `KBeast.lie` and `KBeast.legs`.
+- **Estimate for the owner to accept:** `dyed_silk` (half an hour a kilo of spider-silk or silk cloth in the dye-vat with prism resin or
+  tropical dye and fuelwood, a day drying, `textiles_1` on `dye_vat`).
+
+**Checked:** ten-day `town_audit`, Mav's Refuge 25 of 25 (walking 12.4%, 131,117 citizens' meals, 132,979 drinks, 30,352 kg made, 2,350 kg
+spoiled, 1,032 convoy deliveries, 1,018 porter deliveries, 5,841 stall sales; before: 22 of 25, walking 9.6%, 28,989 kg made);
+`mavs_refuge_sim_test` 14, `mavs_refuge_test` 40, `mavs_refuge_society_party_test` 10, `ktown_registry_test` 55, `kbeast_test` 29, none
+failed; noon GPU pictures of the baobab yard, moving and staged pack trains, south root pasture herds, nomad moot mounts and Crown market
+stalls checked.
+
+### Skywatch on the registry (2026-12-29)
+
+`skywatch/sw_works.gd` (plain data) and `skywatch/sw_sim_layer.gd`, its works alone moved onto `KTownLines` over the town's existing
+23-good unit catalog, container sections, order book, governor and books (nothing else in Skywatch touched).
+
+- **What changed.** Every inline `"recipe"` rate and input/output map in `_register_all_places()` is gone. Each of the 38 works places
+  (nineteen terrace fields, two apricot orchards, three wind-driven geared mills, the cedar woodcutters' camp, the bakeries, inns,
+  chai-house, arrack tavern, apothecary, weavers, felt outfitter, bladesmith, wheelwright, four optics workshops and five almanac presses
+  and scriptoria) runs `KTownLines` gated by `jimjam`, converting units and kilograms through `SkywatchItemCatalog` and clamping each
+  hour's make to the place's drawn section room. Either-or inputs (`frostoat|rice` at the windmills, `tea_leaves|ivanchai` at the inns and
+  chai-house, `lens_blanks|precision_parts` at the Orrery) bind to the goods each place's drawn containers accept, and `_govern_hour()`
+  reads `KTownLines.govern_view`.
+- **Jimjam's gate at `instruments_2`.** Jimjam holds `instruments` 2, not 3: `ktown_registry_test` checks that grinding lens blanks
+  (`lenses`, `instruments_3`) is refused under `jimjam`, while mounting imported Roketstad blanks and escapements (`brass_optics_cast`,
+  `optics_fitted`) passes at `instruments_2`, and under a 36-hour pass blockade both `brass_optics` and `almanacs` stall to `0.00`.
+- **Estimates for the owner to accept:** `charcoal_wood` and `birch_tar_wood` (felling and clamp/retort in one forest camp where fuelwood
+  is not kept apart, at `charcoal` and `pitch_tar`'s kiln times), `tandoor_bread` (`flatbread` fired over kiln charcoal), `samovar_chai`
+  (tea or fireweed steeped by the urn over charcoal without milk, 12 min/kg), `pass_arrack` (frostoat and apricot mash distilled over
+  charcoal, as `arrack`), `tar_poultice` (goldroot in birch-tar salve with salt, as `poultice`), `cotton_cloth` (wheel-spinning 4 h and
+  weaving 6 h under one roof), `bronze_tools` (bronze tools forged and pitched with birch tar, as `tools`), `brass_optics_cast` and
+  `optics_fitted` (1 h/kg mounting imported `lens-blanks` and `precision-parts` at `instruments_2`), `almanacs_folio` (45 min/kg
+  block-printing inked `palm-folio` reams over lampblack charcoal) and `almanacs_observatory` (1 h/kg logging sightings and Orrery
+  calibrations on `palm-folio` with replacement blanks or gears); plus `lens-blanks`, `palm-folio` and `precision-parts` listed as
+  imported blanks in `gathered`.
+
+**Checked:** ten-day `town_audit`, Skywatch 19 passed, 4 failed, 2 missing (walking 14.6%, 14,462 meals, 14,904 drinks, 165 porter hauls,
+1,047 cart deliveries, 127 caravan trades, 0 route failures; `I5 cart over` moved from 323 failures to pass; before: 18 passed, 5 failed,
+2 missing, walking 14.6%, 14,462 meals, 14,918 drinks); `skywatch_sim_audit_test` (2 days) 44 passed, 0 failed; `ktown_registry_test` 58
+passed, 0 failed; all 15 simulation assertions in `skywatch_test` passed (`0.00000` ledger and money residuals, `0` container overflows,
+`0.00` optics and almanacs under blockade; 1 pre-existing `wind_astrolabes` wheel-speed failure in `sw_celestial.gd`). All headless: no
+yard, store, train or herd geometry changed.
+
+### Esper on KTownLines (2026-12-29)
+
+`esper/es_sim_layer.gd` was the first town whose works ran `registry.json`, before `KTownLines` was extracted from it. Its own copies of line
+gating, worker-record building, hand splitting, hold accounting, line execution and the governor's recipe view (`_place_lines`, `_worker_rec`,
+`_split_hands`, `held`, `_produce_hour`, `_govern_hour`) now delegate to `KTownLines` (`place`, `come_due`, `held`, `run`, `govern_view`),
+keeping `func _produce_hour()` on the hourly boundary inside `_slice` (`H2`). No new recipe was needed.
+
+- **Caravan dromedaries on `KBeast`.** `_update_camels` moves incoming and departing trains by `KBeast.on_road` and halted camels at
+  `es.halt` by `KBeast.go`, sloped to the desert ground by `KBeast.lie` (`terrain_h` added alongside `height_at` on `esper/es_ground.gd`),
+  standing still when the clock is held (`dt_w == 0.0`) and holding `>= 5.0 m` sequential headway (`min_camel_sep = 5.00 m >= 4.8 m`). The
+  sim's caravan times, trades and books do not read the visual mover back.
+
+**Checked:** ten-day `town_audit`, Esper 24 passed, 1 failed, 0 missing both before and after, reading the same line for line (`walking: 12.8%`,
+755 citizens, 138 households, 26,789 meals, 40,691 drinks, 1,147 purchases, 5 doles, 0 hungry, 20 caravan trades, 2,424 carried loads of
+39,144 kg, 884 porter trips; the one failure before and after is `C6a`, the 20 lancers walking back to `es.lot.0` after day 38's far raid
+all-clear at 174 min); `esper_sim_audit_test` (`--no-desert --days=2`) 24 passed, 0 failed; `esper_test` 56 passed, 0 failed;
+`ktown_registry_test` 61 passed, 0 failed; noon GPU pictures of the north-track camel train on `KBeast`, the caravan halt outside the North
+Gate, and the open market's stalls and sacks checked.
+
+### The fifth registry check (2026-12-29)
+
+TECH-TREE 6.4's fifth check is built in `krator/sim/town/ktown_registry.gd` (`check_town_source`, `check_town_files`) and run in
+`tests/sim/ktown_registry_test.gd` (`TOWN_WORKS_FILES`, 64 passed, 0 failed): no migrated town script (`lt_sim_layer.gd`, `is_sim_layer.gd`,
+`gi_works.gd`, `gi_sim_layer.gd`, `pr_sim_layer.gd`, `mr_works.gd`, `mr_sim_layer.gd`, `bp_sim_layer.gd`, `sw_works.gd`, `sw_sim_layer.gd`,
+`es_sim_layer.gd`, `er_sim_layer.gd`, `xa_placed_erehwon_sim.gd`, `ov_monastery_econ.gd`, `ov_monastery_sim.gd`) may state its own production
+rate, time, inline `"recipe": {...}` map, or `KTownWork.recipe(...)` call for any recipe or output good in `registry.json` (including local
+names mapped through `NAMES`; gathered-only draws with no registry recipe, such as Loj Twenny's water cistern, remain allowed). Negative cases
+for inline `"per_hr"`, `"min"`, `KTownWork.recipe` and aliased `"rate_kg_hr"` are checked and caught.
+
+### The eight remaining town sim files without an adapter (2026-12-29)
+
+Before building any new full economy, each remaining town in `godot/` that has a sim script and no `town_audit` adapter was read and
+classified into one of the hand-off's three kinds (*a real sim*, *a crowd with a small ledger*, or *a replay of an exported record*):
+
+| Town | Script | What it is | What it actually runs today |
+|---|---|---|---|
+| **Ys** | `godot/ys/ys_sim_layer.gd` (474 lines) | **a crowd with a small ledger** | Builds a static 6-layer nav graph and 780 static citizen records, ticks a 9-good aggregate float table (`prod_per_hr` / `cons_per_hr` and `TRADE_LINES`) for 6 hours once during `setup_simulation`, and at runtime steps only `KratorSimCrowd` waypoint loops (static hardcoded need bars; no carriers, bounded containers, `KMoney`, spoilage or trade screen). |
+| **Gihon** | `godot/gihon/gh_sim.gd` (114 lines) | **a crowd with a small ledger** | ~32 `KratorSimCrowd` two-waypoint walkers (`home` <-> `work`) plus a 4-pot zero-sum `money` float loop and three scalar counters ticked every few real seconds. |
+| **Qiblai** | `godot/qiblai/qb_sim.gd` (117 lines) | **a crowd with a small ledger** | ~40 `KratorSimCrowd` Kora-circuit and venue walkers plus a 4-pot zero-sum `money` float loop and `kora_turns` / `oil_barrels` counters ticked every few real seconds. |
+| **Strongbow** | `godot/strongbow/sb_sim.gd` (104 lines) | **a crowd with a small ledger** | ~32 `KratorSimCrowd` two-waypoint walkers plus a 4-pot zero-sum `money` float loop and `lift_cycles` / `cargo_lifted_tons` counters ticked every few real seconds. |
+| **Lightwall** | `godot/lightwall/lw_sim.gd` (100 lines) | **a crowd with a small ledger** | ~30 `KratorSimCrowd` two-waypoint walkers plus a 4-pot zero-sum `money` float loop and `opal_carats` / `moonglass_panes` counters ticked every 4 real seconds. |
+| **Deep Ward** | `godot/deep_ward/dw_sim.gd` (599 lines) + `dw_life.gd` | **a replay of an exported/precomputed record (with a crowd and macro ledger)** | GDScript port of `KCAMP.fleetWorld` over `golden-tide.json` (`slices["deepWard"]`) that pre-runs 91 daily aggregate ticks of 5 sea-nomad fleets (83 hulls) and an 8-good float ledger into `day_records` at setup and replays `day_snapshot(day_f)` by day index alongside `dw_life.gd`'s decorative crowd and fauna loops; no embodied per-citizen tasks, carriers, bounded containers, `KMoney`, spoilage or player trade. |
+| **Warden** | `godot/warden/wd_sim.gd` (178 lines) | **a crowd with a small ledger** | 24 `KratorSimCrowd` two-waypoint walkers across three cliff benches, a raid-alarm retreat toggle, and a 4-pot zero-sum `ledger` float loop ticked every few real seconds. |
+| **Lizardmen** | `godot/lizardmen/lz_sim_layer.gd` (205 lines) | **a crowd with a small ledger** | 16-26 `KratorSimCrowd` caste walkers, a `south_integration_sim.json` format check, canoe/barge tag metadata, a Chimes war-band toggle, and a 4-pot zero-sum `allotment_tons` float loop (no coin by Lizardman taboo, and no embodied allotments, carriers or containers). |
+
+None of the eight was a real sim when surveyed; the owner then directed twelve open-world settlements across Greater Xanadu, SE Basins,
+and the Eastern Highlands (**Gihon**, **Qiblai**, **Lightwall**, **Strongbow**, **Tuatara**, **Komodo**, **Shel-Hīru**, **Shāh-Isṭabal**,
+**Krimsan-Grōbh**, **Thalaba & the Dalab Trade Mission Bio-Hub**, **Darling**, and **Guari**) to become full embodied sims on
+`krator/sim/town/` (`xanadu/xa_placed_city_sim.gd`) and `registry.json` with lively comparative-advantage trade, moved the Sultan's Heir's
+domain from Phēr to Gihon, merged `sweet-hypatia` (`bedf9c3dee`), `30e76a0ba0` (`9529b39e54`), and `c8e3c1cc55` (`eb2fdd09fd`), and tuned
+the 7-region macro economy and consolidated terrain-routed highway network (`baa58c58d2`):
+
+- **Gihon** (`b155b7ccaf` — `gihon/gh_works.gd`, `xanadu/xa_placed_city_sim.gd`, `xanadu/xa_placed_gihon_sim.gd`, `xanadu/xa_gihon_mount.gd`,
+  `tests/sim/adapters/gihon_city.gd`, 2026-12-29/30): Reworked Gihon (rather than Phēr) as the Sultan's Heir's domain & royal Mint seat
+  mounted directly on `res://xanadu_open.tscn --drawn` (`sgihon00001`). Runs water-driven `coin`, `goldwork`, `fish`, `salted_fish`, `flour`,
+  `bread`, `tools`, `dyed_cloth`, and `brocade` under `POLITY = "xanadu"`, with `ErGoods` drawn containers, `KSeats`, `KPerson`, `KMoney`,
+  `KTrade`, harbour barges, and `pack-glyptodont` `KBeast` trains. 10-day `town_audit --town=gihon_city --days=10` (and standalone `--town=gihon`):
+  **25 passed, 0 failed, 0 missing**.
+- **Qiblai** (`3cc7eee302` — `qiblai/qb_works.gd`, `xanadu/xa_placed_qiblai_sim.gd`, `xanadu/xa_qiblai_mount.gd`, `tests/sim/adapters/qiblai.gd`,
+  2026-12-30): Mounted Eight-Spoke Mandala & Yuni West Oilfield `LC-06` (`skm4jjo2vl`, census 18,000) on `res://xanadu_open.tscn --drawn` under
+  dual polities (`"qiblai"` Saffron Spoke printing presses, chandleries, goldsmiths, looms & bakeries + `"yuni"` deep-drilling pumpjacks &
+  kerosene/petrol refinery). 10-day `town_audit --town=qiblai --days=10`: **25 passed, 0 failed, 0 missing**.
+- **Lightwall / Lāitwāl** (`6a09b552c7` — `lightwall/lw_works.gd`, `xanadu/xa_placed_lightwall_sim.gd`, `xanadu/xa_lightwall_mount.gd`,
+  `tests/sim/adapters/lightwall.gd`, 2026-12-30): Mounted 4-Band Glazier Cliff-Wall & Sinter-Lake Bench Town (`slaitwal0001`, census 5,000) on
+  `res://xanadu_open.tscn --drawn` under `POLITY = "laitwal"` (`opal_mine`, culturally exclusive `moonglass`, crown `glass`, water-driven `lenses`,
+  bench farms, and Sinter Lake fishery; **estimate for owner review:** `opal_mine`). 10-day `town_audit --town=lightwall --days=10`:
+  **25 passed, 0 failed, 0 missing**.
+- **Strongbow** (`967949687f`, w/ `sweet-hypatia` `bedf9c3dee` — `strongbow/sb_works.gd`, `xanadu/xa_placed_strongbow_sim.gd`,
+  `xanadu/xa_strongbow_mount.gd`, `tests/sim/adapters/strongbow.gd`, 2026-12-30): Mounted Arcology Foot & T1–T3 Oidong Scarp Salvage Hub
+  (`sfgtxw10kr`, census 7,000: 6,660 townsfolk + 40 T3 Rare Devisers + 300 Brotherhood of the Two Horns) on `res://xanadu_open.tscn --drawn`
+  with single intact South Breach entry and `salvage`, `iron_scrap`, `tools`, cooperage, joinery, ring farms, and bakeries. 10-day
+  `town_audit --town=strongbow --days=10`: **25 passed, 0 failed, 0 missing**.
+- **Tuatara & Komodo** (`4bb0ae6686` — `lizardmen/lz_works.gd`, `lizardmen/lz_town_sim.gd`, `xanadu/xa_lizard_towns_mount.gd`,
+  `tests/sim/adapters/{tuatara,komodo}.gd`, 2026-12-30): Mounted East Coil Lizardman copper diggings (`szv27b2reu` Tuatara, census 3,000) and
+  tin placers & shore weirs (`spnqhezhiw` Komodo, census 3,000) on `res://xanadu_open.tscn --drawn` instead of Gila, strictly under
+  `POLITY = "lizardmen"` (`metal: 1` non-ferrous copper/tin/bronze, `solar_salt` evaporite pans, reed mats, tar-poultice, `coil_tally`
+  coinless allotment accounts, and `rift-pack-hexapod` `Slot_Tack_LizBronzeCradle` `KBeast` Coil-Gift carriers; **estimate for owner review:**
+  `solar_salt`). 10-day `town_audit --town=tuatara --days=10` and `--town=komodo --days=10`: **25 passed, 0 failed, 0 missing** each.
+- **Shel-Hīru, Shāh-Isṭabal & Krimsan-Grōbh** (`898f9f1192`, merged from `30e76a0ba0` — `xanadu/xa_lower_lake_works.gd`, `xanadu/xa_lower_lake_sim.gd`,
+  `xanadu/xa_lower_lake_mount.gd`, `tests/sim/adapters/{shel_hiru,shah_istabal,krimsan_grobh}.gd`, 2026-12-30): Rebaked 10-settlement
+  `godot/data/lower-lake/` pack and mounted Kimr-descended glyptodont-herding `Shel-Hīru` (`shel-hirw`, pop. 700, `XaKimrPueblo`),
+  tri-cultural `Shāh-Isṭabal` (`shahi-istabal`, pop. 2,000, Crown + East Bowl Dasri + West Free Dasri royal stud/dairy), and redesigned
+  lacquerware center `Krimsan-Grōbh` (`timbar`, pop. 2,200, 16-panel `XaLacquerPark`, `xa_temple_palopo`, `Sekriḍ` `monk_crimson`) on
+  `res://xanadu_open.tscn --drawn`. 10-day `town_audit` on `shel_hiru`, `shah_istabal`, and `krimsan_grobh`: **25 passed, 0 failed, 0 missing** each.
+- **Thalaba & Dalab Trade Mission Bio-Hub** (`53baaa7516`, merged from `c8e3c1cc55` — `thalaba_dalab/td_works.gd`, `thalaba_dalab/td_sim_layer.gd`,
+  `thalaba_dalab/td_open_mount.gd`, `xanadu/xa_placed_thalaba_sim.gd`, `xanadu/xa_thalaba_mount.gd`, `tests/sim/adapters/thalaba.gd`, 2026-12-30):
+  Mounted the 8-Zone Dalab Bio-Hub onto Thalaba's East Bench `(412, datum_m + 9, 96)` on `res://xanadu_open.tscn --drawn` (`shvo49k0y2`, census 2,424),
+  suppressing legacy `dalab` shells and uniting `"xanadu"` (Salphar *calcaroni* sulfur kilns, 3 Circular Stone Threshing Floors, spring orchards,
+  Rare Devisers' `instruments` hall) with `"dalab"` (`biogel` -> `inferior-biogel`, `genecraft`, `poultice` -> `medicine`, `herbs`, `hearthseed`,
+  `hearth-wax`, 6 `3.8 m` `mpfb_giant` guards, live `KMods` Flesh-Shaper clinic, and `dalab-lizard` `KBeast` trains). 10-day
+  `town_audit --town=thalaba --days=10`: **25 passed, 0 failed, 0 missing**.
+- **Darling** (`8db4a3fb90` — `kits/abyss-salvage/src/65y-yuni-scrap.js`, `kyrene_fall/kf_darling.gd`, `kyrene_fall/kf_darling_works.gd`,
+  `kyrene_fall/kf_darling_sim.gd`, `se_basins/sb_kyrene_host.gd`, `tests/sim/adapters/darling.gd`, 2026-12-30): Sculpted multi-storey circular
+  scrap Ranger HQ (`ysc_rangers_hall`), added 3D `grain` & `sweet-potato` crop beds and salvaged Ancient atmospheric condensers/flumes across
+  End-Cap Hulk steps 4..10 growing `60.4%` (`~2/3`) of Darling's food locally, and mounted the `POLITY = "yuni"` `KTown*` sim (`yuni_scrip`
+  `KMoney`, `bactrian-camel` `Slot_Tack_YuniGuild` `KBeast` caravans) on `res://se_basins_open.tscn`. 10-day `town_audit --town=darling --days=10`:
+  **25 passed, 0 failed, 0 missing** (620 embodied / 2,000 census, 7.8% walk share, 13,215.6 kg produced, 5,896.4 kg / 9,770.3 kg = 60.4% local food).
+- **Guari** (`b26307ca25` — `guari/gu_works.gd`, `guari/gu_sim.gd`, `guari.gd`, `ehighlands_open.gd`, `tests/sim/adapters/guari.gd`, 2026-12-30):
+  Mounted Tiguantin's highland capital (`guari`, census 8,516 at +3,503.4 m) on `res://ehighlands.tscn` and standalone `res://guari.tscn` under
+  `POLITY = "guari"` (puna `snowpotato` & `grain` terraces, backstrap looms & yungas dyeing, royal silver parting & `silverwork`, blowpipe
+  copper/bronze foundries, stone `qollqa` depots, `tiguantin`/`izani` `KPerson` kinship names, `khipu_tribute` `KMoney`, and `llama`
+  `Slot_Tack_GuariPack` / `Slot_Tack_DoubleDarkOffering` `KBeast` trains). 10-day `town_audit --town=guari --days=10`: **25 passed, 0 failed,
+  0 missing** (840 embodied / 8,516 census, 7.9% walk share, 21,211.4 kg produced, 80 caravan trades, 642 porter trips).
+- **Registry Fifth Check & 7-Region Macro Trade/Highways** (`baa58c58d2`, 2026-12-30): `ktown_registry_test.gd` now verifies **36** migrated town
+  scripts (`91 passed, 0 failed`, 0 inline rate violations), and `core/region/data/macro-east-join.js` + `openworld/macro-highways.json` +
+  `godot/data/sim/macro_east_trade_and_highways.json` balance 528 settlements (~677k people across 7 equalized urban+rural regions) over 120 days
+  (`36/36` `test-macro-east-tune-and-highways.js`) with consolidated terrain-routed highways and Rift/Catch Ex-Ancient vs. underground Line rules.
 
 ## 6. Keeping it from drifting again
 

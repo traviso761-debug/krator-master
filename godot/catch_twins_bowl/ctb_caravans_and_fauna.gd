@@ -252,6 +252,7 @@ static func _ensure_regional_setpieces() -> void:
 			var st := GLTFState.new()
 			preload("res://krator/glb_mips.gd").want(st)
 			if doc.append_from_file(abs_p, st) == OK:
+				preload("res://krator/glb_tex_share.gd").share_file(st, abs_p)
 				root = doc.generate_scene(st) as Node3D
 		if root == null:
 			continue
@@ -448,6 +449,7 @@ static func _get_trade_proto(key: String) -> Dictionary:
 		var st := GLTFState.new()
 		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(abs_p, st) == OK:
+			preload("res://krator/glb_tex_share.gd").share_file(st, abs_p)
 			root = doc.generate_scene(st) as Node3D
 	if root == null:
 		return {}

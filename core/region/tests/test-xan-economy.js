@@ -258,10 +258,11 @@ const lowerCheck=(Bk,Tr)=>{const ll=Object.keys(Bk).filter(s=>/^ll\./.test(s)),r
  const hungry=ll.concat(ring).filter(s=>(Bk[s].hungry.grain||0)>(Bk[s].eaten.grain||1)*.01),fishers=ll.filter(s=>(Bk[s].exported.fish||0)>0).length;
  const rounds=XAN_TUNE.lowerRounds.every(([id,hub,keys])=>{const R=Tr[id];return !!R&&R.stops.length===keys.length+1&&Object.keys(R.landed||{}).length>=R.stops.length-1;});
  const farms=ring.filter(s=>/mil|kanal|grenz/.test(s)).every(s=>(Bk[s].exported.grain||0)>0);
- return{ok:ll.length===8&&ring.length===4&&!hungry.length&&(Bk[KS].imported.fish||0)>0&&fishers>=6&&rounds&&farms,ll,ring,hungry,fish:Bk[KS].imported.fish||0,fishers,rounds,farms};};   /* G1: eight villages (Ōpal-Māuṭh is now Gihon) */
+ const herds=(Bk['ll.shel-hirw']&&(Bk['ll.shel-hirw'].made.fodder||0)>0)&&(Bk['ll.shahi-istabal']&&(Bk['ll.shahi-istabal'].made.fodder||0)>0&&(Bk['ll.shahi-istabal'].made.dairy||0)>0);
+ return{ok:ll.length===10&&ring.length===4&&!hungry.length&&(Bk[KS].imported.fish||0)>0&&fishers>=8&&rounds&&farms&&herds,ll,ring,hungry,fish:Bk[KS].imported.fish||0,fishers,rounds,farms,herds};};   /* G1: 8; 2026-12-30: +Shel-Hīru, +Shāh-Isṭabal -> 10 */
 {const L=lowerCheck(B,Y.trade);
- T.ok('Kirstabal\'s lake: its eight villages and its ring fed, the villages\' fish landed at Kirstabal, both market-boat rounds calling at every stop, the ring\'s grain tithed to the town',L.ok,
-  L.ll.length+' villages, '+L.ring.length+' in the ring; fish into Kirstabal '+t(L.fish)+' from '+L.fishers+' fishing villages; rounds '+
+ T.ok('Kirstabal\'s lake: its ten shore settlements (incl. Shel-Hīru & Shāh-Isṭabal) and its ring fed, their fish and herd goods landed, both market-boat rounds calling at every stop, the ring\'s grain tithed to the town',L.ok,
+  L.ll.length+' settlements, '+L.ring.length+' in the ring; fish into Kirstabal '+t(L.fish)+' from '+L.fishers+' fishing settlements; herds '+L.herds+'; rounds '+
   XAN_TUNE.lowerRounds.map(([id])=>id+' '+((Y.trade[id]||{}).voyages||0)+' calls').join(', ')+(L.hungry.length?'; hungry: '+L.hungry.join(', '):''));
  T.neg('a village on Kirstabal\'s lake that went hungry is caught',Bk=>lowerCheck(Bk,Y.trade).ok,Object.assign({},B,{'ll.rid':Object.assign({},B['ll.rid'],{hungry:{grain:1e6},eaten:{grain:1}})}),B);}
 // 27. the latex house (the owner, 2026-11-16: "opium dried at kirstabal", run by the White Monastery, Qiblai's white, which
@@ -394,19 +395,21 @@ const ghCheck=(Bk,Tr,Cu,X,Vs)=>{const bad=[],G=XAN_TUNE.gihon,land=(r,k,g)=>{con
   C.bad.join(', ')||('bullion landed '+Math.round(C.gold)+' kg, opal '+Math.round(C.opal)+' kg; the Fifth '+C.tg.toFixed(1)+' kg of gold, '+C.to.toFixed(1)+' kg of opal; qud struck '+Math.round(C.coin)+', to the Treasury '+Math.round(C.sent)+' with '+C.op5.toFixed(1)+' kg of opal; the garrison\'s pay sent '+((C.pay.sent||{}).coin||0)+', owed '+((C.pay.owed||{}).coin||0)));
  T.neg('assessors who took no Fifth of the bullion are caught',Cu=>ghCheck(B,Y.trade,Cu,Y.xfer,Y.V.settlements).ok,Object.assign({},Y.cuts,{'road.sw-gh':{taken:{}}}),Y.cuts);
  T.neg('a Gihon that went hungry is caught',Bk=>ghCheck(Bk,Y.trade,Y.cuts,Y.xfer,Y.V.settlements).ok,Object.assign({},B,{[GH]:Object.assign({},B[GH],{hungry:{grain:1e6},eaten:{grain:1}})}),B);}
-// 34. Lacquerware (openworld/TRADE-SCOPE.md 7.6; Fix round 2026-12-05): vale-lacquer sap tapped in p1/p2, refined to lacquer
-//     and crafted on timber cores (1.0 kg timber + 0.12 kg lacquer -> 1.0 kg lacquerware) at Erehwon (xa_lacquer_works),
-//     exported by all three gateways within ~15% of T.gateWant.lacquerware * 365, with bounded end-of-year stock
-const lacCheck=(Bk,Tr)=>{const sap=(Bk['prov.p1'].made.lacquersap||0)+(Bk['prov.p2'].made.lacquersap||0);
- const lac=Bk[E].made.lacquer||0,ware=Bk[E].made.lacquerware||0,wantYr=XAN_TUNE.gateWant.lacquerware*365;
- const endStock=(Bk[E].stock&&Bk[E].stock.lacquerware)||0;
+// 34. Lacquerware (openworld/TRADE-SCOPE.md 7.6; Fix round 2026-12-05; Krimsan-Grōbh 2026-12-30): vale-lacquer sap tapped
+//     in p1/p2 (crafted at Erehwon) and Krimsan-Grōbh (ll.timbar, Lower Lake lacquer center), refined to lacquer and crafted
+//     on timber cores (1.0 kg timber + 0.12 kg lacquer -> 1.0 kg lacquerware), exported by all three gateways within ~15% of
+//     T.gateWant.lacquerware * 365, with bounded end-of-year stock
+const lacCheck=(Bk,Tr)=>{const sap=(Bk['prov.p1'].made.lacquersap||0)+(Bk['prov.p2'].made.lacquersap||0)+(Bk['ll.timbar'].made.lacquersap||0);
+ const lac=(Bk[E].made.lacquer||0)+(Bk['ll.timbar'].made.lacquer||0),wareEr=Bk[E].made.lacquerware||0,wareKg=Bk['ll.timbar'].made.lacquerware||0;
+ const ware=wareEr+wareKg,wantYr=XAN_TUNE.gateWant.lacquerware*365;
+ const endStock=(Bk[E].stock&&Bk[E].stock.lacquerware)||0,endKg=(Bk['ll.timbar'].stock&&Bk['ll.timbar'].stock.lacquerware)||0;
  const out=Object.keys(Tr).filter(k=>/^trade\.gate|^caravan\.great$/.test(k)).reduce((n,k)=>{const L=Tr[k].landed||{};
   return n+Object.keys(L).filter(leg=>/>gate\./.test(leg)).reduce((m,leg)=>m+(L[leg].lacquerware||0),0);},0);
  const mIn=Object.values(XAN_TUNE.chain.lacquerWork['in']).reduce((a,b)=>a+b,0),mOut=Object.values(XAN_TUNE.chain.lacquerWork.out).reduce((a,b)=>a+b,0);
- return{ok:mIn>=mOut&&sap>700&&lac>500&&ware>4000&&Math.abs(out-wantYr)<=wantYr*.15&&endStock<=1500,sap,lac,ware,out,wantYr,endStock};};
+ return{ok:mIn>=mOut&&sap>950&&lac>700&&wareEr>4000&&wareKg>1200&&Math.abs(out-wantYr)<=wantYr*.15&&endStock<=1500&&endKg<=600,sap,lac,ware,wareEr,wareKg,out,wantYr,endStock,endKg};};
 {const L=lacCheck(B,Y.trade);
- T.ok('lacquerware: timber-core recipe mass-balanced, output matched to gateway want ('+t(L.out)+' / '+t(L.wantYr)+'), bounded end stock ('+Math.round(L.endStock)+' kg)',L.ok,
-  'sap '+Math.round(L.sap)+' kg, lacquer '+Math.round(L.lac)+' kg, lacquerware '+t(L.ware)+', exported '+t(L.out)+' (want '+t(L.wantYr)+'), end stock '+Math.round(L.endStock)+' kg');
+ T.ok('lacquerware: Erehwon + Krimsan-Grōbh timber-core recipe mass-balanced, output matched to gateway want ('+t(L.out)+' / '+t(L.wantYr)+'), bounded end stock (Er '+Math.round(L.endStock)+', KG '+Math.round(L.endKg)+' kg)',L.ok,
+  'sap '+Math.round(L.sap)+' kg, lacquer '+Math.round(L.lac)+' kg, ware '+t(L.ware)+' (Er '+t(L.wareEr)+', KG '+t(L.wareKg)+'), exported '+t(L.out)+' (want '+t(L.wantYr)+'), end stock Er '+Math.round(L.endStock)+' / KG '+Math.round(L.endKg)+' kg');
  T.neg('lacquerware that never left Xanadu by caravan is caught',Tr=>lacCheck(B,Tr).ok,{},Y.trade);}
 // the year's books, for the reader
 const line=(s,k)=>Object.entries(B[s][k]||{}).filter(([g,n])=>n>=1).map(([g,n])=>g+' '+(n>=1000?t(n):Math.round(n))).join(', ');

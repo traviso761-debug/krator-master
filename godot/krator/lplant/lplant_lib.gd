@@ -381,28 +381,50 @@ static func _leaf_tex(id: String, con: float = 1.0, sat: float = 1.0) -> Texture
 	var p := ProjectSettings.globalize_path("res://").path_join("../" + id)
 	var rp := KratorCook.resolve_lfs_path(p)
 	var t: Texture2D = null
+	var mode := KratorKmat.vram_mode()
+	var pack_on := mode != "none" and OS.get_environment("KRATOR_GLB_VRAM_PACK") != "0"
+	var adjusted := absf(con - 1.0) > 0.01 or absf(sat - 1.0) > 0.01
 	if FileAccess.file_exists(rp):
-		var bytes := FileAccess.get_file_as_bytes(rp)
-		if bytes.size() > 1024:
-			var img := Image.new()
-			var err := ERR_FILE_CORRUPT
-			var is_webp := (bytes.size() >= 12 and bytes[0] == 0x52 and bytes[1] == 0x49 and bytes[2] == 0x46 and bytes[3] == 0x46 and bytes[8] == 0x57 and bytes[9] == 0x45 and bytes[10] == 0x42 and bytes[11] == 0x50)
-			var is_png := (bytes.size() >= 4 and bytes[0] == 0x89 and bytes[1] == 0x50 and bytes[2] == 0x4E and bytes[3] == 0x47)
-			var is_jpg := (bytes.size() >= 3 and bytes[0] == 0xFF and bytes[1] == 0xD8 and bytes[2] == 0xFF)
-			if is_webp or id.to_lower().ends_with(".webp"):
-				err = img.load_webp_from_buffer(bytes)
-			elif is_png or id.to_lower().ends_with(".png"):
-				err = img.load_png_from_buffer(bytes)
-			elif is_jpg or id.to_lower().ends_with(".jpg") or id.to_lower().ends_with(".jpeg"):
-				err = img.load_jpg_from_buffer(bytes)
-			else:
-				img = Image.load_from_file(rp)
-				err = OK if (img != null and not img.is_empty()) else ERR_FILE_CORRUPT
-			if err == OK and not img.is_empty():
-				if absf(con - 1.0) > 0.01 or absf(sat - 1.0) > 0.01:
-					_spread_contrast(img, con, sat)
-				img.generate_mipmaps()
-				t = ImageTexture.create_from_image(img)
+		if pack_on and not adjusted:
+			t = KratorCook.texture_file(p, "albedo")
+		if t == null:
+			var cp := ""
+			if pack_on and adjusted and KratorCook.enabled():
+				var h_md5 := KratorCook.file_md5(rp)
+				if h_md5 != "":
+					cp = "%s/tex/%s.kimg" % [KratorCook.root(), KratorCook.key(["lplant_sheet", h_md5, "%.2f" % con, "%.2f" % sat, mode])]
+					var cimg := KratorCook._read_image(cp)
+					if cimg != null:
+						t = ImageTexture.create_from_image(cimg)
+		if t == null:
+			var bytes := FileAccess.get_file_as_bytes(rp)
+			if bytes.size() > 1024:
+				var img := Image.new()
+				var err := ERR_FILE_CORRUPT
+				var is_webp := (bytes.size() >= 12 and bytes[0] == 0x52 and bytes[1] == 0x49 and bytes[2] == 0x46 and bytes[3] == 0x46 and bytes[8] == 0x57 and bytes[9] == 0x45 and bytes[10] == 0x42 and bytes[11] == 0x50)
+				var is_png := (bytes.size() >= 4 and bytes[0] == 0x89 and bytes[1] == 0x50 and bytes[2] == 0x4E and bytes[3] == 0x47)
+				var is_jpg := (bytes.size() >= 3 and bytes[0] == 0xFF and bytes[1] == 0xD8 and bytes[2] == 0xFF)
+				if is_webp or id.to_lower().ends_with(".webp"):
+					err = img.load_webp_from_buffer(bytes)
+				elif is_png or id.to_lower().ends_with(".png"):
+					err = img.load_png_from_buffer(bytes)
+				elif is_jpg or id.to_lower().ends_with(".jpg") or id.to_lower().ends_with(".jpeg"):
+					err = img.load_jpg_from_buffer(bytes)
+				else:
+					img = Image.load_from_file(rp)
+					err = OK if (img != null and not img.is_empty()) else ERR_FILE_CORRUPT
+				if err == OK and not img.is_empty():
+					if adjusted:
+						_spread_contrast(img, con, sat)
+					img.generate_mipmaps()
+					if pack_on:
+						KratorKmat.vram(img, "albedo")
+						if adjusted and KratorCook.enabled():
+							var h_md5 := KratorCook.file_md5(rp)
+							if h_md5 != "":
+								var cp2 := "%s/tex/%s.kimg" % [KratorCook.root(), KratorCook.key(["lplant_sheet", h_md5, "%.2f" % con, "%.2f" % sat, mode])]
+								KratorCook._write_image(cp2, img)
+					t = ImageTexture.create_from_image(img)
 	if t == null:
 		push_warning("KLPLANT: sheet %s missing (an LFS pointer? git lfs pull --include=%s)" % [id, id])
 	_sheet_cache[ck] = t

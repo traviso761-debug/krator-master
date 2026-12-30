@@ -1409,8 +1409,10 @@ func _arcology() -> void:
 	for L: Dictionary in rooms:
 		var c := str(L["storey"])
 		n["ring" if c.begins_with("T") else ("drum" if c[0] in ["5", "6"] else "block")] += 1
-	ok("the arcology has %d storeys of rooms: %d in the drums, %d in the pavilion rings, %d in the foot blocks" % [R.get("stats")["storeys"], n["drum"], n["ring"], n["block"]],
-		n["drum"] == 22 * 24 and n["ring"] == 3 * 29 and n["block"] == 1128)
+	var skip_parts: Array = R.get("skip_parts") if R.get("skip_parts") is Array else []
+	var exp_rings := (3 - skip_parts.size()) * 29
+	ok("the arcology has %d storeys of rooms: %d in the drums, %d in the pavilion rings, %d in the foot blocks (skipped %s)" % [R.get("stats")["storeys"], n["drum"], n["ring"], n["block"], str(skip_parts)],
+		n["drum"] == 22 * 24 and n["ring"] == exp_rings and n["block"] == 1128)
 	var h := float(R.call("_drum_h"))
 	ok("  a drum's storey is %.2f m, %.2f clear; a block's %.2f" % [h, h - SbRooms.SLAB, SbRooms.BLOCK_H], h - SbRooms.SLAB > 3.0 and h - SbRooms.SLAB < 3.6)
 	# each room is clear of the shell, has its floor, and a person walks in by its door
@@ -1440,7 +1442,8 @@ func _arcology() -> void:
 			shut.append("%s %s" % [L["id"], q[0]])
 		walls += int(not _stands(W * Vector3(1.4, 0.06, z + 0.1)))
 	ok("  no part of the shell stands in any room (%d do)" % hit.size(), hit.is_empty(), str(hit.slice(0, 12)))
-	ok("  a person walks in by the door of every room (%d not), and through the %d under the tower's foot" % [shut.size(), through], shut.is_empty() and through == 4, str(shut.slice(0, 8)))
+	var exp_through := 0 if ("T3" in skip_parts) else 4
+	ok("  a person walks in by the door of every room (%d not), and through the %d under the tower's foot" % [shut.size(), through], shut.is_empty() and through == exp_through, str(shut.slice(0, 8)))
 	ok("  negative: 1.4 m along from the door the wall stops them (%d of %d)" % [walls, rooms.size()], walls == rooms.size())
 	# the drums: round every gallery, up every flight, and on round to the next
 	var stuck := []
@@ -1483,11 +1486,16 @@ func _arcology() -> void:
 	ok("  a stair climbs the neck from the fifth run's lower drum to its upper", up.is_empty(), str(up.slice(0, 5)))
 	# the pavilion rings: from the lift's landing through the way to the garden
 	for id: String in SbRooms.RINGS:
+		if id in skip_parts:
+			continue
 		var Q: Dictionary = SbRooms.RINGS[id]
 		var X: Transform3D = by[id]["xf"]
 		var d := Vector3(cos(deg_to_rad(Q["door"])), 0.0, sin(deg_to_rad(Q["door"])))
 		var bad := _blocked([X * (d * (float(Q["r"]) * k + 1.6)), X * (d * (float(Q["r"]) * k - 0.8)), X * (d * (SbRooms.RING_IN * k - 1.5))])
 		ok("  a person walks through %s's ring from its rim to the garden" % id, bad.is_empty(), str(bad.slice(0, 5)))
+	if "T3" in skip_parts:
+		var ins: Node3D = sb.get("inside")
+		ok("  T3 handed off to Strongbow GrandInterior (SbiMounted live)", ins != null and bool(ins.get("stands")))
 	# the blocks: in from the lobby, along the corridor to the concourse, through every strip, and up
 	for e: Array in SbRooms.ENTRIES:
 		var id := str(e[0])
@@ -1742,6 +1750,19 @@ func _ride() -> bool:
 	ok("  and the caravan's %d yaks on their road (%.2f m off)" % [beasts, stray], beasts == 3 and stray < 0.5)
 	var y := (l.transform.affine_inverse() * rider.position).y
 	ok("a person rides L1 from the lobby to the first drum's deck (%.1f of %.1f m)" % [y, top], absf(y - top) < 0.5)
+	ok("Strongbow mount exposes distance_to and mount_now for start_game", sb.has_method("distance_to") and sb.has_method("mount_now"))
+	if SbHomes.has_kit():
+		var sim_sb: Node3D = sb.get("sim")
+		sb.call("tick", 0.25, 30.0, 10.5, sb.global_transform * Vector3(0.0, 764.0, 140.0))
+		var km_sb: RefCounted = sim_sb.get("kmoney") if sim_sb != null else null
+		var lr_sb: Dictionary = sim_sb.call("get_ledger_report") if sim_sb != null else {}
+		var ma_sb: Array = (km_sb.call("check") as Array) if km_sb != null else ["no_kmoney"]
+		var pls_sb: Dictionary = sim_sb.get("places") if sim_sb != null else {}
+		ok("PlacedStrongbowSim mounted (census 7000, Devisers Seal Window, Governor Captains Table, Two Horns Muster, KMoney & ledger)",
+			sim_sb != null and int(sim_sb.get("census")) == 7000 and (sim_sb.get("citizens") as Array).size() >= 450
+			and pls_sb.has("sb.hall.devisers_window") and pls_sb.has("sb.foot.governor") and pls_sb.has("sb.plaza.twohorns")
+			and bool(lr_sb.get("ok", false)) and ma_sb.is_empty(),
+			"cits=%d ledger=%s money_bad=%s" % [(sim_sb.get("citizens") as Array).size() if sim_sb != null else 0, str(lr_sb.get("ok", false)), str(ma_sb)])
 	return _end()
 
 

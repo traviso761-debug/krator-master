@@ -58,7 +58,7 @@ func _ready() -> void:
 	var t_all := t
 	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world (ground, town, clouds)", _setup_world],
 			["walker and camera", _setup_walker_and_camera], ["puna, sward, crags, fauna, trails", _setup_desert], ["host", _setup_hud],
-			["talk", _setup_talk], ["polities", _setup_polity_governance], ["first view", _apply_initial_view]]:
+			["people", _setup_sim], ["talk", _setup_talk], ["polities", _setup_polity_governance], ["first view", _apply_initial_view]]:
 		(st[1] as Callable).call()
 		var now := Time.get_ticks_msec()
 		steps.append([st[0], now - t])
@@ -69,6 +69,16 @@ func _ready() -> void:
 	for s_v: Variant in steps:
 		line += "%s %d ms; " % [(s_v as Array)[0], int((s_v as Array)[1])]
 	print("[ehighlands load] %d ms: %s" % [int(metrics["load_ms"]), line])
+
+
+## the whole region on M (krator/region_map.gd finds this)
+var _region_map_src: RefCounted = null
+
+
+func region_map_source() -> RefCounted:
+	if _region_map_src == null and region != null:
+		_region_map_src = preload("res://krator/region_map_ground.gd").of_region(self, region)
+	return _region_map_src
 
 
 func site_subtitle() -> String:

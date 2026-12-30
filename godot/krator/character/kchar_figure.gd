@@ -56,6 +56,8 @@ const SLOT_DEBUG_HEX := {
 
 static var _cache := {}                  # piece path -> Array of built meshes (LRU capped at CACHE_MAX; see _build)
 static var _lite_cache := {}             # piece path -> lightweight zero-blendshape built meshes for crowd_lite NPCs; "<path>|y9": a nine-year-old's (_build_child)
+static var lite_builds := 0              # crowd pieces read and built so far (a test: none left to build after KratorSimCrowd.prewarm)
+static var _lite_mx := Mutex.new()       # the crowd's cache is filled by a worker too. Held to look and to store, never while a piece is built
 static var _gsh_heads := {}              # a body's shape file -> its header (_gsh)
 static var _has_shape := {}              # "piece path|target" -> has_shape
 static var _child_shapes := {}           # a body's base.glb -> the shapes its children are mixed from (_shapes_of)
@@ -409,8 +411,11 @@ static func _arm_binds(skin: Skin, gen: Skeleton3D) -> PackedByteArray:
 # that hide it, ground: the skin's lowest vertices or null }
 static func _build(glb: String, lite: bool = false) -> Array:
 	if lite:
-		if _lite_cache.has(glb):
-			return _lite_cache[glb]
+		_lite_mx.lock()
+		var have_l: Variant = _lite_cache.get(glb)
+		_lite_mx.unlock()
+		if have_l != null:
+			return have_l
 	elif _cache.has(glb):
 		var hit: Array = _cache[glb]
 		_cache.erase(glb)
@@ -686,7 +691,12 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			"blink": blink_idx, "talk_open": talk_extra_idx, "brow_up": brow_extra_idx, "m0": m0.resource_name if m0 else ""})
 	scene.free()
 	if lite:
-		_lite_cache[glb] = built
+		_lite_mx.lock()
+		lite_builds += 1
+		if not _lite_cache.has(glb):
+			_lite_cache[glb] = built
+		built = _lite_cache[glb]
+		_lite_mx.unlock()
 		return built
 	while _cache.size() >= CACHE_MAX:
 		var evicted := false
@@ -709,8 +719,11 @@ static func _build(glb: String, lite: bool = false) -> Array:
 ## band and the hull are measured on the grown piece by hand too)
 static func _build_child(glb: String, kid: Dictionary, targets: PackedInt32Array) -> Array:
 	var key := "%s|y%d" % [glb, int(kid["step"])]
-	if _lite_cache.has(key):
-		return _lite_cache[key]
+	_lite_mx.lock()
+	var have_k: Variant = _lite_cache.get(key)
+	_lite_mx.unlock()
+	if have_k != null:
+		return have_k
 	var grown := _build(glb, true)
 	var S := _shapes_of(glb, grown, targets)
 	var w: PackedFloat64Array = kid["w"]
@@ -744,7 +757,11 @@ static func _build_child(glb: String, kid: Dictionary, targets: PackedInt32Array
 		built.append({"mesh": mesh, "skin": b["skin"], "shapes": PackedInt32Array(), "regions": b["regions"], "ground": b["ground"], "verts0": verts0, "offs0": [],
 			"whole": b["whole"], "cover": b["cover"], "region_tris": b["region_tris"], "hidden_by": b["hidden_by"], "y_lo": b["y_lo"], "y_hi": b["y_hi"], "joined": b["joined"],
 			"blink": -1, "talk_open": -1, "brow_up": -1, "m0": b["m0"], "grown": b})
-	_lite_cache[key] = built
+	_lite_mx.lock()
+	if not _lite_cache.has(key):
+		_lite_cache[key] = built
+	built = _lite_cache[key]
+	_lite_mx.unlock()
 	return built
 
 
@@ -923,6 +940,33 @@ static func _pick(arr, keep: PackedInt32Array, nv: int):
 
 var _bone_ix := {}                         # bone name -> its index in this figure's skeleton (_live_meshes)
 
+var render_layers := 1:
+	set(v):
+		render_layers = v
+		_lay(self)
+
+
+func _lay(n: Node) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).layers = render_layers
+	for c in n.get_children():
+		_lay(c)
+
+
+## the pieces not worn now, let go: a crowd figure dressed as one person after another would keep all their clothes, and a hidden mesh
+## still takes every pose
+func drop_unworn() -> void:
+	for id: String in _live.keys():
+		var mi: MeshInstance3D = _live[id]
+		if mi.visible:
+			continue
+		_live.erase(id)
+		var pt: Dictionary = mi.get_meta("part") if mi.has_meta("part") else {}
+		if _cloth.has(pt.get("key", "")):
+			(_cloth[pt["key"]]["meshes"] as Array).erase(mi)
+		skeleton.remove_child(mi)
+		mi.free()
+
 
 func _live_meshes(part: Dictionary, kid: Dictionary = {}) -> Array:
 	var glb := "%s/pieces/%s.glb" % [dir, part["key"]]
@@ -937,6 +981,7 @@ func _live_meshes(part: Dictionary, kid: Dictionary = {}) -> Array:
 			var mi := MeshInstance3D.new()
 			mi.name = id.replace("|", "__").replace("/", "_")
 			mi.mesh = b["mesh"]
+			mi.layers = render_layers
 			# a kilt or skirt (kchar_skirt.gd): its rest shape repaired; simulated in _skirts_step
 			# (not a `loose` piece: those take the hull in kc_push; not one with cloth joints: those are chains)
 			if skirt_sim and String(part.get("slot", "")) == "legs" and not _is_loose(part) and _cloth_of(part).is_empty():
@@ -1117,8 +1162,8 @@ func apply(rec: Dictionary) -> void:
 		var w_it = KChar.item(rec, kit, sl_k)
 		if w_it != null:
 			worn_ids[w_it["id"]] = w_it["slot"]
-	for i in items.size():
-		if worn_ids.get(items[i]["id"]) == items[i]["slot"]:
+	for id_w in worn_ids:
+		for i in KChar.items_at(kit, id_w, str(worn_ids[id_w])):
 			worn[i] = true
 	for m in KChar.mods(rec, kit):            # a mod that replaces part of the body covers its skin too
 		var mi := items.find(m)
@@ -5947,8 +5992,8 @@ func _cloth_of(part: Dictionary) -> Dictionary:
 	if _cloth.has(part["key"]):
 		return _cloth[part["key"]]
 	var it = null
-	for x in kit["items"]:
-		if "pieces/%s.glb" % part["key"] == x["glb"] and x.has("cloth"):
+	for x in KChar.items_drawn_by(kit, "pieces/%s.glb" % part["key"]):
+		if x.has("cloth"):
 			it = x
 	if it == null:
 		return {}
@@ -7524,10 +7569,9 @@ func _item_of(part: Dictionary) -> Dictionary:
 	var g_key := "pieces/%s.glb" % part["key"]
 	if _item_by_glb.has(g_key):
 		return _item_by_glb[g_key]
-	for x in kit["items"]:
-		if g_key == x["glb"]:
-			_item_by_glb[g_key] = x
-			return x
+	for x in KChar.items_drawn_by(kit, g_key):
+		_item_by_glb[g_key] = x
+		return x
 	return {}
 
 

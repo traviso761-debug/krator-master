@@ -764,15 +764,22 @@ func _pose_pass() -> void:
 
 ## the drawn stand on what is drawn: a ray down on the plinths, the garden paving and the ground's own triangles, past the
 ## bodies of the houses (`not_floor`, the mount's). On the bare height half of those by a house were sunk in its plinth, a metre deep
-var not_floor: Array[RID] = []
+## THE LIST IS NOT GIVEN TO THE RAY (2026-12-28): the city has 6,493 such bodies, and a ray told to leave them all out took 0.235 ms,
+## 14 ms a frame for the sixty drawn. The ray is cast with nothing left out, and again past a house's body only where it met one
+var not_floor := {}               # RID -> true
 const PLINTH_MOST := 14.0
 func _stand_y(p: Vector2, gy: float) -> float:
 	if not is_inside_tree():
 		return gy
 	var xf := global_transform
 	var q := PhysicsRayQueryParameters3D.create(xf * Vector3(p.x, gy + PLINTH_MOST, p.y), xf * Vector3(p.x, gy - 1.5, p.y))
-	q.exclude = not_floor
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(q)
+	var past: Array[RID] = []
+	while not hit.is_empty() and not_floor.has(hit["rid"]):
+		past.append(hit["rid"])
+		q.exclude = past
+		hit = space.intersect_ray(q)
 	return gy if hit.is_empty() else (xf.affine_inverse() * (hit["position"] as Vector3)).y
 
 

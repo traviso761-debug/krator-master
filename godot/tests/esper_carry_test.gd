@@ -99,7 +99,7 @@ func _run(sim: Node3D, crowd: Node3D) -> void:
 				continue
 			var e: Dictionary = npcs[i]
 			var fig: Variant = e.get("fig")
-			if fig == null or bool(e.get("fight", false)) or not (fig.get("held") is Dictionary):
+			if fig == null or bool(e.get("fight", false)) or not (fig.get("held") is Dictionary) or str(e.get("who", "")) != str(slots[i]):      # (given to him, not dressed as him yet: not drawn)
 				continue
 			var want: String = KratorSimLayer.carry_prop(c.get("bag", {}))
 			checked += 1

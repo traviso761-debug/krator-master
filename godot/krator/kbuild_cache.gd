@@ -24,8 +24,14 @@ const NESTED_SKIP := ["stats", "metrics"]
 static var on := -1
 static var _dir := ""
 static var _src_hash := ""
+static var _class_paths: Dictionary = {}
+static var _dep_cache: Dictionary = {}
+static var _closure_cache: Dictionary = {}
+static var _rx_res: RegEx = null
+static var _rx_inc: RegEx = null
+static var _rx_id: RegEx = null
 static var _mx := Mutex.new()
-static var stats := {"hit": 0, "miss": 0, "saved": 0, "load_ms": 0, "save_ms": 0, "src_ms": 0}
+static var stats := {"hit": 0, "miss": 0, "saved": 0, "load_ms": 0, "save_ms": 0, "src_ms": 0, "closure_ms": 0}
 
 
 static func enabled() -> bool:
@@ -61,6 +67,138 @@ static func source_hash() -> String:
 	var h := _src_hash
 	_mx.unlock()
 	return h
+
+
+static func _ensure_class_map_locked() -> void:
+	if not _class_paths.is_empty():
+		return
+	for entry: Dictionary in ProjectSettings.get_global_class_list():
+		var cn := str(entry.get("class", ""))
+		var cp := str(entry.get("path", ""))
+		if cn != "" and cp.begins_with("res://"):
+			_class_paths[cn] = cp
+	_rx_res = RegEx.new()
+	_rx_res.compile("\"(res://[^\"]+\\.(?:gd|gdshader|gdshaderinc))\"")
+	_rx_inc = RegEx.new()
+	_rx_inc.compile("#include\\s+\"([^\"]+\\.gdshaderinc)\"")
+	_rx_id = RegEx.new()
+	_rx_id.compile("\\b([A-Za-z_][A-Za-z0-9_]*)\\b")
+
+
+static func _strip_comments(text: String) -> String:
+	var out := PackedStringArray()
+	for ln: String in text.split("\n"):
+		var hi := ln.find("#")
+		if hi >= 0:
+			var pre := ln.substr(0, hi)
+			if pre.count("\"") % 2 == 0 and pre.count("'") % 2 == 0:
+				ln = pre
+		out.append(ln)
+	return "\n".join(out)
+
+
+static func _direct_deps_locked(path: String) -> PackedStringArray:
+	if _dep_cache.has(path):
+		return _dep_cache[path] as PackedStringArray
+	var out: PackedStringArray = []
+	if not path.begins_with("res://") or not FileAccess.file_exists(path):
+		_dep_cache[path] = out
+		return out
+	var raw := FileAccess.get_file_as_string(path)
+	var seen := {}
+	if path.ends_with(".gdshader") or path.ends_with(".gdshaderinc"):
+		for m: RegExMatch in _rx_inc.search_all(raw):
+			var inc := m.get_string(1)
+			var resolved := inc if inc.begins_with("res://") else path.get_base_dir().path_join(inc).simplify_path()
+			if not seen.has(resolved) and FileAccess.file_exists(resolved):
+				seen[resolved] = true
+				out.append(resolved)
+	var code := _strip_comments(raw)
+	for m2: RegExMatch in _rx_res.search_all(code):
+		var dep := m2.get_string(1)
+		if not seen.has(dep) and FileAccess.file_exists(dep):
+			seen[dep] = true
+			out.append(dep)
+	if path.ends_with(".gd"):
+		for m3: RegExMatch in _rx_id.search_all(code):
+			var w := m3.get_string(1)
+			if _class_paths.has(w):
+				var cp := str(_class_paths[w])
+				if not seen.has(cp) and FileAccess.file_exists(cp):
+					seen[cp] = true
+					out.append(cp)
+	_dep_cache[path] = out
+	return out
+
+
+## Transitive script and shader closure reachable from `roots` (plus kbuild_cache.gd and cook.gd).
+## Used so editing an unrelated script (e.g. a UI, character, or city script) never invalidates
+## terrain, river, Twins, Oidong, or flora cache entries.
+static func closure_files(roots: Array) -> PackedStringArray:
+	_mx.lock()
+	_ensure_class_map_locked()
+	var seen := {}
+	var stack: Array[String] = ["res://krator/kbuild_cache.gd", "res://krator/cook.gd"]
+	for r_v: Variant in roots:
+		var rp := str(r_v)
+		if rp != "" and rp.begins_with("res://"):
+			stack.append(rp)
+	while not stack.is_empty():
+		var cur: String = stack.pop_back()
+		if seen.has(cur):
+			continue
+		if not FileAccess.file_exists(cur):
+			continue
+		seen[cur] = true
+		for dep: String in _direct_deps_locked(cur):
+			if not seen.has(dep):
+				stack.append(dep)
+	_mx.unlock()
+	var files := PackedStringArray()
+	for p: Variant in seen.keys():
+		files.append(str(p))
+	files.sort()
+	return files
+
+
+## Hash only the scripts and shaders in the transitive closure of `roots` (cached per sorted root set).
+static func closure_hash(roots: Array) -> String:
+	var norm := PackedStringArray()
+	for r_v: Variant in roots:
+		var rp := str(r_v)
+		if rp != "" and rp.begins_with("res://") and not norm.has(rp):
+			norm.append(rp)
+	norm.sort()
+	var ckey := "|".join(norm)
+	_mx.lock()
+	if _closure_cache.has(ckey):
+		var cached_h := str(_closure_cache[ckey])
+		_mx.unlock()
+		return cached_h
+	_mx.unlock()
+	var t0 := Time.get_ticks_msec()
+	var files := closure_files(Array(norm))
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_MD5)
+	for f: String in files:
+		ctx.update((f + "=" + KratorCook.file_md5(f) + ";").to_utf8_buffer())
+	var h := ctx.finish().hex_encode()
+	KratorCook.flush()
+	_mx.lock()
+	_closure_cache[ckey] = h
+	stats["closure_ms"] = int(stats.get("closure_ms", 0)) + (Time.get_ticks_msec() - t0)
+	stats["closure_files"] = files.size()
+	_mx.unlock()
+	return h
+
+
+## Reset cached script/closure hashes (for tests that mutate a temporary script on disk).
+static func clear_hash_cache() -> void:
+	_mx.lock()
+	_src_hash = ""
+	_dep_cache.clear()
+	_closure_cache.clear()
+	_mx.unlock()
 
 
 static func _walk(dir: String, out: PackedStringArray) -> void:
@@ -132,7 +270,11 @@ static func _walk_all(dir: String, out: PackedStringArray) -> void:
 ## build state), a Callable by its method's name. Nothing that differs from run to run (an object's id) goes in, so the
 ## same state gives the same hash in every process. per_prop (optional) gets each top-level variable's own hash, for
 ## telling which one moved when an entry missed.
-static func state_hash(obj: Object, skip: Array, skip_prefix: Array = [], depth := 3, per_prop: Variant = null) -> String:
+static func state_hash(obj: Object, skip: Array, skip_prefix: Array = [], depth := 3, per_prop: Variant = null, out_scripts: Variant = null) -> String:
+	if out_scripts is Dictionary and obj != null:
+		var osc: Variant = obj.get_script()
+		if osc is Script and str((osc as Script).resource_path) != "":
+			(out_scripts as Dictionary)[str((osc as Script).resource_path)] = true
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_MD5)
 	for pr: Dictionary in obj.get_property_list():
@@ -150,7 +292,7 @@ static func state_hash(obj: Object, skip: Array, skip_prefix: Array = [], depth 
 			continue
 		var c := HashingContext.new()
 		c.start(HashingContext.HASH_MD5)
-		_feed(c, obj.get(nm), depth)
+		_feed(c, obj.get(nm), depth, out_scripts)
 		var h := c.finish()
 		if per_prop is Dictionary:
 			(per_prop as Dictionary)[nm] = h.hex_encode()
@@ -164,7 +306,7 @@ static func _up(c: HashingContext, b: PackedByteArray) -> void:
 		c.update(b)
 
 
-static func _feed(c: HashingContext, v: Variant, depth: int) -> void:
+static func _feed(c: HashingContext, v: Variant, depth: int, out_scripts: Variant = null) -> void:
 	var t := typeof(v)
 	match t:
 		TYPE_NIL:
@@ -176,7 +318,7 @@ static func _feed(c: HashingContext, v: Variant, depth: int) -> void:
 				_up(c, var_to_bytes(a))
 			else:
 				for e: Variant in a:
-					_feed(c, e, depth)
+					_feed(c, e, depth, out_scripts)
 		TYPE_DICTIONARY:
 			var d: Dictionary = v
 			_up(c, ("D%d" % d.size()).to_utf8_buffer())
@@ -192,8 +334,8 @@ static func _feed(c: HashingContext, v: Variant, depth: int) -> void:
 				_up(c, var_to_bytes(d))
 			else:
 				for k: Variant in d.keys():
-					_feed(c, k, depth)
-					_feed(c, d[k], depth)
+					_feed(c, k, depth, out_scripts)
+					_feed(c, d[k], depth, out_scripts)
 		TYPE_OBJECT:
 			var o: Object = v
 			if o == null:
@@ -202,14 +344,16 @@ static func _feed(c: HashingContext, v: Variant, depth: int) -> void:
 			_up(c, o.get_class().to_utf8_buffer())
 			if depth <= 0 or o is Node or o is Mutex or o is Semaphore or o is Thread:
 				return
+			var sc: Variant = o.get_script()
+			if out_scripts is Dictionary and sc is Script and str((sc as Script).resource_path) != "":
+				(out_scripts as Dictionary)[str((sc as Script).resource_path)] = true
 			# an object that says what of it is build state (xanadu/xa_twins.gd: the same whether it was built or read back)
 			if o.has_method("cache_state"):
-				_feed(c, o.call("cache_state"), depth - 1)
+				_feed(c, o.call("cache_state"), depth - 1, out_scripts)
 				return
-			var sc: Variant = o.get_script()
 			if sc is Script:
 				_up(c, str((sc as Script).resource_path).to_utf8_buffer())
-				_up(c, state_hash(o, NESTED_SKIP, [], depth - 1).to_utf8_buffer())
+				_up(c, state_hash(o, NESTED_SKIP, [], depth - 1, null, out_scripts).to_utf8_buffer())
 			elif o is Image:
 				_up(c, ("%dx%d" % [(o as Image).get_width(), (o as Image).get_height()]).to_utf8_buffer())
 				_up(c, (o as Image).get_data().slice(0, 4096))
@@ -252,16 +396,23 @@ static func _timing(k: Variant) -> bool:
 ## false. keep_whole: variables in `skip` the step also writes (a stats dictionary), kept whole and merged back. Side effects
 ## past the object's variables (nodes, other objects, static caches) are the caller's to redo on a hit
 static func memo_state(obj: Object, name: String, parts: Array, step: Callable, skip: Array, skip_prefix: Array = [],
-		keep_whole: Array = []) -> bool:
+		keep_whole: Array = [], script_roots: Array = []) -> bool:
 	if not enabled():
 		step.call()
 		return false
 	var t0 := Time.get_ticks_msec()
 	var before := {}
+	var scripts := {}
 	var p2: Array = parts.duplicate()
-	p2.append(state_hash(obj, skip, skip_prefix, 3, before))
+	p2.append(state_hash(obj, skip, skip_prefix, 3, before, scripts))
 	p2.append(args())
-	var k := key(p2)
+	var roots: Array = []
+	if not script_roots.is_empty():
+		roots = script_roots.duplicate()
+		for sp_v: Variant in scripts.keys():
+			if not roots.has(sp_v):
+				roots.append(sp_v)
+	var k := key(p2, roots)
 	var path := root().path_join("%s-%s.bin" % [name, k])
 	if FileAccess.file_exists(path):
 		var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
@@ -329,12 +480,16 @@ static func args() -> String:
 		# (and the switches that time a load or change only when the towns' packs are parsed, never what is built)
 		for pre: String in ["--start=", "--shot", "--hour=", "--out=", "--weather=", "--clouds=", "--walk=", "--eye=", "--look", "--day=",
 				"--kit-prof", "--hbench", "--no-town-prewarm", "--town-prewarm",
-				"--defer-stations", "--no-defer-stations"]:
+				"--defer-stations", "--no-defer-stations", "--no-city-hlod", "--no-erehwon-sim",
+				"--only=", "--hours=", "--ablate", "--jump-settle=", "--vsync", "--stop=",
+				"--no-flora", "--no-grass", "--no-bushes", "--no-life", "--no-fauna", "--fauna", "--no-map",
+				"--qiblai", "--gihon", "--south", "--theodiga", "--twins-tubes"]:
 			if a.begins_with(pre):
 				drop = true
 				break
 		if not drop:
 			keep.append(a)
+	keep.sort()
 	keep.append(env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]))   # (KRATOR_XA_CACHE_VERIFY not: a verify run reads the same entries)
 	return " ".join(keep)
 
@@ -347,12 +502,15 @@ static func env(names: Array) -> String:
 	return s
 
 
-## an entry's key: the caller's parts, the project's source, the engine and VERSION
-static func key(parts: Array) -> String:
+## an entry's key: the caller's parts, its script closure (or the whole project's source when script_roots is empty or KRATOR_CACHE_WIDE=1), the engine and VERSION
+static func key(parts: Array, script_roots: Array = []) -> String:
 	var a: PackedStringArray = []
 	for p: Variant in parts:
 		a.append(str(p))
-	a.append(source_hash())
+	if not script_roots.is_empty() and OS.get_environment("KRATOR_CACHE_WIDE") != "1":
+		a.append(closure_hash(script_roots))
+	else:
+		a.append(source_hash())
 	a.append("v%d" % VERSION)
 	a.append(str(Engine.get_version_info().get("hex", 0)))
 	return "|".join(a).md5_text()

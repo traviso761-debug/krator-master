@@ -532,6 +532,8 @@ func handle_game_input(ev: InputEvent) -> bool:
 			return false
 		match ke.keycode:
 			KEY_M:
+				if not ke.shift_pressed:
+					return false               # (M is the region map's: krator/region_map.gd)
 				toggle_mount_selected()
 				return true
 			KEY_I:
@@ -634,3 +636,22 @@ func _try_use_nearest_lift_for_party() -> bool:
 	lr_use["player_dispatch"] = true
 	return true
 
+
+## THE REGION MAP'S CLICK in game mode (M: krator/region_map.gd): the selected, or everyone, sent to a spot of the site, as a right
+## click on the ground there sends them. Returns what to tell
+func map_go(xz: Vector2) -> String:
+	if not spawned or party == null:
+		return "There is no party yet"
+	if (party.get("selected") as Array).is_empty():
+		party.call("select_all")
+	party.call("order_move", Vector3(xz.x, ground_height_at(xz.x, xz.y), xz.y))
+	var lead: Node3D = party.call("leader")
+	return "On the way, %.0f m" % Vector2(lead.global_position.x, lead.global_position.z).distance_to(xz)
+
+
+## who the map's marker is: [where, heading]
+func map_viewer() -> Array:
+	var lead: Node3D = party.call("leader") if party != null else null
+	if lead == null:
+		return []
+	return [Vector2(lead.global_position.x, lead.global_position.z), Vector2(sin(float(lead.get("yaw"))), cos(float(lead.get("yaw"))))]

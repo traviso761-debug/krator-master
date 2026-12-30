@@ -121,6 +121,7 @@ func _initialize() -> void:
 	ok(bool(L["ok"]), "ledger closes: goods %.5f, money %.5f" % [float(L["max_abs_residual"]), float(L["money_residual"])])
 	ok(int(m["meals"]) > cit.size(), "meals eaten (%d)" % int(m["meals"]))
 	ok(float(m["produced"]) > 0.0, "goods made (%.0f)" % float(m["produced"]))
+	ok((m.get("gate_refused", []) as Array).is_empty(), "no works' recipe refused by the gate %s (its chains: battered_port_works_test.gd)" % str(m.get("gate_refused", [])))
 	for lid: String in (sim.get("lines") as Dictionary):
 		ok(int(m.get("arrivals:" + lid, 0)) > 0 and int(m.get("departures:" + lid, 0)) > 0,
 			"line %s: %d in, %d out" % [lid, int(m.get("arrivals:" + lid, 0)), int(m.get("departures:" + lid, 0))])

@@ -179,7 +179,10 @@ GODOT_TESTS = ['res://tests/kresult_test.gd', 'res://tests/qa/random_views_test.
                # a fight against the game's clock, through real frames: the party's (KPartyCombat) and the monastery vault's
                'res://tests/fight_pace_test.gd',
                # the Thunderdome's bouts, by the scene's clock: fought until a side is down, nobody out of the pit
-               'res://tests/arena/thunderdome_bouts_test.gd']
+               'res://tests/arena/thunderdome_bouts_test.gd',
+               # the Black Ninth's monastery: the week of its hundred and fifty people, its raids and visitors; and the sounds it makes itself (godot/black_ninth)
+               'res://tests/black_ninth_sim_test.gd', 'res://tests/black_ninth_sound_test.gd',
+               'res://tests/two_houses_test.gd']
 # The must-pass cases compare_shots.py scores in the nightly (M4, M5). COMPARE_ASSERT False: the step prints the table and
 # passes whatever the scores (the owner reads the first numbers); True: a pair under compare_shots.py's threshold fails the nightly.
 COMPARE_CASES = ['world-sedesert', 'world-iziz']

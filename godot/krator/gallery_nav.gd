@@ -12,6 +12,30 @@ static var opened_from_home := false      # the home screen (res://home.tscn) op
 static var home_hub := ""                 # ... and the quadrant it was opened from, shown again on the way back
 static var home_redirect_done := false    # a plain launch of the Gallery is shown the home screen first, once a run
 
+## the scenes with a party to command (krator/game_mode.gd attached): where the menus' Party choice means something
+const PARTY_SCENES := ["res://girder.tscn", "res://mavs_refuge.tscn", "res://party_yard.tscn", "res://xanadu_sphere.tscn", "res://xanadu_open.tscn"]
+
+## scenes that are the menus themselves, or a tool with no place to look at: every other scene at the project's root has a card
+const MENU_SCENES := ["home", "gallery", "demo_launcher", "loading", "main"]
+## what an uncurated scene's card says: [name, section, blurb]; one not named here is a lab under its file's name
+const SCENE_CARDS := {
+	"battered_port": ["The Battered Port — Bè-tõ-pò", "world", "The Exiles' crater-rim town on the Battered Isle over the Kettle, with its drowned crater harbour."],
+	"valapo": ["Valapo — Isle Town", "world", "Valapo on its own ground, with its people about their day."],
+	"pher": ["Phēr — Seat of Nōrth-Shor", "world", "The north shore's seat, some 6,000 people: its lower main square, three harbour quays, dugout beach and caravanserai."],
+	"thalaba": ["Thalaba — Market Town", "world", "The central market square, the Rare Devisers' House, the Temple of the Decree and the spring-fed bathhouse."],
+	"oidong": ["The Oidong Valley — A Station", "world", "A place to stand in the walled valley under the High Rift, on its own baked ground."],
+	"grand_chapels": ["Qiblai's Grand Chapels & the History Monks' Houses", "world", "Eight grand chapels and the History Monks' two houses in a row, lit from the sky's clock."],
+	"xanadu_sphere": ["The Xanadu Sphere — The Party's Travel Map", "openworld", "The whole sphere, 1,160 by 886 km, at a coarse scale: in party mode the party walks its roads from town to town (M: the map)."],
+	"ehighlands_map": ["The Eastern Highlands — The Plateau's Map", "openworld", "The whole plateau at a coarse scale with its ley lines."],
+	"mycelia": ["Mycelia — The Fungal Rift", "biome", "The Rift as a fungal, glowing forest."],
+	"crater_fire": ["The Crater Drylands, Burning", "biome", "A wildfire run on the burn history's fuel, the bloom after it, and a camp in its path."],
+	"oidong_kit": ["The Oidong Village Kit's Sheet", "kit", "Every piece of the Oidong village kit in a row on a meadow."],
+	"plateau_kit": ["The Plateau Kits' Showcase", "kit", "Every Guari and Hill Talei building on Guari's own ground."],
+	"creature_arena": ["The Creature Arena", "lab", "Animals and walkers fighting on open ground, nobody at the keys."],
+	"destruct_yard": ["The Destruction Yard", "lab", "Four real buildings of different materials to burn, blast and ram."],
+	"proto_lab": ["The Prototype Showcase Lab", "lab", "Side by side comparisons of rendering and building methods."],
+}
+
 const SECTIONS := [
 	{
 		"key": "openworld",
@@ -47,6 +71,11 @@ const SECTIONS := [
 		"key": "vehicle",
 		"title": "Krator Objects",
 		"note": "Placeable Krator world objects: watercraft moored at true waterline, articulated war-walkers & mechs, motor vehicles & rail, cultural carts, fauna, resource nodes, plants, and master catalog props."
+	},
+	{
+		"key": "model",
+		"title": "Models & Props",
+		"note": "Every folder of the game's own models that no other card shows: props and trade goods, workshop rigs, statues, furniture, a people's odd pieces. Listed by itself as a folder appears."
 	},
 	{
 		"key": "thirdparty",
@@ -224,6 +253,14 @@ const CURATED := {
 		"scene": "res://sanctum.tscn",
 		"blurb": "The True Heirs' house at the middle of Fulcrum, walked from the gate under the clouds to the roof garden over them: the Hall of Petitions and the back of its screen, the undercroft's black water, the climb nobody may ride, the Forum lit by mirrors, two gold suites, the gallery of the dead.",
 	},
+	"native:black-ninth": {
+		"name": "The Black Ninth — The House of the Ninth Spoke",
+		"section": "world",
+		"source": "kits/xanadu",
+		"tag": "Godot Native · Interior",
+		"scene": "res://black_ninth.tscn",
+		"blurb": "The bandits' monastery in the Dry Hollow, as one walk: up a gorge between eight leaning giants, through a gate whose wheel should be turned the wrong way, past eight masks and into the mouth of the ninth, then up nine storeys from crimson to black, to the Shadow Abbot's table; and down, for whoever kneels on the cushion, to what the house stands on.",
+	},
 	"native:loj-twenny": {
 		"name": "Loj Twenny — The Hold on the Line",
 		"section": "world",
@@ -277,6 +314,14 @@ const CURATED := {
 		"scene": "res://erewhon.tscn",
 		"data_dir": "res://data/erewhon",
 		"blurb": "South-shore caldera capital on Lake Erehwon (-520 m, Edit-7 px 841.0,1507.9): Harbour Quays, walled Citadel Peacock Throne Hall, Pleasure Dome Bay Islet, Caves of Ice, pack-glyptodont caravans, and lake vessels.",
+	},
+	"native:citadel": {
+		"name": "The Citadel of Erehwon — The Sultan's House",
+		"section": "world",
+		"source": "settlements/xanadu",
+		"tag": "Godot Native · Interior",
+		"scene": "res://citadel.tscn",
+		"blurb": "The house above Erehwon, walked from its gate: the Court of the Thousand and its queue, the Hall of the Decree under one painted day, the black and white Pleasure Dome, the baths, the Grand Vizier's palace, the ministries, the gardens and the ways under them, and the 227 people who live their week in it.",
 	},
 	"native:xanadu-lake-town": {
 		"name": "Xanadu Lake Towns & Grēt-Āil",
@@ -1461,6 +1506,49 @@ static func discover_entries() -> Array:
 				"blurb": "%s%s: %s." % [str(P[0]), (" by " + str(P[1])) if str(P[1]) != "" else "", str(P[2])],
 			})
 
+	# 7. Every folder of the game's own models no other card shows (krator/model_shelves.gd), in the same viewer
+	if res_exists("res://third_party_viewer.tscn"):
+		for sh: Dictionary in (load("res://krator/model_shelves.gd") as GDScript).call("all"):
+			entries.append({
+				"id": "model:" + str(sh["id"]),
+				"tp_key": "dir:" + str((sh["dirs"] as Array)[0]),
+				"name": str(sh["name"]),
+				"section": "model",
+				"source": "godot/data/" + str(sh["id"]),
+				"tag": "%d models · %d folder%s" % [int(sh["count"]), (sh["dirs"] as Array).size(), "" if (sh["dirs"] as Array).size() == 1 else "s"],
+				"scene": "res://third_party_viewer.tscn",
+				"data_dir": "",
+				"records": int(sh["count"]),
+				"exists": true,
+				"ready": not is_lfs_pointer(str(sh["first"])),
+				"mb": 0.0,
+				"pointers": PackedStringArray(),
+				"lfs_hint": "git lfs pull --include=\"godot/data/%s/**\"" % str(sh["id"]),
+				"blurb": "%s: %d models laid out in rows, each to be picked from the list and looked at." % [str(sh["name"]), int(sh["count"])],
+			})
+
+	# 8. Every scene at the project's root that has no card yet
+	var carded := {}
+	for e_c: Dictionary in entries:
+		carded[str(e_c.get("scene", ""))] = true
+	var scene_names := {}
+	for f0: String in DirAccess.get_files_at("res://"):
+		var f1 := f0.trim_suffix(".remap")
+		if f1.ends_with(".tscn") and not MENU_SCENES.has(f1.get_basename()) and not carded.has("res://" + f1):
+			scene_names[f1.get_basename()] = true
+	var scene_list := scene_names.keys()
+	scene_list.sort()
+	for sn: String in scene_list:
+		var sc: Array = SCENE_CARDS.get(sn, [_pretty_slug(sn), "lab", "The scene %s.tscn." % sn])
+		entries.append(_finalize_entry("scene:" + sn, {
+			"name": sc[0],
+			"section": sc[1],
+			"source": "godot/%s.gd" % sn,
+			"tag": "Scene",
+			"scene": "res://%s.tscn" % sn,
+			"blurb": sc[2],
+		}))
+
 	return entries
 
 
@@ -1479,6 +1567,8 @@ static func open_entry(tree: SceneTree, entry: Dictionary) -> int:
 			resolved = merged
 	pending_entry = resolved
 	opened_from_gallery = true
+	# the worlds screen's Dev / Party switch; a saved game's place starts as that place does
+	KGameMode.from_menu = "" if raw_id.begins_with("game:") else KGameMode.menu_choice()
 	var scene_path := str(resolved.get("scene", "res://main.tscn"))
 	# through the loader: the page's files read with the bar moving, then it is built behind the loading screen
 	return SceneLoader.go(tree, scene_path, str(resolved.get("title", resolved.get("name", ""))))

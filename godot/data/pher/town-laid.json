@@ -5,7 +5,7 @@
  "id": "spher0north1",
  "key": "pher",
  "name": "Phēr",
- "subtitle": "The North Shore's Great Fair & Seat of the Sultan's Heir (Province P7)",
+ "subtitle": "The North Shore's Great Fair & Seat of the Governor of North-Shor (Province P7)",
  "frame": {
   "landing_sphere": [
    -237317,
@@ -754,7 +754,7 @@
    "h": 8,
    "kind": "civic",
    "quarter": "pilgrims",
-   "why": "the Heir's Water-Stair (royal court landing)",
+   "why": "the Governor's Water-Stair (provincial court landing)",
    "pry": -0.08,
    "water": true
   },
@@ -1671,7 +1671,7 @@
    "h": 20,
    "kind": "civic",
    "quarter": "upper",
-   "why": "the Palace of the Sultan's Heir, Governor of North-Shor",
+   "why": "the Palace of the Governor of North-Shor",
    "pry": 0
   },
   {
@@ -1688,7 +1688,7 @@
    "h": 9,
    "kind": "civic",
    "quarter": "upper",
-   "why": "the Heir's Walled Rill Garden",
+   "why": "the Governor's Walled Rill Garden",
    "pry": 0
   },
   {

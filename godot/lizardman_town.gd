@@ -18,7 +18,8 @@ const LzCargoFerry := preload("res://krator/lz_cargo_ferry.gd")
 const LzCargoRun := preload("res://krator/lz_cargo_run.gd")
 
 const TOWNS_JSON := "res://data/lizardmen/wr_g1_towns.json"
-const PRESET_ORDER := ["gila", "skink", "iguana", "caiman", "draco"]
+const EAST_COIL_JSON := "res://data/lizardmen/east_coil_towns.json"
+const PRESET_ORDER := ["gila", "skink", "iguana", "caiman", "draco", "tuatara", "komodo"]
 
 var towns_by_key := {}
 var current_key := "gila"
@@ -80,11 +81,14 @@ func _parse_lz_cli() -> void:
 
 func _ready() -> void:
 	_parse_lz_cli()
-	var raw: Variant = KData.read_json(TOWNS_JSON)
-	if raw is Dictionary:
-		for tv: Variant in ((raw as Dictionary).get("towns", []) as Array):
-			var td := tv as Dictionary
-			towns_by_key[str(td["key"])] = td
+	for jpath: String in [TOWNS_JSON, EAST_COIL_JSON]:
+		if not FileAccess.file_exists(jpath):
+			continue
+		var raw: Variant = KData.read_json(jpath)
+		if raw is Dictionary:
+			for tv: Variant in ((raw as Dictionary).get("towns", []) as Array):
+				var td := tv as Dictionary
+				towns_by_key[str(td["key"])] = td
 
 	var pe := KratorGalleryNav.pending_entry
 	if _cli_preset == "" and not pe.is_empty() and pe.has("preset"):

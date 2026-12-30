@@ -526,12 +526,67 @@ var map: Node = null
 
 func _setup_hud() -> void:
 	super._setup_hud()
+	if host != null and host.get("ui") is KratorHostUI:
+		(host.get("ui") as KratorHostUI).register_shortcut(
+			"se_town_trade", "Settlement & Simulation", "Trade at Darling Scrap Market", "B", KEY_B,
+			func() -> void: open_nearest_town_trade()
+		)
 	if region == null or not metrics.get("ground_loaded", false) or OS.get_cmdline_user_args().has("--no-map"):
 		return
 	map = preload("res://se_basins/sb_map.gd").new()
 	map.name = "Map"
 	add_child(map)
 	map.call("setup", self)
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo and (ev as InputEventKey).keycode == KEY_B:
+		if open_nearest_town_trade():
+			get_viewport().set_input_as_handled()
+			return
+	super._unhandled_input(ev)
+
+
+var _open_trade_sim: Node = null
+
+
+func open_nearest_town_trade(target_sim: Node = null) -> bool:
+	var s: Node = target_sim if target_sim != null and is_instance_valid(target_sim) else (kyrene.call("darling_sim") as Node if kyrene != null else null)
+	if s == null and kyrene != null:
+		kyrene.call("ensure_sim_ready", "kf-darling", cam.global_position if cam != null else Vector3.ZERO)
+		s = kyrene.call("darling_sim") as Node
+	if s == null or not s.has_method("shop_record"):
+		return false
+	var shop: Dictionary = s.call("shop_record")
+	if shop.is_empty():
+		return false
+	_open_trade_sim = s
+	if _trade_win == null:
+		_trade_layer = CanvasLayer.new()
+		_trade_layer.layer = 20
+		add_child(_trade_layer)
+		_trade_win = TradeWindow.new()
+		_trade_layer.add_child(_trade_win)
+		_trade_win.connect("traded", func(kind: String, good: String, n: int, _r: Dictionary) -> void:
+			if _open_trade_sim != null and is_instance_valid(_open_trade_sim):
+				_open_trade_sim.call("book_player_trade", kind, good, n))
+	_trade_win.call("bind", s.get("kmoney"), shop, s.call("get_player_inv"), "player")
+	_trade_win.visible = true
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_trade_win.position = Vector2(maxf(12.0, (vp.x - 660.0) * 0.5), maxf(12.0, (vp.y - 460.0) * 0.5))
+	return true
+
+
+## the whole region on M (krator/region_map.gd finds this)
+var _region_map_src: RefCounted = null
+
+
+func region_map_source() -> RefCounted:
+	if region == null or not metrics.get("ground_loaded", false):
+		return null
+	if _region_map_src == null:
+		_region_map_src = preload("res://krator/region_map_ground.gd").of_region(self, region, "res://se_basins/sb_region_map.gd")
+	return _region_map_src
 
 
 ## the station's pin in the scene frame (INF where it has none)
@@ -678,6 +733,10 @@ func _process(dt: float) -> void:
 			_batch_wait = 40
 	if rocks != null:
 		rocks.call("update", eye_s, region.call("local_to_scene", walker.global_position) if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
+	if kyrene != null and sky != null:
+		kyrene.call("tick_sim", dt, float(sky.day), float(sky.hour), cam.global_position)
+		if _batch_wait > 0 and _batch_wait < 30 and bool(kyrene.call("is_darling_crowd_dressing")):
+			_batch_wait = 30
 	if Engine.get_process_frames() % 30 == 0:
 		for k: String in (region.get("stats") as Dictionary).keys():
 			stats[k] = (region.get("stats") as Dictionary)[k]
@@ -769,4 +828,10 @@ func _next_batch_job() -> void:
 		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
 	if grass != null:
 		grass.call("rebuild_now", grass.call("_eye"))
+	if kyrene != null and sky != null:
+		var jb: Dictionary = _batch_jobs[_batch_i]
+		if str(jb.get("place", "")) == "kf-darling":
+			kyrene.call("ensure_sim_ready", "kf-darling", cam.global_position)
+			for _warm_i in 4:
+				kyrene.call("tick_sim", 0.5, float(sky.day), float(sky.hour), cam.global_position)
 	_batch_wait = maxi(_batch_wait, 90)

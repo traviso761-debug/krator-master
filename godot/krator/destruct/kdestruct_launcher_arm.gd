@@ -156,6 +156,7 @@ func fire(inv: Object, eye: Vector3, d: Vector3) -> Dictionary:
 	shots += 1
 	_kick = 1.0
 	if rockets.fx != null:
+		rockets.fx.muzzle(from, at - from, "launcher")
 		rockets.fx.spark(from, Color(1.0, 0.7, 0.35))
 	return {"ok": true, "at": at, "from": from, "kind": kind}
 

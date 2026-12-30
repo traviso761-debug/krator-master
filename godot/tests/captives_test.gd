@@ -189,6 +189,13 @@ func _process(_dt: float) -> bool:
 	var cage := str(ids["cage"])
 	var cell := str(ids["cell"])
 
+	# one who came to and was walking off, taken back meanwhile by the town whose man he was (es_fight.gd frees his body)
+	var lost := Node3D.new()
+	(cap.get("walkers") as Array).append({"m": lost, "then": "gone", "wait": 0.0})
+	lost.free()
+	cap.call("step", 0.05)
+	ok("one walking off who is there no more is let go of", (cap.get("walkers") as Array).is_empty())
+
 	# five raiders by the west wall, put down at once: four out cold, one dead
 	var rs: Array = []
 	for i in range(5):

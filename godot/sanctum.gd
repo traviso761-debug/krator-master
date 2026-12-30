@@ -23,6 +23,7 @@ const Folk := preload("res://sanctum/sn_folk.gd")
 const Smooth := preload("res://sanctum/sn_smooth.gd")
 const SnWalker := preload("res://sanctum/sn_walker.gd")
 const Touch := preload("res://sanctum/sn_touch.gd")
+const Chart := preload("res://sanctum/sn_map.gd")
 const PROMPT := preload("res://krator/interact_prompt.gd")
 
 const BUILDERS := {
@@ -44,6 +45,21 @@ const BUILDERS := {
 	"shell": "res://sanctum/sn_z_shell.gd",
 }
 const ORDER := ["gate", "petitions", "register", "undercroft", "throat", "roll", "well", "refuge", "house", "suite_kept", "suite_held", "gallery", "lastlight", "quiet", "roof", "shell"]
+
+## A SECOND BUILDING ON THIS HOST (black_ninth.gd is the first) extends this script and puts its own in these, in its _init(): a plan like sn_plan.gd, its
+## builders and the order of the walk, its kind of zone (sn_zone.gd), what a hand can do there (sn_touch.gd with tables of its own), what is heard
+## (sn_audio.gd). The rest it says by overriding: _build_sim, _side_of, _hour_for, _lawful, _known
+var its_plan: GDScript = Plan
+var its_builders: Dictionary = BUILDERS
+var its_order: Array = ORDER
+var its_layer := {}                 # zone -> render layer (1..16, 18), for a house with more zones than there are layers: two may share one if they are never shown together
+var its_zone: GDScript = Zone
+var its_touch: GDScript = Touch
+var its_audio: GDScript = Audio
+var its_map: GDScript = Chart         # the plans in the corner; null for a house that has none drawn yet
+var its_name := "sanctum"
+var its_caption := "THE SANCTUM · Fulcrum"
+var its_pressure := 1.0          # of the air at the site, in atmospheres
 
 var mats: RefCounted = null
 var zones := {}                  # id -> sn_zone node
@@ -71,6 +87,7 @@ var _lean := {}                 # an eye that has gone out over a rail: {eye, fr
 var sim: Node3D = null           # the residents (sanctum/sn_sim_layer.gd), and who draws them
 var folk: Node3D = null
 var audio: Node3D = null         # what is heard (sanctum/sn_audio.gd)
+var chart: Node = null           # the plan of the storey in the corner of the screen (sanctum/sn_map.gd)
 var touch: Node3D = null         # what a hand can do: [E], [Alt], [Ctrl], the bag, what is read (sanctum/sn_touch.gd)
 var sim_day := float(Plan.DAY)   # the residents' clock: it runs at the game's pace (KGamePace) from ten in the morning. The LIGHT of
 var sim_hour := 10.0             # a zone is the hour the zone was drawn for (Plan.ZONES) and does not move
@@ -92,23 +109,23 @@ func _ready() -> void:
 			_opt["try"][a.get_slice("=", 1)] = a.get_slice("=", 2)
 	process_priority = 10
 	_deep(KFxSwitch.on("sn_depth32"), KFxSwitch.on("sn_calm"), KFxSwitch.on("sn_soft"), KFxSwitch.on("sn_full"))
-	_setup_sky_and_roots(Plan.SITE, 1.0, 8.6, 260.0)
-	sky.day = Plan.DAY if _cli_day < 0.0 else _cli_day
+	_setup_sky_and_roots(its_plan.get("SITE"), its_pressure, 8.6, 260.0)
+	sky.day = float(its_plan.get("DAY")) if _cli_day < 0.0 else _cli_day
 	_setup_environment()
-	frames = Plan.frames()
-	rooms = Plan.rooms()
+	frames = its_plan.call("frames")
+	rooms = its_plan.call("rooms")
 	for r: Dictionary in rooms:
 		var f: Transform3D = frames[r["zone"]]
-		if str(r["zone"]).begins_with("suite_") and not BUILDERS.has(r["zone"]):
+		if str(r["zone"]).begins_with("suite_") and not its_builders.has(r["zone"]):
 			r["built"] = "house"
-		r["wp"] = Plan.world_poly(r, frames)
+		r["wp"] = its_plan.call("world_poly", r, frames)
 		r["y0"] = f.origin.y + float(r["y"]) - float(r.get("low", 0.0))
 		r["y1"] = f.origin.y + float(r["y"]) + float(r["h"])
 	mats = Mats.new()
 	_build_zones()
 	_make_blinds()
 	_build_sim()
-	print("SANCTUM built in %d ms" % (Time.get_ticks_msec() - t0))
+	print("%s built in %d ms" % [its_name.to_upper(), Time.get_ticks_msec() - t0])
 	_setup_player_and_camera()
 	SnWalker.round_foot(walker)
 	cam.near = 0.08
@@ -120,13 +137,17 @@ func _ready() -> void:
 	add_child(hud)
 	_setup_title()
 	_setup_view()
-	audio = Audio.new()
+	audio = its_audio.new()
 	add_child(audio)
 	audio.call("setup", self)
-	touch = Touch.new()
+	touch = _hand
 	add_child(touch)
 	touch.call("setup", self)
-	picker.add("sanctum", func(c: Dictionary) -> Array: return touch.call("offers", c))
+	picker.add(its_name, func(c: Dictionary) -> Array: return touch.call("offers", c))
+	if its_map != null:
+		chart = its_map.new()
+		add_child(chart)
+		chart.call("setup", self, ui.minimap)
 	var first: Array = _start()
 	_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
 	safe = first[0]
@@ -138,7 +159,7 @@ func _ready() -> void:
 	else:
 		_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
 	_enter(_zone_at(cam.global_position if not walk_mode else walker.global_position + Vector3(0, 1.0, 0)), true)
-	print("SANCTUM ready in %d ms: %s" % [Time.get_ticks_msec() - t0, str(stats.get("sanctum", {}))])
+	print("%s ready in %d ms: %s" % [its_name.to_upper(), Time.get_ticks_msec() - t0, str(stats.get("sanctum", {}))])
 	if _batch_jobs.is_empty() and _shot_path == "" and DisplayServer.get_name() != "headless":
 		mats.call("cook_rest")
 
@@ -147,47 +168,86 @@ func height_at(_x: float, _z: float) -> float:
 	return -400.0
 
 
+func ground_under(p: Vector3) -> float:
+	return chart.call("under", p) if chart != null else super(p)
+
+
+func _drop_walker() -> void:
+	if chart == null:
+		super()
+		return
+	var p := cam.global_position
+	var y := ground_under(p)
+	var at := Vector3(p.x, y, p.z) if is_finite(y) else safe
+	_place_walker(at.x, at.z, at.y + 0.25)      # (over the next tread, on a stair)
+
+
+## a click on the map: on that floor of the storey that is shown, on one's feet (or, when one flies, over it); nowhere, when there is none
+func _map_picked(xz: Vector2, shift: bool) -> void:
+	if not _ride.is_empty() or not _lean.is_empty():
+		return
+	if chart == null:
+		super(xz, shift)
+		return
+	var at: Vector3 = chart.call("floor_at", xz)
+	if not at.is_finite():
+		toast("There is no floor there", "", 2.5)
+		return
+	if shift or walk_mode:
+		walk_mode = true
+		_place_walker(at.x, at.z, at.y + 0.25)
+		safe = at
+	cam.global_position = at + Vector3(0, 1.62, 0)
+	_enter(_zone_at(at + Vector3(0, 1.0, 0)), true)
+
+
 # ------------------------------------------------------------------ the zones
 func _want(id: String) -> bool:
 	var s: String = _opt["zones"]
 	return s == "" or (id in s.split(","))
 
 
+var _hand: Node3D = null         # what a hand can do, made before the zones are (its tables furnish them) and set to work after
 func _build_zones() -> void:
 	var scripts := {}
 	var keys: Array = []
-	for id: String in ORDER:
-		if not BUILDERS.has(id) or not _want(id):
+	_hand = its_touch.new()
+	var words: GDScript = _hand.get("words")
+	var wares: GDScript = _hand.get("wares")
+	var own_keys: Array = wares.get_script_constant_map().get("KEYS", [])      # (with KEYS a table of goods also has `materials`)
+	for id: String in its_order:
+		if not its_builders.has(id) or not _want(id):
 			continue
-		var b: Script = load((_opt["try"] as Dictionary).get(id, BUILDERS[id]))
+		var b: Script = load((_opt["try"] as Dictionary).get(id, its_builders[id]))
 		scripts[id] = b
 		var km: Dictionary = b.get_script_constant_map()
 		for key: String in km.get("KEYS", []):
 			if not keys.has(key):
 				keys.append(key)
-	for key: String in Touch.Goods.KEYS:
+	for key: String in own_keys:
 		if not keys.has(key):
 			keys.append(key)
 	var t0 := Time.get_ticks_msec()
 	mats.call("load_all", keys)
 	mats.call("common")
-	Touch.Goods.materials(mats)
+	if not own_keys.is_empty():
+		wares.call("materials", mats)
 	for id: String in scripts:
 		mats.set("who", id)
 		scripts[id].call("materials", mats)
 	mats.call("load_all", keys)
 	var built := {}
-	print("SANCTUM %d stones read in %d ms; missing %s" % [keys.size(), Time.get_ticks_msec() - t0, str(mats.get("missing"))])
+	print("%s %d stones read in %d ms; missing %s" % [its_name.to_upper(), keys.size(), Time.get_ticks_msec() - t0, str(mats.get("missing"))])
 	var tot := {"tris": 0, "meshes": 0, "parts": 0, "cols": 0}
 	var want_props := {}
 	for id: String in scripts:
 		var t1 := Time.get_ticks_msec()
-		var z: Node3D = Zone.new()
+		var z: Node3D = its_zone.new()
 		mats.set("who", id)
-		z.call("setup", id, frames[id], mats, self, 1 + ORDER.find(id))
+		z.call("setup", id, frames[id], mats, self, int(its_layer.get(id, 1 + its_order.find(id))))
 		interiors_root.add_child(z)
 		scripts[id].call("build", z)
-		Touch.furnish(z)
+		_hand.call("furnish", z, words, wares)
 		built[id] = [z, Time.get_ticks_msec() - t1]
 		for q: Dictionary in (z.get("props") as Array):
 			want_props[q["key"]] = true
@@ -216,11 +276,11 @@ func _build_zones() -> void:
 	stats["sanctum"] = tot
 	for q: String in ["props", "missing_props", "missing_models"]:
 		if stats.has(q):
-			print("SANCTUM %s: %s" % [q, str(stats[q])])
+			print("%s %s: %s" % [its_name.to_upper(), q, str(stats[q])])
 
 
-## the residents: the sim on its plan, the State's robed figures for all of them, and the shared pool of dressed bodies for the nearest
-## where the character pieces are on disk (KratorSimCrowd; `--no-crowd` leaves it out)
+## the residents: the sim on its plan, the State's robed figures for all of them, and a dressed body for each of some two hundred, his for
+## good, where the character pieces are on disk (KratorSimCrowd; who: sn_sim_layer.gd CAST; `--no-crowd` leaves them out)
 func _build_sim() -> void:
 	var t := Time.get_ticks_msec()
 	if _cli_day >= 0.0:
@@ -229,6 +289,7 @@ func _build_sim() -> void:
 		sim_hour = _cli_hour
 	if enable_crowd and KratorSimCrowd.has_character_pieces():
 		crowd = KratorSimCrowd.new()
+		crowd.light_layers = 0xFFFFF & ~(1 << (1 + ORDER.find("shell")))      # (every zone's lamps stand on a layer of its own: on the crowd's usual one its people were black in a lit room)
 	sim = SimLayer.new()
 	sim.name = "Sim"
 	sim.call("setup_simulation", SimPlan.make(), sim_day, sim_hour, crowd)
@@ -239,6 +300,14 @@ func _build_sim() -> void:
 		folk = Folk.new()
 		folk.call("setup", sim, self, mats, 0xFFFFF & ~(1 << (1 + ORDER.find("shell"))))      # (never lit by the sun that shines on the star outside)
 		add_child(folk)
+		if crowd != null:
+			# all of them now, and the one mesh each is from afar: made while one walks they would hold up a frame apiece, and a face would turn up in a
+			# queue where a hood had stood
+			var t1 := Time.get_ticks_msec()
+			crowd.flush_spawns()
+			var t2 := Time.get_ticks_msec()
+			var n: int = crowd.build_far_meshes()
+			print("SANCTUM %d dressed bodies in %d ms, %d of them for far off in %d ms" % [crowd.npcs.size(), t2 - t1, n, Time.get_ticks_msec() - t2])
 		if KFxSwitch.on("sn_own"):
 			_own = Folk.shade("asker2", 0, mats, 0xFFFFF & ~(1 << (1 + ORDER.find("shell"))))
 			_own.name = "Own"
@@ -300,6 +369,14 @@ func _tick_own(dt: float) -> void:
 func _shown_at(p: Vector3) -> bool:
 	var id := zone_of(p + Vector3(0, 0.8, 0))
 	return id == "" or (zones.has(id) and (zones[id] as Node3D).visible)
+
+
+## is a point in a court, under the sky
+func under_sky(p: Vector3) -> bool:
+	for r: Dictionary in rooms:
+		if p.y > float(r["y0"]) - 0.6 and p.y < float(r["y1"]) and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), r["wp"]):
+			return bool(r.get("open", false))
+	return true
 
 
 ## the zone a point is in by the plan, whether or not one is there
@@ -642,6 +719,11 @@ func _setup_environment() -> void:
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
 
 
+## what time it is in a zone: here always the hour it was drawn for
+func _hour_for(sp: Dictionary) -> float:
+	return float(sp.get("hour", 10.0))
+
+
 ## the settings a zone asks for: the plan's, and what its builder adds in z.spec
 var _far0 := -1.0
 func _enter(id: String, now := false) -> void:
@@ -653,7 +735,7 @@ func _enter(id: String, now := false) -> void:
 	_show_neighbours(cam.global_position.y)
 	var env: Environment = sky.env
 	var open: bool = sp.get("sky", false)
-	sky.hour = float(sp.get("hour", 10.0)) if _cli_hour < 0.0 else _cli_hour
+	sky.hour = _hour_for(sp) if _cli_hour < 0.0 else _cli_hour
 	sky.set_process(open)
 	sky._update()
 	env.background_mode = Environment.BG_SKY if open else Environment.BG_COLOR
@@ -791,7 +873,7 @@ func _zone_at(p: Vector3) -> String:
 			continue
 		if not Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), r["wp"]):
 			continue
-		var v := Plan.area(r["poly"]) * float(r["h"])
+		var v := float(its_plan.call("area", r["poly"])) * float(r["h"])
 		if id == active:
 			return active
 		if v < bv:
@@ -804,7 +886,7 @@ func _zone_at(p: Vector3) -> String:
 
 # ------------------------------------------------------------------ the walk
 func _start() -> Array:
-	for id: String in ORDER:
+	for id: String in its_order:
 		if zones.has(id):
 			var z: Node3D = zones[id]
 			var s: Array = z.get_meta("start", [Vector3(0, 0.2, -2), 0.0])
@@ -815,12 +897,13 @@ func _start() -> Array:
 
 func _pois() -> Array:
 	var out: Array = []
-	for id: String in ORDER:
-		if not zones.has(id) or not Plan.ZONES.has(id):
+	var its_zones: Dictionary = its_plan.get("ZONES")
+	for id: String in its_order:
+		if not zones.has(id) or not its_zones.has(id):
 			continue
 		var z: Node3D = zones[id]
 		var s: Array = z.get_meta("start", [Vector3(0, 0.2, -2), 0.0])
-		out.append({"label": Plan.ZONES[id]["title"], "walk": true, "walk_pos": z.transform * (s[0] as Vector3), "yaw_deg": float(s[1]) + rad_to_deg(z.transform.basis.get_euler().y), "pitch_deg": 2.0})
+		out.append({"label": its_zones[id]["title"], "walk": true, "walk_pos": z.transform * (s[0] as Vector3), "yaw_deg": float(s[1]) + rad_to_deg(z.transform.basis.get_euler().y), "pitch_deg": 2.0})
 	return out
 
 
@@ -867,7 +950,8 @@ func _process(dt: float) -> void:
 		if _rest == 0:
 			get_viewport().scaling_3d_scale = _full
 			_fog_n = 0
-	_tick_shots_and_cam(dt, "THE SANCTUM · Fulcrum", "%s\n%s" % [str(Plan.ZONES.get(active, {}).get("title", "")), str(Plan.ZONES.get(active, {}).get("sub", ""))])
+	var here: Dictionary = (its_plan.get("ZONES") as Dictionary).get(active, {})
+	_tick_shots_and_cam(dt, its_caption, "%s\n%s" % [str(here.get("title", "")), str(here.get("sub", ""))])
 	if not _cut.is_empty():
 		cam.global_transform = _cut["xf"]
 		sky.env.background_mode = Environment.BG_COLOR      # (what is cut through is black, and so is the sky)
@@ -877,6 +961,8 @@ func _process(dt: float) -> void:
 		sky.sun.directional_shadow_fade_start = 1.0
 	_tick_fog()
 	_sort_lamps()
+	if chart != null and ui != null and ui.minimap_open and ui.chrome_visible:
+		chart.call("tick")
 
 
 ## THE REFLECTIONS ARE TAKEN ONE PROBE AT A TIME, eighteen frames each (its six faces, then the blurred ones), and the engine takes them in the
@@ -1074,7 +1160,7 @@ func _on_batch_hook(j: Dictionary) -> void:
 			if found:
 				break
 			sim.call("step_minutes", 0.1)
-		print("SANCTUM until %s: %s at minute %.1f" % [u[0], "there" if found else "nobody came", float(sim.get("clock_min"))])
+		print("until %s: %s at minute %.1f" % [u[0], "there" if found else "nobody came", float(sim.get("clock_min"))])
 	if j.has("run") and zones.has(active):      # so many seconds go by in the room before the shot: doors, lamps, servitors
 		var e: Array = j.get("eye", [0, 0, 0])
 		cam.global_position = Vector3(e[0], e[1], e[2])
@@ -1215,7 +1301,7 @@ func carries(item: String) -> bool:
 
 
 func hand_over(item: String) -> bool:
-	return carries(item) and int((touch.get("inv") as RefCounted).call("remove", "sanctum_" + item, 1)) > 0
+	return carries(item) and int((touch.get("inv") as RefCounted).call("remove", str((touch.get("wares") as GDScript).get("PRE")) + item, 1)) > 0
 
 
 func leave(item: String, z: Node3D, at: Vector3, yaw_at: float, sub: String, up := Vector3.UP) -> bool:
@@ -1326,7 +1412,8 @@ func stand(zone: String, lp: Vector3, lyaw := 0.0) -> void:
 	yaw = (frames.get(zone, Transform3D.IDENTITY) as Transform3D).basis.get_euler().y + deg_to_rad(lyaw)
 	pitch = 0.0
 	cam.global_position = g + Vector3(0, 1.62, 0)
-	_enter(_zone_at(g + Vector3(0, 1.0, 0)), true)
+	var at := _zone_at(g + Vector3(0, 1.0, 0))
+	_enter(at if at != "" else zone, true)      # (a cell or a niche beside its room lies in none of the plan's rooms: then it is the zone one was put into, or one wakes in the dark)
 
 
 ## what is said. What the key's own act says stays until one has done with it; what happens by itself passes

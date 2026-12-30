@@ -35,6 +35,7 @@ const STREAM_R := 6000.0             # streams drawn within this
 const MAX_TASKS := 10                # chunks building on workers at once
 const WIDE_TASKS := 5                # of them, kept for the wide layer's chunks while the tile levels are busy
 const UPLOADS_PER_FRAME := 8         # chunks put in the tree a frame
+var settling_blocking := false       # true during startup/jump blocking settle: drain all ready chunks, skip mid-settle visibility
 ## THE GEOMORPH (opt-in: geomorph; the Xanadu sphere's, the owner, 2026-12-08: "mid/near/far LOD transitions are clunky ...
 ## slopes shift back and forth particularly on mt abora island and in the theodiga gorge"). A ring's chunk switched between
 ## its cells and its parent's (4 m and 8 m) as the eye moved, and on a steep slope the two surfaces are metres apart. Each vertex
@@ -841,6 +842,17 @@ func _cut_ends_at(_x: float, _z: float) -> bool:
 	return false
 
 
+## apply the subclass's cuts to a chunk's bordered height grid H (nb = CN + 3, x0/z0 chunk origin). Subclasses may override
+## to pre-filter which carves overlap the chunk's box once instead of testing every carve on every vertex.
+func _carve_chunk_heights(H: PackedFloat32Array, x0: float, z0: float, cell: float, nb: int, lv: int) -> void:
+	var nx := nb - 2
+	for jj in range(-1, nx + 1):
+		var zk := z0 + jj * cell
+		var rok := (jj + 1) * nb + 1
+		for ii in range(-1, nx + 1):
+			H[rok + ii] = _carve_h(x0 + ii * cell, zk, H[rok + ii], lv)
+
+
 ## THE ROAD GRADE (krator/kroad_grade.gd, 2026-12-17): the ground levelled across a town's main ways, eased out past them.
 ## Set once (assigned whole: the chunk workers read it through _carve_h), before the ground under the ways is built or with
 ## the chunks it reaches rebuilt here. --no-road-grade leaves it off in the scenes that set one
@@ -871,8 +883,8 @@ func _site_at(x: float, z: float) -> Array:
 
 
 # ------------------------------------------------------------------------------------------------- the sampler's calls
-func height_at(x: float, z: float) -> float:
-	return level_h(x, z, 0)
+func height_at(x: float, z: float, lt: Variant = null) -> float:
+	return level_h(x, z, 0, lt)
 
 
 func far_at(x: float, z: float) -> float:
@@ -947,7 +959,7 @@ func rock_colour_at(x: float, z: float, cl: Vector3) -> Color:
 	return Color(a[k + 7] / 255.0, a[k + 8] / 255.0, a[k + 9] / 255.0, 1.0)
 
 
-func lake_at(x: float, z: float) -> Dictionary:
+func lake_at(x: float, z: float, lt: Variant = null, h_known: float = NAN) -> Dictionary:
 	var sa := _site_at(x, z)
 	if not sa.is_empty():
 		var L0: Dictionary = (sa[0]["g"] as RefCounted).call("lake_at", sa[1], sa[2])
@@ -960,11 +972,15 @@ func lake_at(x: float, z: float) -> Dictionary:
 	var lst: Variant = _lake_hash.get(hk)
 	if lst == null:
 		return {}
+	var h_val := h_known
 	for li_v: Variant in (lst as Array):
 		var L: Dictionary = region_lakes[int(li_v)]
 		var b: Array = L["box"]
-		if x >= float(b[0]) and x <= float(b[2]) and z >= float(b[1]) and z <= float(b[3]) and height_at(x, z) < float(L["level"]):
-			return L
+		if x >= float(b[0]) and x <= float(b[2]) and z >= float(b[1]) and z <= float(b[3]):
+			if is_nan(h_val):
+				h_val = height_at(x, z, lt)
+			if h_val < float(L["level"]):
+				return L
 	return {}
 
 
@@ -1439,7 +1455,7 @@ const CACHE_SKIP := ["chunks", "_results", "_rmutex", "_tasks", "_queue", "_queu
 	"fallback_on", "_rings", "_last_cam", "_tiles", "_tmutex", "_sites_mutex", "root", "water_node", "_lake_nodes",
 	"_stream_nodes", "ready_once", "stats", "mat_ground", "lakes", "chunk_cache", "chunk_cache_stats", "chunk_cache_key",
 	"_last_water", "_water_todo", "water_nearest", "far_img", "_shore_lakes", "_shore_n", "cache_verify",   # (the shore band: an index of region_lakes, built when first asked)
-	"_hole_mats", "_hole_sync_on"]   # (the skylight holes' per-chunk materials and their sync: the chunks' materials, never their arrays)
+	"_hole_mats", "_hole_sync_on", "settling_blocking"]   # (the skylight holes' per-chunk materials and their sync: the chunks' materials, never their arrays)
 const CACHE_SKIP_PREFIX := ["_col", "_rock_col"]
 var chunk_cache := ""                 # the open entry's folder (cache_begin), "" when closed
 var chunk_cache_key := ""
@@ -1464,10 +1480,11 @@ func cache_begin(name: String, parts: Array = []) -> void:
 		return
 	var t0 := Time.get_ticks_msec()
 	var per := {}
-	var st := KBuildCache.state_hash(self, _cache_skip(), CACHE_SKIP_PREFIX, 3, per)
+	var scripts := {}
+	var st := KBuildCache.state_hash(self, _cache_skip(), CACHE_SKIP_PREFIX, 3, per, scripts)
 	var p2: Array = parts.duplicate()
 	p2.append_array([st, KBuildCache.dir_stat(idx_dir), idx_dir])
-	chunk_cache_key = KBuildCache.key(p2)
+	chunk_cache_key = KBuildCache.key(p2, scripts.keys())
 	chunk_cache = KBuildCache.root().path_join("%s-ground/%s" % [name, chunk_cache_key])
 	DirAccess.make_dir_recursive_absolute(chunk_cache)
 	var stamp := FileAccess.open(chunk_cache.path_join("used"), FileAccess.WRITE)
@@ -1573,7 +1590,7 @@ func _cache_count(k: String) -> void:
 func _drain_results() -> void:
 	_rmutex.lock()
 	var take: Array = []
-	var n := mini(_results.size(), UPLOADS_PER_FRAME)
+	var n := _results.size() if settling_blocking else mini(_results.size(), UPLOADS_PER_FRAME)
 	for q in range(n):
 		take.append(_results[q])
 	_results = _results.slice(n)
@@ -1615,8 +1632,10 @@ func _drain_results() -> void:
 			(c as Dictionary)["arr"] = arr
 		stats["ground_tris"] = int(stats.get("ground_tris", 0)) + int((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
 	stats["ground_chunks"] = chunks.size()
-	_visibility()
-	if not ready_once and _queue.is_empty() and _queue_wide.is_empty() and _tasks == 0:
+	var done_now := _queue.is_empty() and _queue_wide.is_empty() and _tasks == 0
+	if not settling_blocking or done_now:
+		_visibility()
+	if not ready_once and done_now:
 		ready_once = true
 
 
@@ -1707,7 +1726,7 @@ func _heights_fast(lv: int, x0: float, z0: float, lt: Dictionary) -> PackedFloat
 	out.resize(nb * nb)
 	const C71 := 0.32556815445715676
 	const S71 := 0.9455185755993167
-	var seed := SEED + 2
+	var seed_k := (SEED + 2) * 2147483647
 	for jj in range(nb):
 		var fz := fz0 + jj * cell / t_cell
 		var gj := floori(fz)
@@ -1720,7 +1739,7 @@ func _heights_fast(lv: int, x0: float, z0: float, lt: Dictionary) -> PackedFloat
 		var rz := rz0 + jj * cell
 		for ii in range(nb):
 			var hv := h_lo + (w0 * R[r0 + ii] + w1 * R[r0 + nb + ii] + w2 * R[r0 + 2 * nb + ii] + w3 * R[r0 + 3 * nb + ii]) * h_k
-			# the rubble's finest octave (detail(), inline)
+			# the rubble's finest octave (detail(), inline — bit-identical to _vh/vnoise)
 			var rx := rx0 + ii * cell
 			var x2 := (rx * C71 - rz * S71) / 50.0
 			var z2 := (rx * S71 + rz * C71) / 50.0
@@ -1730,10 +1749,20 @@ func _heights_fast(lv: int, x0: float, z0: float, lt: Dictionary) -> PackedFloat
 			var ffz := z2 - iz
 			var sx := ffx * ffx * (3.0 - 2.0 * ffx)
 			var sz := ffz * ffz * (3.0 - 2.0 * ffz)
-			var na := _vh(ix, iz, seed)
-			var nb_ := _vh(ix + 1, iz, seed)
-			var nc := _vh(ix, iz + 1, seed)
-			var nd := _vh(ix + 1, iz + 1, seed)
+			var hx := ix * 374761393 + seed_k
+			var hz := iz * 668265263
+			var vv := (hx + hz) & 0xFFFFFFFF
+			vv = ((vv ^ (vv >> 13)) * 1274126177) & 0xFFFFFFFF
+			var na := float((vv ^ (vv >> 16)) & 0xFFFFFF) / 16777215.0
+			vv = (hx + 374761393 + hz) & 0xFFFFFFFF
+			vv = ((vv ^ (vv >> 13)) * 1274126177) & 0xFFFFFFFF
+			var nb_ := float((vv ^ (vv >> 16)) & 0xFFFFFF) / 16777215.0
+			vv = (hx + hz + 668265263) & 0xFFFFFFFF
+			vv = ((vv ^ (vv >> 13)) * 1274126177) & 0xFFFFFFFF
+			var nc := float((vv ^ (vv >> 16)) & 0xFFFFFF) / 16777215.0
+			vv = (hx + 374761393 + hz + 668265263) & 0xFFFFFFFF
+			vv = ((vv ^ (vv >> 13)) * 1274126177) & 0xFFFFFFFF
+			var nd := float((vv ^ (vv >> 16)) & 0xFFFFFF) / 16777215.0
 			out[jj * nb + ii] = hv + 1.2 * ((na + (nb_ - na) * sx) * (1.0 - sz) + (nc + (nd - nc) * sx) * sz - 0.5)
 	return out
 
@@ -1865,20 +1894,17 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 						break
 	elif H.is_empty() and wide_smooth:
 		H = _heights_wide(cell, x0, z0)
-	if not H.is_empty() and _carve_box(x0 - cell, z0 - cell, x0 + cm + cell, z0 + cm + cell):
-		# the fast and the core paths read the bake directly: the subclass's cuts here (level_h makes them on the slow path)
-		for jj in range(-1, nx + 1):
-			var zk := z0 + jj * cell
-			var rok := (jj + 1) * nb + 1
-			for ii in range(-1, nx + 1):
-				H[rok + ii] = _carve_h(x0 + ii * cell, zk, H[rok + ii], lv)
 	if H.is_empty():
 		H.resize(nb * nb)
 		for jj in range(-1, nx + 1):
 			var z := z0 + jj * cell
 			var ro := (jj + 1) * nb + 1
 			for ii in range(-1, nx + 1):
-				H[ro + ii] = level_h(x0 + ii * cell, z, lv, lt, sites_on)
+				var x := x0 + ii * cell
+				var rh := _region_h(x + off.x, z + off.y, lv, lt)
+				H[ro + ii] = _site_mix(x, z, rh, lv) if sites_on else rh
+	if _carve_box(x0 - cell, z0 - cell, x0 + cm + cell, z0 + cm + cell):
+		_carve_chunk_heights(H, x0, z0, cell, nb, lv)
 	var nv := nx * nx
 	# the ground as drawn a vertex (F, on the bordered grid: its ring's drop in, so the chunk's node stands at level_drop), the
 	# shore band's (THE SHORE BAND, above) where a lake's level is near, and its waterline fitted (_fit_wet)
@@ -2280,7 +2306,28 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	if geomorph:
 		arr[Mesh.ARRAY_CUSTOM3] = MO
 	arr[Mesh.ARRAY_INDEX] = I
+	var fine: Array = fine_grounds
+	if lv < FINE_LVS and not fine.is_empty():
+		# (this function's own hold on the arrays let go, so the split writes them in place)
+		V = PackedVector3Array(); N = PackedVector3Array(); C = PackedColorArray(); UV = PackedVector2Array(); UV2 = PackedVector2Array()
+		LC = PackedByteArray(); BD = PackedFloat32Array(); TR = PackedFloat32Array(); MO = PackedFloat32Array(); I = PackedInt32Array()
+		KGroundFine.refine(arr, fine, F, CN, cell, x0, z0, drop_l, level_drop(lv + 1), lv + 1 < FINE_LVS, drop)
 	return arr
+
+
+## A TOWN'S FINE GROUND in the two nearest levels' chunks (krator/kground_fine.gd: a 4 m cell sloped from a retaining wall's foot
+## to its top through its face): its records, assigned whole; the chunks they reach are rebuilt. None set, nothing changes
+const KGroundFine := preload("res://krator/kground_fine.gd")
+const FINE_LVS := 2
+var fine_grounds: Array = []
+
+
+func set_fine_grounds(recs: Array) -> void:
+	var was := fine_grounds
+	fine_grounds = recs
+	for r_v: Variant in was + recs:
+		var b: Rect2 = (r_v as Dictionary)["box"]
+		_invalidate_box(b.position.x, b.position.y, b.end.x, b.end.y)
 
 
 ## every wanted chunk built (the loading screen and the tests wait on it)
@@ -2311,16 +2358,37 @@ func _col_heights(c: Vector2, g: int) -> void:
 	var a := PackedFloat32Array()
 	a.resize(COL_N * COL_N)
 	var lt := {}
+	var lows: Array = col_lows
 	for j in range(COL_N):
 		if g != _col_gen:
 			return
 		var z := c.y - half + j * COL_CELL
 		for i in range(COL_N):
-			a[j * COL_N + i] = level_h(c.x - half + i * COL_CELL, z, 0, lt) / COL_CELL
+			var x := c.x - half + i * COL_CELL
+			var h := level_h(x, z, 0, lt)
+			for L_v: Variant in lows:
+				var L: Dictionary = L_v
+				if (L["box"] as Rect2).has_point(Vector2(x, z)):
+					var q: Vector3 = (L["inv"] as Transform3D) * Vector3(x, 0.0, z)
+					h = minf(h, float((L["at"] as Callable).call(q.x, q.z)) + float(L["dy"]))
+			a[j * COL_N + i] = h / COL_CELL
 	_col_mutex.lock()
 	if g == _col_gen:
 		_col_result = {"c": c, "a": a, "q": _col_quarters(a)}
 	_col_mutex.unlock()
+
+
+## A CEILING ON THE 4 M CELLS where a town carries its own finer ground body (xanadu/xa_theodiga_mount.gd: Theodiga's benches,
+## whose walls a 4 m cell spanning foot and top turned into a slope out over the street): each record {box: Rect2 (this ground's
+## frame), inv: Transform3D (this frame to the town's), at: Callable(x, z) the ceiling in the town's frame (INF: none; pure, the
+## worker calls it), dy: the town's frame's height here}. A node in a box is held at or under its ceiling. Assigned whole;
+## set_col_lows remakes the window
+var col_lows: Array = []
+
+
+func set_col_lows(recs: Array) -> void:
+	col_lows = recs
+	_col_centre = Vector2(INF, INF)
 
 
 ## the window's heights as four quarter maps (COL_Q square, sharing their middle row and column), [heights, offset from

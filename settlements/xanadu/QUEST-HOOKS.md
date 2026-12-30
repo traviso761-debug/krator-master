@@ -33,8 +33,8 @@ households, and a hook's trouble is a want or a tension between two named partie
    temple grammarians want the passage sealed; the Rare Devisers (who hold the royal licence for Ancient works) want to
    be let in first. Whose errand the player takes is the hook. What keeps the cold is not answered here.
 4. **The Gilded Cage.** The princes live in the Pleasure Dome's gilded cage under the Sultan's mother's rule
-   (`citadel/BLUEPRINT.md`), while the Sultan's heir holds Phēr across the lake (LORE.md 6.13). A prince slips the player
-   a sealed letter for the heir, to go by the fair's launches. Carrying it is treason to one party and loyalty to the
+   (`citadel/BLUEPRINT.md`), while the Sultan's heir holds Gihon and its Forbidden City on the Lower Lake (LORE.md 6.13, updated 2026-12-29). A prince slips the player
+   a sealed letter for the heir, to go down the Alph road and Lower Lake barges to Gihon. Carrying it is treason to one party and loyalty to the
    other, and the eunuch chamberlains who walk the Golden Way read every letter that leaves the Dome. Delivering it,
    opening it, or selling it to the Vizier are three different games.
 5. **A Prisoner in the Cliff.** Erewhon's prison is cut into the cliff under the palace plateau (LORE.md 6.13). It holds
@@ -80,8 +80,7 @@ households, and a hook's trouble is a want or a tension between two named partie
    chapel in a half-empty village. Each Order's grievance is a hook in that town's plan; together they make an errand
    for the council at Qiblai, which the Orders would like a neutral outsider to carry.
 4. **The Fair's Launches.** Two days a week the fair's launches loop the north shore's towns to Phēr and back
-   (`T.loops`). In fair week every launch is full, the heir's household is in Phēr, and everyone who wants a word with the
-   heir away from Erewhon's court is on the water. A launch that runs aground off Māuṭh with a court messenger on board
+   (`T.loops`). In fair week every launch is full, the North-Shore Governor's court and envoys from the Heir's court at Gihon are in Phēr, and everyone who wants a word away from Erewhon's court is on the water. A launch that runs aground off Māuṭh with a court messenger on board
    starts it (mouth hook 2).
 5. **The Ālph's Head.** The Ālph is the sacred river (LORE.md 6.13), and the kora is walked with eyes lowered. Ālph-Hēḍ
    says the river is born at its quay; Hoṭ-Bāṭh, 3 km from where the lake actually drains into the Ālph, says it is born

@@ -13,6 +13,7 @@ class_name KratorCaravanSpawner
 extends Node3D
 
 ## how a trailer moves behind its beast: an axle on a drawbar, no sideways slip (krator/wheeled.gd)
+const KBeast := preload("res://krator/kbeast.gd")
 const KWheeled := preload("res://krator/wheeled.gd")
 
 const FAUNA_PACK_CORE := "res://data/vehicles/fauna_rigged.glb"
@@ -1462,9 +1463,11 @@ static func _get_pack_scene(glb_path: String) -> Node3D:
 	if not _pack_cache.has(glb_path) or not is_instance_valid(_pack_cache[glb_path]):
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
+		var abs_p := ProjectSettings.globalize_path(glb_path)
 		preload("res://krator/glb_mips.gd").want(state)
-		if doc.append_from_file(ProjectSettings.globalize_path(glb_path), state) != OK:
+		if doc.append_from_file(abs_p, state) != OK:
 			return null
+		preload("res://krator/glb_tex_share.gd").share_file(state, abs_p)
 		var sc := doc.generate_scene(state) as Node3D
 		if sc == null:
 			return null
@@ -1983,7 +1986,8 @@ func _advance_beast_anim(beast: Dictionary, speed_mps: float, dt: float) -> void
 	elif not ap.is_playing() and target_clip != "" and ap.has_animation(target_clip):
 		ap.play(target_clip)
 		beast["current_clip"] = target_clip
-	var stride := maxf(0.25, float(beast.get("stride_mps", 1.4)))
+	# (the ground its own clip covers, measured: KBeast.CLIP_MS)
+	var stride := maxf(0.25, KBeast.walk_clip_ms(str(beast.get("species", "")), float(beast.get("stride_mps", 1.4))))
 	var anim_rate := clampf(absf(speed_mps) / stride, 0.55, 2.25) if moving else 1.0
 	if dt > 0.0:
 		ap.advance(dt * anim_rate)

@@ -159,9 +159,184 @@ reseed(659221);
 
   /* ---- the ranger post ---- */
   A('ysc_rangers_hall','The Rangers\' hall',['military','civic'],[0.4,1], 24,17,17,1, function(F){
-    block(F, 0,0,-0.8, 15,8.2,11, {rows:2,mudH:4.6}); [-9.0,9.0].forEach(function(x,i){ block(F, x,0,0.8, 5.2,11.4,5.2, {rows:2,mud:i,mudH:3.2}); F.window(x,8.6,3.1, 0,1, 0.7,1.5); });
-    F.archwall('rust', 0,0,5.6, 0, 6.2,6.4,1.8, 3.6,4.8, BRASSC[0], {}); F.door(0,5.4, 0,1, 3.0,4.0, PLANKC[0], 0, {style:'double'});
-    [-5.4,5.4].forEach(function(x){ F.window(x,5.9,4.5, 0,1, 0.8,1.6); F.box(x,2.3,5.1, 1.5,2.6,0.05, 0, PAL.paintYellow[0], 'cloth'); }); gun(F, -9.0,11.4,0.8); gun(F, 9.0,11.4,0.8); lantern(F, 0,8.3,-0.8, 2.2); });
+    var cz=-0.80, N1=24, N2=20, NC=16, GLASSM=0x2e5850, CUPG=0x6a5842, i, r, s;
+    function concretePatch(k, darkBias){
+      var m=Math.abs(k*7+3)%9;
+      if(darkBias && m<5) return m%2===0?STEELDC[3]:RUSTC[4];
+      return [mud(F,0),STONEC[1],STONEC[2],mud(F,1),RUSTC[0],STEELDC[3],RUSTC[2],STONEC[1],RUSTC[4]][m];
+    }
+    function isPatchMetal(k, darkBias){ var m=Math.abs(k*7+3)%9; return (darkBias && m<5) || m===4 || m===5 || m===6 || m===8; }
+    function ringRail(yc, rad, segs, skipFront){
+      for(var k=0;k<segs;k++){
+        var a0=T2*k/segs, a1=T2*(k+1)/segs, am=(a0+a1)*0.5;
+        var x0=Math.cos(a0)*rad, z0=cz+Math.sin(a0)*rad, x1=Math.cos(a1)*rad, z1=cz+Math.sin(a1)*rad;
+        if(skipFront && cz+Math.sin(am)*rad>5.75 && Math.abs(Math.cos(am)*rad)<2.45) continue;
+        F.cyl(x0,yc,z0, 0.045,0.90, 0, STEELDC[3], 'rust');
+        F.rod(x0,yc+0.88,z0, x1,yc+0.88,z1, 0.036, STEELDC[3], 'rust');
+        F.rod(x0,yc+0.46,z0, x1,yc+0.46,z1, 0.028, STEELDC[3], 'rust');
+      }
+    }
+    function walkRing(yTop, rIn, rOut, segs, skipFront){
+      for(var k=0;k<segs;k++){
+        var a0=T2*k/segs, a1=T2*(k+1)/segs, am=(a0+a1)*0.5, c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
+        if(skipFront && cz+Math.sin(am)*rOut>6.35 && Math.abs(Math.cos(am)*rOut)<2.25) continue;
+        F.quad('plaster', [c0*rIn,yTop,cz+s0*rIn],[c1*rIn,yTop,cz+s1*rIn],[c1*rOut,yTop,cz+s1*rOut],[c0*rOut,yTop,cz+s0*rOut], WHITEC[k%2?2:1], [0,1,0]);
+        F.rod(c0*rIn,yTop+0.008,cz+s0*rIn, c0*rOut,yTop+0.008,cz+s0*rOut, 0.024, STEELDC[2], 'rust');
+      }
+    }
+    /* Tier 0: radial stub piers, circular cantilevered concrete deck (y = 0.84 m, R = 7.45 m), rusted rim fascia & double-track entry ramp */
+    F.cyl(0,-0.45,cz, 5.55,0.91, 0, STONEC[1], 'adobe');
+    F.cyl(0,0.44,cz, 7.45,0.40, 0, STONEC[2], 'plaster');
+    for(i=0;i<12;i++){
+      var ap=T2*(i+0.5)/12, px=Math.cos(ap)*6.55, pz=cz+Math.sin(ap)*6.55;
+      if(pz>5.4 && Math.abs(px)<2.8) continue;
+      F.box(px,-0.45,pz, 0.85,0.92,1.15, -ap+PI*0.5, i%3===0?RUSTC[2]:STONEC[1], i%3===0?'rust':'adobe');
+    }
+    for(i=0;i<28;i++){
+      var b0=T2*i/28, b1=T2*(i+1)/28, bm=(b0+b1)*0.5, cb0=Math.cos(b0), sb0=Math.sin(b0), cb1=Math.cos(b1), sb1=Math.sin(b1);
+      if(cz+Math.sin(bm)*7.46>6.25 && Math.abs(Math.cos(bm)*7.46)<2.35) continue;
+      var rc0=i%5===0?STEELDC[3]:(i%2===0?RUSTC[0]:RUSTC[2]);
+      F.quad('rust', [cb0*7.47,0.42,cz+sb0*7.47],[cb1*7.47,0.42,cz+sb1*7.47],[cb1*7.47,0.86,cz+sb1*7.47],[cb0*7.47,0.86,cz+sb0*7.47], rc0, [Math.cos(bm),0,Math.sin(bm)]);
+    }
+    walkRing(0.862, 5.76, 7.06, 28, true);
+    ringRail(0.84, 7.30, 28, true);
+    [-2.22,2.22].forEach(function(rx){ F.cyl(rx,0.84,6.32, 0.05,0.90, 0, STEELDC[3], 'rust'); });
+    /* Landing apron & flared double-track concrete/steel entry ramp (backed by LOCUS.stair for smooth CharacterBody3D ascent) */
+    F.box(0,0.44,6.56, 4.55,0.40,0.44, 0, STONEC[2], 'plaster');
+    LOCUS.stair(F, 0, 6.72+0.84*1.15, 0,-1, 0.84, 4.3, STONEC[1]);
+    [-1.12,1.12].forEach(function(tx){
+      F.quad('plaster', [tx-0.68,0.865,6.68],[tx+0.68,0.865,6.68],[tx+0.72,0.05,7.72],[tx-0.72,0.05,7.72], WHITEC[1], [0,0.8,0.6]);
+      F.quad('rust', [tx-0.46,0.25,7.44],[tx+0.46,0.25,7.44],[tx+0.56,0.05,7.76],[tx-0.56,0.05,7.76], STEELDC[3], [0,0.8,0.6]);
+    });
+    F.quad('rust', [-0.16,0.87,6.68],[0.16,0.87,6.68],[0.18,0.055,7.72],[-0.18,0.055,7.72], RUSTC[2], [0,0.8,0.6]);
+    [-1,1].forEach(function(sg){
+      F.quad('rust', [sg*1.90,0.85,6.56],[sg*2.28,0.85,6.36],[sg*2.76,0.02,7.58],[sg*1.98,0.02,7.74], RUSTC[0], [sg*0.35,0.8,0.5]);
+      F.tri('rust', [sg*2.28,0.85,6.36],[sg*2.28,0.42,6.36],[sg*2.76,0.02,7.58], RUSTC[2], [sg,0,0]);
+    });
+
+    /* Tier 1: hollow 24-segment patched concrete & hull-plate cylindrical drum (y = 0.84..4.42 m, R_in = 5.10, R_out = 5.52) */
+    for(s=0;s<N1;s++){
+      if(s===5 || s===6) continue; /* front (+z) blast-door portal at a = 75..105 deg */
+      var a0=T2*s/N1, a1=T2*(s+1)/N1, am=(a0+a1)*0.5, c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
+      var darkSide=(Math.cos(am)<-0.15 && Math.sin(am)>-0.25) || s===7 || s===8 || s===14 || s===15;
+      var colLow=concretePatch(s, darkSide), famLow=isPatchMetal(s, darkSide)?'rust':'adobe';
+      var colUp=concretePatch(s+5, darkSide), famUp=isPatchMetal(s+5, darkSide)?'rust':'plaster';
+      var hasWin=(s>=0 && s<=4) || s===7 || s===8 || s===13 || s===14 || s===19 || s===20;
+      /* Inner curved room wall (clean headroom inside oct(0,-0.80,4.70)) */
+      F.quad('plaster', [c1*5.10,0.84,cz+s1*5.10],[c0*5.10,0.84,cz+s0*5.10],[c0*5.10,4.30,cz+s0*5.10],[c1*5.10,4.30,cz+s1*5.10], s%3===0?STEELDC[1]:STONEC[1], [-Math.cos(am),0,-Math.sin(am)]);
+      if(hasWin){
+        F.quad(famLow, [c0*5.52,0.84,cz+s0*5.52],[c1*5.52,0.84,cz+s1*5.52],[c1*5.50,2.02,cz+s1*5.50],[c0*5.50,2.02,cz+s0*5.50], colLow, [Math.cos(am),0,Math.sin(am)]);
+        F.quad(famUp,  [c0*5.48,2.68,cz+s0*5.48],[c1*5.48,2.68,cz+s1*5.48],[c1*5.45,4.42,cz+s1*5.45],[c0*5.45,4.42,cz+s0*5.45], colUp,  [Math.cos(am),0,Math.sin(am)]);
+        /* Recessed wire-mesh green-teal strip window */
+        F.quad('dark',  [c0*5.34,2.03,cz+s0*5.34],[c1*5.34,2.03,cz+s1*5.34],[c1*5.34,2.67,cz+s1*5.34],[c0*5.34,2.67,cz+s0*5.34], ROOMC, [Math.cos(am),0,Math.sin(am)]);
+        F.quad('glass', [c0*5.45,2.04,cz+s0*5.45],[c1*5.45,2.04,cz+s1*5.45],[c1*5.45,2.66,cz+s1*5.45],[c0*5.45,2.66,cz+s0*5.45], GLASSM, [Math.cos(am),0,Math.sin(am)]);
+        F.rod(c0*5.50,2.02,cz+s0*5.50, c1*5.50,2.02,cz+s1*5.50, 0.035, STEELDC[3], 'rust');
+        F.rod(c0*5.49,2.68,cz+s0*5.49, c1*5.49,2.68,cz+s1*5.49, 0.035, STEELDC[3], 'rust');
+        F.rod(c0*5.49,2.02,cz+s0*5.49, c0*5.49,2.68,cz+s0*5.49, 0.038, STEELDC[3], 'rust');
+        var cm=Math.cos(am), sm=Math.sin(am);
+        F.rod(cm*5.48,2.03,cz+sm*5.48, cm*5.48,2.67,cz+sm*5.48, 0.025, STEELDC[3], 'rust');
+        F.rod(c0*5.48,2.16,cz+s0*5.48, c1*5.48,2.54,cz+s1*5.48, 0.014, STEELDC[2], 'rust');
+        F.rod(c0*5.48,2.54,cz+s0*5.48, c1*5.48,2.16,cz+s1*5.48, 0.014, STEELDC[2], 'rust');
+      } else {
+        F.quad(famLow, [c0*5.52,0.84,cz+s0*5.52],[c1*5.52,0.84,cz+s1*5.52],[c1*5.49,2.68,cz+s1*5.49],[c0*5.49,2.68,cz+s0*5.49], colLow, [Math.cos(am),0,Math.sin(am)]);
+        F.quad(famUp,  [c0*5.49,2.68,cz+s0*5.49],[c1*5.49,2.68,cz+s1*5.49],[c1*5.45,4.42,cz+s1*5.45],[c0*5.45,4.42,cz+s0*5.45], colUp,  [Math.cos(am),0,Math.sin(am)]);
+      }
+      F.rod(c0*5.51,2.68,cz+s0*5.51, c1*5.51,2.68,cz+s1*5.51, 0.026, STEELDC[3], 'rust');
+    }
+    /* Recessed dark-steel double blast door + Yuni geometric script lintel plaque (0 Latin text) + solid ceiling soffit */
+    [-1.46,1.46].forEach(function(jx){ F.box(jx,0.85,4.48, 0.28,3.42,0.72, 0, STEELDC[3], 'rust'); });
+    F.box(0,3.78,4.50, 3.20,0.50,0.70, 0, STEELDC[3], 'rust');
+    F.door(0,4.55, 0,1, 2.40,2.86, STEELDC[3], 0.85, {style:'double'});
+    F.box(0,3.80,4.88, 2.42,0.38,0.06, 0, STEELDC[3], 'rust');
+    for(i=0;i<11;i++){
+      var gx=-1.00+i*0.20, gh=0.14+0.06*((i*3)%3);
+      F.box(gx,3.88,4.93, 0.032,gh,0.02, (i%3-1)*0.18, ENAMEL, 'plaster');
+      if(i%2===0) F.box(gx+0.04,3.88+gh*0.72,4.93, 0.09,0.028,0.02, 0, ENAMEL, 'plaster');
+    }
+    F.cyl(0,4.28,cz, 5.08,0.14, 0, STEELDC[1], 'plaster');
+
+    /* Tier 2: 360-deg 2nd-storey balcony catwalk (R = 5.82, y = 4.56), upper battered drum, panoramic mesh windows & glowing louvered clerestory */
+    F.cyl(0,4.43,cz, 5.82,0.13, 0, STONEC[2], 'plaster');
+    for(i=0;i<24;i++){
+      var d0=T2*i/24, d1=T2*(i+1)/24, dm=(d0+d1)*0.5;
+      F.quad('rust', [Math.cos(d0)*5.85,4.28,cz+Math.sin(d0)*5.85],[Math.cos(d1)*5.85,4.28,cz+Math.sin(d1)*5.85],
+        [Math.cos(d1)*5.85,4.58,cz+Math.sin(d1)*5.85],[Math.cos(d0)*5.85,4.58,cz+Math.sin(d0)*5.85], i%4===0?STEELDC[3]:RUSTC[0], [Math.cos(dm),0,Math.sin(dm)]);
+    }
+    walkRing(4.582, 4.34, 5.50, 24, false);
+    ringRail(4.56, 5.70, 24, false);
+    for(s=0;s<N2;s++){
+      var u0=T2*s/N2, u1=T2*(s+1)/N2, um=(u0+u1)*0.5, cu0=Math.cos(u0), su0=Math.sin(u0), cu1=Math.cos(u1), su1=Math.sin(u1);
+      var darkU=(Math.cos(um)<-0.05 && Math.sin(um)>-0.2) || s===6 || s===7 || s===12;
+      var colU=concretePatch(s+3, darkU), famU=isPatchMetal(s+3, darkU)?'rust':'adobe';
+      if(s===3){
+        /* Front-right recessed upper terrace doorway opening onto the 2nd-storey circular catwalk */
+        F.quad('plaster', [cu0*3.86,4.56,cz+su0*3.86],[cu1*3.86,4.56,cz+su1*3.86],[cu1*3.80,6.22,cz+su1*3.80],[cu0*3.80,6.22,cz+su0*3.80], WHITEC[2], [Math.cos(um),0,Math.sin(um)]);
+        F.quad('plaster', [cu0*4.26,4.56,cz+su0*4.26],[cu0*3.86,4.56,cz+su0*3.86],[cu0*3.80,6.22,cz+su0*3.80],[cu0*4.00,6.22,cz+su0*4.00], STONEC[1], [-Math.sin(u0),0,Math.cos(u0)]);
+        F.quad('plaster', [cu1*3.86,4.56,cz+su1*3.86],[cu1*4.26,4.56,cz+su1*4.26],[cu1*4.00,6.22,cz+su1*4.00],[cu1*3.80,6.22,cz+su1*3.80], STONEC[1], [Math.sin(u1),0,-Math.cos(u1)]);
+        F.quad(famU, [cu0*4.00,6.22,cz+su0*4.00],[cu1*4.00,6.22,cz+su1*4.00],[cu1*3.92,6.56,cz+su1*3.92],[cu0*3.92,6.56,cz+su0*3.92], colU, [Math.cos(um),0,Math.sin(um)]);
+      } else {
+        F.quad(famU, [cu0*4.28,4.57,cz+su0*4.28],[cu1*4.28,4.57,cz+su1*4.28],[cu1*4.14,5.20,cz+su1*4.14],[cu0*4.14,5.20,cz+su0*4.14], colU, [Math.cos(um),0.15,Math.sin(um)]);
+        F.quad('dark',  [cu0*3.96,5.21,cz+su0*3.96],[cu1*3.96,5.21,cz+su1*3.96],[cu1*3.86,5.89,cz+su1*3.86],[cu0*3.86,5.89,cz+su0*3.86], ROOMC, [Math.cos(um),0.15,Math.sin(um)]);
+        F.quad('glass', [cu0*4.11,5.22,cz+su0*4.11],[cu1*4.11,5.22,cz+su1*4.11],[cu1*4.01,5.88,cz+su1*4.01],[cu0*4.01,5.88,cz+su0*4.01], GLASSM, [Math.cos(um),0.15,Math.sin(um)]);
+        F.quad(famU, [cu0*4.02,5.90,cz+su0*4.02],[cu1*4.02,5.90,cz+su1*4.02],[cu1*3.92,6.56,cz+su1*3.92],[cu0*3.92,6.56,cz+su0*3.92], colU, [Math.cos(um),0.15,Math.sin(um)]);
+        F.rod(cu0*4.13,5.20,cz+su0*4.13, cu0*4.03,5.90,cz+su0*4.03, 0.036, STEELDC[3], 'rust');
+        F.rod(cu0*4.12,5.32,cz+su0*4.12, cu1*4.02,5.78,cz+su1*4.02, 0.014, STEELDC[2], 'rust');
+        F.rod(cu0*4.02,5.78,cz+su0*4.02, cu1*4.12,5.32,cz+su1*4.12, 0.014, STEELDC[2], 'rust');
+      }
+    }
+    /* Illuminated vertical-louvered clerestory grille band (y = 6.56..7.20 m) */
+    F.cyl(0,6.56,cz, 3.84,0.62, 0, PAL.glowWarm, 'glowmat');
+    for(i=0;i<52;i++){
+      var al=T2*i/52, lx=Math.cos(al)*3.93, lz=cz+Math.sin(al)*3.93;
+      F.box(lx,6.55,lz, 0.05,0.64,0.12, -al+PI*0.5, i%7===0?RUSTC[2]:STEELDC[3], 'rust');
+    }
+    [[0,4.2],[4.2,0],[0,-4.2],[-4.2,0]].forEach(function(lp){ F.lamp(lp[0],6.85,cz+lp[1], 0.9, 13); });
+
+    /* Tier 3: overhanging mottled rust/charcoal saucer dome with 20 exhaust vent slots, half-patched ribbed cupola & 3 whip masts */
+    F.cyl(0,7.18,cz, 4.30,0.18, 0, RUSTC[0], 'rust');
+    for(s=0;s<N2;s++){
+      var v0=T2*s/N2, v1=T2*(s+1)/N2, vm=(v0+v1)*0.5, cv0=Math.cos(v0), sv0=Math.sin(v0), cv1=Math.cos(v1), sv1=Math.sin(v1);
+      var skCol=(s>=3 && s<=9)?(s%2?STONEC[2]:mud(F,0)):(s%3===0?STEELDC[3]:RUSTC[1]);
+      F.quad(s>=3&&s<=9?'adobe':'rust', [cv0*4.26,7.36,cz+sv0*4.26],[cv1*4.26,7.36,cz+sv1*4.26],[cv1*3.96,7.90,cz+sv1*3.96],[cv0*3.96,7.90,cz+sv0*3.96], skCol, [Math.cos(vm),0.5,Math.sin(vm)]);
+      /* Recessed dark exhaust vent slot + rust divider ribs (y = 7.90..8.32 m) */
+      F.quad('dark', [cv0*3.80,7.94,cz+sv0*3.80],[cv1*3.80,7.94,cz+sv1*3.80],[cv1*3.48,8.28,cz+sv1*3.48],[cv0*3.48,8.28,cz+sv0*3.48], ROOMC, [Math.cos(vm),0.6,Math.sin(vm)]);
+      F.rod(cv0*3.97,7.90,cz+sv0*3.97, cv0*3.61,8.32,cz+sv0*3.61, 0.085, s%4===0?STEELDC[3]:RUSTC[0], 'rust');
+      F.rod(cv0*3.97,7.92,cz+sv0*3.97, cv1*3.97,7.92,cz+sv1*3.97, 0.055, RUSTC[2], 'rust');
+      F.rod(cv0*3.61,8.31,cz+sv0*3.61, cv1*3.61,8.31,cz+sv1*3.61, 0.055, RUSTC[0], 'rust');
+    }
+    var saucerR=[3.62,3.16,2.62,2.02], saucerY=[8.32,8.88,9.40,9.86];
+    for(r=0;r<3;r++) for(s=0;s<N2;s++){
+      var w0=T2*s/N2, w1=T2*(s+1)/N2, wm=(w0+w1)*0.5;
+      var sc=((r*5+s*3)%7<2)?STEELDC[3]:[RUSTC[0],RUSTC[1],RUSTC[2],RUSTC[3],RUSTC[4]][(r+s)%5];
+      var r0s=saucerR[r], r1s=saucerR[r+1], rm=(r0s+r1s)*0.5, y0s=saucerY[r], y1s=saucerY[r+1], ym=(y0s+y1s)*0.5;
+      ABYSS.grid(F, 'rust', [
+        [[Math.cos(w0)*r0s,y0s,cz+Math.sin(w0)*r0s],[Math.cos(w1)*r0s,y0s,cz+Math.sin(w1)*r0s]],
+        [[Math.cos(w0)*rm, ym, cz+Math.sin(w0)*rm], [Math.cos(w1)*rm, ym, cz+Math.sin(w1)*rm]],
+        [[Math.cos(w0)*r1s,y1s,cz+Math.sin(w0)*r1s],[Math.cos(w1)*r1s,y1s,cz+Math.sin(w1)*r1s]]
+      ], sc, { uv:[[[0,0],[0.5,0]],[[0,0.25],[0.5,0.25]],[[0,0.5],[0.5,0.5]]], hint:function(p){ return [p[0],0.85,p[2]-cz]; }, under:STEELDC[0] });
+    }
+    F.cyl(0,9.84,cz, 2.04,0.18, 0, RUSTC[2], 'rust');
+    /* Half-glazed, half-patched bronze-ribbed observation cupola (y = 10.00..11.88 m, R = 1.84 -> 0.34 m) */
+    for(r=0;r<5;r++){
+      var t0c=r/5, t1c=(r+1)/5, rcA=1.84*Math.cos(t0c*1.38), rcB=1.84*Math.cos(t1c*1.38), ycA=10.00+1.88*Math.sin(t0c*1.38), ycB=10.00+1.88*Math.sin(t1c*1.38);
+      for(s=0;s<NC;s++){
+        var k0=T2*s/NC, k1=T2*(s+1)/NC, km=(k0+k1)*0.5;
+        var patched=(s>=5 && s<=9) || (r===0 && s%3===0) || (r===3 && s===12);
+        F.quad(patched?'rust':'glass',
+          [Math.cos(k0)*rcA,ycA,cz+Math.sin(k0)*rcA],[Math.cos(k1)*rcA,ycA,cz+Math.sin(k1)*rcA],
+          [Math.cos(k1)*rcB,ycB,cz+Math.sin(k1)*rcB],[Math.cos(k0)*rcB,ycB,cz+Math.sin(k0)*rcB],
+          patched?(s%2?STEELDC[3]:RUSTC[2]):CUPG, [Math.cos(km),0.6,Math.sin(km)]);
+        F.rod(Math.cos(k0)*rcA*1.015,ycA,cz+Math.sin(k0)*rcA*1.015, Math.cos(k0)*rcB*1.015,ycB,cz+Math.sin(k0)*rcB*1.015, 0.032, RUSTC[1], 'rust');
+        F.rod(Math.cos(k0)*rcB*1.015,ycB,cz+Math.sin(k0)*rcB*1.015, Math.cos(k1)*rcB*1.015,ycB,cz+Math.sin(k1)*rcB*1.015, 0.026, RUSTC[1], 'rust');
+      }
+    }
+    F.cyl(0,11.82,cz, 0.44,0.16, 0, STEELDC[3], 'rust');
+    /* 3 vertical scrap-steel comms whip antenna masts (apex 16.55 m, rear-left collar 15.25 m, front-right saucer bracket 14.15 m) */
+    F.mcone('rust', 0,11.96,cz, 0.30,0.12,0.58, STEELDC[3], 10, {});
+    F.cyl(0,12.50,cz, 0.065,2.10, 0, STEELDC[3], 'rust'); F.cyl(0,14.55,cz, 0.038,2.00, 0, STEELDC[3], 'rust'); F.cyl(0,16.15,cz, 0.075,0.40, 0, STEELDC[3], 'rust');
+    F.cyl(-0.56,9.94,cz-1.72, 0.16,0.48, 0, STEELDC[3], 'rust'); F.cyl(-0.56,10.40,cz-1.72, 0.048,2.60, 0, STEELDC[3], 'rust'); F.cyl(-0.56,12.95,cz-1.72, 0.028,2.30, 0, STEELDC[3], 'rust'); F.cyl(-0.56,14.95,cz-1.72, 0.06,0.32, 0, STEELDC[3], 'rust');
+    F.box(0.58,8.42,cz+2.88, 0.40,0.68,0.46, 0, STEELDC[3], 'rust'); F.cyl(0.58,9.06,cz+2.88, 0.055,2.75, 0, STEELDC[3], 'rust'); F.cyl(0.58,11.78,cz+2.88, 0.032,2.38, 0, STEELDC[3], 'rust'); F.cyl(0.58,13.84,cz+2.88, 0.065,0.34, 0, STEELDC[3], 'rust');
+  });
   A('ysc_barracks','Rangers\' barracks',['military'],[0.2,0.7], 11,25,6.5,1, function(F){ vault(F, 0,0, 8.6,22,5.2, {nx:10, ribs:7, ribR:0.22, dw:2.2, dh:2.8}); F.box(0,3.7,10.95, 1.6,0.9,0.08, 0, PAL.paintYellow[0], 'rust'); F.cyl(2.2,3.4,-6, 0.18,3.0, 0, RUSTC[0], 'rust'); F.lamp(0,3.4,11.6, 0.8,11); });
   A('ysc_watch_tower','Hyperboloid watch tower',['military'],[0.2,1], 9,9,25,1, function(F){
     F.cyl(0,-0.4,0, 4.2,0.8, 0, mud(F), 'adobe'); hyper(F, 0,0.2,0, 3.7,2.7,17, 12, 1.75, 0.10, RUSTC[0]); F.cyl(0,17.1,0, 3.4,0.25, 0, STEELDC[0], 'rust'); F.cyl(0,17.3,0, 2.0,2.7, 0, plate(F,1,1), 'rust'); F.mcone('rust', 0,20.6,0, 3.6,0.3,1.5, RUSTC[2], 14, {});

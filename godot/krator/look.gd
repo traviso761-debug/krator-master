@@ -205,6 +205,11 @@ static func apply_settings(spec: Dictionary, st: Dictionary, locked: Array = [])
 	var sc := float(st.get("scale", 0.0))
 	if sc > 0.0 and not locked.has("scale"):
 		spec["scale"] = clampf(sc, 0.5, 1.0)
+	# the player chose the edges or the scale: a host's own way of drawing (xanadu/xa_look.gd's FSR 2) leaves both alone
+	if am in AA_MODES or sc > 0.0:
+		spec["player_view"] = true
+	else:
+		spec.erase("player_view")
 	var vs := _tri(st.get("vsync", "auto"))   # "auto" leaves the window's vsync as the project or the launcher set it
 	if vs >= 0 and not locked.has("vsync"):
 		spec["vsync"] = vs == 1

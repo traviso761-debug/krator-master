@@ -21,6 +21,12 @@ const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaLakeHarbour := preload("res://xanadu/xa_lake_harbour.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
+const XaUpperLakeSim := preload("res://xanadu/xa_upper_lake_sim.gd")
+const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+
+const FLOORS := ["SoloPlinths", "PlinthBody"]
+const SIM_ON_WORKER := ["nav", "lots", "gathering", "people_open", "depots", "containers_open", "containers", "keeps",
+	"people", "posts", "seats", "stocks", "accounts", "goods", "ledger", "clock", "supply", "warm"]
 
 const KEEP_BIN := 4.0       # xa_flora.gd TRAIL_BIN: the bins are its trail bins
 const LOT_PAD := 2.8        # metres kept clear round a lot's footprint (covers terrace decks + wall-hugging stone stairs)
@@ -45,10 +51,14 @@ var towns: Array = []                # {key, id, name, town, pin (scene), xf (Tr
 var cuts: Array = []                 # the cut records set on the region
 var keep_bins := {}                  # Vector2i (KEEP_BIN, scene frame) -> true
 var auto := DisplayServer.get_name() != "headless"
-var stats := {"towns": 0, "mounted": 0, "dropped": 0, "failed": 0, "build_ms": {}, "built": {}}
+var with_sim := not OS.get_cmdline_user_args().has("--no-lake-towns-sim") and not OS.get_cmdline_user_args().has("--no-upper-lake-sim")
+var with_crowd := DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--no-lake-towns-crowd")
+var stats := {"towns": 0, "mounted": 0, "dropped": 0, "failed": 0, "build_ms": {}, "built": {}, "sims": {}}
 
 var _city: KratorMultikitCity = null
 var _task := -1
+var _dress := -1
+var _sim_queue: Array = []
 var _warm_failed := false
 var _job: Dictionary = {}
 var _stage: Dictionary = {}          # the town being added over frames: {T, node, q: [[parent, child]], i, job, t0, frames, max_us}
@@ -176,6 +186,10 @@ func update(cam_global: Vector3) -> void:
 			(T["node"] as Node).queue_free()
 			T["node"] = null
 			stats["dropped"] += 1
+			_sim_awake(T, false)
+	if _dress >= 0 and KWorkers.pump(_dress):
+		KWorkers.join(_dress)
+		_dress = -1
 	if not _stage.is_empty():
 		var ST: Dictionary = _stage["T"]
 		if _centre_global(ST).distance_to(cam_global) > float(ST["drop_r"]):
@@ -185,6 +199,10 @@ func update(cam_global: Vector3) -> void:
 			_stage_step(STAGE_MS)
 			if not _stage.is_empty():
 				return
+	if _task < 0 and not _sim_queue.is_empty():
+		_run_sim_queue(1)
+		if not _sim_queue.is_empty():
+			return
 	if _task >= 0:
 		if not KWorkers.pump(_task):
 			return
@@ -219,30 +237,57 @@ func update(cam_global: Vector3) -> void:
 
 ## at once on the main thread (a shot's jump, a test): `key` the town's, else every town within its mount_r of `at` (global)
 func mount_now(key: String = "", at := Vector3.INF) -> int:
+	if _dress >= 0:
+		KWorkers.join(_dress)
+		_dress = -1
 	if _task >= 0:
 		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	if not _stage.is_empty():
 		_stage_step(-1.0)
+	_run_sim_queue(1 << 20)
 	var n := 0
 	for T_v: Variant in towns:
 		var T: Dictionary = T_v
-		if T["node"] != null or bool(T["failed"]):
+		if bool(T["failed"]):
 			continue
 		if key != "" and str(T["key"]) != key and str(T["id"]) != key:
 			continue
 		if key == "" and (at == Vector3.INF or _centre_global(T).distance_to(at) > float(T["mount_r"])):
 			continue
+		if T["node"] != null:
+			if with_sim:
+				if T.get("people") == null:
+					_start_sim(T, true)
+					_run_sim_queue(1 << 20)
+				else:
+					_sim_awake(T, true)
+			continue
 		_job = _new_job(T)
+		_job["sync"] = true
 		_build(_job)
 		_finish(true)
+		_run_sim_queue(1 << 20)
 		n += 1
 	return n
 
 
 func is_busy() -> bool:
-	return _task >= 0 or not _stage.is_empty()
+	return _task >= 0 or not _stage.is_empty() or _sim_queue.size() > 1
+
+
+func any_crowd_dressing() -> bool:
+	for T_v: Variant in towns:
+		var cr := (T_v as Dictionary).get("crowd") as Node3D
+		if cr == null or not is_instance_valid(cr) or not cr.is_inside_tree():
+			continue
+		var specs: Variant = cr.get("spawn_specs")
+		if specs is Array and int(cr.get("_spawn_cursor")) < (specs as Array).size():
+			return true
+		if int(cr.get("_wear_task")) >= 0:
+			return true
+	return false
 
 
 func node_of(key: String) -> Node3D:
@@ -322,6 +367,10 @@ func _warm(J: Dictionary) -> void:
 func _finish(whole := false) -> void:
 	if _job.is_empty():
 		return
+	if bool(_job.get("sim", false)):
+		stats["sim_worker_ms"] = Time.get_ticks_msec() - int(_job["t0"])
+		_job = {}
+		return
 	if _job.has("warm"):
 		if not bool(_job.get("ok", false)):
 			_warm_failed = true
@@ -341,6 +390,7 @@ func _finish(whole := false) -> void:
 		_stage_begin(T, _job)
 		_job = {}
 		return
+	var sync_sim := bool(_job.get("sync", false))
 	T["node"] = _job["node"]
 	var ta := Time.get_ticks_usec()
 	holder.add_child(T["node"] as Node)
@@ -351,6 +401,11 @@ func _finish(whole := false) -> void:
 	(stats["build_ms"] as Dictionary)[T["key"]] = Time.get_ticks_msec() - int(_job["t0"])
 	(stats["built"] as Dictionary)[T["key"]] = _job["stats"]
 	_job = {}
+	if with_sim:
+		if T.get("people") == null:
+			_start_sim(T, sync_sim)
+		else:
+			_sim_awake(T, true)
 
 
 ## the town's parts taken off its node into a queue (parent first), its queued shapes split into cell bodies; the bare node
@@ -412,6 +467,11 @@ func _stage_step(budget_ms: float) -> void:
 	(stats["stage"] as Dictionary)[T["key"]] = {"parts": q.size(), "frames": int(_stage["frames"]),
 		"max_ms": snappedf(int(_stage["max_us"]) / 1000.0, 0.1), "ms": (Time.get_ticks_usec() - int(_stage["t0"])) / 1000}
 	_stage = {}
+	if with_sim:
+		if T.get("people") == null:
+			_start_sim(T, false)
+		else:
+			_sim_awake(T, true)
 
 
 ## a town dropped before it was all in: the parts not yet added freed with it
@@ -424,3 +484,126 @@ func _stage_cancel() -> void:
 	(_stage["node"] as Node).queue_free()
 	(_stage["T"] as Dictionary).erase("staging")
 	_stage = {}
+
+
+func _start_sim(T: Dictionary, sync_now: bool = false) -> void:
+	var tkey := str(T["key"])
+	var ppl := Node3D.new()
+	ppl.name = ("LakeTownPeople_" + tkey).validate_node_name()
+	ppl.transform = T["xf"] as Transform3D
+	holder.add_child(ppl)
+	T["people"] = ppl
+	var h_fn := _height_fn(T)
+	var cr: Node3D = null
+	if with_crowd and KratorSimCrowdScript.has_character_pieces():
+		cr = KratorSimCrowdScript.new()
+		cr.name = ("LakeTownCrowd_" + tkey).validate_node_name()
+		cr.set("mode", "gihon")
+		cr.set("external_sim_driven", true)
+		cr.set("ground_fn", h_fn)
+		cr.set("cloth_hero_dist", 0.0)
+	var sm := XaUpperLakeSim.new()
+	sm.name = ("LakeTownSim_" + tkey).validate_node_name()
+	sm.set("site_key", tkey)
+	sm.set("trade_kind", tkey)
+	sm.set("budget_ms", XaUpperLakeSim.TICK_MS)
+	T["sim_new"] = sm
+	var day := 30.0
+	var hour := 9.5
+	var host := holder.get_parent()
+	while host != null and not ("sky" in host and host.get("sky") != null):
+		host = host.get_parent()
+	if host != null:
+		day = float((host.get("sky") as Object).get("day"))
+		hour = float((host.get("sky") as Object).get("hour"))
+		if host.has_method("open_nearest_town_trade") and sm.has_signal("trade_requested"):
+			var h_ref := host
+			var s_ref := sm
+			sm.connect("trade_requested", func(_pid: String) -> void: h_ref.call("open_nearest_town_trade", s_ref))
+	var a: Array = XaUpperLakeSim.adapt_lake_town_doc(T["town"] as Dictionary, h_fn, str(T.get("name", tkey)))
+	var on_worker: Array = []
+	for st: Array in sm.call("setup_steps", a[0], a[1], day, hour, cr):
+		if SIM_ON_WORKER.has(str(st[0])):
+			on_worker.append(st)
+			continue
+		if str(st[0]) == "caravans":
+			_sim_queue.append({"wait_dress": false, "fn": func() -> void: ppl.add_child(sm)})
+		_sim_queue.append({"wait_dress": false, "fn": sm.call.bind("run_step", st)})
+	_sim_queue.append({"wait_dress": true, "fn": func() -> void:
+		if cr != null:
+			ppl.add_child(cr)
+		T["crowd"] = cr
+		T["sim"] = sm
+		T["sim_new"] = null
+		T["asleep"] = false
+		_tell_floors(T)
+		(stats["sims"] as Dictionary)[tkey] = sm.call("city_report")})
+	if sync_now:
+		_sim_worker(sm, on_worker)
+		if cr != null:
+			KratorSimCrowdScript.prewarm(sm.call("pool_specs"))
+		_run_sim_queue(1 << 20)
+	else:
+		_job = {"sim": true, "t0": Time.get_ticks_msec()}
+		_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(sm, on_worker), false, "lake town people " + tkey), "lake town people " + tkey)
+		if cr != null:
+			_dress = KWorkers.track(WorkerThreadPool.add_task(KratorSimCrowdScript.prewarm.bind(sm.call("pool_specs")), false, "lake town clothes " + tkey), "lake town clothes " + tkey)
+
+
+func _sim_worker(sm: Node3D, steps: Array) -> void:
+	for st: Array in steps:
+		sm.call("run_step", st)
+
+
+func _run_sim_queue(n: int) -> void:
+	for _k in range(mini(n, _sim_queue.size())):
+		var item: Dictionary = _sim_queue[0]
+		if bool(item.get("wait_dress", false)) and _dress >= 0:
+			return
+		_sim_queue.pop_front()
+		var t := Time.get_ticks_usec()
+		(item["fn"] as Callable).call()
+		stats["sim_step_ms_max"] = maxf(float(stats.get("sim_step_ms_max", 0.0)), (Time.get_ticks_usec() - t) / 1000.0)
+
+
+func _tell_floors(T: Dictionary) -> void:
+	var sm: Node3D = T.get("sim")
+	var nd: Node3D = T.get("node")
+	if sm == null or nd == null or not is_instance_valid(sm) or not is_instance_valid(nd):
+		return
+	var out := {}
+	for b: Node in nd.find_children("*", "CollisionObject3D", true, false):
+		if not FLOORS.has(str(b.name)):
+			out[(b as CollisionObject3D).get_rid()] = true
+	var ppl: Node3D = T.get("people")
+	if ppl != null and is_instance_valid(ppl):
+		for b2: Node in ppl.find_children("*", "CollisionObject3D", true, false):
+			out[(b2 as CollisionObject3D).get_rid()] = true
+	sm.set("not_floor", out)
+
+
+func _sim_awake(T: Dictionary, on: bool) -> void:
+	var ppl: Node3D = T.get("people")
+	if ppl == null or not is_instance_valid(ppl):
+		return
+	T["asleep"] = not on
+	if on:
+		_tell_floors(T)
+	ppl.visible = on
+	ppl.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+func tick(dt: float, day: float, hour: float, cam_global: Vector3) -> void:
+	if _dress >= 0 and KWorkers.pump(_dress):
+		KWorkers.join(_dress)
+		_dress = -1
+	if _dress < 0 and _task < 0 and _stage.is_empty() and not _sim_queue.is_empty():
+		_run_sim_queue(1)
+	for T_v: Variant in towns:
+		var T: Dictionary = T_v
+		var nd: Node3D = T.get("node")
+		var sm: Node3D = T.get("sim")
+		var ppl: Node3D = T.get("people")
+		if nd == null or sm == null or ppl == null or not is_instance_valid(sm) or not ppl.visible:
+			continue
+		sm.call("tick_frame", dt, day, hour, ppl.global_transform.affine_inverse() * cam_global)

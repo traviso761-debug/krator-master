@@ -2191,17 +2191,15 @@ const SPOTS := {
 }
 
 
-func _configure_pool() -> void:
-	if crowd == null:
-		return
+static func pool_specs() -> Array[Dictionary]:
 	var specs: Array[Dictionary] = []
 	for k in range(int(BODIES.values().max())):      # (they are dressed one a frame: some of each rank come first)
 		for tier: String in BODIES.keys():
 			for body: String in (["mpfb_male", "mpfb_female"] if k < int(BODIES[tier]) else []):
-				_pool_groups[specs.size()] = "%s/%s" % [tier, body]
 				# (a woman's is not the colour of the man's beside her in the list)
 				var tunic: Array = TUNICS[(k + (3 if body == "mpfb_female" else 0)) % TUNICS.size()] if tier == "town" else []
 				specs.append({
+					"_group_key": "%s/%s" % [tier, body],
 					"id": "ErehwonCit_%02d" % specs.size(),
 					"people": "xanadu",
 					"tier": "town" if tier == "child" else tier,      # (a child's is not read, unless there are no children's clothes to be had)
@@ -2212,6 +2210,15 @@ func _configure_pool() -> void:
 					"dye2": {"ground": tunic[0], "accent": tunic[1], "slots": ["torso"]} if not tunic.is_empty() else null,
 					"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, -514, 0), 5.0)]},
 				})
+	return specs
+
+
+func _configure_pool() -> void:
+	if crowd == null:
+		return
+	var specs := pool_specs()
+	for i in range(specs.size()):
+		_pool_groups[i] = str(specs[i]["_group_key"])
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)

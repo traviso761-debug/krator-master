@@ -244,7 +244,8 @@ static func _drum(k: Kit, z: Node3D) -> void:
 	k.pop()
 	k.sol_box(-2.4, 0.0, DAP + 0.4, 2.4, 6.0, DAP + 1.0)
 	var d1 := Kit.facing_in(deg_to_rad(-60.0), 0.0, DAP + 0.74)
-	z.call("bronze", "Unrobe", d1, 2.0, 3.6, {"near": 2.8, "when": _only(z, d1), "key": "brz"})
+	z.call("tells", z.call("bronze", "Unrobe", d1, 2.0, 3.6, {"near": 2.8, "when": _only(z, d1), "key": "brz", "pulls": 1}), -1.0, "Look back at the door", "It has no handle on this side", "It does not open twice",
+		"It opened as I came up to it, and shut behind me. On this side there is nothing to take hold of. But the green line in the floor goes on round the corner, and the next door opens to anybody who follows it.")
 
 
 ## a half-round reed on a wall at z = zb: x its middle, r its radius
@@ -480,7 +481,8 @@ static func _unrobing(k: Kit, z: Node3D) -> void:
 	k.sol_cyl(Vector3.ZERO, 1.0, 0.9)
 	k.pop()
 	var d2 := Kit.facing_in(deg_to_rad(210.0), 0.0, UAP + 0.45, UC)
-	z.call("bronze", "Carve", d2, 1.8, 3.2, {"near": 2.4, "when": _only(z, d2), "key": "brz"})
+	z.call("tells", z.call("bronze", "Carve", d2, 1.8, 3.2, {"near": 2.4, "when": _only(z, d2), "key": "brz", "pulls": 1}), -1.0, "Look back at the door", "It has no handle on this side", "Nor does this one",
+		"The robes stay on that side, and I on this. The green line goes on round the corner, to where stone is being cut.")
 
 
 ## what is taken off: a robe that stands by itself, sleeves out, nothing in it, a crown hung where the head was
@@ -572,7 +574,8 @@ static func _carving(k: Kit, z: Node3D) -> void:
 	_chair(k)
 	_machine(k, z)
 	var d3 := Kit.facing_in(deg_to_rad(330.0), 0.0, CAP + 0.45, CC)
-	z.call("bronze", "Withdraw", d3, 1.6, 2.9, {"near": 2.2, "when": _only(z, d3), "key": "brz"})
+	z.call("tells", z.call("bronze", "Withdraw", d3, 1.6, 2.9, {"near": 2.2, "when": _only(z, d3), "key": "brz", "pulls": 1}), -1.0, "Look back at the door", "It has no handle on this side", "The third of them",
+		"Three doors, and each let me by and none lets me back. The green line has one room left to go to.")
 
 
 ## what he works with, a kind to a rail: below, the mallets, heads up, and what he measures with; then the chisels, a flat one and a toothed one by
@@ -729,12 +732,14 @@ static func _withdrawal(k: Kit, z: Node3D) -> void:
 	chamber(k, VC, Vector2(1, 0))
 	# its door: two leaves of the wall's own black, that run in a rail and meet on a hair of brass. There is no handle on this side
 	var xf := Kit.facing_in(0.0, 0.0, VAP + 0.20, VC)
-	z.call("door", "Chamber", xf, 1.42, 2.8, func(q: Kit) -> void:
+	var d: Dictionary = z.call("door", "Chamber", xf, 1.42, 2.8, func(q: Kit) -> void:
 		q.bx("obs", -0.735, 0.0, -0.04, -0.004, 2.80, 0.04, 0.004, "")
 		q.bx("brass", -0.010, 0.02, -0.043, -0.002, 2.78, 0.043, 0.0, ""), func(q: Kit) -> void:
 		q.bx("obs", 0.004, 0.0, -0.04, 0.735, 2.80, 0.04, 0.004, "")
 		q.bx("brass", 0.002, 0.02, -0.043, 0.010, 2.78, 0.043, 0.0, ""), {"near": 2.0, "speed": 0.6, "when": func() -> bool:
 		return ((z.transform * xf).affine_inverse() * ((z.get("host") as Node).call("eye_feet") as Vector3)).z < 0.55})
+	z.call("tells", d, 1.0, "Look at the door", "Two leaves, and no handle", "It has shut",
+		"Black, like the wall, with a hair of brass where the leaves meet. It has shut so well that a sheet of paper would not go in. There is one thing in this room, and it is as long as a person.")
 
 
 ## the room one lies down in, round `at`, its one door on the side `door`. It is the car of a lift: sn_z_quiet.gd draws the same room

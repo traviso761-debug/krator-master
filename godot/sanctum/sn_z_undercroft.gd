@@ -142,7 +142,7 @@ static func _forest(k: Kit) -> void:
 	for j in 8:
 		var hw := 2.05 + 0.615 * (j + 1)      # (the last step of one pier stops a hand short of the next one's: a joint, not two stones in one place)
 		p.prism("dark", Kit.cruci(hw, hw, 3, 0.4 - 0.03 * j), 12.2 + 1.5 * j, 12.2 + 1.5 * (j + 1), {"top": false, "bot": true})
-	p.sol_box(-2.4, -2.0, -2.4, 2.4, 6.0, 2.4)
+	p.sol_prism(Kit.cruci(2.4, 2.4, 3, 0.4), -2.0, 6.0)
 	for i in 6:
 		for x: float in [-38.5, -24.5, -10.5, 10.5, 24.5, 38.5]:
 			k.put("croft_pier", k.at(Vector3(x, 0, -7.0 - GRID * i)))
@@ -619,7 +619,7 @@ static func _stalk(k: Kit) -> void:
 		k.flat("anc", Plan.rect(-w, z1, w, z0), h, false)
 		for s: float in [-1.0, 1.0]:
 			k.wall("anc", Vector2(s * w, z0), Vector2(s * w, z1), 0.6, 0.0, h, [], {"at": Vector2(0, -110), "solid": false})      # (where the Throat's wall begins)
-			k.bx("ancd", minf(s * w, s * (w - 0.10)), 0.0, z1, maxf(s * w, s * (w - 0.10)), 0.30, z0, 0.0, "bns" + ("e" if s > 0.0 else "w"))      # (two centimetres behind the ribs' own face)
+			k.bx("ancd", minf(s * w, s * (w - 0.10)), 0.0, z1, maxf(s * w, s * (w - 0.10)), 0.30, z0, 0.0, ("bn" if j == 0 else "bns") + ("e" if s > 0.0 else "w"))      # (two centimetres behind the ribs' own face; the first has an end, seen from the corner of the way in)
 		if j == 0:
 			for s: float in [-1.0, 1.0]:
 				k.bx("g.warm", minf(s * 2.2, s * 2.12), 6.75, z1, maxf(s * 2.2, s * 2.12), 6.85, z0, 0.0, "ns" + ("e" if s > 0.0 else "w"))

@@ -353,6 +353,10 @@ func _build_hero_interiors(parent: Node3D, h_fn: Callable) -> Dictionary:
 	ibody.name = "LaitwalInteriorColliders"
 	interiors_root.add_child(ibody)
 
+	var fbody := StaticBody3D.new()
+	fbody.name = "LaitwalAssayFloor"
+	interiors_root.add_child(fbody)
+
 	var mats: Dictionary = XaPbrMaterials.get_palette().duplicate()
 	var hlp := XaPbrMaterials.get_helper()
 	if hlp != null:
@@ -372,6 +376,12 @@ func _build_hero_interiors(parent: Node3D, h_fn: Callable) -> Dictionary:
 		"soffit_mat": "ganch_plaster", "roof_mat": "celadon_roof", "trim_mat": "bronze_trim",
 		"dado_mat": "teal_tile", "carpet_mat": "azure_cloth",
 	}, mats)
+	var fcs := CollisionShape3D.new()
+	var fbs := BoxShape3D.new()
+	fbs.size = Vector3(20.6, 1.0, 14.6)
+	fcs.shape = fbs
+	fcs.position = Vector3(hall_x, hall_y - 0.5, hall_z)
+	fbody.add_child(fcs)
 
 	var stations_placed := 0
 	for st_def: Array in [
@@ -413,6 +423,7 @@ func _build_hero_interiors(parent: Node3D, h_fn: Callable) -> Dictionary:
 		glbs_placed += 1
 
 	var prop_recs := [
+		{"key": "xanadu_court_council_table", "x": hall_x - 3.2, "y": hall_y + 0.03, "z": hall_z - 1.4, "ry": 0.0},
 		{"key": "xanadu_court_council_table", "x": hall_x + 3.2, "y": hall_y + 0.03, "z": hall_z - 1.4, "ry": 0.0},
 		{"key": "xanadu_trade_display", "x": hall_x + 6.4, "y": hall_y + 0.03, "z": hall_z + 2.0, "ry": -1.57},
 		{"key": "xanadu_trade_bin", "x": hall_x - 6.8, "y": hall_y + 0.03, "z": hall_z + 2.4, "ry": 0.0},

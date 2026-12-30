@@ -34,6 +34,13 @@ const ORBIT_AURAS := {
 	"eclipse_head_corona":   [30, false, 3, 0.58, -0.025, [], false, {}],
 }
 
+## THE NIGHTMARE URCHIN'S HEAD is a real one (krator/creature/nightmare_urchin.gd: some six hundred thorns, sockets with a depth, a mouth that opens when it
+## speaks) in the place of the flat starburst and of the orb that was drawn into it. Off (the old one is back at the next dressing):
+## `KCharExtraplanar.real_urchin = false`, or the switch `urchin_head` (KFxSwitch; --fx-off=urchin_head)
+static var real_urchin := true
+const URCHIN := "res://krator/creature/nightmare_urchin.gd"
+const URCHIN_AT := Vector3(0.0, 0.098, 0.010)      # the orb's middle from the head's joint (extraplanar_wave4.py, `hc`)
+
 static var _sh_depth: Shader = null
 static var _sh_unlit_mix: Shader = null
 static var _sh_unlit_add: Shader = null
@@ -463,6 +470,58 @@ static func _build_aura(root_node: Node3D, spec: Dictionary, skeleton: Skeleton3
 	return {"kind": kind, "holder": holder, "bone_idx": b_idx, "offset": off, "ground": ground_mi}
 
 
+static func _build_urchin_head(root_node: Node3D, spec: Dictionary, fig: KCharFigure, mi: MeshInstance3D, kinetics: Array) -> Dictionary:
+	var holder := Node3D.new(); holder.name = "UrchinHead"; root_node.add_child(holder)
+	var gd: GDScript = load(URCHIN); var how: Dictionary = (gd.get_script_constant_map()["HEAD"] as Dictionary).duplicate(true)
+	how.merge({"auto": false, "layers": mi.layers}, true)
+	if fig.crowd_lite:
+		how.merge({"spines": [48, 96, 150], "hair": 12, "detail": 0.34}, true)
+	var u: Node3D = gd.call("make", how); u.position = URCHIN_AT; holder.add_child(u)
+	(u.get("pace") as Dictionary).merge({"gape": 10.0, "lid": 4.0, "lean": 0.8, "quake": 6.0}, true)
+	for n: Node in u.find_children("*", "GeometryInstance3D", true, false):      # (its thorns throw the shadow. The rest lies in it)
+		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if fig._shadow_casting and String(n.name) in ["Ball", "Long", "Middle"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# what it takes the place of is not hidden but on no layer: whether it is visible says whether it is worn
+	for kn in kinetics:
+		if (kn as Dictionary)["src_mi"] == mi:
+			kn["hid"] = true
+	var was := mi.layers; mi.layers = 0
+	var b_idx := maxi(0, fig.skeleton.find_bone(_s(spec.get("bone"), "Head")))
+	return {"kind": "urchin_head", "holder": holder, "bone_idx": b_idx, "offset": Vector3.ZERO, "ground": null, "urchin": u, "was": was,
+		"turned": fig.skeleton.get_bone_global_rest(b_idx).basis.orthonormalized().inverse()}
+
+
+## the person's own mouth, its lining and its teeth (KCharFigure, _mouth_bag): the old orb was shut, but this one opens, and they were seen in it
+static func _own_mouth(fig: KCharFigure, seen: bool) -> void:
+	var m := fig.skeleton.get_node_or_null("MouthBag") as Node3D
+	if m != null:
+		m.visible = seen
+
+
+static func _step_urchin_head(fig: KCharFigure, au: Dictionary, dt: float, pwr: float) -> void:
+	var h: Node3D = au["holder"]; var u: Node3D = au["urchin"]
+	var mi: MeshInstance3D = au["src_mi"] if is_instance_valid(au["src_mi"]) else null
+	h.visible = mi != null and mi.visible
+	_own_mouth(fig, not h.visible or fig.debug_mode != 0)
+	if not h.visible or fig.debug_mode != 0:
+		return
+	if mi.layers != 0:      # (somebody has moved the whole figure to other layers)
+		au["was"] = mi.layers; u.call("set_layers", mi.layers); mi.layers = 0
+	var g := fig._gp(int(au["bone_idx"])); h.transform = Transform3D(g.basis.orthonormalized() * (au["turned"] as Basis), g.origin)
+	var talk: float = clampf(fig.talk_open, 0.0, 1.0)
+	(u.get("want") as Dictionary).merge({"lid": 0.85, "grin": 0.75, "gape": maxf(clampf(pwr, 0.0, 1.0) * 0.8, talk), "spread": 1.0, "quake": 1.0 + 2.5 * pwr, "glow": 1.0 + 0.4 * pwr}, true)
+	# it looks at whoever looks at it, as far round as its own head goes
+	var cam := fig.get_viewport().get_camera_3d() if fig.is_inside_tree() else null
+	var there := false
+	if cam != null:
+		var p := u.global_transform.affine_inverse() * cam.global_position
+		there = p.length() < 9.0 and absf(atan2(p.x, p.z)) < 1.7
+		if there:
+			u.call("attend", cam.global_position, clampf(1.0 - p.length() / 4.0, 0.0, 0.8), true)
+	if not there:
+		u.call("alone")
+	u.call("step", dt)
+
+
 static func _build_chrono_trail(fig: KCharFigure, root_node: Node3D, want: Dictionary, mats_out: Array) -> Dictionary:
 	_ensure_shaders()
 	var holder := Node3D.new(); root_node.add_child(holder)
@@ -513,7 +572,14 @@ static func _free_nd(nd: Variant) -> void:
 static func clear(fig: KCharFigure) -> void:
 	if fig._kx.is_empty():
 		return
-	var st: Dictionary = fig._kx; _free_nd(st.get("root"))
+	var st: Dictionary = fig._kx
+	for au_v in st.get("auras", []):
+		var au: Dictionary = au_v
+		if au.has("was") and is_instance_valid(au["src_mi"]) and (au["src_mi"] as MeshInstance3D).layers == 0:
+			(au["src_mi"] as MeshInstance3D).layers = int(au["was"])
+		if au.has("urchin"):
+			_own_mouth(fig, true)
+	_free_nd(st.get("root"))
 	for att_v in st.get("atts", {}).values():
 		_free_nd(att_v)
 	fig._kx = {}
@@ -521,6 +587,11 @@ static func clear(fig: KCharFigure) -> void:
 static func set_debug_mode(fig: KCharFigure, mode: int) -> void:
 	if not fig._kx.is_empty() and fig._kx.get("root") != null and is_instance_valid(fig._kx["root"]):
 		(fig._kx["root"] as Node3D).visible = (mode == 0)
+		for au_v in fig._kx.get("auras", []):
+			var au: Dictionary = au_v
+			if au.has("was") and is_instance_valid(au["src_mi"]):
+				(au["src_mi"] as MeshInstance3D).layers = int(au["was"]) if mode != 0 else 0
+				_own_mouth(fig, mode != 0)
 
 
 static func sync(fig: KCharFigure, want: Dictionary, w: PackedFloat64Array) -> void:
@@ -595,7 +666,11 @@ static func sync(fig: KCharFigure, want: Dictionary, w: PackedFloat64Array) -> v
 				continue
 			if ak == "vox_shimmer":
 				has_phase_fade = true
-			var entry := _build_chrono_trail(fig, root_node, want, mats) if ak == "chrono_trail" else _build_aura(root_node, as_d, fig.skeleton, mats)
+			var entry: Dictionary
+			if ak == "spiky_dark_array" and _s(it.get("id")).ends_with("_urchin_head") and real_urchin and KFxSwitch.on("urchin_head"):
+				entry = _build_urchin_head(root_node, as_d, fig, mi, kinetics)
+			else:
+				entry = _build_chrono_trail(fig, root_node, want, mats) if ak == "chrono_trail" else _build_aura(root_node, as_d, fig.skeleton, mats)
 			entry["src_mi"] = mi
 			if ak == "chrono_trail":
 				chrono_trails.append(entry)
@@ -713,7 +788,7 @@ static func update(fig: KCharFigure, dt: float) -> void:
 	var pwr_spd := 1.0 + 1.15 * pwr
 	for kn_v in st["kinetics"]:
 		var kn: Dictionary = kn_v; var src_mi: MeshInstance3D = kn["src_mi"]
-		var on := is_instance_valid(src_mi) and src_mi.visible
+		var on := is_instance_valid(src_mi) and src_mi.visible and not kn.has("hid")
 		var pivot: Node3D = kn["pivot"]; var k_mi: MeshInstance3D = kn["mesh_inst"]; pivot.visible = on
 		if not on:
 			continue
@@ -738,7 +813,11 @@ static func update(fig: KCharFigure, dt: float) -> void:
 		if on_e:
 			holder_e.position = fig._gp(int(em["bone_idx"])).origin + (em["offset"] as Vector3)
 	for au_v in st["auras"]:
-		var au: Dictionary = au_v; var on_a := is_instance_valid(au["src_mi"]) and (au["src_mi"] as MeshInstance3D).visible
+		var au: Dictionary = au_v
+		if au.has("urchin"):
+			_step_urchin_head(fig, au, step_dt, pwr)
+			continue
+		var on_a := is_instance_valid(au["src_mi"]) and (au["src_mi"] as MeshInstance3D).visible
 		var holder_a: Node3D = au["holder"]; holder_a.visible = on_a
 		if on_a:
 			var off_a: Vector3 = au["offset"]; holder_a.position = fig._gp(int(au["bone_idx"])).origin + off_a
