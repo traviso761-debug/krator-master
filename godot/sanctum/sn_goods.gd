@@ -747,7 +747,7 @@ static func show_in(u: Dictionary, z: Node3D) -> void:
 	for st: Variant in (u["inv"].body as Array):
 		if st == null:
 			continue
-		for j in mini(int(st["n"]), 4):
+		for j in mini(int(st["n"]), int(u.get("show", 4))):      # (of a heap, so many are seen)
 			seq += 1
 			var m := KItemThumbs.model(str(st["id"]))
 			if m == null:

@@ -315,6 +315,14 @@ const CURATED := {
 		"data_dir": "res://data/erewhon",
 		"blurb": "South-shore caldera capital on Lake Erehwon (-520 m, Edit-7 px 841.0,1507.9): Harbour Quays, walled Citadel Peacock Throne Hall, Pleasure Dome Bay Islet, Caves of Ice, pack-glyptodont caravans, and lake vessels.",
 	},
+	"native:citadel": {
+		"name": "The Citadel of Erehwon — The Sultan's House",
+		"section": "world",
+		"source": "settlements/xanadu",
+		"tag": "Godot Native · Interior",
+		"scene": "res://citadel.tscn",
+		"blurb": "The house above Erehwon, walked from its gate: the Court of the Thousand and its queue, the Hall of the Decree under one painted day, the black and white Pleasure Dome, the baths, the Grand Vizier's palace, the ministries, the gardens and the ways under them, and the 227 people who live their week in it.",
+	},
 	"native:xanadu-lake-town": {
 		"name": "Xanadu Lake Towns & Grēt-Āil",
 		"section": "world",
