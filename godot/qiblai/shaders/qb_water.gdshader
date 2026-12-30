@@ -1,17 +1,17 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
-// QIBLAI ARCHITECTURAL WATER: lotus pools, ablution basins, turquoise rills, reflecting courts.
-// Opaque with refracted tiled bed, animated ripples, sun caustics, and crisp mirror reflections at night.
+// QIBLAI ARCHITECTURAL WATER: lotus pools, ablution basins, turquoise rills, cobalt reflecting courts.
+// Rich layered translucent depth, gentle organic ripples, subtle caustics, and quiet nocturnal sky/lantern reflections.
 uniform sampler2D bed : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform vec2 bed_tile = vec2(1.4, 1.4);
-uniform vec3 bed_tint = vec3(0.18, 0.62, 0.60);
-uniform vec3 body_col = vec3(0.015, 0.075, 0.085);
-uniform float clarity = 0.58;
+uniform vec2 bed_tile = vec2(1.6, 1.6);
+uniform vec3 bed_tint = vec3(0.16, 0.56, 0.54);
+uniform vec3 body_col = vec3(0.012, 0.068, 0.078);
+uniform float clarity = 0.52;
 uniform vec2 flow = vec2(0.0, 0.0);
-uniform float ripple = 0.045;
-uniform float scale = 1.9;
-uniform float caustic_k = 0.55;
-uniform float rough_val = 0.04;
+uniform float ripple = 0.036;
+uniform float scale = 1.75;
+uniform float caustic_k = 0.42;
+uniform float rough_val = 0.055;
 uniform float night_mix = 0.0;
 varying vec3 wp;
 
@@ -39,9 +39,9 @@ float gn(vec2 p) {
 
 float wave_h(vec2 p) {
 	vec2 q = p * scale - flow * TIME * scale;
-	float h = gn(q + vec2(TIME * 0.18, -TIME * 0.14));
-	h += 0.45 * gn(q * 2.25 + vec2(-TIME * 0.28, TIME * 0.22) + 5.1);
-	h += 0.18 * gn(q * 5.4 + vec2(TIME * 0.44, TIME * 0.36) + 11.7);
+	float h = gn(q + vec2(TIME * 0.16, -TIME * 0.12));
+	h += 0.42 * gn(q * 2.3 + vec2(-TIME * 0.24, TIME * 0.20) + 5.1);
+	h += 0.16 * gn(q * 5.2 + vec2(TIME * 0.38, TIME * 0.32) + 11.7);
 	return h;
 }
 
@@ -56,15 +56,19 @@ void fragment() {
 	NORMAL_MAP = vec3(clamp(0.5 - g * ripple * dist_fade, 0.0, 1.0), 1.0);
 	NORMAL_MAP_DEPTH = 1.0;
 
+	// Subtle organic depth mottle across pool bed (avoids flat uniform wallpaper tile!)
+	float depth_mottle = 0.78 + 0.30 * gn(wp.xz * 0.14);
 	vec2 buv = (p + g * ripple * 0.65) / bed_tile;
-	vec3 under = texture(bed, buv).rgb * bed_tint;
-	float cnet = pow(clamp(0.5 + 0.5 * sin((p.x * 5.2 + g.x * 2.4 + TIME * 0.9)) * cos((p.y * 5.4 + g.y * 2.4 - TIME * 0.8)), 0.0, 1.0), 3.0);
-	under *= 0.72 + caustic_k * (1.0 - 0.65 * night_mix) * cnet * 1.15;
+	vec3 under = texture(bed, buv).rgb * bed_tint * depth_mottle;
+	float cnet = pow(clamp(0.5 + 0.5 * sin((p.x * 4.8 + g.x * 2.2 + TIME * 0.8)) * cos((p.y * 5.0 + g.y * 2.2 - TIME * 0.7)), 0.0, 1.0), 3.2);
+	under *= 0.74 + caustic_k * (1.0 - 0.72 * night_mix) * cnet * 1.15;
 
 	float ndv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	float fres = pow(1.0 - ndv, 3.2);
-	ALBEDO = mix(mix(body_col, under, clarity * (1.0 - 0.45 * fres)), body_col * 0.6, fres * 0.65);
+	float fres = pow(1.0 - ndv, 3.0);
+	vec3 deep = body_col * mix(1.0, 0.48, night_mix);
+	float cl = clarity * mix(1.0, 0.42, night_mix);
+	ALBEDO = mix(mix(deep, under, cl * (1.0 - 0.50 * fres)), deep * 0.55, fres * 0.70);
 	ROUGHNESS = rough_val;
-	SPECULAR = 0.85;
-	METALLIC = 0.06;
+	SPECULAR = 0.78;
+	METALLIC = 0.04;
 }

@@ -1,5 +1,6 @@
 extends Node
-## Embodied Qiblai Prismarchy Kora Pilgrimage & Oilfield Sim (`godot/qiblai/qb_sim.gd`).
+## Embodied Qiblai Prismarchy Kora Pilgrimage, Avenues, Monasteries & Oilfield Sim (`godot/qiblai/qb_sim.gd`).
+## Populates Qiblai's Sacred Precinct & Gate Markets with ~110 living monks, pilgrims, healers, guards & citizens!
 
 var money := {"decree_treasury": 9500.0, "monasteries": 3200.0, "oil_guild": 2400.0, "pilgrim_waqf": 1800.0}
 var initial_sum := 0.0
@@ -11,10 +12,6 @@ var crowd: KratorSimCrowd = null
 var _acc := 0.0
 var _kora_cits: Array = []
 
-## the town's systemic venues as sim places (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3; core/region/MERCENARIES-SCOPE.md
-## 3 no. 6; core/region/MONASTERY-NETWORK-SCOPE.md HM-03): the builder (qiblai/qb_city.gd) tags each venue's lot with its
-## "venue" id; setup() makes each a place at its lot, its staff (the tiers) working at its door. role: the archetype's (a
-## transshipment yard keeps a store: the oil barrels staged there for the tank-wagons)
 const VENUE_PLACES := {
 	"transshipment_caravanserai": {"name": "Catch Tank-Wagon & Camel Transshipment Caravanserai", "kind": "transshipment_yard",
 		"role": "warehouse", "store": "oil_barrels", "tiers": ["caravaneer", "town"]},
@@ -33,25 +30,118 @@ func setup(host: Node3D, base_y: float) -> void:
 	for v: Variant in money.values():
 		initial_sum += float(v)
 	_kora_cits.clear()
+	var y_pr := base_y - 2.20   # Y_PRECINCT = -1898.40
 	var tiers := ["monk_red", "monk_gold", "monk_teal", "monk_violet", "priest", "town"]
+
+	# 1. Kora Square Circumambulation Pilgrims & Monks (32 walkers along Kora ring & Temple approach!)
 	for i in range(32):
 		var a := float(i) * TAU / 32.0
-		var r := 50.5 + float(i % 3) * 2.1   # dedicated inlaid Kora circumambulation ring (clear of stairs, basins & arcades)
+		var r := 49.5 + float(i % 4) * 2.2
 		var p0 := Vector3(sin(a) * r, base_y + 0.1, cos(a) * r)
-		var a_next := a + 0.55   # clockwise Kora circuit!
+		var a_next := a + 0.52
 		var p1 := Vector3(sin(a_next) * r, base_y + 0.1, cos(a_next) * r)
-		_kora_cits.append({
-			"tier": tiers[i % tiers.size()],
-			"home": p0,
-			"work": p1,
-		})
+		_kora_cits.append({"tier": tiers[i % tiers.size()], "home": p0, "work": p1})
+
+	# 2. Hero Sightline Monks, Pilgrims & Healers (clearly visible walking the Temple approach, Kora Hero Wheels, South Avenue, Saffron Gate & White Lily Court!)
+	var hero_walkers := [
+		# Rainbow Temple South Approach & Kora Square (visible in shots 03, 04, 08, 09!)
+		[Vector3(3.5, base_y + 0.1, 42.0),  Vector3(-3.5, base_y + 0.1, 36.5), "monk_red"],
+		[Vector3(-4.2, base_y + 0.1, 45.5), Vector3(2.8, base_y + 0.1, 39.0),  "monk_gold"],
+		[Vector3(9.5, base_y + 0.1, 46.0),  Vector3(16.0, base_y + 0.1, 49.0), "priest"],
+		[Vector3(-9.5, base_y + 0.1, 59.5), Vector3(-2.0, base_y + 0.1, 61.5), "monk_teal"],
+		[Vector3(-15.5, base_y + 0.1, 60.5),Vector3(-7.0, base_y + 0.1, 62.5), "monk_gold"],
+		[Vector3(6.0, base_y + 0.1, 62.0),  Vector3(18.0, base_y + 0.1, 62.5), "monk_violet"],
+		# South Cardinal Avenue under Parabolic Arch (visible in shots 10, 11!)
+		[Vector3(-2.2, y_pr + 0.1, 198.0),  Vector3(-2.2, y_pr + 0.1, 178.0),  "monk_teal"],
+		[Vector3(2.4, y_pr + 0.1, 192.0),   Vector3(2.4, y_pr + 0.1, 170.0),   "monk_gold"],
+		[Vector3(-3.8, y_pr + 0.1, 184.0),  Vector3(-1.2, y_pr + 0.1, 162.0),  "town"],
+		[Vector3(1.6, y_pr + 0.1, 172.0),   Vector3(1.6, y_pr + 0.1, 152.0),   "priest"],
+		# Saffron Parabolic Gate Approach (visible in shots 18, 19!)
+		[Vector3(92.0, y_pr + 0.1, -92.0),  Vector3(99.0, y_pr + 0.1, -99.0),  "monk_gold"],
+		[Vector3(96.5, y_pr + 0.1, -94.0),  Vector3(103.0, y_pr + 0.1, -101.0),"monk_red"],
+		# White Lily Hospital Physic Garden Courtyard (visible in shots 20, 30!)
+		[Vector3(-114.0, y_pr + 1.0, -114.0), Vector3(-118.0, y_pr + 1.0, -121.0), "priest"],
+		[Vector3(-119.0, y_pr + 1.0, -113.0), Vector3(-113.0, y_pr + 1.0, -119.0), "town"],
+	]
+	for hw: Array in hero_walkers:
+		_kora_cits.append({"tier": str(hw[2]), "home": hw[0], "work": hw[1]})
+	for wi in range(8):
+		var side := float(wi % 4) * PI * 0.5
+		var b := Basis(Vector3.UP, side)
+		var sx := -1.0 if wi < 4 else 1.0
+		var p0 := b * Vector3(sx * 16.5, base_y + 0.1, 61.5)
+		var p1 := b * Vector3(sx * 32.0, base_y + 0.1, 63.5)
+		_kora_cits.append({"tier": tiers[wi % 4], "home": p0, "work": p1})
+
+	# 3. All 4 Cardinal Processional Avenues (24 monks, pilgrims & merchants walking toward the Rainbow Temple!)
+	var ave_tiers := ["monk_teal", "monk_gold", "monk_red", "monk_violet"]
+	for side_i in range(4):
+		var b := Basis(Vector3.UP, float(side_i) * PI * 0.5)
+		for k_i in range(6):
+			var lane_x := (-3.6 + float(k_i % 3) * 3.6) + (0.6 if k_i >= 3 else -0.6)
+			var z0 := 102.0 + float(k_i) * 18.0
+			var z1 := z0 + (18.0 if k_i % 2 == 0 else -16.0)
+			var p0 := b * Vector3(lane_x, y_pr + 0.1, z0)
+			var p1 := b * Vector3(lane_x, y_pr + 0.1, z1)
+			_kora_cits.append({"tier": ave_tiers[side_i] if k_i % 2 == 0 else "town", "home": p0, "work": p1})
+
+	# 4. All 8 Monastery Courtyards & Thresholds (24 Order-matched monks, healers & scholars!)
+	var mon_spots := [
+		# Saffron History Monks Gate (+116, -116): golden-saffron historians walking the approach & courtyard!
+		[Vector3(98.0, y_pr + 0.1, -98.0), Vector3(106.0, y_pr + 0.1, -106.0), "monk_gold"],
+		[Vector3(114.0, y_pr + 1.0, -112.0), Vector3(120.0, y_pr + 1.0, -118.0), "monk_gold"],
+		[Vector3(104.0, y_pr + 0.1, -100.0), Vector3(92.0, y_pr + 0.1, -90.0), "priest"],
+		# White Lily Hospital (-116, -116): healers & patients walking the Physic Garden courtyard!
+		[Vector3(-112.0, y_pr + 1.0, -112.0), Vector3(-120.0, y_pr + 1.0, -114.0), "priest"],
+		[Vector3(-118.0, y_pr + 1.0, -120.0), Vector3(-112.0, y_pr + 1.0, -122.0), "priest"],
+		[Vector3(-106.0, y_pr + 0.1, -106.0), Vector3(-96.0, y_pr + 0.1, -96.0), "town"],
+		# Green Viridian Tea (+116, +116): tea monks tending terraces!
+		[Vector3(112.0, y_pr + 1.0, 114.0), Vector3(120.0, y_pr + 1.0, 120.0), "monk_teal"],
+		[Vector3(118.0, y_pr + 1.0, 110.0), Vector3(110.0, y_pr + 1.0, 118.0), "monk_teal"],
+		# Blue Azure Dream (-116, +116): dreamers walking beside cobalt reflecting pool!
+		[Vector3(-112.0, y_pr + 1.0, 112.0), Vector3(-120.0, y_pr + 1.0, 118.0), "monk_teal"],
+		[Vector3(-118.0, y_pr + 1.0, 110.0), Vector3(-110.0, y_pr + 1.0, 118.0), "priest"],
+		# Turquoise South (0, +144): monks walking courtyard & bridge!
+		[Vector3(-16.0, y_pr + 1.0, 134.0), Vector3(-22.0, y_pr + 1.0, 148.0), "monk_teal"],
+		[Vector3(16.0, y_pr + 1.0, 134.0), Vector3(22.0, y_pr + 1.0, 148.0), "monk_teal"],
+		# Gold East (+144, 0): monks turning the great prayer wheel!
+		[Vector3(134.0, y_pr + 1.0, 16.0), Vector3(148.0, y_pr + 1.0, 22.0), "monk_gold"],
+		[Vector3(134.0, y_pr + 1.0, -16.0), Vector3(148.0, y_pr + 1.0, -22.0), "monk_gold"],
+		# Crimson North (0, -144): vigil monks!
+		[Vector3(16.0, y_pr + 1.0, -134.0), Vector3(22.0, y_pr + 1.0, -148.0), "monk_red"],
+		[Vector3(-16.0, y_pr + 1.0, -134.0), Vector3(-22.0, y_pr + 1.0, -148.0), "monk_red"],
+		# Violet West (-144, 0): martial brothers drilling in West court!
+		[Vector3(-136.0, y_pr + 1.0, -18.0), Vector3(-148.0, y_pr + 1.0, -12.0), "monk_violet"],
+		[Vector3(-136.0, y_pr + 1.0, 18.0), Vector3(-148.0, y_pr + 1.0, 12.0), "monk_violet"],
+	]
+	for ms: Array in mon_spots:
+		_kora_cits.append({"tier": str(ms[2]), "home": ms[0], "work": ms[1]})
+
+	# 5. All 4 Corner Meditation Gardens (8 quiet contemplative walkers!)
+	var garden_walkers := [
+		[Vector3(162.0, y_pr + 0.1, -158.0), Vector3(178.0, y_pr + 0.1, -158.0), "monk_red"],
+		[Vector3(176.0, y_pr + 0.1, 154.0),  Vector3(176.0, y_pr + 0.6, 172.0),  "monk_gold"],
+		[Vector3(-176.0, y_pr + 0.1, 165.0), Vector3(-165.0, y_pr + 0.1, 176.0), "monk_violet"],
+		[Vector3(-168.0, y_pr + 0.1, -168.0), Vector3(-176.0, y_pr + 0.1, -166.0), "monk_violet"],
+		[Vector3(-172.0, y_pr + 0.1, 186.0), Vector3(-186.0, y_pr + 0.1, 176.0), "monk_teal"],
+		[Vector3(154.0, y_pr + 0.1, 176.0),  Vector3(170.0, y_pr + 0.6, 176.0),  "monk_teal"],
+	]
+	for gw: Array in garden_walkers:
+		_kora_cits.append({"tier": str(gw[2]), "home": gw[0], "work": gw[1]})
+
+	# 6. Outer Lay Ring Avenues & Gate Markets (12 bustling lay townsfolk & merchants!)
+	for side_i in range(4):
+		var b := Basis(Vector3.UP, float(side_i) * PI * 0.5)
+		for mi in range(3):
+			var p0 := b * Vector3(-4.0 + float(mi) * 4.0, -1899.9, 244.0 + float(mi) * 32.0)
+			var p1 := b * Vector3(-4.0 + float(mi) * 4.0, -1899.9, 266.0 + float(mi) * 30.0)
+			_kora_cits.append({"tier": "town" if mi != 1 else "caravaneer", "home": p0, "work": p1})
+
 	var city: Variant = host.get("city")
 	_register_places(city.get("placed_lots") as Array if city is RefCounted else [], base_y)
 	crowd = host.call("spawn_xanadu_crowd", _kora_cits, "QB")
 
 
-## one place per venue lot (VENUE_PLACES), its door 3 m before the lot's front (+z turned by the lot's ry); its staff walk
-## from the square 10 m out to the door
 func _register_places(lots: Array, base_y: float) -> void:
 	places.clear()
 	for L_v: Variant in lots:
@@ -73,7 +163,6 @@ func _register_places(lots: Array, base_y: float) -> void:
 				"work": Vector3(door.x, base_y + 1.5, door.z)})
 
 
-## the place of a venue id ({} if the town has none)
 func place(vid: String) -> Dictionary:
 	for P_v: Variant in places:
 		if str((P_v as Dictionary)["id"]) == vid:
@@ -81,7 +170,6 @@ func place(vid: String) -> Dictionary:
 	return {}
 
 
-## the place standing on a lot ({} for a lot that is not a venue)
 func place_for_lot(lot_id: String) -> Dictionary:
 	for P_v: Variant in places:
 		if str((P_v as Dictionary)["lot_id"]) == lot_id:
@@ -98,8 +186,7 @@ func step_sim(dt: float) -> void:
 		oil_barrels += 3.5
 		var yard := place("transshipment_caravanserai")
 		if yard.has("store"):
-			(yard["store"] as Dictionary)["oil_barrels"] = oil_barrels   # staged at the yard for the Catch tank-wagons
-		# Balanced double-entry transfers: oil_guild pays tithe + lamp_oil to treasury/monasteries/waqf
+			(yard["store"] as Dictionary)["oil_barrels"] = oil_barrels
 		var tithe := 22.0
 		var alms := 14.0
 		var lamp_oil := 8.0

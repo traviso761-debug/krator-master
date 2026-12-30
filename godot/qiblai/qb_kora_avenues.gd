@@ -44,12 +44,13 @@ static func build(parent: Node3D, mats: QbMats, _body: StaticBody3D, y_kora: flo
 	]
 	for wi in range(wheel_spots.size()):
 		var wp: Vector3 = wheel_spots[wi]
-		var piv := Parts.make_rotating_great_wheel(root, mats, sb, "KoraHeroWheel_%d" % wi, wp, 1.18, 3.1)
+		# Sheltered under its own 4-column lacquered red & gold shrine canopy anchoring visible iron axial spindles & hand-turn ring!
+		var piv := Parts.make_rotating_great_wheel(root, mats, sb, "KoraHeroWheel_%d" % wi, wp, 1.16, 3.0, true)
 		wheels_out.append({"node": piv, "speed": 0.28 if wi % 2 == 0 else -0.28})
 		pw_cnt += 1
 		# Warm copper-and-gold calligraphy grazing light right in front of each Hero Prayer Wheel!
 		var inward := Vector3(-wp.x, 0.0, -wp.z).normalized()
-		Parts.add_light(root, lights_out, wp + inward * 2.5 + Vector3(0.0, 2.6, 0.0), Color(1.0, 0.78, 0.40), 0.0, 4.4, 13.5, false, 1.50)
+		Parts.add_light(root, lights_out, wp + inward * 2.5 + Vector3(0.0, 2.6, 0.0), Color(1.0, 0.78, 0.40), 0.0, 4.0, 13.5, false, 1.50)
 
 	_build_lights(root, drop, lights_out)
 
@@ -127,7 +128,7 @@ static func _build_kora_plaza(k: Kit, drop: float) -> void:
 		var r1 := 79.0 if sp % 2 == 0 else 92.0
 		k.push(k.at(Vector3.ZERO, yaw))
 		k.quad("qb.marble.matte", Vector3(-3.4, 0.020, 34.8), Vector3(3.4, 0.020, 34.8), Vector3(3.4, 0.020, r1), Vector3(-3.4, 0.020, r1), Vector3.UP)
-		k.quad("m." + oid, Vector3(-1.05, 0.024, 35.0), Vector3(1.05, 0.024, 35.0), Vector3(1.05, 0.024, r1), Vector3(-1.05, 0.024, r1), Vector3.UP)
+		k.quad("mp." + oid, Vector3(-1.05, 0.024, 35.0), Vector3(1.05, 0.024, 35.0), Vector3(1.05, 0.024, r1), Vector3(-1.05, 0.024, r1), Vector3.UP)
 		k.pop()
 
 	# --- HUMAN-SCALE KORA PROMENADE FURNITURE: CARVED BENCHES, GLOWING BRAZIERS & ELECTRIFIED LAMP POSTS ---
@@ -162,7 +163,9 @@ static func _build_kora_plaza(k: Kit, drop: float) -> void:
 				Parts.stone_bench(k, Vector3(sin(ba) * 6.2, 0.0, cos(ba) * 6.2), ba + PI, 2.8)
 			k.pop()
 
-	# --- 4 CORNER SHADE PAVILIONS & GREAT CHORTENS (±56.5, ±56.5) ---
+	# --- 4 CORNER SHADE PAVILIONS, GREAT CHORTENS & KORA CORNER BASTION TOWERS (closes Ring #1 nested square!) ---
+	var k_cloth := ["qb.rug.cr", "qb.rug.go", "qb.azure.cloth", "qb.jade.cloth"]
+	var ki := 0
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			var px := sx * 56.5
@@ -180,6 +183,17 @@ static func _build_kora_plaza(k: Kit, drop: float) -> void:
 			Parts.hanging_lantern(k, Vector3(0.0, 3.94, 0.0), 0.72, 0.95, "qb.lamp")
 			Parts.stone_bench(k, Vector3(0.0, 0.36, 0.0), 0.0, 3.6)
 			k.pop()
+			# Crisp 2-storey whitewashed maroon-banded Kora Corner Bastion Tower at (±70.5, ±70.5) uniting the 4 Kora Arcades into a nested square!
+			var bx := sx * 70.5
+			var bz := sz * 70.5
+			Parts.battered_cube(k, "qb.ashlar", bx, 0.0, bz, 8.2, 2.2, 8.2, 0.03)
+			var bt := Parts.battered_cube(k, "qb.wash", bx, 2.2, bz, 7.8, 5.4, 7.8, 0.025)
+			var bpy := Parts.parapet_crown(k, bx, 7.6, bz, bt.x, bt.y, "qb.wash", "qb.band", true, 0.70)
+			var btop := Parts.gilt_hip_roof(k, bx, bpy, bz, 6.4, 6.4, 2.3, "qb.roof.gilt", 0.72)
+			k.ball("qb.gilt", Vector3(bx, btop + 0.32, bz), 0.28, 10, 1.3)
+			# Woven silk incense & flower offering awning facing into Kora Square!
+			Parts.market_awning(k, Vector3(sx * 39.0, 0.0, sz * 64.5), PI if sz > 0.0 else 0.0, 4.4, 2.6, k_cloth[ki % 4])
+			ki += 1
 
 
 static func _build_kora_arcades_and_gates(k: Kit, _drop: float) -> int:
@@ -266,7 +280,7 @@ static func _build_avenues(k: Kit, drop: float) -> void:
 		k.sol_floor(Parts.rect2(-10.0, r0, 10.0, r1), drop, 1.4)
 		k.quad("qb.marble.matte", Vector3(-2.8, drop + 0.018, r0), Vector3(2.8, drop + 0.018, r0), Vector3(2.8, drop + 0.018, r1), Vector3(-2.8, drop + 0.018, r1), Vector3.UP)
 		for sx: float in [-1.0, 1.0]:
-			k.quad("m." + oid, Vector3(sx * 3.1 - 0.32, drop + 0.022, r0), Vector3(sx * 3.1 + 0.32, drop + 0.022, r0), Vector3(sx * 3.1 + 0.32, drop + 0.022, r1), Vector3(sx * 3.1 - 0.32, drop + 0.022, r1), Vector3.UP)
+			k.quad("mp." + oid, Vector3(sx * 3.1 - 0.32, drop + 0.022, r0), Vector3(sx * 3.1 + 0.32, drop + 0.022, r0), Vector3(sx * 3.1 + 0.32, drop + 0.022, r1), Vector3(sx * 3.1 - 0.32, drop + 0.022, r1), Vector3.UP)
 			k.quad("qb.basalt", Vector3(sx * 6.0 - 0.28, drop + 0.008, r0), Vector3(sx * 6.0 + 0.28, drop + 0.008, r0), Vector3(sx * 6.0 + 0.28, drop + 0.008, r1), Vector3(sx * 6.0 - 0.28, drop + 0.008, r1), Vector3.UP)
 			# Matte rough dressed stone sidewalk (rough 0.72: zero harsh night curb glare!)
 			k.bx("qb.plinth", minf(sx * 6.3, sx * 10.2), drop - 0.2, r0, maxf(sx * 6.3, sx * 10.2), drop + 0.14, r1, 0.0)
@@ -277,32 +291,20 @@ static func _build_avenues(k: Kit, drop: float) -> void:
 				Parts.electric_lamp_post(k, Vector3(sx * 6.9, drop + 0.14, rz), 0.0 if sx < 0.0 else PI, 5.1, true)
 		for rz: float in [105.0, 185.0, 202.0]:
 			for sx: float in [-1.0, 1.0]:
-				Parts.kerbed_tree(k, Vector3(sx * 8.6, drop + 0.14, rz), rz * 0.1, leaf_by_side[side_i], 6.4, 1.35, true, side_i * 10 + int(rz))
+				Parts.kerbed_tree(k, Vector3(sx * 8.6, drop + 0.14, rz), rz * 0.1, leaf_by_side[side_i], 6.8, 1.35, true, side_i * 10 + int(rz))
 		for rz: float in [114.0, 175.0]:
 			for sx: float in [-1.0, 1.0]:
 				Parts.spoke_banner(k, Vector3(sx * 8.4, drop + 0.14, rz), 0.0, sp, 10.5, 1.8)
 
-		# Outer Ceremonial Parabolic Threshold Gate Arch at r = 197.0 m
+		# Outer Ceremonial Parabolic Threshold Gate Arch at r = 197.0 m (true radial wedge voussoirs & moulded stone impost capitals!)
 		k.push(Transform3D(Basis.IDENTITY, Vector3(0.0, drop, 197.0)))
 		for sx: float in [-1.0, 1.0]:
 			Parts.battered_cube(k, "qb.ashlar", sx * 8.4, 0.0, 0.0, 3.4, 9.6, 3.4, 0.025)
 			k.bx("b." + oid, sx * 8.4 - 1.75, 4.4, -1.75, sx * 8.4 + 1.75, 5.0, 1.75, 0.02)
 			k.bx("b." + oid, sx * 8.4 - 1.70, 8.2, -1.70, sx * 8.4 + 1.70, 8.8, 1.70, 0.02)
 			k.ball("qb.gilt", Vector3(sx * 8.4, 10.1, 0.0), 0.44, 12)
-		var segs := 16
-		var prev_p := Vector3(-7.4, 0.4, 0.0)
-		for ai in range(1, segs + 1):
-			var u := -1.0 + 2.0 * float(ai) / float(segs)
-			var cur_p := Vector3(u * 7.4, 0.4 + 8.8 * (1.0 - u * u), 0.0)
-			var mid := (prev_p + cur_p) * 0.5
-			var slen := prev_p.distance_to(cur_p) + 0.15
-			var ang := atan2(cur_p.y - prev_p.y, cur_p.x - prev_p.x)
-			k.push(Transform3D(Basis(Vector3.BACK, ang), mid))
-			k.bx("qb.ashlar", -slen * 0.5, -0.45, -1.15, slen * 0.5, 0.45, 1.15, 0.03)
-			k.bx("tr." + oid, -slen * 0.5, -0.52, -1.20, slen * 0.5, -0.38, 1.20, 0.01)
-			k.pop()
-			prev_p = cur_p
-		Parts.wheel_finial(k, Vector3(0.0, 9.65, 0.0), 0.0, 1.05)
+		Parts.parabolic_voussoir_arch(k, Vector3.ZERO, 0.0, 7.2, 8.8, 2.35, oid, 0.4, 18)
+		Parts.wheel_finial(k, Vector3(0.0, 9.85, 0.0), 0.0, 1.05)
 		Parts.hanging_lantern(k, Vector3(0.0, 8.75, 0.0), 0.85, 1.2, "qb.lamp")
 		k.pop()
 
@@ -326,7 +328,7 @@ static func _build_avenues(k: Kit, drop: float) -> void:
 			var a1: float = seg[1]
 			k.flat("qb.ave.floor", Parts.rect2(-6.2, a0, 6.2, a1), drop, true)
 			k.sol_floor(Parts.rect2(-6.2, a0, 6.2, a1), drop, 1.2)
-			k.quad("m." + oid, Vector3(-1.4, drop + 0.020, a0), Vector3(1.4, drop + 0.020, a0), Vector3(1.4, drop + 0.020, a1), Vector3(-1.4, drop + 0.020, a1), Vector3.UP)
+			k.quad("mp." + oid, Vector3(-1.4, drop + 0.020, a0), Vector3(1.4, drop + 0.020, a0), Vector3(1.4, drop + 0.020, a1), Vector3(-1.4, drop + 0.020, a1), Vector3.UP)
 			for sx: float in [-1.0, 1.0]:
 				k.bx("qb.plinth", minf(sx * 4.4, sx * 6.4), drop - 0.35, a0, maxf(sx * 4.4, sx * 6.4), drop + 0.14, a1, 0.0)
 		for rz: float in [120.0, 134.0, 198.0]:

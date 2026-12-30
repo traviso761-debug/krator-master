@@ -1,12 +1,13 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
-// NE STONE GARDEN RAKED MINERAL GRAVEL: concentric raked rings around standing sculptural rocks transitioning into long waves.
+// NE STONE GARDEN RAKED MINERAL GRAVEL:
+// Seamless concentric raked gravel rings around suiseki boulders gliding smoothly into serene long garden waves.
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 rocks[12];
 uniform int rock_n = 0;
-uniform vec3 dye = vec3(0.58, 0.54, 0.46);
-uniform float gap = 0.22;
+uniform vec3 dye = vec3(0.62, 0.58, 0.50);
+uniform float gap = 0.24;
 varying vec2 p;
 
 void vertex() {
@@ -24,22 +25,32 @@ void fragment() {
 			g = v / max(length(v), 1e-3);
 		}
 	}
-	float far_k = smoothstep(2.6, 3.1, d);
-	vec2 w = normalize(vec2(0.28 * cos(p.x * 0.45), 1.0));
-	float along = p.y + 0.55 * sin(p.x * 0.45);
-	float t = mix(d, along, far_k);
-	g = mix(g, w, far_k);
-	float px = fwidth(t) / gap;
-	float soft = 1.0 - smoothstep(0.22, 0.68, px);
-	float a = t / gap * 6.2831853;
-	float s = cos(a) * soft;
-	float edge = smoothstep(0.0, 0.08, abs(d - 2.85)) * smoothstep(-0.05, 0.08, d);
-	vec3 c = texture(alb, p / 1.5).rgb;
+	// Wide smooth blending zone around each boulder's 4-ring halo so zero harsh ring cut line appears!
+	float ring_zone = 1.0 - smoothstep(1.35, 2.55, d);
+	vec2 w = normalize(vec2(0.24 * cos(p.x * 0.36), 1.0));
+	float along = p.y + 0.65 * sin(p.x * 0.36);
+
+	float px_r = fwidth(d) / gap;
+	float px_w = fwidth(along) / gap;
+	float soft_r = 1.0 - smoothstep(0.22, 0.66, px_r);
+	float soft_w = 1.0 - smoothstep(0.22, 0.66, px_w);
+
+	float ar = d / gap * 6.2831853;
+	float aw = along / gap * 6.2831853;
+	float ridge_r = sin(ar) * soft_r * smoothstep(-0.08, 0.14, d);
+	float ridge_w = sin(aw) * soft_w;
+	float slope_r = cos(ar) * soft_r * smoothstep(-0.08, 0.14, d);
+	float slope_w = cos(aw) * soft_w;
+
+	float ridge = mix(ridge_w, ridge_r, ring_zone);
+	vec2 grad = mix(w * slope_w, g * slope_r, ring_zone);
+
+	vec3 c = texture(alb, p / 1.6).rgb;
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
-	ALBEDO = dye * (0.58 + 0.95 * l) * (0.86 + 0.18 * sin(a) * soft);
-	vec3 nm = texture(nrm, p / 1.5).xyz * 2.0 - 1.0;
-	vec3 N = normalize(vec3(-g.x * s * 0.58 * edge + nm.x * 0.35, 1.0, -g.y * s * 0.58 * edge + nm.y * 0.35));
+	ALBEDO = dye * (0.62 + 0.85 * l) * (0.90 + 0.14 * ridge);
+	vec3 nm = texture(nrm, p / 1.6).xyz * 2.0 - 1.0;
+	vec3 N = normalize(vec3(-grad.x * 0.48 + nm.x * 0.32, 1.0, -grad.y * 0.48 + nm.y * 0.32));
 	NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(N, 0.0)).xyz);
-	ROUGHNESS = 0.84;
-	SPECULAR = 0.20;
+	ROUGHNESS = 0.88;
+	SPECULAR = 0.14;
 }

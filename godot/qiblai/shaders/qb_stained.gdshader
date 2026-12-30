@@ -1,14 +1,15 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
-// QIBLAI PRISMATIC STAINED GLASS: leaded glass with jewel transmission by day and electrified sacred glow by night.
+// QIBLAI PRISMATIC STAINED GLASS:
+// Sun-drenched jewel transmission by day; deep moonlit-night backlit glass glowing gently by night (never blown-out noon white!).
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 tile_m = vec2(2.4, 2.4);
 uniform bool metres = true;
 uniform vec3 tint = vec3(1.0);
-uniform float power_k = 1.18;
-uniform float lead_cut = 0.045;
-uniform float day_glow = 1.1;
-uniform float night_glow = 2.8;
+uniform float power_k = 1.24;
+uniform float lead_cut = 0.055;
+uniform float day_glow = 1.55;
+uniform float night_glow = 0.72;
 uniform float night_mix = 0.0;
 
 float h1(vec2 p) {
@@ -33,13 +34,17 @@ void fragment() {
 		vn(p + vec2(0.12, 0.0)) - vn(p - vec2(0.12, 0.0)),
 		vn(p + vec2(0.0, 0.12)) - vn(p - vec2(0.0, 0.12))
 	);
-	float sparkle = 0.84 + 0.30 * vn(p * 0.55);
+	float sparkle = 0.84 + 0.28 * vn(p * 0.55);
+	// At night, deepen jewel saturation & pull luminance down so chamber reads unmistakably nocturnal while drum still glows warmly from outside!
+	vec3 jewel_day = pow(max(raw, vec3(0.001)), vec3(power_k));
+	vec3 jewel_night = pow(max(raw, vec3(0.001)), vec3(power_k * 1.38)) * vec3(0.92, 0.86, 1.06);
+	vec3 jewel = mix(jewel_day, jewel_night, night_mix);
 	float energy = mix(day_glow, night_glow, night_mix);
-	vec3 jewel = pow(max(raw, vec3(0.001)), vec3(power_k));
-	ALBEDO = mix(vec3(0.025, 0.022, 0.020), raw * 0.24, glass);
+	// Darken base albedo at night so lead came & glass catch candlelight cleanly
+	ALBEDO = mix(vec3(0.022, 0.020, 0.018), raw * mix(0.24, 0.10, night_mix), glass);
 	EMISSION = jewel * energy * glass * sparkle;
-	METALLIC = mix(0.65, 0.0, glass);
-	ROUGHNESS = mix(0.45, 0.08, glass);
+	METALLIC = mix(0.68, 0.0, glass);
+	ROUGHNESS = mix(0.42, 0.10, glass);
 	NORMAL_MAP = vec3(0.5 + g * 0.22 * glass, 1.0);
-	SPECULAR = 0.6;
+	SPECULAR = 0.55;
 }

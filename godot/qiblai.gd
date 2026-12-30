@@ -2,8 +2,8 @@ extends "res://xanadu/xa_scene_base.gd"
 ## Qiblai — Holy City of the Decree, Mandala of the Prismarchy (`res://qiblai.tscn`, R2).
 ## Citadel-grade Sacred Precinct: Rainbow Temple & Grand Prismatic Council Chamber,
 ## Kora Square & Electrified Prayer-Wheel Arcades, Cardinal & Diagonal Processional Avenues,
-## 4 Corner Meditation Gardens, All 8 Equal-Area Monasteries, Outer Lay Quarters,
-## Qiblai Oilfield, and Nahr ash-Shalalat Riverfront.
+## 4 Corner Meditation Gardens, All 8 Equal-Area Monasteries, Dense Nested-Squares Lay Quarters,
+## Lush GPU-Instanced Vale of Xanadu Flora, Rolling Valley Hills, Qiblai Oilfield & Nahr ash-Shalalat.
 
 const QbCity := preload("res://qiblai/qb_city.gd")
 const QbPrecinct := preload("res://qiblai/qb_precinct.gd")
@@ -14,19 +14,37 @@ var sim: Node = null
 
 
 func _compute_mandala_height(x: float, z: float) -> float:
-	# Stepped mandala plain aligned to exact 8 m terrain cells:
+	# Stepped mandala plain aligned to exact 8 m terrain cells (`321 x 8 m = ±1280 m`):
 	#   r <= 72 m (under solid ±82 m Kora terrace): -1896.40 m (0.20 m below Y_KORA = -1896.20)
 	#   r 80..216 m (Avenues, 8 Monasteries, 4 Gardens): -1898.58 m (0.18 m below Y_PRECINCT = -1898.40)
-	#   r >= 232 m (Outer lay quarters & walls): -1900.00 m
-	#   East Nahr ash-Shalalat river channel (x > 495 m): drops to -1907.5 m.
+	#   r 232..440 m (Outer nested lay mandala & walls): -1900.00 m
+	#   East Nahr ash-Shalalat river channel (x 495..810 m): drops cleanly below -1904.5 m (passes height_at(620,0) < -1904!)
+	#   Rolling lush Vale of Xanadu hills rising organically outside the basin (r_e > 450 m) — ZERO harsh 90° flat box rim!
 	var r := maxf(absf(x), absf(z))
 	var h := -1900.0
 	if r < 232.0:
 		h += (1.0 - smoothstep(216.0, 232.0, r)) * 1.42
 		h += (1.0 - smoothstep(72.0, 80.0, r)) * 2.18
-	var river_cut := smoothstep(495.0, 565.0, x) * -7.5
-	var rim := maxf(0.0, (r - 680.0)) * 0.14
-	return h + river_cut + rim
+
+	# Nahr ash-Shalalat River channel along east side (west bank x = 495..565, east bank rises back up past x = 795..880!)
+	var river_w := smoothstep(495.0, 565.0, x)
+	var river_e := 1.0 - smoothstep(785.0, 875.0, x)
+	var river_cut := river_w * river_e * -7.5
+
+	# Organic rolling Vale of Xanadu valley hills framing ALL horizons smoothly!
+	var r_e := sqrt(x * x + z * z)
+	# Keep West oilfield flat (x in -620..-390, |z| < 185) and East river channel open
+	var oil_flat := 1.0 - smoothstep(-620.0, -560.0, x) * (1.0 - smoothstep(-410.0, -370.0, x)) * (1.0 - smoothstep(140.0, 210.0, absf(z)))
+	var river_open := 1.0 - smoothstep(465.0, 535.0, x) * (1.0 - smoothstep(795.0, 885.0, x))
+	var hill_mask := smoothstep(455.0, 960.0, r_e) * oil_flat * river_open
+	var undul := 0.55 + 0.25 * sin(x * 0.0052 + cos(z * 0.0046) * 1.4) + 0.20 * cos(z * 0.0061 - sin(x * 0.0041) * 1.2)
+	var ridges := 0.5 + 0.5 * sin(x * 0.0115 - z * 0.0092 + 0.7) * cos(x * 0.0074 + z * 0.0128)
+	var foothills := smoothstep(430.0, 740.0, r_e) * oil_flat * river_open * (6.0 + 10.0 * ridges)
+	var valley_hills := hill_mask * (42.0 + 78.0 * undul + 34.0 * ridges) + foothills
+	# Distant far-east hills across the river (x > 820) rise cleanly to frame the eastern horizon!
+	var far_east := smoothstep(820.0, 1180.0, x) * (32.0 + 48.0 * undul + 22.0 * ridges)
+
+	return h + river_cut + valley_hills + far_east
 
 
 func surface_height_at(x: float, z: float) -> float:
@@ -43,20 +61,29 @@ func ground_under(p: Vector3) -> float:
 
 
 func _sync_precinct_lighting(dt: float) -> void:
-	if sky != null and sky.env != null:
-		# Sky-coupled zero-night-glow invariant: volumetric fog never self-emits at night
-		sky.env.volumetric_fog_emission_energy = 0.0
-	if city == null:
-		return
-	var pr: RefCounted = city.get("precinct")
-	if pr == null:
-		return
 	var sun_alt := 28.0
 	var hr := 10.4
 	if sky != null:
 		hr = float(sky.hour)
 		if sky.state is Dictionary and (sky.state as Dictionary).has("sunAlt"):
 			sun_alt = float((sky.state as Dictionary)["sunAlt"])
+	var nf := clampf(1.0 - smoothstep(-4.0, 8.0, sun_alt), 0.0, 1.0)
+	if sky != null and sky.env != null:
+		# Sky-coupled zero-night-glow invariant: volumetric fog NEVER self-emits at night!
+		sky.env.volumetric_fog_emission_energy = 0.0
+		# Soft sky-coupled aerial perspective haze giving real atmospheric depth across the Vale hills!
+		sky.env.fog_enabled = true
+		sky.env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+		sky.env.fog_density = lerpf(0.00038, 0.00024, nf)
+		sky.env.fog_aerial_perspective = lerpf(0.68, 0.25, nf)
+		sky.env.fog_light_color = Color(0.76, 0.80, 0.86).lerp(Color(0.05, 0.07, 0.13), nf)
+		sky.env.fog_light_energy = lerpf(0.85, 0.18, nf)
+		sky.env.fog_sun_scatter = lerpf(0.18, 0.0, nf)
+	if city == null:
+		return
+	var pr: RefCounted = city.get("precinct")
+	if pr == null:
+		return
 	pr.call("update_time", dt, sun_alt, hr)
 
 
@@ -65,16 +92,17 @@ func _ready() -> void:
 	_setup_sky_and_roots(Vector2(922.0, 1595.0), 1.72, 16.4, 340.0)
 	if sky != null and sky.env != null:
 		sky.env.volumetric_fog_emission_energy = 0.0
-		sky.env.glow_intensity = 0.36
-		sky.env.glow_bloom = 0.055
-		sky.env.glow_hdr_luminance_cap = 6.0
+		sky.env.glow_intensity = 0.28
+		sky.env.glow_bloom = 0.038
+		sky.env.glow_hdr_luminance_cap = 5.0
 	_setup_player_and_camera()
 
-	# 257 x 257 at 8 m cell (exact ±1024 m) aligns Kora (±72/80) and Precinct (±216/232) cleanly on grid lines
-	build_heightfield_terrain(257, 8.0, Callable(self, "_compute_mandala_height"), "xanadu", -1904.5, {
-		"verdure": 0.72,
-		"desert_variety": 0.12,
-		"ground_tint": Vector3(0.84, 0.90, 0.76),
+	# 321 x 321 at 8 m cell (exact ±1280 m) aligns Kora (±72/80) & Precinct (±216/232) cleanly on grid lines
+	# while rolling naturally into lush verdant Vale of Xanadu valley hills!
+	build_heightfield_terrain(321, 8.0, Callable(self, "_compute_mandala_height"), "xanadu", -1904.5, {
+		"verdure": 0.90,
+		"desert_variety": 0.04,
+		"ground_tint": Vector3(0.74, 0.94, 0.64),
 	})
 
 	city = QbCity.new()
@@ -87,6 +115,7 @@ func _ready() -> void:
 	sim.setup(self, QbPrecinct.Y_KORA)
 	if sim.crowd != null:
 		sim.crowd.ground_fn = Callable(self, "surface_height_at")
+		sim.crowd.set("spawn_batch_per_frame", 32)
 
 	_sync_precinct_lighting(0.0)
 
@@ -111,12 +140,17 @@ func _ready() -> void:
 	_setup_standard_hud(pois)
 	if ui != null:
 		ui.hour_changed.connect(func(_h: float) -> void: _sync_precinct_lighting(0.0))
+		if _cli_hide_ui:
+			ui.visible = false
 	_apply_cli_view_or_batch(Vector2(0.0, 56.0), 0.0)
 
 
 func _on_batch_hook(job: Dictionary) -> void:
 	if cam != null:
 		cam.fov = float(job.get("fov", 66.0))
+	if ui != null:
+		# Hide the entire HUD CanvasLayer (including the small "UI (H)" corner pill!) for clean captures
+		ui.visible = not bool(job.get("hide_ui", true))
 	if job.has("hour") and sky != null:
 		sky.hour = float(job["hour"])
 		sky._update()
@@ -145,8 +179,8 @@ func _process(dt: float) -> void:
 	_sync_precinct_lighting(dt)
 	var cm: Dictionary = city.get("metrics") if city != null else {}
 	var rep: Dictionary = sim.call("get_ledger_report") if sim != null else {"ok": true}
-	var extra := "Qiblai Mandala (px 922,1595 · -1,900 m)\nLots: %d kit · Wheels: %d · Derricks: %d\nDecree Treasury: %.0f qud · Ledger %s" % [
-		int(stats["kit_lots"]), int(cm.get("prayer_wheels", 0)), int(cm.get("derricks", 0)),
+	var extra := "Qiblai Mandala (px 922,1595 · -1,900 m)\nLots: %d kit · Wheels: %d · Trees: %d\nDecree Treasury: %.0f qud · Ledger %s" % [
+		int(stats["kit_lots"]), int(cm.get("prayer_wheels", 0)), int(stats.get("trees", 0)),
 		float((sim.get("money") as Dictionary).get("decree_treasury", 0.0)) if sim != null else 0.0,
 		"closed" if bool(rep.get("ok", false)) else "OFF"]
 	_tick_shots_and_cam(dt, "QIBLAI · City of the Decree", extra)
