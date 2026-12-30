@@ -385,7 +385,7 @@ Up to 19 carts stood at the mesa's dock at once, and the row of its bays had no 
 
 - **A cart is sent only for what is there for it.** What it is on its way to fetch is spoken for (`claim_q`, `_haul_avail`), and so is the room where it brings it (`_cart_room_for`), the shelves that other goods on their way will take included.
 - **What is gathered stays.** Goods held at a depot for a caravan in town, or at the dock for the mesa's halls and for the caravan that comes there, are not carted away again.
-- **A yard that is closed in holds only so many** (`_yard_open`): four at the mesa's dock, the windmill and the cedar camp, three at the print shop. No cart sets out for one that is full, from either end. Elsewhere the bays go in a row by the road (`_cart_bay`), past whatever stands in it, and a cart that would drive into another waits for it.
+- **A yard that is closed in holds only so many** (`_yard_open`): four at the mesa's dock, the windmill and the cedar camp, three at the print shop, the highway inn and the yaks' corral (`YARD_HOLDS`). No cart sets out for one that is full, from either end. Elsewhere the bays go in a row by the road (`_cart_bay`), past whatever stands in it, and a cart that would drive into another waits for it.
 - **A load with no room** goes to a store that has room, or back to where it was loaded.
 - **The two water gates** are manned from the town's bank. Their nodes lay on the river's bed, so the guards stood on the water, and their way there went through the town wall.
 - **The royal caravan** no longer lands again the almanacs it has just bought. (Now that they are left at its depot for it, it landed 73.8 of them a second time in two days, and the books counted them as imports.)

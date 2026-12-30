@@ -12,6 +12,7 @@ Read first: `AGENTS.md`, `godot/CLAUDE.md`, and `SWEEP-2026-12-28.md` (section 4
 | 2 | **Nine small faults in the towns**, each with its place in the code and its check | mostly headless | `gemini/town-fixes` |
 | 3 | **The owner's 26 notes on outfits**: most were fixed on 14 December. Shoot all, repair what is left | graphics card, figure pieces | `gemini/outfit-notes` |
 | 4 | **Performance**: the three jobs of `HANDOFF-GEMINI-PERF-2026-12-28.md` | graphics card | `gemini/perf` |
+| 5 | **Skywatch's carts, and the last tests**: what the cloud session stopped hunting for on 30 December | headless | `gemini/skywatch-traffic` |
 
 Job 1 comes first: the others want its land and its pieces. After that the order is free. **One job at a time, all in the same worktree**: what job 1 makes
 is not in git and stays there.
@@ -100,10 +101,10 @@ python godot/tools/godot_native_garments/refresh_back_shapes.py
 
 `core/charactermodels/README.md` ("Files") and `KNOWN_ISSUES.md` say what each does.
 
-**1c. The tests, with every file there.** 537 of the 538 Godot tests have run in the cloud, but many saw only part of the people, the kits and the props. In
+**1c. The tests, with every file there.** 535 of the 540 Godot tests have run to their end in the cloud, but many saw only part of the people, the kits and the props. In
 this order:
 
-1. `docs/archive/fold-tests-to-repeat-2026-12-29.txt`: the 220 tests that had a failing check there or were cut short, each with its switches and with what it
+1. `docs/archive/fold-tests-to-repeat-2026-12-29.txt`: the 190 tests that had a failing check there or were cut short, each with its switches and with what it
    gave on this branch and on `main`. Most should pass here, or pass more. **These are the ones that say something new.**
 2. `tests/xanadu_sward_pace_test.gd`: it times the grass, needs the graphics card, and has never run on this branch.
 3. `python tools/test_all.py --nightly --no-build --timeout 3600`, inside one lane (`--stall 90`), with `$env:GODOT` set to `<godot>`: the lints, the node tests
@@ -143,7 +144,7 @@ One commit each, with its check run before and after.
 | | Fault | Where | Done when |
 |---|---|---|---|
 | a | **Day and night are swapped** in the monastery's rooms and under water in the walk world: the sun's height is read with the wrong sign | `godot/walk.gd` lines 1098, 1812, 1892. The right reading is `KInteriorsLight.sun_up(sun)` (`godot/krator/kinteriors_light.gd`, its comment says why) | no `-sun.global_transform.basis.z.y` is left; a room and an underwater view shot at noon and at midnight, before and after |
-| b | **Skywatch: 18 standing places lie in a table, a bench or a basin's edge** | `godot/skywatch/sw_sim_layer.gd`, the `"spots"` at lines 1246, 1323, 1334, 1401, 1425, 1452, 1476, 1547, 1567, 1744 | `tests/skywatch_spots_test.gd` (new: it prints each fault and what it lies in). Take a mended place off its `OPEN`; the list ends empty. With all kits on disk it may name others: mend those too |
+| b | **Skywatch: 18 standing places lie in a table, a bench or a basin's edge** | `godot/skywatch/sw_sim_layer.gd`, the `"spots"` at lines 1255, 1332, 1343, 1410, 1434, 1461, 1485, 1556, 1576, 1753 | `tests/skywatch_spots_test.gd` (new: it prints each fault and what it lies in). Take a mended place off its `OPEN`; the list ends empty. With all kits on disk it may name others: mend those too |
 | c | **Ten of Esper's goods have no picture in the inventory**: flour, fuelwood, iron, charcoal, tanbark, yarn, livestock, meat, tallow, bone | `res://prop_viewer.tscn '--' --bake-gaps` on the graphics card; a good without a stand-in needs its row in `godot/data/items/thumb_models.json` first | `tests/item_models_test.gd` passes, and all ten pictures have been looked at |
 | d | **`rocket_test` holds old numbers**: the Rustic kit's stone house grew on 22 December (`5f83bca2f`) | `godot/tests/destruct/rocket_test.gd` lines 163 and 164: 19,173 triangles in 73 pieces, now 28,320 in 79 | read them anew with the kit as this machine has it, and the test passes |
 | e | **Kautoa: 22 % of those on the squares stand inside a house or a monument** | `godot/isles/is_sim_layer.gd` lines 671 to 673: forty places in a spiral, with no look at what is there. Pass over those in a lot, a monument, its base or the sea, and go on outward | a test after the pattern of `skywatch_spots_test.gd` for Kautoa and Valapo, with a negative; `tests/sim/town_audit.gd '--' --town=kautoa` still 25/0 |
@@ -209,6 +210,35 @@ carry on. What is different here:
 
 ---
 
+## Job 5: Skywatch's carts, and the last tests
+
+All of it headless. It wants nothing from jobs 1 to 4 and can go before or between them; if it goes first, give the worktree this job's branch. One commit for each line
+of the table. Line numbers are those of 30 December: job 2b moves them.
+
+**Where it stands.** The fold had joined two sets of traffic rules so that Skywatch's carts stood in a jam from the first afternoon on. That is mended.
+The carts bring 295 loads in two days (187 in the jam, 306 on `main`) and 1,100 in ten, and they wait for 13.5 % of their time on the way. `tests/skywatch_carts_test.gd` gives 11/0 and `tests/skywatch_hauls_test.gd` 14/0.
+
+**The tool** is `tests/skywatch_traffic_probe.gd`: for every hour of the town how long the carts stand, which rule holds them, how many loads they have brought, and `TOUCH` where two
+come too near. An hour of the town takes about two seconds. Its head has the switches. The same code gives the same numbers every time; any change to a rule shifts everything
+that comes after it. So judge a change by ten whole days (`'--' --hours=240 --every=100000`), never by whether one bad hour is gone.
+
+The rules are in `godot/skywatch/sw_sim_layer.gd`. `_in_the_way` (9317) asks them all for one cart and one step: `_crossing_taken` (9088), `_out_taken` (9113), `_cart_comes`
+(9178), `_full_behind` (9243), `_caravan_comes` (9276), `_on_an_arc` (9299). `_cart_bay` (7761) gives out the bays, `_yard_open` (8396) says how many carts a yard is sent.
+
+| | What | Known so far | Done when |
+|---|---|---|---|
+| a | **One bad hour in ten days.** Two carts wait for each other on the highway for 64 minutes, and everybody else queues up behind them, a caravan too | The probe shows it: `'--' --hours=185 --every=4 --from=181.6 --to=184.3`. Cart 6 has begun its turn into the bay before `sw_shop_weapons` (-4.4, 242.6) and waits for crossing 3, which the turn runs over. Cart 1 stands on crossing 3 at (-1.4, 231.9) and waits for cart 6 to finish the turn, since a turn belongs to whoever began it (`_on_an_arc`). They go only when they have been held for four times `DRIVE_HELD_MIN`. Likely mend: who is about to begin a turn into or out of a bay asks first for every crossing that it runs over, and waits short of the turn while one is taken. Hours 163 and 179 are the next worst (265 and 295 minutes held, against 619) and have not been looked into | in ten days no hour over 50 %, no `TOUCH`, no fewer than 1,100 loads; `skywatch_carts_test` and `skywatch_hauls_test` as before |
+| b | **A porter keeps his load in his arms** where he stands at work in the full cellar. One check of the 14 in `tests/skywatch_loads_test.gd`, and it comes and goes with who works beside whom | He stands 61 cm from another porter and 1.14 m from the tally-keeper in `sw_mesa_provisions_cellar`. Of the 32 places round him where the load could stand, one is free, and the other porter's load seems to have that one, so he holds on to his as `KCharLoad` means him to. The cellar has four standing places (line 1556, which job 2b changes as well): more of them, further apart | the test gives 14/0, and still does when the clock is started an hour earlier and an hour later (`FROM` in the test) |
+| c | **Skywatch's other tests on this last version** | Repeated in the cloud: the audit, `skywatch_sim_audit_test.gd '--' --days=2`, gives 44/2 where `main` gives 44/0. Its C9, a priest's late meal, is explained in section 7 of the report. Its C11 is new: the bread-baker Uma Gilhāsu (`cit_265`) carries the evening's shopping for 147 minutes, from 18:42 on day 45. Groups 5/0, stairs 75/0, money 19/0, storage 10/0, spots 4/0 and ground 10/0 pass; items 31/1, trade 11/1, doors 10/1, law 8/4 and `skywatch_test` 36/9 fail what they failed before. **Not repeated since the last change:** unrest (14/1 before), news (13/0), player_talk (17/0), indoor_walks (32/1), and the towns' audit, `tests/sim/town_audit.gd '--' --town=skywatch` (21/2/2; `main` 22/1/2) | it is found what holds the baker up, and mended; the five that are left give nothing worse than these numbers |
+| d | **What the traffic costs.** One step of it (`_drive_to`, line 8883), every three seconds of play, took 2.5 ms in the cloud and 7.9 at most, with 18 carts on their way, before the last changes to the bays. `main`'s way of pushing carts apart was not timed beside it | time `_drive_to` here and `main`'s `_resolve_vehicle_headway`, one after the other, same machine | both numbers are in the result file. If a step costs more than 3 ms on this laptop, spread it over frames |
+| e | **`tests/megalith_connected_test.gd` has never run to its end** on this branch. After 38 minutes in the cloud it had three passes and no failure. Nothing it loads differs from `main` | it says nothing for a long time between its lines: `--stall 90` | it has ended, whatever it says |
+
+**Tried, and no help:** letting a cart pull out of its bay as soon as the one coming could still stop. Two carts ended up inside each other, and nobody waited less.
+
+**Do not** give the carts `main`'s push back: it sets a cart down wherever there is room, off its way too, and a load is handed over only where its cart is drawn.
+
+---
+
 ## Not in this hand-off, and why
 
 - **Seats for Skywatch, children drawn as children** in Esper, Battered Port, Skywatch and the nomads' camps, sitters' tunics, a sack in the shoulder: they
@@ -220,5 +250,5 @@ carry on. What is different here:
 ## What to send back
 
 A result file for each job, in the repo's root on that job's branch: `RESULT-GEMINI-AFTER-FOLD-CHECKS.md`, `RESULT-GEMINI-TOWN-FIXES.md`,
-`RESULT-GEMINI-OUTFIT-NOTES.md`, `RESULT-GEMINI-PERF.md`. In it: the commits; each check before and after with its counts; the timings with the command, the
+`RESULT-GEMINI-OUTFIT-NOTES.md`, `RESULT-GEMINI-PERF.md`, `RESULT-GEMINI-SKYWATCH-TRAFFIC.md`. In it: the commits; each check before and after with its counts; the timings with the command, the
 hour and the machine's state; where the pictures are; what you tried that did not help; what you left, and why; and anything here that turned out to be wrong.

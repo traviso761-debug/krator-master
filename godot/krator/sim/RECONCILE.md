@@ -1544,7 +1544,14 @@ and that work is laid on it.
 - **A cart's ground is the rim's** (`rim_y`). `foot_y` answers with the floor of the sea vault and of the bolt-hole where these run under the
   town: at one door a wheel over the tunnel's edge had the cart 14 cm in the street. And its shafts are laid down by where the cart stands
   once its wheels have been moved, not by where it stood before.
-- **The audit after the fold** (passed / failed / missing; `main` on its own beside it):
+- **Skywatch's carts and the pace** (`sw_sim_layer.gd`, `_in_the_way`). `main` pushes carts apart that come within 5.8 m of each other; here one waits for the
+  other. At `main`'s pace, with 18 carts on the road nearly all day, the rules joined in `da09e0cd1` jammed: up to 98 % of an hour standing, 187 loads in two
+  days for `main`'s 306. What holds now: no driving on to a crossing without room behind it (`_full_behind`); two on one crossing when their ways keep
+  clear (`_ways_clear`); an arc into or out of a bay belongs to whoever began it (`_on_an_arc`); a caravan's road through a crossing counts at its real length
+  (`_caravan_road`); a bay lies on level ground, off every road and every caravan's place (`_bay_stands`, `_in_a_way`); a yard is sent no more carts than
+  it holds (`YARD_HOLDS`). `tests/skywatch_carts_test.gd` fails on a jam, `tests/skywatch_traffic_probe.gd` tells what holds whom. Now it is
+  295 loads in two days and 1,100 in ten, with 13.5 % of the time on the way spent waiting. One deadlock in ten days is left (`HANDOFF-GEMINI-AFTER-FOLD-2026-12-29.md`, job 5a).
+- **The audit after the fold** (passed / failed / missing; `main` on its own beside it; Skywatch's from before the mend of its carts):
 
   | | Esper | Erewhon | Loj Twenny | Kautoa | Valapo | Battered Port | Skywatch | Girder | Pinnacle Rock | Mav's Refuge | Longsong | Erehwon City |
   |---|---|---|---|---|---|---|---|---|---|---|---|---|
