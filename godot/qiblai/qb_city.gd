@@ -513,19 +513,22 @@ func build(host: Node3D) -> void:
 	var m_bronze := mats["bronze_trim"] as Material
 	var m_sand := mats["sandstone_ashlar"] as Material
 	var oy := float(host.call("height_at", -500.0, 0.0))
-	# Low battered dry-stone enclosure walls + clustered cooperage/boiler sheds & brick still chimneys!
+	# Grounded oiled-earth industrial yard paving + stone compound walls + pitched refinery cooperage warehouses (kills stark beige unfinished pad in `01`/`31`!)
+	var m_soil := precinct.mats.mat("qb.soil") as Material
+	var m_roof_sl := precinct.mats.mat("qb.roof.slate") as Material
+	_add_pbr_box(oil_root, static_body, "OilYardEarth", Vector3(-506.0, oy - 0.15, 0.0), Vector3(168.0, 0.4, 226.0), m_soil)
 	_add_pbr_box(oil_root, static_body, "OilYardWall_N", Vector3(-510.0, oy + 1.1, -112.0), Vector3(156.0, 2.2, 1.2), m_sand)
 	_add_pbr_box(oil_root, static_body, "OilYardWall_S", Vector3(-510.0, oy + 1.1, 112.0), Vector3(156.0, 2.2, 1.2), m_sand)
 	_add_pbr_box(oil_root, static_body, "OilYardWall_W", Vector3(-588.0, oy + 1.1, 0.0), Vector3(1.2, 2.2, 224.0), m_sand)
-	for sh_spec: Array in [[-428.0, -24.0, 20.0, 11.0], [-428.0, 24.0, 20.0, 11.0], [-490.0, 48.0, 18.0, 10.0], [-544.0, -44.0, 18.0, 10.0]]:
+	for sh_spec: Array in [[-428.0, -24.0, 24.0, 13.0], [-428.0, 24.0, 24.0, 13.0], [-490.0, 48.0, 22.0, 12.0], [-544.0, -44.0, 22.0, 12.0], [-544.0, 36.0, 20.0, 11.0], [-490.0, -56.0, 20.0, 11.0]]:
 		var sx_o := float(sh_spec[0])
 		var sz_o := float(sh_spec[1])
 		var sw_o := float(sh_spec[2])
 		var sd_o := float(sh_spec[3])
 		var sy_o := float(host.call("height_at", sx_o, sz_o))
 		_add_pbr_box(oil_root, static_body, "RefineryShed_%.0f_%.0f" % [sx_o, sz_o], Vector3(sx_o, sy_o + 2.8, sz_o), Vector3(sw_o, 5.6, sd_o), m_sand)
-		_add_pbr_box(oil_root, static_body, "RefineryRoof_%.0f_%.0f" % [sx_o, sz_o], Vector3(sx_o, sy_o + 6.0, sz_o), Vector3(sw_o + 1.4, 1.1, sd_o + 1.4), m_slate)
-		_add_pbr_box(oil_root, static_body, "RefineryChimney_%.0f_%.0f" % [sx_o, sz_o], Vector3(sx_o - sw_o * 0.35, sy_o + 7.4, sz_o), Vector3(1.8, 7.6, 1.8), m_slate)
+		_add_pbr_box(oil_root, static_body, "RefineryRoof_%.0f_%.0f" % [sx_o, sz_o], Vector3(sx_o, sy_o + 6.1, sz_o), Vector3(sw_o + 1.8, 1.4, sd_o + 1.8), m_roof_sl)
+		_add_pbr_box(oil_root, static_body, "RefineryChimney_%.0f_%.0f" % [sx_o, sz_o], Vector3(sx_o - sw_o * 0.35, sy_o + 7.6, sz_o), Vector3(1.8, 7.8, 1.8), m_slate)
 	for di in range(6):
 		var dx := -460.0 - float(di % 3) * 58.0
 		var dz := -90.0 + float(int(di / 3)) * 125.0 + float(di % 2) * 28.0
@@ -636,35 +639,42 @@ func _build_lay_quarter_life_and_windows(town_root: Node3D, parent: Node3D, pr_m
 	for side_i in range(4):
 		var yaw := float(side_i) * PI * 0.5
 		k.push(k.at(Vector3.ZERO, yaw))
-		# Dense bustling colorful woven merchant stalls & stacked goods crates framing Ring Streets 230, 282 & 332 (`32`)!
-		for mk_u: float in [-218.0, -172.0, -142.0, -86.0, -56.0, -34.0, 34.0, 56.0, 86.0, 142.0, 172.0, 218.0]:
+		# Dense bustling colorful woven merchant stalls, carpet displays & wooden handcarts lining Ring Streets 230, 282 & 332 (`01`, `31`, `32`!)
+		for mk_u: float in [-218.0, -196.0, -172.0, -148.0, -124.0, -86.0, -56.0, -34.0, 34.0, 56.0, 86.0, 124.0, 148.0, 172.0, 196.0, 218.0]:
 			var ci := int(abs(side_i * 7 + int(mk_u)))
-			Parts.market_awning(k, Vector3(mk_u, 0.06, 226.4), 0.0, 4.4, 2.6, cloth_k[ci % 4])
-			if absf(mk_u) < 200.0:
-				Parts.market_awning(k, Vector3(mk_u + 10.0, 0.06, 286.6), PI, 4.6, 2.6, cloth_k[(ci + 1) % 4])
-				Parts.market_awning(k, Vector3(mk_u - 8.0, 0.06, 328.0), 0.0, 4.4, 2.6, cloth_k[(ci + 2) % 4])
+			Parts.market_awning(k, Vector3(mk_u, 0.06, 226.4), 0.0, 4.6, 2.8, cloth_k[ci % 4])
+			if absf(mk_u) < 212.0:
+				Parts.market_awning(k, Vector3(mk_u + 10.0, 0.06, 286.6), PI, 4.8, 2.8, cloth_k[(ci + 1) % 4])
+				Parts.market_awning(k, Vector3(mk_u - 8.0, 0.06, 328.0), 0.0, 4.6, 2.8, cloth_k[(ci + 2) % 4])
+			# Woven bazaar rugs & wooden merchant handcart tucked along the Ring Street verge (`32`!)
+			if ci % 3 == 0 and absf(mk_u) < 200.0:
+				k.bx("qb.timber", mk_u + 5.2, 0.42, 278.4, mk_u + 7.2, 0.96, 279.6, 0.02)
+				k.bx("qb.rug.go" if ci % 2 == 0 else "qb.rug.cr", mk_u + 5.3, 0.96, 278.5, mk_u + 7.1, 1.32, 279.5, 0.02)
+				for wx_c: float in [5.5, 6.9]:
+					k.lathe_z("qb.timber.r", Vector3(mk_u + wx_c, 0.36, 279.68), 0.36, 0.08, 12, true)
+					k.lathe_z("qb.timber.r", Vector3(mk_u + wx_c, 0.36, 278.32), 0.36, 0.08, 12, true)
 		# Overhead festive 5-color prayer-flag catenaries strung across Ring Streets 230 & 282 (`32`)!
-		for pf_u: float in [-156.0, -64.0, 64.0, 156.0]:
+		for pf_u: float in [-180.0, -132.0, -64.0, 64.0, 132.0, 180.0]:
 			Parts.prayer_flag_line(k, Vector3(pf_u, 6.2, 225.0), Vector3(pf_u, 6.2, 236.5), 0.9, 11)
 			Parts.prayer_flag_line(k, Vector3(pf_u + 18.0, 6.2, 276.0), Vector3(pf_u + 18.0, 6.2, 288.0), 0.9, 11)
-		# Flagged stone neighborhood bazaar squares & low whitewashed courtyard walls knitting lay blocks tightly (`32`)!
-		for sq_u: float in [-164.0, -64.0, 64.0, 164.0]:
-			k.flat("qb.court.floor", Parts.rect2(sq_u - 11.0, 236.0, sq_u + 11.0, 266.0), 0.036, true)
-			k.flat("qb.court.floor", Parts.rect2(sq_u - 12.0, 288.0, sq_u + 12.0, 324.0), 0.036, true)
-		# Compact staggered stone-walled monastic orchard & barley terraces nestled gently beside the outer wall (`01`, `31` — zero harsh ruler stripes!)
+		# Flagged stone neighborhood bazaar squares & articulated 2-storey courtyard shopfronts filling loose Ring gaps (`32`!)
+		for sq_u: float in [-164.0, -118.0, -64.0, 64.0, 118.0, 164.0]:
+			k.flat("qb.court.floor", Parts.rect2(sq_u - 12.0, 236.0, sq_u + 12.0, 266.0), 0.036, true)
+			k.flat("qb.court.floor", Parts.rect2(sq_u - 13.0, 288.0, sq_u + 13.0, 324.0), 0.036, true)
+		# Soft earth-and-moss orchard terraces gently stepped beside the outer wall (`01`, `31` — zero stark green rectangles!)
 		for tf_i in range(2):
 			var tz0 := 386.0 + float(tf_i) * 24.0
-			var tz1 := tz0 + 19.0
+			var tz1 := tz0 + 18.0
 			for sx_f: float in [-1.0, 1.0]:
 				if side_i == 3 and sx_f < 0.0:
 					continue   # Keep West Oilfield & caravan spur clear!
 				for seg_f in range(3):
 					var seg_a := 36.0 + float(seg_f) * 92.0 + float(tf_i) * 14.0
-					var seg_b := seg_a + 68.0
+					var seg_b := seg_a + 64.0
 					var tx0 := sx_f * seg_a
 					var tx1 := sx_f * seg_b
-					var fk := "qb.lawn" if (tf_i + seg_f + side_i) % 2 == 0 else "qb.moss"
-					k.flat(fk, Parts.rect2(minf(tx0, tx1), tz0, maxf(tx0, tx1), tz1), 0.05 + float(tf_i) * 0.08, true)
-					k.bx("qb.ashlar", minf(tx0, tx1), -0.4, tz0 - 0.45, maxf(tx0, tx1), 0.22 + float(tf_i) * 0.08, tz0 + 0.30, 0.01)
+					var fk := "qb.soil" if (tf_i + seg_f) % 2 == 0 else "qb.moss"
+					k.flat(fk, Parts.rect2(minf(tx0, tx1), tz0, maxf(tx0, tx1), tz1), 0.04 + float(tf_i) * 0.06, true)
+					k.bx("qb.ashlar", minf(tx0, tx1), -0.4, tz0 - 0.35, maxf(tx0, tx1), 0.18 + float(tf_i) * 0.06, tz0 + 0.25, 0.01)
 		k.pop()
 	k.build(root, pr_mats, Parts.make_body(root, "BazaarCol"), 1)

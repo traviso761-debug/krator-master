@@ -74,11 +74,12 @@ void fragment() {
 			if (max(max(stem, p0), max(p1, p2)) > 0.5) col = border_col * 1.15;
 		}
 	} else {
-		// Canonical Eight-Spoked Wheel of the Decree (no rays outside rim, clean wheel)
-		float rim = step(0.18, r) * step(r, 0.23);
-		float hub = step(r, 0.055);
-		float ang = atan(d.y, d.x);
-		float sp = step(abs(sin(ang * 4.0)), 0.09) * step(0.04, r) * step(r, 0.20);
+		// Canonical Eight-Spoked BROKEN Wheel of the Decree (8 crisp internal spokes + iconic fractured upper-right rim gap!)
+		float ang = atan(-d.y, d.x);
+		float unbroken = 1.0 - step(0.40, ang) * step(ang, 1.12);
+		float rim = step(0.18, r) * step(r, 0.235) * unbroken;
+		float hub = step(r, 0.056);
+		float sp = step(abs(sin(ang * 4.0)), 0.095) * step(0.04, r) * step(r, 0.205);
 		if (max(max(rim, hub), sp) > 0.5) {
 			col = border_col * 1.12;
 		}

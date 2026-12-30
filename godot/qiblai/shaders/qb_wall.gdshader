@@ -38,32 +38,32 @@ void fragment() {
 	float slow = clamp(c1 * 1.45 + c2 * 1.35, -0.45, 0.45);
 	float thin = smoothstep(1.22, 1.85, l + slow * 0.38);
 
-	// Refined limewash tone (calm mineral cohesion — no patchy camouflage blotches!)
-	vec3 c = tint * mix(1.0, clamp(l, 0.68, 1.28), brush) * (1.0 + slow * cloud * 0.52);
-	vec3 older = mix(below, tint * 1.18 + vec3(0.03), 0.62);
-	c = mix(c, older * clamp(0.76 + 0.24 * l, 0.68, 1.08), thin * flake);
+	// Refined weathered limewash tone with hand-troweled mineral variation (ZERO flat plastic paint in `10`/`12`/`23`/`25`/`32`!)
+	vec3 c = tint * mix(1.0, clamp(l, 0.64, 1.32), brush * 1.18) * (1.0 + slow * cloud * 0.78);
+	vec3 older = mix(below, tint * 1.16 + vec3(0.03), 0.55);
+	c = mix(c, older * clamp(0.74 + 0.28 * l, 0.64, 1.10), thin * max(flake, 0.16));
 
 	float r = texture(rgh, uv).r;
 	// Hand-troweled Himalayan lime-plaster weathering: eave-drip vertical streaks + mineral age variation + lower plinth damp patina!
 	if (pour > 0.0) {
 		float run = dot(textureLod(alb, vec2(uv.x * 0.85 + 0.13, uv.y * 0.048), 1.6).rgb, LUMA) / max(mean_l, 0.05);
 		float fine = dot(textureLod(alb, vec2(uv.x * 2.6, uv.y * 0.09 + 0.4), 1.1).rgb, LUMA) / max(mean_l, 0.05);
-		float wet = smoothstep(0.98, 0.58, run * 0.6 + fine * 0.4 + slow * 0.22) * side * (pour * 1.35);
-		c = mix(c, c * silt * 1.85 + silt * 0.03, wet * 0.52);
-		r = mix(r, 0.98, wet * 0.45);
+		float wet = smoothstep(1.02, 0.54, run * 0.6 + fine * 0.4 + slow * 0.26) * side * min(pour * 1.85, 0.62);
+		c = mix(c, c * silt * 1.65 + silt * 0.025, wet * 0.64);
+		r = mix(r, 0.99, wet * 0.55);
 	}
-	// Realistic ground-splash mineral patina & cornice age shading (eliminates freshly-3D-printed clinical plaster!)
+	// Realistic ground-splash capillary mineral patina & cornice overhang age shading (grounds every wall base!)
 	float h_rel = mod(wpos.y + 1898.4, 8.6);
-	float base_ao = smoothstep(2.1, 0.0, h_rel) * side * (pour > 0.0 ? 0.26 : 0.12);
-	float top_ao = smoothstep(7.2, 8.6, h_rel) * side * (pour > 0.0 ? 0.14 : 0.08);
-	c = mix(c, c * vec3(0.68, 0.63, 0.56), base_ao);
-	c = mix(c, c * vec3(0.80, 0.77, 0.72), top_ao);
-	// Micro-grain plaster roughness breakup so sun & lamplight catch natural hand-troweled undulations (interior ultra-matte -> kills smear in `21`!)
-	float micro_r = (l - 1.0) * 0.20 - slow * 0.10 + base_ao * 0.28;
+	float base_ao = smoothstep(2.4, 0.0, h_rel) * side * (pour > 0.0 ? 0.36 : 0.14);
+	float top_ao = smoothstep(6.8, 8.6, h_rel) * side * (pour > 0.0 ? 0.22 : 0.10);
+	c = mix(c, c * vec3(0.62, 0.57, 0.49), base_ao);
+	c = mix(c, c * vec3(0.76, 0.72, 0.66), top_ao);
+	// Micro-grain plaster roughness breakup so sun & lamplight catch natural hand-troweled undulations!
+	float micro_r = (l - 1.0) * 0.24 - slow * 0.14 + base_ao * 0.30;
 
 	ALBEDO = c;
 	NORMAL_MAP = texture(nrm, uv).rgb;
-	NORMAL_MAP_DEPTH = nscale * 1.65;
-	ROUGHNESS = clamp(r * rough_mul + rough_add + thin * flake * 0.24 + micro_r, (pour <= 0.0 ? 0.88 : max(rough_min, 0.70)), 0.99);
-	SPECULAR = (pour <= 0.0) ? 0.05 : min(spec, 0.12);
+	NORMAL_MAP_DEPTH = nscale * 1.85;
+	ROUGHNESS = clamp(r * rough_mul + rough_add + thin * flake * 0.26 + micro_r, (pour <= 0.0 ? 0.90 : max(rough_min, 0.78)), 0.99);
+	SPECULAR = (pour <= 0.0) ? 0.05 : min(spec, 0.10);
 }

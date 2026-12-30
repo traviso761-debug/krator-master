@@ -270,12 +270,12 @@ static func _build_kora_arcades_and_gates(k: Kit, _drop: float) -> int:
 			Parts.hanging_lantern(k, Vector3(lx, 6.2, 0.0), 0.9, 1.15, "qb.lamp")
 		k.pop()
 
-		# Graceful 5-color ceremonial prayer-flag catenaries strung between Kora Hero Wheel shrines & Arcade eaves (`08`, `09`)!
-		Parts.prayer_flag_line(k, Vector3(-14.2, 4.9, 61.5), Vector3(-22.0, 4.8, 66.2), 0.75, 11)
-		Parts.prayer_flag_line(k, Vector3(14.2, 4.9, 61.5), Vector3(22.0, 4.8, 66.2), 0.75, 11)
-		# Move Decree Steles symmetrically wide of the 22-step ceremonial staircase (ZERO blocking of grand stair axis in `03`/`04`!)
+		# Graceful 5-color ceremonial prayer-flag catenaries anchored to front arcade columns (ZERO clipping across gateway tower window in `08`/`09`!)
+		Parts.prayer_flag_line(k, Vector3(-14.2, 4.8, 61.5), Vector3(-22.8, 4.2, 64.2), 0.72, 11)
+		Parts.prayer_flag_line(k, Vector3(14.2, 4.8, 61.5), Vector3(22.8, 4.2, 64.2), 0.72, 11)
+		# Move Decree Steles cleanly clear of Kora streetlamps & 22-step ceremonial staircase (ZERO lamp-pole/eave collision in `03`/`04`!)
 		for sx: float in [-1.0, 1.0]:
-			Parts.script_stele(k, Vector3(sx * 16.8, 0.0, 39.0), sx * -0.22, 1.08)
+			Parts.script_stele(k, Vector3(sx * 20.2, 0.0, 37.5), sx * -0.22, 1.08)
 		k.pop()
 	return pw_cnt
 
@@ -312,21 +312,20 @@ static func _build_avenues(k: Kit, drop: float) -> void:
 			for sx: float in [-1.0, 1.0]:
 				Parts.spoke_banner(k, Vector3(sx * 8.4, drop + 0.14, rz), 0.0, sp, 10.5, 1.8)
 
-		# Outer Ceremonial Parabolic Threshold Gate Arch at r = 197.0 m (monumental 2-tier overhanging pagoda roofs on piers + seamless 44-seg arch!)
+		# Outer Ceremonial Parabolic Threshold Gate Arch at r = 197.0 m (pylons set wide at ±9.3 m & raised to 10.8 m -> ZERO eave/arch collision in `10`/`11`!)
 		k.push(Transform3D(Basis.IDENTITY, Vector3(0.0, drop, 197.0)))
 		for sx: float in [-1.0, 1.0]:
-			var px_g := sx * 8.4
-			Parts.battered_cube(k, "qb.ashlar", px_g, 0.0, 0.0, 3.8, 9.6, 3.8, 0.03)
+			var px_g := sx * 9.3
+			Parts.battered_cube(k, "qb.ashlar", px_g, 0.0, 0.0, 3.8, 10.8, 3.8, 0.03)
 			k.bx("qb.plinth", px_g - 2.15, 0.0, -2.15, px_g + 2.15, 0.92, 2.15, 0.02)
-			k.bx("b." + oid, px_g - 1.92, 4.4, -1.92, px_g + 1.92, 5.05, 1.92, 0.02)
-			k.bx("b." + oid, px_g - 1.84, 8.2, -1.84, px_g + 1.84, 8.95, 1.84, 0.02)
-			# Broad proportional 2-tier overhanging Tibetan pavilion roof crowning each pylon (ZERO comically stubby hip cap in `10`/`11`!)
+			k.bx("b." + oid, px_g - 1.92, 4.6, -1.92, px_g + 1.92, 5.25, 1.92, 0.02)
+			k.bx("b." + oid, px_g - 1.84, 9.2, -1.84, px_g + 1.84, 9.95, 1.84, 0.02)
 			var r_k := "qb.roof.tq" if side_i % 2 == 0 else "qb.roof.gilt"
-			var ptop_1 := Parts.gilt_hip_roof(k, px_g, 9.6, 0.0, 4.6, 4.6, 1.85, r_k, 0.92)
-			k.bx("qb.timber.r", px_g - 1.25, ptop_1 - 0.15, -1.25, px_g + 1.25, ptop_1 + 0.72, 1.25, 0.02)
-			var ptop_g := Parts.gilt_hip_roof(k, px_g, ptop_1 + 0.70, 0.0, 2.8, 2.8, 1.35, "qb.roof.gilt", 0.62)
+			var ptop_1 := Parts.gilt_hip_roof(k, px_g, 10.8, 0.0, 4.4, 4.4, 1.85, r_k, 0.72)
+			k.bx("qb.timber.r", px_g - 1.20, ptop_1 - 0.15, -1.20, px_g + 1.20, ptop_1 + 0.72, 1.20, 0.02)
+			var ptop_g := Parts.gilt_hip_roof(k, px_g, ptop_1 + 0.70, 0.0, 2.6, 2.6, 1.35, "qb.roof.gilt", 0.56)
 			k.lathe("qb.gilt", PackedVector2Array([Vector2(0.28, ptop_g), Vector2(0.15, ptop_g + 0.40), Vector2(0.04, ptop_g + 0.85), Vector2(0.0, ptop_g + 0.92)]), 12)
-		Parts.parabolic_voussoir_arch(k, Vector3.ZERO, 0.0, 6.75, 9.1, 2.55, oid, 0.2, 44)
+		Parts.parabolic_voussoir_arch(k, Vector3.ZERO, 0.0, 7.25, 9.1, 2.55, oid, 0.2, 56)
 		Parts.wheel_finial(k, Vector3(0.0, 10.05, 0.0), 0.0, 1.08)
 		Parts.hanging_lantern(k, Vector3(0.0, 8.85, 0.0), 0.85, 1.2, "qb.lamp")
 		k.pop()
@@ -425,5 +424,5 @@ static func _build_lights(root: Node3D, drop: float, lights_out: Array) -> void:
 	# 4. 4 Diagonal Avenues electrified pools
 	for di in range(4):
 		var a := float(di) * PI * 0.5 + PI * 0.25
-		Parts.add_light(root, lights_out, Vector3(sin(a) * 126.0, drop + 5.2, -cos(a) * 126.0), warm, 0.0, 5.6, 26.0, false, 1.48)
-		Parts.add_light(root, lights_out, Vector3(sin(a) * 202.0, drop + 4.8, -cos(a) * 202.0), warm, 0.0, 4.4, 24.0, false, 1.50)
+		Parts.add_light(root, lights_out, Vector3(sin(a) * 124.0, drop + 4.2, -cos(a) * 124.0), warm, 0.0, 3.8, 17.5, false, 1.75, 0.15)
+		Parts.add_light(root, lights_out, Vector3(sin(a) * 202.0, drop + 4.4, -cos(a) * 202.0), warm, 0.0, 3.8, 20.0, false, 1.62, 0.18)

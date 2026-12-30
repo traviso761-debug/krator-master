@@ -214,13 +214,13 @@ func setup_qiblai() -> void:
 	add("qb.bark", {"lib": "bark.cedar.red", "tile": 1.4, "tint": "8a5c44", "macro_k": 0.45, "nscale": 1.0, "rough_min": 0.84, "spec": 0.08})
 	add("qb.rug.cr", {"lib": "cloth.rug.temple", "tile": 2.2, "tint": "a6221c", "rough_add": 0.25, "spec": 0.12})
 	add("qb.rug.go", {"lib": "cloth.rug.pile", "tile": 2.0, "tint": "c68c28", "rough_add": 0.25, "spec": 0.12})
-	add("qb.linen", {"lib": "cloth.cotton.muslin", "tile": 1.4, "tint": "f2ece0", "rough_add": 0.25, "spec": 0.12})
-	add("qb.jade.cloth", {"lib": "cloth.cotton.muslin", "tile": 1.4, "tint": "6ea488", "rough_add": 0.25, "spec": 0.12})
-	add("qb.azure.cloth", {"lib": "cloth.blanket.azure", "tile": 1.6, "tint": "2c56a8", "rough_add": 0.25, "spec": 0.12})
-	add("qb.roof.gilt", {"lib": "roof.scale.gilt", "tile": 1.6, "metal": 0.78, "tint": "f2c44e", "rough_mul": 0.62, "nscale": 0.72})
-	add("qb.roof.tq", {"lib": "roof.tile.zsolnay.teal", "tile": 1.6, "metal": 0.04, "tint": "1c8a86", "rough_mul": 0.72, "rough_min": 0.48, "nscale": 0.72, "spec": 0.34})
-	add("qb.roof.cel", {"lib": "roof.tile.celadon", "tile": 1.6, "metal": 0.08, "tint": "468a66", "rough_mul": 0.48, "nscale": 0.75, "spec": 0.56})
-	add("qb.roof.slate", {"lib": "roof.scale.slate", "tile": 1.6, "tint": "465874", "rough_mul": 0.68, "nscale": 0.75})
+	add("qb.linen", {"lib": "cloth.cotton.muslin", "tile": 1.2, "tint": "f4eee2", "rough_add": 0.35, "rough_min": 0.94, "spec": 0.04})
+	add("qb.jade.cloth", {"lib": "cloth.cotton.muslin", "tile": 1.2, "tint": "5c9074", "rough_add": 0.32, "rough_min": 0.90, "spec": 0.06})
+	add("qb.azure.cloth", {"lib": "cloth.blanket.azure", "tile": 1.4, "tint": "2c56a8", "rough_add": 0.30, "rough_min": 0.88, "spec": 0.06})
+	add("qb.roof.gilt", {"lib": "roof.scale.gilt", "tile": 0.84, "metal": 0.78, "tint": "eec04a", "rough_mul": 0.66, "nscale": 0.82})
+	add("qb.roof.tq", {"lib": "roof.tile.zsolnay.teal", "tile": 0.86, "metal": 0.04, "tint": "1c8682", "rough_mul": 0.72, "rough_min": 0.48, "nscale": 0.82, "spec": 0.34})
+	add("qb.roof.cel", {"lib": "roof.tile.celadon", "tile": 0.86, "metal": 0.08, "tint": "468864", "rough_mul": 0.50, "nscale": 0.84, "spec": 0.52})
+	add("qb.roof.slate", {"lib": "roof.scale.slate", "tile": 0.88, "tint": "445670", "rough_mul": 0.70, "nscale": 0.82})
 	add("qb.tile.tq", {"lib": "tile.kashi.teal_relief", "tile": 1.4, "tint": "229e9a", "rough_mul": 0.42, "nscale": 0.85, "spec": 0.64})
 	add("qb.tile.muq", {"lib": "tile.muqarnas.turquoise", "tile": 1.4, "tint": "1a8c8c", "rough_mul": 0.46, "nscale": 0.88, "spec": 0.60})
 	add("qb.stars", {"lib": "ceiling.night.stars", "tile": 2.4, "tint": "d8e2ff", "macro_k": 0.15, "nscale": 0.42})
@@ -319,8 +319,8 @@ func setup_qiblai() -> void:
 	add("qb.lamp.in", {"mat": _make_glow_mat(Vector3(1.0, 0.74, 0.38), 1.15, 3.4, "stone.alabaster", Vector3(0.84, 0.78, 0.68)), "lit": 1.0, "cast": false})
 	add("qb.win", {"mat": _make_glow_mat(Vector3(1.0, 0.68, 0.32), 0.0, 2.55, "glass.moonglass.leaded", Vector3(0.05, 0.07, 0.10), 0.0, 1.0), "lit": 1.0, "cast": false})
 	# Interior-facing window pane: soft sunlit sky glow by day, DEEP DARK STARRY MIDNIGHT GLASS at night (zero pale bounce!)
-	add("qb.win.in", {"mat": _make_glow_mat(Vector3(0.10, 0.16, 0.36), 1.05, 0.04, "glass.moonglass.leaded", Vector3(0.84, 0.82, 0.76), 0.0, 0.0, Vector3(0.015, 0.025, 0.060)), "lit": 1.0, "cast": false})
-	add("qb.ember", {"mat": _make_glow_mat(Vector3(1.0, 0.22, 0.03), 0.85, 2.8, "stone.basalt.polished", Vector3(0.08, 0.02, 0.01), 1.0), "lit": 1.0, "cast": false})
+	add("qb.win.in", {"mat": _make_glow_mat(Vector3(0.08, 0.12, 0.24), 1.05, 0.03, "glass.moonglass.leaded", Vector3(0.84, 0.82, 0.76), 0.0, 0.0, Vector3(0.012, 0.018, 0.034)), "lit": 1.0, "cast": false})
+	add("qb.ember", {"mat": _make_glow_mat(Vector3(1.0, 0.16, 0.005), 0.28, 1.15, "stone.basalt.polished", Vector3(0.05, 0.015, 0.008), 1.0), "lit": 1.0, "cast": false})
 	var fm := ShaderMaterial.new()
 	fm.shader = _qshader("qb_fire")
 	fm.set_shader_parameter("is_smoke", 0.0)
@@ -379,12 +379,12 @@ func setup_qiblai() -> void:
 	for oi_s in range(8):
 		add("qb.scr.ord.%d" % oi_s, {"mat": QbScript.plaque_material(str(QbScript.ORDER_VERSES[oi_s]), "maroon_gold", 1024, 240)})
 
-	# Architectural water shaders (SE Lotus Water turquoise pool, Blue reflecting pool, Kora/NW spring rill)
+	# Architectural mirror-reflective water shaders (calm natural stone beds -> ZERO repeating paisley wallpaper in `13`!)
 	for wspec: Array in [
-		["qb.water.tq", "tile.kashi.teal_relief", Vector3(0.14, 0.52, 0.50), Vector3(0.010, 0.062, 0.072), Vector2(0.0, 0.0), 0.42],
-		["qb.water.flow", "tile.muqarnas.turquoise", Vector3(0.18, 0.56, 0.58), Vector3(0.014, 0.068, 0.078), Vector2(0.0, 0.75), 0.46],
-		["qb.water.bl", "stone.basalt.polished", Vector3(0.05, 0.12, 0.36), Vector3(0.005, 0.014, 0.052), Vector2(0.0, 0.0), 0.36],
-		["qb.water.clear", "stone.travertine", Vector3(0.54, 0.54, 0.48), Vector3(0.014, 0.052, 0.056), Vector2(0.0, 0.22), 0.54],
+		["qb.water.tq", "stone.ghat.wet", Vector3(0.09, 0.34, 0.32), Vector3(0.006, 0.036, 0.044), Vector2(0.0, 0.0), 0.24],
+		["qb.water.flow", "stone.ghat.wet", Vector3(0.12, 0.42, 0.44), Vector3(0.010, 0.048, 0.056), Vector2(0.0, 0.82), 0.32],
+		["qb.water.bl", "stone.basalt.polished", Vector3(0.04, 0.10, 0.28), Vector3(0.004, 0.010, 0.036), Vector2(0.0, 0.0), 0.22],
+		["qb.water.clear", "stone.travertine", Vector3(0.36, 0.40, 0.36), Vector3(0.010, 0.036, 0.040), Vector2(0.0, 0.20), 0.34],
 	]:
 		var wm := ShaderMaterial.new()
 		wm.shader = _qshader("qb_water")
@@ -403,7 +403,7 @@ func setup_qiblai() -> void:
 	rm.set_shader_parameter("alb", tex("ground.gravel019", "albedo"))
 	rm.set_shader_parameter("nrm", tex("ground.gravel019", "normal"))
 	rm.set_shader_parameter("dye", Vector3(0.56, 0.52, 0.44))
-	rm.set_shader_parameter("gap", 0.24)
+	rm.set_shader_parameter("gap", 0.34)
 	add("qb.raked", {"mat": rm})
 
 	# Botanical foliage cards (3x3 atlases, smooth alpha, rich natural Af-lowland Xanadu hues!)

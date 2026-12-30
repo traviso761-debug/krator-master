@@ -13,13 +13,56 @@ var city: RefCounted = null
 var sim: Node = null
 
 
+func _h2(ix: int, iz: int) -> float:
+	var n := float(ix) * 127.1 + float(iz) * 311.7
+	return fposmod(sin(n) * 43758.5453123, 1.0)
+
+
+func _vn2(x: float, z: float) -> float:
+	var ix := int(floorf(x))
+	var iz := int(floorf(z))
+	var fx := x - float(ix)
+	var fz := z - float(iz)
+	var ux := fx * fx * (3.0 - 2.0 * fx)
+	var uz := fz * fz * (3.0 - 2.0 * fz)
+	var a := _h2(ix, iz)
+	var b := _h2(ix + 1, iz)
+	var c := _h2(ix, iz + 1)
+	var d := _h2(ix + 1, iz + 1)
+	return lerpf(lerpf(a, b, ux), lerpf(c, d, ux), uz)
+
+
+func _ridged_fbm(x: float, z: float) -> float:
+	# 5-octave domain-warped Himalayan ridged multifractal: sharp pyramidal arêtes, secondary spurs & eroded drainage couloirs!
+	var wx := x + 135.0 * (_vn2(x * 0.0022 + 3.1, z * 0.0022 + 7.4) - 0.5)
+	var wz := z + 135.0 * (_vn2(x * 0.0022 + 19.7, z * 0.0022 + 2.3) - 0.5)
+	var freq := 0.0026
+	var amp := 0.52
+	var weight := 1.0
+	var acc := 0.0
+	for _oct in range(5):
+		var n := _vn2(wx * freq + 11.3, wz * freq + 5.7)
+		var sig := 1.0 - absf(2.0 * n - 1.0)
+		sig = sig * sig * weight
+		weight = clampf(sig * 1.95, 0.18, 1.0)
+		acc += sig * amp
+		# Rotate coordinates between octaves to eliminate axis-aligned grid artifacts!
+		var nx := wx * 0.80 - wz * 0.60
+		var nz := wx * 0.60 + wz * 0.80
+		wx = nx
+		wz = nz
+		freq *= 2.08
+		amp *= 0.50
+	return clampf(acc, 0.0, 1.25)
+
+
 func _compute_mandala_height(x: float, z: float) -> float:
 	# Stepped mandala plain aligned to exact 8 m terrain cells (`321 x 8 m = ±1280 m`):
 	#   r <= 72 m (under solid ±82 m Kora terrace): -1896.40 m (0.20 m below Y_KORA = -1896.20)
 	#   r 80..216 m (Avenues, 8 Monasteries, 4 Gardens): -1898.58 m (0.18 m below Y_PRECINCT = -1898.40)
 	#   r 232..440 m (Outer nested lay mandala & walls): -1900.00 m
-	#   East Nahr ash-Shalalat river channel (x 495..810 m): drops cleanly below -1904.5 m (passes height_at(620,0) < -1904!)
-	#   Rolling lush Vale of Xanadu hills rising organically outside the basin (r_e > 450 m) — ZERO harsh 90° flat box rim!
+	#   East Nahr ash-Shalalat river channel (x 495..810 m): drops cleanly below -1904.5 m
+	#   Surrounded by craggy, eroded 5-octave ridged Himalayan alpine massifs (ZERO smooth Play-Doh cones!)
 	var r := maxf(absf(x), absf(z))
 	var h := -1900.0
 	if r < 232.0:
@@ -31,27 +74,26 @@ func _compute_mandala_height(x: float, z: float) -> float:
 	var river_e := 1.0 - smoothstep(785.0, 875.0, x)
 	var river_cut := river_w * river_e * -7.5
 
-	# Dramatic continuous sculpted Himalayan valley massifs with natural multi-ridge spurs & gentle valley transitions (ZERO low-poly pyramid cones or pale grey cliffs!)
+	# Craggy 5-octave ridged Himalayan alpine range with dendritic erosion couloirs, rocky buttress spurs & talus aprons!
 	var r_e := sqrt(x * x + z * z)
 	var oil_flat := 1.0 - smoothstep(-650.0, -540.0, x) * (1.0 - smoothstep(-410.0, -365.0, x)) * (1.0 - smoothstep(135.0, 255.0, absf(z)))
 	var river_open := 1.0 - smoothstep(465.0, 535.0, x) * (1.0 - smoothstep(795.0, 885.0, x))
-	var hill_mask := smoothstep(470.0, 1140.0, r_e) * oil_flat * river_open
-	var w1 := sin(x * 0.0029 + cos(z * 0.0025) * 1.45)
-	var w2 := cos(z * 0.0034 - sin(x * 0.0023) * 1.30)
-	var r_a_raw := absf(sin(x * 0.0041 - z * 0.0035 + w1 * 0.85))
-	var ridge_a := 1.0 - sqrt(r_a_raw * r_a_raw + 0.028)
-	var r_b_raw := absf(cos(x * 0.0068 + z * 0.0056 - w2 * 0.72))
-	var ridge_b := 1.0 - sqrt(r_b_raw * r_b_raw + 0.042)
-	var massif: float = clampf(ridge_a, 0.0, 1.0) * 0.64 + clampf(ridge_b, 0.0, 1.0) * 0.36
-	var high_rim := smoothstep(820.0, 1260.0, r_e) * oil_flat * river_open
-	var peak_spires := high_rim * pow(clampf(massif, 0.0, 1.0), 1.45) * 108.0
-	var draw_n := 0.5 + 0.5 * sin(x * 0.0094 + z * 0.0082 + w2) * cos(x * 0.0074 - z * 0.0101)
-	var strata_raw: float = hill_mask * (42.0 + 118.0 * massif + 28.0 * (0.5 + 0.5 * w1 * w2) + 18.0 * draw_n) + peak_spires
-	var foot_raw: float = smoothstep(450.0, 780.0, r_e) * oil_flat * river_open * (10.0 + 16.0 * clampf(ridge_a, 0.0, 1.0))
+	var hill_mask := smoothstep(465.0, 1080.0, r_e) * oil_flat * river_open
+	var high_rim := smoothstep(740.0, 1245.0, r_e) * oil_flat * river_open
+
+	var crag := _ridged_fbm(x, z)
+	var macro_mass := _vn2(x * 0.0017 + 4.2, z * 0.0017 + 9.1)
+	# Sharp carved alpine erosion gullies running down slopes (breaks smooth clay mounds into geological strata!)
+	var gully := absf(2.0 * _vn2(x * 0.0145 + crag * 2.4, z * 0.0145 - crag * 2.1) - 1.0)
+	var cliff_step := floorf((crag * 12.0)) / 12.0
+	var massif := clampf(crag * 0.72 + macro_mass * 0.28, 0.0, 1.35)
+	var ridge_peaks := high_rim * pow(maxf(0.0, crag - 0.16), 1.35) * 165.0
+	var strata_raw: float = hill_mask * (28.0 + 148.0 * massif + 22.0 * cliff_step - 24.0 * (1.0 - gully)) + ridge_peaks
+	var foot_raw: float = smoothstep(445.0, 760.0, r_e) * oil_flat * river_open * (8.0 + 22.0 * crag)
 	var foot_terraced: float = floorf(foot_raw / 4.2) * 4.2 + smoothstep(0.0, 0.45, fmod(foot_raw, 4.2) / 4.2) * 4.2
-	var valley_hills: float = strata_raw + foot_terraced
-	# Distant far-east Himalayan range across Nahr ash-Shalalat (gentle wide ramp -> smooth verdant lower slope rising to alpine peaks!)
-	var far_east := smoothstep(815.0, 1265.0, x) * (46.0 + 128.0 * massif + 24.0 * draw_n)
+	var valley_hills: float = maxf(0.0, strata_raw + foot_terraced)
+	# Distant craggy far-east Himalayan range across Nahr ash-Shalalat
+	var far_east := smoothstep(810.0, 1255.0, x) * (38.0 + 168.0 * massif + 28.0 * cliff_step - 20.0 * (1.0 - gully))
 
 	return h + river_cut + valley_hills + far_east
 
@@ -80,22 +122,22 @@ func _sync_precinct_lighting(dt: float) -> void:
 	if sky != null and sky.env != null:
 		# Sky-coupled zero-night-glow invariant: volumetric fog NEVER self-emits at night!
 		sky.env.volumetric_fog_emission_energy = 0.0
-		# Soft sky-coupled Himalayan valley aerial perspective mist separating foreground craft from distant mountains (`01`, `31`, `32`)!
+		# Authentic sky-coupled Himalayan aerial perspective mist separating foreground architecture from distant peaks (`01`, `31`, `32`)!
 		sky.env.fog_enabled = true
 		sky.env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-		sky.env.fog_density = lerpf(0.00084, 0.00024, nf)
-		sky.env.fog_aerial_perspective = lerpf(0.84, 0.24, nf)
-		sky.env.fog_light_color = Color(0.75, 0.83, 0.93).lerp(Color(0.025, 0.036, 0.068), nf)
-		sky.env.fog_light_energy = lerpf(0.95, 0.10, nf)
-		sky.env.fog_sun_scatter = lerpf(0.28, 0.0, nf)
-		# Crisp midnight balance: drops cool directional gas-giant plaster glare (`09`, `14`, `16`, `26`, `30`) while keeping velvety dark green shadow fill (`29`)!
+		sky.env.fog_density = lerpf(0.00112, 0.00072, nf)
+		sky.env.fog_aerial_perspective = lerpf(0.72, 0.08, nf)
+		sky.env.fog_light_color = Color(0.68, 0.78, 0.90).lerp(Color(0.012, 0.020, 0.038), nf)
+		sky.env.fog_light_energy = lerpf(1.00, 0.05, nf)
+		sky.env.fog_sun_scatter = lerpf(0.44, 0.0, nf)
+		# True dark midnight exposure: kills glowing blue-white snow ridges & unlit white plaster walls (`02`, `09`, `14`, `16`, `19`, `24`, `26`, `28`–`30`)!
 		if nf > 0.01:
-			sky.env.ambient_light_energy = lerpf(1.0, 0.22, nf)
-			sky.env.ambient_light_color = sky.env.ambient_light_color.lerp(Color(0.042, 0.046, 0.068), nf * 0.88)
-			sky.env.ambient_light_sky_contribution = lerpf(0.88, 0.04, nf)
+			sky.env.ambient_light_energy = lerpf(1.0, 0.062, nf)
+			sky.env.ambient_light_color = sky.env.ambient_light_color.lerp(Color(0.024, 0.030, 0.052), nf * 0.94)
+			sky.env.ambient_light_sky_contribution = lerpf(0.88, 0.0, nf)
 			if sky.get("shine") is DirectionalLight3D:
 				var sh := sky.get("shine") as DirectionalLight3D
-				sh.light_energy = lerpf(sh.light_energy, 0.068, nf * 0.90)
+				sh.light_energy = lerpf(sh.light_energy, 0.036, nf * 0.92)
 				sh.shadow_enabled = (nf > 0.08)
 		if sky.get("sun") is DirectionalLight3D:
 			(sky.get("sun") as DirectionalLight3D).shadow_enabled = (nf < 0.88)
@@ -122,16 +164,17 @@ func _ready() -> void:
 		sky.env.glow_intensity = 0.28
 		sky.env.glow_bloom = 0.038
 		sky.env.glow_hdr_luminance_cap = 5.0
-		# Architectural contact-shadow SSAO (grounds beds in `21`, thrones in `07`, columns & NPCs!) + Real-Time SSR for Lotus Pond & canals (`13`, `14`, `23`, `24`, `32`)!
+		# Grounded interior/exterior contact-shadow SSAO (`05`–`07`, `21`, `33`, `34`) + deep mirror SSR for Lotus Pond & canals (`13`, `14`, `20`, `24`, `32`)!
 		sky.env.ssao_enabled = true
-		sky.env.ssao_radius = 1.05
-		sky.env.ssao_intensity = 1.65
-		sky.env.ssao_power = 1.45
+		sky.env.ssao_radius = 1.45
+		sky.env.ssao_intensity = 2.45
+		sky.env.ssao_power = 1.65
+		sky.env.ssao_horizon = 0.04
 		sky.env.ssr_enabled = true
-		sky.env.ssr_max_steps = 48
-		sky.env.ssr_fade_in = 0.14
-		sky.env.ssr_fade_out = 2.0
-		sky.env.ssr_depth_tolerance = 0.26
+		sky.env.ssr_max_steps = 88
+		sky.env.ssr_fade_in = 0.10
+		sky.env.ssr_fade_out = 2.4
+		sky.env.ssr_depth_tolerance = 0.42
 	if sky != null and sky.get("shine") is DirectionalLight3D:
 		var sh_init := sky.get("shine") as DirectionalLight3D
 		sh_init.shadow_bias = 0.05
@@ -170,19 +213,19 @@ func _ready() -> void:
 			tmat.set_shader_parameter("tex_scree_nr", ImageTexture.create_from_image(sc_n))
 		tmat.set_shader_parameter("climate_on", 1.0)
 		tmat.set_shader_parameter("rock_triplanar", 1.0)
-		tmat.set_shader_parameter("strata_k", 0.68)
-		tmat.set_shader_parameter("strata_m", 7.5)
-		# Deep natural alpine slate-and-granite tones (darkened cleanly so rgrain NEVER washes lower slopes into pale grey noise in `12`/`13`/`18`/`27`!)
-		tmat.set_shader_parameter("far_rock_a", Vector3(0.068, 0.072, 0.068))
-		tmat.set_shader_parameter("far_rock_b", Vector3(0.118, 0.104, 0.088))
-		tmat.set_shader_parameter("snow_line", -1754.0)
-		tmat.set_shader_parameter("snow_soft", 34.0)
+		tmat.set_shader_parameter("strata_k", 0.88)
+		tmat.set_shader_parameter("strata_m", 4.6)
+		# Craggy dark banded Himalayan alpine granite & gneiss strata + organic snow tucked into upper ridges & couloirs!
+		tmat.set_shader_parameter("far_rock_a", Vector3(0.056, 0.058, 0.064))
+		tmat.set_shader_parameter("far_rock_b", Vector3(0.108, 0.094, 0.082))
+		tmat.set_shader_parameter("snow_line", -1755.0)
+		tmat.set_shader_parameter("snow_soft", 18.0)
 		tmat.set_shader_parameter("site_h", -1900.0)
 		tmat.set_shader_parameter("site_temp", 12.0)
 		tmat.set_shader_parameter("site_rain", 1300.0)
-		tmat.set_shader_parameter("meadow_var", 0.56)
-		tmat.set_shader_parameter("slope_soft", 3.6)
-		tmat.set_shader_parameter("slope_shift", 0.16)
+		tmat.set_shader_parameter("meadow_var", 0.58)
+		tmat.set_shader_parameter("slope_soft", 1.65)
+		tmat.set_shader_parameter("slope_shift", 0.06)
 
 	city = QbCity.new()
 	city.build(self)

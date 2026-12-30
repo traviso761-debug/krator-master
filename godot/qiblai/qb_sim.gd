@@ -105,24 +105,36 @@ func setup(host: Node3D, base_y: float) -> void:
 		[Vector3(-112.0, y_pr + 1.0, -112.0), Vector3(-120.0, y_pr + 1.0, -114.0), "priest"],
 		[Vector3(-118.0, y_pr + 1.0, -120.0), Vector3(-112.0, y_pr + 1.0, -122.0), "priest"],
 		[Vector3(-106.0, y_pr + 0.1, -106.0), Vector3(-96.0, y_pr + 0.1, -96.0), "town"],
-		# Green Viridian Tea (+116, +116): viridian tea monks tending courtyard paths!
+		# Green Viridian Tea (+116, +116): active tea monks tending terraced rows & carrying harvests (`22`!)
 		[Vector3(114.0, y_pr + 1.0, 114.0), Vector3(122.0, y_pr + 1.0, 122.0), "monk_green"],
 		[Vector3(119.0, y_pr + 1.0, 112.0), Vector3(113.0, y_pr + 1.0, 118.0), "monk_green"],
-		# Blue Azure Dream (-116, +116): lapis dream-monks walking the solid side cloister walks cleanly OUTSIDE the cobalt reflecting pool!
+		[Vector3(109.0, y_pr + 1.0, 121.0), Vector3(115.0, y_pr + 1.0, 126.0), "monk_green"],
+		[Vector3(123.0, y_pr + 1.0, 108.0), Vector3(126.0, y_pr + 1.0, 115.0), "priest"],
+		# Blue Azure Dream (-116, +116): lapis astronomers & scholars walking cloister walks cleanly OUTSIDE pool (`24`!)
 		[Vector3(-124.0, y_pr + 1.0, 108.0), Vector3(-130.0, y_pr + 1.0, 114.0), "monk_blue"],
 		[Vector3(-108.0, y_pr + 1.0, 124.0), Vector3(-114.0, y_pr + 1.0, 130.0), "monk_blue"],
-		# Turquoise South (0, +144): monks walking courtyard & bridge!
+		[Vector3(-118.0, y_pr + 1.0, 104.0), Vector3(-123.0, y_pr + 1.0, 109.0), "monk_blue"],
+		# Turquoise South (0, +144): hydraulic scholars & artisans populating fountain court & avenue bridge (`23`!)
 		[Vector3(-16.0, y_pr + 1.0, 134.0), Vector3(-22.0, y_pr + 1.0, 148.0), "monk_teal"],
 		[Vector3(16.0, y_pr + 1.0, 134.0), Vector3(22.0, y_pr + 1.0, 148.0), "monk_teal"],
-		# Gold East (+144, 0): monks turning the great prayer wheel!
+		[Vector3(11.0, y_pr + 1.0, 149.0), Vector3(18.0, y_pr + 1.0, 155.0), "monk_teal"],
+		[Vector3(24.0, y_pr + 1.0, 139.0), Vector3(21.0, y_pr + 1.0, 147.0), "priest"],
+		[Vector3(2.2, y_pr + 0.1, 136.0), Vector3(-2.0, y_pr + 0.1, 150.0), "town"],
+		# Gold East (+144, 0): chanters turning the great golden prayer wheel & crossing courtyard (`27`!)
 		[Vector3(134.0, y_pr + 1.0, 16.0), Vector3(148.0, y_pr + 1.0, 22.0), "monk_gold"],
 		[Vector3(134.0, y_pr + 1.0, -16.0), Vector3(148.0, y_pr + 1.0, -22.0), "monk_gold"],
-		# Crimson North (0, -144): vigil monks!
+		[Vector3(154.0, y_pr + 1.0, 11.0), Vector3(160.0, y_pr + 1.0, 17.0), "monk_gold"],
+		[Vector3(146.0, y_pr + 1.0, 8.5),  Vector3(152.0, y_pr + 1.0, 13.5), "monk_gold"],
+		# Crimson North (0, -144): vigil keepers tending fire courts (`26`!)
 		[Vector3(16.0, y_pr + 1.0, -134.0), Vector3(22.0, y_pr + 1.0, -148.0), "monk_red"],
 		[Vector3(-16.0, y_pr + 1.0, -134.0), Vector3(-22.0, y_pr + 1.0, -148.0), "monk_red"],
-		# Violet West (-144, 0): martial brothers drilling in West court!
+		[Vector3(14.0, y_pr + 1.0, -152.0), Vector3(21.0, y_pr + 1.0, -158.0), "monk_red"],
+		# Violet West (-144, 0): martial brothers actively drilling in the sand sparring pit & armory court (`25`!)
 		[Vector3(-136.0, y_pr + 1.0, -18.0), Vector3(-148.0, y_pr + 1.0, -12.0), "monk_violet"],
 		[Vector3(-136.0, y_pr + 1.0, 18.0), Vector3(-148.0, y_pr + 1.0, 12.0), "monk_violet"],
+		[Vector3(-151.0, y_pr + 1.0, -19.0), Vector3(-158.0, y_pr + 1.0, -15.0), "monk_violet"],
+		[Vector3(-156.0, y_pr + 1.0, -11.0), Vector3(-161.0, y_pr + 1.0, -18.0), "monk_violet"],
+		[Vector3(-140.0, y_pr + 0.1, -2.5),  Vector3(-152.0, y_pr + 0.1, 2.5),  "monk_violet"],
 	]
 	for ms: Array in mon_spots:
 		_kora_cits.append({"tier": str(ms[2]), "home": ms[0], "work": ms[1]})
@@ -172,13 +184,13 @@ func setup(host: Node3D, base_y: float) -> void:
 			var p0 := b * Vector3(-4.0 + float(mi) * 4.0, -1899.9, 244.0 + float(mi) * 32.0)
 			var p1 := b * Vector3(-4.0 + float(mi) * 4.0, -1899.9, 266.0 + float(mi) * 30.0)
 			_kora_cits.append({"tier": "town" if mi != 1 else "caravaneer", "home": p0, "work": p1})
-		# Strolling Ring Street bazaar crowds (`r = 230` & `r = 282`, directly visible in `32_lay_quarters_gardens_day.png`!)
-		for bu: float in [-165.0, -95.0, -45.0, 55.0, 145.0]:
+		# Bustling SE Lay Quarter Ring Street & Bazaar crowds directly visible in `32_lay_quarters_gardens_day.png` (`x = 120..220, z = 225..315`!)
+		for bu: float in [-185.0, -145.0, -95.0, -45.0, 45.0, 95.0, 132.0, 152.0, 174.0, 198.0]:
 			var p0 := b * Vector3(bu, -1899.9, 230.0)
-			var p1 := b * Vector3(bu + 18.0, -1899.9, 230.5)
+			var p1 := b * Vector3(bu + 14.0, -1899.9, 231.0)
 			_kora_cits.append({"tier": "town" if int(abs(bu)) % 2 == 0 else "caravaneer", "home": p0, "work": p1})
-			var q0 := b * Vector3(bu - 12.0, -1899.9, 282.0)
-			var q1 := b * Vector3(bu + 14.0, -1899.9, 282.0)
+			var q0 := b * Vector3(bu - 10.0, -1899.9, 282.0)
+			var q1 := b * Vector3(bu + 12.0, -1899.9, 283.0)
 			_kora_cits.append({"tier": "town" if int(abs(bu)) % 3 != 0 else "monk_gold", "home": q0, "work": q1})
 
 	var city: Variant = host.get("city")
@@ -225,31 +237,40 @@ func _spawn_robed_pilgrims(host: Node3D, mats: QbMats) -> void:
 		var robe_k := str(st[0])
 		var shawl_k := str(st[1])
 		var hat_k := str(st[2])
-		# Graceful articulated humanoid monk / healer / pilgrim silhouette (pleated skirt, cinched waist, slanted shoulder stole, bent arms, dark hair crown — ZERO Playmobil cones!)
-		# Pleated lower monastic skirt with subtle vertical fold silhouette
+		# Sculpted draped pleated monastic silhouette (ground contact shadow disk + 16-seg flared robe + 8 vertical drapery pleats + layered shoulder mantle + contoured head/hood -> eliminates stiff cones!)
+		k.flat("qb.ash", Parts.reg_poly(16, 0.34), 0.008, true)   # Subtle grounded foot contact shadow
 		var skirt_prof := PackedVector2Array([
-			Vector2(0.30, 0.01), Vector2(0.26, 0.30), Vector2(0.21, 0.68), Vector2(0.16, 0.92),
+			Vector2(0.32, 0.01), Vector2(0.28, 0.24), Vector2(0.23, 0.58), Vector2(0.17, 0.90),
 		])
-		k.lathe(robe_k, skirt_prof, 12)
-		# Tailored upper tunic torso widening cleanly at the shoulders & tapering to neck
+		k.lathe(robe_k, skirt_prof, 16)
+		# 8 vertical flowing drapery pleat folds breaking the smooth cone silhouette into realistic creased cloth!
+		for fi_r in range(8):
+			var fa_r := float(fi_r) * TAU / 8.0 + 0.2
+			k.tube(robe_k, PackedVector3Array([
+				Vector3(cos(fa_r) * 0.16, 0.88, sin(fa_r) * 0.16),
+				Vector3(cos(fa_r) * 0.23, 0.48, sin(fa_r) * 0.23),
+				Vector3(cos(fa_r) * 0.30, 0.05, sin(fa_r) * 0.30),
+			]), [0.032, 0.046, 0.058], 5, false)
+		# Tailored layered upper tunic & draped monastic shoulder cape
 		var torso_prof := PackedVector2Array([
-			Vector2(0.165, 0.92), Vector2(0.195, 1.12), Vector2(0.235, 1.32), Vector2(0.185, 1.40), Vector2(0.068, 1.44),
+			Vector2(0.17, 0.90), Vector2(0.21, 1.12), Vector2(0.255, 1.32), Vector2(0.20, 1.41), Vector2(0.072, 1.45),
 		])
-		k.lathe(robe_k, torso_prof, 12)
+		k.lathe(robe_k, torso_prof, 14)
+		k.taper(shawl_k, Parts.reg_poly(14, 0.275), 1.18, Parts.reg_poly(14, 0.12), 1.43, {"top": true, "smooth": true})
 		# Woven gilt waist sash + asymmetrical slanted monastic kasaya shawl draped diagonally across chest & left shoulder!
-		k.prism("qb.gilt.m", Parts.reg_poly(12, 0.185), 0.89, 0.97)
+		k.prism("qb.gilt.m", Parts.reg_poly(14, 0.195), 0.88, 0.97)
 		k.tube(shawl_k, PackedVector3Array([
-			Vector3(-0.17, 1.38, 0.02), Vector3(-0.12, 1.24, 0.15), Vector3(0.04, 1.08, 0.18), Vector3(0.17, 0.96, 0.06),
-		]), [0.085, 0.095, 0.090, 0.075], 8, true)
+			Vector3(-0.18, 1.39, 0.03), Vector3(-0.12, 1.24, 0.17), Vector3(0.04, 1.07, 0.20), Vector3(0.18, 0.95, 0.07),
+		]), [0.088, 0.098, 0.092, 0.076], 8, true)
 		k.tube(shawl_k, PackedVector3Array([
-			Vector3(-0.17, 1.38, -0.02), Vector3(-0.10, 1.22, -0.15), Vector3(0.06, 1.06, -0.16), Vector3(0.17, 0.96, -0.06),
-		]), [0.082, 0.090, 0.085, 0.072], 8, true)
-		# Articulated bent sleeved arms in natural ritual posture (praying palms or holding staff/lantern — ZERO blocky rectangles!)
+			Vector3(-0.18, 1.39, -0.03), Vector3(-0.10, 1.22, -0.17), Vector3(0.06, 1.05, -0.18), Vector3(0.18, 0.95, -0.07),
+		]), [0.084, 0.092, 0.086, 0.074], 8, true)
+		# Articulated wide-sleeved draped monastic arms firmly gripping staff/lantern/praying posture!
 		for sx: float in [-1.0, 1.0]:
-			var elbow := Vector3(sx * 0.25, 1.12, 0.05)
-			var hand := Vector3(sx * (0.20 if (bool(st[3]) and sx > 0.0) or (bool(st[4]) and sx < 0.0) else 0.07), 1.06, 0.21)
-			k.tube(robe_k, PackedVector3Array([Vector3(sx * 0.20, 1.33, 0.0), elbow, hand]), [0.065, 0.056, 0.044], 6, true)
-			k.ball("qb.skin", hand + Vector3(0.0, 0.0, 0.03), 0.040, 6)
+			var elbow := Vector3(sx * 0.26, 1.12, 0.06)
+			var hand := Vector3(sx * (0.21 if (bool(st[3]) and sx > 0.0) or (bool(st[4]) and sx < 0.0) else 0.07), 1.06, 0.22)
+			k.tube(robe_k, PackedVector3Array([Vector3(sx * 0.21, 1.34, 0.0), elbow, hand]), [0.078, 0.070, 0.052], 7, true)
+			k.ball("qb.skin", hand + Vector3(0.0, 0.0, 0.025), 0.042, 7)
 		# Natural slender neck, sculpted head, dark hair crown & subtle monastic cap/traveler hat!
 		k.prism("qb.skin", Parts.reg_poly(8, 0.048), 1.42, 1.50, {"smooth": true})
 		k.ball("qb.skin", Vector3(0.0, 1.57, 0.01), 0.098, 10, 1.14)

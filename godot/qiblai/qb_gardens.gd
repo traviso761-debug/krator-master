@@ -229,13 +229,16 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 	Parts.suiseki_boulder(k, Vector3(16.2, 0.0, 0.0), 2.20, 2.85, 47)
 	Parts.suiseki_boulder(k, Vector3(13.8, 0.0, -3.2), 1.65, 1.55, 59)
 	Parts.suiseki_boulder(k, Vector3(13.8, 0.0, 3.2), 1.65, 1.45, 71)
-	# 3 Stepped dark wet-stone cascade shelves & shimmering turquoise falling water sheets!
-	k.taper("qb.wet", Parts.rect2(14.0, -2.8, 16.4, 2.8), 0.34, Parts.rect2(14.2, -2.5, 16.2, 2.5), 1.58, {"top": true})
-	k.flat("qb.water.flow", Parts.rect2(14.3, -2.3, 15.9, 2.3), 1.60, true)
-	k.quad("qb.water.flow", Vector3(14.2, 1.58, -2.0), Vector3(14.2, 1.58, 2.0), Vector3(13.2, 0.96, 2.2), Vector3(13.2, 0.96, -2.2), Vector3(-0.72, 0.69, 0.0))
-	k.taper("qb.wet", Parts.rect2(12.6, -2.5, 14.0, 2.5), 0.34, Parts.rect2(12.8, -2.3, 13.8, 2.3), 0.96, {"top": true})
-	k.flat("qb.water.flow", Parts.rect2(12.8, -2.1, 13.7, 2.1), 0.98, true)
-	k.quad("qb.water.flow", Vector3(12.8, 0.96, -1.9), Vector3(12.8, 0.96, 1.9), Vector3(11.9, 0.34, 2.1), Vector3(11.9, 0.34, -2.1), Vector3(-0.72, 0.69, 0.0))
+	# 3-Tier Sculpted Mossy Waterfall Cascade with Vertical Shimmering Falling Water Curtains & Splash Foam Rings (ZERO flat painted blue ramp in `13`/`14`!)
+	k.taper("qb.wet", Parts.rect2(14.0, -2.8, 16.4, 2.8), 0.34, Parts.rect2(14.2, -2.5, 16.2, 2.5), 1.62, {"top": true})
+	k.flat("qb.water.flow", Parts.rect2(14.3, -2.3, 15.9, 2.3), 1.64, true)
+	k.taper("qb.wet", Parts.rect2(12.8, -2.5, 14.1, 2.5), 0.34, Parts.rect2(12.9, -2.3, 14.0, 2.3), 0.96, {"top": true})
+	k.flat("qb.water.flow", Parts.rect2(13.0, -2.1, 13.9, 2.1), 0.98, true)
+	# Layered vertical streaky falling water ribbons spilling over mossy stone lips + whitewater plunge splash!
+	for wf_z: float in [-1.55, -0.55, 0.55, 1.55]:
+		k.quad("qb.water.flow", Vector3(14.16, 1.62, wf_z - 0.44), Vector3(14.16, 1.62, wf_z + 0.44), Vector3(13.78, 0.96, wf_z + 0.48), Vector3(13.78, 0.96, wf_z - 0.48), Vector3(-0.92, 0.38, 0.0))
+		k.quad("qb.water.flow", Vector3(12.92, 0.96, wf_z - 0.46), Vector3(12.92, 0.96, wf_z + 0.46), Vector3(12.56, 0.34, wf_z + 0.50), Vector3(12.56, 0.34, wf_z - 0.50), Vector3(-0.92, 0.38, 0.0))
+	k.band("qb.water.flow", Parts.reg_poly(16, 1.85, 0.0, Vector2(12.1, 0.0)), Parts.reg_poly(16, 0.45, 0.0, Vector2(12.1, 0.0)), 0.352, true)
 	# Lush cascade fern & moss tufts tucked into the rockery crevices!
 	for fpt: Vector3 in [Vector3(14.8, 1.45, -2.9), Vector3(14.8, 1.45, 2.9), Vector3(13.5, 1.05, -2.7), Vector3(13.5, 1.05, 2.7), Vector3(15.6, 2.25, -1.4), Vector3(15.6, 2.25, 1.4)]:
 		Parts.shrub_tuft(k, "lf.fern", fpt, 1.15, fpt.z * 1.4)
@@ -367,8 +370,8 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
 	var warm := Color(1.0, 0.80, 0.44)
 	Parts.add_light(nd, lights_out, Vector3(0.0, 3.8, 0.0), warm, 0.0, 5.4, 24.0, false, 1.48)
-	# Gentle warm moonlit rockery cascade accent & grounded bridgehead lights with suppressed point-specular (ZERO floating twin yellow bulb dots in water in `14`!)
-	Parts.add_light(nd, lights_out, Vector3(13.5, 1.6, 0.0), Color(0.84, 0.76, 0.62), 0.0, 1.4, 14.0, false, 1.68, 0.08)
+	# Subtle warm rockery cascade accent (zero glowing ramp in `14`!) & grounded bridgehead lights!
+	Parts.add_light(nd, lights_out, Vector3(12.8, 1.4, 0.0), Color(0.84, 0.74, 0.56), 0.0, 0.55, 11.0, false, 1.80, 0.04)
 	Parts.add_light(nd, lights_out, Vector3(-11.5, 1.75, 0.0), warm, 0.0, 2.1, 14.0, false, 1.65, 0.06)
 	Parts.add_light(nd, lights_out, Vector3(0.0, 1.75, -11.5), warm, 0.0, 2.1, 14.0, false, 1.65, 0.06)
 	return int(st["tris"])
@@ -466,12 +469,11 @@ static func _build_sw_circle(parent: Node3D, mats: QbMats, _body: StaticBody3D, 
 
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
 	var warm := Color(1.0, 0.80, 0.44)
-	# Cohesive warm lantern-gold lighting across the labyrinth & uplit 13-ring golden Chorten (ZERO disco cyan/violet patches!)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 4.6, 0.0), warm, 0.0, 4.8, 24.0, false, 1.50)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 8.2, 0.0), Color(1.0, 0.86, 0.52), 0.0, 3.2, 16.0, false, 1.55)
-	Parts.add_light(nd, lights_out, Vector3(13.0, 2.2, 0.0), warm, 0.0, 2.6, 18.0, false, 1.60)
-	Parts.add_light(nd, lights_out, Vector3(-13.0, 2.2, 0.0), warm, 0.0, 2.6, 18.0, false, 1.60)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 2.2, -14.0), warm, 0.0, 2.6, 18.0, false, 1.60)
+	# Grounded warm bollard lantern lights along the labyrinth ring (REMOVED unmotivated floating orange flares on stupa dome base & spire tip in `16`!)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 1.6, 6.8), warm, 0.0, 2.4, 16.0, false, 1.65)
+	Parts.add_light(nd, lights_out, Vector3(13.0, 1.6, 0.0), warm, 0.0, 2.4, 17.0, false, 1.62)
+	Parts.add_light(nd, lights_out, Vector3(-13.0, 1.6, 0.0), warm, 0.0, 2.4, 17.0, false, 1.62)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 1.6, -13.5), warm, 0.0, 2.4, 17.0, false, 1.62)
 	return int(st["tris"])
 
 
@@ -488,28 +490,34 @@ static func _build_nw_grove(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 	# Lush Natural Woodland Floor & Organic Irregular Flagstone Stepping Stones (ZERO concrete straight stripes or marble boxes!)
 	k.flat("qb.moss", Parts.rect2(-25.8, -25.8, 25.8, 25.8), 0.012, true)
 	k.flat("qb.court.floor", Parts.reg_poly(24, 9.6), 0.022, true)
-	# Organic curving irregular stone stepping pavers leading from South (+Z) & East (+X) gates to the spring court!
+	# Irregular embedded stone stepping pavers nestled gently into woodland moss (ZERO flat white sticker rectangles in `17`/`29`!)
 	for step_i in range(10):
 		var t := float(step_i) / 9.0
 		var z_s := lerpf(9.8, 25.2, t)
 		var x_wiggle := sin(t * PI * 2.0) * 0.85
-		k.bx("qb.plinth", x_wiggle - 1.05, 0.0, z_s - 0.58, x_wiggle + 1.05, 0.045, z_s + 0.58, 0.02)
+		var sw_s := 0.72 + 0.24 * sin(float(step_i) * 2.7)
+		k.taper("qb.cut.stone", Parts.reg_poly(7, sw_s, float(step_i) * 0.6, Vector2(x_wiggle, z_s)), -0.02, Parts.reg_poly(7, sw_s * 0.90, float(step_i) * 0.6, Vector2(x_wiggle, z_s)), 0.036, {"top": true})
 		var x_e := lerpf(9.8, 25.2, t)
 		var z_wiggle := cos(t * PI * 1.8) * 0.85
-		k.bx("qb.plinth", x_e - 0.58, 0.0, z_wiggle - 1.05, x_e + 0.58, 0.045, z_wiggle + 1.05, 0.02)
+		var sw_e := 0.72 + 0.24 * cos(float(step_i) * 2.3)
+		k.taper("qb.cut.stone", Parts.reg_poly(7, sw_e, float(step_i) * 0.8, Vector2(x_e, z_wiggle)), -0.02, Parts.reg_poly(7, sw_e * 0.90, float(step_i) * 0.8, Vector2(x_e, z_wiggle)), 0.036, {"top": true})
 
-	# Gentle Stone-Lined Spring Rill feeding a Central Circular Reflecting Basin with Shimmering Water Jet!
+	# Gentle Stone-Lined Spring Rill feeding a Central Circular Reflecting Basin with Carved Bronze Lotus Fountain (ZERO frosted plastic cone in `17`/`29`!)
 	k.bx("qb.wet", -25.0, 0.0, -1.2, -4.0, 0.24, 1.2, 0.02)
 	k.flat("qb.water.clear", Parts.rect2(-24.8, -0.78, -4.0, 0.78), 0.18, true)
-	k.taper("qb.ashlar", Parts.reg_poly(20, 4.4), 0.0, Parts.reg_poly(20, 4.2), 0.48, {"top": false})
-	k.band("qb.wet", Parts.reg_poly(20, 4.25), Parts.reg_poly(20, 3.65), 0.48, true)
-	k.flat("qb.water.clear", Parts.reg_poly(20, 3.72), 0.38, true)
-	# Sculpted 2-Tier Mossy Stone & Bronze Lotus Cascade Fountain (frothy spilling water sheets — ZERO grey spider-wire arcs!)
-	k.lathe("qb.wet", PackedVector2Array([Vector2(0.95, 0.20), Vector2(0.65, 0.62), Vector2(1.42, 0.92), Vector2(1.36, 1.04), Vector2(1.18, 0.96)]), 16)
-	k.flat("qb.water.flow", Parts.reg_poly(16, 1.24), 0.98, true)
-	k.taper("qb.water.flow", Parts.reg_poly(16, 1.28), 0.96, Parts.reg_poly(16, 1.56), 0.36, {"top": false, "bot": false})
-	k.lathe("qb.bronze", PackedVector2Array([Vector2(0.32, 0.92), Vector2(0.20, 1.38), Vector2(0.58, 1.62), Vector2(0.14, 1.92), Vector2(0.0, 2.02)]), 14)
-	k.taper("qb.water.flow", Parts.reg_poly(12, 0.56), 1.60, Parts.reg_poly(12, 0.82), 0.98, {"top": false, "bot": false})
+	k.taper("qb.ashlar", Parts.reg_poly(24, 4.4), 0.0, Parts.reg_poly(24, 4.2), 0.48, {"top": false})
+	k.band("qb.cut.stone", Parts.reg_poly(24, 4.25), Parts.reg_poly(24, 3.65), 0.48, true)
+	k.flat("qb.water.clear", Parts.reg_poly(24, 3.72), 0.38, true)
+	# Ornate carved stone basin + cast-bronze lotus finial with delicate 6-ribbed spilling water streams!
+	k.lathe("qb.wet", PackedVector2Array([Vector2(0.88, 0.20), Vector2(0.56, 0.62), Vector2(1.36, 0.92), Vector2(1.28, 1.04), Vector2(1.12, 0.96)]), 18)
+	k.flat("qb.water.clear", Parts.reg_poly(16, 1.18), 0.98, true)
+	k.lathe("qb.bronze", PackedVector2Array([Vector2(0.32, 0.92), Vector2(0.20, 1.38), Vector2(0.58, 1.62), Vector2(0.16, 1.96), Vector2(0.0, 2.08)]), 16)
+	for spi in range(6):
+		var sa := float(spi) * TAU / 6.0
+		var p_top := Vector3(cos(sa) * 1.16, 0.96, sin(sa) * 1.16)
+		var p_mid := Vector3(cos(sa) * 1.48, 0.72, sin(sa) * 1.48)
+		var p_bot := Vector3(cos(sa) * 1.62, 0.36, sin(sa) * 1.62)
+		k.tube("qb.water.flow", PackedVector3Array([p_top, p_mid, p_bot]), 0.042, 6, false)
 	k.sol_cyl(Vector3.ZERO, 4.25, 0.50)
 
 	# Bronze Bell Pavilion just North of the spring pool (0, -7.2) — framed completely unobstructed!
@@ -587,10 +595,10 @@ static func _build_nw_grove(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 
 	var st := k.build(nd, mats, Parts.make_body(nd, "GardenCol"), 1)
 	var warm := Color(1.0, 0.78, 0.44)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 3.8, -7.2), warm, 0.0, 4.4, 24.0, false, 1.52)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 2.2, 0.0), warm, 0.0, 3.2, 18.0, false, 1.56)
-	Parts.add_light(nd, lights_out, Vector3(-14.5, 2.8, -7.5), Color(0.95, 0.74, 0.58), 0.0, 3.2, 20.0, false, 1.58)
-	Parts.add_light(nd, lights_out, Vector3(14.5, 2.8, -7.5), Color(1.0, 0.70, 0.46), 0.0, 3.2, 20.0, false, 1.58)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 2.8, 14.5), warm, 0.0, 3.6, 24.0, false, 1.52)
-	Parts.add_light(nd, lights_out, Vector3(10.5, 2.4, 15.5), warm, 0.0, 2.8, 20.0, false, 1.58)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 3.4, -7.2), warm, 0.0, 3.4, 18.0, false, 1.62, 0.08)
+	Parts.add_light(nd, lights_out, Vector3(5.5, 1.4, 5.5), warm, 0.0, 1.8, 12.0, false, 1.72, 0.05)
+	Parts.add_light(nd, lights_out, Vector3(-14.5, 2.6, -7.5), Color(0.95, 0.74, 0.58), 0.0, 2.8, 12.5, false, 1.72, 0.05)
+	Parts.add_light(nd, lights_out, Vector3(14.5, 2.6, -7.5), Color(1.0, 0.70, 0.46), 0.0, 2.8, 12.5, false, 1.72, 0.05)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 2.6, 14.5), warm, 0.0, 3.0, 14.0, false, 1.68, 0.05)
+	Parts.add_light(nd, lights_out, Vector3(10.5, 2.2, 15.5), warm, 0.0, 2.4, 13.0, false, 1.70, 0.05)
 	return int(st["tris"])

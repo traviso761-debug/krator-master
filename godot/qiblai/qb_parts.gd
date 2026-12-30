@@ -75,8 +75,16 @@ static func parapet_crown(k: Kit, cx: float, y_top: float, cz: float, w: float, 
 static func gilt_hip_roof(k: Kit, cx: float, y0: float, cz: float, w: float, d: float, h: float, roof_key := "qb.roof.gilt", eave := 1.05) -> float:
 	var hw := w * 0.5 + eave
 	var hd := d * 0.5 + eave
-	# Bracketed timber eave soffit ring
+	# Bracketed timber eave soffit ring + projecting carved cedar rafter tails along all 4 eaves (eliminates flat paper roofs in `13`, `17`, `20`, `27`!)
 	k.bx("qb.timber", cx - hw + 0.15, y0 - 0.18, cz - hd + 0.15, cx + hw - 0.15, y0 + 0.08, cz + hd - 0.15, 0.02)
+	var nr_x := clampi(int(hw * 1.4), 3, 12)
+	for rix in range(nr_x):
+		var rx_t := lerpf(cx - hw + 0.45, cx + hw - 0.45, float(rix) / float(maxi(1, nr_x - 1)))
+		k.bx("qb.timber.r", rx_t - 0.06, y0 - 0.24, cz - hd - 0.06, rx_t + 0.06, y0 - 0.02, cz + hd + 0.06, 0.01)
+	var nr_z := clampi(int(hd * 1.4), 3, 12)
+	for riz in range(nr_z):
+		var rz_t := lerpf(cz - hd + 0.45, cz + hd - 0.45, float(riz) / float(maxi(1, nr_z - 1)))
+		k.bx("qb.timber.r", cx - hw - 0.06, y0 - 0.24, rz_t - 0.06, cx + hw + 0.06, y0 - 0.02, rz_t + 0.06, 0.01)
 	# Two-slope pagoda sweep (lower gentle, upper steeper)
 	var mid_y := y0 + h * 0.44
 	var mid_hw := hw * 0.56
@@ -150,19 +158,26 @@ static func bracket_column(k: Kit, pos: Vector3, h: float, yaw := 0.0, col_key :
 	k.pop()
 
 
-## Canonical Golden Eight-Spoked Wheel of the Decree (strict closed circular rim, 8 internal spokes, ZERO external rays).
-static func wheel_finial(k: Kit, pos: Vector3, yaw: float, sc := 1.0, key := "qb.gilt") -> void:
+## Canonical Golden Eight-Spoked BROKEN Wheel of the Decree (8 crisp internal spokes + iconic fractured upper-right rim gap, ZERO external rays!).
+static func wheel_finial(k: Kit, pos: Vector3, yaw: float, sc := 1.0, key := "qb.gilt", with_flankers := true) -> void:
 	k.push(k.at(pos, yaw))
-	# Stepped lotus pedestal
-	k.bx("qb.gilt.m", -0.58 * sc, 0.0, -0.26 * sc, 0.58 * sc, 0.22 * sc, 0.26 * sc, 0.03 * sc)
-	k.bx(key, -0.38 * sc, 0.22 * sc, -0.18 * sc, 0.38 * sc, 0.40 * sc, 0.18 * sc, 0.02 * sc)
+	# Stepped lotus pedestal (sleek compact circular lotus neck when flankerless atop Council Altar in `33`!)
+	if with_flankers:
+		k.bx("qb.gilt.m", -0.58 * sc, 0.0, -0.26 * sc, 0.58 * sc, 0.22 * sc, 0.26 * sc, 0.03 * sc)
+		k.bx(key, -0.38 * sc, 0.22 * sc, -0.18 * sc, 0.38 * sc, 0.40 * sc, 0.18 * sc, 0.02 * sc)
+	else:
+		k.lathe(key, PackedVector2Array([
+			Vector2(0.32 * sc, 0.0), Vector2(0.24 * sc, 0.16 * sc), Vector2(0.30 * sc, 0.30 * sc), Vector2(0.16 * sc, 0.44 * sc),
+		]), 14)
 	var cy := 1.18 * sc
 	var R := 0.72 * sc
-	var rim_t := 0.11 * sc
-	var depth := 0.14 * sc
-	var segs := 20
-	# Closed outer ring (no protruding spikes!)
+	var rim_t := 0.115 * sc
+	var depth := 0.145 * sc
+	var segs := 24
+	# Canonical BROKEN outer rim: deliberate ~45-deg fractured gap in upper-right quadrant (segs 2, 3, 4) symbolizing the Broken Station!
 	for j in range(segs):
+		if j == 2 or j == 3 or j == 4:
+			continue
 		var a0 := TAU * float(j) / float(segs)
 		var a1 := TAU * float(j + 1) / float(segs)
 		var p0 := Vector3(cos(a0) * R, cy + sin(a0) * R, 0.0)
@@ -173,18 +188,23 @@ static func wheel_finial(k: Kit, pos: Vector3, yaw: float, sc := 1.0, key := "qb
 		k.push(Transform3D(Basis(Vector3.BACK, ang), mid))
 		k.bx(key, -seg_l * 0.5, -rim_t * 0.5, -depth * 0.5, seg_l * 0.5, rim_t * 0.5, depth * 0.5, 0.01 * sc)
 		k.pop()
+	# Fractured gilded collar bosses capping the two broken rim ends cleanly
+	for ba_end: float in [TAU * 2.0 / float(segs), TAU * 5.0 / float(segs)]:
+		k.ball("qb.bronze", Vector3(cos(ba_end) * R, cy + sin(ba_end) * R, 0.0), 0.078 * sc, 8)
 	# Central hub
-	k.lathe_z(key, Vector3(0.0, cy, -depth * 0.55), 0.17 * sc, depth * 1.1, 14, true)
-	# 8 straight internal spokes stopping cleanly at the rim
+	k.lathe_z(key, Vector3(0.0, cy, -depth * 0.55), 0.18 * sc, depth * 1.1, 14, true)
+	# ALL 8 bold internal spokes radiating cleanly from hub (spoke 1 reaches gracefully toward the broken rim gap!)
 	for sp in range(8):
 		var ang := float(sp) * PI * 0.25
+		var sp_len := (R * 0.80) if sp == 1 else (R - rim_t * 0.30)
 		k.push(Transform3D(Basis(Vector3.BACK, ang), Vector3(0.0, cy, 0.0)))
-		k.bx("qb.gilt.m", 0.12 * sc, -0.036 * sc, -0.045 * sc, R - rim_t * 0.35, 0.036 * sc, 0.045 * sc, 0.0)
+		k.bx(key, 0.12 * sc, -0.046 * sc, -0.052 * sc, sp_len, 0.046 * sc, 0.052 * sc, 0.005 * sc)
 		k.pop()
-	# Twin stylized kneeling bracket flankers (deer-silhouette abstract plinths)
-	for side: float in [-1.0, 1.0]:
-		k.bx("qb.gilt.m", side * 0.92 * sc - 0.16 * sc, 0.0, -0.18 * sc, side * 0.92 * sc + 0.16 * sc, 0.42 * sc, 0.18 * sc, 0.03 * sc)
-		k.ball(key, Vector3(side * 0.86 * sc, 0.58 * sc, 0.0), 0.14 * sc, 10, 1.35)
+	# Twin stylized kneeling bracket flankers (omitted when seated atop a round reliquary lotus capital!)
+	if with_flankers:
+		for side: float in [-1.0, 1.0]:
+			k.bx("qb.gilt.m", side * 0.92 * sc - 0.16 * sc, 0.0, -0.18 * sc, side * 0.92 * sc + 0.16 * sc, 0.42 * sc, 0.18 * sc, 0.03 * sc)
+			k.ball(key, Vector3(side * 0.86 * sc, 0.58 * sc, 0.0), 0.14 * sc, 10, 1.35)
 	k.pop()
 
 
@@ -404,20 +424,21 @@ static func kerbed_tree(k: Kit, pos: Vector3, yaw := 0.0, leaf_key := "lf.ginkgo
 
 
 static func _leaf_cluster(k: Kit, leaf_key: String, c: Vector3, sz: float, rot0: float) -> void:
-	# 6 finer softly pitched layered frond sprays (feathery botanical clusters up close — zero big flat hexagonal cards!)
-	var hw := sz * 0.38
-	var hh := sz * 0.34
-	for ci in range(5):
-		var a := rot0 + float(ci) * (TAU / 5.0)
-		var tilt := 0.36 if (ci % 2 == 0) else -0.28
-		var off := Vector3(cos(a) * sz * 0.14, (float(ci) - 2.0) * sz * 0.05, sin(a) * sz * 0.14)
+	# Dense 9-card overlapping volumetric foliage cluster (hides bare stick tips & eliminates flat card look in `10`, `17`, `29`, `32`!)
+	var hw := sz * 0.44
+	var hh := sz * 0.40
+	for ci in range(7):
+		var a := rot0 + float(ci) * (TAU / 7.0)
+		var tilt := 0.42 if (ci % 2 == 0) else -0.34
+		var off := Vector3(cos(a) * sz * 0.16, (float(ci % 3) - 1.0) * sz * 0.09, sin(a) * sz * 0.16)
 		k.push(Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, tilt), c + off))
-		k.panel(leaf_key, Vector3(-hw, -hh * 0.42, 0.0), Vector3(hw, -hh * 0.42, 0.0), Vector3(hw, hh * 0.68, 0.0), Vector3(-hw, hh * 0.68, 0.0), Vector3.BACK)
+		k.panel(leaf_key, Vector3(-hw, -hh * 0.45, 0.0), Vector3(hw, -hh * 0.45, 0.0), Vector3(hw, hh * 0.72, 0.0), Vector3(-hw, hh * 0.72, 0.0), Vector3.BACK)
 		k.pop()
-	# Domed upper canopy cap card
-	k.push(Transform3D(Basis(Vector3.UP, rot0 + 0.4) * Basis(Vector3.RIGHT, -1.28), c + Vector3(0.0, hh * 0.24, 0.0)))
-	k.panel(leaf_key, Vector3(-hw * 0.86, -hw * 0.86, 0.0), Vector3(hw * 0.86, -hw * 0.86, 0.0), Vector3(hw * 0.86, hw * 0.86, 0.0), Vector3(-hw * 0.86, hw * 0.86, 0.0), Vector3.BACK)
-	k.pop()
+	# Double overlapping domed upper canopy caps!
+	for ui in range(2):
+		k.push(Transform3D(Basis(Vector3.UP, rot0 + float(ui) * 1.1) * Basis(Vector3.RIGHT, -1.22 - float(ui) * 0.14), c + Vector3(0.0, hh * (0.20 + float(ui) * 0.16), 0.0)))
+		k.panel(leaf_key, Vector3(-hw * 0.92, -hw * 0.92, 0.0), Vector3(hw * 0.92, -hw * 0.92, 0.0), Vector3(hw * 0.92, hw * 0.92, 0.0), Vector3(-hw * 0.92, hw * 0.92, 0.0), Vector3.BACK)
+		k.pop()
 
 
 ## Organic feathered Himalayan cypress tree (spiraled botanical frond cards — ZERO stacked smooth cones!).
@@ -483,7 +504,7 @@ static func suiseki_boulder(k: Kit, pos: Vector3, rad: float, h_main: float, see
 		lobe_specs = [
 			[Vector2(-0.22, 0.04), 0.72, h_main * 0.62, 0.28, 0.06, "qb.rock.grey"],
 			[Vector2(0.46, -0.06), 0.54, h_main * 0.44, 0.22, -0.10, "qb.rock.slate"],
-			[Vector2(-0.56, -0.14),0.44, h_main * 0.36, -0.24, 0.08, "qb.plinth"],
+			[Vector2(-0.56, -0.14),0.44, h_main * 0.36, -0.24, 0.08, "qb.rock.grey"],
 			[Vector2(0.10, 0.34),  0.42, h_main * 0.32, 0.12, 0.18, "qb.rock.slate"],
 		]
 	elif variant == 1:
@@ -491,7 +512,7 @@ static func suiseki_boulder(k: Kit, pos: Vector3, rad: float, h_main: float, see
 		lobe_specs = [
 			[Vector2(0.0, 0.0),    0.58, h_main * 1.06, 0.34, -0.12, "qb.rock.slate"],
 			[Vector2(-0.42, 0.18), 0.46, h_main * 0.52, -0.18, 0.14, "qb.rock.grey"],
-			[Vector2(0.32, -0.28), 0.38, h_main * 0.38, 0.22, -0.18, "qb.plinth"],
+			[Vector2(0.32, -0.28), 0.38, h_main * 0.38, 0.22, -0.18, "qb.rock.slate"],
 		]
 	elif variant == 2:
 		# Twin-peak Himalayan saddle rock (two distinct peaks flanking a low notch!)
@@ -499,14 +520,14 @@ static func suiseki_boulder(k: Kit, pos: Vector3, rad: float, h_main: float, see
 			[Vector2(-0.36, 0.08), 0.54, h_main * 0.88, -0.18, 0.10, "qb.rock.grey"],
 			[Vector2(0.40, -0.10), 0.48, h_main * 0.72, 0.22, -0.14, "qb.rock.slate"],
 			[Vector2(0.04, 0.0),   0.46, h_main * 0.42, 0.0, 0.08, "qb.rock.grey"],
-			[Vector2(-0.12, -0.36),0.36, h_main * 0.34, -0.10, -0.20, "qb.plinth"],
+			[Vector2(-0.12, -0.36),0.36, h_main * 0.34, -0.10, -0.20, "qb.rock.slate"],
 		]
 	elif variant == 3:
 		# Low stepped terraced boulder cluster
 		lobe_specs = [
 			[Vector2(0.06, 0.06),  0.68, h_main * 0.54, 0.10, 0.10, "qb.rock.slate"],
 			[Vector2(-0.42, -0.22),0.50, h_main * 0.68, -0.20, -0.12, "qb.rock.grey"],
-			[Vector2(0.44, 0.26),  0.40, h_main * 0.36, 0.22, 0.18, "qb.plinth"],
+			[Vector2(0.44, 0.26),  0.40, h_main * 0.36, 0.22, 0.18, "qb.rock.grey"],
 		]
 	else:
 		# Broad angular cliff buttress with cantilevered shoulder
@@ -549,14 +570,22 @@ static func suiseki_boulder(k: Kit, pos: Vector3, rad: float, h_main: float, see
 	k.pop()
 
 
-## Wall-mounted bronze electrified sconce lantern (extends outward along +Z in local frame).
+## Forged wrought-iron & cast-bronze architectural wall sconce lantern (substantial wall backplate, scroll arm, hooded cage — ZERO bare floating wall bulbs!).
 static func wall_sconce(k: Kit, pos: Vector3, yaw := 0.0, glow_key := "qb.lamp") -> void:
 	k.push(k.at(pos, yaw))
-	k.bx("qb.iron", -0.10, -0.16, -0.02, 0.10, 0.16, 0.08, 0.01)
-	k.bx("qb.bronze", -0.04, -0.03, 0.08, 0.04, 0.04, 0.42, 0.01)
-	k.lathe_at("qb.bronze", Vector2(0.0, 0.38), PackedVector2Array([Vector2(0.06, 0.18), Vector2(0.24, 0.06), Vector2(0.16, 0.02)]), 10)
-	k.ball(glow_key, Vector3(0.0, -0.10, 0.38), 0.16, 10, 1.15)
-	k.ball("qb.gilt", Vector3(0.0, -0.28, 0.38), 0.045, 8)
+	# Ornate forged-iron mounting shield backplate + scrolled bracket arm + diagonal support strut
+	k.bx("qb.iron", -0.14, -0.28, -0.03, 0.14, 0.26, 0.07, 0.015)
+	k.bx("qb.gilt.m", -0.10, -0.22, 0.05, 0.10, 0.20, 0.09, 0.01)
+	k.bx("qb.iron", -0.045, 0.10, 0.06, 0.045, 0.18, 0.52, 0.01)
+	k.tube("qb.bronze", PackedVector3Array([Vector3(0.0, -0.22, 0.08), Vector3(0.0, -0.06, 0.26), Vector3(0.0, 0.12, 0.44)]), 0.032, 6)
+	# Hooded hexagonal bronze lantern cage cradling the frosted glass globe
+	k.lathe_at("qb.bronze", Vector2(0.0, 0.46), PackedVector2Array([Vector2(0.04, 0.26), Vector2(0.24, 0.12), Vector2(0.26, 0.06), Vector2(0.18, 0.04)]), 10)
+	k.ball(glow_key, Vector3(0.0, -0.10, 0.46), 0.155, 10, 1.20)
+	for ci in range(4):
+		var ca := float(ci) * PI * 0.5 + PI * 0.25
+		k.bx("qb.iron", cos(ca) * 0.16 - 0.015, -0.28, 0.46 + sin(ca) * 0.16 - 0.015, cos(ca) * 0.16 + 0.015, 0.06, 0.46 + sin(ca) * 0.16 + 0.015, 0.0)
+	k.prism("qb.bronze", reg_poly(6, 0.17, 0.0, Vector2(0.0, 0.46)), -0.32, -0.26)
+	k.ball("qb.gilt", Vector3(0.0, -0.37, 0.46), 0.048, 8)
 	k.pop()
 
 
@@ -710,13 +739,13 @@ static func incense_brazier(k: Kit, pos: Vector3, sc := 1.0, tall_fire := false)
 	])
 	k.lathe("qb.bronze", prof, 28)
 	k.band("qb.gilt.m", reg_poly(28, 0.67 * sc), reg_poly(28, 0.54 * sc), 1.25 * sc, true)
-	# Glowing hot charcoal & ember mound rising cleanly into the volumetric fire core (ZERO dark empty bowl gap!)
-	k.flat("qb.ash", reg_poly(20, 0.50 * sc), 1.02 * sc, true)
-	k.taper("qb.ember", reg_poly(16, 0.38 * sc), 1.02 * sc, reg_poly(16, 0.16 * sc), 1.17 * sc, {"top": true})
-	for ci in range(12):
-		var ca := float(ci) * TAU / 12.0 + 0.25
-		var cr := (0.28 if ci % 2 == 0 else 0.16) * sc
-		k.ball("qb.ash" if ci % 3 == 0 else "qb.ember", Vector3(cos(ca) * cr, (1.07 + 0.04 * sin(ca * 3.0)) * sc, sin(ca) * cr), (0.062 if ci % 2 == 0 else 0.048) * sc, 8, 0.72)
+	# Sculpted dark-charcoal ash bed with recessed warm glowing coal core (ZERO flat pink-salmon pancake disc in `08`/`09`!)
+	k.lathe("qb.ash", PackedVector2Array([
+		Vector2(0.50 * sc, 0.96 * sc), Vector2(0.46 * sc, 1.08 * sc), Vector2(0.28 * sc, 1.13 * sc), Vector2(0.18 * sc, 1.08 * sc), Vector2(0.0, 1.06 * sc),
+	]), 22)
+	k.lathe("qb.ember", PackedVector2Array([
+		Vector2(0.20 * sc, 1.05 * sc), Vector2(0.15 * sc, 1.10 * sc), Vector2(0.08 * sc, 1.12 * sc), Vector2(0.0, 1.125 * sc),
+	]), 16)
 	var fw := (0.96 if tall_fire else 0.76) * sc
 	var fh := (1.38 if tall_fire else 0.94) * sc
 	flame_plume(k, Vector3(0.0, 1.05 * sc, 0.0), fw, fh, true)
@@ -740,9 +769,13 @@ static func prayer_flag_line(k: Kit, p0: Vector3, p1: Vector3, sag := 1.1, count
 			var fk: String = flag_cols[i % flag_cols.size()]
 			var fw := 0.34
 			var fh := 0.44
-			k.push(k.at(pt, yaw + sin(float(i) * 1.3) * 0.16))
-			k.quad(fk, Vector3(-fw * 0.5, -fh, 0.0), Vector3(fw * 0.5, -fh, 0.0), Vector3(fw * 0.5, 0.0, 0.0), Vector3(-fw * 0.5, 0.0, 0.0), Vector3.BACK)
-			k.quad(fk, Vector3(fw * 0.5, -fh, 0.0), Vector3(-fw * 0.5, -fh, 0.0), Vector3(-fw * 0.5, 0.0, 0.0), Vector3(fw * 0.5, 0.0, 0.0), Vector3.FORWARD)
+			var billow := (0.09 if i % 2 == 0 else -0.07)
+			k.push(k.at(pt, yaw + sin(float(i) * 1.3) * 0.18))
+			# Two-segment wind-rippled cloth flag silhouette (ZERO flat stiff cardboard squares!)
+			k.quad(fk, Vector3(-fw * 0.5, -fh * 0.52, billow * 0.6), Vector3(fw * 0.5, -fh * 0.52, -billow * 0.4), Vector3(fw * 0.5, 0.0, 0.0), Vector3(-fw * 0.5, 0.0, 0.0), Vector3.BACK)
+			k.quad(fk, Vector3(-fw * 0.46, -fh, -billow * 0.8), Vector3(fw * 0.46, -fh, billow * 0.9), Vector3(fw * 0.5, -fh * 0.52, -billow * 0.4), Vector3(-fw * 0.5, -fh * 0.52, billow * 0.6), Vector3.BACK)
+			k.quad(fk, Vector3(fw * 0.5, -fh * 0.52, -billow * 0.4), Vector3(-fw * 0.5, -fh * 0.52, billow * 0.6), Vector3(-fw * 0.5, 0.0, 0.0), Vector3(fw * 0.5, 0.0, 0.0), Vector3.FORWARD)
+			k.quad(fk, Vector3(fw * 0.46, -fh, billow * 0.9), Vector3(-fw * 0.46, -fh, -billow * 0.8), Vector3(-fw * 0.5, -fh * 0.52, billow * 0.6), Vector3(fw * 0.5, -fh * 0.52, -billow * 0.4), Vector3.FORWARD)
 			k.pop()
 	k.tube("qb.iron", rope_pts, 0.022, 5, false)
 
@@ -779,7 +812,7 @@ static func parabolic_voussoir_arch(k: Kit, pos: Vector3, yaw: float, span_half:
 		k.bx(trim_k, px - 1.08, arch_y0 - 0.18, -depth * 0.68, px + 1.08, arch_y0 + 0.12, depth * 0.68, 0.01)
 		k.bx("qb.gilt.m", px - 1.12, arch_y0 + 0.10, -depth * 0.70, px + 1.12, arch_y0 + 0.24, depth * 0.70, 0.01)
 	# Smooth 44-segment continuous RADIAL stone voussoirs with seamless overlapping golden extrados trim (ZERO disconnected gold segments!)
-	var n_seg := maxi(segs, 44)
+	var n_seg := maxi(segs, 56)
 	var prev_p := Vector3(-span_half, arch_y0, 0.0)
 	for ai in range(1, n_seg + 1):
 		var u := -1.0 + 2.0 * float(ai) / float(n_seg)
@@ -812,7 +845,7 @@ static func barrel_bridge_arch(k: Kit, pos: Vector3, yaw: float, span_half: floa
 		k.bx("qb.ashlar", px - 0.72, y_spring - 1.35, -hd - 0.15, px + 0.72, y_spring - 0.12, hd + 0.15, 0.03)
 		k.bx("qb.plinth", px - 0.88, y_spring - 0.12, -hd - 0.22, px + 0.88, y_spring + 0.24, hd + 0.22, 0.02)
 		k.bx("b." + oid, px - 0.92, y_spring + 0.24, -hd - 0.24, px + 0.92, y_spring + 0.44, hd + 0.24, 0.01)
-	var n_seg := maxi(segs, 26)
+	var n_seg := maxi(segs, 36)
 	var prev_p := Vector3(-span_half, y_spring + 0.20, 0.0)
 	for ai in range(1, n_seg + 1):
 		var u := -1.0 + 2.0 * float(ai) / float(n_seg)

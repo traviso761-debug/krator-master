@@ -425,6 +425,13 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 		[-126.0,156.0, "broadleaf"],[-156.0,126.0, "violet"],    [-126.0,-156.0,"broadleaf"], [-156.0,-126.0,"white"],
 		[88.0, -138.0, "cypress"],  [138.0, -88.0, "cypress"],   [88.0,  138.0, "cypress"],   [138.0,  88.0, "cypress"],
 		[-88.0, 138.0, "cypress"],  [-138.0, 88.0, "cypress"],   [-88.0,-138.0, "cypress"],   [-138.0,-88.0, "cypress"],
+		# Dense blossoming orchard groves filling every remaining inner precinct turf wedge (`01`, `31` — zero empty dark-green lawn sheets!)
+		[62.0, -172.0, "cherry"],   [108.0,-158.0, "ginkgo"],    [158.0,-108.0, "cherry"],    [172.0, -62.0, "ginkgo"],
+		[62.0,  172.0, "ginkgo"],   [108.0, 158.0, "broadleaf"], [158.0, 108.0, "ginkgo"],    [172.0,  62.0, "broadleaf"],
+		[-62.0, 172.0, "violet"],   [-108.0,158.0, "broadleaf"], [-158.0,108.0, "violet"],    [-172.0,  62.0, "white"],
+		[-62.0,-172.0, "white"],    [-108.0,-158.0,"cherry"],    [-158.0,-108.0,"white"],     [-172.0, -62.0, "violet"],
+		[50.0, -118.0, "cherry"],   [118.0, -50.0, "ginkgo"],    [50.0,  118.0, "broadleaf"], [118.0,  50.0, "ginkgo"],
+		[-50.0, 118.0, "violet"],   [-118.0, 50.0, "broadleaf"], [-50.0,-118.0, "white"],     [-118.0, -50.0, "cherry"],
 	]
 	for ep: Array in extra_precinct_groves:
 		seed_seq += 1
@@ -474,6 +481,10 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 		if (absf(ax_t - 58.0) < 13.0 and absf(az_t - 108.0) < 7.2) or (absf(az_t - 58.0) < 13.0 and absf(ax_t - 108.0) < 7.2):
 			continue
 		if (absf(ax_t - 38.0) < 3.8 and az_t > 95.0 and az_t < 209.0) or (absf(az_t - 38.0) < 3.8 and ax_t > 95.0 and ax_t < 209.0):
+			continue
+		if (absf(az_t - 186.0) < 3.2 and ax_t > 36.0 and ax_t < 150.0) or (absf(ax_t - 186.0) < 3.2 and az_t > 36.0 and az_t < 150.0):
+			continue
+		if (absf(az_t - 165.0) < 1.8 and ax_t > 40.0 and ax_t < 146.0) or (absf(ax_t - 165.0) < 1.8 and az_t > 40.0 and az_t < 146.0):
 			continue
 		var gsc := 0.72 + 0.65 * _hash01(seed_seq + 13)
 		add_inst.call("grass_tuft", Vector3(gx_t, y_precinct - 0.02, gz_t), gsc * 1.15, gsc * 0.78, _hash01(seed_seq + 17) * TAU, 0.0, vary_green.call(seed_seq))
@@ -580,6 +591,14 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 			var sc := 1.08 + 0.56 * _hash01(seed_seq + 21)
 			add_inst.call(sp_k, Vector3(jx, hy, jz), sc, sc * (0.94 + 0.22 * _hash01(seed_seq + 25)), _hash01(seed_seq) * TAU, 0.03,
 				vary_green.call(seed_seq) if sp_k in ["broadleaf", "cypress"] else vary_bloom.call(seed_seq))
+	# Natural evergreen cypress & broadleaf windbreak shelterbelt hugging the West Oilfield yard perimeter (integrates Oilfield into foothills in `01`/`31`!)
+	for oi_t in range(28):
+		seed_seq += 1
+		var ox_t := lerpf(-605.0, -405.0, float(oi_t % 14) / 13.0)
+		var oz_t := (-122.0 if oi_t < 14 else 122.0) + (_hash01(seed_seq) - 0.5) * 14.0
+		var ohy := float(host.call("height_at", ox_t, oz_t))
+		var osp := "cypress" if oi_t % 2 == 0 else "broadleaf"
+		add_inst.call(osp, Vector3(ox_t, ohy, oz_t), 1.35 + 0.45 * _hash01(seed_seq + 3), 1.40 + 0.45 * _hash01(seed_seq + 5), _hash01(seed_seq) * TAU, 0.02, vary_green.call(seed_seq))
 
 	# ------------------------------------------------------------------
 	# ZONE 5: COHESIVE HIMALAYAN ALPINE FOREST BANDS & CRAGGY CLIFF OUTCROPS (r = 535..1,225 m — ZERO CONFETTI OR CLIFF-PERCHED TREES!)

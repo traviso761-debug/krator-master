@@ -32,8 +32,9 @@ void fragment() {
 
 	float px_r = fwidth(d) / gap;
 	float px_w = fwidth(along) / gap;
-	float soft_r = 1.0 - smoothstep(0.22, 0.66, px_r);
-	float soft_w = 1.0 - smoothstep(0.22, 0.66, px_w);
+	// Aggressive screen-space antialiasing kills distant gravel moiré shimmering cleanly (`12`, `28`)!
+	float soft_r = 1.0 - smoothstep(0.12, 0.42, px_r);
+	float soft_w = 1.0 - smoothstep(0.12, 0.42, px_w);
 
 	float ar = d / gap * 6.2831853;
 	float aw = along / gap * 6.2831853;

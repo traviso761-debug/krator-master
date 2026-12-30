@@ -72,7 +72,7 @@ const TEXT_SONG := "Ĩ Xānadu did Qublā Xān, a satetlī peleshā-dhom dikrī.
 const TEXT_GATE := "Qiblai."
 const TEXT_HALL := "Ḍikrī."
 const TEXT_WHEEL := "Qublā Xān Ḍikrī Gīt."
-const TEXT_HEAL := "Śweta Padma Dāya, Prāṇa Śānti."
+const TEXT_HEAL := "Ĩ Xānadu śānti-līlā qāma-kṣema padma-gīt, prāṇa-rakṣa ḍikrī."
 const ORDER_VERSES := [
 	"Agni Cakṣu Ḍikrī, Jwālā Rakṣa.",      # 0 Crimson — Flashing Eye Vigil
 	"Lōṅsōṅ Kāla Gīt, Smṛti Xānadu.",      # 1 Saffron — History Monks Chronicle
@@ -243,11 +243,17 @@ static func _draw_wheel_punct(img: Image, hgt: PackedFloat32Array, w: int, h: in
 	var r_out := 12.0 * sc
 	var r_in := 3.2 * sc
 	var rad := maxf(1.0, 1.3 * sc)
-	var segs := 20
+	var segs := 24
 	for j in range(segs):
+		# Canonical fractured upper-right rim gap (Broken Station in the sky!)
+		if j == 2 or j == 3:
+			continue
 		var a0 := TAU * float(j) / float(segs)
 		var a1 := TAU * float(j + 1) / float(segs)
 		_stroke_seg(img, hgt, w, h, c + Vector2(cos(a0), sin(a0)) * r_out, c + Vector2(cos(a1), sin(a1)) * r_out, rad, col, 0.9)
+	for j in range(segs):
+		var a0 := TAU * float(j) / float(segs)
+		var a1 := TAU * float(j + 1) / float(segs)
 		_stroke_seg(img, hgt, w, h, c + Vector2(cos(a0), sin(a0)) * r_in, c + Vector2(cos(a1), sin(a1)) * r_in, rad * 0.85, col, 0.9)
 	for sp in range(8):
 		var a := float(sp) * PI * 0.25

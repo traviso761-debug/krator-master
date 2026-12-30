@@ -53,9 +53,20 @@ void fragment() {
 		e *= mix(1.0, (0.42 + 0.58 * ceiling_sh) * lamp_core * drape, night_mix);
 	}
 	vec3 base_alb = (night_albedo.x >= 0.0) ? mix(day_albedo, night_albedo, night_mix) : day_albedo;
+	// Interior ward night windows (`night_albedo >= 0`): dark glass with subtle moonlit leaded-muntin pattern & warm room reflection (kills flat royal-blue planes in `21`!)
+	if (night_albedo.x >= 0.0 && night_mix > 0.1) {
+		float lead_g = smoothstep(0.04, 0.09, abs(fract(wpos.y * 2.2) - 0.5)) * smoothstep(0.04, 0.09, abs(fract((wpos.x + wpos.z) * 2.2) - 0.5));
+		float warm_ref = pow(clamp(1.0 - fr, 0.0, 1.0), 2.2) * 0.22;
+		base_alb = mix(vec3(0.008, 0.010, 0.016), night_albedo * (0.65 + 0.55 * l), lead_g);
+		gc = mix(gc, vec3(0.85, 0.58, 0.28), warm_ref * 3.0);
+		e += warm_ref * 0.35;
+	}
+	// Shaded frosted glass globes (non-varying lamps): soft amber filament core -> warm cream frosted edge (kills flat unshaded white balls in `05`/`06`/`18`/`19`/`21`!)
+	float globe_sh = (vary_world < 0.5 && night_albedo.x < 0.0) ? mix(0.46, 1.12, pow(fr, 0.65)) : mix(rim, 1.0, fr);
+	vec3 lamp_tint = (vary_world < 0.5 && night_albedo.x < 0.0) ? mix(gc * vec3(0.95, 0.72, 0.44), gc * vec3(1.08, 1.02, 0.92), pow(fr, 1.4)) : gc;
 	ALBEDO = mix(base_alb * (0.72 + 0.56 * l), t * 0.38, clamp(e * 0.22, 0.0, 1.0));
-	EMISSION = gc * e * fl * mix(rim, 1.0, fr) * mix(0.74, 1.16, l);
-	// Crisp reflective architectural leaded glass by day; low specular on interior night panes (`qb.win.in`) killing bulb smear in `21`!
-	ROUGHNESS = (night_albedo.x >= 0.0) ? mix(0.32, 0.48, night_mix) : mix(0.14, 0.38, clamp(e * 0.22, 0.0, 1.0));
-	SPECULAR = (night_albedo.x >= 0.0) ? 0.08 : mix(0.56, 0.32, night_mix);
+	EMISSION = lamp_tint * e * fl * globe_sh * mix(0.76, 1.16, l);
+	// Crisp reflective architectural leaded glass by day; low specular on interior night panes (`qb.win.in`)!
+	ROUGHNESS = (night_albedo.x >= 0.0) ? mix(0.28, 0.42, night_mix) : mix(0.14, 0.38, clamp(e * 0.22, 0.0, 1.0));
+	SPECULAR = (night_albedo.x >= 0.0) ? 0.14 : mix(0.56, 0.32, night_mix);
 }

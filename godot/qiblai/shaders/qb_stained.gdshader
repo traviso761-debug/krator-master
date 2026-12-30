@@ -48,16 +48,16 @@ void fragment() {
 	// Detect exterior view vs interior Council Chamber view (camera outside drum vs inside drum!)
 	float cam_r = length(CAMERA_POSITION_WORLD.xz);
 	float is_exterior = smoothstep(17.5, 24.0, cam_r);
-	// Outward face glows warmly from sanctuary fires/lamps at night (`04`, `02`); inward face (`06`) drops to realistic dark moonlit leadwork!
+	// Outward face glows warmly from sanctuary fires/lamps at night (`04`, `02`); inward face (`06`) glows with moody jewel-toned candlelit/moonlit translucency!
 	vec3 jewel_day = pow(max(raw, vec3(0.001)), vec3(power_k));
 	vec3 jewel_night_ext = pow(max(raw, vec3(0.001)), vec3(power_k * 1.15)) * vec3(1.18, 0.94, 0.74);
-	vec3 jewel_night_int = pow(max(raw, vec3(0.001)), vec3(power_k * 1.45)) * vec3(0.24, 0.30, 0.56);
+	vec3 jewel_night_int = pow(max(raw, vec3(0.001)), vec3(power_k * 1.18)) * vec3(0.78, 0.78, 0.96);
 	vec3 jewel_night = mix(jewel_night_int, jewel_night_ext, is_exterior);
 	vec3 jewel = mix(jewel_day, jewel_night, night_mix);
 
-	float n_energy = mix(0.015, night_glow, is_exterior);
+	float n_energy = mix(0.46, night_glow, is_exterior);
 	float energy = mix(day_glow, n_energy, night_mix);
-	ALBEDO = mix(vec3(0.014, 0.012, 0.012), raw * mix(0.26, mix(0.04, 0.14, is_exterior), night_mix), glass);
+	ALBEDO = mix(vec3(0.014, 0.012, 0.012), raw * mix(0.26, mix(0.10, 0.14, is_exterior), night_mix), glass);
 	EMISSION = jewel * energy * glass * sparkle;
 	METALLIC = mix(0.52, 0.0, glass);
 	ROUGHNESS = mix(0.52, 0.28, glass);

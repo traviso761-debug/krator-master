@@ -348,3 +348,16 @@ static func _build_secondary_paths_and_stalls(k: Kit) -> void:
 			Parts.chorten(k, Vector3(sx * 186.0, 0.0, sz * 38.0), 0.72)
 			Parts.electric_lamp_post(k, Vector3(sx * 43.0, 0.0, sz * 186.0), 0.0, 4.4, false)
 			Parts.electric_lamp_post(k, Vector3(sx * 186.0, 0.0, sz * 43.0), 0.0, 4.4, false)
+			# Weaving stone pilgrim footpaths & shimmering turquoise stone water-rills connecting Sacred Groves, Clergy Courts & Corner Gardens (eliminates bare green turf voids in `01`/`31`!)
+			var gx_a := sx * 38.0
+			var gx_b := sx * 149.0
+			var gz_p := sz * 186.0
+			k.quad("qb.ave.floor", Vector3(minf(gx_a, gx_b), -0.022, gz_p - 2.1), Vector3(maxf(gx_a, gx_b), -0.022, gz_p - 2.1),
+				Vector3(maxf(gx_a, gx_b), -0.022, gz_p + 2.1), Vector3(minf(gx_a, gx_b), -0.022, gz_p + 2.1), Vector3.UP)
+			k.quad("qb.ave.floor", Vector3(sz * 186.0 - 2.1, -0.022, minf(gx_a, gx_b)), Vector3(sz * 186.0 + 2.1, -0.022, minf(gx_a, gx_b)),
+				Vector3(sz * 186.0 + 2.1, -0.022, maxf(gx_a, gx_b)), Vector3(sz * 186.0 - 2.1, -0.022, maxf(gx_a, gx_b)), Vector3.UP)
+			# Narrow stone-kerbed sparkling irrigation rills running parallel alongside the inner park garden paths!
+			k.bx("qb.wet", minf(sx * 42.0, sx * 144.0), -0.04, sz * 165.0 - 0.85, maxf(sx * 42.0, sx * 144.0), 0.08, sz * 165.0 + 0.85, 0.01)
+			k.flat("qb.water.clear", Parts.rect2(minf(sx * 42.5, sx * 143.5), sz * 165.0 - 0.55, maxf(sx * 42.5, sx * 143.5), sz * 165.0 + 0.55), 0.05, true)
+			k.bx("qb.wet", sz * 165.0 - 0.85, -0.04, minf(sx * 42.0, sx * 144.0), sz * 165.0 + 0.85, 0.08, maxf(sx * 42.0, sx * 144.0), 0.01)
+			k.flat("qb.water.clear", Parts.rect2(sz * 165.0 - 0.55, minf(sx * 42.5, sx * 143.5), sz * 165.0 + 0.55, maxf(sx * 42.5, sx * 143.5)), 0.05, true)
