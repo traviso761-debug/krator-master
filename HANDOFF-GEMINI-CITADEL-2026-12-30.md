@@ -63,7 +63,7 @@ python3 godot/citadel/tools/all_tests.py ways week
 | plan | 33 passed, 0 failed |
 | words (every note, every thing) | 34, 0 |
 | hill (roads, waters, steps, crops, the town's people) | 12, 0 |
-| walk (floors, rails, links, 1,495 things within reach, 189 places) | 6, 1: of the 189 places one stood in a pier of the Dome (`dome.hall`); it has been moved, and the test has to say so once more |
+| walk (floors, rails, links, 1,495 things within reach, 189 places) | 7, 0 |
 | ways (the walk graph against the solids) | 5, 0 |
 | doors | 13, 0 |
 | hand (use, read, open, take) | 35, 0 |
@@ -78,7 +78,8 @@ nightly list of `tools/test_all.py`. A test of one zone (`--zones=dome`) says "n
 ## 5. Changed in code, not yet seen in a picture: look at these first
 
 One command draws most of them: `look.py --views=68,69,75,82,83,88,96,111,114,115,116,117`.
-Seen on 30 Dec and good: the eastern road that now joins at the head of the white water (67), the three real mirrors in the robing room.
+Seen on 30 Dec and good: the eastern road that now joins at the head of the white water (67), the three real mirrors in the robing room, the listening
+tube in the closet behind the throne, and from their new standpoints the Room of Tea (`wheel.green`) and the Hall of Feasts (`dome.hall`).
 
 | Picture | What was changed | What to look for |
 |---|---|---|
@@ -91,7 +92,6 @@ Seen on 30 Dec and good: the eastern road that now joins at the head of the whit
 | 114 | the Bowl's steps have pale edges, a gauge beside them | the steps read from above |
 | 115 | the Night Garden's hour lamp: a copper pan with linen like a drum's skin; the hour stones' edges turned right side out | (20.5 h) |
 | 116, 117 | a short weeping willow and a golden ginkgo in the household's court; greener flax, deeper oranges, brushed lime on the trunks, thinner cords in the orchard | |
-| `decree` `closet` | the listening tube stood backwards in its wall and is turned round, its small end over the cushion; more lamp | one sees at once what the room is for: `look.py --places=decree.closet` |
 | `mint`, `divan` ledger presses | dark blue lacquered doors instead of plain boards | |
 
 Then the atlas: `look.py --places=<zone>` for the zones whose standpoints were moved but not looked at since: **wheel sultan divan kitchen
@@ -163,4 +163,5 @@ white in mourning); the narrator of all the notes, a valuer from the pawn-house 
 **Corrections to what I told you on the way:** the hill has eleven banks, not ten. The small door to the Sultan's lattice was never blocked; my measurement took its closed leaf for a wall. The
 company at the gate is the Gate Company, not one "of the parasol". 333 people live and work here, not 303. The octagon went from 5,428 to 3,624 draw calls, not from 11,300. The kitchen's "dead
 grill" was a black cloth with thirty-one knives that one could not see. Two people do turn the great wheel with a hand on the rail. That all places in the list can be stood on
-was not so: when it was tested at last, two of the 189 (the Room of Tea, the Hall of Feasts) were wrong, and have been moved. The "brick-like steps" in the southern hill were my own sampling, not your data.
+was not so: when it was tested at last, two of the 189 (the Room of Tea, the Hall of Feasts) were wrong. They have been
+moved, and the test passes. The "brick-like steps" in the southern hill were my own sampling, not your data.
