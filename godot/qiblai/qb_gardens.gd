@@ -169,6 +169,12 @@ static func _build_ne_stone(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 	Parts.wheel_finial(k, Vector3(0.0, ptop, 0.0), 0.0, 0.85)
 	Parts.hanging_lantern(k, Vector3(0.0, 4.72, 0.0), 0.88, 1.05, "qb.lamp")
 	Parts.stone_bench(k, Vector3(0.0, 0.95, -2.6), 0.0, 4.2)
+	# Furnished low carved teak tea & contemplation altar + ceramic tea service & cushions!
+	k.bx("qb.timber.r", -1.45, 0.95, -0.65, 1.45, 1.48, 0.65, 0.02)
+	k.lathe_at("qb.bronze", Vector2(-0.45, 0.0), PackedVector2Array([Vector2(0.14, 1.48), Vector2(0.24, 1.68), Vector2(0.12, 1.84)]), 10)
+	k.lathe_at("qb.ceramic.tq", Vector2(0.45, 0.05), PackedVector2Array([Vector2(0.08, 1.48), Vector2(0.12, 1.60), Vector2(0.09, 1.62)]), 8)
+	for sx_c: float in [-2.4, 2.4]:
+		k.taper("qb.rug.go", Parts.rect2(sx_c - 0.55, -0.55, sx_c + 0.55, 0.55), 0.96, Parts.rect2(sx_c - 0.45, -0.45, sx_c + 0.45, 0.45), 1.14, {"top": true})
 	Parts.incense_brazier(k, Vector3(0.0, 0.95, 2.6), 0.78)
 	k.pop()
 
@@ -235,21 +241,31 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 		Parts.shrub_tuft(k, "lf.fern", fpt, 1.15, fpt.z * 1.4)
 	k.sol_box(12.6, 0.0, -5.2, 17.6, 2.2, 5.2)
 
-	# Central Octagonal Island & Gold-Eaved Water Pavilion (calm inlaid travertine floor + glazed turquoise border — ZERO Op-Art glare!)
+	# Central Octagonal Island & Gold-Eaved Water Pavilion (FURNISHED with crimson silk carpet, carved benches, cushions & tea altar!)
 	k.prism("qb.ashlar", Parts.reg_poly(8, 6.2, PI / 8.0), 0.0, 0.56)
 	k.band("qb.wet", Parts.reg_poly(8, 6.35, PI / 8.0), Parts.reg_poly(8, 5.8, PI / 8.0), 0.58, true)
 	k.band("t.tq", Parts.reg_poly(8, 5.80, PI / 8.0), Parts.reg_poly(8, 5.15, PI / 8.0), 0.585, true)
-	k.flat("qb.marble.matte", Parts.reg_poly(8, 5.18, PI / 8.0), 0.582, true)
+	k.flat("qb.cut.stone", Parts.reg_poly(8, 5.18, PI / 8.0), 0.582, true)
+	k.flat("qb.rug.cr", Parts.reg_poly(8, 3.65, PI / 8.0), 0.592, true)
 	k.sol_floor(Parts.reg_poly(8, 6.2, PI / 8.0), 0.56, 0.8)
 	for ci in range(8):
 		var a := PI / 8.0 + float(ci) * PI * 0.25
 		Parts.bracket_column(k, Vector3(cos(a) * 4.8, 0.56, sin(a) * 4.8), 4.1, -a, "qb.lacq.r", "qb.gilt", 0.20, true)
+	# 4 Carved perimeter meditation benches with golden silk cushions facing the central bronze incense altar!
+	for bi_p in range(4):
+		var ba_p := float(bi_p) * PI * 0.5 + PI * 0.25
+		Parts.stone_bench(k, Vector3(sin(ba_p) * 3.1, 0.58, cos(ba_p) * 3.1), ba_p + PI, 2.2)
+		k.push(k.at(Vector3(sin(ba_p) * 3.1, 1.19, cos(ba_p) * 3.1), ba_p + PI))
+		k.taper("qb.rug.go", Parts.rect2(-0.82, -0.26, 0.82, 0.26), 0.0, Parts.rect2(-0.74, -0.22, 0.74, 0.22), 0.12, {"top": true})
+		k.pop()
+	# Low octagonal teak offering ring around the central bronze brazier with lotus bowls
+	k.prism("qb.timber.r", Parts.reg_poly(8, 1.45, PI / 8.0), 0.58, 0.96)
 	k.flat("qb.coffer", Parts.reg_poly(8, 5.0, PI / 8.0), 4.64, false)
 	k.taper("qb.roof.gilt", Parts.reg_poly(8, 6.4, PI / 8.0), 4.66, Parts.reg_poly(8, 3.4, PI / 8.0), 6.25, {"top": false})
 	k.taper("qb.roof.gilt", Parts.reg_poly(8, 3.4, PI / 8.0), 6.25, Parts.reg_poly(8, 0.35, PI / 8.0), 7.65, {"top": true})
 	Parts.wheel_finial(k, Vector3(0.0, 7.65, 0.0), 0.0, 0.92)
 	Parts.hanging_lantern(k, Vector3(0.0, 4.62, 0.0), 0.92, 1.15, "qb.lamp")
-	Parts.incense_brazier(k, Vector3(0.0, 0.56, 0.0), 0.88)
+	Parts.incense_brazier(k, Vector3(0.0, 0.58, 0.0), 0.90)
 
 	# 2 Sculpted Walkable Stone Arched Footbridges with Openwork Balustrades, Lotus-Bud Finials & Warm Bridgehead Bollards!
 	for br_yaw: float in [0.0, -PI * 0.5]:
@@ -311,10 +327,13 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 				continue
 			if (absf(px) < 2.2 and pz < -4.8) or (absf(pz) < 2.2 and px < -4.8) or Vector2(px, pz).length() < 6.8:
 				continue
-			var pad_r := 0.24 + 0.14 * fposmod(sin(float(ci * 13 + pi * 7)) * 43.1, 1.0)
+			var pad_r := 0.34 + 0.14 * fposmod(sin(float(ci * 13 + pi * 7)) * 43.1, 1.0)
 			Parts.lotus_pad(k, Vector3(px, 0.358, pz), pad_r, a * 1.7)
 			if pi % 2 == 0 and pi < 4:
-				Parts.shrub_tuft(k, "lf.lotus.blm", Vector3(px + cos(a) * 0.10, 0.365, pz + sin(a) * 0.10), 0.50 + 0.12 * float(pi % 2), a)
+				# Cradle EVERY lotus bloom cleanly inside a cozy cluster of 2 overlapping lily pads (ZERO orphan floating blooms!)
+				Parts.lotus_pad(k, Vector3(px + cos(a + 1.2) * 0.36, 0.356, pz + sin(a + 1.2) * 0.36), pad_r * 0.84, a + 2.4)
+				Parts.lotus_pad(k, Vector3(px + cos(a - 1.4) * 0.32, 0.355, pz + sin(a - 1.4) * 0.32), pad_r * 0.78, a - 1.9)
+				Parts.shrub_tuft(k, "lf.lotus.blm", Vector3(px, 0.366, pz), 0.46 + 0.10 * float(pi % 2), a)
 
 	# 6 Organic Asymmetric Marsh Reed Clusters tucked into pool corners & flanking spillway (zero soldier rows!)
 	var reed_clusters := [
@@ -364,8 +383,16 @@ static func _build_sw_circle(parent: Node3D, mats: QbMats, _body: StaticBody3D, 
 	var k := Kit.new()
 	_build_garden_wall(k, "tq", "vi", 4, 6, ["N", "E"])
 
-	# Matte-finish travertine/marble meditation labyrinth floor (rough 0.66: zero blinding aerial sun glare!)
-	k.flat("qb.marble.matte", Parts.reg_poly(48, 21.6), 0.018, true)
+	# Cut-stone RADIAL-SEGMENTED concentric labyrinth paving (alternating warm travertine & ashlar rings with radial stone joints — ZERO veined bathroom marble!)
+	k.flat("qb.cut.stone", Parts.reg_poly(48, 21.8), 0.016, true)
+	for rad_r: Array in [[3.8, 7.2, "qb.plinth"], [7.9, 12.6, "qb.cut.stone"], [13.4, 18.1, "qb.plinth"], [18.9, 21.6, "qb.cut.stone"]]:
+		k.band(str(rad_r[2]), Parts.reg_poly(48, float(rad_r[1])), Parts.reg_poly(48, float(rad_r[0])), 0.020, true)
+	# Crisp radial stone spoke joint strips unifying the circular geometry visually!
+	for rj in range(16):
+		var ra := float(rj) * TAU / 16.0
+		k.push(k.at(Vector3.ZERO, ra))
+		k.quad("qb.ashlar", Vector3(-0.08, 0.022, 3.8), Vector3(0.08, 0.022, 3.8), Vector3(0.08, 0.022, 21.4), Vector3(-0.08, 0.022, 21.4), Vector3.UP)
+		k.pop()
 	var ring_rs := [7.5, 13.0, 18.5]
 	var gap_angs := [0.0, PI * 0.85, PI * 1.55]
 	for ri in range(3):
@@ -426,12 +453,13 @@ static func _build_sw_circle(parent: Node3D, mats: QbMats, _body: StaticBody3D, 
 			var ea := ca + s * 0.14
 			var ux := sin(ea) * 21.8
 			var uz := cos(ea) * 21.8
-			var ck := "qb.ceramic.tq" if (ci + int(s > 0.0)) % 2 == 0 else "qb.ceramic.vi"
+			var ck := "qb.terra" if (ci + int(s > 0.0)) % 2 == 0 else "qb.bronze"
 			k.push(Transform3D(Basis.IDENTITY, Vector3(ux, 0.0, uz)))
-			k.lathe(ck, PackedVector2Array([Vector2(0.42, 0.0), Vector2(0.62, 0.45), Vector2(0.56, 0.86), Vector2(0.46, 0.94)]), 14)
-			k.prism("qb.soil", Parts.reg_poly(12, 0.46), 0.78, 0.88)
-			Parts.shrub_tuft(k, "lf.violet" if ck == "qb.ceramic.vi" else "lf.white", Vector3(0.0, 0.86, 0.0), 1.05, ea)
-			k.sol_cyl(Vector3.ZERO, 0.62, 0.96)
+			k.prism("qb.ashlar", Parts.reg_poly(8, 0.56, PI / 8.0), 0.0, 0.22)
+			k.lathe(ck, PackedVector2Array([Vector2(0.36, 0.22), Vector2(0.54, 0.56), Vector2(0.48, 0.88), Vector2(0.56, 0.96), Vector2(0.44, 0.98)]), 14)
+			k.prism("qb.soil", Parts.reg_poly(12, 0.44), 0.84, 0.94)
+			Parts.shrub_tuft(k, "lf.violet" if ck == "qb.bronze" else "lf.white", Vector3(0.0, 0.92, 0.0), 1.05, ea)
+			k.sol_cyl(Vector3.ZERO, 0.58, 0.98)
 			k.pop()
 		# Natural mossy corner bed (lush MultiMesh canopy planted cleanly in corner by `qb_flora.gd`!)
 		k.flat("qb.moss", Parts.reg_poly(12, 2.8, 0.0, Vector2(sin(ca) * 23.4, cos(ca) * 23.4)), 0.016, true)
@@ -476,16 +504,12 @@ static func _build_nw_grove(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 	k.taper("qb.ashlar", Parts.reg_poly(20, 4.4), 0.0, Parts.reg_poly(20, 4.2), 0.48, {"top": false})
 	k.band("qb.wet", Parts.reg_poly(20, 4.25), Parts.reg_poly(20, 3.65), 0.48, true)
 	k.flat("qb.water.clear", Parts.reg_poly(20, 3.72), 0.38, true)
-	# Bronze spring lotus spout + 4 graceful shimmering water fountain arcs spilling into the basin!
-	k.lathe("qb.bronze", PackedVector2Array([Vector2(0.35, 0.25), Vector2(0.18, 0.65), Vector2(0.28, 0.85), Vector2(0.08, 1.05)]), 12)
-	for ji in range(4):
-		var ja := float(ji) * PI * 0.5 + PI * 0.25
-		k.tube("qb.water.flow", PackedVector3Array([
-			Vector3(cos(ja) * 0.08, 1.04, sin(ja) * 0.08),
-			Vector3(cos(ja) * 0.55, 1.48, sin(ja) * 0.55),
-			Vector3(cos(ja) * 1.18, 1.12, sin(ja) * 1.18),
-			Vector3(cos(ja) * 1.56, 0.36, sin(ja) * 1.56),
-		]), 0.036, 6, true)
+	# Sculpted 2-Tier Mossy Stone & Bronze Lotus Cascade Fountain (frothy spilling water sheets — ZERO grey spider-wire arcs!)
+	k.lathe("qb.wet", PackedVector2Array([Vector2(0.95, 0.20), Vector2(0.65, 0.62), Vector2(1.42, 0.92), Vector2(1.36, 1.04), Vector2(1.18, 0.96)]), 16)
+	k.flat("qb.water.flow", Parts.reg_poly(16, 1.24), 0.98, true)
+	k.taper("qb.water.flow", Parts.reg_poly(16, 1.28), 0.96, Parts.reg_poly(16, 1.56), 0.36, {"top": false, "bot": false})
+	k.lathe("qb.bronze", PackedVector2Array([Vector2(0.32, 0.92), Vector2(0.20, 1.38), Vector2(0.58, 1.62), Vector2(0.14, 1.92), Vector2(0.0, 2.02)]), 14)
+	k.taper("qb.water.flow", Parts.reg_poly(12, 0.56), 1.60, Parts.reg_poly(12, 0.82), 0.98, {"top": false, "bot": false})
 	k.sol_cyl(Vector3.ZERO, 4.25, 0.50)
 
 	# Bronze Bell Pavilion just North of the spring pool (0, -7.2) — framed completely unobstructed!

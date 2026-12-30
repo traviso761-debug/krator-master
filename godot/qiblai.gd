@@ -31,18 +31,21 @@ func _compute_mandala_height(x: float, z: float) -> float:
 	var river_e := 1.0 - smoothstep(785.0, 875.0, x)
 	var river_cut := river_w * river_e * -7.5
 
-	# Organic rolling Vale of Xanadu valley hills framing ALL horizons smoothly!
+	# Organic rolling Vale of Xanadu valley hills framing ALL horizons smoothly with terraced foothills & ridgelines!
 	var r_e := sqrt(x * x + z * z)
-	# Keep West oilfield flat (x in -620..-390, |z| < 185) and East river channel open
-	var oil_flat := 1.0 - smoothstep(-620.0, -560.0, x) * (1.0 - smoothstep(-410.0, -370.0, x)) * (1.0 - smoothstep(140.0, 210.0, absf(z)))
+	# Keep West oilfield flat (x in -640..-390, |z| < 185) and East river channel open — broad gentle valley blend (NO sunken dark crater!)
+	var oil_flat := 1.0 - smoothstep(-650.0, -540.0, x) * (1.0 - smoothstep(-410.0, -365.0, x)) * (1.0 - smoothstep(135.0, 255.0, absf(z)))
 	var river_open := 1.0 - smoothstep(465.0, 535.0, x) * (1.0 - smoothstep(795.0, 885.0, x))
-	var hill_mask := smoothstep(455.0, 960.0, r_e) * oil_flat * river_open
-	var undul := 0.55 + 0.25 * sin(x * 0.0052 + cos(z * 0.0046) * 1.4) + 0.20 * cos(z * 0.0061 - sin(x * 0.0041) * 1.2)
-	var ridges := 0.5 + 0.5 * sin(x * 0.0115 - z * 0.0092 + 0.7) * cos(x * 0.0074 + z * 0.0128)
-	var foothills := smoothstep(430.0, 740.0, r_e) * oil_flat * river_open * (6.0 + 10.0 * ridges)
-	var valley_hills := hill_mask * (42.0 + 78.0 * undul + 34.0 * ridges) + foothills
+	var hill_mask := smoothstep(450.0, 950.0, r_e) * oil_flat * river_open
+	var undul := 0.52 + 0.26 * sin(x * 0.0054 + cos(z * 0.0048) * 1.45) + 0.22 * cos(z * 0.0063 - sin(x * 0.0042) * 1.25)
+	var ridges := 0.5 + 0.5 * sin(x * 0.0122 - z * 0.0098 + 0.7) * cos(x * 0.0078 + z * 0.0132)
+	var crag := absf(sin(x * 0.019 + z * 0.015) * cos(x * 0.014 - z * 0.021))
+	# Stepped Himalayan valley agricultural terrace bands on lower foothills (r = 445..680 m)
+	var foot_raw: float = smoothstep(435.0, 720.0, r_e) * oil_flat * river_open * (12.0 + 18.0 * ridges)
+	var foot_terraced: float = floorf(foot_raw / 4.2) * 4.2 + smoothstep(0.0, 0.42, fmod(foot_raw, 4.2) / 4.2) * 4.2
+	var valley_hills: float = hill_mask * (48.0 + 88.0 * undul + 42.0 * ridges + 18.0 * crag) + foot_terraced
 	# Distant far-east hills across the river (x > 820) rise cleanly to frame the eastern horizon!
-	var far_east := smoothstep(820.0, 1180.0, x) * (32.0 + 48.0 * undul + 22.0 * ridges)
+	var far_east := smoothstep(820.0, 1180.0, x) * (36.0 + 54.0 * undul + 26.0 * ridges + 14.0 * crag)
 
 	return h + river_cut + valley_hills + far_east
 
@@ -71,14 +74,32 @@ func _sync_precinct_lighting(dt: float) -> void:
 	if sky != null and sky.env != null:
 		# Sky-coupled zero-night-glow invariant: volumetric fog NEVER self-emits at night!
 		sky.env.volumetric_fog_emission_energy = 0.0
-		# Soft sky-coupled aerial perspective haze giving real atmospheric depth across the Vale hills!
+		# Soft sky-coupled Himalayan valley mist & aerial perspective separating foreground craft from distant hills!
 		sky.env.fog_enabled = true
 		sky.env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-		sky.env.fog_density = lerpf(0.00038, 0.00024, nf)
-		sky.env.fog_aerial_perspective = lerpf(0.68, 0.25, nf)
-		sky.env.fog_light_color = Color(0.76, 0.80, 0.86).lerp(Color(0.05, 0.07, 0.13), nf)
-		sky.env.fog_light_energy = lerpf(0.85, 0.18, nf)
-		sky.env.fog_sun_scatter = lerpf(0.18, 0.0, nf)
+		sky.env.fog_density = lerpf(0.00056, 0.00028, nf)
+		sky.env.fog_aerial_perspective = lerpf(0.76, 0.28, nf)
+		sky.env.fog_light_color = Color(0.78, 0.83, 0.90).lerp(Color(0.03, 0.05, 0.10), nf)
+		sky.env.fog_light_energy = lerpf(0.92, 0.12, nf)
+		sky.env.fog_sun_scatter = lerpf(0.24, 0.0, nf)
+		# Crisp cinematic night balance: pull down flat cool grey-blue ambient bounce on unlit white plaster (`04`, `16`, `28`, `30`)
+		# so moonlight silhouettes stay dramatic and warm electrified pools & stained glass truly pop!
+		if nf > 0.01:
+			sky.env.ambient_light_energy = lerpf(1.0, 0.34, nf)
+			sky.env.ambient_light_color = sky.env.ambient_light_color.lerp(Color(0.055, 0.085, 0.155), nf * 0.72)
+			sky.env.ambient_light_sky_contribution = lerpf(0.88, 0.10, nf)
+			if sky.get("shine") is DirectionalLight3D:
+				var sh := sky.get("shine") as DirectionalLight3D
+				sh.light_energy = lerpf(sh.light_energy, 0.24, nf * 0.72)
+				# Cast real Gas Giant night shadows so moonlight NEVER leaks straight through solid Temple roofs or Hospital walls (`06`, `21`)!
+				sh.shadow_enabled = (nf > 0.08)
+		if sky.get("sun") is DirectionalLight3D:
+			(sky.get("sun") as DirectionalLight3D).shadow_enabled = (nf < 0.88)
+	if sky != null and nf <= 0.01:
+		if sky.get("shine") is DirectionalLight3D:
+			(sky.get("shine") as DirectionalLight3D).shadow_enabled = false
+		if sky.get("sun") is DirectionalLight3D:
+			(sky.get("sun") as DirectionalLight3D).shadow_enabled = true
 	if city == null:
 		return
 	var pr: RefCounted = city.get("precinct")
@@ -95,14 +116,22 @@ func _ready() -> void:
 		sky.env.glow_intensity = 0.28
 		sky.env.glow_bloom = 0.038
 		sky.env.glow_hdr_luminance_cap = 5.0
+	if sky != null and sky.get("shine") is DirectionalLight3D:
+		var sh_init := sky.get("shine") as DirectionalLight3D
+		sh_init.shadow_bias = 0.05
+		sh_init.shadow_normal_bias = 1.6
+		sh_init.directional_shadow_max_distance = 450.0
 	_setup_player_and_camera()
 
 	# 321 x 321 at 8 m cell (exact ±1280 m) aligns Kora (±72/80) & Precinct (±216/232) cleanly on grid lines
 	# while rolling naturally into lush verdant Vale of Xanadu valley hills!
 	build_heightfield_terrain(321, 8.0, Callable(self, "_compute_mandala_height"), "xanadu", -1904.5, {
 		"verdure": 0.90,
-		"desert_variety": 0.04,
-		"ground_tint": Vector3(0.74, 0.94, 0.64),
+		"desert_variety": 0.06,
+		"slope_soft": 2.2,
+		"wet_mix": 0.0,
+		"wet_color": Vector3(0.42, 0.56, 0.34),
+		"ground_tint": Vector3(0.78, 0.92, 0.65),
 	})
 
 	city = QbCity.new()

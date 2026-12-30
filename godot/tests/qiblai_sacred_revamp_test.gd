@@ -70,7 +70,12 @@ func _initialize() -> void:
 func _physics_process(_dt: float) -> bool:
 	ticks += 1
 	if phase == 0 and ticks == 4:
-		var city: RefCounted = scene.get("city")
+		var city_v: Variant = scene.get("city") if scene != null else null
+		if not (city_v is RefCounted):
+			ok("Qiblai scene script loaded cleanly (city initialized)", false, "city=%s" % str(city_v))
+			quit(1)
+			return true
+		var city: RefCounted = city_v as RefCounted
 		var pr: RefCounted = city.get("precinct")
 		ok("QbPrecinct built and attached", pr != null)
 		if pr == null:

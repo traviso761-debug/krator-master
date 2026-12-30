@@ -78,7 +78,7 @@ func _add_pbr_box(parent: Node3D, body: StaticBody3D, nm: String, pos: Vector3, 
 ## Concentric cobbled ring streets, flagstone outer cardinal avenues, INNER LAY MANDALA RING WALL (±282 m)
 ## with 4 Cardinal Gate Towers & 4 Corner Bastions, East Ghat Way, and electrified outer street lamps!
 ## Leaves interior garden plots & park blocks as LUSH GREEN VALE TURF instead of a flat tan stone desert!
-func _build_outer_mandala_streets_and_inner_wall(parent: Node3D, pr_mats: QbMats, lights_out: Array) -> void:
+func _build_outer_mandala_streets_and_inner_wall(host: Node3D, parent: Node3D, pr_mats: QbMats, lights_out: Array) -> void:
 	var root := Node3D.new()
 	root.name = "OuterMandalaStreetsAndInnerWall"
 	root.position = Vector3(0.0, BASE_Y, 0.0)
@@ -148,14 +148,21 @@ func _build_outer_mandala_streets_and_inner_wall(parent: Node3D, pr_mats: QbMats
 		var gtop := Parts.gilt_hip_roof(k, 0.0, 9.22, RW, 13.8, 3.8, 2.1, "qb.roof.gilt", 0.68)
 		Parts.wheel_finial(k, Vector3(0.0, gtop, RW), 0.0, 0.88)
 
-		# 3. Four Outer Flagstone Cardinal Avenues (r = 222..374 m, w = 18 m) with MATTE Order strips & Electrified Lamps!
+		# 3. Four Outer Flagstone Cardinal Avenues (r = 222..374 m, w = 18 m) with cut-stone carpet, MATTE Order strips & Electrified Lamps!
 		k.flat("qb.kora.floor", Parts.rect2(-9.0, 222.0, 9.0, 374.0), 0.085, true)
-		k.quad("qb.marble.matte", Vector3(-2.6, 0.095, 222.0), Vector3(2.6, 0.095, 222.0), Vector3(2.6, 0.095, 374.0), Vector3(-2.6, 0.095, 374.0), Vector3.UP)
+		k.quad("qb.cut.stone", Vector3(-2.6, 0.095, 222.0), Vector3(2.6, 0.095, 222.0), Vector3(2.6, 0.095, 374.0), Vector3(-2.6, 0.095, 374.0), Vector3.UP)
 		for sx: float in [-1.0, 1.0]:
 			k.quad("mp." + oid, Vector3(sx * 2.9 - 0.28, 0.098, 222.0), Vector3(sx * 2.9 + 0.28, 0.098, 222.0), Vector3(sx * 2.9 + 0.28, 0.098, 374.0), Vector3(sx * 2.9 - 0.28, 0.098, 374.0), Vector3.UP)
 		for rz: float in [242.0, 272.0, 304.0, 336.0]:
 			for sx: float in [-1.0, 1.0]:
 				Parts.electric_lamp_post(k, Vector3(sx * 7.8, 0.08, rz), 0.0 if sx < 0.0 else PI, 5.2, true)
+		# Bustling colorful lay-quarter market awnings & wooden tea stalls along Ring Streets 230 & 282 (visible in shot 32!)
+		var cloth_k := ["qb.rug.cr", "qb.rug.go", "qb.azure.cloth", "qb.jade.cloth"]
+		for mk_i in range(4):
+			var mk_u := -185.0 + float(mk_i) * 124.0
+			if absf(mk_u) > 22.0:
+				Parts.market_awning(k, Vector3(mk_u, 0.06, 236.2), PI, 4.6, 2.6, cloth_k[(side_i + mk_i) % 4])
+				Parts.market_awning(k, Vector3(mk_u + 16.0, 0.06, 276.6), 0.0, 4.4, 2.5, cloth_k[(side_i + mk_i + 1) % 4])
 		k.pop()
 
 		# Corner Bastion Turret at (±RW, ±RW)
@@ -167,19 +174,39 @@ func _build_outer_mandala_streets_and_inner_wall(parent: Node3D, pr_mats: QbMats
 		var cpy := Parts.parapet_crown(k, cx, 6.3, cz, ct.x, ct.y, "qb.wash", "qb.band", true, 0.60)
 		Parts.gilt_hip_roof(k, cx, cpy, cz, 5.2, 5.2, 1.9, "qb.roof.gilt", 0.58)
 
-		# Electrified night avenue & Outer Gate light pools (radiant nested-mandala glow from the air!)
+		# Radiant Electrified Night Illumination across ALL Lay Quarters, Markets & Outer Rings (fixes dark outer city in `02`!)
 		var b := Basis(Vector3.UP, yaw)
 		var warm := Color(1.0, 0.76, 0.38)
-		Parts.add_light(root, lights_out, b * Vector3(0.0, 7.2, 256.0), warm, 0.0, 5.6, 38.0, false, 1.45)
-		Parts.add_light(root, lights_out, b * Vector3(0.0, 8.6, 282.0), warm, 0.0, 6.2, 40.0, false, 1.42)
-		Parts.add_light(root, lights_out, b * Vector3(0.0, 7.2, 322.0), warm, 0.0, 5.8, 40.0, false, 1.45)
-		Parts.add_light(root, lights_out, b * Vector3(0.0, 9.5, 365.0), Color(1.0, 0.78, 0.42), 0.0, 7.6, 44.0, false, 1.40)
-		for u_l: float in [-160.0, 160.0]:
-			Parts.add_light(root, lights_out, b * Vector3(u_l, 7.0, 282.0), Color(1.0, 0.74, 0.36), 0.0, 4.8, 42.0, false, 1.48)
+		var amber := Color(1.0, 0.70, 0.32)
+		Parts.add_light(root, lights_out, b * Vector3(0.0, 7.2, 252.0), warm, 0.0, 6.4, 44.0, false, 1.42)
+		Parts.add_light(root, lights_out, b * Vector3(0.0, 8.6, 282.0), warm, 0.0, 6.8, 46.0, false, 1.40)
+		Parts.add_light(root, lights_out, b * Vector3(0.0, 7.4, 324.0), warm, 0.0, 6.4, 46.0, false, 1.42)
+		Parts.add_light(root, lights_out, b * Vector3(0.0, 9.5, 365.0), Color(1.0, 0.78, 0.42), 0.0, 7.8, 48.0, false, 1.38)
+		for u_l: float in [-245.0, -145.0, -68.0, 68.0, 145.0, 245.0]:
+			Parts.add_light(root, lights_out, b * Vector3(u_l, 7.2, 246.0), amber, 0.0, 4.4, 44.0, false, 1.48)
+		for u_l2: float in [-295.0, -165.0, 165.0, 295.0]:
+			Parts.add_light(root, lights_out, b * Vector3(u_l2, 7.8, 314.0), amber, 0.0, 4.6, 48.0, false, 1.48)
 
-	# 4. East Pilgrim Ghat Way & South Road!
+	# 4. Continuous Extramural Trade Roads Extending Gracefully Into the Valley + Stone Mountain Aqueduct Feeding the City!
+	#    (ZERO abruptly amputated road stubs outside the outer gates!)
+	# East Pilgrim Ghat Way -> Nahr ash-Shalalat River + parallel turquoise stone irrigation canal!
 	k.flat("qb.kora.floor", Parts.rect2(374.0, -5.5, 526.0, 5.5), 0.07, true)
-	k.flat("qb.ave.floor", Parts.rect2(-5.0, 374.0, 5.0, 540.0), 0.07, true)
+	k.bx("qb.wet", 365.0, -0.05, 11.2, 530.0, 0.55, 14.8, 0.02)
+	k.flat("qb.water.flow", Parts.rect2(365.5, 11.7, 529.5, 14.3), 0.42, true)
+	# West Caravan Road linking West Outer Gate cleanly into the structured Qiblai Oilfield!
+	k.flat("qb.ave.floor", Parts.rect2(-595.0, -5.2, -374.0, 5.2), 0.06, true)
+	for wx_l: float in [-410.0, -455.0, -505.0, -555.0]:
+		Parts.electric_lamp_post(k, Vector3(wx_l, 0.06, 6.2), PI, 4.8, false)
+	# Tapering South & North Valley Trade Roads following terrain smoothly toward foothills!
+	for dir_s: float in [-1.0, 1.0]:
+		for seg_r in range(14):
+			var z0 := dir_s * (374.0 + float(seg_r) * 28.0)
+			var z1 := dir_s * (374.0 + float(seg_r + 1) * 28.0)
+			var w_r := lerpf(5.0, 2.2, float(seg_r) / 14.0)
+			var za := minf(z0, z1)
+			var zb := maxf(z0, z1)
+			var y_r := float(host.call("height_at", 0.0, (za + zb) * 0.5)) - BASE_Y + 0.09
+			k.quad("qb.ave.floor" if seg_r < 8 else "qb.plinth", Vector3(-w_r, y_r, za), Vector3(w_r, y_r, za), Vector3(w_r, y_r, zb), Vector3(-w_r, y_r, zb), Vector3.UP)
 
 	k.build(root, pr_mats, Parts.make_body(root, "OuterStreetCol"), 1)
 
@@ -205,8 +232,8 @@ func build(host: Node3D) -> void:
 	metrics["interiors"] = 10
 	metrics["precinct"] = pm
 
-	# 2b. Concentric Ring Streets, Inner Lay Ring Wall (±282 m) & Electrified Outer Night Pools
-	_build_outer_mandala_streets_and_inner_wall(interiors_root, precinct.mats, precinct.lights)
+	# 2b. Concentric Ring Streets, Inner Lay Ring Wall (±272 m), Valley Trade Roads, Canal & Radiant Outer Night Pools
+	_build_outer_mandala_streets_and_inner_wall(host, interiors_root, precinct.mats, precinct.lights)
 	precinct.update_time(0.0, 28.0, 10.4)
 
 	# 3. Dense HTML-Qiblai Nested-Squares Lay Mandala City (`r = 228..365 m`) + Continuous Outer Wall
@@ -452,7 +479,7 @@ func build(host: Node3D) -> void:
 	var flora_res: Dictionary = QbFlora.build_all(host, flora_root, precinct.mats, QbPrecinct.Y_PRECINCT, garden_lots, placed_boxes)
 	(host.get("stats") as Dictionary)["trees"] = int(flora_res.get("trees", 0))
 
-	# 4. Qiblai Oilfield outside the West Gate (timber derricks, oil seep pools, pitch cisterns)
+	# 4. Qiblai Oilfield Industrial Guild Compound outside the West Gate (timber derricks, oil seep cisterns, refinery sheds & barrel yards!)
 	var oil_root := Node3D.new()
 	oil_root.name = "QiblaiOilfield"
 	town_root.add_child(oil_root)
@@ -460,6 +487,15 @@ func build(host: Node3D) -> void:
 	var m_slate := mats["slate_wall"] as Material
 	var m_bronze := mats["bronze_trim"] as Material
 	var m_sand := mats["sandstone_ashlar"] as Material
+	# Low sandstone Oil-Guild enclosure wall, warm compacted earth yard apron & twin pitched refinery cooperage sheds framing the West industrial yard!
+	var oy := float(host.call("height_at", -500.0, 0.0))
+	_add_pbr_box(oil_root, static_body, "OilYardApron", Vector3(-512.0, oy - 0.16, 0.0), Vector3(174.0, 0.36, 248.0), m_sand, 0.0, 0.0, false)
+	_add_pbr_box(oil_root, static_body, "OilYardWall_N", Vector3(-515.0, oy + 1.3, -125.0), Vector3(170.0, 2.6, 1.4), m_sand)
+	_add_pbr_box(oil_root, static_body, "OilYardWall_S", Vector3(-515.0, oy + 1.3, 125.0), Vector3(170.0, 2.6, 1.4), m_sand)
+	_add_pbr_box(oil_root, static_body, "OilYardWall_W", Vector3(-600.0, oy + 1.3, 0.0), Vector3(1.4, 2.6, 250.0), m_sand)
+	for sh_z: float in [-22.0, 22.0]:
+		_add_pbr_box(oil_root, static_body, "RefineryShed_%.0f" % sh_z, Vector3(-428.0, oy + 3.2, sh_z), Vector3(22.0, 6.4, 12.0), m_sand)
+		_add_pbr_box(oil_root, static_body, "RefineryRoof_%.0f" % sh_z, Vector3(-428.0, oy + 6.9, sh_z), Vector3(23.5, 1.2, 13.5), m_slate)
 	for di in range(6):
 		var dx := -460.0 - float(di % 3) * 58.0
 		var dz := -90.0 + float(int(di / 3)) * 125.0 + float(di % 2) * 28.0

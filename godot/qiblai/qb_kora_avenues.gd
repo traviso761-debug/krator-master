@@ -102,7 +102,7 @@ static func _build_kora_plaza(k: Kit, drop: float) -> void:
 	# --- SOUND-GRID MANDALA INLAID CIRCUMAMBULATION RING & FLUSH OCTAGON DRAINAGE RUNNELS ---
 	var k_out := Parts.reg_poly(8, 59.0, PI / 8.0)
 	var k_in := Parts.reg_poly(8, 48.0, PI / 8.0)
-	k.band("qb.marble.matte", k_out, k_in, 0.016, true)
+	k.band("qb.cut.stone", k_out, k_in, 0.016, true)
 	k.band("qb.basalt", Parts.reg_poly(8, 60.0, PI / 8.0), k_out, 0.008, true)
 	k.band("qb.basalt", k_in, Parts.reg_poly(8, 47.0, PI / 8.0), 0.008, true)
 	# Bronze drainage grates strictly flush INSIDE the octagon basalt runnels (zero stray black tiles on the walk!)
@@ -127,12 +127,11 @@ static func _build_kora_plaza(k: Kit, drop: float) -> void:
 		var yaw := atan2(dx, dz)
 		var r1 := 79.0 if sp % 2 == 0 else 92.0
 		k.push(k.at(Vector3.ZERO, yaw))
-		k.quad("qb.marble.matte", Vector3(-3.4, 0.020, 34.8), Vector3(3.4, 0.020, 34.8), Vector3(3.4, 0.020, r1), Vector3(-3.4, 0.020, r1), Vector3.UP)
+		k.quad("qb.cut.stone", Vector3(-3.4, 0.020, 34.8), Vector3(3.4, 0.020, 34.8), Vector3(3.4, 0.020, r1), Vector3(-3.4, 0.020, r1), Vector3.UP)
 		k.quad("mp." + oid, Vector3(-1.05, 0.024, 35.0), Vector3(1.05, 0.024, 35.0), Vector3(1.05, 0.024, r1), Vector3(-1.05, 0.024, r1), Vector3.UP)
 		k.pop()
 
-	# --- HUMAN-SCALE KORA PROMENADE FURNITURE: CARVED BENCHES, GLOWING BRAZIERS & ELECTRIFIED LAMP POSTS ---
-	# Placed rhythmically along the 4 cardinal Kora margins (z = ±58.5, x = ±22..±36 — clear of circumambulation & gates!)
+	# --- HUMAN-SCALE KORA PROMENADE FURNITURE: CARVED BENCHES, OFFERING TABLES, SILK STANDARDS, BRAZIERS & LAMP POSTS ---
 	for side_i in range(4):
 		var yaw := float(side_i) * PI * 0.5
 		k.push(k.at(Vector3.ZERO, yaw))
@@ -142,6 +141,17 @@ static func _build_kora_plaza(k: Kit, drop: float) -> void:
 			Parts.incense_brazier(k, Vector3(sx * 19.2, 0.0, 58.8), 0.92)
 			Parts.electric_lamp_post(k, Vector3(sx * 30.5, 0.0, 59.2), PI, 4.3, false, "qb.lamp")
 			Parts.electric_lamp_post(k, Vector3(sx * 16.5, 0.0, 40.5), 0.0 if sx < 0.0 else PI, 4.4, false, "qb.lamp")
+			# Carved pilgrim flower & butter-lamp offering table + Order prayer-banner standard breaking up the wide plaza!
+			var ox := sx * 13.5
+			var oz := 46.5
+			k.bx("qb.timber.r", ox - 1.4, 0.0, oz - 0.55, ox + 1.4, 0.88, oz + 0.55, 0.02)
+			k.bx("qb.rug.go", ox - 1.25, 0.88, oz - 0.45, ox + 1.25, 0.93, oz + 0.45, 0.01)
+			for li in range(3):
+				var lxu := ox - 0.8 + float(li) * 0.8
+				k.lathe_at("qb.gilt", Vector2(lxu, oz), PackedVector2Array([Vector2(0.08, 0.93), Vector2(0.05, 1.04), Vector2(0.14, 1.12)]), 8)
+				k.ball("qb.lamp", Vector3(lxu, 1.15, oz), 0.055, 6)
+			k.sol_box(ox - 1.4, 0.0, oz - 0.55, ox + 1.4, 0.95, oz + 0.55)
+			Parts.spoke_banner(k, Vector3(sx * 31.5, 0.0, 50.0), PI, (side_i * 2 + (0 if sx < 0.0 else 1)) % 8, 8.8, 1.45)
 		k.pop()
 
 	# --- 4 ABLUTION & OFFERING WATER BASINS AT OUTER DIAGONALS (±44.5, ±44.5) ---
@@ -278,7 +288,7 @@ static func _build_avenues(k: Kit, drop: float) -> void:
 		var r1 := 218.0
 		k.flat("qb.ave.floor", Parts.rect2(-10.0, r0, 10.0, r1), drop, true)
 		k.sol_floor(Parts.rect2(-10.0, r0, 10.0, r1), drop, 1.4)
-		k.quad("qb.marble.matte", Vector3(-2.8, drop + 0.018, r0), Vector3(2.8, drop + 0.018, r0), Vector3(2.8, drop + 0.018, r1), Vector3(-2.8, drop + 0.018, r1), Vector3.UP)
+		k.quad("qb.cut.stone", Vector3(-2.8, drop + 0.018, r0), Vector3(2.8, drop + 0.018, r0), Vector3(2.8, drop + 0.018, r1), Vector3(-2.8, drop + 0.018, r1), Vector3.UP)
 		for sx: float in [-1.0, 1.0]:
 			k.quad("mp." + oid, Vector3(sx * 3.1 - 0.32, drop + 0.022, r0), Vector3(sx * 3.1 + 0.32, drop + 0.022, r0), Vector3(sx * 3.1 + 0.32, drop + 0.022, r1), Vector3(sx * 3.1 - 0.32, drop + 0.022, r1), Vector3.UP)
 			k.quad("qb.basalt", Vector3(sx * 6.0 - 0.28, drop + 0.008, r0), Vector3(sx * 6.0 + 0.28, drop + 0.008, r0), Vector3(sx * 6.0 + 0.28, drop + 0.008, r1), Vector3(sx * 6.0 - 0.28, drop + 0.008, r1), Vector3.UP)
@@ -296,16 +306,20 @@ static func _build_avenues(k: Kit, drop: float) -> void:
 			for sx: float in [-1.0, 1.0]:
 				Parts.spoke_banner(k, Vector3(sx * 8.4, drop + 0.14, rz), 0.0, sp, 10.5, 1.8)
 
-		# Outer Ceremonial Parabolic Threshold Gate Arch at r = 197.0 m (true radial wedge voussoirs & moulded stone impost capitals!)
+		# Outer Ceremonial Parabolic Threshold Gate Arch at r = 197.0 m (proper pagoda-crowned pylons, vertical stone springer piers & smooth 26-seg voussoirs!)
 		k.push(Transform3D(Basis.IDENTITY, Vector3(0.0, drop, 197.0)))
 		for sx: float in [-1.0, 1.0]:
-			Parts.battered_cube(k, "qb.ashlar", sx * 8.4, 0.0, 0.0, 3.4, 9.6, 3.4, 0.025)
-			k.bx("b." + oid, sx * 8.4 - 1.75, 4.4, -1.75, sx * 8.4 + 1.75, 5.0, 1.75, 0.02)
-			k.bx("b." + oid, sx * 8.4 - 1.70, 8.2, -1.70, sx * 8.4 + 1.70, 8.8, 1.70, 0.02)
-			k.ball("qb.gilt", Vector3(sx * 8.4, 10.1, 0.0), 0.44, 12)
-		Parts.parabolic_voussoir_arch(k, Vector3.ZERO, 0.0, 7.2, 8.8, 2.35, oid, 0.4, 18)
-		Parts.wheel_finial(k, Vector3(0.0, 9.85, 0.0), 0.0, 1.05)
-		Parts.hanging_lantern(k, Vector3(0.0, 8.75, 0.0), 0.85, 1.2, "qb.lamp")
+			var px_g := sx * 8.4
+			Parts.battered_cube(k, "qb.ashlar", px_g, 0.0, 0.0, 3.6, 9.6, 3.6, 0.03)
+			k.bx("qb.plinth", px_g - 1.98, 0.0, -1.98, px_g + 1.98, 0.85, 1.98, 0.02)
+			k.bx("b." + oid, px_g - 1.80, 4.4, -1.80, px_g + 1.80, 5.0, 1.80, 0.02)
+			k.bx("b." + oid, px_g - 1.72, 8.2, -1.72, px_g + 1.72, 8.85, 1.72, 0.02)
+			# Proper stepped Tibetan pagoda hipped roof crown on each pylon (kills the comical tiny brown bump!)
+			var ptop_g := Parts.gilt_hip_roof(k, px_g, 9.6, 0.0, 3.3, 3.3, 1.65, "qb.roof.tq" if side_i % 2 == 0 else "qb.roof.gilt", 0.55)
+			k.lathe("qb.gilt", PackedVector2Array([Vector2(0.26, ptop_g), Vector2(0.14, ptop_g + 0.35), Vector2(0.04, ptop_g + 0.72), Vector2(0.0, ptop_g + 0.78)]), 10)
+		Parts.parabolic_voussoir_arch(k, Vector3.ZERO, 0.0, 6.75, 9.1, 2.50, oid, 0.2, 26)
+		Parts.wheel_finial(k, Vector3(0.0, 9.95, 0.0), 0.0, 1.05)
+		Parts.hanging_lantern(k, Vector3(0.0, 8.85, 0.0), 0.85, 1.2, "qb.lamp")
 		k.pop()
 
 		# Stone transition stair/ramp from Sacred Precinct down to Outer Lay Mandala (-1900.0)
