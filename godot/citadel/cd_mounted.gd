@@ -20,6 +20,7 @@ var _first: Node = null          # the people's book, read but not yet begun
 var _stood := Vector3.INF
 var _feet: Array = []            # [the walker's own shapes, ours]
 var _site := AABB(Vector3(-212, -40, -96), Vector3(424, 90, 343))
+var _town_hid := false
 
 
 func _ready() -> void:
@@ -124,6 +125,7 @@ func step() -> bool:
 
 ## what is kept for the next visit: the people with their stores and purses, what one has seen and done, and (with the people) one's bag
 func leave() -> Dictionary:
+	_hide_town(false)
 	_near_it(false)
 	_mend(false)
 	if lent != null:
@@ -162,8 +164,10 @@ func _process(dt: float) -> void:
 	if audio != null:
 		audio.call("hush", d > AWAY)
 	if d > AWAY:
+		_hide_town(false)
 		_far(dt)
 		return
+	_hide_town(nigh and active in Perf.NO_SHELLS)
 	if folk != null and not folk.visible:
 		folk.visible = true
 	var y := yaw
@@ -298,7 +302,18 @@ func _notification(what: int) -> void:
 			_first.free()
 
 
+func _hide_town(hide: bool) -> void:
+	if hide == _town_hid or world == null:
+		return
+	var em: Variant = world.get("erehwon_mount")
+	var tn: Variant = em.get("node") if em is Object else null
+	if tn is Node3D and is_instance_valid(tn):
+		(tn as Node3D).visible = not hide
+		_town_hid = hide
+
+
 func _exit_tree() -> void:
+	_hide_town(false)
 	if walker != null and is_instance_valid(walker):
 		_near_it(false)
 		for c: Node in (_feet[1] if not _feet.is_empty() else []):

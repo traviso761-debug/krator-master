@@ -35,8 +35,10 @@ static func build(z: Node3D) -> void:
 	Sets.shelves(z, r, 2, -5.4, 5.4, 2.4, ["scrolls", "books", "scrolls"], {"d": 0.42, "n": 5, "wood": "wal"})
 	Sets.carpet(z, r, "rg.river", 5.0, 7.2, 0.0, 0.0, 90.0, "rp.sf")
 	Rooms.furnish(z, r, [["xanadu_court_map_table", 0.0, 0.0, 90.0], ["xanadu_court_astrolabe", 3.7, 3.9, 215.0], ["xanadu_court_rehal", -4.2, 3.6, 200.0], ["xanadu_common_scroll_rack", 5.55, -6.42, 0.0],
-		["xanadu_court_armillary", 3.1, -2.2, 0.0], ["xanadu_common_stool", 1.25, 1.75, 0.0], ["xanadu_common_stool", -1.75, -0.25, 30.0], ["xanadu_book_lectern", -5.4, 1.1, 90.0],
+		["xanadu_common_stool", 1.25, 1.75, 0.0], ["xanadu_common_stool", -1.75, -0.25, 30.0], ["xanadu_book_lectern", -5.4, 1.1, 90.0],
 		["xanadu_common_bench", 4.45, 0.9, 90.0], ["xanadu_common_stool", -5.75, -3.25, 12.0]])
+	z.figure("res://data/citadel/props/cd_royal_astrolabe_orrery.glb", Rooms.p3(r, 3.1, 0.0, -2.2), 0.45, 1.85)
+	k.sol_cyl(Rooms.p3(r, 3.1, 0.0, -2.2), 0.52, 1.85)
 	_painter(z, r)
 	# (the walls are seen by one hoop of flames over the middle of the room, as far from one of them as from the next)
 	Sets.hung(z, r, "hoop", 0.0, 0.0, 6.3, 2.2, 5.2, 15.0, {"r": 1.0, "n": 24, "shadow": true, "role": {}, "col": Color(1.0, 0.89, 0.73)})

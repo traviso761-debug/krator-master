@@ -264,6 +264,7 @@ static func _alph(k: Cd) -> void:
 ## Dark cedars in groves where nobody sows; in the fields and between the houses single trees in flower, so that the hill is spotted with them like a cloth; on the bluff under the walls
 ## what can live on a cliff.
 static func _trees(z: Node3D) -> void:
+	z.grow().tile = 128.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1816
 	var cov := Town.cover()
@@ -382,7 +383,7 @@ static func _fields(z: Node3D) -> void:
 	rng.seed = 906
 	var cov := Town.cover()
 	var g := Plants.new(906)
-	g.tile = 48.0
+	g.tile = 96.0
 	var n := 0
 	var at_: Array = []
 	for q: Array in [[-92.0, 92.0, -178.0, -103.0], [-36.0, 36.0, -279.4, -236.0]]:      # (either side of the road, and of the drum under the white water as far as the crossing of the ways)
@@ -456,7 +457,7 @@ static func _fields(z: Node3D) -> void:
 			if float(crop[1]) < 0.7 and rng.randf() < 0.5 and _may(cov, p + v2(0.12, 0.0)):      # (what is tall has leaves about its feet)
 				g.put("greens", Vector3(p.x + 0.12, y - 0.05, p.y), INF, rng.randf_range(0.55, 0.9))
 	n += _banks(g, rng)
-	var got: Dictionary = g.build(z, z.call("layers"), null, 2.6, 260.0)
+	var got: Dictionary = g.build(z, z.call("layers"), null, 1.9, 260.0)
 	print("  the fields at the foot of the steps: %d plants in %d meshes" % [got["plants"], got["nodes"]])
 
 

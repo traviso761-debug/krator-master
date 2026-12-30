@@ -671,7 +671,8 @@ static func _gear(z: Node3D) -> void:
 	k.put(Shed.bucket(k, "wood"), Transform3D(Basis.IDENTITY, Vector3(c - 0.6, 0, 3.9)))
 	# the stall next to it is swept: whoever lives there is out with the cart
 	k.put(_straw(k, 2), Transform3D(Basis(Vector3.UP, 1.0), Vector3(bay(3), 0.004, 2.8)))
-	_trough(k, Vector3(bay(3) - 1.5, 0, 5.2))
+	z.figure("res://data/citadel/props/cd_stable_trough_tack.glb", Vector3(bay(3) - 1.45, 0.0, 5.05), 0.0, 1.25)
+	k.sol_box(bay(3) - 2.21, 0.0, 4.58, bay(3) - 0.69, 1.25, 5.52)
 	z.use(Vector3(X1 - 0.2, 1.6, 3.1), "Shake the bells", func() -> bool:
 		z.host.sound("bell_small", z.to_global(Vector3(X1 - 0.2, 1.6, 3.1)), 0.0)
 		return true, {"reach": 2.6, "sub": "it means: we are going"})

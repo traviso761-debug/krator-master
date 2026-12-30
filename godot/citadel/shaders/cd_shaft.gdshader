@@ -56,13 +56,14 @@ void fragment() {
 	else if (e.z < 0.0) t1 = -1.0;
 	vec3 sum = vec3(0.0);
 	if (t1 > t0) {
-		const int N = 30;
+		const int N = 16;
 		float st = (t1 - t0) / float(N);
+		float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 		// (each step reads the picture as blurred as the step is long: no grain, no bands)
 		vec2 px = abs(pr) * st / (2.0 * half_size) * vec2(textureSize(pic, 0));
 		float lod = clamp(log2(max(max(px.x, px.y), 1.0)) + 0.6, 3.0, 8.0);
 		for (int i = 0; i < N; i++) {
-			float t = t0 + (float(i) + 0.5) * st;
+			float t = t0 + (float(i) + jitter) * st;
 			vec2 p = pe + pr * t;
 			vec3 c = textureLod(pic, vec2(0.5 + 0.5 * p.x / half_size.x, 0.5 - 0.5 * p.y / half_size.y), lod).rgb;
 			vec3 w = eye + d * t;

@@ -247,12 +247,12 @@ static func draw(z: Node3D, k: Cd) -> void:
 	var t0 := Time.get_ticks_msec()
 	var f := Flow.new()
 	var gr := Plants.new(2912)
-	gr.tile = 40.0
+	gr.tile = 96.0
 	for j in GARDENS.size():
 		_garden(z, k, f, gr, j)
 	_canal(z, k, f, gr)
 	f.build(z, "Quarters", {"rate": 1.3, "far": 220.0})
-	var got: Dictionary = gr.build(z, z.call("layers"), null, 2.6, 230.0)
+	var got: Dictionary = gr.build(z, z.call("layers"), null, 2.0, 230.0)
 	print("  the town's gardens: %d plants in %d meshes; %d ms" % [got["plants"], got["nodes"], Time.get_ticks_msec() - t0])
 
 
@@ -290,8 +290,13 @@ static func _garden(z: Node3D, k: Cd, f: Flow, gr: Plants, j: int) -> void:
 			f._hush = i > 0
 			f.tulip(Vector3(c.x + s * u, yc + 0.02, c.y), 0.55 if cw < 1.0 else 0.85, yc, 7, cw * 0.75)
 			f._hush = false
-	f.jet(Vector3(c.x, yb + 0.25, c.y), 1.1 + R * 0.35, yb, {"r": 0.05 + R * 0.012, "n": 16, "wide": 0.32 + R * 0.05})
-	k.put(_lily(k, 0.34 + R * 0.05), Transform3D(Basis.IDENTITY, Vector3(c.x, yb - 0.06, c.y)))
+	if R >= 4.0:
+		z.figure("res://data/citadel/props/cd_lotus_fountain_hero.glb", Vector3(c.x, yb - 0.16, c.y), 0.0, 2.15)
+		k.sol_cyl(Vector3(c.x, yb - 0.20, c.y), 0.74, 2.2)
+		f.jet(Vector3(c.x, yb + 1.88, c.y), 1.6, yb, {"r": 0.08, "n": 18, "wide": 0.45})
+	else:
+		f.jet(Vector3(c.x, yb + 0.25, c.y), 1.1 + R * 0.35, yb, {"r": 0.05 + R * 0.012, "n": 16, "wide": 0.32 + R * 0.05})
+		k.put(_lily(k, 0.34 + R * 0.05), Transform3D(Basis.IDENTITY, Vector3(c.x, yb - 0.06, c.y)))
 	# the rill: down the hill to the basin, and on from it
 	_rill(k, f, c.x, c.y + B - 2.6, c.y + R - 0.42, rw, INF, foot)
 	_rill(k, f, c.x, c.y - R + 0.10, c.y - B + 2.3, rw, yb, foot)
@@ -763,8 +768,9 @@ static func _canal(z: Node3D, k: Cd, f: Flow, gr: Plants) -> void:
 			Flow.foam(z, Vector3(x, yl + 0.012, ze - 0.42), 0.55)
 	var foot := g(0, MID - LOTUS) - 0.5
 	_basin(z, k, v2(0, MID), LOTUS, yl, foot, 16, [PI * 0.5], HALF * 0.86)
-	k.put(_lily(k, 0.95), Transform3D(Basis.IDENTITY, Vector3(0, yl - 0.05, MID)))
-	f.jet(Vector3(0, yl + 0.30, MID), 4.2, yl, {"r": 0.15, "n": 34, "wide": 0.8})
+	z.figure("res://data/citadel/props/cd_lotus_fountain_hero.glb", Vector3(0, yl - 0.16, MID), 0.0, 2.55)
+	k.sol_cyl(Vector3(0, yl - 0.20, MID), 0.88, 2.6)
+	f.jet(Vector3(0, yl + 2.22, MID), 2.5, yl, {"r": 0.12, "n": 28, "wide": 0.65})
 	for j in 8:
 		var a := TAU * (j + 0.5) / 8.0
 		f._hush = j > 0

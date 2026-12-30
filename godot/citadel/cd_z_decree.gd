@@ -887,6 +887,8 @@ static func _dais(z: Node3D, k: Cd) -> void:
 		k.put(_tree(k, 2.3), Transform3D(Basis(Vector3.UP, 0.3), Vector3(s * 5.45, 0.62, DZ - 1.0)))
 		k.sol_cyl(Vector3(s * 5.45, 0.62, DZ - 1.0), 0.30, 2.2)
 		z.omni(Vector3(s * 5.45, 2.35, DZ - 1.0), WARM, 2.0, 8.0, {"role": "eve", "by": 0.45, "spec": 0.12})
+		z.figure("res://data/citadel/props/cd_incense_censer_brazier.glb", Vector3(s * 7.65, 0.0, DZ - 1.15), s * 0.25, 1.50)
+		k.sol_cyl(Vector3(s * 7.65, 0.0, DZ - 1.15), 0.50, 1.50)
 		# the dais' front beside the steps, a low rail over it
 		k.quad("cal", Vector3(x1, 0, DZ), Vector3(s * NAVE, 0, DZ), Vector3(s * NAVE, DAIS, DZ), Vector3(x1, DAIS, DZ), Vector3.FORWARD)
 		k.quad("cal", Vector3(x0, 0.6, DZ), Vector3(x1, 0.6, DZ), Vector3(x1, DAIS, DZ), Vector3(x0, DAIS, DZ), Vector3.FORWARD)

@@ -12,6 +12,7 @@ const Light := preload("res://sanctum/sn_light.gd")
 const Plants := preload("res://citadel/cd_plants.gd")
 const Joiner := preload("res://citadel/cd_joiner.gd")
 const Cabinet := preload("res://citadel/cd_cabinet.gd")
+const Perf := preload("res://citadel/cd_perf.gd")
 const FAR := 150.0
 const FOLK := 1 << 19               # the layer of people and of whatever moves between zones: every lamp lights it
 
@@ -223,8 +224,7 @@ func _still_twins() -> int:
 			t = MultiMeshInstance3D.new()
 			var q := mm
 			if g.material_override == null:      # (its stuffs are the mesh's own: the twin needs a mesh of its own, and the same places)
-				q = mm.duplicate()
-				q.mesh = _stopped_mesh(m)
+				q = Perf.clone_multimesh(mm, _stopped_mesh(m))
 			(t as MultiMeshInstance3D).multimesh = q
 		else:
 			t = MeshInstance3D.new()
@@ -275,10 +275,12 @@ static func _body_of(code: String, nm: String) -> String:
 	return code.substr(i, j - i)
 
 
+static var _clock_re: RegEx = null
 static func _clock() -> RegEx:
-	var r := RegEx.new()
-	r.compile("\\bTIME\\b")
-	return r
+	if _clock_re == null:
+		_clock_re = RegEx.new()
+		_clock_re.compile("\\bTIME\\b")
+	return _clock_re
 
 
 static func stopped(m: Material) -> Material:
@@ -546,6 +548,7 @@ func upside_down(n: Node3D, y: float, bit: int) -> Node3D:
 		var d := c.duplicate() as GeometryInstance3D
 		d.layers = 1 << bit
 		d.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		r.add_child(d)
 	n.add_child(r)
 	return r
@@ -561,6 +564,7 @@ func lamp_under(l: Light3D, y: float, bit: int) -> Light3D:
 		var v := Vector3(f.x, -f.y, f.z)
 		d.basis = Basis.looking_at(v, Vector3.UP if absf(v.y) < 0.95 else Vector3.RIGHT)
 	d.light_cull_mask = 1 << bit
+	d.shadow_enabled = false
 	d.shadow_caster_mask = 1 << bit
 	d.light_volumetric_fog_energy = 0.0
 	d.light_bake_mode = Light3D.BAKE_DISABLED
@@ -598,8 +602,15 @@ func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
 	if o.get("out", false):      # (a lamp under a porch: it lights what stands under the sky as well)
 		l.light_cull_mask |= 1
 		l.shadow_caster_mask |= 1
+	Perf.tune_lamp(l, o)
 	if o.has("role"):
 		clock.append([l, e, str(o["role"]), float(o.get("by", 0.0)), col])
+
+
+func area(p: Vector3, d: Vector3, w: float, h: float, col: Color, e: float, r: float, o := {}) -> Light3D:
+	if KFxSwitch.on("cd_fast_area") and not bool(o.get("shadow", false)) and not bool(o.get("ltc", false)):
+		return Perf.fast_area(self, p, d, w, h, col, e, r, o)
+	return super(p, d, w, h, col, e, r, o)
 
 
 ## WHICH OF ITS LAMPS BOUNCE. The engine takes 32 of them into a box and no more; the Sanctum's rule (sn_light.gd `choose`) keeps some twenty and lets each of them carry the
@@ -884,6 +895,8 @@ const PRESS := 512
 func _press(g: Dictionary, l: SpotLight3D) -> void:
 	if not g.has("src"):
 		var im: Image = (mats.call("art", g["art"]) as Texture2D).get_image().duplicate()
+		if im.is_compressed():
+			im.decompress()
 		im.clear_mipmaps()
 		im.convert(Image.FORMAT_RGBA8)
 		if (g["o"] as Dictionary).get("flip", true):

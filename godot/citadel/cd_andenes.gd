@@ -1164,7 +1164,7 @@ static func _room(i: int, x: float) -> int:
 
 static func _plant(z: Node3D, lines: Array) -> void:
 	var g := Plants.new(2828)
-	g.tile = 76.0
+	g.tile = 128.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1789
 	var n := 0
@@ -1260,5 +1260,5 @@ static func _plant(z: Node3D, lines: Array) -> void:
 	var foot := head(bank.rfind(5), FALL_X) - BATTER
 	for q: Array in [["willow.g", -4.6, -0.9, 0.62], ["cornlily", -3.1, -0.5, 1.0], ["cornlily", -3.4, -1.2, 0.9], ["cornlily", 3.1, -0.4, 1.0], ["paddle", 3.6, -0.9, 0.9], ["cornlily", 3.2, -1.7, 0.85], ["ferng", -3.0, -1.9, 1.0]]:
 		g.put(q[0], Vector3(FALL_X + float(q[1]), Ground.town(FALL_X + float(q[1]), foot + float(q[2])) - 0.03, foot + float(q[2])), INF, q[3])
-	var got: Dictionary = g.build(z, z.call("layers"), null, 3.4, 1500.0)
+	var got: Dictionary = g.build(z, z.call("layers"), null, 1.9, 1500.0)
 	print("  andenes: %d plants in %d meshes" % [got["plants"], got["nodes"]])

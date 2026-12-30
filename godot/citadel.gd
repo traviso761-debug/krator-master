@@ -30,6 +30,7 @@ const Doors := preload("res://citadel/cd_doors.gd")
 const Audio := preload("res://citadel/cd_audio.gd")
 const Contact := preload("res://citadel/cd_contact.gd")
 const Guide := preload("res://citadel/cd_guide.gd")
+const Perf := preload("res://citadel/cd_perf.gd")
 
 const B := "res://citadel/cd_z_"
 ## the builders, in the order one is likely to come to them. What is not a zone of the plan ("land", "shell_...") is drawn always
@@ -75,6 +76,7 @@ var dress: RefCounted = null
 var zones := {}                  # id -> cd_zone node
 var active := ""
 var rooms: Array = []            # the plan's rooms
+var _room_idx: RefCounted = null
 var boxes := {}                  # id -> AABB of a zone
 var frames := {}
 var hud: CanvasLayer = null
@@ -230,7 +232,6 @@ func _load_sky() -> void:
 	sky.hour = sim_hour
 	env = sky.env
 	_setup_environment()
-	RenderingServer.environment_set_volumetric_fog_volume_size(112, 112)
 	RenderingServer.environment_set_volumetric_fog_filter_active(true)
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
 
@@ -271,6 +272,8 @@ func _reckon() -> void:
 	for id: String in Plan.ZONES:
 		frames[id] = Plan.frame(id)
 	rooms = Plan.rooms()
+	_room_idx = Perf.RoomIndex.new()
+	_room_idx.build(rooms)
 	for r: Dictionary in rooms:
 		var lo := float(r["y"]) - float(r.get("deep", 0.0))
 		var b := AABB(Vector3((r["poly"][0] as Vector2).x, lo, (r["poly"][0] as Vector2).y), Vector3(0, float(r["h"]) + float(r.get("deep", 0.0)), 0))
@@ -647,6 +650,14 @@ func _soft_ring() -> void:
 ## times one map is drawn, during an eclipse two). Off switch: cd_giant.
 func _two_shadows(sun: float) -> void:
 	var by_night: DirectionalLight3D = sky.shine
+	if not Perf.sun_allowed(active, Perf.any_outdoor_visible(zones), not _cut.is_empty()):
+		by_night.visible = false
+		by_night.shadow_enabled = false
+		sky.sun.visible = false
+		sky.sun.shadow_enabled = false
+		return
+	sky.sun.visible = true
+	by_night.visible = true
 	var on: bool = by_night.light_energy > 0.02 and KFxSwitch.on("cd_giant")
 	if on and not by_night.shadow_enabled:
 		for q: String in ["directional_shadow_mode", "directional_shadow_max_distance", "directional_shadow_fade_start", "directional_shadow_split_1", "directional_shadow_blend_splits",
@@ -667,6 +678,7 @@ func _setup_environment() -> void:
 	env.ssao_light_affect = 0.1
 	env.ssr_enabled = KFxSwitch.on("ssr")
 	env.ssr_max_steps = 96
+	Perf.tune_environment(env)
 	env.ssr_fade_in = 0.0      # (else the probe's bright ceiling shines out from under whatever stands on a polished floor)
 	env.ssr_fade_out = 2.0
 	env.ssr_depth_tolerance = 0.4
@@ -747,15 +759,18 @@ func _show_neighbours(eye: Vector3) -> void:
 	var sees: Array = sp.get("sees", [])
 	var inside := not bool(sp.get("out", false))
 	var buried := active in DEEP and not bool(sp.get("open", false))
+	var enclosed := (active in Perf.NO_SHELLS) and not bool(sp.get("open", false))
 	var stairs := _on_a_stair(eye)
 	var by_door: Dictionary = doors.call("through", active, sees, eye) if doors != null and _cut.is_empty() else {}
 	for id: String in zones:
-		var on := id == active or id in sees or id == "land" or id in stairs or not _cut.is_empty()      # (a drawing shows whatever has been loaded)
+		var on := id == active or id in sees or id in stairs or not _cut.is_empty()      # (a drawing shows whatever has been loaded)
+		if not on and id == "land":
+			on = not buried and not enclosed
 		if not on:
 			var q := _spec(id)
 			var out: bool = q.get("out", not Plan.ZONES.has(id))
 			if out:
-				on = not buried or id in sees
+				on = (not buried and not (enclosed and id == "shells")) or id in sees
 			elif id in DEEP:
 				on = false
 			elif boxes.has(id):
@@ -984,6 +999,7 @@ func _set_air(sp: Dictionary, k: float) -> void:
 	env.volumetric_fog_albedo = sp.get("fogc", Color(0.94, 0.90, 0.84))
 	env.volumetric_fog_gi_inject = _env["gif"]
 	env.volumetric_fog_length = float(sp.get("foglen", 90.0))
+	Perf.tune_air_and_sun(active, sp, env, sky, zones, not _cut.is_empty())
 	_stop_down(sp)
 
 
@@ -1013,19 +1029,7 @@ func _stop_down(sp := {}) -> void:
 func _zone_at(p: Vector3) -> String:
 	if _fixed_zone != "":
 		return _fixed_zone
-	var best := ""
-	var bv := INF
-	for r: Dictionary in rooms:
-		var id: String = r["zone"]
-		if not zones.has(id):
-			continue
-		var y := float(r["y"])
-		if p.y < y - float(r.get("deep", 0.0)) - 1.0 or p.y > y + float(r["h"]) + 0.6 or not Plan.holds(r, Vector2(p.x, p.z)):
-			continue
-		var v := Plan.area(r["poly"]) * float(r["h"])
-		if v < bv:
-			bv = v
-			best = id
+	var best: String = _room_idx.zone_at(p, zones) if _room_idx != null else ""
 	if best == "":
 		if zones.has("walls") and (p.y > -6.0 or p.z < -10.0):
 			return "walls"
@@ -1536,14 +1540,7 @@ func _set_cut(j: Dictionary) -> void:
 
 
 func _fine(on: bool) -> void:      # (sanctum.gd `_deep`: finer shadow maps, calmer grain, softer edges, whole reflections)
-	var vp := get_viewport()
-	if vp != null:
-		vp.positional_shadow_atlas_16_bits = not on
-	RenderingServer.screen_space_roughness_limiter_set_active(true, 1.0 if on else 0.25, 0.40 if on else 0.18)
-	RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if on else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
-	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if on else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
-	RenderingServer.environment_set_ssr_half_size(not on)
-	RenderingServer.gi_set_use_half_resolution(not on)
+	Perf.apply_render_quality(get_viewport(), on)
 
 
 func _exit_tree() -> void:

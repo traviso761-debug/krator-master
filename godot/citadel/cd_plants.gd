@@ -8,7 +8,7 @@ extends RefCounted
 ## A zone's builder says z.grow().put("cherry", at, yaw, size), .bed([...], poly, ...), .row(...), .hedge(...), .pot(...); the zone draws them when it is done.
 const Lib := preload("res://krator/lplant/lplant_lib.gd")
 const LEAF := preload("res://citadel/shaders/cd_leaf.gdshader")
-const TILE := 24.0
+const TILE := 40.0
 var tile := TILE
 
 ## lp: [preset, how many kinds, least and greatest size, far, how far the last goes]
@@ -1181,7 +1181,7 @@ static func species(key: String) -> Dictionary:
 	elif CARDS.has(key.trim_suffix(".ice")):
 		var m := _card_mat(key)
 		var card: Array = CARDS[key.trim_suffix(".ice")]
-		(d["kinds"] as Array).append([[[_clump(key), m, float(card[3]) > 0.7]], [[_clump(key, true), m, false]]])
+		(d["kinds"] as Array).append([[[_clump(key), m, float(card[3]) > 0.95]], [[_clump(key, true), m, false]]])
 		d["far"] = [22.0, 170.0] if str(card[2]) == "mound" else [16.0, 90.0]
 		d["h"] = card[3]
 	else:
