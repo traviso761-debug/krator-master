@@ -67,11 +67,11 @@ const DEPOT_MAX := 36
 const DEPOT_ROOM_KG := 1400.0
 const DEPOT_POSTS := 8
 const DEPOT_DAYS := 2.6
-const FOOD_WAY_M := 360.0
-const MAX_LEG_M := 380.0
-const COMMUTE_M := 195.0
-const COMMUTE_WAY_M := 265.0
-const ROUND_M := 360.0
+const FOOD_WAY_M := 275.0
+const MAX_LEG_M := 280.0
+const COMMUTE_M := 175.0
+const COMMUTE_WAY_M := 230.0
+const ROUND_M := 280.0
 const CLIMB := 4.5
 const BARGE_KG := 6500.0
 const FERRY_MPS := 2.9
@@ -313,6 +313,7 @@ var _pool_groups := {}
 var _acc_embody := 0.0
 var _mps := 0.5
 var _eye := Vector2.ZERO
+var _prev_eye := Vector2(INF, INF)
 var _near_memo := {}
 var _way_m := {}
 var _task_chain: Dictionary = {}
@@ -654,7 +655,7 @@ func _people_open() -> void:
 			work_doors.append(p["door"])
 			for _k in range(np):
 				_open_posts.append(id)
-	var home_cands: Array = []
+	var by_ward := {}
 	for id2: String in place_ids:
 		var p2: Dictionary = places[id2]
 		if not p2.has("lot") or (p2["beds"] as Array).is_empty():
@@ -672,10 +673,28 @@ func _people_open() -> void:
 				var dd := d.distance_to(wd_v as Vector2)
 				if dd < best_wd:
 					best_wd = dd
-			# Prioritize barracks/palaces/serais and houses distributed near workplaces across all wards
-			var prio := best_wd + (0.0 if knd != "house" else 18.0 * fposmod(float(absi(id2.hash()) % 97), 5.0))
-			home_cands.append([prio, id2, want_n])
-	home_cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+			if best_wd > COMMUTE_M * 1.35:
+				continue
+			var prio := best_wd + (0.0 if knd != "house" else 10.0 * fposmod(float(absi(id2.hash()) % 97), 4.0))
+			var wk := Vector2i(floori(d.x / 180.0), floori(d.y / 180.0))
+			(by_ward.get_or_add(wk, []) as Array).append([prio, id2, want_n])
+	var ward_keys: Array = by_ward.keys()
+	ward_keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return a.x < b.x if a.x != b.x else a.y < b.y)
+	for wk_v: Variant in ward_keys:
+		(by_ward[wk_v] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var home_cands: Array = []
+	var wi := 0
+	while true:
+		var added := false
+		for wk_v2: Variant in ward_keys:
+			var arr: Array = by_ward[wk_v2]
+			if wi < arr.size():
+				home_cands.append(arr[wi])
+				added = true
+		if not added:
+			break
+		wi += 1
 	var total_p := 0
 	for hc: Array in home_cands:
 		if total_p >= max_embodied_people:
@@ -801,15 +820,9 @@ func _choose_depots() -> void:
 
 
 func _reach_the_far(homes: Array) -> void:
-	var foods := get_food()
-	var sells: Array = place_ids.filter(func(id: String) -> bool:
-		return (places[id]["shop"] as Array).any(func(g: String) -> bool: return foods.has(g)))
-	for d_id: String in depots:
-		if not sells.has(d_id):
-			sells.append(d_id)
 	var in_way := func(h: String, id: String) -> bool:
 		return (places[h]["door"] as Vector2).distance_to(places[id]["door"] as Vector2) < FOOD_WAY_M and _way(h, id) < FOOD_WAY_M
-	var far: Array = homes.filter(func(h: String) -> bool: return not sells.any(func(id: String) -> bool: return in_way.call(h, id)))
+	var far: Array = homes.filter(func(h: String) -> bool: return not depots.any(func(id: String) -> bool: return in_way.call(h, id)))
 	metrics["far_from_food_at_first"] = far.size()
 	var reach := {}
 	for id2: String in place_ids:
@@ -819,7 +832,7 @@ func _reach_the_far(homes: Array) -> void:
 		var of: Array = far.filter(func(h: String) -> bool: return in_way.call(h, id2))
 		if not of.is_empty():
 			reach[id2] = of
-	while depots.size() < DEPOT_MAX and not reach.is_empty():
+	while depots.size() < DEPOT_MAX + 12 and not reach.is_empty() and not far.is_empty():
 		var best := ""
 		var bn := 0
 		for id3: String in reach:
@@ -832,10 +845,24 @@ func _reach_the_far(homes: Array) -> void:
 				best = id3
 		if best == "":
 			break
-		if _bins_kg(best) >= DEPOT_ROOM_KG:
+		if _bins_kg(best) >= 320.0:
 			depots.append(best)
 			far = far.filter(func(h3: String) -> bool: return not (reach[best] as Array).has(h3))
 		reach.erase(best)
+	# Never leave an outlier household stranded beyond MAX_LEG_M of every stocked market depot
+	if not depots.is_empty():
+		for h_out: String in far.duplicate():
+			var ok_d := false
+			for d_id2: String in depots:
+				if (places[h_out]["door"] as Vector2).distance_to(places[d_id2]["door"] as Vector2) <= MAX_LEG_M and _way(h_out, d_id2) <= MAX_LEG_M:
+					ok_d = true
+					break
+			if not ok_d:
+				_lot_n.erase(h_out)
+				_inhabited_lots.erase(h_out)
+				if places[h_out].has("lot"):
+					(places[h_out]["lot"] as Dictionary)["people"] = 0
+				far.erase(h_out)
 	metrics["far_from_food"] = far.size()
 
 
@@ -1008,8 +1035,14 @@ func _people_of(id: String) -> void:
 	var slug := get_settlement_slug()
 	for k in range(n):
 		var age := "child" if k >= 2 and _h(ci, 1) < 0.24 else ("elder" if k >= 2 and _h(ci, 2) < 0.12 else "adult")
+		var body := "mpfb_male" if _h(ci, 9) < 0.52 else "mpfb_female"
 		var tier := _tier_for_place(p, ci)
 		var cult := _people_culture_for_place(p, ci)
+		if KratorSimCrowdScript.has_character_pieces() and not KratorSimCrowdScript.has_tier_pieces(cult, tier, body):
+			for fb_t: String in [str(get_tiers()[0]), "town", "peasant"]:
+				if KratorSimCrowdScript.has_tier_pieces(cult, fb_t, body):
+					tier = fb_t
+					break
 		var c := {
 			"id": "%s.cit.%d" % [slug, ci],
 			"home": id,
@@ -1019,7 +1052,7 @@ func _people_of(id: String) -> void:
 			"age": age,
 			"people": cult,
 			"tier": tier,
-			"body": "mpfb_male" if _h(ci, 9) < 0.52 else "mpfb_female",
+			"body": body,
 			"role": tier,
 			"group": "town",
 			"work": "",
@@ -1060,7 +1093,8 @@ func _people_close() -> void:
 	for c: Dictionary in citizens:
 		if str(c["age"]) == "adult" and str(c["work"]) == "":
 			(by_home.get_or_add(str(c["home"]), []) as Array).append(c)
-	var steps := {}
+	var pairs_prio: Array = []
+	var pairs_rest: Array = []
 	var h_at := {}
 	for id2: String in open:
 		var d: Vector2 = places[id2]["door"]
@@ -1069,42 +1103,68 @@ func _people_close() -> void:
 		var hd: Vector2 = places[h]["door"]
 		var hh_y := _gh(hd.x, hd.y)
 		for id3: String in open:
-			var m := hd.distance_to(places[id3]["door"] as Vector2)
-			if m < COMMUTE_M:
-				m += CLIMB * absf(hh_y - float(h_at[id3]))
-				if m < COMMUTE_M:
-					(steps.get_or_add(int(m), []) as Array).append([h, id3])
-	var dealt := 0
-	for m_i in range(int(COMMUTE_M) + 1):
-		for pr: Array in steps.get(m_i, []):
-			var who: Array = by_home[pr[0]]
-			if who.is_empty() or int(open[pr[1]]) <= 0 or _way(pr[0], pr[1]) > COMMUTE_WAY_M:
+			var eu := hd.distance_to(places[id3]["door"] as Vector2)
+			if eu >= COMMUTE_WAY_M:
 				continue
-			while not who.is_empty() and int(open[pr[1]]) > 0:
-				(who.pop_back() as Dictionary)["work"] = pr[1]
-				open[pr[1]] = int(open[pr[1]]) - 1
+			var m := eu + CLIMB * absf(hh_y - float(h_at[id3]))
+			if m >= COMMUTE_M * 1.35:
+				continue
+			var p3: Dictionary = places[id3]
+			var is_prio := not (p3["lines"] as Array).is_empty() or str(p3["kind"]) == "market" or depots.has(id3)
+			if is_prio:
+				pairs_prio.append([m, h, id3])
+			else:
+				pairs_rest.append([m, h, id3])
+	pairs_prio.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	pairs_rest.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var assigned_n := {}
+	var dealt := 0
+	# Pass 1: give every reachable production works & market depot at least 2 local workers first
+	for round_k in range(2):
+		var cap_here := 2 if round_k == 0 else 99
+		for pr: Array in (pairs_prio if round_k == 0 else (pairs_prio + pairs_rest)):
+			var h_id: String = str(pr[1])
+			var w_id: String = str(pr[2])
+			var who: Array = by_home[h_id]
+			if who.is_empty() or int(open[w_id]) <= 0 or int(assigned_n.get(w_id, 0)) >= cap_here:
+				continue
+			if _way(h_id, w_id) > COMMUTE_WAY_M:
+				continue
+			var take_n := mini(who.size(), mini(int(open[w_id]), maxi(1, cap_here - int(assigned_n.get(w_id, 0)))))
+			if round_k == 1:
+				take_n = mini(take_n, 2)
+			for _t in range(take_n):
+				(who.pop_back() as Dictionary)["work"] = w_id
+				open[w_id] = int(open[w_id]) - 1
+				assigned_n[w_id] = int(assigned_n.get(w_id, 0)) + 1
 				dealt += 1
-	# Second pass for any unstaffed works (0 workers yet) within 355 m by street so every key works runs
-	for id4: String in open:
-		if int(open[id4]) < int(places[id4]["posts"]) or (places[id4]["lines"] as Array).is_empty():
+	# Pass 2: prevent fragile single-worker rosters (if a 2+ post workplace only got 1 worker, add a 2nd within COMMUTE_WAY_M or release)
+	for w_chk: String in assigned_n.keys():
+		if int(assigned_n[w_chk]) != 1:
 			continue
 		var best_h := ""
-		var best_w := 355.0
+		var best_w := COMMUTE_WAY_M
 		for h2: String in by_home:
 			if (by_home[h2] as Array).is_empty():
 				continue
-			if (places[h2]["door"] as Vector2).distance_to(places[id4]["door"] as Vector2) > 330.0:
+			if (places[h2]["door"] as Vector2).distance_to(places[w_chk]["door"] as Vector2) > COMMUTE_WAY_M:
 				continue
-			var w2 := _way(h2, id4)
-			if w2 < best_w:
+			var w2 := _way(h2, w_chk)
+			if w2 <= best_w:
 				best_w = w2
 				best_h = h2
-		if best_h != "":
-			var who2: Array = by_home[best_h]
-			while not who2.is_empty() and int(open[id4]) > 0:
-				(who2.pop_back() as Dictionary)["work"] = id4
-				open[id4] = int(open[id4]) - 1
-				dealt += 1
+		if best_h != "" and int(open.get(w_chk, 0)) > 0:
+			((by_home[best_h] as Array).pop_back() as Dictionary)["work"] = w_chk
+			open[w_chk] = int(open[w_chk]) - 1
+			assigned_n[w_chk] = 2
+			dealt += 1
+		elif int(places[w_chk]["posts"]) >= 2:
+			for c_rel: Dictionary in citizens:
+				if str(c_rel["work"]) == w_chk:
+					c_rel["work"] = ""
+					open[w_chk] = int(open.get(w_chk, 0)) + 1
+					assigned_n[w_chk] = 0
+					dealt -= 1
 	var vacant := 0
 	for id5: String in open:
 		vacant += int(open[id5])
@@ -1434,11 +1494,29 @@ func _choose_task(c: Dictionary) -> void:
 	var ctx := {"now": clock_min, "h": h, "n": c["needs"], "night": KTownTask.is_night(h, 22.0, 5.5)}
 	var t: Dictionary = KTownTask.settle(KTownTask.choose(_task_chain, c, ctx), func(id: String) -> bool: return places.has(id), str(c["home"]))
 	var cur_p := str(c.get("place", ""))
+	var h_p := str(c.get("home", ""))
+	if not (c.get("bag", {}) as Dictionary).is_empty() and h_p != "" and h_p != cur_p and places.has(h_p) and (cur_p == "" or not places.has(cur_p) or _way(cur_p, h_p) <= MAX_LEG_M):
+		t = KTownTask.act(h_p, "EAT") if float((c["needs"] as Dictionary)["eat"]) < NEED_EAT_LOW else KTownTask.task(h_p, "RELAX", 4.0)
 	var dst_p := str(t["dest"])
 	if cur_p != "" and cur_p != dst_p and places.has(cur_p) and places.has(dst_p) and _way(cur_p, dst_p) > MAX_LEG_M:
+		var old_d := _way(cur_p, dst_p)
 		var w_p := str(c.get("work", ""))
-		if w_p != "" and w_p != cur_p and places.has(w_p) and _way(cur_p, w_p) <= MAX_LEG_M and _way(w_p, dst_p) < _way(cur_p, dst_p):
-			t = KTownTask.task(w_p, "RELAX", 6.0)
+		if h_p != "" and h_p != cur_p and h_p != dst_p and places.has(h_p) and _way(cur_p, h_p) <= MAX_LEG_M and _way(h_p, dst_p) < old_d:
+			t = KTownTask.task(h_p, "RELAX", 4.0)
+		elif w_p != "" and w_p != cur_p and w_p != dst_p and places.has(w_p) and _way(cur_p, w_p) <= MAX_LEG_M and _way(w_p, dst_p) < old_d:
+			t = KTownTask.task(w_p, "RELAX", 4.0)
+		else:
+			var best_mid := ""
+			var best_rem := old_d
+			for d_id: String in depots:
+				if d_id == cur_p or d_id == dst_p or not places.has(d_id):
+					continue
+				if _way(cur_p, d_id) <= MAX_LEG_M:
+					var rem := _way(d_id, dst_p)
+					if rem < best_rem:
+						best_rem = rem
+						best_mid = d_id
+			t = KTownTask.task(best_mid, "DRINK", 3.0) if best_mid != "" else KTownTask.task(cur_p, "RELAX", 4.0)
 	_assign(c, str(t["dest"]), str(t["act"]), float(t["dur"]))
 
 
@@ -1470,19 +1548,32 @@ func _near_places(from_id: String, what: String) -> Array:
 	var at: Vector2 = (places.get(from_id, {}) as Dictionary).get("door", Vector2.ZERO)
 	var foods := get_food()
 	var ids: Array = []
+	var near: Array = []
+	var added := {}
 	if what == "food":
+		# Always include nearby district market depots first so un-serviced small stalls never push depots out of the slice
+		for d_id: String in depots:
+			var dd := at.distance_to(places[d_id]["door"] as Vector2)
+			if dd <= MAX_LEG_M + 30.0:
+				near.append([dd, d_id])
+				added[d_id] = true
 		ids = stock_ids.filter(func(id: String) -> bool:
+			if added.has(id):
+				return false
 			var p: Dictionary = places[id]
-			return bool(p["store"]) or (p["shop"] as Array).any(func(g: String) -> bool: return foods.has(g)))
+			var sells_food := (p["shop"] as Array).any(func(g: String) -> bool: return foods.has(g))
+			if not sells_food:
+				return false
+			return not (p["keep"] as Dictionary).is_empty() or not (p["lines"] as Array).is_empty())
 	else:
 		ids = places_reg.by_act("SOCIALIZE", ["house"])
-	var near: Array = []
+	var others: Array = []
 	for id2: String in ids:
 		var d := at.distance_to(places[id2]["door"] as Vector2)
-		if d < 420.0:
-			near.append([d, id2])
-	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-	near = near.slice(0, 12)
+		if d <= MAX_LEG_M + 30.0:
+			others.append([d, id2])
+	others.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	near.append_array(others.slice(0, 12))
 	if places.has(from_id):
 		for q: Array in near:
 			q[0] = _way(from_id, str(q[1]))
@@ -1618,17 +1709,25 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, at: Variant =
 	var sid := ""
 	if not (at is Vector2) and seats != null and SEAT_FOR.has(act) and not bool(p.get("outdoor", false)):
 		sid = str(seats.call("find", str(SEAT_FOR[act]), Vector3((p["door"] as Vector2).x, 0.0, (p["door"] as Vector2).y), dest, 40.0))
-		if sid != "" and bool(seats.call("claim", sid, str(c["id"]))):
+		if sid != "":
 			var st3: Vector3 = seats.call("stand_spot", sid)
-			target_pt = Vector2(st3.x, st3.z)
-			c["seat"] = sid
-			c["seat_for"] = str(SEAT_FOR[act])
-		else:
-			sid = ""
+			var spt := Vector2(st3.x, st3.z)
+			if not places_reg.stand_clash(spt, str(c["id"])) and bool(seats.call("claim", sid, str(c["id"]))):
+				target_pt = spt
+				c["seat"] = sid
+				c["seat_for"] = str(SEAT_FOR[act])
+			else:
+				sid = ""
 	if sid != "":
 		pass
 	elif at is Vector2:
-		target_pt = at
+		var base_at: Vector2 = at
+		target_pt = base_at
+		var rk := 0
+		while places_reg.stand_clash(target_pt, str(c["id"])) and rk < 32:
+			rk += 1
+			var ang := float(rk) * 2.39996
+			target_pt = base_at + Vector2(cos(ang), sin(ang)) * (0.85 * float(1 + rk / 8))
 	elif act == "SLEEP" or act == "REST":
 		target_pt = c["bed"]
 	elif not (p["spots"] as Array).is_empty():
@@ -1639,6 +1738,13 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, at: Variant =
 		if ring > int(metrics.get("slot_ring_max", 0)):
 			metrics["slot_ring_max"] = ring
 			metrics["slot_ring_at"] = "%s (%s, %s)" % [dest, str(p["key"]), act]
+	elif bool(p.get("outdoor", false)):
+		var base_d: Vector2 = p["door"]
+		var dk := 0
+		while places_reg.stand_clash(target_pt, str(c["id"])) and dk < 32:
+			dk += 1
+			var ang2 := float(dk) * 2.39996
+			target_pt = base_d + Vector2(cos(ang2), sin(ang2)) * (0.85 * float(1 + dk / 8))
 	var by_door := not bool(p["outdoor"]) or bool(p.get("by_door", false))
 	var route: Array = []
 	var from: Dictionary = places.get(str(c["place"]), {}) if leave_by_door and not was_moving else {}
@@ -1665,7 +1771,7 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, at: Variant =
 	c["place"] = dest
 	c["spot"] = target_pt
 	c["pos"] = target_pt
-	if c.has("slot") or c.has("seat"):
+	if c.has("slot") or c.has("seat") or bool(p.get("outdoor", false)):
 		c["stand_key"] = places_reg.stand_hold(str(c["id"]), target_pt)
 	_due_at(c)
 
@@ -1771,6 +1877,19 @@ func _warm() -> void:
 	metrics["meals"] = 0
 	metrics["drinks"] = 0
 	reset_ledger()
+	# Ensure every locally produced good has a bounded governor ceiling relative to opening holdings (G1)
+	var open_tot := _sum_goods()
+	var open_ts := _town_stock()
+	for id_g: String in place_ids:
+		for lv_g: Variant in ((places[id_g] as Dictionary).get("lines", []) as Array):
+			var outs_g: Dictionary = ((lv_g as Dictionary)["rc"] as Dictionary).get("out", {})
+			for go_g: String in outs_g:
+				if go_g == "water":
+					continue
+				var base_g := maxf(float(open_tot.get(go_g, 0.0)), 40.0)
+				var auto_max := float(open_ts.get(go_g, 0.0)) + 1.55 * base_g
+				var cur_max := float((govern_policy.get(go_g, {}) as Dictionary).get("max", auto_max))
+				govern_policy[go_g] = {"max": minf(cur_max, auto_max)}
 
 
 func _spent() -> bool:
@@ -1896,9 +2015,14 @@ func _books_totals() -> Dictionary:
 func _town_stock() -> Dictionary:
 	var pos := {}
 	for id: String in stock_ids:
-		var st: Dictionary = (places[id] as Dictionary)["stock"]
+		var p_s: Dictionary = places[id]
+		var st: Dictionary = p_s["stock"]
 		for g: String in st:
 			pos[g] = float(pos.get(g, 0.0)) + float(st[g])
+		for hb_v: Variant in (p_s.get("hold", []) as Array):
+			var h_out: Dictionary = (hb_v as Dictionary).get("out", {})
+			for gh: String in h_out:
+				pos[gh] = float(pos.get(gh, 0.0)) + float(h_out[gh])
 	for c: Dictionary in _workers:
 		if c.has("load"):
 			var ld: Dictionary = c["load"]
@@ -2419,13 +2543,26 @@ func pool_specs() -> Array[Dictionary]:
 	var sd := 9200 + absi(slug.hash()) % 1000
 	for i in range(60):
 		sd += 37
+		var body := "mpfb_male" if i % 2 == 0 else "mpfb_female"
 		var tier: String = str(tiers[i % tiers.size()])
 		var cult: String = str(cults[i % cults.size()])
+		if KratorSimCrowdScript.has_character_pieces() and not KratorSimCrowdScript.has_tier_pieces(cult, tier, body):
+			var fixed := false
+			for t_try: Variant in tiers:
+				if KratorSimCrowdScript.has_tier_pieces(cult, str(t_try), body):
+					tier = str(t_try)
+					fixed = true
+					break
+			if not fixed:
+				for fb_t2: String in ["town", "peasant", "trade"]:
+					if KratorSimCrowdScript.has_tier_pieces(cult, fb_t2, body):
+						tier = fb_t2
+						break
 		specs.append({
 			"id": "%sCit_%02d" % [slug, i],
 			"people": cult,
 			"tier": tier,
-			"body": "mpfb_male" if i % 2 == 0 else "mpfb_female",
+			"body": body,
 			"seed": sd,
 			"group": "town",
 			"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, 0, 0), 5.0)]},
@@ -2539,7 +2676,7 @@ func _want_pos(c: Dictionary) -> Dictionary:
 	var rs: Dictionary = c.get("rise", {})
 	if seats != null and not rs.is_empty() and t < float(rs["until"]) and (seats.get("by_id") as Dictionary).has(str(rs["id"])):
 		var st: Vector3 = seats.call("stand_spot", str(rs["id"]))
-		return {"pos": Vector2(st.x, st.z), "yaw": float(seats.call("facing", str(rs["id"]))), "moving": false, "outdoor": true,
+		return {"pos": Vector2(st.x, st.z), "yaw": float(seats.call("facing", str(rs["id"]))), "moving": true, "outdoor": true,
 			"seat": str(rs["id"]), "purpose": str(rs["purpose"]), "rise_t": (t - float(rs["from"])) / maxf(_mps, 1e-4)}
 	if t < float(c["t1"]) and (c["path"] as Array).size() >= 2:
 		var path: Array = c["path"]
@@ -2630,7 +2767,16 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 	var t0 := Time.get_ticks_usec()
 	_t_end = float(t0) + budget_ms * 1000.0 if budget_ms < INF else INF
 	_eye = Vector2(viewer_pos.x, viewer_pos.z)
-	_scan(_eye)
+	var eye_jumped := _eye.distance_to(_prev_eye) > 40.0
+	if eye_jumped:
+		_prev_eye = _eye
+		_near_ids.clear()
+		_scan_at = 0
+		var guard_n := maxi(1, int(ceil(float(citizens.size()) / float(SCAN_N))))
+		for _s in range(guard_n):
+			_scan(_eye)
+	else:
+		_scan(_eye)
 	var target_t := day * 1440.0 + hour * 60.0
 	var clock_was := clock_min
 	if target_t < clock_min - 1.0 or target_t - clock_min > jump_min:
@@ -2642,7 +2788,7 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 		_mps = lerpf(_mps, (clock_min - clock_was) / dt, 0.1)
 	_update_pack_trains(dt)
 	_acc_embody += dt
-	var reassign := _acc_embody >= EMBODY_EVERY
+	var reassign := eye_jumped or _acc_embody >= EMBODY_EVERY
 	if reassign:
 		_acc_embody = 0.0
 	if crowd != null:
@@ -2685,12 +2831,12 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 			e.erase("seat_k")
 			var gy := _gh(pos2.x, pos2.y)
 			var sy := _stand_y(pos2, gy)
-			e["exact_y"] = absf(sy - gy) > 0.03
+			e["exact_y"] = true
 			e["world_pos"] = Vector3(pos2.x, sy, pos2.y)
 			e["yaw"] = float(cp2["yaw"])
 			e["moving"] = bool(cp2["moving"]) and time_moves
 			e["idle_clip"] = "idle"
-		crowd.call("step_external_pool", dt, viewer_pos, crowd.call("stand_for", _slot_to_cit, _look_of))
+		crowd.call("step_external_pool", dt, viewer_pos, crowd.call("stand_for", _slot_to_cit, _look_of, 6))
 	_t_end = INF
 	var ms := float(Time.get_ticks_usec() - t0) / 1000.0
 	metrics["tick_ms"] = lerpf(float(metrics.get("tick_ms", ms)), ms, 0.02)
@@ -2706,10 +2852,14 @@ func seat_present() -> int:
 		var c: Dictionary = c_v
 		var act := str(c["act"])
 		var p: Dictionary = places.get(str(c["place"]), {})
-		if c.has("seat") or not SEAT_FOR.has(act) or p.is_empty() or bool(p.get("outdoor", false)):
+		if c.has("seat") or clock_min < float(c["t1"]) or not SEAT_FOR.has(act) or p.is_empty() or bool(p.get("outdoor", false)):
 			continue
 		var sid := str(seats.call("find", str(SEAT_FOR[act]), Vector3((p["door"] as Vector2).x, 0.0, (p["door"] as Vector2).y), str(c["place"]), 40.0))
-		if sid == "" or not bool(seats.call("claim", sid, str(c["id"]))):
+		if sid == "":
+			continue
+		var st3: Vector3 = seats.call("stand_spot", sid)
+		var target_pt := Vector2(st3.x, st3.z)
+		if places_reg.stand_clash(target_pt, str(c["id"])) or not bool(seats.call("claim", sid, str(c["id"]))):
 			continue
 		if c.has("slot"):
 			KTownPlaces.release_slot(p, int(c["slot"]))
@@ -2717,8 +2867,6 @@ func seat_present() -> int:
 		if c.has("stand_key"):
 			places_reg.stand_release(str(c["id"]), c["stand_key"])
 			c.erase("stand_key")
-		var st3: Vector3 = seats.call("stand_spot", sid)
-		var target_pt := Vector2(st3.x, st3.z)
 		var was: Vector2 = c["spot"]
 		c["seat"] = sid
 		c["seat_for"] = str(SEAT_FOR[act])

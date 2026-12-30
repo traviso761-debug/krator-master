@@ -1901,7 +1901,7 @@ func _process(dt: float) -> void:
 		var ss_busy := south_sites_mount != null and int(south_sites_mount.get("_task")) >= 0
 		var tt_busy := twins_tubes_mount != null and bool(twins_tubes_mount.call("is_busy"))
 		var lw_busy := lightwall_mount != null and int(lightwall_mount.get("_task")) >= 0
-		var qb_busy := qiblai_mount != null and int(qiblai_mount.get("_task")) >= 0
+		var qb_busy := qiblai_mount != null and bool(qiblai_mount.call("is_busy"))
 		var gh_busy := gihon_mount != null and bool(gihon_mount.call("is_busy"))
 		var ks_busy := kirstabal_mount != null and int(kirstabal_mount.get("_task")) >= 0
 		var ld_busy := landing_mount != null and int(landing_mount.get("_task")) >= 0
@@ -1920,7 +1920,7 @@ func _process(dt: float) -> void:
 			ss_busy = int(south_sites_mount.get("_task")) >= 0
 		if qiblai_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			qiblai_mount.call("update", cam.global_position)
-			qb_busy = int(qiblai_mount.get("_task")) >= 0
+			qb_busy = bool(qiblai_mount.call("is_busy"))
 		if gihon_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not ks_busy and not ld_busy and not lv_busy:
 			gihon_mount.call("update", cam.global_position)
 			gh_busy = bool(gihon_mount.call("is_busy"))
@@ -1955,6 +1955,8 @@ func _process(dt: float) -> void:
 		erehwon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if gihon_mount != null:
 		gihon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if qiblai_mount != null:
+		qiblai_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if longsong_mount != null:
 		longsong_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position,
 			KInteriorsLight.sun_up(sky.sun))
@@ -1990,9 +1992,26 @@ func _process(dt: float) -> void:
 	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
 	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
 		_batch_wait = 40
+	if _batch_wait > 0 and _batch_wait < 36 and _any_mounted_crowd_dressing():
+		_batch_wait = 36
 	if Engine.get_process_frames() % 30 == 0:
 		for k: String in (region.get("stats") as Dictionary).keys():
 			stats[k] = (region.get("stats") as Dictionary)[k]
+
+
+func _any_mounted_crowd_dressing() -> bool:
+	for m_v: Variant in [erehwon_mount, gihon_mount, qiblai_mount, lightwall_mount, strongbow]:
+		if m_v == null:
+			continue
+		var cr := (m_v as Object).get("crowd") as Node3D
+		if cr == null or not is_instance_valid(cr) or not cr.is_inside_tree():
+			continue
+		var specs: Variant = cr.get("spawn_specs")
+		if specs is Array and int(cr.get("_spawn_cursor")) < (specs as Array).size():
+			return true
+		if int(cr.get("_wear_task")) >= 0:
+			return true
+	return false
 
 
 ## THE WIND ON THE WATER (01-FLORA-AIR-PLAN.md P3): the one wind (the Atmos autoload's wind_now, which the grass, the crowns and

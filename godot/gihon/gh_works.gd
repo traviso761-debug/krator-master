@@ -45,7 +45,10 @@ const GOVERN := {
 		"coin": 6.0, "goldwork": 0.8, "tools": 18.0, "dyed-cloth": 28.0, "brocade": 2.5,
 	},
 }
-const GOVERN_POLICY := {"fish": {"max": 480.0}, "bread": {"max": 420.0}}
+const GOVERN_POLICY := {
+	"fish": {"max": 480.0}, "bread": {"max": 420.0}, "coin": {"max": 120.0},
+	"tools": {"max": 160.0}, "dyed-cloth": {"max": 220.0}, "brocade": {"max": 90.0}, "goldwork": {"max": 60.0},
+}
 
 ## Gihon's placed works lines (`[recipe_id, posts, station_kind, power]`):
 const LINES := {

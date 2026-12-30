@@ -56,7 +56,7 @@ func step(m: float) -> void:
 		if str(c["act"]) in USE_ACTS and t0 >= float(c["t1"]):
 			_pre_users.append(_pos(c))
 		_walk_acc[1] += m
-		if t0 < float(c["t1"]):
+		if t0 >= float(c.get("t0", 0.0)) and t0 < float(c["t1"]):
 			_walk_acc[0] += m
 			_walk_by[str(c["act"])] = float(_walk_by.get(str(c["act"]), 0.0)) + m
 	sim.call("step_minutes", m)
@@ -98,7 +98,7 @@ func person(c: Dictionary) -> Dictionary:
 		"pos": _pos(c),
 		"act": "%s at %s" % [act, c["place"]],
 		"skip": false,
-		"walking": t < float(c["t1"]),
+		"walking": t >= float(c.get("t0", 0.0)) and t < float(c["t1"]),
 		"m_min": float(c.get("speed", CitySim.WALK_M_MIN)),
 		"work_place": str(c["place"]) if act == "WORK" and t >= float(c["t1"]) else "",
 		"meals": int(c.get("meals", 0)),
