@@ -58,7 +58,7 @@ func _ready() -> void:
 	var t_all := t
 	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world (ground, town, clouds)", _setup_world],
 			["walker and camera", _setup_walker_and_camera], ["puna, sward, crags, fauna, trails", _setup_desert], ["host", _setup_hud],
-			["talk", _setup_talk], ["polities", _setup_polity_governance], ["first view", _apply_initial_view]]:
+			["people", _setup_sim], ["talk", _setup_talk], ["polities", _setup_polity_governance], ["first view", _apply_initial_view]]:
 		(st[1] as Callable).call()
 		var now := Time.get_ticks_msec()
 		steps.append([st[0], now - t])

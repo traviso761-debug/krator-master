@@ -57,6 +57,7 @@ const ADAPTERS := {
 	"thalaba_dalab": "res://tests/sim/adapters/thalaba.gd",
 	"darling": "res://tests/sim/adapters/darling.gd",
 	"kf-darling": "res://tests/sim/adapters/darling.gd",
+	"guari": "res://tests/sim/adapters/guari.gd",
 }
 const RULES := ["P1 pace", "H1 day fixed", "H2 two clocks", "C1 teleport", "C6a stuck walking", "C6b walking share", "C7 work",
 	"C8 off bed", "C8 housed past beds", "C9 meals", "C10 seats", "C11 stacked", "I1 lost", "I2 teleport", "I3 used remote",

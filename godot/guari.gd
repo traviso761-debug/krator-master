@@ -14,6 +14,7 @@ const GuariHost := preload("res://guari/gu_host.gd")
 const CloudDeck := preload("res://krator/clouddeck.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const KratorHeroStationRig := preload("res://krator/hero_station_rig.gd")
+const GuariSim := preload("res://guari/gu_sim.gd")
 const WXCELLS := "res://data/atmos/wxcells.json"
 var hero_stations: Array = []
 
@@ -224,7 +225,51 @@ func _setup_clouds() -> void:
 
 
 func _setup_sim() -> void:
-	pass
+	if not bool(metrics.get("town_loaded", false)) or town == null or OS.get_cmdline_user_args().has("--no-guari-sim") or OS.get_cmdline_user_args().has("--no-sim"):
+		return
+	var script_path := str(get_script().resource_path)
+	if not (script_path.ends_with("/guari.gd") or script_path.ends_with("/ehighlands_open.gd")):
+		return
+	var t0 := Time.get_ticks_msec()
+	var cr: Node3D = null
+	if DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--no-crowd") and KratorSimCrowd.has_character_pieces():
+		cr = KratorSimCrowd.new()
+		cr.name = "GuariSimCrowd"
+		cr.set("external_sim_driven", true)
+		cr.set("ground_fn", Callable(self, "height_at"))
+		cr.set("cloth_hero_dist", 0.0)
+		people_root.add_child(cr)
+		crowd = cr
+	var a: Array = GuariSim.adapt(town.get("laid") as Dictionary, Callable(self, "height_at"))
+	var s := GuariSim.new()
+	s.name = "GuariCitySim"
+	s.set("budget_ms", GuariSim.TICK_MS)
+	people_root.add_child(s)
+	var day := float(sky.day) if sky != null else 30.0
+	var hr := float(sky.hour) if sky != null else 9.5
+	s.setup_simulation(a[0], a[1], day, hr, cr)
+	var nf := {}
+	if town_root != null:
+		for b: Node in town_root.find_children("*", "CollisionObject3D", true, false):
+			nf[(b as CollisionObject3D).get_rid()] = true
+	for b2: Node in people_root.find_children("*", "CollisionObject3D", true, false):
+		nf[(b2 as CollisionObject3D).get_rid()] = true
+	s.set("not_floor", nf)
+	sim = s
+	metrics["sim_ms"] = Time.get_ticks_msec() - t0
+	metrics["sim"] = s.call("city_report")
+
+
+func _setup_talk() -> void:
+	if crowd == null or sim == null:
+		return
+	talk = KratorNpcTalk.new()
+	talk.name = "Talk"
+	add_child(talk)
+	talk.call("setup", crowd, cam, null)
+	talk.set("sim_layer", sim)
+	if sim.has_signal("trade_requested"):
+		sim.connect("trade_requested", func(_pid: String) -> void: open_esper_trade())
 
 
 ## the puna's plants and stones (guari/gu_puna.gd)
@@ -585,6 +630,8 @@ func _make_snow() -> GPUParticles3D:
 
 
 func _process(dt: float) -> void:
+	if crowd != null and _batch_wait > 0 and _batch_wait < 30 and int(crowd.get("_spawn_cursor")) < (crowd.get("spawn_specs") as Array).size():
+		_batch_wait = 30
 	super._process(dt)
 	if cam == null:
 		return

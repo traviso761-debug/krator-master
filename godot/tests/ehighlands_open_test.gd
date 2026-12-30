@@ -66,6 +66,16 @@ func _process(_dt: float) -> bool:
 		var gu_h: float = scene.call("height_at", 0.0, 0.0)
 		ok("the ground at Guari's seat is Guari's own (3,503.4 m)", absf(gu_h - 3503.44) < 0.05, "%.2f m" % gu_h)
 		ok("Guari's laid town is built (not a box)", bool((scene.get("metrics") as Dictionary).get("town_loaded", false)))
+		var gsim: Node = scene.get("sim")
+		var gkm: RefCounted = gsim.get("kmoney") if gsim != null else null
+		var glr: Dictionary = gsim.call("get_ledger_report") if gsim != null else {}
+		var gma: Array = (gkm.call("check") as Array) if gkm != null else ["no_kmoney"]
+		var gcits: Array = (gsim.get("citizens") as Array) if gsim != null else []
+		var gwho0: Dictionary = gsim.call("person", 0) if (gsim != null and gsim.has_method("person") and gcits.size() > 0) else (gcits[0] as Dictionary if gcits.size() > 0 and gcits[0] is Dictionary else {})
+		var gcult := str(gwho0.get("culture", gwho0.get("people", "")))
+		ok("Guari's full embodied KTown* sim is mounted on ehighlands.tscn (>= 600 Tiguantin citizens, khipu_tribute KMoney & balanced ledger)",
+			gsim != null and gcits.size() >= 600 and bool(glr.get("ok", false)) and gma.is_empty() and (gcult == "" or gcult in ["tiguantin", "izani", "guari"]),
+			"cits=%d cult=%s ledger_ok=%s money_bad=%s" % [gcits.size(), gcult, str(glr.get("ok", false)), str(gma)])
 		var tr: Node = scene.get("trails")
 		var ts: Dictionary = tr.get("stats") if tr != null else {}
 		ok("the region's trails, apachetas and megaliths are loaded", int(ts.get("trails", 0)) >= 5 and int(ts.get("cairns_total", 0)) >= 50 and int(ts.get("megaliths_total", 0)) >= 1,
