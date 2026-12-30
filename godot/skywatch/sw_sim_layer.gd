@@ -224,6 +224,7 @@ static var DRIVE_STEP_MIN: float = KGamePace.game_min(3.0)     # the traffic is 
 static var DRIVE_JUMP_MIN: float = KGamePace.game_min(1800.0)  # ... unless the clock has gone on by more than this at once
 static var CART_LOOK_MIN: float = KGamePace.game_min(2.4)      # one that sets out looks eight times this far on along the others' ways,
 static var CARAVAN_LOOK_MIN: float = KGamePace.game_min(5.4)   # ... and seven times this far along a caravan's
+const TURNS_IN_M := 24.0                    # one with less than this of its way before it is about to turn into its bay
 const CROSSING_M := 7.5                     # a crossing of roads reaches so far from its middle
 const WAGON_ROUND_M := 3.0                  # ... and so much further, for who comes up to it, where a caravan turns off
 const BAY_ROW := 18                         # so many bays in a row by the road at a shop or a field
@@ -231,6 +232,7 @@ const DOCK_BAYS := 4                        # as many carts as a yard that is cl
 static var DRIVE_HELD_MIN: float = KGamePace.game_min(48.0)    # one waits this long for what stands in its way, and then squeezes by
 const DRAWN_ON_M := 200.0                   # what drives nearer to the viewer than this is put on its way in every frame
 const WAGON_GAP_M := 10.0                   # a caravan's wagons, one behind another on the road,
+const WAGON_LOOK_M := 3.3                   # ... and a place on the road between them at every so many metres, which is theirs too,
 const OUT_M := 16.0                         # so far a wagon drives as it comes round from where it stood on to the road
 const WAGON_STAND_M := 6.0                  # ... and closed up where they stand
 static var CART_GAP_MIN: float = 12.6 / CART_M_PER_MIN          # two carts leave a depot no nearer together than this (a dozen metres of road)
@@ -429,6 +431,11 @@ var carts: Array[Dictionary] = []
 var tools: Array[Dictionary] = []      # each tool of each citizen's kit: {id, kind, owner, side, at (place id), carrier}
 var caravans: Array[Dictionary] = []
 var _crossings: Array[Vector2] = []
+var _round_at: Dictionary = {}                  # crossing -> whether caravans turn off there (_caravans_round)
+var _ways_by: Array = []                        # where no bay by the road may be: [from, to, how near] (_in_a_way)
+var _bays_ok: Dictionary = {}                   # "place|bay" -> whether a cart can stand there at all (_bay_stands)
+var _arcs: Dictionary = {}                      # cart -> what it has still to drive of the arc out of its bay, or into one (_arc_of)
+var _by: Dictionary = {}                        # what the vehicle last asked about goes by though it is in its way (_in_the_way)
 var _drive_min: float = -1.0               # the minute the traffic is worked out to
 var _drawn_min: float = -1.0               # ... and the minute that what drives was last drawn at, a frame or some further on
 var _cart_last_out: Dictionary = {}        # place id -> the minute a cart last left it (the next leaves CART_GAP_MIN after)
@@ -7753,17 +7760,63 @@ func _cart_bay(ct: Dictionary, pid: String) -> int:
 	if str(ct.get("bay_pid", "")) == pid and ct.has("bay"):
 		return int(ct["bay"])
 	# (the shops and stalls about one crossing have their bays in the same places: a bay is free that nobody stands in, or is on
-	# the way to, whatever it is a bay of; and none is on a crossing of roads, or down in a canal)
+	# the way to, whatever it is a bay of)
 	var i: int = 0
 	var slot: Dictionary = _depot_dock_slot(pid, 0)
-	var level: float = slot["pos"].y
-	while i < BAY_ROW * 2 and (_crossing_at(slot["pos"]) > 0 or absf(slot["pos"].y - level) > 0.7 or carts.any(func(o: Dictionary) -> bool: return not is_same(o, ct) and o.has("bay_at") and _veh_gap(o["bay_at"]["pos"], o["bay_at"]["yaw"], slot["pos"], slot["yaw"]) < VEH_CLEAR_M)):
+	while i < BAY_ROW * 2 and (not _bay_stands(pid, i, slot) or carts.any(func(o: Dictionary) -> bool: return not is_same(o, ct) and _keeps_bay(o, slot))):
 		i += 1
 		slot = _depot_dock_slot(pid, i)
 	ct["bay_pid"] = pid
 	ct["bay"] = i
 	ct["bay_at"] = slot
 	return i
+
+
+## whether a cart can stand in bay `i` of a place at all: on no crossing of roads, level, as high as the first bay is (not down in a canal),
+## and in nobody's way
+func _bay_stands(pid: String, i: int, slot: Dictionary) -> bool:
+	var key: String = "%s|%d" % [pid, i]
+	if not _bays_ok.has(key):
+		var at: Vector3 = slot["pos"]
+		var ok: bool = _crossing_at(at) <= 0 and absf(at.y - (_depot_dock_slot(pid, 0)["pos"] as Vector3).y) <= 0.7 and not _in_a_way(pid, slot)
+		for w: Vector2 in ([Vector2(0.8, 1.9), Vector2(-0.8, 1.9), Vector2(0.8, -1.9), Vector2(-0.8, -1.9)] if ok else []):
+			var wheel: Vector3 = at + Vector3(w.x, 0.0, w.y).rotated(Vector3.UP, slot["yaw"])
+			ok = ok and absf(_snap_vehicle_ground_y(wheel) - at.y) <= 0.5
+		_bays_ok[key] = ok
+	return _bays_ok[key]
+
+
+## whether a bay by the road is in the way: where a caravan stands while it stays, or comes in there; or in a road, for a row of bays is
+## straight and the highway bends. (One stood with its side in the lane there: whoever came by waited, and drove through it at last)
+func _in_a_way(pid: String, slot: Dictionary) -> bool:
+	if _generic_bay_frame(pid).is_empty():
+		return false                                       # (a yard has its own places for its bays)
+	if _ways_by.is_empty():
+		for vi: int in caravans.size():
+			var way: Array = _caravan_lane(vi)["way"]
+			for n: int in range(1, way.size()):
+				_ways_by.append([way[n - 1], way[n], VEH_CLEAR_M + 0.3])
+		for id: String in nav_nodes:
+			for e: Dictionary in nav_nodes[id]["edges"]:
+				if bool(e["road"]) and id < str(e["to"]):
+					_ways_by.append([nav_nodes[id]["pos"], nav_nodes[str(e["to"])]["pos"], VEH_LANE_M + VEH_CLEAR_M])
+	var at := Vector2(slot["pos"].x, slot["pos"].z)
+	var fore: Vector2 = SkywatchTracks.fore(slot["yaw"])
+	return _ways_by.any(func(w: Array) -> bool:
+		var near: PackedVector2Array = Geometry2D.get_closest_points_between_segments(at - fore * VEH_AFT_M, at + fore * VEH_FORE_M, Vector2(w[0].x, w[0].z), Vector2(w[1].x, w[1].z))
+		return near[0].distance_to(near[1]) < w[2] and minf(absf(w[0].y - slot["pos"].y), absf(w[1].y - slot["pos"].y)) < 3.4)
+
+
+## whether cart `o` has the bay at `slot`: it stands there or is on its way to it, or is to leave it and waits there still till the road is clear
+func _keeps_bay(o: Dictionary, slot: Dictionary) -> bool:
+	if o.has("bay_at") and _veh_gap(o["bay_at"]["pos"], o["bay_at"]["yaw"], slot["pos"], slot["yaw"]) < VEH_CLEAR_M:
+		return true
+	return _waits_to_leave(o) and _veh_gap(o["track"]["at"][0], o["track"]["yaw"][0], slot["pos"], slot["yaw"]) < VEH_CLEAR_M
+
+
+## whether a cart is to go somewhere and has not set out yet
+func _waits_to_leave(ct: Dictionary) -> bool:
+	return ct.has("track") and _on_way(ct, _drive_min) and float(ct["travel_start_min"]) >= _drive_min - DRIVE_STEP_MIN * 0.5
 
 
 ## how many points of a bay's way are an aisle between bays: one drives up its middle, a turning circle from the bays either side
@@ -7920,6 +7973,7 @@ func _route_cart(ct: Dictionary, dst_pid: String, now_min: float) -> void:
 	var a_node: String = _bay_road_node(from_pid, from_bay)
 	var stood: float = float(ct.get("park_yaw", _depot_dock_slot(from_pid, from_bay)["yaw"]))
 	ct["held_min"] = 0.0
+	ct.erase("by")
 	ct.erase("bay")
 	ct.erase("bay_pid")
 	ct.erase("bay_at")
@@ -7981,13 +8035,18 @@ func _caravan_out(dep: String, p: Vector3) -> Array:
 	return [Vector3(96.0, 2.8, p.z + (4.0 if dep == "sw_customs_warehouse" else -4.0))]
 
 
+## the road caravan `vi` comes in by: from its port to where it leaves it for its lane
+func _caravan_road(vi: int) -> Array[Vector3]:
+	var road: Array[Vector3] = []
+	for nid: String in find_nav_route(str((places[str(caravans[vi]["port_id"])] as Dictionary)["nav_id"]), str(_caravan_lane(vi)["node"]), true):
+		road.append((nav_nodes[nid] as Dictionary)["pos"] as Vector3)
+	return road
+
+
 ## a caravan sets out: in from its port to its lane, or out of its lane to its port
 func _route_caravan(cv: Dictionary, vi: int, inbound: bool, now_min: float) -> void:
 	var lane: Dictionary = _caravan_lane(vi)
-	var port_nav: String = str((places[str(cv["port_id"])] as Dictionary)["nav_id"])
-	var road: Array[Vector3] = []
-	for nid: String in find_nav_route(port_nav, str(lane["node"]), true):
-		road.append((nav_nodes[nid] as Dictionary)["pos"] as Vector3)
+	var road: Array[Vector3] = _caravan_road(vi)
 	if not inbound:
 		road.reverse()
 	# each wagon has a way of its own, to where it stands: one behind another, or in two files side by side
@@ -8063,6 +8122,7 @@ func _route_caravan(cv: Dictionary, vi: int, inbound: bool, now_min: float) -> v
 
 
 func _caravan_set_out(cv: Dictionary, start_min: float) -> void:
+	cv.erase("by")
 	cv["travel_start_min"] = start_min
 	cv["travel_end_min"] = start_min + float(cv.get("arrive_span", 1.0))
 	cv["arrive_min"] = float(cv["travel_end_min"])
@@ -8329,17 +8389,17 @@ func _yard_of(pid: String) -> String:
 
 
 ## whether a cart may be sent from `src` to `dst`: not to a yard that is closed in (the freight apron, the windmill's roadside, the
-## print shop's forecourt, the cedar camp) when as many are there, or on the way, as it holds (the handcarts that wait at the print
+## print shop's forecourt, the cedar camp, the inn by the highway) when as many are there, or on the way, as it holds (the handcarts that wait at the print
 ## shop have room there besides)
 func _yard_open(ct: Dictionary, src: String, dst: String) -> bool:
-	for yard: String in [DOCK, "sw_town_windmill", "sw_almanac_print_shop", "sw_nw_cedar_camp"]:
+	for yard: String in [DOCK, "sw_town_windmill", "sw_almanac_print_shop", "sw_nw_cedar_camp", "sw_south_wayfarer_inn"]:
 		if _yard_of(src) != yard and _yard_of(dst) != yard:
 			continue
 		var n: int = 0
 		for o: Dictionary in carts:
-			if not is_same(o, ct) and (_yard_of(str(o.get("bay_pid", ""))) == yard or (str(o["state"]) == "to_pickup" and _yard_of(str(o["dst_id"])) == yard)):
+			if not is_same(o, ct) and (_yard_of(str(o.get("bay_pid", ""))) == yard or (str(o["state"]) == "to_pickup" and _yard_of(str(o["dst_id"])) == yard) or (_waits_to_leave(o) and _yard_of(str(o.get("place_id", ""))) == yard)):
 				n += 1
-		if n >= (3 if yard == "sw_almanac_print_shop" else DOCK_BAYS):
+		if n >= (3 if yard in ["sw_almanac_print_shop", "sw_south_wayfarer_inn"] else DOCK_BAYS):
 			return false
 	return true
 
@@ -8759,11 +8819,27 @@ func _cart_pose(ct: Dictionary, t: float) -> Array:
 	return [slot["pos"], float(ct.get("park_yaw", slot["yaw"])), false]
 
 
+## how far a cart is along its way at `t`
+static func _cart_m(ct: Dictionary, t: float) -> float:
+	return float(ct["path_total_m"]) * clampf((t - float(ct["travel_start_min"])) / maxf(0.01, float(ct["arrive_min"]) - float(ct["travel_start_min"])), 0.0, 1.0)
+
+
+## how far its first wagon is along its way at `t`
+func _caravan_m(cv: Dictionary, t: float) -> float:
+	return float(cv["head_m"]) + CARAVAN_M_PER_MIN * (t - float(cv["travel_start_min"]))
+
+
+## how far wagon `k` of a caravan drives behind the next before it (0: it is the first)
+func _wagon_gap(cv: Dictionary, k: int) -> float:
+	var next: int = k + (1 if bool(cv["tail_first"]) else -1)
+	return float(cv["behind_m"][k]) - float(cv["behind_m"][next]) if next >= 0 and next < CARAVAN_WAGONS else 0.0
+
+
 ## where a caravan's wagons are at `t`
 func _wagon_poses(cv: Dictionary, t: float) -> Array:
 	var out: Array = []
 	if _on_way(cv, t):
-		var m: float = float(cv["head_m"]) + CARAVAN_M_PER_MIN * (t - float(cv["travel_start_min"]))
+		var m: float = _caravan_m(cv, t)
 		for k: int in CARAVAN_WAGONS:
 			out.append(_way_pose(cv["ways"][k], m - float(cv["behind_m"][k])))
 	elif cv.has("park_poses") and str(cv["state"]) in ["inbound", "trading"]:
@@ -8814,7 +8890,7 @@ func _drive_to(until: float) -> void:
 			var pose: Array = _cart_pose(ct, _drive_min)
 			pose[2] = pose[2] and float(ct.get("held_min", 0.0)) == 0.0
 			var out: bool = _on_way(ct, _drive_min) and _drive_min > float(ct["travel_start_min"])
-			at.append(pose + [-1, _crossing_on(pose[0], pose[1]) if out else -1, out])
+			at.append(pose + [-1, _cart_on(ct, pose[0], pose[1], _drive_min) if out else -1, out])
 		for vi: int in caravans.size():
 			if bool(caravans[vi]["visible"]):
 				var goes: bool = _on_way(caravans[vi], _drive_min) and float(caravans[vi].get("held_min", 0.0)) == 0.0
@@ -8824,10 +8900,20 @@ func _drive_to(until: float) -> void:
 		var real: int = at.size()
 		for vi: int in caravans.size():
 			# (not by one that is still to set out: it waits itself till that road is clear)
-			if bool(caravans[vi]["visible"]) and _on_way(caravans[vi], _drive_min) and not (caravans[vi].has("out_box") and _drive_min < float(caravans[vi]["travel_start_min"]) + DRIVE_STEP_MIN * 0.5):
-				for ahead: float in [0.33, 0.66]:
-					for w: Dictionary in _wagon_poses(caravans[vi], _drive_min + ahead * WAGON_GAP_M / CARAVAN_M_PER_MIN):
-						at.append([w["pos"], w["yaw"], float(caravans[vi].get("held_min", 0.0)) == 0.0, vi, _crossing_at(w["pos"]), true])
+			if bool(caravans[vi]["visible"]) and _on_way(caravans[vi], _drive_min) and not (caravans[vi].has("out_box") and not _begun(caravans[vi])):
+				var cv: Dictionary = caravans[vi]
+				for k: int in CARAVAN_WAGONS:
+					# (from the mesa's dock they drive twice as far apart as others: all of that road, or somebody comes in between)
+					var gap: float = _wagon_gap(cv, k)
+					for ahead: int in range(1, maxi(3, int(gap / WAGON_LOOK_M))):
+						var w: Dictionary = _way_pose(cv["ways"][k], _caravan_m(cv, _drive_min) - float(cv["behind_m"][k]) + WAGON_LOOK_M * float(ahead))
+						at.append([w["pos"], w["yaw"], float(cv.get("held_min", 0.0)) == 0.0, vi, _crossing_at(w["pos"]), true, gap > 0.0])
+		_arcs.clear()
+		for ki: int in carts.size():
+			if at[ki][5]:
+				var arc: Array = _arc_of(carts[ki])
+				if not arc.is_empty():
+					_arcs[ki] = arc
 		var k0: int = carts.size()
 		for vi: int in caravans.size():
 			var cv: Dictionary = caravans[vi]
@@ -8837,10 +8923,12 @@ func _drive_to(until: float) -> void:
 			if _on_way(cv, t):
 				var to: Array = _wagon_poses(cv, t)
 				var stop := false
+				var by: Dictionary = {}
 				for k: int in n:
 					stop = stop or _in_the_way(at, real, k0 + k, to[k]["pos"], to[k]["yaw"], vi, float(cv.get("held_min", 0.0)))
+					by.merge(_by)
 				var held_v: bool = float(cv.get("held_min", 0.0)) > 0.0
-				if _waits(cv, stop, h):
+				if _waits(cv, stop, h, by):
 					for key: String in ["travel_start_min", "travel_end_min", "arrive_min"]:
 						cv[key] = float(cv[key]) + (h if held_v else t - drawn)
 				else:
@@ -8853,18 +8941,18 @@ func _drive_to(until: float) -> void:
 				continue
 			var to: Array = _cart_pose(ct, t)
 			var held_c: bool = float(ct.get("held_min", 0.0)) > 0.0
-			if _waits(ct, _in_the_way(at, real, ki, to[0], to[1], -1, float(ct.get("held_min", 0.0))), h):
+			if _waits(ct, _in_the_way(at, real, ki, to[0], to[1], -1, float(ct.get("held_min", 0.0))), h, _by):
 				# (one that has not set out yet does not by a part of a step either)
 				var late: float = t - float(ct["travel_start_min"]) if float(ct["travel_start_min"]) >= _drive_min - DRIVE_STEP_MIN * 0.5 else h if held_c else t - drawn
 				for key: String in ["travel_start_min", "travel_end_min", "arrive_min"]:
 					ct[key] = float(ct[key]) + late
 			else:
-				at[ki] = to + [-1, _crossing_on(to[0], to[1]), true]
+				at[ki] = to + [-1, _cart_on(ct, to[0], to[1], t), true]
 		_drive_min = t
 
 
 ## the crossing a vehicle at `p` is on, its beast's breast counted, or -1: who waits before one has not that in the way of who comes round
-## it. A caravan's wagons come round wide, and so one waits WAGON_ROUND_M further back where a caravan on its way turns off
+## it. A caravan's wagons come round wide, and so one waits WAGON_ROUND_M further back where caravans turn off
 func _crossing_on(p: Vector3, yaw: float) -> int:
 	var k: int = _crossing_at(p)
 	var fore := Vector3(SkywatchTracks.fore(yaw).x, 0.0, SkywatchTracks.fore(yaw).y)
@@ -8872,9 +8960,44 @@ func _crossing_on(p: Vector3, yaw: float) -> int:
 		k = _crossing_at(p + fore * VEH_FORE_M)
 	if k < 0:
 		k = _crossing_at(p + fore * (VEH_FORE_M + WAGON_ROUND_M))
-		if k >= 0 and not caravans.any(func(cv: Dictionary) -> bool: return bool(cv["visible"]) and _on_way(cv, _drive_min) and _turns_at(cv["ways"][0], k)):
+		if k >= 0 and not _caravans_round(k):
 			k = -1
 	return k
+
+
+## the crossing a cart at `p` is on at `t`. One that comes out of its bay right before a crossing has it from when it sets out (it looked:
+## _cart_comes), and does not stop for it across the road; and one that turns into a bay beside a crossing is not on it because its nose is
+## towards it. (It waited for the one on the crossing, and that one for it.)
+func _cart_on(ct: Dictionary, p: Vector3, yaw: float, t: float) -> int:
+	var track: Dictionary = ct["track"]
+	var m: float = _cart_m(ct, t)
+	if m > float(ct["path_total_m"]) - float(track.get("in_m", 0.0)):
+		return _crossing_at(p)
+	var k: int = _crossing_on(p, yaw)
+	if k < 0 and m < float(track.get("out_m", 0.0)):
+		if not track.has("out_k"):
+			var out: Array = SkywatchTracks.pose(track, track["out_m"])
+			track["out_k"] = _crossing_on(out[0], out[1])
+		k = track["out_k"]
+	return k
+
+
+## whether any caravan turns off at crossing `k` on its way in or out: by the roads they have, not by who is on them now. (Asked of those on
+## their way, a crossing grew by those 3 m under a cart that stood waiting before it, as another caravan set out: it was "on" the crossing then,
+## drove on in among the wagons of the one that was passing, and neither came off it again; by evening every road in town stood full)
+func _caravans_round(k: int) -> bool:
+	if not _round_at.has(k):
+		_round_at[k] = range(caravans.size()).any(func(vi: int) -> bool:
+			var way_in: Array = []
+			way_in.append_array(_caravan_road(vi))
+			var lane: Array = _caravan_lane(vi)["way"]
+			var way_out: Array = _caravan_out(str(caravans[vi]["depot_id"]), lane[-1])
+			var back: Array = way_in.duplicate()
+			back.reverse()
+			way_out.append_array(back)
+			way_in.append_array(lane)
+			return _turns_at({"turns": {}, "path_pts": way_in}, k) or _turns_at({"turns": {}, "path_pts": way_out}, k))
+	return _round_at[k]
 
 
 ## the crossing of roads `p` is on (its number among them), or -1
@@ -8894,13 +9017,17 @@ func _crossing_at(p: Vector3) -> int:
 	return -1
 
 
-## whether one waits, for something is in its way (counted: how long carts wait, and how long they squeeze by one another)
-func _waits(v: Dictionary, stop: bool, h: float) -> bool:
+## whether one waits, for something is in its way (counted: how long carts wait, and how long they squeeze by one another). What it
+## squeezes by (`by`) it goes on by till it is clear of it, and does not wait as long again after one step, beside it
+func _waits(v: Dictionary, stop: bool, h: float, by: Dictionary) -> bool:
 	if stop:
 		v["held_min"] = float(v.get("held_min", 0.0)) + h
 		metrics["carts_held_min"] = float(metrics.get("carts_held_min", 0.0)) + h
 	else:
 		v["held_min"] = 0.0
+		v["by"] = by
+		if not by.is_empty():
+			metrics["carts_by_min"] = float(metrics.get("carts_by_min", 0.0)) + h
 	return stop
 
 
@@ -8923,8 +9050,39 @@ func _turns_at(v: Dictionary, k: int) -> bool:
 	return known[k]
 
 
+## whether `a`, a cart or a caravan, may go over crossing `k` while `b` is on it: nowhere does its way come near what `b` still has before it
+## there (one turns off to its own side of the road, say, and the other goes the other way; or `b` is by the place where their ways cross)
+func _ways_clear(a: Dictionary, b: Dictionary, k: int) -> bool:
+	var gone: float = _cart_m(b, _drive_min) - 1.2 if b.has("track") else -1.0      # (of a caravan more wagons follow)
+	for ta: Dictionary in _tracks_of(a):
+		for tb: Dictionary in _tracks_of(b):
+			for pb: Array in _way_over(tb, k):
+				if pb[2] >= gone and _way_over(ta, k).any(func(pa: Array) -> bool: return _veh_gap(pa[0], pa[1], pb[0], pb[1]) < VEH_CLEAR_M + 0.3):
+					return false
+	return true
+
+
+## the way of a cart, or those of a caravan's first wagon and its last
+static func _tracks_of(v: Dictionary) -> Array:
+	return [v["track"]] if v.has("track") else [v["ways"][0]["track"], v["ways"][-1]["track"]]
+
+
+## where a way goes while it is on crossing `k`: [pos, yaw, so far along] every so far (kept with the way)
+func _way_over(track: Dictionary, k: int) -> Array:
+	var over: Dictionary = track.get_or_add("over", {})
+	if over.is_empty():
+		var cum: PackedFloat32Array = track["cum"]
+		var total: float = cum[-1] if cum.size() > 1 else 0.0
+		for n: int in ceili(total / 1.2) + 1:
+			var m: float = minf(total, 1.2 * float(n))
+			var at: Array = SkywatchTracks.pose(track, m)
+			(over.get_or_add(_crossing_on(at[0], at[1]), []) as Array).append([at[0], at[1], m])
+	return over.get(k, [])
+
+
 ## whether vehicle `i` of `at` keeps off crossing `k` for now. Those that go the same way follow each other over it, and those that
-## meet pass each other if neither turns off; on the freight apron one drives at a time, for there is one way in between its bays
+## meet pass each other if neither turns off, or their ways keep clear of each other; on the freight apron one drives at a time, for
+## there is one way in between its bays
 func _crossing_taken(at: Array, real: int, i: int, k: int, p: Vector3, yaw: float, vi: int) -> bool:
 	var turns: bool = _turns_at(carts[i] if vi < 0 else caravans[vi]["ways"][0], k)
 	var to_apron: bool = _to_apron(i, vi)
@@ -8933,8 +9091,8 @@ func _crossing_taken(at: Array, real: int, i: int, k: int, p: Vector3, yaw: floa
 		var vo: int = at[o][3]
 		if o == i or ok < 0 or (vi >= 0 and vo == vi):
 			continue
-		if o >= real and ((vi >= 0 and vo > vi) or (k == 1 and _to_apron(o, vo))):
-			continue                                   # (of two caravans the earlier in the list goes first; and one bound for the apron waits itself)
+		if o >= real and not at[o][6] and ((vi >= 0 and vo > vi) or (k == 1 and _to_apron(o, vo))):
+			continue                                   # (of two caravans that come up to it the earlier in the list goes first; and one bound for the apron waits itself)
 		if (ok == 0 and k == 0) or (k == 1 and to_apron and ok <= 1):
 			return true                                # (who is bound for the apron waits before the Mesa road till all is clear)
 		if k == 0 and ok == 1 and not to_apron and _to_apron(o, vo):
@@ -8943,7 +9101,8 @@ func _crossing_taken(at: Array, real: int, i: int, k: int, p: Vector3, yaw: floa
 			continue
 		var same: float = cos(float(at[o][1]) - yaw)
 		if same < 0.7 and (same > -0.7 or turns or _turns_at(carts[o] if vo < 0 else caravans[vo]["ways"][0], k)):
-			return true
+			if k <= 1 or not _ways_clear(carts[i] if vi < 0 else caravans[vi], carts[o] if vo < 0 else caravans[vo], k):
+				return true
 	return false
 
 
@@ -8957,8 +9116,12 @@ func _out_taken(at: Array, i: int, p: Vector3, yaw: float, vi: int, setting_off:
 			continue
 		var box: Rect2 = cv["out_box"]
 		var gone: float = CARAVAN_M_PER_MIN * (_drive_min - float(cv["travel_start_min"]))
+		if not _begun(cv) and _caravan_goes_by(vo):
+			if vi == vo:
+				return true
+			continue                                   # (it waits itself for that one, and holds nobody up meanwhile)
 		if vi == vo:
-			if gone < CARAVAN_M_PER_MIN * DRIVE_STEP_MIN * 0.5:
+			if not _begun(cv):
 				for k: int in carts.size():
 					var q := Vector2(at[k][0].x, at[k][0].z)
 					if at[k][5] and (box.has_point(q) or box.has_point(q + SkywatchTracks.fore(at[k][1]) * VEH_FORE_M) or (int(at[k][4]) >= 0 and _soon_in(k, box))):
@@ -8966,11 +9129,33 @@ func _out_taken(at: Array, i: int, p: Vector3, yaw: float, vi: int, setting_off:
 		elif gone < float(cv["behind_m"][0]) + OUT_M and box.has_point(Vector2(p.x, p.z) + fore):
 			if setting_off or (int(at[i][4]) < 0 and not box.has_point(Vector2(at[i][0].x, at[i][0].z) + SkywatchTracks.fore(at[i][1]) * VEH_FORE_M)):
 				# (but while one still stands on a crossing behind it, on its way here, the caravan has not begun: that one must get off)
-				if setting_off or gone >= CARAVAN_M_PER_MIN * DRIVE_STEP_MIN * 0.5 or not range(carts.size()).any(func(k: int) -> bool: return at[k][5] and int(at[k][4]) >= 0 and _soon_in(k, box)):
+				if setting_off or _begun(cv) or not range(carts.size()).any(func(k: int) -> bool: return at[k][5] and int(at[k][4]) >= 0 and _soon_in(k, box)):
 					return true
 		elif vi < 0 and gone < float(cv["behind_m"][0]) + OUT_M and int(at[i][4]) < 0 and _crossing_on(p, yaw) >= 0 and _soon_in(i, box):
 			return true                                # (it waits before a crossing, not on it)
 	return false
+
+
+## whether a caravan has begun to drive, not only been told to
+func _begun(cv: Dictionary) -> bool:
+	return _drive_min - float(cv["travel_start_min"]) >= DRIVE_STEP_MIN * 0.5
+
+
+## whether another caravan drives by where caravan `vo`, about to set out, comes round on to the road, or will within a wagon's distance or two:
+## then it lets that one pass. (It came out behind the first of its wagons, and each waited for the other.) Of two about to set out the earlier in
+## the list goes first
+func _caravan_goes_by(vo: int) -> bool:
+	var cv: Dictionary = caravans[vo]
+	if float(cv.get("asked_min", -1.0)) != _drive_min:
+		cv["asked_min"] = _drive_min
+		cv["goes_by"] = false
+		for vk: int in caravans.size():
+			if vk == vo or not bool(caravans[vk]["visible"]) or not _on_way(caravans[vk], _drive_min) or not (_begun(caravans[vk]) or vk < vo):
+				continue
+			for more: int in range(0, 25, 6):
+				for w: Dictionary in _wagon_poses(caravans[vk], _drive_min + float(more) / CARAVAN_M_PER_MIN):
+					cv["goes_by"] = cv["goes_by"] or (cv["out_box"] as Rect2).has_point(Vector2(w["pos"].x, w["pos"].z))
+	return cv["goes_by"]
 
 
 ## whether cart `k` drives into `box` on its next stretch of road
@@ -8985,17 +9170,102 @@ func _soon_in(k: int, box: Rect2) -> bool:
 	return false
 
 
-## whether cart `i`, about to set out, would come before or into another on its arc out to the road, as both drive now
-func _cart_comes(i: int) -> bool:
+## whether cart `i`, about to set out, would come before or into another on its arc out to the road, as both drive now. On that arc it
+## stands across both lanes if it has to stop, and nobody gets by: so nobody may be there, or come to stand there meanwhile, and where the arc
+## ends on a crossing it must have that one before it sets out
+func _cart_comes(at: Array, real: int, i: int) -> bool:
+	var ct: Dictionary = carts[i]
+	var out_m: float = float((ct["track"] as Dictionary).get("out_m", 0.0))
+	var mine: Array = []
+	var arc: int = 0                               # so many of its looks are on its arc, the first in its lane included
+	for n: int in range(1, 9):
+		mine.append(_cart_pose(ct, _drive_min + CART_LOOK_MIN * float(n)))
+		if CART_M_PER_MIN * CART_LOOK_MIN * float(n - 1) < out_m:
+			arc = n
+	for o: int in real:
+		if o != i and at[o][5]:
+			for n: int in arc:
+				if _comes_near(mine[n], at[o]):
+					return true
+	if arc > 0:
+		var onto: int = _crossing_on(mine[arc - 1][0], mine[arc - 1][1])
+		if onto >= 0 and (_crossing_taken(at, real, i, onto, mine[arc - 1][0], mine[arc - 1][1], -1) or _full_behind(at, real, i, onto, -1)):
+			return true
 	for k: int in carts.size():
-		if k == i or not _on_way(carts[k], _drive_min) or float(carts[k]["travel_start_min"]) >= _drive_min:
+		if k == i or not at[k][5]:
 			continue
 		var held: bool = float(carts[k].get("held_min", 0.0)) > 0.0
+		var its: Array = []
+		for m: int in range(0, 10):
+			its.append(_cart_pose(carts[k], _drive_min + CART_LOOK_MIN * float(m)))
 		for n: int in range(1, 9):
-			var mine: Array = _cart_pose(carts[i], _drive_min + CART_LOOK_MIN * float(n))
-			for late: float in ([-float(n), 0.0, 1.0] if held else [0.0, 1.0]):
-				var its: Array = _cart_pose(carts[k], _drive_min + CART_LOOK_MIN * (float(n) + late))
-				if absf(mine[0].x - its[0].x) + absf(mine[0].z - its[0].z) < 14.0 and _veh_gap(its[0], its[1], mine[0], mine[1]) < VEH_CLEAR_M + 0.3:
+			if held and _comes_near(mine[n - 1], its[0]):
+				return true
+			for m: int in range(1 if n <= arc else n, n + 2):
+				if _comes_near(mine[n - 1], its[m]):
+					return true
+	return false
+
+
+static func _comes_near(a: Array, b: Array) -> bool:
+	return absf(a[0].x - b[0].x) + absf(a[0].z - b[0].z) < 14.0 and _veh_gap(b[0], b[1], a[0], a[1]) < VEH_CLEAR_M + 0.3
+
+
+## which of its caravan's wagons `at[i]` is
+static func _wagon_of(at: Array, i: int, vi: int) -> int:
+	var k: int = 0
+	while i - k - 1 >= 0 and int(at[i - k - 1][3]) == vi:
+		k += 1
+	return k
+
+
+## where vehicle `v` on `track`, `d` metres along it, is off crossing `k` again: {"m": so far along, "pose"}; {} if its way ends there
+func _off_crossing(track: Dictionary, d: float, k: int) -> Dictionary:
+	var tot: float = float(track["cum"][-1])
+	var on := false
+	while d < tot:
+		d = minf(d + 1.5, tot)
+		var p: Array = SkywatchTracks.pose(track, d)
+		var aft: Vector2 = SkywatchTracks.fore(p[1]) * VEH_AFT_M
+		if _crossing_at(p[0]) == k or _crossing_at(p[0] - Vector3(aft.x, 0.0, aft.y)) == k:
+			on = true
+		elif on:
+			return {"m": d, "pose": p}
+	return {}
+
+
+## whether there is no room for vehicle `i` on its way behind crossing `k`: nobody drives on to a crossing who could not leave it, for those
+## who stand on one keep everybody off it, and among them may be the one they wait for. (Carts that stood there behind others who waited for it
+## themselves filled the roads of the town from midnight till five.) Room for those before it that go the same way is wanted too, and a caravan
+## wants it for all its wagons; behind a caravan one waits till its last wagon is off
+func _full_behind(at: Array, real: int, i: int, k: int, vi: int) -> bool:
+	var track: Dictionary
+	var d: float
+	var room: int = 1
+	if vi < 0:
+		track = carts[i]["track"]
+		d = _cart_m(carts[i], _drive_min)
+	else:
+		track = caravans[vi]["ways"][_wagon_of(at, i, vi)]["track"]
+		d = maxf(0.0, _caravan_m(caravans[vi], _drive_min))
+		room = 1 + ceili(Array(caravans[vi]["behind_m"]).max() / WAGON_GAP_M)
+	var off: Dictionary = _off_crossing(track, d, k)
+	if off.is_empty():
+		return false
+	if vi < 0:
+		for o: int in carts.size():
+			if o != i and at[o][5] and int(at[o][4]) == k:
+				var its: Dictionary = _off_crossing(carts[o]["track"], _cart_m(carts[o], _drive_min), k)
+				if not its.is_empty() and (its["pose"][0] as Vector3).distance_to(off["pose"][0]) < 5.0:
+					if float(carts[o]["path_total_m"]) - float(its["m"]) < TURNS_IN_M:
+						return true
+					room += 1
+	for n: int in room:
+		var there: Array = SkywatchTracks.pose(track, float(off["m"]) + float(n) * (8.4 if vi < 0 else WAGON_GAP_M))
+		for o: int in real:
+			if o != i and at[o][5] and (vi < 0 or int(at[o][3]) != vi) and _veh_gap(at[o][0], at[o][1], there[0], there[1]) < VEH_CLEAR_M:
+				# (one that drives will be gone by then; but not a caravan, nor one that is about to turn into its bay there, across the others' lane it may be)
+				if not at[o][2] or int(at[o][3]) >= 0 or float(carts[o]["path_total_m"]) - _cart_m(carts[o], _drive_min) < TURNS_IN_M:
 					return true
 	return false
 
@@ -9010,32 +9280,72 @@ func _caravan_comes(p: Vector3) -> bool:
 	return false
 
 
+## what a cart that has begun to come out of its bay, or to turn into one, has still to drive of that arc: [pos, yaw] every so far
+func _arc_of(ct: Dictionary) -> Array:
+	var track: Dictionary = ct["track"]
+	var total: float = ct["path_total_m"]
+	var m: float = _cart_m(ct, _drive_min)
+	var till: float = float(track.get("out_m", 0.0))
+	if m >= till:
+		till = total if m > total - float(track.get("in_m", 0.0)) else m
+	return range(ceili((till - m) / 1.2)).map(func(n: int) -> Array: return SkywatchTracks.pose(track, minf(till, m + 1.2 * float(n + 1))))
+
+
+## whether vehicle `i` of `at`, gone on to `p`, comes on to the arc another cart is driving out of its bay or into one: that one has it to itself
+## till it is by. (Else the second stopped beside the first, and right before its nose: neither could go on.) Of two on their arcs the earlier in
+## the list goes first; and who is in such a place already drives on out of it
+func _on_an_arc(at: Array, i: int, p: Vector3, yaw: float, vi: int) -> bool:
+	for o: int in _arcs:
+		if o == i or (vi < 0 and i < o and _arcs.has(i)) or absf(at[o][0].x - p.x) + absf(at[o][0].z - p.z) > 24.0:
+			continue
+		var comes: bool = false
+		for a: Array in _arcs[o]:
+			if _veh_gap(a[0], a[1], at[i][0], at[i][1]) < VEH_CLEAR_M:
+				comes = false
+				break
+			comes = comes or _veh_gap(a[0], a[1], p, yaw) < VEH_CLEAR_M
+		if comes:
+			return true
+	return false
+
+
 ## whether vehicle `i` of `at`, gone on to `p`, would be too near another than it is now (it may always draw away from one). One
 ## that has waited long enough squeezes by what stands (much longer, by one that only waits too), not by what drives. From `real` on, `at` has the road a caravan is about
 ## to take: a cart stops short of it, if it is not in it already, and so does of two caravans the later in the list
 func _in_the_way(at: Array, real: int, i: int, p: Vector3, yaw: float, vi: int, held: float) -> bool:
+	_by = {}
 	var setting_off: bool = vi < 0 and float(carts[i]["travel_start_min"]) >= _drive_min - DRIVE_STEP_MIN * 0.5      # (it looks first)
+	var follows: bool = vi >= 0 and _wagon_gap(caravans[vi], _wagon_of(at, i, vi)) > 0.0       # (behind another wagon of its caravan: the first asks for the crossings, for them all)
+	var comes_out: bool = vi >= 0 and caravans[vi].has("out_box") and _begun(caravans[vi]) and _caravan_m(caravans[vi], _drive_min) < float(caravans[vi]["behind_m"][0]) + OUT_M
 	if setting_off:
 		held *= 0.25                                   # (in its bay it is in nobody's way: it has time)
 	if held < DRIVE_HELD_MIN * 4.0:
-		if (setting_off and (_caravan_comes(p) or _cart_comes(i))) or _out_taken(at, i, p, yaw, vi, setting_off):
+		if (setting_off and (_caravan_comes(p) or _cart_comes(at, real, i))) or _out_taken(at, i, p, yaw, vi, setting_off):
 			return true
-		var onto: int = _crossing_on(p, yaw)
-		if onto >= 0 and int(at[i][4]) != onto and _crossing_taken(at, real, i, onto, p, yaw, vi):
+		var onto: int = _crossing_on(p, yaw) if vi >= 0 else _cart_on(carts[i], p, yaw, _drive_min + DRIVE_STEP_MIN)
+		if onto >= 0 and int(at[i][4]) != onto and not follows and (_crossing_taken(at, real, i, onto, p, yaw, vi) or _full_behind(at, real, i, onto, vi)):
 			return true
+		if not follows and _on_an_arc(at, i, p, yaw, vi):
+			return true
+	var was_by: Dictionary = (carts[i] if vi < 0 else caravans[vi]).get("by", {})
 	for o: int in at.size():
 		if o >= real and vi < 0 and int(at[i][4]) >= 0:
 			break                                      # (on a crossing already: the caravan waits for it to be off)
-		if o == i or (held >= DRIVE_HELD_MIN * (4.0 if at[o][5] else 1.0) and not at[o][2]) or (vi >= 0 and (at[o][3] == vi or (o >= real and int(at[o][3]) > vi))):
-			continue
+		if o == i or (vi >= 0 and (at[o][3] == vi or (o >= real and (int(at[o][3]) > vi or comes_out)))):
+			continue                                   # (while its wagons come out on to the road the others wait for them, _out_taken, and not they for these)
 		if o >= real and vi < 0 and not setting_off and cos(float(at[o][1]) - yaw) > 0.7:
 			continue                                   # (one that goes the caravan's way goes between its wagons)
-		var clear: float = VEH_CLEAR_M + (0.7 if o >= real else 7.0 if setting_off and int(at[o][3]) >= 0 and at[o][5] else 3.0 if setting_off and at[o][2] else 0.0)
+		var clear: float = VEH_CLEAR_M + (0.7 if o >= real else 7.0 if setting_off and int(at[o][3]) >= 0 and at[o][5] else 3.0 if setting_off and at[o][2] and at[o][5] else 0.0 if at[o][5] else -0.3)      # (closer by one in its bay)
 		var gap: float = _veh_gap(at[o][0], at[o][1], p, yaw)
 		if gap < clear:
 			var was: float = _veh_gap(at[o][0], at[o][1], at[i][0], at[i][1])
+			var id: int = o if int(at[o][3]) < 0 else carts.size() + int(at[o][3])      # (a cart, or a whole caravan)
 			if gap < was - 1e-4 and (o < real or was >= VEH_CLEAR_M):
-				return true
+				if at[o][2] or not (was_by.has(id) or held >= DRIVE_HELD_MIN * (4.0 if at[o][5] else 1.0)):
+					return true
+				_by[id] = true
+			elif was_by.has(id):
+				_by[id] = true                             # (beside it still)
 	return false
 
 

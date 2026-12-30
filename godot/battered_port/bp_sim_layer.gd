@@ -1610,8 +1610,9 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 		na = int(rows[-1][4])
 	elif c.get("mv_at") is Vector3:
 		# (KMover has not brought them to their spot yet: they set off from where they are seen, and by their spot. Only when that is near:
-		# the cove and the rim are a hoist apart)
-		var seen := Vector2((c["mv_at"] as Vector3).x, (c["mv_at"] as Vector3).z)
+		# the cove and the rim are a hoist apart. Seen by citizen_pos: in a long step of the clock the mover's own word is old, and they have
+		# come to their spot since)
+		var seen: Vector2 = citizen_pos(c)["pos"]
 		var short: float = seen.distance_to(c["spot"])
 		if short > 0.05 and short < 25.0:
 			for q: Vector2 in [seen, c["spot"]]:
@@ -4365,6 +4366,7 @@ func fight_abort() -> void:
 func bring_in(c: Dictionary) -> void:
 	_assign(c, str(c["home"]), "SHELTER", maxf(1.0, float(raid["t_clear"]) - clock_min))
 	_arrive_now(c)
+	KMover.warp(c, "brought in")            # (carried: he does not get up at the line and walk home)
 
 
 func clock_cap() -> float:

@@ -2,7 +2,9 @@ extends RefCounted
 ## The very line a cart or a wagon drives (sw_sim_layer.gd: _set_track): a place and a heading for every step of its way. It
 ## begins as the vehicle stands, keeps the right of the road, takes every corner in an arc a beast can walk, and ends in the
 ## bay. So nothing on wheels turns on the spot, or swings round at once as it sets off.
-##   track = {"at": PackedVector3Array, "yaw": PackedFloat32Array, "cum": PackedFloat32Array (metres of driving up to it)}
+##   track = {"at": PackedVector3Array, "yaw": PackedFloat32Array, "cum": PackedFloat32Array (metres of driving up to it),
+##            "out_m": so many metres till it is in its lane of the road, if it sets out from where it stood,
+##            "in_m": and so many at the end of it from its lane into the bay}
 ## A heading is an angle about y: 0 looks along +z, a quarter turn more along +x.
 
 const R := 2.1                  # metres: the arc a cart turns in, to and from where it stands,
@@ -183,6 +185,7 @@ static func join(begun: Dictionary, mid: Dictionary, to: Vector3, yaws: Array) -
 				i0 = i
 		if not out_way.is_empty():
 			_legs(t, out_way["legs"], at[i0].y)
+			t["out_m"] = t["cum"][-1]
 	# (two places on one short stretch: straight from the one to the other, if that is no longer)
 	if not begun.is_empty() and not yaws.is_empty():
 		for y: float in yaws:
@@ -195,13 +198,16 @@ static func join(begun: Dictionary, mid: Dictionary, to: Vector3, yaws: Array) -
 			t = start(begun["at"][0], begun["yaw"][0])
 			_legs(t, turn_in["legs"], to.y)
 			t["yaw_end"] = y_end
+			t["out_m"] = t["cum"][-1]
 			return t
 	if begun.is_empty():
 		t = start(at[i0], yaw[i0])
 	for i: int in range(i0 + 1, i1 + 1):
 		_add(t, at[i], yaw[i], cum[i] - cum[i - 1])
 	if not turn_in.is_empty():
+		var on_road: float = t["cum"][-1]
 		_legs(t, turn_in["legs"], to.y)
+		t["in_m"] = float(t["cum"][-1]) - on_road
 		t["yaw_end"] = y_end
 	return t
 

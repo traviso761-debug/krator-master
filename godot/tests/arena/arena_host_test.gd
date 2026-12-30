@@ -746,10 +746,16 @@ func _beast() -> void:
 		if foes.is_empty():
 			break
 		var foe: Node3D = foes[0]["node"]
+		# (what is looked at here comes after a bout it has won, and one that only runs at them and strikes is out cold of the pain after four
+		# blows: whoever it goes at is so near that himself that its first blow fells him)
+		(arena.combat.fighter(foe)["stats"] as KCombatStats).pain = KCombatStats.KO_PAIN - 5.0
 		face(foe.position)
-		var gap := (foe.position - tiger.position).length()
-		key(KEY_W, gap > 1.7)
-		if gap < 2.2 and Engine.get_process_frames() % 15 == 0:
+		# (between their bodies: it is kept out of his by the length of its own, and its head is before its paws)
+		var gap: float = (foe.position - tiger.position).length() - hand.girth(tiger, foe.position) - hand.girth(foe, tiger.position)
+		key(KEY_W, gap > 0.1)
+		# (told when it stands ready: a blow told while the last one still swings is thrown after it, and is not in its count)
+		var ready: bool = (arena.combat.fighter(tiger)["brain"] as KCombatBrain).state in [KCombatBrain.State.IDLE, KCombatBrain.State.APPROACH]
+		if gap < 0.6 and ready and Engine.get_process_frames() % 15 == 0:
 			click(MOUSE_BUTTON_LEFT)
 			told += 1
 		most = maxf(most, (foe.position - tiger.position).length())
@@ -772,7 +778,8 @@ func _beast() -> void:
 			out = maxf(out, tiger.position.x)
 		key(KEY_W, false)
 		key(KEY_SHIFT, false)
-		ok("beast: but does not run out by its gate ahead of the bars", out > 9.0 and out < Plan.PIT_R, "%.1f m from the middle" % out)
+		var front: float = out + arena.half_of(tiger)
+		ok("beast: but does not run out by its gate ahead of the bars", absf(front - Plan.PIT_R) < 0.1, "its head %.1f m from the middle, the bars %.1f" % [front, Plan.PIT_R])
 		while plan.phase == "after" and plan.t < arena.SALUTE_S + 0.1:
 			await process_frame
 		await frames(2)

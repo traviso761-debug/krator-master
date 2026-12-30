@@ -361,7 +361,18 @@ What the joined tree showed and no branch had written down. "`main` too" means t
 - **Caravans of three builders that stand only on the test bed** (`highlands_lowlands`, `arid_east`, `ring_sea_hyperjungle`) lay their ways in the
   station's own frame: set `own_frame = true` on their `KratorCaravanSpawner` when they go into the open world, or they walk round the world's
   origin, as those of the Twins, the Catch and the Bowl did (`tests/caravan_frame_test.gd`).
-- **The arena:** as the winners walk out somebody can stand up to 0.29 m in a beast that lies dead, for three seconds.
+- **The arena:** as the winners walk out somebody can stand up to 0.29 m in a beast that lies dead, for three seconds. Where three or more fell in
+  one heap, those who come for one may stand in another (in 5 of 24 such heaps that were tried); with five or six on the sand somebody on his way goes
+  up to 0.35 m into one of them; and whoever comes in by a gate walks over one who fell in its mouth (nobody did in 96 bouts). `godot/arena/README.md`,
+  "What still does not fit".
+- **Thirteen regional files (twelve of animals, one of traps) keep sizes written by hand.** Everywhere else an animal's size in a fight is its whole outline as its rig is
+  drawn (`d05619bda`; the rule stands at the top of `kcombat_bestiary.gd`, and `creature_fight_test` holds it). These give `KCombatBestiary._spec` a box
+  of their own: `ar_fauna`, `cb_fauna`, `db_fauna`, `gc_fauna`, `gs_fauna`, `nc_fauna`, `nc_flora_and_traps`, `nw_fauna`, `ns_fauna`, `ph_fauna`,
+  `rp_fauna`, `sc_fauna`, `tr_fauna`. No fight reads them yet; measure them on their rigs before one does.
+- **Two bands' camps owe something by their own plans.** The Fellgangs: the Hornbairns' Neck, the Crag Drove's Notch and the field of the seven legs
+  stand on made-up ground, although both gorges have been probed on the scale model, and the leader's shelter `fg-halt-chief` is drawn as a bender
+  (`kits/tungang/PLAN-FELLBANDS.md`). The sea-rovers of Tei Lete: a second skiff post, and the cove drawn with the kit's own pieces instead of massing
+  (`kits/islanders/PLAN-SEA-ROVERS.md`, "Owed").
 - **Rivers that do not widen on their way** (`main` too; `tests/water/river_widths_test.gd` names the first four): `xd.river.9` is 21.8 m wide
   at its source and 15.6 at its mouth, `gxw.river.-18.-5.5` 29.7 and 27.7; `gxw.river.-18.-6.8` and `-18.-4.0` gain less than half a metre.
 - **Ground above the water in four rivers' baked beds** (`main` too; `tests/xanadu_open_test.gd -- --drawn`): Khōpri-Tskhali at 24 of

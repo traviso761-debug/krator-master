@@ -1551,7 +1551,8 @@ and that work is laid on it.
   | here | 25/0 | 25/0 | 25/0 | 25/0 | 25/0 | 24/0/1 | 21/2/2 | 22/3 | 21/4 | 23/2 | 25/0 | 23/1/1 |
   | `main` | 25/0 | 25/0 | 25/0 | 25/0 | 25/0 | 24/0/1 | 22/1/2 | 21/4 | 19/6 | 23/2 | 25/0 | 23/1/1 |
 
-  Skywatch's second failure is C9 (one priest's one missed meal), which comes and goes on `main` too.
+  Skywatch's second failure is C9, one priest's fourth meal in two days: it begins at 00:08, past the audit's midnight, where `main`'s ended at 23:52. On `main`
+  he rises the last 6 m to his room through its floor; here he takes the stairs (208 m home from the forecourt instead of 183, `sw_ways.gd`). He misses none.
 
 ## 6. Keeping it from drifting again
 

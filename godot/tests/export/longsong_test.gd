@@ -318,10 +318,11 @@ func _initialize() -> void:
 			var sm := mat as ShaderMaterial
 			if KratorKmat.is_lib(sm.shader):
 				on_lib += 1
-				has_img = bool(sm.get_shader_parameter("has_albedo")) and sm.get_shader_parameter("albedo_tex") != null
+				has_img = sm.get_shader_parameter("has_albedo") == true and sm.get_shader_parameter("albedo_tex") != null
 			else:
 				on_bio += 1
-				has_img = bool(sm.get_shader_parameter("has_tex")) and sm.get_shader_parameter("albedo_tex") != null
+				# (a material nobody gave a picture has none of the two set: bool(null) is an error)
+				has_img = sm.get_shader_parameter("has_tex") == true and sm.get_shader_parameter("albedo_tex") != null
 		elif mat is StandardMaterial3D:
 			has_img = (mat as StandardMaterial3D).albedo_texture != null
 		if rec.get("map") != null:

@@ -890,16 +890,33 @@ func _store_between(a: String, b: String, g: String) -> String:
 	return ""
 
 
+## the places that use what a place holds: itself, and, of one of the sim's stores, whatever has its door within NEAR_STORE_M of the store's: it
+## draws on the store as on its own back room (the sim's _draw_good_from_place_or_warehouses)
+var _users_of: Dictionary = {}
+func _users(pid: String) -> Dictionary:
+	if not _users_of.has(pid):
+		var by: Dictionary = {pid: true}
+		var rule: Dictionary = (sim.get_script() as Script).get_script_constant_map()
+		if pid in (rule["HAUL_STORES"] as Array):
+			var door: Vector3 = (places[pid] as Dictionary)["door"]
+			for q: String in places:
+				if ((places[q] as Dictionary)["door"] as Vector3).distance_to(door) <= float(rule["NEAR_STORE_M"]):
+					by[q] = true
+		_users_of[pid] = by
+	return _users_of[pid]
+
+
 ## a loss to nobody is a use: someone eating, buying or working there, or a works whose recipe takes the good
 func _consumer_near(key: String, t: float) -> bool:
 	if not key.begins_with("p:"):
 		return true
 	var pid: String = key.split(":")[1]
+	var users: Dictionary = _users(pid)
 	for ci: int in range(cits.size()):
 		var c: Dictionary = cits[ci]
-		if str(c["place_id"]) == pid and t >= float(c["travel_end_min"]) and str(c["act"]) in ["EAT", "WORK", "BUY", "DRINK"]:
+		if users.has(str(c["place_id"])) and t >= float(c["travel_end_min"]) and str(c["act"]) in ["EAT", "WORK", "BUY", "DRINK"]:
 			return true
-		if str(last_place[ci]) == pid and str(last_act[ci]) in ["EAT", "WORK", "BUY", "DRINK"]:
+		if users.has(str(last_place[ci])) and str(last_act[ci]) in ["EAT", "WORK", "BUY", "DRINK"]:
 			return true
 	# a caravan's people buy at the shops and taverns (an export sale): one of them at the place is a buyer there
 	for v_v: Variant in (sim.get("visitors") as Array):
@@ -1250,6 +1267,31 @@ func _negatives() -> void:
 	_observe_items(t)
 	_neg("a unit of salt from no holder and no recipe is conjured", not conjured.is_empty())
 	sb["salt"] = float(sb["salt"]) - 1.0
+
+	# I3: what leaves a store with nobody in it: used by who eats at the stall beside its door, whose back room it is, and by nobody once the eater
+	# is at a table across the town
+	var was: Array = [cits, last_place, last_act, caravans, sim.get("visitors"), c0["place_id"], c0["act"], c0["travel_end_min"]]
+	var beside: Array = _users("sw_customs_warehouse").keys()
+	beside.erase("sw_customs_warehouse")
+	cits = [c0]
+	last_place = [""]
+	last_act = [""]
+	caravans = []
+	sim.set("visitors", [])
+	c0["act"] = "EAT"
+	c0["travel_end_min"] = t - 5.0
+	c0["place_id"] = "sw_stall_23"
+	_neg("rice out of the customs warehouse is used by who eats at the stall beside it (%s)" % ", ".join(beside), _consumer_near("p:sw_customs_warehouse:stock", t))
+	c0["place_id"] = "sw_haveli_west"
+	_neg("rice out of the customs warehouse with nobody there or beside it is a remote use", not _consumer_near("p:sw_customs_warehouse:stock", t))
+	cits = was[0]
+	last_place = was[1]
+	last_act = was[2]
+	caravans = was[3]
+	sim.set("visitors", was[4])
+	c0["place_id"] = was[5]
+	c0["act"] = was[6]
+	c0["travel_end_min"] = was[7]
 
 	# I4: five units past a store's room
 	var room: float = float(sim.call("get_place_remaining_units_for_good", far_a, "salt", "stock"))
