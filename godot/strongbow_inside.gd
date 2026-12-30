@@ -29,6 +29,10 @@ var _near_t := 0.0
 var _bounce: RefCounted = null         # bn_bounce.gd 6-GI cap
 var _hand_lamp: OmniLight3D = null     # player's carried oil lantern / cold moonglass lamp in dark delves
 var _batch_hand_lamp := false          # set per-shot in views.json for dark Burned Run / Crushed End delve views
+var _cut_amb := 0.0                    # optional architectural cut ambient fill (only active for --shot-batch "cut" jobs)
+var _cut_dir := 0.0                    # optional architectural cut key-light fill (only active for "cut" jobs)
+var _cut_show: Array = []              # optional explicit zone list shown during architectural cut shots
+var _cut_light: DirectionalLight3D = null
 
 
 func _init() -> void:
@@ -103,6 +107,14 @@ func _setup_hand_lamp() -> void:
 	_hand_lamp.light_energy = 0.0
 	_hand_lamp.visible = false
 	add_child(_hand_lamp)
+	_cut_light = DirectionalLight3D.new()
+	_cut_light.name = "CutPlanFillLight"
+	_cut_light.light_color = Color(1.0, 0.96, 0.90)
+	_cut_light.light_energy = 0.0
+	_cut_light.shadow_enabled = false
+	_cut_light.rotation_degrees = Vector3(-66.0, 28.0, 0.0)
+	_cut_light.visible = false
+	add_child(_cut_light)
 
 
 ## Optional `--with-shell` backdrop: loads Strongbow's measured design export behind the interior.
@@ -189,9 +201,19 @@ func _enter(id: String, now := false) -> void:
 func _show_neighbours(_y: float) -> void:
 	if active == "" or not zones.has(active):
 		return
+	if not _cut.is_empty() and not _cut_show.is_empty():
+		for o: String in zones:
+			var zn: Node3D = zones[o]
+			var on := o in _cut_show
+			if zn.visible != on:
+				zn.visible = on
+				if on:
+					_sort = SORT_AFTER
+					_lit_t = 0.0
+		return
 	var own: Node3D = zones[active]
 	var sees: Array = (own.get("spec") as Dictionary).get("sees", [])
-	var eye := cam.global_position
+	var eye: Vector3 = _cut["at"] if not _cut.is_empty() else cam.global_position
 	for o: String in zones:
 		var zn: Node3D = zones[o]
 		var on := o == active
@@ -286,6 +308,15 @@ func _process(dt: float) -> void:
 		_near_t = 0.2
 		_show_neighbours(cam.global_position.y)
 	super._process(dt)
+	if not _cut.is_empty() and _cut_amb > 0.0 and sky != null and sky.env != null:
+		sky.env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		sky.env.ambient_light_color = Color(0.88, 0.85, 0.80)
+		sky.env.ambient_light_energy = _cut_amb
+		if _cut_light != null:
+			_cut_light.visible = _cut_dir > 0.001
+			_cut_light.light_energy = _cut_dir
+	elif _cut_light != null and _cut_light.visible:
+		_cut_light.visible = false
 	# bn_bounce.gd 6-GI VRAM cap active from day 1!
 	if active != "" and KFxSwitch.on("bn_boxes"):
 		if _bounce == null:
@@ -296,6 +327,9 @@ func _process(dt: float) -> void:
 
 func _tick_hand_lamp() -> void:
 	if _hand_lamp == null or cam == null:
+		return
+	if not _cut.is_empty():
+		_hand_lamp.visible = false
 		return
 	var in_dark := ((active == "burned" or active == "terminus") and _batch_jobs.is_empty()) or _batch_hand_lamp
 	_hand_lamp.visible = in_dark
@@ -344,6 +378,9 @@ func _on_batch_hook(j: Dictionary) -> void:
 			j["at"] = [aw.x, aw.y, aw.z]
 		j["_world_xf"] = true
 	_batch_hand_lamp = bool(j.get("hand_lamp", false))
+	_cut_amb = float(j.get("cut_amb", 0.0)) if j.has("cut") else 0.0
+	_cut_dir = float(j.get("cut_dir", 0.0)) if j.has("cut") else 0.0
+	_cut_show = Array(j.get("show", [])) if j.has("cut") else []
 	if j.has("hour"):
 		sim_hour = float(j["hour"])
 		_cli_hour = -1.0
