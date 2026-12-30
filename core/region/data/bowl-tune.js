@@ -97,12 +97,12 @@ T.places=[
   well:[2200000,25],make:{frankincense:70000,resin:55000,dates:900000,figs:400000,fish:300000,shrimp:140000,cloth:70000,tools:90000},season:{dates:'monsoon'},
   serai:[200000,30000],repairs:true,
   ring:{people:9000,scale:200,make:{grain:5400000,dates:1600000,figs:700000,hides:160000,meat:942000,dairy:1192000,wool:90000,timber:90000},season:{dates:'monsoon'}}},
- {id:'s0zgu7u6yb',name:'Solta, the Train of Jabal\'s Bowl salt works by the great salt lake',faction:'train',px:1169,py:1150,people:400,kind:'works',
+ {id:'s0zgu7u6yb',name:'Solta, the Train of Jabal\'s Bowl salt works on the dry north lake shore (230 m from brine)',faction:'train',px:1168,py:1124,distToBrineM:230,rainMm:327,shore:'north',people:400,kind:'works',
   well:[60000,20],pans:{salt:900000,gypsum:400000}},
  {id:'skz25tuq0w',name:'Eidolon: Iziz\'s garrison and caravan town round the refurbished Arckibuz on the north road (settlements/eidolon/PLAN.md; Arcbeam moved to the arachnoid canyons, 2026-11-25)',faction:'iziz',px:1016,py:1058,people:10000,kind:'city',
   well:[1500000,30],make:{alloy:30000,cells:1200,tools:260000,brick:400000,cloth:50000},salvageYears:80,repairs:true,serai:[250000,40000],
   ring:{people:6000,scale:200,make:{grain:3600000,hides:140000,meat:628000,dairy:794000,wool:60000,timber:120000}}},
- {id:'scyeauyek7',name:'Parabola, the Bowl arcology and the north road\'s mustering ground',faction:'iziz',px:970,py:1186,people:450,kind:'ruin',
+ {id:'scyeauyek7',name:'Ruinsgate (Parabola, the severed Bowl arcology and the north road\'s mustering ground)',alias:'Ruinsgate',faction:'iziz',px:970,py:1186,people:450,kind:'ruin',
   well:[200000,25],make:{alloy:9000,cells:400},salvageYears:60,repairs:true},
  /* ESPER MOVED DOWN TO ITS RIVER (the owner, 2026-11-29: "we can move esper by its river"; scale model edit 41). It
     stood at px 1042,1083, 895 m, 231 m above the Bruk cedra; now 1037,1085, 763 m, 15 m above the bed and 2 km from it
@@ -115,6 +115,10 @@ T.places=[
     for the trains that halt; repairs (the farriers and saddlers a caravan stop keeps). Its raiders are T.raiders. */
  {id:'sq11desertw7',name:'Esper, the walled town and caravan stop on the Bruk cedra',faction:'iziz',px:1037,py:1085,people:800,kind:'town',
   well:[90000,20],fodder:4000,make:{dates:80000,hides:9000,timber:20000,grain:150000},serai:[60000,8000],repairs:true}];
+/* Opt-in GX placed estates (enabled via `o.gxPlaced: true` in `BOWL_TUNE.valley` / `BOWL_TUNE.join`, keeping default 13-settlement count intact for `test-bowl.js` & `test-bowl-join.js`) */
+T.gxPlaced=[
+ {id:'mn.estates',name:'Resinmonger Estates (the Resinmongers\' frankincense & myrrh plantations SE of Mantis)',faction:'mantishouses',parent:'slw9dufqfs',px:1114,py:1165,people:380,kind:'village',
+  well:[85000,20],fodder:3200,make:{frankincense:28000,resin:34000,dates:95000,grain:62000}}];
 /* THE BANI QAHT, Esper's raiders (settlements/esper/PLAN.md sections 1 and 6): a broken Dasri band taken in by BF-05
    the Salt-Thirsters as a sub-camp (core/simulation 77-sim-6-outlaws.js: the template's wants, toll and maul shares are
    read from there, not copied). Their camp is in the broken hills 12 km north-east of the town, out of sight of the
@@ -223,7 +227,8 @@ T.valley=function(o){o=o||{};const K=o.scale==null?25:o.scale,yr=365,days=o.days
   if(!H||!(ring?H.rings:H.places).includes(id)||!H.outdoor.includes(g))return{comp:1};
   let on=0,hot=0;for(let d=0;d<yr;d++){if(season&&!inWin(season,d))continue;on++;if(inWin('deadheat',d))hot++;}
   return{comp:on/(on-(1-H.k)*hot),seasonRate:{deadheat:H.k}};};
- const S=T.places.map(P=>{const p=T.px(P.px,P.py),diet=T.diet[P.kind],n=P.people,works=[];
+ const activePlaces=o.gxPlaced?T.places.concat(T.gxPlaced):T.places;
+ const S=activePlaces.map(P=>{const p=T.px(P.px,P.py),diet=T.diet[P.kind],n=P.people,works=[];
   works.push({id:P.id+'.market',kind:'market',name:'the market and its pens',crew:Math.min(200,Math.round(n*.1)),out:[],rate:0});
   if(P.well){const[lDay,store]=P.well,crew=Math.max(2,Math.round(n*.04));
    works.push({id:P.id+'.well',kind:'well',name:'the wells and the cisterns',crew,out:['water'],rate:rate(lDay*yr,crew),cap:lDay*store,
@@ -266,7 +271,8 @@ T.valley=function(o){o=o||{};const K=o.scale==null?25:o.scale,yr=365,days=o.days
  const byId={};S.forEach(s=>{byId[s.id]=s;});
  const legKm=(a,b)=>{const A=byId[a],B=byId[b];return Math.hypot(A.x-B.x,A.z-B.z)/1000*T.winding;};
  const mins=km=>Math.max(240,Math.round(km/T.speed*1440));
- const TR=T.trade.map(R=>({id:R.id,from:R.a,to:R.b,minutes:mins(legKm(R.a,R.b)),cap:R.cap,carriers:R.carriers,
+ const activeTrade=o.gxPlaced?T.trade.concat([{id:'lane.mn.estates',a:'mn.estates',b:'slw9dufqfs',cap:40000,carriers:2,want:30,out:['frankincense','resin','dates'],back:['salt','tools','cloth','tea']}]):T.trade;
+ const TR=activeTrade.map(R=>({id:R.id,from:R.a,to:R.b,minutes:mins(legKm(R.a,R.b)),cap:R.cap,carriers:R.carriers,
   want:R.want,keep:20,goods:{[R.a]:R.out.filter(g=>T.goods[g]),[R.b]:R.back.filter(g=>T.goods[g])},
   stagger:Math.round(mins(legKm(R.a,R.b))*2/R.carriers)}));
 /* THE BANDS AS SETTLEMENTS (Pinnacle Rock's pattern): each is a settlement so core/camp's hand-over has somewhere to
@@ -304,7 +310,7 @@ T.valley=function(o){o=o||{};const K=o.scale==null?25:o.scale,yr=365,days=o.days
    warehouse (the pool's `start`) comes with it, since that stock is the Dasri caravan masters' and they keep it at
    Jabal. The home legs are re-measured from Jabal's real position rather than the pool's declared 0 km. */
 T.join=function(CV,o){o=o||{};
- const B=T.valley({scale:CV.scale==null?25:Math.min(25,CV.scale),days:o.days});
+ const B=T.valley({scale:CV.scale==null?25:Math.min(25,CV.scale),days:o.days,gxPlaced:!!o.gxPlaced});
  const JABAL='sa5o6dvjdv',POOL='gate.dasri';
  const V=Object.assign({},CV);
  V.goods=Object.assign({},CV.goods,T.goods);

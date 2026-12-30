@@ -23,7 +23,7 @@ var SOUTH_JOIN = (function () {
 
     const V1 = EAST_RIFT.valley(Px, Pl, { scale: (o.scale == null ? 200 : o.scale), lsScale: (o.lsScale == null ? 50 : o.lsScale) });
     const V2 = CATCH_TUNE.join(V1, {});
-    const V3 = BOWL_TUNE.join(V2, {});
+    const V3 = BOWL_TUNE.join(V2, { gxPlaced: !!o.gxPlaced });
     const V4 = STALKER_TUNE.join(V3, {});
     const V5 = WR_TUNE.join(V4, {
       slice: o.wrSlice || 'full',

@@ -185,3 +185,40 @@ Trickster's House: 1,938 km, highest 7,728 m (`openworld/gods-road.json`, `.jpg`
 Settled (2026-10-23): every arcology and every ruin is a node, with the cities on Ancient ground; one broad way with a
 guideway down its middle; the Inner Wall route runs west to the Valley of the Ancients; Xanadu's short line ends at
 Strongbow; the Rift line runs mostly underground; Pluton is the key to the Ancients' own tunnels up the Godthrone.
+
+---
+
+## 8. Canonical Rift / Catch Ex-Ancient Rules & 7-Region Modern Highway Hierarchy (settled 2026-12-29)
+
+### 8.1 Ex-Ancient Surface Highways vs. Underground `Line` in the Rift / Catch Sphere
+
+Across the entire Rift and Catch sphere (`Greater Xanadu`, `West Rift`, `Rift Rim`, `Catch`, `Twins`, `Bowl` rim, and `Stalker Range`), **only three surface Ex-Ancient highway alignments exist** (`mode: "ex_ancient_surface"`):
+
+1. **`Strongbow <-> Theodiga` (`anc.surface.strongbow_theodiga`)**:
+   - Partially maintained engineered Ancient surface alignment (`condition: "partly_maintained"`, `~4 %` ruling grade, `30 m` Ancient roadbed with `~8.5 m` active carriageway, rock cuttings, and surviving viaduct abutments) linking **Strongbow** (`sfgtxw10kr`, `5.1 px 1001, 1596`) and **Theodiga** (`s4zvgepuru`, `5.1 px 908, 1535`).
+2. **`East Rift Scarp -> the Pile (Loj Nahn)` (`anc.surface.theodiga_pile`)**:
+   - Very ruined ex-Ancient surface highway spur (`condition: "very_ruined"` — broken slabs, flash-scoured piers, and landslide-buried cuttings; `usable_width_m: 0.0`, impassable to wheeled traffic) descending from the Theodiga / eastern Rift scarp down to **the Pile** (`slonhq0jgv` / `Cube` / `Loj Nahn`, `5.1 px 720, 1567`).
+3. **`Shelf -> Chimes` and `Shelf -> Hub 02` (`anc.surface.shelf_chimes`, `anc.surface.shelf_hub02`)**:
+   - Ex-Ancient surface / scarp alignments descending from **Shelf** (`sw96wqyc7j` / `dalab.shelf`, `5.1 px 461, 1161`) south to **Chimes** (`s4fnuph33n`, `5.1 px 468, 1392`, `condition: "worn_scarp_cut"`) and west along the outer scarp to destroyed **Hub 02** (`s5je984z4w`, `5.1 px 112, 1083`, `condition: "ruined_scarp_way"`).
+
+**All other Ancient transit in the Rift / Catch sphere is strictly UNDERGROUND through `the Line` (`mode: "underground_line"`):**
+- `Shelf -> Loj Twenny -> Ledge` (`anc.line.shelf_twenny_ledge`, active Tungang rail bore under up to `6.87 km` cover),
+- `Ledge -> Chimes` (`anc.line.ledge_chimes`), `Chimes -> Cthonos` (`anc.line.chimes_cthonos`), `Cthonos -> The Tubes` (`anc.line.cthonos_tubes`), `The Tubes -> the Pile` (`anc.line.tubes_pile`), `the Pile -> Pluton` (`anc.line.pile_pluton`), and `Shelf -> Pluton` (`anc.line.shelf_pluton`),
+- `Theodiga <-> Stair` (`anc.line.theodiga_stair_bore`, dead bore salvaged under the Rare Devisers' royal licence),
+- `Strongbow Station 11 <-> Catch` (`anc.line.strongbow_terminus_bore`, collapsed terminus bore beneath Strongbow's serai),
+- `Ruinsgate (Parabola) -> Bab al-Hawa 40 m Vent Shaft -> Stair` (`anc.line.ruinsgate_babalhawa_stair`),
+- `Stair -> Hub 01` (`anc.line.stair_hub01`, sealed sub-range bore) and `Hub 02` subterranean Line extension (`anc.line.hub02_tunnel_net`).
+
+No other surface Ancient highways exist anywhere on the Rift or Catch floor or rim; `MACRO_EAST_TUNE.validateAncientTransit` enforces this invariant with paired positive and negative tests in `core/region/tests/test-macro-east-tune-and-highways.js`.
+
+### 8.2 Monotonic 3-Tier Modern Highway & Caravan Hierarchy (7 Eastern & Southern Regions)
+
+Modern roads across **Greater Xanadu**, **SE Basins** (`Darling` / `kf-darling`), **SE Desert**, **East Badlands**, **East Abyss**, **Eastern Highlands**, and **The Tiers** (`core/region/data/macro-east-join.js`, exported to `openworld/macro-highways.json` and `godot/data/sim/macro_east_trade_and_highways.json`) follow a strict monotonic decrease in width and surface quality by settlement tier:
+
+| Tier | Class | Width (`width_m`) | Quality Rank | Surface & Engineering | Settlements Linked |
+|---|---|---|---|---|---|
+| **Tier 1** | `major_trunk_highway` | **`7.5 – 9.0 m`** | `3` | Paved / metalled crown, engineered bridges, regular caravanserais | Regional capitals, major cities (`>= 5,000`), and strategic arcology / port / cataract-hoist hubs (`Erehwon`, `Qiblai`, `Gihon`, `Phēr`, `Theodiga`, `Strongbow`, `Lāitwāl`, `Jabal`, `Mantis`, `Eidolon`, `Yuni`, `Locus`, `Lower/Upper Verge`, `Sfenops`, `Liikofi`, `Tafidda`, `Guari`, `Coyote Canyon`, Dalab-Ledge rim hubs) |
+| **Tier 2** | `provincial_market_road` | **`4.5 – 6.0 m`** | `2` | Graded gravel bed, stone kerbs & culverts, market wayhouses | Market towns, monasteries, frontier forts, and major mine/salt works (`1,000 – 5,000`, incl. `Darling`, `Ostrukh-on-Water`, `Spindle Fan`, `The Sill`, `Kirstabal`, `Thalaba`, `Longsong`, `Ōpal-Phōrd`, `Mount Esper`, `Ranger HQ`, `Umapampa`, `Kallpamarca`, `Qoripata`, `Chakipunku`, `Tiguantin Viejo`, `Airuna`, `Middle Tabisti`, `Mungo`, `Furrow`, `Slice`, `Bissa`, `Rifar al-Dhahab`, `W8`, `W4`, `Lake of the Tiers`, `The Gate`) |
+| **Tier 3** | `local_spur_caravan_track` | **`2.5 – 3.5 m`** | `1` | Packed earth / wadi bed, stone cairns, oasis & nomad halts | Hamlets, minor villages (`< 1,000`), wayhouses, salvage/quarry camps, and nomad pastoralist camps (`Solta` north-shore salt track, `Resinmonger Estates`, `Ruinsgate`, `Wadi Winda`, `Upsprings`, `Pit-Head 04`, `The Leaner`, `Howl`, Reed-Lake villages, Hill Talei villages, ring hamlets) |
+
+**Strict Exclusions:** `0` commercial roads touch any autarkic Lizardman Coil settlement (`Basilisk`, `Tuatara`, `Komodo`, `Iguana`, `Gila`, `Skink`, `The Tubes`, warrens, reliquaries) or hidden `Hub 01` (`sodpa02bfv`).
