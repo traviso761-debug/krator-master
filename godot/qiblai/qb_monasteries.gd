@@ -157,11 +157,20 @@ static func _build_walkable_hall(k: Kit, cx: float, y0: float, cz: float, w: flo
 			Parts.rect2(-hw - 0.2, hd + wt - 0.1, hw + 0.2, hd + wt + 0.4), h + 1.45, {"top": true})
 		for wx_g: float in [-hw * 0.65, -hw * 0.38, hw * 0.38, hw * 0.65]:
 			Parts.tibetan_window(k, Vector3(wx_g, 5.15, hd + wt + 0.02), 0.0, 1.25, 1.85, "qb.timber.r", "qb.win")
-		# Real recessed carved cedar upper balcony doorway centered onto Green's upper tea veranda (`22`!)
-		k.bx("qb.timber.r", -1.45, 4.56, hd + wt - 0.04, 1.45, 7.12, hd + wt + 0.22, 0.01)
-		k.bx("qb.timber", -1.18, 4.58, hd + wt + 0.02, 1.18, 6.86, hd + wt + 0.14, 0.01)
-		k.bx("qb.gilt.m", -1.52, 7.06, hd + wt - 0.02, 1.52, 7.22, hd + wt + 0.28, 0.01)
-		Parts.framed_jali(k, Vector3(0.0, 4.72, hd + wt + 0.16), 0.0, 2.05, 1.95, "qb.jali.wood", "qb.timber.r", 0.06)
+		# Deeply recessed carved cedar double-door balcony portal with dark interior reveal, paneled leaves & brass ring pulls (`22`!)
+		k.bx("qb.ashlar", -1.58, 4.54, hd + wt - 0.02, 1.58, 4.72, hd + wt + 0.34, 0.01)
+		k.bx("qb.timber.r", -1.52, 4.70, hd + wt - 0.04, -1.24, 7.16, hd + wt + 0.30, 0.01)
+		k.bx("qb.timber.r", 1.24, 4.70, hd + wt - 0.04, 1.52, 7.16, hd + wt + 0.30, 0.01)
+		k.bx("qb.timber.r", -1.62, 7.06, hd + wt - 0.04, 1.62, 7.36, hd + wt + 0.36, 0.01)
+		k.bx("qb.gilt.m", -1.68, 7.34, hd + wt - 0.02, 1.68, 7.46, hd + wt + 0.38, 0.01)
+		k.bx("qb.lacq.k", -1.24, 4.72, hd + wt - 0.04, 1.24, 7.06, hd + wt + 0.05, 0.0)
+		for dsx: float in [-1.0, 1.0]:
+			var dx0 := -1.22 if dsx < 0.0 else 0.04
+			var dx1 := -0.04 if dsx < 0.0 else 1.22
+			k.bx("qb.timber", dx0, 4.72, hd + wt + 0.04, dx1, 6.46, hd + wt + 0.14, 0.01)
+			k.bx("qb.timber.r", dx0 + 0.14, 4.92, hd + wt + 0.12, dx1 - 0.14, 6.26, hd + wt + 0.17, 0.01)
+			k.ball("qb.gilt", Vector3(dsx * 0.22, 5.56, hd + wt + 0.20), 0.065, 8)
+		Parts.framed_jali(k, Vector3(0.0, 6.48, hd + wt + 0.14), 0.0, 2.40, 0.56, "qb.jali.wood", "qb.timber.r", 0.08)
 		Parts.hanging_lantern(k, Vector3(0.0, 4.26, hd + wt + 1.5), 0.65, 0.95, "qb.lamp")
 	elif roof_style == "star_dome":
 		# BLUE AZURE DREAM: Bowed Semi-Octagonal Limestone & Lapis Observatory Facade with Tall Narrow Lancet Windows!
@@ -939,23 +948,29 @@ static func _build_diagonal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 	Parts.add_light(nd, lights_out, Vector3(0.0, py + 5.8, -15.5), warm, 2.2, 5.0, 24.0, false, 1.48)
 	Parts.add_light(nd, lights_out, Vector3(0.0, py + 3.4, -7.2), Color(1.0, 0.78, 0.40), 1.4, 3.8, 16.0, false, 1.50)
 	if sp == 7:
-		# Enable crisp lacy jali-screen shadows on ALL 3 West Wing Patient Ward ceiling pendants (`21`) + subtle reflecting pool night shimmer (`30`)!
-		Parts.add_light(nd, lights_out, Vector3(-21.8, py + 4.2, -8.5), Color(1.0, 0.84, 0.54), 2.2, 4.4, 16.0, true, 1.50, 0.14)
-		Parts.add_light(nd, lights_out, Vector3(-21.8, py + 4.2, 1.5), Color(1.0, 0.84, 0.54), 2.2, 4.4, 16.0, true, 1.50, 0.14)
-		Parts.add_light(nd, lights_out, Vector3(-21.8, py + 4.2, 11.2), Color(1.0, 0.84, 0.54), 2.2, 4.4, 16.0, true, 1.50, 0.14)
+		# Place ALL 3 shadow-casting West Wing Patient Ward lights cleanly BELOW the hanging bronze lantern finials (`y = py + 3.55`, hood bottom is `py + 4.11`!) -> ZERO dark oval ceiling beam smudge + crisp lacy jali shadows (`21`)!
+		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 3.55, -8.5), Color(1.0, 0.85, 0.56), 2.4, 4.6, 16.5, true, 1.48, 0.12)
+		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 3.55, 1.5), Color(1.0, 0.85, 0.56), 2.4, 4.6, 16.5, true, 1.48, 0.12)
+		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 3.55, 11.2), Color(1.0, 0.85, 0.56), 2.4, 4.6, 16.5, true, 1.48, 0.12)
+		# Gentle shadowless upper timber-ceiling warm bounce so beams & coffered soffit glow naturally without shadows (`21`)
+		Parts.add_light(nd, lights_out, Vector3(-22.1, py + 5.15, 1.5), Color(1.0, 0.82, 0.52), 0.8, 1.6, 24.0, false, 1.60, 0.04)
 		for ez_l: float in [-4.5, 7.5]:
-			Parts.add_light(nd, lights_out, Vector3(21.8, py + 4.2, ez_l), Color(1.0, 0.84, 0.56), 2.0, 4.2, 17.0, false, 1.50, 0.12)
+			Parts.add_light(nd, lights_out, Vector3(21.8, py + 3.8, ez_l), Color(1.0, 0.84, 0.56), 2.0, 4.2, 17.0, false, 1.50, 0.12)
 		Parts.add_light(nd, lights_out, Vector3(0.0, py + 1.8, 8.0), Color(0.95, 0.84, 0.62), 0.0, 2.8, 14.0, false, 1.58, 0.10)
 	elif sp == 5:
-		# Soft baffled pool & observatory portal lights (ZERO blown-out white glare hotspot on teal doorway lintel in `24`!)
-		Parts.add_light(nd, lights_out, Vector3(0.0, py + 2.2, 7.6), Color(0.46, 0.72, 1.0), 0.0, 3.0, 18.0, false, 1.62, 0.06)
+		# Soft baffled pool + hero grazing accents on the foreground brass armillary sphere AND slotted brass observatory dome (`24`!)
+		Parts.add_light(nd, lights_out, Vector3(0.0, py + 2.2, 7.6), Color(0.46, 0.72, 1.0), 0.0, 2.8, 18.0, false, 1.62, 0.06)
 		Parts.add_light(nd, lights_out, Vector3(0.0, py + 2.9, -5.8), Color(1.0, 0.78, 0.42), 0.0, 2.8, 16.0, false, 1.62, 0.04)
-		Parts.add_light(nd, lights_out, Vector3(-(H - 3.75), wing_ry + 4.2, 1.5), Color(0.76, 0.86, 1.0), 0.0, 3.0, 18.0, false, 1.58, 0.08)
+		Parts.add_light(nd, lights_out, Vector3(-(H - 3.75) + 2.8, wing_ry + 4.4, 3.8), Color(0.95, 0.86, 0.66), 0.0, 3.8, 18.0, false, 1.54, 0.16)
+		Parts.add_light(nd, lights_out, Vector3(0.0, py + 14.8, -9.8), Color(0.84, 0.90, 1.0), 0.0, 4.6, 22.0, false, 1.52, 0.18)
 	elif sp == 1:
-		# Soft warm golden inner threshold light right inside Saffron's parabolic gate arch + warm exterior sconce halos on the front saffron walls (`19`!)
+		# Warm golden inner threshold + gentle upward grazing spots illuminating Saffron's iconic cobalt-banded parabolic arch crown & twin pylons (`19`!)
 		Parts.add_light(nd, lights_out, Vector3(0.0, py + 3.6, 19.5), Color(1.0, 0.72, 0.32), 0.0, 4.6, 22.0, false, 1.52, 0.08)
 		Parts.add_light(nd, lights_out, Vector3(0.0, py + 4.2, 10.0), Color(1.0, 0.74, 0.34), 0.0, 3.8, 22.0, false, 1.55, 0.08)
 		Parts.add_light(nd, lights_out, Vector3(-10.5, py + 4.5, 4.0), ord_col, 0.0, 3.4, 22.0, false, 1.55, 0.08)
+		for sx_up: float in [-4.8, 4.8]:
+			Parts.add_spot(nd, lights_out, Vector3(sx_up, py + 1.4, H + 5.6), Vector3(sx_up * 0.45, py + 8.6, H + 1.35),
+				Color(1.0, 0.80, 0.46), 0.0, 4.2, 18.0, 44.0, false)
 		for sx_sc: float in [-18.5, 18.5]:
 			Parts.add_light(nd, lights_out, Vector3(sx_sc, py + 3.5, H + 1.2), Color(1.0, 0.74, 0.34), 0.0, 2.2, 11.5, false, 1.68, 0.06)
 	else:
@@ -1413,7 +1428,7 @@ static func _build_cardinal_monastery(parent: Node3D, mats: QbMats, _body: Stati
 	var gv: Vector3 = QbMats.ORDERS[sp]["glow"]
 	var ord_col := Color(gv.x, gv.y, gv.z).lerp(Color(1.0, 0.80, 0.44), 0.52)
 	var warm := Color(1.0, 0.78, 0.42)
-	Parts.add_light(nd, lights_out, Vector3(0.0, 5.4, 0.0), warm, 0.0, 6.4, 26.0, false, 1.46)
+	Parts.add_light(nd, lights_out, Vector3(0.0, 4.35, 0.0), warm, 0.0, 5.8, 26.0, false, 1.48, 0.04)
 	Parts.add_light(nd, lights_out, Vector3(0.0, 9.6, -7.8), warm, 0.0, 4.4, 24.0, false, 1.52)
 	Parts.add_light(nd, lights_out, Vector3(0.0, 9.6, 7.8), warm, 0.0, 4.4, 24.0, false, 1.52)
 	Parts.add_light(nd, lights_out, Vector3(18.5, py + 4.4, 10.5), ord_col, 0.0, 4.2, 24.0, false, 1.52)

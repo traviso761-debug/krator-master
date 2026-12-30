@@ -251,8 +251,9 @@ static func _build_se_lotus(parent: Node3D, mats: QbMats, _body: StaticBody3D, o
 		k.quad("qb.water.flow", Vector3(xt, yt, wz - hw), Vector3(xt, yt, wz + hw), Vector3(xb, yb, wz + hw * 1.12), Vector3(xb, yb, wz - hw * 1.12), Vector3(-0.92, 0.38, 0.0))
 	for wf_low: float in [-0.95, 0.05, 0.95]:
 		k.quad("qb.water.flow", Vector3(13.15, 1.00, wf_low - 0.46), Vector3(13.15, 1.00, wf_low + 0.46), Vector3(12.62, 0.34, wf_low + 0.54), Vector3(12.62, 0.34, wf_low - 0.54), Vector3(-0.92, 0.38, 0.0))
-	k.band("qb.water.flow", Parts.reg_poly(16, 2.05, 0.0, Vector2(12.0, 0.0)), Parts.reg_poly(16, 0.40, 0.0, Vector2(12.0, 0.0)), 0.354, true)
-	for fpt: Vector3 in [Vector3(14.8, 1.55, -2.9), Vector3(14.8, 1.55, 2.9), Vector3(13.4, 1.12, -2.5), Vector3(13.5, 1.12, 2.5), Vector3(15.5, 2.45, -1.5), Vector3(15.5, 2.45, 1.5), Vector3(12.9, 0.92, -1.8)]:
+	k.band("qb.water.flow", Parts.reg_poly(16, 2.15, 0.0, Vector2(12.0, 0.0)), Parts.reg_poly(16, 0.40, 0.0, Vector2(12.0, 0.0)), 0.354, true)
+	k.band("qb.wet", Parts.reg_poly(16, 3.10, 0.0, Vector2(12.4, 0.0)), Parts.reg_poly(16, 2.05, 0.0, Vector2(12.4, 0.0)), 0.350, true)
+	for fpt: Vector3 in [Vector3(14.8, 1.55, -2.9), Vector3(14.8, 1.55, 2.9), Vector3(13.4, 1.12, -2.5), Vector3(13.5, 1.12, 2.5), Vector3(15.5, 2.45, -1.5), Vector3(15.5, 2.45, 1.5), Vector3(12.9, 0.92, -1.8), Vector3(12.8, 0.88, 1.9)]:
 		Parts.shrub_tuft(k, "lf.fern", fpt, 1.18, fpt.z * 1.4)
 	k.sol_box(12.6, 0.0, -5.2, 17.6, 2.2, 5.2)
 
@@ -410,16 +411,22 @@ static func _build_sw_circle(parent: Node3D, mats: QbMats, _body: StaticBody3D, 
 	var k := Kit.new()
 	_build_garden_wall(k, "tq", "vi", 4, 6, ["N", "E"])
 
-	# Cut-stone RADIAL-SEGMENTED concentric labyrinth paving (alternating warm travertine & ashlar rings with radial stone joints — ZERO veined bathroom marble!)
-	k.flat("qb.cut.stone", Parts.reg_poly(48, 21.8), 0.016, true)
-	for rad_r: Array in [[3.8, 7.2, "qb.plinth"], [7.9, 12.6, "qb.cut.stone"], [13.4, 18.1, "qb.plinth"], [18.9, 21.6, "qb.cut.stone"]]:
-		k.band(str(rad_r[2]), Parts.reg_poly(48, float(rad_r[1])), Parts.reg_poly(48, float(rad_r[0])), 0.020, true)
-	# Crisp radial stone spoke joint strips unifying the circular geometry visually!
-	for rj in range(16):
-		var ra := float(rj) * TAU / 16.0
-		k.push(k.at(Vector3.ZERO, ra))
-		k.quad("qb.ashlar", Vector3(-0.08, 0.022, 3.8), Vector3(0.08, 0.022, 3.8), Vector3(0.08, 0.022, 21.4), Vector3(-0.08, 0.022, 21.4), Vector3.UP)
-		k.pop()
+	# TRUE RADIALLY ORIENTED CONCENTRIC CUT-STONE WEDGE SLABS (`15`, `16` — eliminates Cartesian grid seams across circular labyrinth!)
+	k.flat("qb.ashlar", Parts.reg_poly(48, 21.8), 0.012, true)
+	for rad_r: Array in [[3.6, 7.2, 24], [7.9, 12.6, 36], [13.4, 18.1, 48], [18.9, 21.6, 56]]:
+		var r0_w: float = float(rad_r[0])
+		var r1_w: float = float(rad_r[1])
+		var n_w: int = int(rad_r[2])
+		var da_w := TAU / float(n_w)
+		for wi in range(n_w):
+			var a_mid := (float(wi) + 0.5) * da_w
+			var half_a := da_w * 0.486   # Hairline radial masonry joint gap revealing recessed ashlar mortar!
+			var w0 := tan(half_a) * r0_w
+			var w1 := tan(half_a) * r1_w
+			var slab_k := "qb.cut.stone" if wi % 2 == 0 else "qb.plinth"
+			k.push(k.at(Vector3.ZERO, a_mid))
+			k.quad(slab_k, Vector3(-w0, 0.020, r0_w), Vector3(w0, 0.020, r0_w), Vector3(w1, 0.020, r1_w), Vector3(-w1, 0.020, r1_w), Vector3.UP)
+			k.pop()
 	var ring_rs := [7.5, 13.0, 18.5]
 	var gap_angs := [0.0, PI * 0.85, PI * 1.55]
 	for ri in range(3):

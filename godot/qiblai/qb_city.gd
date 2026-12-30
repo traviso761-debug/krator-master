@@ -513,13 +513,18 @@ func build(host: Node3D) -> void:
 	var m_bronze := mats["bronze_trim"] as Material
 	var m_sand := mats["sandstone_ashlar"] as Material
 	var oy := float(host.call("height_at", -500.0, 0.0))
-	# Grounded oiled-earth industrial yard paving + stone compound walls + pitched refinery cooperage warehouses (kills stark beige unfinished pad in `01`/`31`!)
+	# Organic multi-pad earthwork aprons, compacted dirt haul tracks from West Gate & low timber-post perimeter fencing (kills monolithic stark brown rectangle in `01`/`31`!)
 	var m_soil := precinct.mats.mat("qb.soil") as Material
 	var m_roof_sl := precinct.mats.mat("qb.roof.slate") as Material
-	_add_pbr_box(oil_root, static_body, "OilYardEarth", Vector3(-506.0, oy - 0.15, 0.0), Vector3(168.0, 0.4, 226.0), m_soil)
-	_add_pbr_box(oil_root, static_body, "OilYardWall_N", Vector3(-510.0, oy + 1.1, -112.0), Vector3(156.0, 2.2, 1.2), m_sand)
-	_add_pbr_box(oil_root, static_body, "OilYardWall_S", Vector3(-510.0, oy + 1.1, 112.0), Vector3(156.0, 2.2, 1.2), m_sand)
-	_add_pbr_box(oil_root, static_body, "OilYardWall_W", Vector3(-588.0, oy + 1.1, 0.0), Vector3(1.2, 2.2, 224.0), m_sand)
+	_add_pbr_box(oil_root, static_body, "OilHaulRoadMain", Vector3(-470.0, oy - 0.14, 0.0), Vector3(196.0, 0.34, 14.0), m_soil)
+	_add_pbr_box(oil_root, static_body, "OilHaulRoadCross1", Vector3(-448.0, oy - 0.14, 0.0), Vector3(11.0, 0.34, 174.0), m_soil)
+	_add_pbr_box(oil_root, static_body, "OilHaulRoadCross2", Vector3(-522.0, oy - 0.14, 0.0), Vector3(11.0, 0.34, 168.0), m_soil)
+	for fz_o: float in [-106.0, 106.0]:
+		for fx_o: float in [-418.0, -458.0, -498.0, -538.0, -578.0]:
+			var fy_f := float(host.call("height_at", fx_o, fz_o))
+			_add_pbr_box(oil_root, static_body, "OilFencePost_%.0f_%.0f" % [fx_o, fz_o], Vector3(fx_o, fy_f + 1.0, fz_o), Vector3(0.45, 2.0, 0.45), m_beam)
+			if fx_o > -570.0:
+				_add_pbr_box(oil_root, static_body, "OilFenceRail_%.0f_%.0f" % [fx_o, fz_o], Vector3(fx_o - 20.0, fy_f + 1.35, fz_o), Vector3(40.0, 0.24, 0.22), m_beam)
 	for sh_spec: Array in [[-428.0, -24.0, 24.0, 13.0], [-428.0, 24.0, 24.0, 13.0], [-490.0, 48.0, 22.0, 12.0], [-544.0, -44.0, 22.0, 12.0], [-544.0, 36.0, 20.0, 11.0], [-490.0, -56.0, 20.0, 11.0]]:
 		var sx_o := float(sh_spec[0])
 		var sz_o := float(sh_spec[1])
@@ -683,19 +688,31 @@ func _build_lay_quarter_life_and_windows(town_root: Node3D, parent: Node3D, pr_m
 		for sq_u: float in [-164.0, -118.0, -64.0, 64.0, 118.0, 164.0]:
 			k.flat("qb.court.floor", Parts.rect2(sq_u - 12.0, 236.0, sq_u + 12.0, 266.0), 0.036, true)
 			k.flat("qb.court.floor", Parts.rect2(sq_u - 13.0, 288.0, sq_u + 13.0, 324.0), 0.036, true)
-			# Low ochre/banco courtyard bazaar shop row with dark timber shade awnings & rooftop parapets filling sterile wide dirt gaps (`32`!)
+			# Articulated ochre/wash courtyard bazaar shop row with carved timber balconies, framed windows, awnings & pitched roofs (`32`!)
 			var sh_col := "qb.ochre" if int(absf(sq_u)) % 2 == 0 else "qb.wash"
 			var r_col := "qb.roof.tq" if int(absf(sq_u)) % 3 == 0 else "qb.roof.gilt"
-			k.bx(sh_col, sq_u - 9.5, 0.0, 238.0, sq_u + 9.5, 4.4, 244.5, 0.02)
-			k.bx("qb.band", sq_u - 9.6, 3.85, 237.9, sq_u + 9.6, 4.35, 244.6, 0.01)
-			Parts.gilt_hip_roof(k, sq_u, 4.4, 241.25, 19.2, 6.8, 1.35, r_col, 0.45)
+			k.bx(sh_col, sq_u - 9.5, 0.0, 238.0, sq_u + 9.5, 4.6, 244.5, 0.02)
+			k.bx("qb.ashlar", sq_u - 9.6, 0.0, 237.9, sq_u + 9.6, 0.85, 244.6, 0.01)
+			k.bx("qb.band", sq_u - 9.6, 4.02, 237.9, sq_u + 9.6, 4.52, 244.6, 0.01)
+			for bwx: float in [-6.0, -2.0, 2.0, 6.0]:
+				Parts.tibetan_window(k, Vector3(sq_u + bwx, 2.25, 237.96), PI, 0.92, 1.25, "qb.timber.r", "qb.win")
+				Parts.tibetan_window(k, Vector3(sq_u + bwx, 2.25, 244.54), 0.0, 0.92, 1.25, "qb.timber.r", "qb.win")
+			Parts.gilt_hip_roof(k, sq_u, 4.6, 241.25, 19.4, 7.0, 1.45, r_col, 0.48)
 			Parts.market_awning(k, Vector3(sq_u - 4.2, 0.06, 236.0), PI, 5.2, 2.6, cloth_k[int(absf(sq_u)) % 4])
 			Parts.market_awning(k, Vector3(sq_u + 4.2, 0.06, 236.0), PI, 5.2, 2.6, cloth_k[(int(absf(sq_u)) + 2) % 4])
-			# Second contiguous courtyard shop row on Ring 282 with colorful rooftop trellis shade
-			k.bx("qb.wash", sq_u - 10.5, 0.0, 289.5, sq_u + 10.5, 4.8, 296.5, 0.02)
-			k.bx("qb.band", sq_u - 10.6, 4.25, 289.4, sq_u + 10.6, 4.75, 296.6, 0.01)
-			k.bx("qb.timber", sq_u - 8.5, 4.8, 290.5, sq_u + 8.5, 6.5, 295.5, 0.01)
-			k.quad(cloth_k[(side_i + int(absf(sq_u))) % 4], Vector3(sq_u - 8.6, 6.55, 290.4), Vector3(sq_u + 8.6, 6.55, 290.4), Vector3(sq_u + 8.6, 6.55, 295.6), Vector3(sq_u - 8.6, 6.55, 295.6), Vector3.UP)
+			# Second contiguous 2-storey merchant courtyard house row on Ring 282 with cantilevered timber balcony & shaded rooftop trellis (`32`!)
+			var sh2_col := "qb.banco" if int(absf(sq_u)) % 3 == 1 else "qb.wash"
+			k.bx(sh2_col, sq_u - 10.5, 0.0, 289.5, sq_u + 10.5, 5.4, 296.5, 0.02)
+			k.bx("qb.ashlar", sq_u - 10.6, 0.0, 289.4, sq_u + 10.6, 0.95, 296.6, 0.01)
+			k.bx("qb.timber.r", sq_u - 10.7, 2.95, 288.4, sq_u + 10.7, 3.25, 289.6, 0.01)
+			k.bx("qb.timber", sq_u - 10.7, 3.25, 288.4, sq_u + 10.7, 4.05, 288.58, 0.01)
+			k.bx("qb.band", sq_u - 10.6, 4.82, 289.4, sq_u + 10.6, 5.34, 296.6, 0.01)
+			for bwx2: float in [-6.8, -2.2, 2.2, 6.8]:
+				Parts.tibetan_window(k, Vector3(sq_u + bwx2, 3.35, 289.46), PI, 0.96, 1.25, "qb.timber.r", "qb.win")
+			for rx_p: float in [-8.2, -2.8, 2.8, 8.2]:
+				for rz_p: float in [290.5, 295.5]:
+					k.bx("qb.timber", sq_u + rx_p - 0.12, 5.4, rz_p - 0.12, sq_u + rx_p + 0.12, 7.1, rz_p + 0.12, 0.0)
+			k.quad(cloth_k[(side_i + int(absf(sq_u))) % 4], Vector3(sq_u - 8.6, 7.12, 290.3), Vector3(sq_u + 8.6, 7.12, 290.3), Vector3(sq_u + 8.6, 7.12, 295.7), Vector3(sq_u - 8.6, 7.12, 295.7), Vector3.UP)
 			Parts.market_awning(k, Vector3(sq_u, 0.06, 287.2), PI, 6.2, 2.6, cloth_k[(side_i + 1) % 4])
 		# Soft earth-and-moss orchard terraces gently stepped beside the outer wall (`01`, `31` — zero stark green rectangles!)
 		for tf_i in range(2):

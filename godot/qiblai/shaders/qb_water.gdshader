@@ -69,31 +69,29 @@ void fragment() {
 	float c1 = pow(clamp(0.5 + 0.5 * sin(wp.x * 2.1 + g.x * 1.4 + TIME * 0.65) * cos(wp.z * 2.3 + g.y * 1.4 - TIME * 0.55), 0.0, 1.0), 4.6);
 	under *= 0.68 + caustic_k * (1.0 - 0.82 * night_mix) * c1 * 1.35;
 
-	// True optical Fresnel driven by Godot Forward+ SSR + realistic moonlit night sky & shallow pond-depth sheen (NEVER #000000 black ink void in `14`, `24`, `29`!)
+	// True optical Fresnel driven by Godot Forward+ SSR + STRICT sky-coupled dark midnight obsidian-navy water (ZERO glowing milky-blue night water in `02`, `14`, `24`, `29`!)
 	float ndv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	float fres = clamp(0.05 + 0.95 * pow(1.0 - ndv, 3.6), 0.0, 1.0);
-	vec3 sky_day = mix(vec3(0.06, 0.16, 0.24), vec3(0.42, 0.54, 0.64), clamp(fres * 1.05, 0.0, 1.0));
-	// Deep luminous indigo-teal nocturnal sky reflection + subtle rippled wave-crest moonlight shimmer
-	float crest_glint = smoothstep(0.32, 0.82, 0.5 + 0.5 * (hx * 0.7 + hz * 0.7));
-	vec3 sky_night = mix(vec3(0.014, 0.026, 0.048), vec3(0.048, 0.072, 0.115), fres) + vec3(0.020, 0.028, 0.044) * crest_glint * fres;
+	float fres = clamp(0.04 + 0.96 * pow(1.0 - ndv, 3.8), 0.0, 1.0);
+	vec3 sky_day = mix(vec3(0.05, 0.14, 0.22), vec3(0.40, 0.54, 0.68), clamp(fres * 1.05, 0.0, 1.0));
+	vec3 sky_night = mix(vec3(0.002, 0.004, 0.009), vec3(0.008, 0.015, 0.028), fres);
 	vec3 sky_refl = mix(sky_day, sky_night, night_mix);
 
-	vec3 deep = body_col * mix(0.68, 0.55, night_mix) + vec3(0.006, 0.016, 0.026) * night_mix;
-	float cl = clarity * mix(0.85, 0.42, night_mix);
-	vec3 water_col = mix(deep, under, cl * (1.0 - 0.70 * fres));
+	vec3 deep = body_col * mix(0.68, 0.08, night_mix);
+	float cl = clarity * mix(0.85, 0.10, night_mix);
+	vec3 water_col = mix(deep, under, cl * (1.0 - 0.72 * fres));
 
-	// Streaky falling cascade water sheets & aerated white splash froth by day -> soft moonlit silver foam by night!
+	// Streaky falling cascade water sheets & aerated white splash froth by day -> dark moonlit cascade by night (ZERO glowing night waterfall!)
 	float streak = 0.5 + 0.5 * gn(vec2(p.x * 4.8 + wp.y * 0.6, p.y * 0.9 - TIME * 2.2));
 	float streak2 = 0.5 + 0.5 * gn(vec2(p.x * 11.5, p.y * 1.8 - TIME * 3.4 + 4.1));
-	float foam = clamp(is_fall * smoothstep(0.24, 0.74, streak * 0.6 + streak2 * 0.4), 0.0, 0.78);
-	vec3 foam_col = mix(vec3(0.88, 0.93, 0.95), vec3(0.14, 0.18, 0.24), night_mix);
+	float foam = clamp(is_fall * smoothstep(0.24, 0.74, streak * 0.6 + streak2 * 0.4), 0.0, 0.80);
+	vec3 foam_col = mix(vec3(0.88, 0.93, 0.95), vec3(0.045, 0.062, 0.092), night_mix);
 
-	ALBEDO = mix(mix(water_col, sky_refl, fres * mix(0.32, 0.58, night_mix)), foam_col, foam);
-	// Soft nocturnal sky-bounce luminance preventing pure black water pools while preserving crisp SSR reflections of bridges & pavilions!
-	EMISSION = mix(vec3(0.0), (sky_night * (0.28 + 0.55 * fres) + deep * 0.35 + foam_col * foam * 0.22), night_mix);
-	ROUGHNESS = mix(mix(0.045, 0.068, night_mix), 0.36, foam);
-	SPECULAR = mix(0.88, 0.78, night_mix);
-	METALLIC = mix(0.12, 0.02, foam);
-	CLEARCOAT = mix(0.85, 0.0, foam);
-	CLEARCOAT_ROUGHNESS = mix(0.04, 0.07, night_mix);
+	ALBEDO = mix(mix(water_col, sky_refl, fres * mix(0.32, 0.45, night_mix)), foam_col, foam);
+	// ZERO uncoupled night water emission — warm bridges, lanterns & cool planetshine drive 100% of night water reflections physically!
+	EMISSION = vec3(0.0);
+	ROUGHNESS = mix(mix(0.032, 0.038, night_mix), 0.36, foam);
+	SPECULAR = 0.92;
+	METALLIC = mix(0.14, 0.02, foam);
+	CLEARCOAT = mix(0.95, 0.0, foam);
+	CLEARCOAT_ROUGHNESS = mix(0.028, 0.036, night_mix);
 }

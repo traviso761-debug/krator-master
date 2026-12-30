@@ -24,58 +24,68 @@ static func _bake_archetype(k: Kit, mats: QbMats) -> Array:
 	return parts
 
 
-## Organic billowy puff of 6 finer softly angled leaf/blossom cards around `c` (feathery close-up silhouettes in `17`/`29`!).
+## Organic billowy puff of 7 finer softly angled leaf/blossom cards around `c` (lush feathery close-up silhouettes in `17`/`29`!).
 static func _puff(k: Kit, leaf_key: String, c: Vector3, sz: float, seed_f: float) -> void:
-	var hw := sz * 0.40
-	var hh := sz * 0.36
-	for ci in range(5):
-		var a := seed_f + float(ci) * (TAU / 5.0)
-		var tilt := 0.40 if (ci % 2 == 0) else -0.32
-		var off := Vector3(cos(a) * sz * 0.14, (float(ci) - 2.0) * sz * 0.05, sin(a) * sz * 0.14)
+	var hw := sz * 0.42
+	var hh := sz * 0.38
+	for ci in range(6):
+		var a := seed_f + float(ci) * (TAU / 6.0)
+		var tilt := 0.42 if (ci % 2 == 0) else -0.34
+		var off := Vector3(cos(a) * sz * 0.15, (float(ci % 3) - 1.0) * sz * 0.07, sin(a) * sz * 0.15)
 		k.push(Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, tilt), c + off))
-		k.panel(leaf_key, Vector3(-hw, -hh * 0.45, 0.0), Vector3(hw, -hh * 0.45, 0.0), Vector3(hw, hh * 0.65, 0.0), Vector3(-hw, hh * 0.65, 0.0), Vector3.BACK)
+		k.panel(leaf_key, Vector3(-hw, -hh * 0.45, 0.0), Vector3(hw, -hh * 0.45, 0.0), Vector3(hw, hh * 0.68, 0.0), Vector3(-hw, hh * 0.68, 0.0), Vector3.BACK)
 		k.pop()
-	# Domed upper foliage cap for rich aerial canopy density
-	k.push(Transform3D(Basis(Vector3.UP, seed_f + 0.5) * Basis(Vector3.RIGHT, -1.25), c + Vector3(0.0, hh * 0.24, 0.0)))
-	k.panel(leaf_key, Vector3(-hw * 0.88, -hw * 0.88, 0.0), Vector3(hw * 0.88, -hw * 0.88, 0.0), Vector3(hw * 0.88, hw * 0.88, 0.0), Vector3(-hw * 0.88, hw * 0.88, 0.0), Vector3.BACK)
+	# Domed upper foliage cap for rich aerial & close-up canopy density
+	k.push(Transform3D(Basis(Vector3.UP, seed_f + 0.5) * Basis(Vector3.RIGHT, -1.24), c + Vector3(0.0, hh * 0.24, 0.0)))
+	k.panel(leaf_key, Vector3(-hw * 0.90, -hw * 0.90, 0.0), Vector3(hw * 0.90, -hw * 0.90, 0.0), Vector3(hw * 0.90, hw * 0.90, 0.0), Vector3(-hw * 0.90, hw * 0.90, 0.0), Vector3.BACK)
 	k.pop()
 
 
-## Build sculpted multi-branch broadleaf / flowering tree archetype (base seated -0.35 m into soil!).
+## Build genuinely gnarled, sculptural multi-branch broadleaf / flowering tree archetype (curved trunk, 3 flared root buttresses, staggered forked limbs — ZERO straight cylinder sticks in `17`!).
 static func _make_canopy_tree_parts(mats: QbMats, leaf_key: String, h: float, spread: float, seed_i: int) -> Array:
 	var k := Kit.new()
-	var trunk_h := h * 0.44
-	var r0 := clampf(h * 0.044, 0.18, 0.34)
-	var lx := sin(float(seed_i) * 1.7) * 0.26
-	var lz := cos(float(seed_i) * 2.1) * 0.26
-	# Flared curving trunk seated cleanly underground so slopes never float!
+	var trunk_h := h * 0.40
+	var r0 := clampf(h * 0.045, 0.18, 0.34)
+	var lx := sin(float(seed_i) * 1.7) * 0.34
+	var lz := cos(float(seed_i) * 2.1) * 0.34
+	# 4-point organically curved gnarly trunk + 3 surface root buttresses seated solidly underground!
 	k.tube("qb.bark", PackedVector3Array([
 		Vector3(0.0, -0.45, 0.0),
-		Vector3(lx * 0.3, trunk_h * 0.45, lz * 0.3),
+		Vector3(lx * 0.16, trunk_h * 0.34, lz * 0.16),
+		Vector3(lx * 0.72, trunk_h * 0.72, lz * 0.58),
 		Vector3(lx, trunk_h, lz),
-	]), [r0 * 1.55, r0 * 0.90, r0 * 0.58], 7, true)
+	]), [r0 * 1.60, r0 * 1.00, r0 * 0.76, r0 * 0.58], 7, true)
+	for ri_rt in range(3):
+		var ra_rt := float(ri_rt) * TAU / 3.0 + float(seed_i) * 0.7
+		k.tube("qb.bark", PackedVector3Array([
+			Vector3(cos(ra_rt) * r0 * 0.45, 0.48, sin(ra_rt) * r0 * 0.45),
+			Vector3(cos(ra_rt) * r0 * 2.10, -0.18, sin(ra_rt) * r0 * 2.10),
+		]), [r0 * 0.52, r0 * 0.22], 5, true)
 
 	var cc := Vector3(lx, trunk_h, lz)
-	# 7 spreading primary limbs with lush billowy multi-tiered leaf puffs
+	# 7 staggered spreading primary limbs that fork into secondary sub-branches with full draping foliage clouds!
 	for bi in range(7):
 		var a := float(bi) * TAU / 7.0 + float(seed_i) * 0.61
 		var j := fposmod(sin(float(seed_i * 13 + bi * 19)) * 437.5, 1.0)
+		var sf := 0.62 + 0.38 * float(bi % 3) * 0.5
+		var b_base := Vector3(lx * sf, trunk_h * sf, lz * sf)
 		var reach := spread * (0.28 + 0.15 * j)
-		var rise := h * (0.16 + 0.18 * (0.5 + 0.5 * sin(float(bi) * 2.3 + float(seed_i))))
+		var rise := h * (0.16 + 0.20 * (0.5 + 0.5 * sin(float(bi) * 2.3 + float(seed_i))))
 		var tip := cc + Vector3(cos(a) * reach, rise, sin(a) * reach)
-		var mid := cc.lerp(tip, 0.52) + Vector3(0.0, 0.28, 0.0)
-		k.tube("qb.bark", PackedVector3Array([cc - Vector3(0.0, 0.18, 0.0), mid, tip]), [r0 * 0.44, r0 * 0.26, r0 * 0.09], 5, true)
-		_puff(k, leaf_key, tip, spread * (0.36 + 0.08 * j), a + float(bi))
+		var mid := b_base.lerp(tip, 0.52) + Vector3(cos(a + 0.35) * 0.26, 0.30, sin(a + 0.35) * 0.26)
+		k.tube("qb.bark", PackedVector3Array([b_base, mid, tip]), [r0 * 0.46, r0 * 0.28, r0 * 0.10], 5, true)
+		_puff(k, leaf_key, tip, spread * (0.38 + 0.08 * j), a + float(bi))
 		if bi % 2 == 0:
-			var sub := mid + Vector3(cos(a + 0.55) * reach * 0.44, h * 0.12, sin(a + 0.55) * reach * 0.44)
-			_puff(k, leaf_key, sub, spread * 0.32, a + 1.4)
+			var sub := mid + Vector3(cos(a + 0.60) * reach * 0.48, h * 0.12, sin(a + 0.60) * reach * 0.48)
+			k.tube("qb.bark", PackedVector3Array([mid, sub]), [r0 * 0.22, r0 * 0.08], 5, true)
+			_puff(k, leaf_key, sub, spread * 0.34, a + 1.4)
 	# Full layered upper crown dome (apex + 3 asymmetrical upper boughs)
-	var apex := cc + Vector3(0.0, h * 0.46, 0.0)
-	k.tube("qb.bark", PackedVector3Array([cc, apex]), [r0 * 0.40, r0 * 0.12], 5, true)
-	_puff(k, leaf_key, apex, spread * 0.42, float(seed_i) * 1.3)
+	var apex := cc + Vector3(0.0, h * 0.48, 0.0)
+	k.tube("qb.bark", PackedVector3Array([cc, apex]), [r0 * 0.42, r0 * 0.12], 5, true)
+	_puff(k, leaf_key, apex, spread * 0.44, float(seed_i) * 1.3)
 	for ui in range(3):
 		var ua := float(ui) * TAU / 3.0 + float(seed_i) * 0.9
-		_puff(k, leaf_key, cc + Vector3(cos(ua) * spread * 0.18, h * 0.34, sin(ua) * spread * 0.18), spread * 0.36, ua + 0.7)
+		_puff(k, leaf_key, cc + Vector3(cos(ua) * spread * 0.18, h * 0.35, sin(ua) * spread * 0.18), spread * 0.38, ua + 0.7)
 	return _bake_archetype(k, mats)
 
 
@@ -220,7 +230,8 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 		"cypress":        _make_cypress_parts(mats, 10.6),
 		"shrub":          _make_shrub_parts(mats, "lf.fern", 1.75),
 		"shrub_tea":      _make_shrub_parts(mats, "lf.tea", 1.55),
-		"grass_tuft":     _make_shrub_parts(mats, "lf.fern", 0.72),
+		"grass_tuft":     _make_shrub_parts(mats, "lf.fern", 0.76),
+		"wildflower":     _make_shrub_parts(mats, "lf.white", 0.58),
 		"hill_broadleaf": _make_hill_tree_parts(mats, "lf.green",  9.2, 8.2, false),
 		"hill_cypress":   _make_hill_tree_parts(mats, "lf.cypress", 11.2, 4.6, true),
 		"hill_ginkgo":    _make_hill_tree_parts(mats, "lf.ginkgo", 8.6, 7.2, false),
@@ -450,8 +461,8 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 			var sa_e := oa + float(sh_e) * 2.1 + 0.6
 			add_inst.call("shrub" if sh_e == 0 else "shrub_tea", Vector3(px + cos(sa_e) * 2.6, y_precinct, pz + sin(sa_e) * 2.6), 1.25, 0.98, sa_e, 0.0, vary_green.call(seed_seq))
 
-	# 1C. 2,800+ GPU-Instanced 3D Meadow Grass & Woodland Fern Tufts carpeting open Sacred Precinct lawns & NW Grove (`01`, `10`, `17`, `18`, `29`, `31`)!
-	for gi_t in range(3600):
+	# 1C. 4,200+ GPU-Instanced 3D Meadow Grass, Woodland Ferns & Alpine Wildflower Tufts carpeting open Sacred Precinct lawns & NW Grove (`01`, `10`, `17`, `18`, `29`, `31`)!
+	for gi_t in range(5200):
 		seed_seq += 1
 		var gx_t := lerpf(-212.0, 212.0, _hash01(seed_seq * 3 + 1))
 		var gz_t := lerpf(-212.0, 212.0, _hash01(seed_seq * 5 + 7))
@@ -486,8 +497,22 @@ static func build_all(host: Node3D, flora_parent: Node3D, mats: QbMats, y_precin
 			continue
 		if (absf(az_t - 165.0) < 1.8 and ax_t > 40.0 and ax_t < 146.0) or (absf(ax_t - 165.0) < 1.8 and az_t > 40.0 and az_t < 146.0):
 			continue
-		var gsc := 0.72 + 0.65 * _hash01(seed_seq + 13)
-		add_inst.call("grass_tuft", Vector3(gx_t, y_precinct - 0.02, gz_t), gsc * 1.15, gsc * 0.78, _hash01(seed_seq + 17) * TAU, 0.0, vary_green.call(seed_seq))
+		var gsc := 0.78 + 0.68 * _hash01(seed_seq + 13)
+		var kind_t := "wildflower" if _hash01(seed_seq + 29) < 0.14 else "grass_tuft"
+		var col_t: Color = vary_bloom.call(seed_seq) if kind_t == "wildflower" else vary_green.call(seed_seq)
+		add_inst.call(kind_t, Vector3(gx_t, y_precinct - 0.02, gz_t), gsc * 1.15, gsc * 0.80, _hash01(seed_seq + 17) * TAU, 0.0, col_t)
+	# Extra lush woodland fern & wildflower tufts tucked around NW Grove hermitage edges & Saffron approach lawn verges (`17`, `18`)!
+	for nwi in range(180):
+		seed_seq += 1
+		var ang_w := _hash01(seed_seq * 3 + 1) * TAU
+		var rad_w := lerpf(10.8, 24.8, _hash01(seed_seq * 5 + 3))
+		var wx_w := -176.0 + cos(ang_w) * rad_w
+		var wz_w := -176.0 + sin(ang_w) * rad_w
+		if (absf(wx_w + 176.0) < 3.2 and wz_w > -176.0) or (absf(wz_w + 176.0) < 3.2 and wx_w > -176.0):
+			continue
+		var gsc_w := 0.75 + 0.55 * _hash01(seed_seq + 9)
+		var kind_w := "wildflower" if nwi % 5 == 0 else "grass_tuft"
+		add_inst.call(kind_w, Vector3(wx_w, y_precinct - 0.02, wz_w), gsc_w * 1.12, gsc_w * 0.82, _hash01(seed_seq + 11) * TAU, 0.0, vary_green.call(seed_seq) if kind_w == "grass_tuft" else vary_bloom.call(seed_seq))
 
 	# ------------------------------------------------------------------
 	# ZONE 2: ENCLOSED CHAHAR-BAGH GARDENS INSIDE THE NESTED LAY MANDALA (`xa_garden` / `xa_rill_garden`)

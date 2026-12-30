@@ -335,12 +335,21 @@ static func electric_lamp_post(k: Kit, pos: Vector3, yaw := 0.0, h := 4.8, doubl
 		k.bx("qb.iron", minf(0.0, arm_x), h - 0.24, -0.04, maxf(0.0, arm_x), h - 0.15, 0.04, 0.01)
 		# Diagonal scroll brace
 		k.tube("qb.bronze", PackedVector3Array([Vector3(s * 0.06, h - 0.78, 0.0), Vector3(s * 0.34, h - 0.50, 0.0), Vector3(arm_x * 0.85, h - 0.22, 0.0)]), 0.028, 6)
-		# Tiered bronze lantern hood + frosted glowing globe
-		var hood_prof := PackedVector2Array([Vector2(0.0, 0.24), Vector2(0.18, 0.12), Vector2(0.28, 0.0), Vector2(0.24, -0.04)])
+		# Tiered bronze lantern hood + 4-ribbed forged-bronze Tibetan filigree cage cradling the frosted glowing globe (`03`, `18`, `19`)
+		var hood_prof := PackedVector2Array([Vector2(0.0, 0.26), Vector2(0.19, 0.14), Vector2(0.30, 0.0), Vector2(0.25, -0.05)])
 		k.push(Transform3D(Basis.IDENTITY, Vector3(arm_x, h - 0.38, 0.0)))
-		k.lathe("qb.bronze", hood_prof, 10)
-		k.ball(glow_key, Vector3(0.0, -0.22, 0.0), 0.19, 12, 1.15)
-		k.ball("qb.gilt.m", Vector3(0.0, -0.44, 0.0), 0.055, 8)
+		k.lathe("qb.bronze", hood_prof, 12)
+		k.prism("qb.gilt.m", reg_poly(8, 0.24), -0.06, -0.01)
+		k.ball(glow_key, Vector3(0.0, -0.23, 0.0), 0.185, 12, 1.18)
+		for ci_l in range(4):
+			var ca_l := float(ci_l) * PI * 0.5 + PI * 0.25
+			k.tube("qb.bronze", PackedVector3Array([
+				Vector3(cos(ca_l) * 0.22, -0.03, sin(ca_l) * 0.22),
+				Vector3(cos(ca_l) * 0.24, -0.22, sin(ca_l) * 0.24),
+				Vector3(cos(ca_l) * 0.14, -0.43, sin(ca_l) * 0.14),
+			]), 0.016, 5, false)
+		k.prism("qb.bronze", reg_poly(8, 0.15), -0.46, -0.41)
+		k.ball("qb.gilt", Vector3(0.0, -0.50, 0.0), 0.058, 8)
 		k.pop()
 	k.sol_cyl(Vector3.ZERO, 0.34, h)
 	k.pop()
@@ -387,32 +396,42 @@ static func kerbed_tree(k: Kit, pos: Vector3, yaw := 0.0, leaf_key := "lf.ginkgo
 		k.sol_box(-kr, 0.0, -kr, kr, 0.36, kr)
 		base_y = 0.24
 
-	# Tapered trunk with root flare seated solidly into soil
-	var trunk_h := h * 0.48
-	var r0 := clampf(h * 0.040, 0.15, 0.30)
-	var lean_x := sin(float(seed_i) * 1.9) * 0.24
-	var lean_z := cos(float(seed_i) * 2.3) * 0.24
+	# Gnarled curving trunk with flared surface root buttresses seated solidly into soil (`10`, `12`)
+	var trunk_h := h * 0.44
+	var r0 := clampf(h * 0.042, 0.16, 0.31)
+	var lean_x := sin(float(seed_i) * 1.9) * 0.30
+	var lean_z := cos(float(seed_i) * 2.3) * 0.30
 	k.tube("qb.bark", PackedVector3Array([
 		Vector3(0.0, base_y - 0.15, 0.0),
-		Vector3(lean_x * 0.35, base_y + trunk_h * 0.48, lean_z * 0.35),
+		Vector3(lean_x * 0.18, base_y + trunk_h * 0.34, lean_z * 0.18),
+		Vector3(lean_x * 0.72, base_y + trunk_h * 0.72, lean_z * 0.62),
 		Vector3(lean_x, base_y + trunk_h, lean_z),
-	]), [r0 * 1.4, r0 * 0.86, r0 * 0.56], 8, true)
+	]), [r0 * 1.52, r0 * 0.96, r0 * 0.74, r0 * 0.56], 8, true)
+	for ri_rt in range(3):
+		var ra_rt := float(ri_rt) * TAU / 3.0 + float(seed_i) * 0.8
+		k.tube("qb.bark", PackedVector3Array([
+			Vector3(cos(ra_rt) * r0 * 0.5, base_y + 0.42, sin(ra_rt) * r0 * 0.5),
+			Vector3(cos(ra_rt) * r0 * 1.95, base_y - 0.04, sin(ra_rt) * r0 * 1.95),
+		]), [r0 * 0.48, r0 * 0.22], 5, true)
 	k.sol_cyl(Vector3(0.0, base_y, 0.0), r0 * 1.2, trunk_h)
 
-	# 7 radiating primary & sub-boughs + multi-tiered organic layered leaf-frond dome (zero boxy silhouettes!)
+	# 7 staggered primary & forked sub-boughs + multi-tiered organic layered leaf-frond dome (zero bare straight sticks!)
 	var crown_c := Vector3(lean_x, base_y + trunk_h, lean_z)
 	for bi in range(7):
 		var a := float(bi) * TAU / 7.0 + float(seed_i) * 0.73
 		var jitter := fposmod(sin(float(seed_i * 11 + bi * 17)) * 43758.5, 1.0)
-		var reach := h * (0.24 + 0.14 * jitter)
-		var rise := h * (0.18 + 0.18 * (0.5 + 0.5 * sin(float(bi) * 2.1 + float(seed_i))))
+		var start_f := 0.70 + 0.30 * float(bi % 3) * 0.5
+		var b_start := Vector3(lean_x * start_f, base_y + trunk_h * start_f, lean_z * start_f)
+		var reach := h * (0.26 + 0.14 * jitter)
+		var rise := h * (0.20 + 0.18 * (0.5 + 0.5 * sin(float(bi) * 2.1 + float(seed_i))))
 		var tip := crown_c + Vector3(cos(a) * reach, rise, sin(a) * reach)
-		var mid := crown_c.lerp(tip, 0.54) + Vector3(0.0, 0.28, 0.0)
-		k.tube("qb.bark", PackedVector3Array([crown_c - Vector3(0.0, 0.20, 0.0), mid, tip]), [r0 * 0.46, r0 * 0.28, r0 * 0.10], 6, true)
-		_leaf_cluster(k, leaf_key, tip, h * (0.26 + 0.08 * jitter), a)
+		var mid := b_start.lerp(tip, 0.52) + Vector3(cos(a + 0.4) * 0.24, 0.32, sin(a + 0.4) * 0.24)
+		k.tube("qb.bark", PackedVector3Array([b_start, mid, tip]), [r0 * 0.48, r0 * 0.28, r0 * 0.10], 6, true)
+		_leaf_cluster(k, leaf_key, tip, h * (0.28 + 0.08 * jitter), a)
 		if bi % 2 == 0:
-			var sub := mid + Vector3(cos(a + 0.55) * reach * 0.45, h * 0.14, sin(a + 0.55) * reach * 0.45)
-			_leaf_cluster(k, leaf_key, sub, h * 0.24, a + 1.1)
+			var sub := mid + Vector3(cos(a + 0.62) * reach * 0.48, h * 0.15, sin(a + 0.62) * reach * 0.48)
+			k.tube("qb.bark", PackedVector3Array([mid, sub]), [r0 * 0.22, r0 * 0.08], 5, true)
+			_leaf_cluster(k, leaf_key, sub, h * 0.26, a + 1.1)
 	# Layered organic upper dome (central apex + 3 slightly offset upper crown puffs)
 	var apex := crown_c + Vector3(0.0, h * 0.42, 0.0)
 	k.tube("qb.bark", PackedVector3Array([crown_c, apex]), [r0 * 0.42, r0 * 0.14], 6, true)
@@ -744,13 +763,20 @@ static func incense_brazier(k: Kit, pos: Vector3, sc := 1.0, tall_fire := false)
 	])
 	k.lathe("qb.bronze", prof, 28)
 	k.band("qb.gilt.m", reg_poly(28, 0.67 * sc), reg_poly(28, 0.54 * sc), 1.25 * sc, true)
-	# Sculpted dark-charcoal ash bed with recessed warm glowing coal core (ZERO flat pink-salmon pancake disc in `08`/`09`!)
+	# Sculpted dark-charcoal ash bed + mounded glowing charcoal ember nuggets (`07`–`09`, `26` — real textured fuel bed!)
 	k.lathe("qb.ash", PackedVector2Array([
 		Vector2(0.50 * sc, 0.96 * sc), Vector2(0.46 * sc, 1.08 * sc), Vector2(0.28 * sc, 1.13 * sc), Vector2(0.18 * sc, 1.08 * sc), Vector2(0.0, 1.06 * sc),
 	]), 22)
 	k.lathe("qb.ember", PackedVector2Array([
-		Vector2(0.20 * sc, 1.05 * sc), Vector2(0.15 * sc, 1.10 * sc), Vector2(0.08 * sc, 1.12 * sc), Vector2(0.0, 1.125 * sc),
+		Vector2(0.22 * sc, 1.05 * sc), Vector2(0.16 * sc, 1.11 * sc), Vector2(0.08 * sc, 1.13 * sc), Vector2(0.0, 1.135 * sc),
 	]), 16)
+	for ci_e in range(7):
+		var ea := float(ci_e) * TAU / 7.0 + 0.3
+		var er := (0.14 + 0.14 * float(ci_e % 2)) * sc
+		var ek := "qb.ember" if ci_e % 2 == 0 else "qb.ash"
+		k.push(Transform3D(Basis(Vector3.UP, ea) * Basis(Vector3.RIGHT, 0.32), Vector3(cos(ea) * er, 1.10 * sc, sin(ea) * er)))
+		k.bx(ek, -0.075 * sc, -0.04 * sc, -0.055 * sc, 0.075 * sc, 0.055 * sc, 0.055 * sc, 0.015 * sc)
+		k.pop()
 	var fw := (0.96 if tall_fire else 0.76) * sc
 	var fh := (1.38 if tall_fire else 0.94) * sc
 	flame_plume(k, Vector3(0.0, 1.05 * sc, 0.0), fw, fh, true)
@@ -772,15 +798,20 @@ static func prayer_flag_line(k: Kit, p0: Vector3, p1: Vector3, sag := 1.1, count
 		rope_pts.append(pt)
 		if i > 0 and i < segs:
 			var fk: String = flag_cols[i % flag_cols.size()]
-			var fw := 0.34
-			var fh := 0.44
-			var billow := (0.09 if i % 2 == 0 else -0.07)
-			k.push(k.at(pt, yaw + sin(float(i) * 1.3) * 0.18))
-			# Two-segment wind-rippled cloth flag silhouette (ZERO flat stiff cardboard squares!)
-			k.quad(fk, Vector3(-fw * 0.5, -fh * 0.52, billow * 0.6), Vector3(fw * 0.5, -fh * 0.52, -billow * 0.4), Vector3(fw * 0.5, 0.0, 0.0), Vector3(-fw * 0.5, 0.0, 0.0), Vector3.BACK)
-			k.quad(fk, Vector3(-fw * 0.46, -fh, -billow * 0.8), Vector3(fw * 0.46, -fh, billow * 0.9), Vector3(fw * 0.5, -fh * 0.52, -billow * 0.4), Vector3(-fw * 0.5, -fh * 0.52, billow * 0.6), Vector3.BACK)
-			k.quad(fk, Vector3(fw * 0.5, -fh * 0.52, -billow * 0.4), Vector3(-fw * 0.5, -fh * 0.52, billow * 0.6), Vector3(-fw * 0.5, 0.0, 0.0), Vector3(fw * 0.5, 0.0, 0.0), Vector3.FORWARD)
-			k.quad(fk, Vector3(fw * 0.46, -fh, billow * 0.9), Vector3(-fw * 0.46, -fh, -billow * 0.8), Vector3(-fw * 0.5, -fh * 0.52, billow * 0.6), Vector3(fw * 0.5, -fh * 0.52, -billow * 0.4), Vector3.FORWARD)
+			var fw := 0.33 + 0.03 * sin(float(i) * 1.9)
+			var fh := 0.42 + 0.06 * cos(float(i) * 2.3)
+			var billow := (0.10 if i % 2 == 0 else -0.08)
+			k.push(k.at(pt, yaw + sin(float(i) * 1.3) * 0.20))
+			# 3-segment scalloped wind-rippled cloth flag silhouette (soft tapered woven flutter!)
+			var y1 := -fh * 0.36
+			var y2 := -fh * 0.72
+			var y3 := -fh
+			k.quad(fk, Vector3(-fw * 0.50, y1, billow * 0.5), Vector3(fw * 0.50, y1, -billow * 0.3), Vector3(fw * 0.50, 0.0, 0.0), Vector3(-fw * 0.50, 0.0, 0.0), Vector3.BACK)
+			k.quad(fk, Vector3(-fw * 0.46, y2, -billow * 0.6), Vector3(fw * 0.46, y2, billow * 0.8), Vector3(fw * 0.50, y1, -billow * 0.3), Vector3(-fw * 0.50, y1, billow * 0.5), Vector3.BACK)
+			k.quad(fk, Vector3(-fw * 0.34, y3, billow * 0.9), Vector3(fw * 0.38, y3 * 0.96, -billow * 0.7), Vector3(fw * 0.46, y2, billow * 0.8), Vector3(-fw * 0.46, y2, -billow * 0.6), Vector3.BACK)
+			k.quad(fk, Vector3(fw * 0.50, y1, -billow * 0.3), Vector3(-fw * 0.50, y1, billow * 0.5), Vector3(-fw * 0.50, 0.0, 0.0), Vector3(fw * 0.50, 0.0, 0.0), Vector3.FORWARD)
+			k.quad(fk, Vector3(fw * 0.46, y2, billow * 0.8), Vector3(-fw * 0.46, y2, -billow * 0.6), Vector3(-fw * 0.50, y1, billow * 0.5), Vector3(fw * 0.50, y1, -billow * 0.3), Vector3.FORWARD)
+			k.quad(fk, Vector3(fw * 0.38, y3 * 0.96, -billow * 0.7), Vector3(-fw * 0.34, y3, billow * 0.9), Vector3(-fw * 0.46, y2, -billow * 0.6), Vector3(fw * 0.46, y2, billow * 0.8), Vector3.FORWARD)
 			k.pop()
 	k.tube("qb.iron", rope_pts, 0.022, 5, false)
 
@@ -800,83 +831,178 @@ static func framed_jali(k: Kit, pos: Vector3, yaw: float, w: float, h: float, ja
 	k.pop()
 
 
-## Tectonically honest parabolic voussoir arch with vertical stone springer piers, stepped impost capitals,
-## smooth 26-segment wedged masonry voussoirs, and continuous unbroken golden extrados trim all the way down into the imposts!
-static func parabolic_voussoir_arch(k: Kit, pos: Vector3, yaw: float, span_half: float, rise: float, depth: float, oid: String, y_spring := 0.4, segs := 26, trim_override := "") -> void:
+## Helper: emit one watertight true-radial tapered masonry voussoir wedge prism spanning XY corners `(a_in, b_in, b_out, a_out)` across `z0..z1`.
+static func _arch_wedge(k: Kit, mat_k: String, a_in: Vector2, b_in: Vector2, b_out: Vector2, a_out: Vector2, z0: float, z1: float, cap_ends := false) -> void:
+	var n_out := Vector3(-(b_out.y - a_out.y), b_out.x - a_out.x, 0.0).normalized()
+	var n_in := Vector3(b_in.y - a_in.y, -(b_in.x - a_in.x), 0.0).normalized()
+	# Front & back wedge faces
+	k.quad(mat_k, Vector3(a_in.x, a_in.y, z1), Vector3(b_in.x, b_in.y, z1), Vector3(b_out.x, b_out.y, z1), Vector3(a_out.x, a_out.y, z1), Vector3.BACK)
+	k.quad(mat_k, Vector3(b_in.x, b_in.y, z0), Vector3(a_in.x, a_in.y, z0), Vector3(a_out.x, a_out.y, z0), Vector3(b_out.x, b_out.y, z0), Vector3.FORWARD)
+	# Continuous smooth intrados soffit & extrados back faces
+	k.quad(mat_k, Vector3(a_in.x, a_in.y, z0), Vector3(b_in.x, b_in.y, z0), Vector3(b_in.x, b_in.y, z1), Vector3(a_in.x, a_in.y, z1), n_in)
+	k.quad(mat_k, Vector3(a_out.x, a_out.y, z1), Vector3(b_out.x, b_out.y, z1), Vector3(b_out.x, b_out.y, z0), Vector3(a_out.x, a_out.y, z0), n_out)
+	if cap_ends:
+		var n_a := Vector3(-(a_out.y - a_in.y), a_out.x - a_in.x, 0.0).normalized()
+		var n_b := Vector3(b_out.y - b_in.y, -(b_out.x - b_in.x), 0.0).normalized()
+		k.quad(mat_k, Vector3(a_in.x, a_in.y, z0), Vector3(a_out.x, a_out.y, z0), Vector3(a_out.x, a_out.y, z1), Vector3(a_in.x, a_in.y, z1), n_a)
+		k.quad(mat_k, Vector3(b_in.x, b_in.y, z1), Vector3(b_out.x, b_out.y, z1), Vector3(b_out.x, b_out.y, z0), Vector3(b_in.x, b_in.y, z0), n_b)
+
+
+## Tectonically honest SMOOTH CONTINUOUS RADIAL WEDGE-VOUSSOIR PARABOLIC ARCH (`10`, `11`, `18`, `19`):
+## Shared radial knot vertices eliminate ALL jagged sawtooth boxes & overhanging springing corners,
+## springing 100% horizontally flush out of moulded stone impost capitals with a sculpted proud keystone!
+static func parabolic_voussoir_arch(k: Kit, pos: Vector3, yaw: float, span_half: float, rise: float, depth: float, oid: String, y_spring := 0.4, segs := 36, trim_override := "") -> void:
 	var trim_k := trim_override if trim_override != "" else ("b." + oid)
 	k.push(k.at(pos, yaw))
 	var pier_h := clampf(rise * 0.24, 1.4, 2.35)
 	var arch_y0 := y_spring + pier_h
 	var arch_rise := maxf(2.0, rise - pier_h)
-	# Bold projecting vertical ashlar springer piers & WIDE stepped stone impost capitals cradling BOTH inner & outer arch springings cleanly (ZERO overhanging gold trim in `10`/`11`/`18`!)
+	var hd := depth * 0.5
+	# Bold projecting vertical ashlar springer piers & WIDE stepped stone impost capitals cradling BOTH inner & outer arch springings cleanly!
 	for sx: float in [-1.0, 1.0]:
 		var px := sx * span_half
-		k.bx("qb.plinth", px - 0.96, y_spring - 0.35, -depth * 0.62, px + 0.96, y_spring + 0.42, depth * 0.62, 0.02)
-		k.bx("qb.ashlar", px - 0.86, y_spring + 0.42, -depth * 0.56, px + 0.86, arch_y0 - 0.44, depth * 0.56, 0.02)
-		k.bx("qb.plinth", px - 1.12, arch_y0 - 0.44, -depth * 0.64, px + 1.12, arch_y0 - 0.14, depth * 0.64, 0.02)
-		k.bx(trim_k, px - 1.24, arch_y0 - 0.14, -depth * 0.68, px + 1.24, arch_y0 + 0.14, depth * 0.68, 0.01)
-		k.bx("qb.gilt.m", px - 1.32, arch_y0 + 0.14, -depth * 0.70, px + 1.32, arch_y0 + 0.30, depth * 0.70, 0.01)
-	# Crisp 42-segment TRUE RADIAL WEDGE VOUSSOIRS burying cleanly INTO the molded imposts (`u = -1.02..+1.02`, recessed dark mortar joints + proud keystone!)
-	var n_seg := clampi(segs, 36, 44)
-	var prev_p := Vector3(-span_half * 1.01, arch_y0 - 0.05, 0.0)
-	for ai in range(1, n_seg + 1):
-		var u := -1.01 + 2.02 * float(ai) / float(n_seg)
-		var y_curve := arch_y0 + arch_rise * (1.0 - pow(minf(absf(u), 1.02), 2.15))
-		var cur_p := Vector3(u * span_half, y_curve, 0.0)
-		var mid := (prev_p + cur_p) * 0.5
-		var slen := prev_p.distance_to(cur_p)
-		var ang := atan2(cur_p.y - prev_p.y, cur_p.x - prev_p.x)
-		var is_key := (ai == int(n_seg / 2) or ai == int(n_seg / 2) + 1)
-		var is_end := (ai == 1 or ai == n_seg)
-		var proud := 0.22 if is_key else (0.055 if ai % 2 == 0 else 0.0)
-		var v_h := 0.54 + proud
+		k.bx("qb.plinth", px - 0.94, y_spring - 0.35, -hd - 0.24, px + 0.94, y_spring + 0.42, hd + 0.24, 0.02)
+		k.bx("qb.ashlar", px - 0.84, y_spring + 0.42, -hd - 0.16, px + 0.84, arch_y0 - 0.44, hd + 0.16, 0.02)
+		k.bx("qb.plinth", px - 1.08, arch_y0 - 0.44, -hd - 0.26, px + 1.08, arch_y0 - 0.14, hd + 0.26, 0.02)
+		k.bx(trim_k, px - 1.18, arch_y0 - 0.14, -hd - 0.30, px + 1.18, arch_y0 + 0.12, hd + 0.30, 0.01)
+		k.bx("qb.gilt.m", px - 1.24, arch_y0 + 0.12, -hd - 0.32, px + 1.24, arch_y0 + 0.24, hd + 0.32, 0.01)
+	# Precompute smooth continuous radial curve knots (even segment count -> exact centered keystone!)
+	var n_seg := clampi(segs, 32, 40)
+	if n_seg % 2 == 1:
+		n_seg += 1
+	var v_in := 0.48
+	var v_out := 0.52
+	var p_in: Array[Vector2] = []
+	var p_out: Array[Vector2] = []
+	var p_tr: Array[Vector2] = []
+	var p_gl: Array[Vector2] = []
+	var y_floor := arch_y0 + 0.22
+	for i in range(n_seg + 1):
+		var u := -1.0 + 2.0 * float(i) / float(n_seg)
+		var cx := u * span_half
+		var cy := arch_y0 + 0.22 + arch_rise * (1.0 - pow(absf(u), 2.15))
+		var dy := 0.0 if absf(u) < 1e-4 else (-2.15 * arch_rise * signf(u) * pow(absf(u), 1.15))
+		var n2 := Vector2(-dy, span_half).normalized()
+		if i == 0 or i == n_seg:
+			var sgn := -1.0 if i == 0 else 1.0
+			var dx_i := clampf(v_in / maxf(absf(n2.x), 0.72), v_in, v_in * 1.22)
+			var dx_o := clampf(v_out / maxf(absf(n2.x), 0.72), v_out, v_out * 1.22)
+			p_in.append(Vector2(sgn * (span_half - dx_i), y_floor))
+			p_out.append(Vector2(sgn * (span_half + dx_o), y_floor))
+			p_tr.append(Vector2(sgn * (span_half - dx_i - 0.085), y_floor))
+			p_gl.append(Vector2(sgn * (span_half + dx_o + 0.105), y_floor))
+		else:
+			var c2 := Vector2(cx, cy)
+			var vi2 := c2 - n2 * v_in
+			var vo2 := c2 + n2 * v_out
+			var ti2 := c2 - n2 * (v_in + 0.085)
+			var go2 := c2 + n2 * (v_out + 0.105)
+			vi2.y = maxf(vi2.y, y_floor + 0.04)
+			vo2.y = maxf(vo2.y, y_floor + 0.04)
+			ti2.y = maxf(ti2.y, y_floor + 0.04)
+			go2.y = maxf(go2.y, y_floor + 0.04)
+			p_in.append(vi2)
+			p_out.append(vo2)
+			p_tr.append(ti2)
+			p_gl.append(go2)
+	var mid_lo := int(n_seg / 2) - 1
+	var mid_hi := int(n_seg / 2)
+	for ai in range(n_seg):
+		var is_key := (ai == mid_lo or ai == mid_hi)
 		var v_mat := "qb.plinth" if is_key else ("qb.cut.stone" if ai % 2 == 0 else "qb.marble.matte")
-		k.push(Transform3D(Basis(Vector3.BACK, ang), mid))
-		k.bx(v_mat, -slen * 0.46, -v_h, -depth * 0.5 - proud * 0.48, slen * 0.46, v_h, depth * 0.5 + proud * 0.48, 0.022)
-		# Crisp dark carved radial mortar joint between adjacent radial stone voussoirs!
-		k.bx("qb.basalt", slen * 0.44, -v_h + 0.03, -depth * 0.48, slen * 0.54, v_h - 0.03, depth * 0.48, 0.0)
-		k.bx(trim_k, -slen * 0.58, -v_h - 0.09, -depth * 0.54, slen * 0.58, -v_h + 0.06, depth * 0.54, 0.01)
-		if not is_end:
-			k.bx("qb.gilt.m", -slen * 0.58, v_h - 0.05, -depth * 0.56, slen * 0.58, v_h + 0.11, depth * 0.56, 0.01)
-		k.pop()
-		prev_p = cur_p
+		# Continuous smooth masonry arch voussoir wedge!
+		_arch_wedge(k, v_mat, p_in[ai], p_in[ai + 1], p_out[ai + 1], p_out[ai], -hd, hd, false)
+		# Continuous unbroken Order-colored intrados archivolt trim & continuous golden extrados drip moulding!
+		_arch_wedge(k, trim_k, p_tr[ai], p_tr[ai + 1], p_in[ai + 1], p_in[ai], -hd - 0.05, hd + 0.05, false)
+		_arch_wedge(k, "qb.gilt.m", p_out[ai], p_out[ai + 1], p_gl[ai + 1], p_gl[ai], -hd - 0.07, hd + 0.07, false)
+	# Sculpted proud beveled central keystone boss crowning the apex cleanly!
+	var ka_in := p_in[mid_lo] - Vector2(0.0, 0.08)
+	var kb_in := p_in[mid_hi + 1] - Vector2(0.0, 0.08)
+	var ka_out := p_out[mid_lo] + Vector2(-0.04, 0.22)
+	var kb_out := p_out[mid_hi + 1] + Vector2(0.04, 0.22)
+	_arch_wedge(k, "qb.plinth", ka_in, kb_in, kb_out, ka_out, -hd - 0.14, hd + 0.14, true)
+	k.bx("qb.gilt", ka_out.x - 0.06, ka_out.y - 0.02, -hd - 0.17, kb_out.x + 0.06, ka_out.y + 0.10, hd + 0.17, 0.01)
 	k.pop()
 
 
-## True full-depth 26-seg barrel-vaulted segmental masonry skybridge arch with crisp radial voussoir joints & proud keystone!
-static func barrel_bridge_arch(k: Kit, pos: Vector3, yaw: float, span_half: float, rise: float, vault_depth: float, oid: String, y_spring := 4.4, segs := 26) -> void:
+## True full-depth SMOOTH CONTINUOUS RADIAL BARREL-VAULTED MASONRY SKYBRIDGE ARCH (`23`, `25`, `26`, `27`):
+## Continuous shared-vertex stone vault intrados + sculpted proud facade archivolt rings + solid masonry spandrel wall infill
+## tying the curved extrados seamlessly into the horizontal bridge entablature (ZERO sawtooth blocks or hollow gaps!).
+static func barrel_bridge_arch(k: Kit, pos: Vector3, yaw: float, span_half: float, rise: float, vault_depth: float, oid: String, y_spring := 4.4, segs := 36) -> void:
 	k.push(k.at(pos, yaw))
 	var hd := vault_depth * 0.5
-	# Massive stepped stone springer abutments & moulded impost corbels projecting from both flanking towers!
+	# Massive stepped stone springer abutments & moulded impost corbels projecting cleanly from flanking towers!
 	for sx: float in [-1.0, 1.0]:
-		var px := sx * (span_half + 0.32)
+		var px := sx * (span_half + 0.34)
 		k.bx("qb.ashlar", px - 0.72, y_spring - 1.35, -hd - 0.15, px + 0.72, y_spring - 0.12, hd + 0.15, 0.03)
-		k.bx("qb.plinth", px - 0.88, y_spring - 0.12, -hd - 0.22, px + 0.88, y_spring + 0.24, hd + 0.22, 0.02)
-		k.bx("b." + oid, px - 0.92, y_spring + 0.24, -hd - 0.24, px + 0.92, y_spring + 0.44, hd + 0.24, 0.01)
-	var n_seg := maxi(segs, 36)
-	var prev_p := Vector3(-span_half, y_spring + 0.20, 0.0)
-	for ai in range(1, n_seg + 1):
-		var u := -1.0 + 2.0 * float(ai) / float(n_seg)
-		var cur_p := Vector3(u * span_half, y_spring + 0.20 + rise * (1.0 - u * u), 0.0)
-		var mid := (prev_p + cur_p) * 0.5
-		var slen := prev_p.distance_to(cur_p)
-		var ang := atan2(cur_p.y - prev_p.y, cur_p.x - prev_p.x)
-		var is_key := (ai == int(n_seg / 2) or ai == int(n_seg / 2) + 1)
+		k.bx("qb.plinth", px - 0.86, y_spring - 0.12, -hd - 0.22, px + 0.86, y_spring + 0.20, hd + 0.22, 0.02)
+		k.bx("b." + oid, px - 0.90, y_spring + 0.20, -hd - 0.24, px + 0.90, y_spring + 0.38, hd + 0.24, 0.01)
+	var n_seg := clampi(segs, 32, 40)
+	if n_seg % 2 == 1:
+		n_seg += 1
+	var y_base := y_spring + 0.36
+	var y_deck := y_base + rise + 0.56
+	var p_in: Array[Vector2] = []
+	var p_out: Array[Vector2] = []
+	var p_tr: Array[Vector2] = []
+	var p_gl: Array[Vector2] = []
+	for i in range(n_seg + 1):
+		var u := -1.0 + 2.0 * float(i) / float(n_seg)
+		var cx := u * span_half
+		var cy := y_base + rise * (1.0 - u * u)
+		var dy := -2.0 * rise * u
+		var n2 := Vector2(-dy, span_half).normalized()
+		if i == 0 or i == n_seg:
+			var sgn := -1.0 if i == 0 else 1.0
+			p_in.append(Vector2(sgn * (span_half - 0.34), y_base))
+			p_out.append(Vector2(sgn * (span_half + 0.44), y_base))
+			p_tr.append(Vector2(sgn * (span_half - 0.43), y_base))
+			p_gl.append(Vector2(sgn * (span_half + 0.55), y_base))
+		else:
+			var c2 := Vector2(cx, cy)
+			var vi2 := c2 - n2 * 0.34
+			var vo2 := c2 + n2 * 0.46
+			var ti2 := c2 - n2 * 0.42
+			var go2 := c2 + n2 * 0.56
+			vi2.y = maxf(vi2.y, y_base + 0.03)
+			vo2.y = maxf(vo2.y, y_base + 0.03)
+			ti2.y = maxf(ti2.y, y_base + 0.03)
+			go2.y = maxf(go2.y, y_base + 0.03)
+			p_in.append(vi2)
+			p_out.append(vo2)
+			p_tr.append(ti2)
+			p_gl.append(go2)
+	var mid_lo := int(n_seg / 2) - 1
+	var mid_hi := int(n_seg / 2)
+	for ai in range(n_seg):
 		var v_mat := "qb.cut.stone" if ai % 2 == 0 else "qb.plinth"
-		k.push(Transform3D(Basis(Vector3.BACK, ang), mid))
-		# Full-depth solid masonry vault shell!
-		k.bx(v_mat, -slen * 0.54, -0.34, -hd, slen * 0.54, 0.46, hd, 0.015)
-		if ai % 3 == 0:
-			k.bx("qb.plinth", -slen * 0.22, -0.46, -hd + 0.25, slen * 0.22, -0.30, hd - 0.25, 0.01)
-		# Proud carved radial stone voussoir blocks + recessed dark radial joint lines on both facades (`±hd`)
-		for fz: float in [-hd, hd]:
-			var p_extra := 0.16 if is_key else (0.035 if ai % 2 == 0 else 0.0)
-			k.bx(v_mat, -slen * 0.47, -0.40 - p_extra, fz - 0.24, slen * 0.47, 0.54 + p_extra, fz + 0.24, 0.02)
-			k.bx("qb.basalt", slen * 0.45, -0.38, fz - 0.22, slen * 0.53, 0.50, fz + 0.22, 0.0)
-			k.bx("b." + oid, -slen * 0.56, -0.46 - p_extra, fz - 0.28, slen * 0.56, -0.36 - p_extra, fz + 0.28, 0.01)
-			k.bx("qb.gilt.m", -slen * 0.56, 0.50 + p_extra, fz - 0.28, slen * 0.56, 0.60 + p_extra, fz + 0.28, 0.01)
-		k.pop()
-		prev_p = cur_p
+		# 1. Full-depth smooth continuous masonry barrel vault shell (`-hd..+hd`)!
+		_arch_wedge(k, v_mat, p_in[ai], p_in[ai + 1], p_out[ai + 1], p_out[ai], -hd, hd, false)
+		# 2. Solid cut-stone spandrel wall infill tying the curved extrados seamlessly UP into the flat bridge soffit (`y_deck`)!
+		if p_out[ai].y < y_deck - 0.04 or p_out[ai + 1].y < y_deck - 0.04:
+			var sp_a := Vector2(p_out[ai].x, minf(p_out[ai].y, y_deck - 0.02))
+			var sp_b := Vector2(p_out[ai + 1].x, minf(p_out[ai + 1].y, y_deck - 0.02))
+			var top_a := Vector2(sp_a.x, y_deck)
+			var top_b := Vector2(sp_b.x, y_deck)
+			if absf(sp_b.x - sp_a.x) > 0.02:
+				k.quad("qb.ashlar", Vector3(sp_a.x, sp_a.y, hd - 0.04), Vector3(sp_b.x, sp_b.y, hd - 0.04), Vector3(top_b.x, top_b.y, hd - 0.04), Vector3(top_a.x, top_a.y, hd - 0.04), Vector3.BACK)
+				k.quad("qb.ashlar", Vector3(sp_b.x, sp_b.y, -hd + 0.04), Vector3(sp_a.x, sp_a.y, -hd + 0.04), Vector3(top_a.x, top_a.y, -hd + 0.04), Vector3(top_b.x, top_b.y, -hd + 0.04), Vector3.FORWARD)
+		# 3. Proud sculpted radial archivolt face voussoirs + continuous Order intrados & gilt extrados moldings on both bridge facades!
+		for fz_s: float in [-1.0, 1.0]:
+			var z0_f := fz_s * hd - (0.16 if fz_s < 0.0 else 0.02)
+			var z1_f := fz_s * hd + (0.16 if fz_s > 0.0 else 0.02)
+			_arch_wedge(k, v_mat, p_in[ai], p_in[ai + 1], p_out[ai + 1], p_out[ai], z0_f, z1_f, false)
+			_arch_wedge(k, "b." + oid, p_tr[ai], p_tr[ai + 1], p_in[ai + 1], p_in[ai], z0_f - 0.04, z1_f + 0.04, false)
+			_arch_wedge(k, "qb.gilt.m", p_out[ai], p_out[ai + 1], p_gl[ai + 1], p_gl[ai], z0_f - 0.04, z1_f + 0.04, false)
+	# Sculpted proud bridge keystone boss on both facades
+	var ka_in := p_in[mid_lo] - Vector2(0.0, 0.08)
+	var kb_in := p_in[mid_hi + 1] - Vector2(0.0, 0.08)
+	var ka_out := p_out[mid_lo] + Vector2(-0.04, 0.18)
+	var kb_out := p_out[mid_hi + 1] + Vector2(0.04, 0.18)
+	for fz_k: float in [-1.0, 1.0]:
+		var zk0 := fz_k * hd - (0.24 if fz_k < 0.0 else 0.02)
+		var zk1 := fz_k * hd + (0.24 if fz_k > 0.0 else 0.02)
+		_arch_wedge(k, "qb.plinth", ka_in, kb_in, kb_out, ka_out, zk0, zk1, true)
 	k.pop()
 
 

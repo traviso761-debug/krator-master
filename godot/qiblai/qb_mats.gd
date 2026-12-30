@@ -204,7 +204,7 @@ func setup_qiblai() -> void:
 	add("qb.banco", {"lib": "earth.banco", "tile": 2.4, "tint": "c88a56", "macro_k": 0.55, "nscale": 0.78, "rough_add": 0.16})
 	add("qb.soil", {"lib": "earth.banco", "tile": 1.6, "tint": "966c48", "macro_k": 0.52, "nscale": 0.96, "rough_min": 0.96, "spec": 0.03})
 	add("qb.moss", {"lib": "ground.moss002", "tile": 2.0, "tint": "5a7d3e", "macro_k": 0.72, "nscale": 0.95, "rough_min": 0.90, "spec": 0.05})
-	add("qb.lawn", {"lib": "ground.moss002", "tile": 4.8, "tint": "6e8e4c", "macro_k": 0.85, "nscale": 0.86, "rough_min": 0.94, "spec": 0.03})
+	add("qb.lawn", {"lib": "ground.moss002", "tile": 4.2, "tint": "7c9452", "macro_k": 0.95, "nscale": 0.96, "rough_min": 0.94, "spec": 0.03})
 	add("qb.terra", {"lib": "earth.banco", "tile": 1.6, "tint": "b46a46", "macro_k": 0.38, "nscale": 0.68, "rough_min": 0.74, "spec": 0.16})
 	add("qb.skin", {"lib": "stone.travertine", "tile": 1.2, "tint": "c99874", "macro_k": 0.14, "nscale": 0.18, "rough_min": 0.66, "spec": 0.20})
 	add("qb.sand.pit", {"lib": "ground.gravel019", "tile": 1.8, "tint": "c6ae84", "macro_k": 0.50, "nscale": 0.88, "rough_min": 0.92, "spec": 0.06})
@@ -231,10 +231,10 @@ func setup_qiblai() -> void:
 
 	# Laid stone floors using `sn_floor` shader (matte weathered stone with low `spec = 0.14` -> ZERO SSR cyan sky-mirror patches in `28`!)
 	add("qb.kora.floor", {
-		"s": "sn_floor", "lib": "stone.travertine", "lib2": "stone.flag.basalt",
-		"tile": 2.6, "slab": Vector2(2.4, 2.4), "pat": 2, "p0": 12.0, "p1": 0.85,
-		"tint": "e4d8c0", "tint2": "807a72", "rough_mul": 0.90, "rough_add": 0.18, "spec": 0.14,
-		"joint": 0.016, "joint_metal": 0.25, "joint_col": Vector3(0.42, 0.32, 0.14), "vary": 0.12,
+		"s": "sn_floor", "lib": "stone.travertine", "lib2": "stone.sandstone.ashlar",
+		"tile": 2.6, "slab": Vector2(2.4, 1.8), "pat": 3, "p0": 4.8, "p1": 0.52,
+		"tint": "e2d5bc", "tint2": "d2c4a8", "rough_mul": 0.92, "rough_add": 0.20, "spec": 0.14,
+		"joint": 0.015, "joint_metal": 0.15, "joint_col": Vector3(0.28, 0.24, 0.18), "vary": 0.14,
 	})
 	add("qb.ave.floor", {
 		"s": "sn_floor", "lib": "paving.flagstone", "lib2": "stone.travertine",
@@ -259,7 +259,7 @@ func setup_qiblai() -> void:
 
 	# Weathered limewash architectural base plaster (warm mineral discipline — clamped below night glare albedo!)
 	add("qb.wash", {"mat": _make_wall_mat("d8ceba", "plaster.white_stucco_02", 3.4, 0.26, 0.16, 0.10)})
-	add("qb.wash.in", {"mat": _make_wall_mat("e6decb", "plaster.white_stucco_02", 3.2, 0.0, 0.08, 0.14)})
+	add("qb.wash.in", {"mat": _make_wall_mat("d6c8b0", "plaster.white_stucco_02", 3.2, 0.10, 0.12, 0.10)})
 	add("qb.redwall", {"mat": _make_wall_mat("842220", "plaster.limewash.red", 3.2, 0.26, 0.18, 0.12)})
 	add("qb.band", {"mat": _make_wall_mat("461618", "plaster.limewash.red", 2.4, 0.20, 0.14, 0.12)})
 	add("qb.ochre", {"mat": _make_wall_mat("c89030", "plaster.ochre", 3.0, 0.24, 0.16, 0.12)})

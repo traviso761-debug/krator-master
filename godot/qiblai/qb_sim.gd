@@ -60,6 +60,10 @@ func setup(host: Node3D, base_y: float) -> void:
 		[Vector3(-9.5, base_y + 0.1, 59.5), Vector3(-2.0, base_y + 0.1, 61.5), "monk_teal"],
 		[Vector3(-15.5, base_y + 0.1, 60.5),Vector3(-7.0, base_y + 0.1, 62.5), "monk_gold"],
 		[Vector3(6.0, base_y + 0.1, 62.0),  Vector3(18.0, base_y + 0.1, 62.5), "monk_violet"],
+		[Vector3(2.5, base_y + 0.1, 51.5),  Vector3(5.2, base_y + 0.1, 50.8),  "monk_blue"],
+		[Vector3(-6.2, base_y + 0.1, 52.5), Vector3(-9.0, base_y + 0.1, 54.0), "town"],
+		[Vector3(14.5, base_y + 0.1, 56.5), Vector3(11.8, base_y + 0.1, 57.5), "monk_green"],
+		[Vector3(-18.5, base_y + 0.1, 57.0),Vector3(-15.0, base_y + 0.1, 58.2),"caravaneer"],
 		# South Cardinal Avenue under Parabolic Arch (visible in shots 10, 11!)
 		[Vector3(-2.2, y_pr + 0.1, 198.0),  Vector3(-2.2, y_pr + 0.1, 178.0),  "monk_teal"],
 		[Vector3(2.4, y_pr + 0.1, 192.0),   Vector3(2.4, y_pr + 0.1, 170.0),   "monk_gold"],
@@ -68,6 +72,7 @@ func setup(host: Node3D, base_y: float) -> void:
 		# Saffron Parabolic Gate Approach (SPREAD WIDE ON OPPOSITE FLANKS — ZERO twin-monk stacking column in `18`/`19`!)
 		[Vector3(84.5, y_pr + 0.1, -96.5),  Vector3(90.5, y_pr + 0.1, -102.5), "monk_gold"],
 		[Vector3(99.5, y_pr + 0.1, -87.0),  Vector3(105.5, y_pr + 0.1, -93.0), "monk_red"],
+		[Vector3(92.0, y_pr + 0.1, -86.0),  Vector3(95.0, y_pr + 0.1, -88.5),  "town"],
 		# White Lily Hospital Physic Garden Courtyard (visible in shots 20, 30!)
 		[Vector3(-114.0, y_pr + 1.0, -114.0), Vector3(-118.0, y_pr + 1.0, -121.0), "priest"],
 		[Vector3(-119.0, y_pr + 1.0, -113.0), Vector3(-113.0, y_pr + 1.0, -119.0), "town"],
@@ -238,34 +243,32 @@ func _spawn_robed_pilgrims(host: Node3D, mats: QbMats) -> void:
 		var robe_k := str(st[0])
 		var shawl_k := str(st[1])
 		var hat_k := str(st[2])
-		# Sculpted layered monastic & citizen silhouette: dark contact shadow disk + twin stride boots + pleated hem + tailored bodice + draped kasaya mantle + articulated arms & props + contoured head/cap!
-		k.flat("qb.ash", Parts.reg_poly(16, 0.36), 0.008, true)
-		# Stride boots peeking beneath the lower robe hem (breaks rigid inverted-cone doll silhouette in `07`, `08`, `18`, `34`!)
-		k.bx("qb.lacq.k", -0.15, 0.01, -0.04, -0.03, 0.14, 0.18, 0.02)
-		k.bx("qb.lacq.k", 0.03, 0.01, -0.16, 0.15, 0.14, 0.06, 0.02)
+		# Sculpted slender natural human silhouette: twin stride boots + tailored pleated monastic robe + draped kasaya mantle + articulated arms & props + contoured head/cap (ZERO black tabletop pawn base disc!)
+		k.bx("qb.lacq.k", -0.12, 0.005, -0.04, -0.02, 0.13, 0.15, 0.02)
+		k.bx("qb.lacq.k", 0.02, 0.005, -0.14, 0.12, 0.13, 0.05, 0.02)
 		var skirt_prof := PackedVector2Array([
-			Vector2(0.28, 0.07), Vector2(0.26, 0.28), Vector2(0.21, 0.60), Vector2(0.16, 0.90),
+			Vector2(0.215, 0.06), Vector2(0.202, 0.28), Vector2(0.178, 0.60), Vector2(0.152, 0.90),
 		])
 		k.lathe(robe_k, skirt_prof, 16)
-		# Contrasting embroidered lower robe hem border + 10 deep vertical flowing cloth pleats!
-		k.prism(shawl_k, Parts.reg_poly(16, 0.288), 0.06, 0.13, {"smooth": true})
+		# Contrasting embroidered lower robe hem border + 10 subtle vertical flowing cloth pleats!
+		k.prism(shawl_k, Parts.reg_poly(16, 0.222), 0.05, 0.12, {"smooth": true})
 		for fi_r in range(10):
 			var fa_r := float(fi_r) * TAU / 10.0 + 0.15
-			var flare_r := 0.28 + (0.025 if fi_r % 2 == 0 else -0.012)
+			var flare_r := 0.215 + (0.018 if fi_r % 2 == 0 else -0.010)
 			k.tube(robe_k, PackedVector3Array([
-				Vector3(cos(fa_r) * 0.15, 0.88, sin(fa_r) * 0.15),
-				Vector3(cos(fa_r) * 0.22, 0.48, sin(fa_r) * 0.22),
-				Vector3(cos(fa_r) * flare_r, 0.08, sin(fa_r) * flare_r),
-			]), [0.028, 0.044, 0.056], 5, false)
+				Vector3(cos(fa_r) * 0.145, 0.88, sin(fa_r) * 0.145),
+				Vector3(cos(fa_r) * 0.185, 0.48, sin(fa_r) * 0.185),
+				Vector3(cos(fa_r) * flare_r, 0.07, sin(fa_r) * flare_r),
+			]), [0.022, 0.032, 0.040], 5, false)
 		# Tailored layered upper tunic, sculpted collar & draped asymmetric monastic shoulder mantle
 		var torso_prof := PackedVector2Array([
-			Vector2(0.16, 0.90), Vector2(0.20, 1.12), Vector2(0.245, 1.32), Vector2(0.19, 1.41), Vector2(0.075, 1.45),
+			Vector2(0.152, 0.90), Vector2(0.188, 1.12), Vector2(0.218, 1.32), Vector2(0.175, 1.41), Vector2(0.072, 1.45),
 		])
 		k.lathe(robe_k, torso_prof, 14)
-		k.taper(shawl_k, Parts.reg_poly(14, 0.265), 1.20, Parts.reg_poly(14, 0.115), 1.43, {"top": true, "smooth": true})
+		k.taper(shawl_k, Parts.reg_poly(14, 0.236), 1.20, Parts.reg_poly(14, 0.108), 1.43, {"top": true, "smooth": true})
 		# Woven gilt cincture sash + diagonal draped kasaya stole with hanging front sash tail!
-		k.prism("qb.gilt.m", Parts.reg_poly(14, 0.188), 0.88, 0.96)
-		k.bx(shawl_k, -0.06, 0.34, 0.19, 0.06, 0.92, 0.25, 0.01)
+		k.prism("qb.gilt.m", Parts.reg_poly(14, 0.172), 0.88, 0.96)
+		k.bx(shawl_k, -0.055, 0.34, 0.16, 0.055, 0.92, 0.21, 0.01)
 		k.tube(shawl_k, PackedVector3Array([
 			Vector3(-0.18, 1.39, 0.03), Vector3(-0.12, 1.24, 0.18), Vector3(0.04, 1.07, 0.21), Vector3(0.18, 0.95, 0.07),
 		]), [0.084, 0.094, 0.088, 0.072], 8, true)

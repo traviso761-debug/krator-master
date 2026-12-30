@@ -579,12 +579,19 @@ static func _build_council_chamber(k: Kit) -> void:
 	k.bx("qb.rug.cr", -0.82, sy + 1.02, ap_z - 1.12, 0.82, sy + 2.54, ap_z - 1.06, 0.01)
 	k.bx("qb.gilt", -0.44, sy + 1.48, ap_z - 1.06, 0.44, sy + 2.08, ap_z - 1.02, 0.02)
 	for sx: float in [-1.0, 1.0]:
-		# Sculpted tapered carved armrests curving downward smoothly at front (NO spheres stuck on flat boxes!)
-		k.bx("qb.lacq.r", sx * 0.94 - 0.11, sy + 0.84, ap_z - 1.22, sx * 0.94 + 0.11, sy + 1.32, ap_z - 0.24, 0.03)
-		k.taper("qb.gilt", Parts.rect2(sx * 0.94 - 0.13, ap_z - 1.24, sx * 0.94 + 0.13, ap_z - 0.12), sy + 1.32,
-			Parts.rect2(sx * 0.94 - 0.09, ap_z - 1.18, sx * 0.94 + 0.09, ap_z - 0.20), sy + 1.48, {"top": true})
-		k.taper("qb.gilt.m", Parts.rect2(sx * 0.94 - 0.12, ap_z - 0.24, sx * 0.94 + 0.12, ap_z - 0.10), sy + 0.84,
-			Parts.rect2(sx * 0.94 - 0.08, ap_z - 0.22, sx * 0.94 + 0.08, ap_z - 0.12), sy + 1.36, {"top": true})
+		# Sculpted curved golden dragon-scroll armrests & carved back-post lotus finials (`07`, `33` — zero blocky slab arms!)
+		k.lathe_at("qb.gilt", Vector2(sx * 1.02, ap_z - 1.22), PackedVector2Array([
+			Vector2(0.12, sy + 2.66), Vector2(0.09, sy + 2.86), Vector2(0.14, sy + 3.00), Vector2(0.04, sy + 3.24), Vector2(0.0, sy + 3.30),
+		]), 10)
+		k.tube("qb.gilt", PackedVector3Array([
+			Vector3(sx * 0.96, sy + 1.54, ap_z - 1.18),
+			Vector3(sx * 0.98, sy + 1.46, ap_z - 0.68),
+			Vector3(sx * 0.98, sy + 1.38, ap_z - 0.22),
+			Vector3(sx * 0.95, sy + 1.24, ap_z - 0.10),
+		]), [0.092, 0.084, 0.078, 0.064], 10, true)
+		k.ball("qb.gilt", Vector3(sx * 0.95, sy + 1.24, ap_z - 0.08), 0.078, 10)
+		for sp_arm: float in [-0.92, -0.58, -0.24]:
+			k.prism("qb.lacq.r", Parts.reg_poly(8, 0.055, 0.0, Vector2(sx * 0.96, ap_z + sp_arm)), sy + 0.84, sy + 1.42)
 	k.sol_box(-1.38, sy, ap_z - 1.44, 1.38, sy + 3.16, ap_z + 0.14)
 
 	# --- 5. ALL 8 DISTINCT PRISMARCH THRONE / DAIS ALCOVES ---
@@ -635,6 +642,7 @@ static func _build_council_chamber(k: Kit) -> void:
 		k.bx("qb.timber.r", -0.68, 0.64, -0.76, 0.68, 0.86, 0.08, 0.025)
 		k.bx("qb.gilt.m", -0.70, 0.62, -0.78, 0.70, 0.68, 0.10, 0.01)
 		k.taper("wi." + oid, Parts.rect2(-0.58, -0.68, 0.58, 0.02), 0.86, Parts.rect2(-0.50, -0.60, 0.50, -0.06), 1.04, {"top": true})
+		k.lathe_z("qb.rug.go", Vector3(-0.46, 1.12, -0.56), 0.09, 0.92, 10, true)
 		k.bx("qb.timber.r", -0.64, 0.86, -0.80, 0.64, 2.24, -0.68, 0.025)
 		k.bx("wi." + oid, -0.52, 1.04, -0.69, 0.52, 2.08, -0.63, 0.01)
 		k.bx("qb.gilt.m", -0.56, 1.00, -0.70, 0.56, 2.12, -0.66, 0.01)
@@ -730,37 +738,45 @@ static func _build_council_chamber(k: Kit) -> void:
 		k.bx("qb.gilt", -0.09, -0.08, 0.70, 0.09, 0.06, 3.15, 0.01)
 		k.pop()
 
-	# PHYSICALLY CONSISTENT SINGLE-SUN PRISMATIC SHAFTS STRICTLY ANCHORED INSIDE VISIBLE STAINED-GLASS APERTURES (`sp = 6` West + `sp = 7` NW visible window + Zenith Oculus center -> ZERO rays piercing solid blue ceiling in `05`!)
-	var sun_ray := Vector3(0.56, -0.96, 0.24).normalized()
+	# PHYSICALLY CONSISTENT SINGLE-SUN PRISMATIC SHAFTS STRICTLY ANCHORED INSIDE VISIBLE STAINED-GLASS APERTURES (`sp = 6` West + `sp = 7` NW visible window + Zenith Oculus -> single parallel afternoon sun vector + vivid stained-glass floor caustics in `05`!)
+	var sun_ray := Vector3(0.46, -1.00, 0.20).normalized()
 	for sp: int in [6, 7]:
 		var oid: String = str(QbMats.ORDERS[sp]["id"])
 		var ang := float(sp) * PI * 0.25
 		var dx := sin(ang)
 		var dz := -cos(ang)
-		var top_c := Vector3(dx * (DRUM_R - 0.14), fy + DRUM_Y0 + 2.70, dz * (DRUM_R - 0.14))
+		var top_c := Vector3(dx * (DRUM_R - 0.08), fy + DRUM_Y0 + 2.55, dz * (DRUM_R - 0.08))
 		var t_hit := (fy + 0.06 - top_c.y) / sun_ray.y
 		var bot_c := top_c + sun_ray * t_hit
 		var perp := Vector3(-sun_ray.z, 0.0, sun_ray.x).normalized()
-		var w_top := 1.15
-		var w_bot := 2.05
+		var w_top := 0.88
+		var w_bot := 1.54
 		for cross_i in range(2):
-			var sv := perp if cross_i == 0 else Vector3(sun_ray.x, 0.0, sun_ray.z).normalized() * 0.48
+			var sv := perp if cross_i == 0 else Vector3(sun_ray.x, 0.0, sun_ray.z).normalized() * 0.44
 			var nrm := (top_c - bot_c).cross(sv).normalized()
 			k.panel("sh." + oid, bot_c - sv * w_bot, bot_c + sv * w_bot, top_c + sv * w_top, top_c - sv * w_top, nrm)
-		# Saturated stained-glass floor caustic projected RIGHT where the parallel sunbeam hits the honed marble floor!
-		var cf_c := Vector3(bot_c.x, fy + 0.056, bot_c.z)
+		# Vivid double-layered stained-glass floor caustics projected RIGHT where the parallel sunbeam strikes the honed marble floor!
+		var cf_c := Vector3(bot_c.x, fy + 0.058, bot_c.z)
 		var fwd_f := Vector3(sun_ray.x, 0.0, sun_ray.z).normalized()
 		k.panel("ca." + oid,
-			cf_c - perp * 1.9 - fwd_f * 2.7, cf_c + perp * 1.9 - fwd_f * 2.7,
-			cf_c + perp * 1.9 + fwd_f * 2.7, cf_c - perp * 1.9 + fwd_f * 2.7, Vector3.UP)
-	# Matching parallel golden Zenith Oculus sunbeam anchored dead-center inside the stained-glass crown oculus!
+			cf_c - perp * 1.9 - fwd_f * 2.6, cf_c + perp * 1.9 - fwd_f * 2.6,
+			cf_c + perp * 1.9 + fwd_f * 2.6, cf_c - perp * 1.9 + fwd_f * 2.6, Vector3.UP)
+		k.panel("ca." + oid,
+			cf_c + Vector3(0.0, 0.004, 0.0) - perp * 1.25 - fwd_f * 1.75, cf_c + Vector3(0.0, 0.004, 0.0) + perp * 1.25 - fwd_f * 1.75,
+			cf_c + Vector3(0.0, 0.004, 0.0) + perp * 1.25 + fwd_f * 1.75, cf_c + Vector3(0.0, 0.004, 0.0) - perp * 1.25 + fwd_f * 1.75, Vector3.UP)
+	# Matching strictly parallel golden Zenith Oculus sunbeam + warm floor caustic pool!
 	var oc_top := Vector3(0.0, oc_y - 0.08, 0.0)
 	var oc_hit := oc_top + sun_ray * ((fy + 0.06 - oc_top.y) / sun_ray.y)
 	var oc_perp := Vector3(-sun_ray.z, 0.0, sun_ray.x).normalized()
 	for ci_o in range(2):
-		var sv_o := oc_perp if ci_o == 0 else Vector3(sun_ray.x, 0.0, sun_ray.z).normalized() * 0.48
+		var sv_o := oc_perp if ci_o == 0 else Vector3(sun_ray.x, 0.0, sun_ray.z).normalized() * 0.44
 		var nrm_o := (oc_top - oc_hit).cross(sv_o).normalized()
-		k.panel("sh.go", oc_hit - sv_o * 1.95, oc_hit + sv_o * 1.95, oc_top + sv_o * 1.25, oc_top - sv_o * 1.25, nrm_o)
+		k.panel("sh.go", oc_hit - sv_o * 1.50, oc_hit + sv_o * 1.50, oc_top + sv_o * 0.92, oc_top - sv_o * 0.92, nrm_o)
+	var ocf := Vector3(oc_hit.x, fy + 0.060, oc_hit.z)
+	var ocf_fwd := Vector3(sun_ray.x, 0.0, sun_ray.z).normalized()
+	k.panel("ca.go",
+		ocf - oc_perp * 1.8 - ocf_fwd * 2.4, ocf + oc_perp * 1.8 - ocf_fwd * 2.4,
+		ocf + oc_perp * 1.8 + ocf_fwd * 2.4, ocf - oc_perp * 1.8 + ocf_fwd * 2.4, Vector3.UP)
 
 
 static func _build_lights(root: Node3D, lights_out: Array) -> void:
@@ -812,10 +828,12 @@ static func _build_lights(root: Node3D, lights_out: Array) -> void:
 		var tgt := Vector3(dx * 21.5, fy + 18.0, dz * 21.5)
 		Parts.add_spot(root, lights_out, src, tgt, gold, 0.0, 6.4, 34.0, 44.0, false)
 
-	# 6. Four diagonal uplights grazing corner chortens & upper Golden Lotus Dome (pulled inward from corner pavilion roofs -> ZERO blown-out orange roof hotspot in `04`!)
+	# 6. Four diagonal uplights grazing corner chortens, upper 8-Order Banners & Golden Lotus Dome Crown (`02`, `04`!)
 	for di in range(4):
 		var a := float(di) * PI * 0.5 + PI * 0.25
 		var cx := sin(a)
 		var cz := cos(a)
-		Parts.add_light(root, lights_out, Vector3(cx * 36.2, 4.8, cz * 36.2), warm, 0.0, 2.0, 20.0, false, 1.65)
-		Parts.add_light(root, lights_out, Vector3(cx * 11.8, fy + 28.4, cz * 11.8), Color(1.0, 0.82, 0.44), 0.0, 2.8, 18.0, false, 1.60)
+		Parts.add_light(root, lights_out, Vector3(cx * 36.2, 4.8, cz * 36.2), warm, 0.0, 2.4, 20.0, false, 1.62)
+		Parts.add_spot(root, lights_out, Vector3(cx * 16.8, fy + 16.2, cz * 16.8), Vector3(cx * 3.8, fy + 27.5, cz * 3.8),
+			Color(1.0, 0.84, 0.46), 0.0, 6.2, 26.0, 48.0, false)
+		Parts.add_light(root, lights_out, Vector3(cx * 12.6, fy + 27.8, cz * 12.6), Color(1.0, 0.84, 0.46), 0.0, 4.4, 22.0, false, 1.52, 0.14)

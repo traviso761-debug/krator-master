@@ -13,16 +13,16 @@ void fragment() {
 	if (k < 0.004) discard;
 	float ux = fract(UV.x);
 	float uy = clamp(UV.y, 0.0, 1.0);
-	float along = smoothstep(0.0, 0.18, uy) * smoothstep(1.0, 0.16, uy);
-	float core_fade = mix(0.85, 0.24, uy);
+	float along = smoothstep(0.0, 0.22, uy) * smoothstep(1.0, 0.18, uy);
+	float core_fade = mix(0.78, 0.20, uy);
 	float across = sin(ux * 3.14159265);
-	across = pow(max(across, 0.0), 2.8);
+	across = pow(max(across, 0.0), 3.4);
 	float vdot = abs(dot(normalize(NORMAL), normalize(VIEW)));
-	float edge = smoothstep(0.12, 0.58, vdot);
+	float edge = smoothstep(0.18, 0.66, vdot);
 	float rays = 0.84 + 0.16 * sin(ux * 18.8495 + uy * 2.5);
-	float mote = 0.90 + 0.10 * sin(ux * 29.0 + TIME * 0.45) * cos(uy * 19.0 - TIME * 0.30);
+	float mote = 0.88 + 0.12 * sin(ux * 31.0 + TIME * 0.45) * cos(uy * 23.0 - TIME * 0.30);
 	float a = along * core_fade * across * edge * rays * mote * k;
 	if (a < 0.003) discard;
-	ALBEDO = beam_color * 1.65;
-	ALPHA = clamp(a, 0.0, 0.25);
+	ALBEDO = beam_color * 1.45;
+	ALPHA = clamp(a, 0.0, 0.15);
 }
