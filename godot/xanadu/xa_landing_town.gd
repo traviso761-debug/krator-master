@@ -24,6 +24,16 @@ var _z0 := -960.0
 var _step := 4.0
 var _datum_m := LAKE_LVL
 var stats := {}
+var replace_dockyards := not OS.get_cmdline_user_args().has("--no-landing-dockyards")
+
+
+static func is_dockyards_overlap_lot(L: Dictionary) -> bool:
+	var lid := str(L.get("id", ""))
+	if lid.begins_with("gl.pier.south") or lid == "gl.south.pier_office":
+		return true
+	var lx := float(L.get("x", 0.0))
+	var lz := float(L.get("z", 0.0))
+	return lx >= 101.0 and lx <= 215.0 and lz >= 48.0 and lz <= 109.0
 
 
 func load_data() -> bool:
@@ -82,7 +92,16 @@ func _world_lots(arr: Array) -> Array:
 
 
 func bldg_lots() -> Array:
-	return _world_lots(laid.get("lots", []) as Array)
+	var raw: Array = laid.get("lots", []) as Array
+	if not replace_dockyards:
+		return _world_lots(raw)
+	var kept: Array = []
+	for L_v: Variant in raw:
+		var L: Dictionary = L_v
+		if is_dockyards_overlap_lot(L):
+			continue
+		kept.append(L)
+	return _world_lots(kept)
 
 
 func ll_lots() -> Array:

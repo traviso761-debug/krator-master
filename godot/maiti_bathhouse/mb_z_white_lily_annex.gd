@@ -132,7 +132,7 @@ static func build(z: Node3D) -> void:
 	k.call("cyl", "mb.brass",     Vector3(15.36, 3.68, -2.72), 0.06, 0.14, 8, false)             # inkwell
 
 	# ---- 4. ALABASTER-CLAD APOTHECARY DISPENSARY (x:[28,34], z:[-14,2] — Shot 08 Showcase!)
-	Parts.herbal_alembic(k, Vector3(31.8, 2.40, -10.2))
+	Parts.herbal_alembic(k, Vector3(31.8, 2.40, -10.2), z, lmask)
 	# Exterior celadon blind-arch frieze panels enriching the broad white south alabaster facade (Shots 03 & 04!)
 	for sx_e: float in [16.2, 20.0, 23.8]:
 		k.call("bx", "mb.celadon", Vector3(sx_e, 5.10, 2.30), Vector3(2.50, 3.60, 0.08), false)

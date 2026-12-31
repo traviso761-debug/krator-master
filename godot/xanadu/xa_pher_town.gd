@@ -26,6 +26,13 @@ var _z0 := 0.0
 var _step := 4.0
 
 var stats := {}
+var replace_fairground := not OS.get_cmdline_user_args().has("--no-pher-fairground")
+
+
+static func is_fairground_overlap_lot(L: Dictionary) -> bool:
+	var lx := float(L.get("x", 0.0))
+	var lz := float(L.get("z", 0.0))
+	return lx >= -79.0 and lx <= 27.0 and lz >= -98.0 and lz <= 6.0
 
 ## the systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3; the Phēr scope's "North-Shore Bonded Customs
 ## Harbour" and "Lake-Smuggler Boathouses"), from pieces Phēr already draws (so in whichever pack it loads). Not in
@@ -108,7 +115,16 @@ func height_at(x: float, z: float) -> float:
 
 
 func page_lots() -> Array:
-	return XsLakeTownBuild.page_lots(laid)
+	var raw := XsLakeTownBuild.page_lots(laid)
+	if not replace_fairground:
+		return raw
+	var out: Array = []
+	for L_v: Variant in raw:
+		var L: Dictionary = L_v
+		if is_fairground_overlap_lot(L):
+			continue
+		out.append(L)
+	return out
 
 
 func boat_lots() -> Array:

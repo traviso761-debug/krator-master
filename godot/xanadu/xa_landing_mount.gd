@@ -6,6 +6,7 @@ extends RefCounted
 
 const KWorkers := preload("res://krator/kworkers.gd")
 const XaLandingTown := preload("res://xanadu/xa_landing_town.gd")
+const LandingDockyardsOpen := preload("res://landing_dockyards/ld_open_mount.gd")
 const RideCarsScript := preload("res://krator/ride_cars.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
@@ -19,6 +20,7 @@ const LOT_PAD := 2.4
 const WAY_PAD := 1.2
 const WARM_K := 1.8
 const FADE_SPEED := 3.2
+const DOCKYARDS_LOCAL := Vector3(148.0, 0.0, 62.0)
 
 
 class LocalBoatFleet extends Node3D:
@@ -101,14 +103,16 @@ var boat_routes: Array = []
 
 var town: RefCounted = null
 var node: Node3D = null
+var dockyards: Node3D = null
 var lod_mi: MeshInstance3D = null
 var lod_alpha := 1.0
 var keep_bins := {}
 var cut_record: Dictionary = {}
 var auto := DisplayServer.get_name() != "headless"
-var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0, "lots": 0, "ll_lots": 0, "boats": 0}
+var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0, "lots": 0, "ll_lots": 0, "boats": 0, "dockyards_zones": 0}
 
 var _city: KratorMultikitCity = null
+var _ld_mats: RefCounted = null
 var _task := -1
 var _warm_failed := false
 var _failed := false
@@ -202,6 +206,8 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 	if not cut_record.is_empty():
 		stats["river_keep_cells"] = XsLakeMount.keep_off_rivers(cut_record, region.get("region_streams") as Array, ["xd.river.0"])
 	XaLandingTown.warm_materials()
+	if not OS.get_cmdline_user_args().has("--no-landing-dockyards"):
+		_ld_mats = LandingDockyardsOpen.warm_materials()
 	return true
 
 
@@ -222,6 +228,24 @@ func _build_cut_record(rot: float) -> Dictionary:
 	for idx in range(gn * gn):
 		var q := raw.decode_s16(idx * 2)
 		grid[idx] = 0.0 if q == -32768 else float(q) * 0.1
+
+	# Excavate -1.8 m Sunk Graving Drydock ([108..130] x [51..77], >= 86 m clear of Qiblai wall & >= 29 m clear of xd.river.16)
+	if not OS.get_cmdline_user_args().has("--no-landing-dockyards"):
+		var x0_g := c0 - ghalf
+		var z0_g := c1 - ghalf
+		var dx0 := clampi(int(floor((104.0 - x0_g) / gcell)), 0, gn - 1)
+		var dx1 := clampi(int(ceil((172.0 - x0_g) / gcell)), 0, gn - 1)
+		var dz0 := clampi(int(floor((50.0 - z0_g) / gcell)), 0, gn - 1)
+		var dz1 := clampi(int(ceil((107.0 - z0_g) / gcell)), 0, gn - 1)
+		for iz_d in range(dz0, dz1 + 1):
+			var pz_d := z0_g + float(iz_d) * gcell
+			var row_d := iz_d * gn
+			for ix_d in range(dx0, dx1 + 1):
+				var px_d := x0_g + float(ix_d) * gcell
+				if px_d >= 108.0 and px_d <= 130.0 and pz_d >= 51.0 and pz_d <= 77.0:
+					grid[row_d + ix_d] = minf(grid[row_d + ix_d], -2.45)
+				else:
+					grid[row_d + ix_d] = minf(grid[row_d + ix_d], 2.15)
 
 	var qb_poly := PackedVector2Array()
 	for pt_v: Variant in (cut_meta.get("qiblai_wall_local", []) as Array):
@@ -322,6 +346,14 @@ func _bin_keep() -> void:
 					var tp := c + nrm * s
 					_stamp_scene(_town_to_scene2(tp.x, tp.y))
 					s += KEEP_BIN * 0.5
+	if not OS.get_cmdline_user_args().has("--no-landing-dockyards"):
+		var ldx := 102.0
+		while ldx <= 214.01:
+			var ldz := 48.0
+			while ldz <= 108.01:
+				_stamp_scene(_town_to_scene2(ldx, ldz))
+				ldz += KEEP_BIN * 0.5
+			ldx += KEEP_BIN * 0.5
 
 
 func keep_plants(flora: Object) -> void:
@@ -442,6 +474,7 @@ func update(cam_global: Vector3) -> void:
 			_job = {}
 		node.queue_free()
 		node = null
+		dockyards = null
 		town = null
 		stats["dropped"] += 1
 		return
@@ -527,6 +560,14 @@ func _finish() -> void:
 		return
 	node = _job["node"] as Node3D
 	town = _job["town"] as RefCounted
+	if not OS.get_cmdline_user_args().has("--no-landing-dockyards"):
+		dockyards = LandingDockyardsOpen.new()
+		dockyards.name = "LandingDockyards"
+		var dy_pos := Vector3(DOCKYARDS_LOCAL.x, datum_m + DOCKYARDS_LOCAL.y, DOCKYARDS_LOCAL.z)
+		dockyards.position = dy_pos
+		node.add_child(dockyards)
+		var dy_st: Dictionary = dockyards.call("build_all", _ld_mats, Callable(self, "height_in_town_frame"), dy_pos)
+		stats["dockyards_zones"] = int(dy_st.get("zones", 0))
 	var fleet := LocalBoatFleet.new()
 	fleet.name = "LandingHarbourFleet"
 	fleet.water_y = datum_m
@@ -543,3 +584,21 @@ func _finish() -> void:
 	print("xa_landing_mount: The Landing mounted at (%.1f, %.1f) lake %.2f m in %d ms (%d lots + %d ll, %d boats)" % [
 		origin_sc.x, origin_sc.y, datum_m, int(stats["build_ms"]), int(stats["lots"]), int(stats["ll_lots"]), int(stats["boats"])])
 	_job = {}
+
+
+func height_in_town_frame(x: float, z: float) -> float:
+	if region == null:
+		return float(town.call("height_at", x, z)) if town != null else datum_m
+	var s := xf * Vector3(x, 0.0, z)
+	return float(region.call("height_at", s.x, s.z))
+
+
+func contains_underground(world_p: Vector3) -> bool:
+	if dockyards != null and is_instance_valid(dockyards):
+		return bool(dockyards.call("contains_underground", world_p))
+	return false
+
+
+func tick(dt: float, _day: float, _hour: float, cam: Vector3) -> void:
+	if dockyards != null and is_instance_valid(dockyards):
+		dockyards.call("tick_open", dt, cam)

@@ -6,6 +6,8 @@ extends RefCounted
 ## Sub-Megalith Copper-Ceramic Inductive Roots, Xanadu Tea Samovar, and pure numeric degree plaques.
 ## INVARIANT: kit.cyl() is ALWAYS vertical Y-axis (horizontal bars/rods use kit.bx or oriented MeshInstance3D).
 
+const MeshyProp := preload("res://xanadu/xa_meshy_prop.gd")
+
 ## Pure numeric/azimuth brass plaque (ONLY degree numbers "0", "90", "180", "270" or numerals — ZERO English prose!).
 static func num_plaque(parent: Node3D, pos: Vector3, rot_deg: Vector3, txt: String, layer_mask: int, fg := Color(0.98, 0.88, 0.46), scale_k := 1.0) -> Node3D:
 	var root := Node3D.new()
@@ -532,11 +534,13 @@ static func station_astrolabe(k: RefCounted, parent: Node3D, pos: Vector3, layer
 	k.call("cyl", "gb.trav.d", pos + Vector3(0, 0.44, 0), 1.24, 0.88, 16, true)
 	k.call("cyl", "gb.kashi",  pos + Vector3(0, 0.92, 0), 1.14, 0.12, 16, true)
 	k.call("cyl", "gb.brass",  pos + Vector3(0, 1.02, 0), 1.06, 0.10, 24, false)
-	# Turned bronze pedestal column + stepped collar supporting the cradle cleanly above tabletop
-	var col_prof: Array[Vector2] = [
-		Vector2(0.32, 0.00), Vector2(0.24, 0.10), Vector2(0.16, 0.26), Vector2(0.22, 0.36), Vector2(0.14, 0.44),
-	]
-	k.call("lathe_at", "gb.bronze.d", Vector2(pos.x, pos.z), col_prof, 14, pos.y + 1.06)
+	var has_astrolabe_glb := MeshyProp.place(parent, "res://data/gardans_brait/props/gb_station_armillary_astrolabe.glb", pos + Vector3(0.0, 1.07, 0.0), 0.0, 1.76, layer_mask, {"max_span": 1.82}) != null
+	if not has_astrolabe_glb:
+		# Turned bronze pedestal column + stepped collar supporting the cradle cleanly above tabletop
+		var col_prof: Array[Vector2] = [
+			Vector2(0.32, 0.00), Vector2(0.24, 0.10), Vector2(0.16, 0.26), Vector2(0.22, 0.36), Vector2(0.14, 0.44),
+		]
+		k.call("lathe_at", "gb.bronze.d", Vector2(pos.x, pos.z), col_prof, 14, pos.y + 1.06)
 
 	var rig := Node3D.new()
 	rig.position = pos + Vector3(0, 2.08, 0)   # Center at +2.08 -> bottom of r=0.72 rings is +1.36 (> 1.07 tabletop!)
@@ -549,33 +553,34 @@ static func station_astrolabe(k: RefCounted, parent: Node3D, pos: Vector3, layer
 	m_teal.albedo_color = Color(0.20, 0.78, 0.84); m_teal.metallic = 0.35; m_teal.roughness = 0.24
 	m_teal.emission_enabled = true; m_teal.emission = Color(0.24, 0.94, 0.98); m_teal.emission_energy_multiplier = 0.65
 
-	# Cast-bronze graduated horizontal Horizon Ring supported by 4 scrolled cradle struts down to the brass table!
-	var hor := MeshInstance3D.new()
-	var htm := TorusMesh.new(); htm.inner_radius = 0.76; htm.outer_radius = 0.88; htm.rings = 32
-	hor.mesh = htm; hor.material_override = m_bronze; hor.scale = Vector3(1.0, 0.35, 1.0); hor.layers = layer_mask
-	rig.add_child(hor)
-	for si in 4:
-		var sa := float(si) * TAU * 0.25 + PI * 0.25
-		var p_top := Vector3(cos(sa) * 0.82, -0.04, sin(sa) * 0.82)
-		var p_bot := Vector3(cos(sa) * 0.48, -1.00, sin(sa) * 0.48)
-		var dv := p_top - p_bot
-		var leg := MeshInstance3D.new()
-		var lbm := BoxMesh.new(); lbm.size = Vector3(0.065, 0.065, dv.length())
-		leg.mesh = lbm; leg.material_override = m_bronze; leg.layers = layer_mask
-		leg.transform = Transform3D(Basis.looking_at(dv.normalized(), Vector3.UP), (p_top + p_bot) * 0.5)
-		rig.add_child(leg)
-	# Twin brass gimbal trunnion pins anchoring the vertical meridian ring inside the horizon ring!
-	for ts: float in [-1.0, 1.0]:
-		var pin := MeshInstance3D.new()
-		var pcm := BoxMesh.new(); pcm.size = Vector3(0.14, 0.06, 0.06)
-		pin.mesh = pcm; pin.material_override = m_brass; pin.position = Vector3(ts * 0.74, 0.0, 0.0); pin.layers = layer_mask
-		rig.add_child(pin)
+	if not has_astrolabe_glb:
+		# Cast-bronze graduated horizontal Horizon Ring supported by 4 scrolled cradle struts down to the brass table!
+		var hor := MeshInstance3D.new()
+		var htm := TorusMesh.new(); htm.inner_radius = 0.76; htm.outer_radius = 0.88; htm.rings = 32
+		hor.mesh = htm; hor.material_override = m_bronze; hor.scale = Vector3(1.0, 0.35, 1.0); hor.layers = layer_mask
+		rig.add_child(hor)
+		for si in 4:
+			var sa := float(si) * TAU * 0.25 + PI * 0.25
+			var p_top := Vector3(cos(sa) * 0.82, -0.04, sin(sa) * 0.82)
+			var p_bot := Vector3(cos(sa) * 0.48, -1.00, sin(sa) * 0.48)
+			var dv := p_top - p_bot
+			var leg := MeshInstance3D.new()
+			var lbm := BoxMesh.new(); lbm.size = Vector3(0.065, 0.065, dv.length())
+			leg.mesh = lbm; leg.material_override = m_bronze; leg.layers = layer_mask
+			leg.transform = Transform3D(Basis.looking_at(dv.normalized(), Vector3.UP), (p_top + p_bot) * 0.5)
+			rig.add_child(leg)
+		# Twin brass gimbal trunnion pins anchoring the vertical meridian ring inside the horizon ring!
+		for ts: float in [-1.0, 1.0]:
+			var pin := MeshInstance3D.new()
+			var pcm := BoxMesh.new(); pcm.size = Vector3(0.14, 0.06, 0.06)
+			pin.mesh = pcm; pin.material_override = m_brass; pin.position = Vector3(ts * 0.74, 0.0, 0.0); pin.layers = layer_mask
+			rig.add_child(pin)
 
-	# Concentric brass equatorial, ecliptic & meridian armillary rings (r = 0.66..0.72 -> 100% clear of pedestal!)
-	for rot_v: Vector3 in [Vector3(0, 0, 0), Vector3(PI * 0.5, 0, 0), Vector3(PI * 0.5, PI * 0.5, 0), Vector3(0.41, 0.0, 0.0)]:
-		var tm := TorusMesh.new(); tm.inner_radius = 0.64; tm.outer_radius = 0.71; tm.rings = 32
-		var mi := MeshInstance3D.new(); mi.mesh = tm; mi.material_override = m_brass; mi.rotation = rot_v; mi.layers = layer_mask
-		rig.add_child(mi)
+		# Concentric brass equatorial, ecliptic & meridian armillary rings (r = 0.66..0.72 -> 100% clear of pedestal!)
+		for rot_v: Vector3 in [Vector3(0, 0, 0), Vector3(PI * 0.5, 0, 0), Vector3(PI * 0.5, PI * 0.5, 0), Vector3(0.41, 0.0, 0.0)]:
+			var tm := TorusMesh.new(); tm.inner_radius = 0.64; tm.outer_radius = 0.71; tm.rings = 32
+			var mi := MeshInstance3D.new(); mi.mesh = tm; mi.material_override = m_brass; mi.rotation = rot_v; mi.layers = layer_mask
+			rig.add_child(mi)
 	# Live motorized azimuth + elevation sighting alidade tracking sky.state["station"]["dir"]!
 	var az_piv := Node3D.new(); rig.add_child(az_piv)
 	var el_piv := Node3D.new(); az_piv.add_child(el_piv)
@@ -675,6 +680,8 @@ static func parabolic_baffle(k: RefCounted, parent: Node3D, pos: Vector3, layer_
 	var dish_piv := Node3D.new()
 	dish_piv.position = pos + Vector3(0.18, 2.15, 0.0)
 	parent.add_child(dish_piv)
+	if MeshyProp.place(dish_piv, "res://data/gardans_brait/props/gb_parabolic_bronze_baffle.glb", Vector3(-0.18, -1.54, 0.0), PI * 0.5, 2.65, layer_mask, {"max_span": 2.95}) != null:
+		return {"pivot": dish_piv}
 	var m_br := StandardMaterial3D.new()
 	m_br.albedo_color = Color(0.84, 0.60, 0.26); m_br.metallic = 0.86; m_br.roughness = 0.28
 	var m_gilt := StandardMaterial3D.new()
@@ -729,22 +736,23 @@ static func inductive_root_column(k: RefCounted, parent: Node3D, xz: Vector2, fl
 
 
 ## Merchant Summer-Villa Low Marble Tea Table + Gilded Xanadu Tea Samovar & Sealed Letter!
-static func villa_samovar_table(k: RefCounted, pos: Vector3) -> void:
+static func villa_samovar_table(k: RefCounted, pos: Vector3, parent: Node3D = null, layer_mask := 1) -> void:
 	for sx: float in [-1.18, 1.18]:
 		for sz: float in [-0.52, 0.52]:
 			k.call("bx", "gb.walnut", pos + Vector3(sx, 0.34, sz), Vector3(0.12, 0.68, 0.12), false)
 	k.call("bx", "gb.marble", pos + Vector3(0, 0.72, 0), Vector3(2.68, 0.10, 1.32), true)
 	k.call("bx", "gb.gilt",   pos + Vector3(0, 0.72, 0), Vector3(2.74, 0.04, 1.38), false)
-	var sam_prof: Array[Vector2] = [
-		Vector2(0.18, 0.00), Vector2(0.12, 0.12), Vector2(0.24, 0.26),
-		Vector2(0.26, 0.44), Vector2(0.16, 0.60), Vector2(0.20, 0.68), Vector2(0.08, 0.78),
-	]
-	k.call("lathe_at", "gb.gilt", Vector2(pos.x, pos.z), sam_prof, 18, pos.y + 0.77)
-	for cx: float in [-0.72, 0.72]:
-		k.call("cyl", "gb.milk", pos + Vector3(cx, 0.84, 0.22), 0.075, 0.12, 10, false)
-		k.call("cyl", "gb.milk", pos + Vector3(cx, 0.84, -0.22), 0.075, 0.12, 10, false)
-	k.call("cyl", "gb.celadon", pos + Vector3(-0.62, 0.81, -0.02), 0.22, 0.06, 12, false)
-	k.call("cyl", "gb.apricot", pos + Vector3(-0.62, 0.88, -0.02), 0.14, 0.08, 10, false)
+	if parent == null or MeshyProp.place(parent, "res://data/gardans_brait/props/gb_gilded_tea_samovar.glb", pos + Vector3(-0.12, 0.77, 0.0), 0.0, 0.78, layer_mask, {"max_span": 1.22}) == null:
+		var sam_prof: Array[Vector2] = [
+			Vector2(0.18, 0.00), Vector2(0.12, 0.12), Vector2(0.24, 0.26),
+			Vector2(0.26, 0.44), Vector2(0.16, 0.60), Vector2(0.20, 0.68), Vector2(0.08, 0.78),
+		]
+		k.call("lathe_at", "gb.gilt", Vector2(pos.x, pos.z), sam_prof, 18, pos.y + 0.77)
+		for cx: float in [-0.72, 0.72]:
+			k.call("cyl", "gb.milk", pos + Vector3(cx, 0.84, 0.22), 0.075, 0.12, 10, false)
+			k.call("cyl", "gb.milk", pos + Vector3(cx, 0.84, -0.22), 0.075, 0.12, 10, false)
+		k.call("cyl", "gb.celadon", pos + Vector3(-0.62, 0.81, -0.02), 0.22, 0.06, 12, false)
+		k.call("cyl", "gb.apricot", pos + Vector3(-0.62, 0.88, -0.02), 0.14, 0.08, 10, false)
 	k.call("bx",  "gb.parch",   pos + Vector3( 0.68, 0.79,  0.02), Vector3(0.32, 0.025, 0.22), false)
 	k.call("cyl", "gb.celadon", pos + Vector3( 0.68, 0.81,  0.02), 0.045, 0.02, 8, false)
 

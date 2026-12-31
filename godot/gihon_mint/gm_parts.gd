@@ -4,6 +4,8 @@ extends RefCounted
 ## (strictly numeric brass plaques "20%", "4.00", "08%", "13" & geometric Solar-Fifth seals!).
 ## Every animated Mint station returns a Node3D pivot handle driven live in gihon_forbidden_mint.gd.
 
+const MeshyProp := preload("res://xanadu/xa_meshy_prop.gd")
+
 
 ## Sculpted Diegetic Xanadui Bronze/Gold/Turquoise Geometric Relief Metrology Cartouche (ZERO digital ASCII text or % in 3D!).
 static func num_plaque(parent: Node3D, pos: Vector3, rot_deg: Vector3, txt: String, layer_mask: int, fg := Color(0.98, 0.86, 0.42), scale_k := 1.0) -> Node3D:
@@ -172,10 +174,12 @@ static func prismatic_window(k: RefCounted, pos: Vector3, normal_axis := "x", w 
 
 
 ## Ornate Sculpted Persian Hammered-Bronze Tripod Brazier with Ring-Brace, Iron Coal Grate & Glowing Crimson-Orange Charcoals!
-static func persian_brazier(k: RefCounted, pos: Vector3, scale_k := 1.0) -> void:
+static func persian_brazier(k: RefCounted, pos: Vector3, scale_k := 1.0, parent: Node3D = null, lmask := 1) -> void:
 	var s := scale_k
 	# Stepped octagonal dark-slate & bronze plinth base
 	k.call("cyl", "gm.slate.d",  pos + Vector3(0, 0.055 * s, 0), 0.38 * s, 0.09 * s, 8, true)
+	if parent != null and MeshyProp.place(parent, "res://data/gihon_mint/props/gm_lion_paw_brazier.glb", pos + Vector3(0.0, 0.10 * s, 0.0), 0.0, 1.36 * s, lmask, {"max_span": 0.96 * s}) != null:
+		return
 	k.call("cyl", "gm.bronze.d", pos + Vector3(0, 0.115 * s, 0), 0.30 * s, 0.05 * s, 8, false)
 	# Three flared sculpted tripod bronze legs + mid-height stabilizer collar ring + claw feet!
 	k.call("cyl", "gm.bronze.d", pos + Vector3(0, 0.44 * s, 0), 0.22 * s, 0.05 * s, 12, false)
@@ -479,11 +483,13 @@ static func mint_blanching_vats(k: RefCounted, parent: Node3D, pos: Vector3, lma
 static func mint_qud_screw_press(k: RefCounted, parent: Node3D, pos: Vector3, lmask: int) -> Dictionary:
 	k.call("bx",  "gm.slate.d",  pos + Vector3(0, 0.22, 0), Vector3(4.20, 0.44, 4.20), true)
 	k.call("bx",  "gm.slate.p",  pos + Vector3(0, 0.56, 0), Vector3(3.10, 0.24, 3.10), true)
-	for sx: float in [-1.05, 1.05]:
-		k.call("bx", "gm.bronze.d", pos + Vector3(sx, 1.88, 0), Vector3(0.46, 2.45, 0.78), true)
-		k.call("bx", "gm.brass",    pos + Vector3(sx, 2.95, 0), Vector3(0.56, 0.22, 0.88), false)
-	k.call("bx", "gm.bronze.d", pos + Vector3(0, 3.22, 0), Vector3(2.80, 0.48, 0.92), true)
-	k.call("cyl","gm.brass",    pos + Vector3(0, 3.55, 0), 0.36, 0.24, 14, false)
+	var has_meshy := MeshyProp.place(parent, "res://data/gihon_mint/props/gm_qud_screw_press.glb", pos + Vector3(0.0, 0.68, 0.0), 0.0, 3.12, lmask, {"max_span": 3.10}) != null
+	if not has_meshy:
+		for sx: float in [-1.05, 1.05]:
+			k.call("bx", "gm.bronze.d", pos + Vector3(sx, 1.88, 0), Vector3(0.46, 2.45, 0.78), true)
+			k.call("bx", "gm.brass",    pos + Vector3(sx, 2.95, 0), Vector3(0.56, 0.22, 0.88), false)
+		k.call("bx", "gm.bronze.d", pos + Vector3(0, 3.22, 0), Vector3(2.80, 0.48, 0.92), true)
+		k.call("cyl","gm.brass",    pos + Vector3(0, 3.55, 0), 0.36, 0.24, 14, false)
 	k.call("cyl","gm.steel.oil",pos + Vector3(0, 1.08, 0), 0.48, 0.82, 16, true)
 	k.call("cyl","gm.gold",     pos + Vector3(0, 1.52, 0), 0.18, 0.08, 12, false)
 	k.call("bx", "gm.iron",     pos + Vector3(1.48, 0.72, 1.20), Vector3(0.95, 0.56, 0.95), true)
@@ -545,19 +551,23 @@ static func oil_dynamo_rig(k: RefCounted, parent: Node3D, pos: Vector3, lmask: i
 
 
 ## Sultan's Heir's Sovereign Turquoise-and-Gilt Diwan Throne on 3-Step Marble Dais with Draped Baldachin Curtains!
-static func heir_throne_diwan(k: RefCounted, pos: Vector3) -> void:
+static func heir_throne_diwan(k: RefCounted, pos: Vector3, parent: Node3D = null, lmask := 1) -> void:
 	k.call("bx", "gm.marble",   pos + Vector3(0, 0.08, 0), Vector3(5.40, 0.16, 7.60), true)
 	k.call("bx", "gm.marble",   pos + Vector3(0.35, 0.24, 0), Vector3(4.50, 0.16, 6.40), true)
 	k.call("bx", "gm.marble",   pos + Vector3(0.70, 0.40, 0), Vector3(3.60, 0.16, 5.20), true)
 	k.call("bx", "gm.silk.crim",pos + Vector3(0.70, 0.495, 0), Vector3(3.10, 0.025, 4.60), false)
 	var tx := pos.x + 1.05; var ty := pos.y + 0.48; var tz := pos.z
-	k.call("bx", "gm.lacquer.r",Vector3(tx, ty + 0.22, tz), Vector3(1.15, 0.44, 1.65), true)
-	k.call("bx", "gm.silk.saff",Vector3(tx - 0.04, ty + 0.47, tz), Vector3(1.02, 0.10, 1.48), false)
-	k.call("bx", "gm.lacquer.r",Vector3(tx + 0.56, ty + 1.38, tz), Vector3(0.24, 2.75, 1.78), true)
-	k.call("bx", "gm.gold.m",   Vector3(tx + 0.42, ty + 1.52, tz), Vector3(0.08, 2.20, 1.42), false)
-	k.call("bx", "gm.kashi",    Vector3(tx + 0.36, ty + 1.65, tz), Vector3(0.06, 1.55, 0.96), false)
-	for sz: float in [-0.78, 0.78]:
-		k.call("bx", "gm.gold.m", Vector3(tx - 0.02, ty + 0.68, tz + sz), Vector3(1.05, 0.24, 0.18), false)
+	var placed_throne := parent != null and MeshyProp.place(parent, "res://data/gihon_mint/props/gm_heir_throne_diwan.glb", Vector3(tx - 0.08, ty + 0.025, tz), -PI * 0.5, 2.75, lmask, {"max_span": 2.10}) != null
+	if placed_throne:
+		k.call("bx", "gm.poche", Vector3(tx, ty + 0.22, tz), Vector3(1.10, 0.40, 1.60), true)
+	else:
+		k.call("bx", "gm.lacquer.r",Vector3(tx, ty + 0.22, tz), Vector3(1.15, 0.44, 1.65), true)
+		k.call("bx", "gm.silk.saff",Vector3(tx - 0.04, ty + 0.47, tz), Vector3(1.02, 0.10, 1.48), false)
+		k.call("bx", "gm.lacquer.r",Vector3(tx + 0.56, ty + 1.38, tz), Vector3(0.24, 2.75, 1.78), true)
+		k.call("bx", "gm.gold.m",   Vector3(tx + 0.42, ty + 1.52, tz), Vector3(0.08, 2.20, 1.42), false)
+		k.call("bx", "gm.kashi",    Vector3(tx + 0.36, ty + 1.65, tz), Vector3(0.06, 1.55, 0.96), false)
+		for sz: float in [-0.78, 0.78]:
+			k.call("bx", "gm.gold.m", Vector3(tx - 0.02, ty + 0.68, tz + sz), Vector3(1.05, 0.24, 0.18), false)
 	# Towering four-column turquoise muqarnas baldachin canopy + draped silk tie-back curtains!
 	for cx: float in [-0.85, 1.95]:
 		for cz: float in [-2.05, 2.05]:
@@ -575,8 +585,8 @@ static func heir_throne_diwan(k: RefCounted, pos: Vector3) -> void:
 	k.call("bx", "gm.silk.crim", Vector3(pos.x - 0.85, ty + 4.58, tz),        Vector3(0.08, 0.56, 3.80), false)
 	k.call("bx", "gm.gold.m",    Vector3(pos.x - 0.87, ty + 4.28, tz),        Vector3(0.10, 0.08, 3.82), false)
 	# Ornate Persian tripod gilt incense braziers flanking dais!
-	persian_brazier(k, Vector3(pos.x - 1.35, pos.y, tz - 2.85), 1.05)
-	persian_brazier(k, Vector3(pos.x - 1.35, pos.y, tz + 2.85), 1.05)
+	persian_brazier(k, Vector3(pos.x - 1.35, pos.y, tz - 2.85), 1.05, parent, lmask)
+	persian_brazier(k, Vector3(pos.x - 1.35, pos.y, tz + 2.85), 1.05, parent, lmask)
 
 
 ## Pierced Carved-Cedar Mashrabiya Inner Screen (`heir_inner_screen`) Screened Over REAL Open Archways!
@@ -755,34 +765,35 @@ static func tears_evidence_table(k: RefCounted, parent: Node3D, pos: Vector3, lm
 	k.call("bx", "gm.silk.crim", pos + Vector3(0.06, 0.942, 0.0), Vector3(2.28, 0.024, 0.74), false)
 	k.call("bx", "gm.gold.m",    pos + Vector3(0.06, 0.945, -0.35), Vector3(2.26, 0.020, 0.04), false)
 	k.call("bx", "gm.gold.m",    pos + Vector3(0.06, 0.945,  0.35), Vector3(2.26, 0.020, 0.04), false)
-	# Crimson-framed raised velvet evidence tray resting cleanly ON TOP of silk runner (0 coplanar faces!)
-	k.call("bx", "gm.lacquer.r",pos + Vector3(-0.52, 1.005, 0.0), Vector3(1.18, 0.10, 0.92), false)
-	k.call("bx", "gm.velvet.b", pos + Vector3(-0.52, 1.065, 0.0), Vector3(1.06, 0.04, 0.80), false)
-	# Sculpted C-curved hammered bronze gorget collar (5 radial curved links!) + 4 sharp golden fang-teeth & 1 glaring snapped gap!
-	var g_root := Node3D.new()
-	g_root.position = pos + Vector3(-0.52, 1.115, -0.06)
-	parent.add_child(g_root)
-	var bm_arc := BoxMesh.new(); bm_arc.size = Vector3(0.22, 0.055, 0.14)
-	var pm_tooth := PrismMesh.new(); pm_tooth.size = Vector3(0.085, 0.22, 0.045)
-	for ai in 5:
-		var ang := -0.78 + float(ai) * 0.39
-		var r_c := 0.32
-		var ax := sin(ang) * r_c
-		var az := cos(ang) * r_c - 0.16
-		_dyn(g_root, bm_arc, Color(0.66, 0.46, 0.24), 0.32, 0.86, Vector3(ax, 0, az), Vector3(0, ang, 0), lmask)
-		# Index 2 (center fang!) intentionally SNAPPED MISSING — leaving unmistakable jagged gap matching Blank Cutter tooth!
-		if ai != 2:
-			var tx := sin(ang) * (r_c + 0.15)
-			var tz := cos(ang) * (r_c + 0.15) - 0.16
-			_dyn(g_root, pm_tooth, Color(0.98, 0.78, 0.26), 0.22, 0.92, Vector3(tx, 0.01, tz), Vector3(PI * 0.5, ang, 0), lmask)
-		else:
-			# Jagged broken bronze stub marking the missing center fang!
-			var bm_stub := BoxMesh.new(); bm_stub.size = Vector3(0.07, 0.04, 0.05)
-			_dyn(g_root, bm_stub, Color(0.88, 0.42, 0.22), 0.35, 0.85, Vector3(sin(ang) * (r_c + 0.08), 0.01, cos(ang) * (r_c + 0.08) - 0.16), Vector3.ZERO, lmask)
-	# Engraved Concentric Brass Cipher Wheel, Wax-Sealed Codebook & Brass Inkwell on right side of table!
-	k.call("cyl", "gm.brass",     pos + Vector3(0.62, 0.98, -0.10), 0.34, 0.06, 18, false)
-	k.call("cyl", "gm.bronze.d",  pos + Vector3(0.62, 1.02, -0.10), 0.23, 0.05, 16, false)
-	k.call("cyl", "gm.gold",      pos + Vector3(0.62, 1.06, -0.10), 0.11, 0.05, 12, false)
+	if MeshyProp.place(parent, "res://data/gihon_mint/props/gm_goldclaw_gorget_cipher.glb", pos + Vector3(-0.22, 0.955, -0.04), 0.0, 0.32, lmask, {"max_span": 1.36}) == null:
+		# Crimson-framed raised velvet evidence tray resting cleanly ON TOP of silk runner (0 coplanar faces!)
+		k.call("bx", "gm.lacquer.r",pos + Vector3(-0.52, 1.005, 0.0), Vector3(1.18, 0.10, 0.92), false)
+		k.call("bx", "gm.velvet.b", pos + Vector3(-0.52, 1.065, 0.0), Vector3(1.06, 0.04, 0.80), false)
+		# Sculpted C-curved hammered bronze gorget collar (5 radial curved links!) + 4 sharp golden fang-teeth & 1 glaring snapped gap!
+		var g_root := Node3D.new()
+		g_root.position = pos + Vector3(-0.52, 1.115, -0.06)
+		parent.add_child(g_root)
+		var bm_arc := BoxMesh.new(); bm_arc.size = Vector3(0.22, 0.055, 0.14)
+		var pm_tooth := PrismMesh.new(); pm_tooth.size = Vector3(0.085, 0.22, 0.045)
+		for ai in 5:
+			var ang := -0.78 + float(ai) * 0.39
+			var r_c := 0.32
+			var ax := sin(ang) * r_c
+			var az := cos(ang) * r_c - 0.16
+			_dyn(g_root, bm_arc, Color(0.66, 0.46, 0.24), 0.32, 0.86, Vector3(ax, 0, az), Vector3(0, ang, 0), lmask)
+			# Index 2 (center fang!) intentionally SNAPPED MISSING — leaving unmistakable jagged gap matching Blank Cutter tooth!
+			if ai != 2:
+				var tx := sin(ang) * (r_c + 0.15)
+				var tz := cos(ang) * (r_c + 0.15) - 0.16
+				_dyn(g_root, pm_tooth, Color(0.98, 0.78, 0.26), 0.22, 0.92, Vector3(tx, 0.01, tz), Vector3(PI * 0.5, ang, 0), lmask)
+			else:
+				# Jagged broken bronze stub marking the missing center fang!
+				var bm_stub := BoxMesh.new(); bm_stub.size = Vector3(0.07, 0.04, 0.05)
+				_dyn(g_root, bm_stub, Color(0.88, 0.42, 0.22), 0.35, 0.85, Vector3(sin(ang) * (r_c + 0.08), 0.01, cos(ang) * (r_c + 0.08) - 0.16), Vector3.ZERO, lmask)
+		# Engraved Concentric Brass Cipher Wheel on right side of tray
+		k.call("cyl", "gm.brass",     pos + Vector3(0.62, 0.98, -0.10), 0.34, 0.06, 18, false)
+		k.call("cyl", "gm.bronze.d",  pos + Vector3(0.62, 1.02, -0.10), 0.23, 0.05, 16, false)
+		k.call("cyl", "gm.gold",      pos + Vector3(0.62, 1.06, -0.10), 0.11, 0.05, 12, false)
 	k.call("bx",  "gm.lacquer.r", pos + Vector3(0.64, 0.98,  0.40), Vector3(0.56, 0.07, 0.36), false) # codebook
 	k.call("bx",  "gm.parch",     pos + Vector3(0.64, 1.02,  0.40), Vector3(0.48, 0.03, 0.30), false)
 	k.call("cyl", "gm.crimson.w", pos + Vector3(0.80, 1.04,  0.44), 0.055, 0.025, 10, false)          # wax seal!

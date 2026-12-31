@@ -111,6 +111,8 @@ static func prewarm_shared_city() -> int:
 
 static func _prewarm_worker(city: KratorMultikitCity, kits: Array) -> void:
 	for k_v: Variant in kits:
+		if KWorkers.cancelled():
+			break
 		city.ensure_kit(str(k_v))
 
 
@@ -157,6 +159,8 @@ static func new_city(kdir: String, lots: Array) -> KratorMultikitCity:
 		if late > 0:
 			push_warning("xs_lake_town_build: %d protos asked of the shared city after their pack loaded (drawn as variant 0 or massing)" % late)
 		for k_v: Variant in kits_s.keys():
+			if KWorkers.cancelled():
+				break
 			_shared_city.ensure_kit(str(k_v))
 		return _shared_city
 	var city := KratorMultikitCity.new(kdir, "xanadu")

@@ -176,7 +176,7 @@ static func build(z: Node3D) -> void:
 	z.set_meta("villa_rill_water", vr_water)
 
 	# HERO PROP: Merchant Summer-Villa Tea Samovar Table + 4 Seated Cushioned Stools + Lakeside Window Daybeds & Tea Credenza!
-	Parts.villa_samovar_table(k, Vector3(33.0, 1.20, 22.7))
+	Parts.villa_samovar_table(k, Vector3(33.0, 1.20, 22.7), z, lmask)
 	Parts.low_stool(k, Vector3(31.2, 1.20, 21.1), 1.35, "gb.brocade")
 	Parts.low_stool(k, Vector3(34.8, 1.20, 21.1), 1.35, "gb.brocade")
 	Parts.low_stool(k, Vector3(31.2, 1.20, 24.3), 1.35, "gb.brocade")

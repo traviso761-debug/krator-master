@@ -14,6 +14,7 @@ extends RefCounted
 ## INVARIANT: kit.cyl() is ALWAYS vertical Y-axis; horizontal axles/drums/boats use oriented MeshInstance3D!
 
 const KScript := preload("res://krator/kscript_plaques.gd")
+const MeshyProp := preload("res://xanadu/xa_meshy_prop.gd")
 
 
 ## Calligraphic Xanadui seal-script hanging/mounted sign (ZERO English text in 3D; dark walnut back & iron brackets!).
@@ -452,13 +453,14 @@ static func dragon_boat(parent: Node3D, pos: Vector3, yaw_deg: float, lmask: int
 			add_b.call("pf.lacquer", Vector3(sx_s, sy_s + sh_s * 0.46, sgn_z * (sw_s * 0.44)), Vector3(2.15, sh_s, 0.14), Vector3(sgn_z * -0.18, 0, srot))
 			add_b.call("pf.gilt",    Vector3(sx_s, sy_s + sh_s * 0.90, sgn_z * (sw_s * 0.49)), Vector3(2.15, 0.09, 0.16), Vector3(0, 0, srot))
 	# Sculpted Curved Gilded Dragon Neck, Horned Head, Open Jaw & Whiskers at Bow (+X)
-	add_c.call("pf.lacquer", Vector3( 6.65, 1.48, 0.0), 0.22, 0.30, 1.25, Vector3(0, 0, -0.32))
-	add_b.call("pf.gilt",    Vector3( 7.12, 2.08, 0.0), Vector3(0.86, 0.48, 0.48), Vector3(0, 0, -0.10))
-	add_b.call("pf.lacquer", Vector3( 7.56, 2.02, 0.0), Vector3(0.50, 0.22, 0.38))
-	add_b.call("pf.lacquer", Vector3( 7.46, 1.76, 0.0), Vector3(0.42, 0.14, 0.30), Vector3(0, 0, -0.28))
-	for hz: float in [-0.20, 0.20]:
-		add_c.call("pf.gilt", Vector3(6.88, 2.58, hz), 0.022, 0.068, 0.72, Vector3(hz * 0.55, 0, 0.34))
-		add_c.call("pf.gilt", Vector3(7.42, 2.02, hz * 1.65), 0.015, 0.022, 0.62, Vector3(hz * 2.2, 0, 0.85))
+	if MeshyProp.place(root, "res://data/pher_fairground/props/pf_dragon_boat_prow.glb", Vector3(6.85, 0.88, 0.0), PI * 0.5, 1.68, lmask, {"max_span": 1.85}) == null:
+		add_c.call("pf.lacquer", Vector3( 6.65, 1.48, 0.0), 0.22, 0.30, 1.25, Vector3(0, 0, -0.32))
+		add_b.call("pf.gilt",    Vector3( 7.12, 2.08, 0.0), Vector3(0.86, 0.48, 0.48), Vector3(0, 0, -0.10))
+		add_b.call("pf.lacquer", Vector3( 7.56, 2.02, 0.0), Vector3(0.50, 0.22, 0.38))
+		add_b.call("pf.lacquer", Vector3( 7.46, 1.76, 0.0), Vector3(0.42, 0.14, 0.30), Vector3(0, 0, -0.28))
+		for hz: float in [-0.20, 0.20]:
+			add_c.call("pf.gilt", Vector3(6.88, 2.58, hz), 0.022, 0.068, 0.72, Vector3(hz * 0.55, 0, 0.34))
+			add_c.call("pf.gilt", Vector3(7.42, 2.02, hz * 1.65), 0.015, 0.022, 0.62, Vector3(hz * 2.2, 0, 0.85))
 	# Sweeping Curved Crimson & Gilt Sculpted Dragon Tail Crest at Stern (-X, compact & graceful)
 	add_c.call("pf.lacquer", Vector3(-6.10, 1.14, 0.0), 0.12, 0.21, 0.80, Vector3(0, 0, 0.62))
 	add_c.call("pf.lacquer", Vector3(-6.42, 1.48, 0.0), 0.06, 0.12, 0.46, Vector3(0, 0, 0.30))
@@ -539,6 +541,7 @@ static func cacao_press_rig(k: RefCounted, parent: Node3D, pos: Vector3, yaw_deg
 		if doc.append_from_file(glb_path, st) == OK:
 			var gnode: Node = doc.generate_scene(st)
 			if gnode is Node3D:
+				MeshyProp._sanitize_materials(gnode, lmask, false)
 				root.add_child(gnode)
 				return {"root": root, "wheel": gnode, "platen": gnode, "glb": true}
 
@@ -729,8 +732,9 @@ static func oil_dynamo_engine(k: RefCounted, parent: Node3D, pos: Vector3, lmask
 	add_c.call(fw, "pf.brass", Vector3(0, 0, 0), 0.34, 0.34, 0.56, Vector3(0, 0, PI * 0.5))
 
 	# Twin Copper-Wound Dynamo Armatures & Crackling Blue Commutator Arc!
-	add_c.call(root, "pf.copper", Vector3(2.85, 1.95, 0), 0.86, 0.86, 1.95, Vector3(0, 0, PI * 0.5))
-	add_c.call(root, "pf.iron",   Vector3(2.85, 1.95, 0), 0.94, 0.94, 0.24, Vector3(0, 0, PI * 0.5))
+	if MeshyProp.place(root, "res://data/pher_fairground/props/pf_oil_dynamo_governor.glb", Vector3(2.80, 0.70, 0.0), 0.0, 1.85, lmask, {"max_span": 2.45}) == null:
+		add_c.call(root, "pf.copper", Vector3(2.85, 1.95, 0), 0.86, 0.86, 1.95, Vector3(0, 0, PI * 0.5))
+		add_c.call(root, "pf.iron",   Vector3(2.85, 1.95, 0), 0.94, 0.94, 0.24, Vector3(0, 0, PI * 0.5))
 	add_c.call(root, "pf.brass",  Vector3(0.45, 1.95, 0), 0.18, 0.18, 5.40, Vector3(0, 0, PI * 0.5))
 	var arc_mat := StandardMaterial3D.new()
 	arc_mat.albedo_color = Color(0.42, 0.88, 1.00)

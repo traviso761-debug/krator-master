@@ -120,6 +120,11 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--girder": ("res://girder.tscn", [], "Girder — Gördar Cyclopean Steel-Ruin Refuge, Market & Rural Hub"),
     "--pinnacle-rock": ("res://pinnacle_rock.tscn", [], "Pinnacle Rock — Tsé-Íí'áh Northern Confederacy Seat & 18-Band Moot"),
     "--pinnacle": ("res://pinnacle_rock.tscn", [], "Pinnacle Rock — Tsé-Íí'áh Northern Confederacy Seat & 18-Band Moot"),
+    "--pher-fairground": ("res://pher_fairground.tscn", [], "Phēr Great Fairground, Harbour Quays & Cacao Yards"),
+    "--landing-dockyards": ("res://landing_dockyards.tscn", [], "The Landing — Cataract Dockyards & Pierhead Lighthouse"),
+    "--gihon-mint": ("res://gihon_forbidden_mint.tscn", [], "Gihon — Forbidden City, Royal Qud Mint & Heir's Palace"),
+    "--maiti-baths": ("res://maiti_bathhouse.tscn", [], "Māiti-Phāuntan — Mighty Fountain Bathhouse & Aristocratic Retreat"),
+    "--gardans-brait": ("res://gardans_brait_shrine.tscn", [], "Gārdans-Brāit — Terrace of the Three Watchers Megalith Shrine"),
 }
 
 BOOT_PROJECT_GODOT = """\

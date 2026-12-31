@@ -107,8 +107,8 @@ static func build(z: Node3D) -> void:
 	# Low brocade floor cushions & incense brazier flanking Tea Pavilion!
 	k.call("bx", "gm.silk.saff", Vector3(36.2, 2.52, 22.4), Vector3(1.10, 0.20, 0.85), false)
 	k.call("bx", "gm.silk.crim", Vector3(36.2, 2.52, 27.6), Vector3(1.10, 0.20, 0.85), false)
-	Parts.persian_brazier(k, Vector3(35.8, 2.40, 20.6), 0.90)
-	Parts.persian_brazier(k, Vector3(35.8, 2.40, 29.4), 0.90)
+	Parts.persian_brazier(k, Vector3(35.8, 2.40, 20.6), 0.90, z, lmask)
+	Parts.persian_brazier(k, Vector3(35.8, 2.40, 29.4), 0.90, z, lmask)
 	# Twin White Lily (ivory) & Violet Storm (deep violet) Monastery Envoy Banners!
 	k.call("bx", "gm.linen",       Vector3(42.8, 5.60, 21.5), Vector3(0.08, 3.20, 1.15), false)
 	k.call("bx", "gm.gold.m",      Vector3(42.74, 5.60, 21.5), Vector3(0.04, 0.56, 0.56), false)

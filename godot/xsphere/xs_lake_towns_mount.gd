@@ -21,10 +21,16 @@ const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaLakeHarbour := preload("res://xanadu/xa_lake_harbour.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
+const MaitiBathhouseOpen := preload("res://maiti_bathhouse/mb_open_mount.gd")
+const GardansBraitShrineOpen := preload("res://gardans_brait/gb_open_mount.gd")
 const XaUpperLakeSim := preload("res://xanadu/xa_upper_lake_sim.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 
-const FLOORS := ["SoloPlinths", "PlinthBody"]
+const FLOORS := ["SoloPlinths", "PlinthBody", "MaitiBathhouseBodies", "GardansBraitShrineBodies"]
+const MAITI_LOCAL_POS := Vector3(14.0, -519.65, 34.0)
+const MAITI_LOCAL_YAW := PI
+const GARDANS_LOCAL_POS := Vector3(0.0, -491.5, 195.0)
+const GARDANS_LOCAL_YAW := 0.0
 const SIM_ON_WORKER := ["nav", "lots", "gathering", "people_open", "depots", "containers_open", "containers", "keeps",
 	"people", "posts", "seats", "stocks", "accounts", "goods", "ledger", "clock", "supply", "warm"]
 
@@ -56,6 +62,8 @@ var with_crowd := DisplayServer.get_name() != "headless" and not OS.get_cmdline_
 var stats := {"towns": 0, "mounted": 0, "dropped": 0, "failed": 0, "build_ms": {}, "built": {}, "sims": {}}
 
 var _city: KratorMultikitCity = null
+var _mb_mats: RefCounted = null
+var _gb_mats: RefCounted = null
 var _task := -1
 var _dress := -1
 var _sim_queue: Array = []
@@ -91,6 +99,7 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array, fit: String) ->
 			"mount_r": float(row.get("mount_r", 3500.0)), "drop_r": float(row.get("drop_r", 6000.0)), "node": null, "failed": false})
 	# the cut: the pins are already the scene's
 	cuts = XsLakeMount.cut_records(pins, func(x: float, z: float) -> Vector2: return Vector2(x, z), fit)
+	_carve_lake_town_landmarks(cuts)
 	# added to the region's cuts, never replacing them: the dam's town (xanadu/xa_theodiga_mount.gd: its terrace benches and its
 	# fields) mounts first, and a replace here dropped its cuts, so the open world's slope stood 7 to 11 m over every terrace
 	# house (2026-12-19). A record of this mount's own (a re-setup) is replaced by key
@@ -106,9 +115,63 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array, fit: String) ->
 		region.call("set_town_cuts", all)
 	# the palette read here, on the main thread, before a worker asks it
 	XaPbrMaterials.get_palette()
+	if not OS.get_cmdline_user_args().has("--no-maiti-bathhouse"):
+		_mb_mats = MaitiBathhouseOpen.warm_materials()
+	if not OS.get_cmdline_user_args().has("--no-gardans-brait"):
+		_gb_mats = GardansBraitShrineOpen.warm_materials()
 	stats["towns"] = towns.size()
 	stats["cuts"] = cuts.size()
 	return towns.size()
+
+
+func _carve_lake_town_landmarks(cut_list: Array) -> void:
+	for r_v: Variant in cut_list:
+		var r: Dictionary = r_v
+		var key := str(r.get("key", ""))
+		if key == "hot-bath" and not OS.get_cmdline_user_args().has("--no-maiti-bathhouse"):
+			var gn := int(r["gn"]); var gcell := float(r["gcell"]); var ghalf := float(r["ghalf"])
+			var grid: PackedFloat32Array = r["grid"]
+			var ix0 := clampi(int(floor((-32.0 + ghalf) / gcell)), 0, gn - 1)
+			var ix1 := clampi(int(ceil((60.0 + ghalf) / gcell)), 0, gn - 1)
+			var iz0 := clampi(int(floor((-8.0 + ghalf) / gcell)), 0, gn - 1)
+			var iz1 := clampi(int(ceil((78.0 + ghalf) / gcell)), 0, gn - 1)
+			for iz in range(iz0, iz1 + 1):
+				var pz := -ghalf + float(iz) * gcell
+				var row := iz * gn
+				for ix in range(ix0, ix1 + 1):
+					var px := -ghalf + float(ix) * gcell
+					if px >= -30.0 and px <= 26.0 and pz >= 6.0 and pz <= 70.0:
+						grid[row + ix] = minf(grid[row + ix], -4.15)
+					else:
+						grid[row + ix] = minf(grid[row + ix], 0.45)
+			r["grid"] = grid
+		elif key == "garden" and not OS.get_cmdline_user_args().has("--no-gardans-brait"):
+			var gn2 := int(r["gn"]); var gcell2 := float(r["gcell"]); var ghalf2 := float(r["ghalf"])
+			var grid2: PackedFloat32Array = r["grid"]
+			var jx0 := clampi(int(floor((-45.0 + ghalf2) / gcell2)), 0, gn2 - 1)
+			var jx1 := clampi(int(ceil((45.0 + ghalf2) / gcell2)), 0, gn2 - 1)
+			var jz0 := clampi(int(floor((156.0 + ghalf2) / gcell2)), 0, gn2 - 1)
+			var jz1 := clampi(int(ceil((244.0 + ghalf2) / gcell2)), 0, gn2 - 1)
+			for iz2 in range(jz0, jz1 + 1):
+				var pz2 := -ghalf2 + float(iz2) * gcell2
+				var row2 := iz2 * gn2
+				for ix2 in range(jx0, jx1 + 1):
+					var px2 := -ghalf2 + float(ix2) * gcell2
+					if px2 >= -25.0 and px2 <= 16.0 and pz2 >= 160.0 and pz2 <= 216.0:
+						grid2[row2 + ix2] = minf(grid2[row2 + ix2], 24.10)
+					else:
+						grid2[row2 + ix2] = minf(grid2[row2 + ix2], 28.20)
+			r["grid"] = grid2
+
+
+static func _is_lake_landmark_overlap_lot(tkey: String, L: Dictionary) -> bool:
+	var lx := float(L.get("x", 0.0))
+	var lz := float(L.get("z", 0.0))
+	if tkey == "hot-bath" and not OS.get_cmdline_user_args().has("--no-maiti-bathhouse"):
+		return lx >= -33.0 and lx <= 61.0 and lz >= -12.0 and lz <= 78.0
+	if tkey == "garden" and not OS.get_cmdline_user_args().has("--no-gardans-brait"):
+		return lx >= -46.0 and lx <= 46.0 and lz >= 155.0 and lz <= 244.0
+	return false
 
 
 func _bin_keep(t: Dictionary, pin: Vector2) -> void:
@@ -156,7 +219,28 @@ func keep_plants(flora: Object) -> void:
 	if flora == null:
 		return
 	for T_v: Variant in towns:
-		_bin_keep((T_v as Dictionary)["town"], (T_v as Dictionary)["pin"])
+		var T: Dictionary = T_v
+		_bin_keep(T["town"], T["pin"])
+		var tkey_k := str(T["key"])
+		var txf_k: Transform3D = T["xf"]
+		if tkey_k == "hot-bath" and not OS.get_cmdline_user_args().has("--no-maiti-bathhouse"):
+			var bx := -32.0
+			while bx <= 60.01:
+				var bz := -10.0
+				while bz <= 78.01:
+					var sp := txf_k * Vector3(bx, 0.0, bz)
+					_stamp(Vector2(sp.x, sp.z))
+					bz += KEEP_BIN * 0.5
+				bx += KEEP_BIN * 0.5
+		elif tkey_k == "garden" and not OS.get_cmdline_user_args().has("--no-gardans-brait"):
+			var gx := -45.0
+			while gx <= 45.01:
+				var gz := 156.0
+				while gz <= 244.01:
+					var sp2 := txf_k * Vector3(gx, 0.0, gz)
+					_stamp(Vector2(sp2.x, sp2.z))
+					gz += KEEP_BIN * 0.5
+				gx += KEEP_BIN * 0.5
 	stats["keep_bins"] = keep_bins.size()
 	var tb: Dictionary = flora.get("trail_bins")
 	tb.merge(keep_bins)
@@ -185,6 +269,7 @@ func update(cam_global: Vector3) -> void:
 		if T["node"] != null and _centre_global(T).distance_to(cam_global) > float(T["drop_r"]):
 			(T["node"] as Node).queue_free()
 			T["node"] = null
+			T["landmark"] = null
 			stats["dropped"] += 1
 			_sim_awake(T, false)
 	if _dress >= 0 and KWorkers.pump(_dress):
@@ -315,7 +400,14 @@ func _new_job(T: Dictionary) -> Dictionary:
 func _build(J: Dictionary) -> void:
 	var T: Dictionary = J["T"]
 	var t: Dictionary = T["town"]
-	var lots := XsLakeTownBuild.page_lots(t)
+	var tkey := str(T["key"])
+	var raw_lots := XsLakeTownBuild.page_lots(t)
+	var lots: Array = []
+	for L_v: Variant in raw_lots:
+		var L_d: Dictionary = L_v
+		if _is_lake_landmark_overlap_lot(tkey, L_d):
+			continue
+		lots.append(L_d)
 	var ways: Array = t.get("ways", []) as Array
 	_ensure_city()
 	var nd: Node3D = J["node"]
@@ -392,6 +484,7 @@ func _finish(whole := false) -> void:
 		return
 	var sync_sim := bool(_job.get("sync", false))
 	T["node"] = _job["node"]
+	_attach_lake_town_landmark(T, T["node"] as Node3D)
 	var ta := Time.get_ticks_usec()
 	holder.add_child(T["node"] as Node)
 	if not stats.has("add_ms"):
@@ -459,6 +552,7 @@ func _stage_step(budget_ms: float) -> void:
 	var J: Dictionary = _stage["job"]
 	T.erase("staging")
 	T["node"] = _stage["node"]
+	_attach_lake_town_landmark(T, T["node"] as Node3D)
 	stats["mounted"] += 1
 	(stats["build_ms"] as Dictionary)[T["key"]] = Time.get_ticks_msec() - int(J["t0"])
 	(stats["built"] as Dictionary)[T["key"]] = J["stats"]
@@ -566,6 +660,34 @@ func _run_sim_queue(n: int) -> void:
 		stats["sim_step_ms_max"] = maxf(float(stats.get("sim_step_ms_max", 0.0)), (Time.get_ticks_usec() - t) / 1000.0)
 
 
+func _attach_lake_town_landmark(T: Dictionary, nd: Node3D) -> void:
+	var tkey := str(T.get("key", ""))
+	if tkey == "hot-bath" and not OS.get_cmdline_user_args().has("--no-maiti-bathhouse"):
+		var mb := MaitiBathhouseOpen.new()
+		mb.name = "MaitiBathhouse"
+		mb.transform = Transform3D(Basis(Vector3.UP, MAITI_LOCAL_YAW), MAITI_LOCAL_POS)
+		nd.add_child(mb)
+		var mb_st: Dictionary = mb.call("build_all", _mb_mats)
+		T["landmark"] = mb
+		stats["maiti_bathhouse_zones"] = int(mb_st.get("zones", 0))
+	elif tkey == "garden" and not OS.get_cmdline_user_args().has("--no-gardans-brait"):
+		var gb := GardansBraitShrineOpen.new()
+		gb.name = "GardansBraitShrine"
+		gb.transform = Transform3D(Basis(Vector3.UP, GARDANS_LOCAL_YAW), GARDANS_LOCAL_POS)
+		nd.add_child(gb)
+		var gb_st: Dictionary = gb.call("build_all", _gb_mats, _height_fn(T), GARDANS_LOCAL_POS)
+		T["landmark"] = gb
+		stats["gardans_brait_zones"] = int(gb_st.get("zones", 0))
+
+
+func contains_underground(world_p: Vector3) -> bool:
+	for T_v: Variant in towns:
+		var lm := (T_v as Dictionary).get("landmark") as Node3D
+		if lm != null and is_instance_valid(lm) and bool(lm.call("contains_underground", world_p)):
+			return true
+	return false
+
+
 func _tell_floors(T: Dictionary) -> void:
 	var sm: Node3D = T.get("sim")
 	var nd: Node3D = T.get("node")
@@ -573,7 +695,8 @@ func _tell_floors(T: Dictionary) -> void:
 		return
 	var out := {}
 	for b: Node in nd.find_children("*", "CollisionObject3D", true, false):
-		if not FLOORS.has(str(b.name)):
+		var p_nm := str(b.get_parent().name) if b.get_parent() != null else ""
+		if not FLOORS.has(str(b.name)) and not FLOORS.has(p_nm):
 			out[(b as CollisionObject3D).get_rid()] = true
 	var ppl: Node3D = T.get("people")
 	if ppl != null and is_instance_valid(ppl):
@@ -599,8 +722,21 @@ func tick(dt: float, day: float, hour: float, cam_global: Vector3) -> void:
 		_dress = -1
 	if _dress < 0 and _task < 0 and _stage.is_empty() and not _sim_queue.is_empty():
 		_run_sim_queue(1)
+	var host_sky: Object = null
+	if holder != null:
+		var hh := holder.get_parent()
+		while hh != null and not ("sky" in hh and hh.get("sky") != null):
+			hh = hh.get_parent()
+		if hh != null:
+			host_sky = hh.get("sky") as Object
 	for T_v: Variant in towns:
 		var T: Dictionary = T_v
+		var lm := T.get("landmark") as Node3D
+		if lm != null and is_instance_valid(lm):
+			if lm.has_method("tick_ephemeris"):
+				lm.call("tick_ephemeris", dt, host_sky, cam_global)
+			else:
+				lm.call("update_lights", cam_global)
 		var nd: Node3D = T.get("node")
 		var sm: Node3D = T.get("sim")
 		var ppl: Node3D = T.get("people")

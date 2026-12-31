@@ -10483,7 +10483,8 @@ func _crowd_prep() -> void:
 		var mats: Array = _cq_push + _cq_draw + _cq_tuck
 		for mi: MeshInstance3D in _live.values():
 			for s in mi.get_surface_override_material_count():
-				if _cq_show == null and mats.has(mi.get_surface_override_material(s)):
+				var ov_m := mi.get_surface_override_material(s)
+				if _cq_show == null and ov_m is ShaderMaterial and mats.has(ov_m):
 					_cq_show = mi
 		return
 	worn.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("layer", 0)) < int(b.get("layer", 0)))

@@ -8,6 +8,8 @@ extends RefCounted
 ##   - ZERO horizontal cyl(): horizontal pipes use k.pipe_h() / k.bx() only!
 ##   - STRICT ZERO ENGLISH IN 3D!
 
+const MeshyProp := preload("res://xanadu/xa_meshy_prop.gd")
+
 ## Canonical carved brass pressure/temperature dial bezel with iron indicator needle (ZERO modern English/sans-serif!).
 static func num_medallion(parent: Node3D, pos: Vector3, rot_deg: Vector3, _txt: String, layer_mask: int, _fg := Color(0.98, 0.88, 0.48), scale_k := 1.0) -> Node3D:
 	var root := Node3D.new()
@@ -243,7 +245,10 @@ static func smugglers_skiff(k: RefCounted, pos: Vector3) -> void:
 
 
 ## Sculpted `xanadu_court_palanquin` awaiting visiting nobles at the foot of the Palanquin Ramp!
-static func palanquin(k: RefCounted, pos: Vector3) -> void:
+static func palanquin(k: RefCounted, pos: Vector3, parent: Node3D = null, lmask := 1) -> void:
+	if parent != null and MeshyProp.place(parent, "res://data/maiti_bathhouse/props/mb_court_palanquin.glb", pos, PI * 0.5, 2.68, lmask, {"max_span": 4.60}) != null:
+		k.call("bx", "mb.poche", pos + Vector3(0.0, 0.45, 0.0), Vector3(1.50, 0.90, 2.10), true)
+		return
 	for sx: float in [-0.72, 0.72]:
 		k.call("bx",  "mb.basalt",   pos + Vector3(sx, 0.22, -1.2), Vector3(0.32, 0.44, 0.36), true)
 		k.call("bx",  "mb.basalt",   pos + Vector3(sx, 0.22,  1.2), Vector3(0.32, 0.44, 0.36), true)
@@ -275,26 +280,27 @@ static func mighty_fountain(k: RefCounted, z: Node3D, pos: Vector3, lmask: int) 
 	k.call("cyl", "mb.kashi",      pos + Vector3(0, 0.36, 0), 3.24, 0.06, 24, false)    # tiled recessed basin floor!
 	k.call("cyl", "mb.sinter.wet", pos + Vector3(0, 0.38, 0), 3.35, 0.72, 16, true)     # solid basin curb collider
 	k.call("cyl", "mb.water.pool", pos + Vector3(0, 0.66, 0), 3.26, 0.06, 24, false)    # recessed translucent water!
-	# Tier 1: Carved travertine & kashi pedestal supporting wide scalloped lower catch-bowl!
-	var tier1_prof: Array[Vector2] = [
-		Vector2(1.45, 0.66), Vector2(1.18, 1.08), Vector2(0.82, 1.56),
-		Vector2(1.68, 1.92), Vector2(1.88, 2.08), Vector2(1.66, 2.12), Vector2(1.45, 1.92),
-	]
-	k.call("lathe_at", "mb.trav",  Vector2(pos.x, pos.z), tier1_prof, 24, pos.y)
-	k.call("cyl", "mb.kashi",      pos + Vector3(0, 1.02, 0), 1.32, 0.24, 18, false)
-	k.call("cyl", "mb.water.pool", pos + Vector3(0, 2.02, 0), 1.62, 0.05, 20, false)
-	# Tier 2: Burnished brass stem & scalloped upper lotus catch-bowl
-	var tier2_prof: Array[Vector2] = [
-		Vector2(0.42, 2.04), Vector2(0.28, 2.58), Vector2(0.36, 3.06),
-		Vector2(1.06, 3.38), Vector2(1.18, 3.54), Vector2(0.96, 3.58), Vector2(0.80, 3.40),
-	]
-	k.call("lathe_at", "mb.brass", Vector2(pos.x, pos.z), tier2_prof, 20, pos.y)
-	k.call("cyl", "mb.water.pool", pos + Vector3(0, 3.50, 0), 0.94, 0.05, 18, false)
-	# Tier 3: Gilded bronze lotus nozzle
-	var nozzle_prof: Array[Vector2] = [
-		Vector2(0.26, 3.52), Vector2(0.16, 3.92), Vector2(0.24, 4.18), Vector2(0.10, 4.40),
-	]
-	k.call("lathe_at", "mb.gilt", Vector2(pos.x, pos.z), nozzle_prof, 14, pos.y)
+	if MeshyProp.place(z, "res://data/maiti_bathhouse/props/mb_mighty_fountain_tiers.glb", pos + Vector3(0.0, 0.39, 0.0), 0.0, 3.98, lmask, {"max_span": 3.85}) == null:
+		# Tier 1: Carved travertine & kashi pedestal supporting wide scalloped lower catch-bowl!
+		var tier1_prof: Array[Vector2] = [
+			Vector2(1.45, 0.66), Vector2(1.18, 1.08), Vector2(0.82, 1.56),
+			Vector2(1.68, 1.92), Vector2(1.88, 2.08), Vector2(1.66, 2.12), Vector2(1.45, 1.92),
+		]
+		k.call("lathe_at", "mb.trav",  Vector2(pos.x, pos.z), tier1_prof, 24, pos.y)
+		k.call("cyl", "mb.kashi",      pos + Vector3(0, 1.02, 0), 1.32, 0.24, 18, false)
+		k.call("cyl", "mb.water.pool", pos + Vector3(0, 2.02, 0), 1.62, 0.05, 20, false)
+		# Tier 2: Burnished brass stem & scalloped upper lotus catch-bowl
+		var tier2_prof: Array[Vector2] = [
+			Vector2(0.42, 2.04), Vector2(0.28, 2.58), Vector2(0.36, 3.06),
+			Vector2(1.06, 3.38), Vector2(1.18, 3.54), Vector2(0.96, 3.58), Vector2(0.80, 3.40),
+		]
+		k.call("lathe_at", "mb.brass", Vector2(pos.x, pos.z), tier2_prof, 20, pos.y)
+		k.call("cyl", "mb.water.pool", pos + Vector3(0, 3.50, 0), 0.94, 0.05, 18, false)
+		# Tier 3: Gilded bronze lotus nozzle
+		var nozzle_prof: Array[Vector2] = [
+			Vector2(0.26, 3.52), Vector2(0.16, 3.92), Vector2(0.24, 4.18), Vector2(0.10, 4.40),
+		]
+		k.call("lathe_at", "mb.gilt", Vector2(pos.x, pos.z), nozzle_prof, 14, pos.y)
 	# Organic 12-Jet Parabolic Arching Water Rivulets & Translucent Mist Rings revealing sculpted travertine & brass bowls!
 	for ji in 12:
 		var a := TAU * float(ji) / 12.0
@@ -377,7 +383,11 @@ static func kurna_basin(k: RefCounted, pos: Vector3, face_axis := "x", face_sign
 
 
 ## White Lily Copper Herbal Infusion Alembic (brick hearth, lathed copper boiler, condenser receiver).
-static func herbal_alembic(k: RefCounted, pos: Vector3) -> void:
+static func herbal_alembic(k: RefCounted, pos: Vector3, parent: Node3D = null, lmask := 1) -> void:
+	if parent != null and MeshyProp.place(parent, "res://data/maiti_bathhouse/props/mb_herbal_swan_alembic.glb", pos + Vector3(0.0, 0.0, 0.52), PI * 0.5, 2.38, lmask, {"max_span": 2.45}) != null:
+		k.call("bx",  "mb.poche", pos + Vector3(0, 0.44, 0), Vector3(1.28, 0.86, 1.28), true)
+		k.call("cyl", "mb.poche", pos + Vector3(0.0, 0.54, 1.28), 0.40, 1.00, 10, true)
+		return
 	k.call("bx",  "mb.brick",      pos + Vector3(0, 0.44, 0), Vector3(1.36, 0.88, 1.36), true)
 	k.call("bx",  "mb.glow.amber", pos + Vector3(-0.69, 0.34, 0), Vector3(0.06, 0.34, 0.48), false)
 	var boil_prof: Array[Vector2] = [
@@ -434,8 +444,13 @@ static func salsabil_chute(k: RefCounted, pos: Vector3, face_axis := "z", face_s
 
 
 ## Deep Hammered Burnished-Copper Aristocratic Soaking Tub (`xanadu_bath_copper_tub`) with steps & gooseneck spigots!
-static func copper_bath_tub(k: RefCounted, pos: Vector3) -> void:
+static func copper_bath_tub(k: RefCounted, pos: Vector3, parent: Node3D = null, lmask := 1) -> void:
 	k.call("cyl", "mb.marble.d",  pos + Vector3(0, 0.16, 0), 1.68, 0.32, 16, true)
+	if parent != null and MeshyProp.place(parent, "res://data/maiti_bathhouse/props/mb_repousse_copper_tub.glb", pos + Vector3(0.0, 0.32, 0.0), 0.0, 1.16, lmask, {"max_span": 2.85}) != null:
+		k.call("cyl", "mb.poche", pos + Vector3(0, 0.72, 0), 1.05, 0.76, 12, true)
+		k.call("bx", "mb.trav", pos + Vector3(0, 0.14, 1.88), Vector3(1.15, 0.28, 0.56), true)
+		k.call("bx", "mb.trav", pos + Vector3(0, 0.42, 1.58), Vector3(0.98, 0.28, 0.42), true)
+		return
 	var tub_prof: Array[Vector2] = [
 		Vector2(1.12, 0.30), Vector2(1.36, 0.65), Vector2(1.48, 1.06),
 		Vector2(1.56, 1.16), Vector2(1.42, 1.18), Vector2(1.28, 0.74),

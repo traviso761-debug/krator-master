@@ -19,6 +19,7 @@ extends "res://esper.gd"
 ## A shot job's eye, at and walk_pos are in the scene frame (a job may name a town: "town": "<id>").
 
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const BiomeSoils := preload("res://krator/biome_soils.gd")
 const NearGround := preload("res://krator/near_ground.gd")
@@ -241,6 +242,10 @@ func _ready() -> void:
 	if _warmup_wanted():
 		# the pipelines of what stands at the start, compiled under a plain cover (krator/kwarmup.gd; --no-warmup skips it)
 		preload("res://krator/kwarmup.gd").warm(self, self, {"cover": true})
+	var exit_drain := Node.new()
+	exit_drain.name = "ExitWorkerDrain"
+	exit_drain.tree_exiting.connect(_drain_workers_on_exit)
+	add_child(exit_drain)
 
 
 ## the warm-up runs for a player's start only: a shot would picture its cover, and a script run (a test, a perf harness)
@@ -1375,6 +1380,24 @@ func site_pois() -> Array:
 	if erehwon_mount != null and not OS.get_cmdline_user_args().has("--no-two-horns-hq"):
 		var th_sc3: Vector3 = (erehwon_mount.get("xf") as Transform3D) * Vector3(-698.0, 0.0, -2.0)
 		out.append(_view_rec("Erehwon · Two Horns & Rare Devisers Fondacos", Vector2(th_sc3.x, th_sc3.z), 115.0, 52.0, 12.0))
+	if pher_mount != null and not OS.get_cmdline_user_args().has("--no-pher-fairground"):
+		var pf_sc3: Vector3 = (pher_mount.get("xf") as Transform3D) * Vector3(-26.0, 0.0, -50.0)
+		out.append(_view_rec("Phēr · Great Fairground & Cacao Yards", Vector2(pf_sc3.x, pf_sc3.z), 115.0, 48.0, 10.0))
+	if landing_mount != null and not OS.get_cmdline_user_args().has("--no-landing-dockyards"):
+		var ld_sc3: Vector3 = (landing_mount.get("xf") as Transform3D) * Vector3(175.0, 0.0, 62.0)
+		out.append(_view_rec("The Landing · Cataract Dockyards & Lighthouse", Vector2(ld_sc3.x, ld_sc3.z), 120.0, 46.0, 10.0))
+	if gihon_mount != null and not OS.get_cmdline_user_args().has("--no-gihon-forbidden-mint"):
+		var gm_sc3: Vector3 = (gihon_mount.get("xf") as Transform3D) * Vector3(401.0, 0.0, 1146.0)
+		out.append(_view_rec("Gihon · Forbidden City, Royal Mint & Heir's Palace", Vector2(gm_sc3.x, gm_sc3.z), 130.0, 56.0, 12.0))
+	if lake_towns != null:
+		var hb_t: Dictionary = lake_towns.call("town_of", "hot-bath")
+		if not hb_t.is_empty() and not OS.get_cmdline_user_args().has("--no-maiti-bathhouse"):
+			var mb_sc3: Vector3 = (hb_t["xf"] as Transform3D) * Vector3(14.0, 0.0, 28.0)
+			out.append(_view_rec("Māiti-Phāuntan · Mighty Fountain Bathhouse & Retreat", Vector2(mb_sc3.x, mb_sc3.z), 105.0, 44.0, 10.0))
+		var gd_t: Dictionary = lake_towns.call("town_of", "garden")
+		if not gd_t.is_empty() and not OS.get_cmdline_user_args().has("--no-gardans-brait"):
+			var gb_sc3: Vector3 = (gd_t["xf"] as Transform3D) * Vector3(0.0, 0.0, 195.0)
+			out.append(_view_rec("Gārdans-Brāit · Terrace of the Three Watchers", Vector2(gb_sc3.x, gb_sc3.z), 105.0, 46.0, 10.0))
 	var th_m := _theodiga_town_mount()
 	if th_m != null and th_m.get("holder") != null and not OS.get_cmdline_user_args().has("--no-rare-devisers-hq"):
 		var hd_t: Node3D = th_m.get("holder")
@@ -2365,6 +2388,8 @@ func _process(dt: float) -> void:
 		upper_villages_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if gihon_mount != null:
 		gihon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if landing_mount != null:
+		landing_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if qiblai_mount != null:
 		qiblai_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if lightwall_mount != null:
@@ -3397,6 +3422,14 @@ func _under_ground_ok(p: Vector3) -> bool:
 		return true
 	if erehwon_mount != null and bool(erehwon_mount.call("contains_underground", p)):
 		return true
+	if pher_mount != null and bool(pher_mount.call("contains_underground", p)):
+		return true
+	if landing_mount != null and bool(landing_mount.call("contains_underground", p)):
+		return true
+	if gihon_mount != null and bool(gihon_mount.call("contains_underground", p)):
+		return true
+	if lake_towns != null and bool(lake_towns.call("contains_underground", p)):
+		return true
 	var th_ug := _theodiga_town_mount()
 	if th_ug != null and bool(th_ug.call("contains_underground", p)):
 		return true
@@ -3405,7 +3438,28 @@ func _under_ground_ok(p: Vector3) -> bool:
 	return false
 
 
-func _exit_tree() -> void:
+var _exit_drained := false
+
+
+func _drain_workers_on_exit() -> void:
+	if _exit_drained:
+		return
+	_exit_drained = true
 	if citadel_mount != null:
 		citadel_mount.call("shutdown")
 		citadel_mount = null
+	var sys := OS.get_cmdline_args()
+	if DisplayServer.get_name() == "headless" or sys.has("--script") or sys.has("-s"):
+		KWorkers.drain(120000)
+	else:
+		XsLakeTownBuild.prewarm_wait()
+		for m_v: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount, landing_mount, south_sites_mount, lower_villages_mount, upper_villages_mount, lake_towns, twins_tubes_mount, longsong_mount, placed_sites_mount, tuatara_mount, komodo_mount, viridian_mount]:
+			if m_v != null:
+				var tid: Variant = (m_v as Object).get("_task")
+				if tid is int and int(tid) >= 0:
+					KWorkers.join(int(tid))
+					(m_v as Object).set("_task", -1)
+
+
+func _exit_tree() -> void:
+	_drain_workers_on_exit()

@@ -12,6 +12,7 @@ extends RefCounted
 const KWorkers := preload("res://krator/kworkers.gd")
 const XaPherTown := preload("res://xanadu/xa_pher_town.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
+const PherFairgroundOpen := preload("res://pher_fairground/pf_open_mount.gd")
 const XaUpperLakeSim := preload("res://xanadu/xa_upper_lake_sim.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 
@@ -22,7 +23,8 @@ const KEEP_BIN := 4.0
 const LOT_PAD := 2.8
 const WAY_PAD := 1.1
 const WARM_K := 2.2
-const FLOORS := ["SoloPlinths", "PlinthBody"]
+const FAIRGROUND_LOCAL := Vector3(-26.0, -520.0, -50.0)
+const FLOORS := ["SoloPlinths", "PlinthBody", "PherFairgroundBodies"]
 const SIM_ON_WORKER := ["nav", "lots", "gathering", "people_open", "depots", "containers_open", "containers", "keeps",
 	"people", "posts", "seats", "stocks", "accounts", "goods", "ledger", "clock", "supply", "warm"]
 
@@ -38,6 +40,7 @@ var warm_r := 0.0         # the pack's warm distance when the open world narrows
 
 var town: RefCounted = null
 var node: Node3D = null
+var fairground: Node3D = null
 var people: Node3D = null
 var crowd: Node3D = null
 var sim: Node3D = null
@@ -46,9 +49,10 @@ var cut_record: Dictionary = {}
 var auto := DisplayServer.get_name() != "headless"
 var with_sim := not OS.get_cmdline_user_args().has("--no-pher-sim") and not OS.get_cmdline_user_args().has("--no-upper-lake-sim")
 var with_crowd := DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--no-pher-crowd")
-var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0}
+var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0, "fairground_zones": 0}
 
 var _city: KratorMultikitCity = null
+var _pf_mats: RefCounted = null
 var _task := -1
 var _dress := -1
 var _sim_new: Node3D = null
@@ -83,6 +87,8 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 
 	cut_record = _build_cut_record(rot)
 	XaPherTown.warm_materials()
+	if not OS.get_cmdline_user_args().has("--no-pher-fairground"):
+		_pf_mats = PherFairgroundOpen.warm_materials()
 	return true
 
 
@@ -181,6 +187,26 @@ func _build_cut_record(rot: float) -> Dictionary:
 				if absf(u) <= hw and absf(v) <= hd:
 					grid[row_off + ix] = minf(grid[row_off + ix], ly - 0.25)
 
+	# Grade Phēr Great Fairground waterfront & excavate -1.4 m Bonded Spirits Vault without altering cut_record mask (keeps stands.json exact)
+	if not OS.get_cmdline_user_args().has("--no-pher-fairground"):
+		var fx0 := clampi(int(floor((-78.0 - x0) / gcell)), 0, gn - 1)
+		var fx1 := clampi(int(ceil((26.0 - x0) / gcell)), 0, gn - 1)
+		var fz0 := clampi(int(floor((-96.0 - z0) / gcell)), 0, gn - 1)
+		var fz1 := clampi(int(ceil((0.0 - z0) / gcell)), 0, gn - 1)
+		for iz_f in range(fz0, fz1 + 1):
+			var pz_f := z0 + float(iz_f) * gcell
+			var row_f := iz_f * gn
+			for ix_f in range(fx0, fx1 + 1):
+				var px_f := x0 + float(ix_f) * gcell
+				if px_f >= -50.0 and px_f <= -18.0 and pz_f >= -34.0 and pz_f <= -14.0:
+					grid[row_f + ix_f] = minf(grid[row_f + ix_f], -2.10)
+				elif pz_f >= -17.0:
+					grid[row_f + ix_f] = minf(grid[row_f + ix_f], -1.10)
+				elif pz_f >= -33.0:
+					grid[row_f + ix_f] = minf(grid[row_f + ix_f], 1.85)
+				else:
+					grid[row_f + ix_f] = minf(grid[row_f + ix_f], 4.65)
+
 	var bx := Rect2(landing_sc, Vector2.ZERO)
 	for sx: float in [-ghalf, ghalf]:
 		for sz: float in [-1400.0, 400.0]:
@@ -273,6 +299,15 @@ func _bin_keep() -> void:
 					_stamp_scene(_town_to_scene2(cx + dx, cz + dz))
 				dz += KEEP_BIN * 0.5
 			dx += KEEP_BIN * 0.5
+	# 4. 8-Zone Phēr Fairground waterfront & exhibition precinct ([-78..+26] x [-96..+2])
+	if not OS.get_cmdline_user_args().has("--no-pher-fairground"):
+		var pfx := -78.0
+		while pfx <= 26.01:
+			var pfz := -96.0
+			while pfz <= 2.01:
+				_stamp_scene(_town_to_scene2(pfx, pfz))
+				pfz += KEEP_BIN * 0.5
+			pfx += KEEP_BIN * 0.5
 
 
 func keep_plants(flora: Object) -> void:
@@ -318,6 +353,7 @@ func update(cam_global: Vector3) -> void:
 			_job = {}
 		node.queue_free()
 		node = null
+		fairground = null
 		town = null
 		stats["dropped"] += 1
 		_sim_awake(false)
@@ -418,6 +454,13 @@ func _finish() -> void:
 	node = J["node"] as Node3D
 	town = J["town"] as RefCounted
 	XaPherTown.add_lamp_lights(node, laid, Callable(self, "height_in_town_frame"), 28)
+	if not OS.get_cmdline_user_args().has("--no-pher-fairground"):
+		fairground = PherFairgroundOpen.new()
+		fairground.name = "PherFairground"
+		fairground.position = FAIRGROUND_LOCAL
+		node.add_child(fairground)
+		var pf_st: Dictionary = fairground.call("build_all", _pf_mats, Callable(self, "height_in_town_frame"), FAIRGROUND_LOCAL)
+		stats["fairground_zones"] = int(pf_st.get("zones", 0))
 	holder.add_child(node)
 	stats["mounted"] += 1
 	stats["build_ms"] = Time.get_ticks_msec() - int(J["t0"])
@@ -474,6 +517,9 @@ func _start_sim() -> void:
 		crowd = cr
 		sim = _sim_new
 		_sim_new = null
+		if fairground != null and is_instance_valid(fairground):
+			fairground.set("sim_ref", sim)
+			fairground.set("open_host", _find_open_host())
 		_tell_floors())
 	_job = {"sim": true, "t0": Time.get_ticks_msec()}
 	_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(_sim_new, on_worker), false, "pher town people"), "pher town people")
@@ -508,12 +554,27 @@ func _sim_now() -> void:
 	_run_sim_steps(_sim_steps.size())
 
 
+func _find_open_host() -> Node:
+	if holder == null:
+		return null
+	var h := holder.get_parent()
+	while h != null and not ("sky" in h and h.get("sky") != null):
+		h = h.get_parent()
+	return h
+
+
+func contains_underground(world_p: Vector3) -> bool:
+	if fairground != null and is_instance_valid(fairground):
+		return bool(fairground.call("contains_underground", world_p))
+	return false
+
+
 func _tell_floors() -> void:
 	if sim == null or node == null:
 		return
 	var out := {}
 	for b: Node in node.find_children("*", "CollisionObject3D", true, false):
-		if not FLOORS.has(str(b.name)):
+		if not FLOORS.has(str(b.name)) and not (b.get_parent() != null and str(b.get_parent().name) == "PherFairgroundBodies"):
 			out[(b as CollisionObject3D).get_rid()] = true
 	sim.set("not_floor", out)
 
@@ -522,12 +583,17 @@ func _sim_awake(on: bool) -> void:
 	if people == null:
 		return
 	if on:
+		if fairground != null and is_instance_valid(fairground) and sim != null:
+			fairground.set("sim_ref", sim)
+			fairground.set("open_host", _find_open_host())
 		_tell_floors()
 	people.visible = on
 	people.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 
 func tick(dt: float, day: float, hour: float, cam: Vector3) -> void:
+	if fairground != null and is_instance_valid(fairground):
+		fairground.call("tick_open", hour, cam)
 	if _dress >= 0 and KWorkers.pump(_dress):
 		KWorkers.join(_dress)
 		_dress = -1

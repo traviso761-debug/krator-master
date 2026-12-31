@@ -399,15 +399,6 @@ func mount_now(only_key: String = "", near_global: Vector3 = Vector3.INF) -> voi
 		_task = -1
 		_finish()
 	_run_sim_queue(1 << 20)
-	if _city == null:
-		var req_lots: Array = _all_proto_lots
-		if only_key != "":
-			for arg_s: String in OS.get_cmdline_user_args():
-				if arg_s == "--only-site=" + only_key:
-					var S_only := site_of(only_key)
-					if not S_only.is_empty():
-						req_lots = XaSouthSitesTown.proto_lots_for_laid(S_only["laid"] as Dictionary)
-		_city = XsLakeTownBuild.new_city(XsLakeTownBuild.kit_dir(), req_lots)
 	for S_v: Variant in sites:
 		var S: Dictionary = S_v
 		if only_key != "" and str(S["key"]) != only_key and str(S["table_id"]) != only_key:
@@ -415,6 +406,13 @@ func mount_now(only_key: String = "", near_global: Vector3 = Vector3.INF) -> voi
 		if only_key == "" and near_global != Vector3.INF:
 			if _centre_global(S).distance_to(near_global) >= float(S["mount_r"]):
 				continue
+		if _city == null and str(S["key"]) != "koldlod":
+			var req_lots: Array = _all_proto_lots
+			if only_key != "":
+				for arg_s: String in OS.get_cmdline_user_args():
+					if arg_s == "--only-site=" + only_key:
+						req_lots = XaSouthSitesTown.proto_lots_for_laid(S["laid"] as Dictionary)
+			_city = XsLakeTownBuild.new_city(XsLakeTownBuild.kit_dir(), req_lots)
 		if S["node"] != null:
 			if with_sim and _site_sim_enabled(str(S["key"])):
 				if S.get("people") == null:

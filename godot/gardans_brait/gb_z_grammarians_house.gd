@@ -9,6 +9,7 @@ const Parts := preload("res://gardans_brait/gb_parts.gd")
 static func build(z: Node3D) -> void:
 	var k: RefCounted = z.get("kit")
 	var host: Node = z.get("host")
+	var lmask := int(z.call("layers"))
 
 	# ---- 1. Continuous Walkable Floors at y = +2.40 m & Solid Bedrock Poché Underneath
 	# grammarians_study [-10..+12] x [-34..-20] edge-to-edge at x = 0.0!
@@ -133,17 +134,18 @@ static func build(z: Node3D) -> void:
 			Vector2(fr * 0.56, fh * 0.72), Vector2(0.015, fh),
 		]
 		k.call("lathe_at", "gb.ember", Vector2(float(fl_spec[0]), float(fl_spec[1])), fprof, 8, 2.84)
-	# Forged bronze hearth swing crane arm, wall pivot bracket & heavy chain suspending the burnished copper cauldron cleanly in Shot 13!
-	k.call("bx",  "gb.bronze", Vector3(16.82, 4.58, -32.55), Vector3(0.16, 0.56, 0.16), false)
-	k.call("bx",  "gb.bronze", Vector3(17.48, 4.78, -32.55), Vector3(1.52, 0.11, 0.11), false)
-	k.call("cyl", "gb.brass",  Vector3(18.00, 4.42, -32.55), 0.055, 0.72, 10, false)
-	k.call("bx",  "gb.bronze", Vector3(18.00, 4.08, -32.55), Vector3(1.38, 0.08, 0.08), false)
-	var caul_prof: Array[Vector2] = [
-		Vector2(0.36, 0.00), Vector2(0.64, 0.16), Vector2(0.72, 0.46),
-		Vector2(0.66, 0.72), Vector2(0.74, 0.78),
-	]
-	k.call("lathe_at", "gb.copper", Vector2(18.0, -32.55), caul_prof, 16, 3.30)
-	k.call("cyl", "gb.milk", Vector3(18.0, 4.06, -32.55), 0.62, 0.05, 14, false)
+	if Parts.MeshyProp.place(z, "res://data/gardans_brait/props/gb_honey_milk_cauldron.glb", Vector3(18.0, 2.68, -32.55), 0.0, 1.80, lmask, {"max_span": 1.88}) == null:
+		# Forged bronze hearth swing crane arm, wall pivot bracket & heavy chain suspending the burnished copper cauldron cleanly in Shot 13!
+		k.call("bx",  "gb.bronze", Vector3(16.82, 4.58, -32.55), Vector3(0.16, 0.56, 0.16), false)
+		k.call("bx",  "gb.bronze", Vector3(17.48, 4.78, -32.55), Vector3(1.52, 0.11, 0.11), false)
+		k.call("cyl", "gb.brass",  Vector3(18.00, 4.42, -32.55), 0.055, 0.72, 10, false)
+		k.call("bx",  "gb.bronze", Vector3(18.00, 4.08, -32.55), Vector3(1.38, 0.08, 0.08), false)
+		var caul_prof: Array[Vector2] = [
+			Vector2(0.36, 0.00), Vector2(0.64, 0.16), Vector2(0.72, 0.46),
+			Vector2(0.66, 0.72), Vector2(0.74, 0.78),
+		]
+		k.call("lathe_at", "gb.copper", Vector2(18.0, -32.55), caul_prof, 16, 3.30)
+		k.call("cyl", "gb.milk", Vector3(18.0, 4.06, -32.55), 0.62, 0.05, 14, false)
 
 	# Open Slatted Cedar Honeycomb & Waxed-Cheese Aging Rack (authentic wooden bee-frames + stacked round cheese wheels!)
 	k.call("bx", "gb.walnut", Vector3(22.4, 2.58, -27.0), Vector3(0.46, 0.36, 5.10), true)

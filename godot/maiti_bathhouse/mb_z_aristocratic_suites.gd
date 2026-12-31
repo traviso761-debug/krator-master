@@ -11,6 +11,7 @@ const Parts := preload("res://maiti_bathhouse/mb_parts.gd")
 static func build(z: Node3D) -> void:
 	var k: RefCounted = z.get("kit")
 	var host: Node = z.get("host")
+	var lmask := int(z.call("layers"))
 
 	# ---- 1. MARBLE RETREAT STAIR HALL (x:[-16,-12], z:[-25,-8], y:+3.2 -> +4.2 -> +7.4 m; lower roof 11.55 opens 14!)
 	k.call("bx", "mb.marble", Vector3(-14.0, 2.95,  -9.0), Vector3(4.2, 0.50,  2.2), true)
@@ -188,7 +189,7 @@ static func build(z: Node3D) -> void:
 	k.call("bx",  "mb.cedar",  Vector3(-1.1, 4.62, -30.60), Vector3(0.76, 0.84, 0.76), true)
 	k.call("bx",  "mb.linen",  Vector3(-1.1, 5.12, -30.60), Vector3(0.56, 0.14, 0.48), false)
 	k.call("cyl", "mb.gilt",   Vector3(-1.1, 5.38, -30.60), 0.11, 0.36, 10, false)
-	Parts.copper_bath_tub(k, Vector3(-4.0, 4.20, -30.6))
+	Parts.copper_bath_tub(k, Vector3(-4.0, 4.20, -30.6), z, lmask)
 	k.call("bx", "mb.rug", Vector3(-4.0, 4.215, -27.4), Vector3(7.4, 0.022, 2.8), false)
 	Parts.cushioned_bench(k, Vector3(-8.5, 4.20, -32.0), 2.8, "x", "mb.silk.red",  -1.0)
 	Parts.cushioned_bench(k, Vector3( 0.5, 4.20, -32.0), 2.8, "x", "mb.silk.gold", -1.0)

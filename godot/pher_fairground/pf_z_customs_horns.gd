@@ -159,7 +159,9 @@ static func build(z: Node3D) -> void:
 	k.call("bx",  "pf.kashi",   Vector3(20.5, 3.28, 28.8), Vector3(0.42, 0.12, 0.36), false)
 	Parts.low_stool(k, Vector3(19.6, 2.40, 27.35), 2.10, "pf.saffron.c")
 	Parts.low_stool(k, Vector3(19.6, 2.40, 30.25), 2.10, "pf.saffron.c")
-	Parts.brass_brazier(k, Vector3(16.2, 2.40, 29.8))
+	if Parts.MeshyProp.place(z, "res://data/pher_fairground/props/pf_cacao_tasting_urn.glb", Vector3(16.2, 2.40, 29.8), 0.0, 1.45, lmask, {"max_span": 1.05}) == null:
+		Parts.brass_brazier(k, Vector3(16.2, 2.40, 29.8))
+	Parts.MeshyProp.place(z, "res://data/pher_fairground/props/pf_two_horns_bull_crest.glb", Vector3(26.85, 2.40, 26.0), -PI * 0.5, 1.95, lmask, {"max_span": 1.15})
 	Parts.stacked_barrels_and_crates(k, Vector3(16.6, 2.40, 20.6), "pf.wax")
 	Parts.archival_chest(k, Vector3(25.6, 2.40, 20.2), "pf.carv.w", "pf.gilt")
 	Parts.twin_horns_emblem(z, Vector3(27.56, 4.78, 26.0), Vector3(0, -90, 0), lmask, 1.32)
@@ -376,7 +378,8 @@ static func build(z: Node3D) -> void:
 		Parts.bolstered_divan(k, z, Vector3(dvx, 6.80, 29.40), 3.10, "pf.saffron.c", "pf.velvet", lmask, mats_ref)
 		Parts.writing_desk(k, Vector3(dvx, 6.80, 26.80), 2.10)
 		Parts.tea_samovar(k, Vector3(dvx, 7.64, 26.80))
-		Parts.brass_brazier(k, Vector3(dvx - signf(dvx) * 2.2, 6.80, 26.80))
+		if Parts.MeshyProp.place(z, "res://data/pher_fairground/props/pf_cacao_tasting_urn.glb", Vector3(dvx - signf(dvx) * 2.2, 6.80, 26.80), 0.0, 1.38, lmask, {"max_span": 1.00}) == null:
+			Parts.brass_brazier(k, Vector3(dvx - signf(dvx) * 2.2, 6.80, 26.80))
 	Parts.archival_chest(k, Vector3(-12.8, 6.80, 21.0), "pf.carv.w", "pf.gilt")
 	Parts.archival_chest(k, Vector3( 12.8, 6.80, 29.6), "pf.carv.w", "pf.gilt")
 	# Role-Gated Patron Pavilion Saffron Valance Banners centered STRICTLY IN-BAY on z = 18.50 brass curtain rods (fixes P0-2!)

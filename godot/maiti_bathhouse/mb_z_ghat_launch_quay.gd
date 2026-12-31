@@ -61,7 +61,7 @@ static func build(z: Node3D) -> void:
 	Parts.lamp_tree(k, Vector3(-13.2, 0.0, 35.8))
 	# Cream travertine wait-zone apron framing the curtained Palanquin clearly against the basalt quay (Shot 01!)
 	k.call("bx", "mb.trav", Vector3(-26.8, 0.02, 29.5), Vector3(4.20, 0.04, 6.20), false)
-	Parts.palanquin(k, Vector3(-26.8, 0.0, 29.5))
+	Parts.palanquin(k, Vector3(-26.8, 0.0, 29.5), z, lmask)
 
 	# ---- 3. PUBLIC PILGRIMS' LUSTRAL GHAT STEPS (x:[-12,+16], z:[37.04,41], dipping cleanly into Lake Erehwon!)
 	for gi in 4:

@@ -478,8 +478,6 @@ func mount_now(only_key: String = "", near_cam: Vector3 = Vector3.INF) -> void:
 		_task = -1
 		_finish()
 	_run_sim_queue(1 << 20)
-	if _city == null:
-		_city = XsLakeTownBuild.new_city(XsLakeTownBuild.kit_dir(), _all_proto_lots)
 	var hxf := holder.global_transform if holder.is_inside_tree() else holder.transform
 	if near_cam != Vector3.INF:
 		for F_v: Variant in villages:

@@ -15,6 +15,7 @@ extends RefCounted
 
 const KWorkers := preload("res://krator/kworkers.gd")
 const XaGihonTown := preload("res://xanadu/xa_gihon_town.gd")
+const GihonForbiddenMintOpen := preload("res://gihon_mint/gm_open_mount.gd")
 const PlacedGihonSim := preload("res://xanadu/xa_placed_gihon_sim.gd")
 const RideCarsScript := preload("res://krator/ride_cars.gd")
 
@@ -28,9 +29,10 @@ const LOT_PAD := 2.4
 const WAY_PAD := 1.2
 const WARM_K := 1.8
 const FADE_SPEED := 3.2
+const FORBIDDEN_MINT_LOCAL := Vector3(401.0, 52.0, 1146.0)
 const SIM_ON_WORKER := ["climate", "nav", "lots", "gathering", "people_open", "depots", "containers_open",
 	"containers", "keeps", "people", "posts", "seats", "stocks", "accounts", "ledger", "clock", "supply", "warm"]
-const FLOORS := ["PlinthColliders", "GardenColliders", "TemplePodiumColliders", "HeirPavilionFloor"]
+const FLOORS := ["PlinthColliders", "GardenColliders", "TemplePodiumColliders", "HeirPavilionFloor", "GihonForbiddenMintBodies"]
 
 
 ## Floating-origin-safe harbour boat spline runner using LOCAL `body.transform` under `GihonCity`.
@@ -114,6 +116,7 @@ var boat_routes: Array = []
 
 var town: RefCounted = null
 var node: Node3D = null
+var forbidden_mint: Node3D = null
 var sim: Node3D = null
 var crowd: Node3D = null
 var people: Node3D = null
@@ -124,9 +127,10 @@ var cut_record: Dictionary = {}
 var auto := DisplayServer.get_name() != "headless"
 var with_sim := not OS.get_cmdline_user_args().has("--no-gihon-sim")
 var with_crowd := DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--no-crowd")
-var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0, "lots": 0, "ll_lots": 0, "garden_lots": 0, "hero_stations": 0, "boats": 0}
+var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0, "lots": 0, "ll_lots": 0, "garden_lots": 0, "hero_stations": 0, "boats": 0, "forbidden_mint_zones": 0}
 
 var _city: KratorMultikitCity = null
+var _gm_mats: RefCounted = null
 var _task := -1
 var _dress := -1
 var _sim_new: Node3D = null
@@ -191,6 +195,8 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 
 	cut_record = _build_cut_record(rot)
 	XaGihonTown.warm_materials()
+	if not OS.get_cmdline_user_args().has("--no-gihon-forbidden-mint"):
+		_gm_mats = GihonForbiddenMintOpen.warm_materials()
 	return true
 
 
@@ -211,6 +217,31 @@ func _build_cut_record(rot: float) -> Dictionary:
 	for idx in range(gn * gn):
 		var q := raw.decode_s16(idx * 2)
 		grid[idx] = 0.0 if q == -32768 else float(q) * 0.1
+
+	# Excavate Gihon Inner Forbidden City -3.4 m Slate Moat & -4.2 m Gold Bullion Vault around (401, 1146) without altering mask
+	if not OS.get_cmdline_user_args().has("--no-gihon-forbidden-mint"):
+		var x0_g := c0 - ghalf
+		var z0_g := c1 - ghalf
+		var mx0 := clampi(int(floor((338.0 - x0_g) / gcell)), 0, gn - 1)
+		var mx1 := clampi(int(ceil((464.0 - x0_g) / gcell)), 0, gn - 1)
+		var mz0 := clampi(int(floor((1092.0 - z0_g) / gcell)), 0, gn - 1)
+		var mz1 := clampi(int(ceil((1203.0 - z0_g) / gcell)), 0, gn - 1)
+		for iz_m in range(mz0, mz1 + 1):
+			var pz_m := z0_g + float(iz_m) * gcell
+			var row_m := iz_m * gn
+			for ix_m in range(mx0, mx1 + 1):
+				var px_m := x0_g + float(ix_m) * gcell
+				var dx_m := px_m - FORBIDDEN_MINT_LOCAL.x
+				var dz_m := pz_m - FORBIDDEN_MINT_LOCAL.z
+				var in_drawbridge := absf(dx_m) <= 7.6 and (dz_m < -36.0 or dz_m > 36.0)
+				var in_moat := not in_drawbridge and ((absf(dx_m) >= 47.5 and absf(dx_m) <= 60.5 and dz_m >= -51.5 and dz_m <= 54.5) or (absf(dx_m) <= 60.5 and ((dz_m >= -51.5 and dz_m <= -37.5) or (dz_m >= 41.5 and dz_m <= 54.5))))
+				var in_vault := dx_m >= -48.5 and dx_m <= -17.5 and dz_m >= -27.0 and dz_m <= 25.0
+				if in_vault:
+					grid[row_m + ix_m] = minf(grid[row_m + ix_m], 47.10)
+				elif in_moat:
+					grid[row_m + ix_m] = minf(grid[row_m + ix_m], 48.00)
+				else:
+					grid[row_m + ix_m] = minf(grid[row_m + ix_m], 51.85)
 
 	var cut_cell := 20.0
 	var mn := int(round(2.0 * ghalf / cut_cell)) + 1
@@ -310,6 +341,14 @@ func _bin_keep() -> void:
 					var tp := c + nrm * s
 					_stamp_scene(_town_to_scene2(tp.x, tp.y))
 					s += KEEP_BIN * 0.5
+	if not OS.get_cmdline_user_args().has("--no-gihon-forbidden-mint"):
+		var fmx := 335.0
+		while fmx <= 467.01:
+			var fmz := 1087.0
+			while fmz <= 1206.01:
+				_stamp_scene(_town_to_scene2(fmx, fmz))
+				fmz += KEEP_BIN * 0.5
+			fmx += KEEP_BIN * 0.5
 
 
 func keep_plants(flora: Object) -> void:
@@ -434,6 +473,7 @@ func update(cam_global: Vector3) -> void:
 			_job = {}
 		node.queue_free()
 		node = null
+		forbidden_mint = null
 		town = null
 		stats["dropped"] += 1
 		_sim_awake(false)
@@ -533,8 +573,16 @@ func _finish() -> void:
 	_job = {}
 	node = J["node"] as Node3D
 	town = J["town"] as RefCounted
-	# Attach hero stations (6 Mint + wharf crane) and floating-origin-safe harbour boats on main thread.
+	# Attach hero stations (6 Mint + wharf crane), 8-Zone Inner Forbidden City & Mint, and floating-origin-safe harbour boats on main thread.
 	stats["hero_stations"] = XaGihonTown.add_hero_stations(node, laid, datum_m)
+	if not OS.get_cmdline_user_args().has("--no-gihon-forbidden-mint"):
+		forbidden_mint = GihonForbiddenMintOpen.new()
+		forbidden_mint.name = "GihonForbiddenMint"
+		var fm_pos := Vector3(FORBIDDEN_MINT_LOCAL.x, datum_m + FORBIDDEN_MINT_LOCAL.y, FORBIDDEN_MINT_LOCAL.z)
+		forbidden_mint.position = fm_pos
+		node.add_child(forbidden_mint)
+		var fm_st: Dictionary = forbidden_mint.call("build_all", _gm_mats, Callable(self, "height_in_town_frame"), fm_pos)
+		stats["forbidden_mint_zones"] = int(fm_st.get("zones", 0))
 	var fleet := LocalBoatFleet.new()
 	fleet.name = "GihonHarbourFleet"
 	fleet.water_y = datum_m
@@ -599,6 +647,9 @@ func _start_sim() -> void:
 		crowd = cr
 		sim = _sim_new
 		_sim_new = null
+		if forbidden_mint != null and is_instance_valid(forbidden_mint):
+			forbidden_mint.set("sim_ref", sim)
+			forbidden_mint.set("open_host", _find_open_host())
 		_tell_floors())
 	_job = {"sim": true, "t0": Time.get_ticks_msec()}
 	_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(_sim_new, on_worker), false, "gihon city people"), "gihon city people")
@@ -633,12 +684,27 @@ func _sim_now() -> void:
 	_run_sim_steps(_sim_steps.size())
 
 
+func _find_open_host() -> Node:
+	if holder == null:
+		return null
+	var h := holder.get_parent()
+	while h != null and not ("sky" in h and h.get("sky") != null):
+		h = h.get_parent()
+	return h
+
+
+func contains_underground(world_p: Vector3) -> bool:
+	if forbidden_mint != null and is_instance_valid(forbidden_mint):
+		return bool(forbidden_mint.call("contains_underground", world_p))
+	return false
+
+
 func _tell_floors() -> void:
 	if sim == null or node == null:
 		return
 	var out := {}
 	for b: Node in node.find_children("*", "CollisionObject3D", true, false):
-		if not FLOORS.has(str(b.name)):
+		if not FLOORS.has(str(b.name)) and not (b.get_parent() != null and str(b.get_parent().name) == "GihonForbiddenMintBodies"):
 			out[(b as CollisionObject3D).get_rid()] = true
 	sim.set("not_floor", out)
 
@@ -647,12 +713,17 @@ func _sim_awake(on: bool) -> void:
 	if people == null:
 		return
 	if on:
+		if forbidden_mint != null and is_instance_valid(forbidden_mint) and sim != null:
+			forbidden_mint.set("sim_ref", sim)
+			forbidden_mint.set("open_host", _find_open_host())
 		_tell_floors()
 	people.visible = on
 	people.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 
 func tick(dt: float, day: float, hour: float, cam: Vector3) -> void:
+	if forbidden_mint != null and is_instance_valid(forbidden_mint):
+		forbidden_mint.call("update_lights", cam)
 	if _dress >= 0 and KWorkers.pump(_dress):
 		KWorkers.join(_dress)
 		_dress = -1
