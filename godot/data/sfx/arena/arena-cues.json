@@ -1,0 +1,339 @@
+{
+  "arena_crowd_enter": {
+    "id": "sfx.arena.crowd-enter",
+    "name": "Arena: crowd cheer on fighter walk-on",
+    "category": "sfx.combat",
+    "bus": "amb",
+    "variants": [
+      {
+        "clip": "fs-365132",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.2,
+        "fx": {},
+        "name": "Arena Crowd Cheering",
+        "file": "audio/fs-365132.mp3"
+      },
+      {
+        "clip": "fs-184833",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Enthusiastic Crowd Cheer",
+        "file": "audio/fs-184833.mp3"
+      },
+      {
+        "clip": "fs-333404",
+        "start": 0.0,
+        "end": 0,
+        "weight": 0.9,
+        "fx": {},
+        "name": "Audience Cheer & Clapping",
+        "file": "audio/fs-333404.mp3"
+      }
+    ],
+    "pitch": [
+      -1,
+      1
+    ],
+    "gainDb": [
+      -3.0,
+      -0.5
+    ],
+    "noRepeat": 1,
+    "cooldown": 1.0,
+    "maxVoices": 2,
+    "priority": 7,
+    "distance": {
+      "min": 10,
+      "max": 90
+    },
+    "notes": "Crowd cheering and clapping as combatants emerge through the E and W gates"
+  },
+  "arena_crowd_roar": {
+    "id": "sfx.arena.crowd-roar",
+    "name": "Arena: crowd roar on fighter knockdown",
+    "category": "sfx.combat",
+    "bus": "amb",
+    "variants": [
+      {
+        "clip": "fs-113698",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.3,
+        "fx": {},
+        "name": "Stadium Eruption Roar",
+        "file": "audio/fs-113698.mp3"
+      },
+      {
+        "clip": "fs-130568",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.1,
+        "fx": {},
+        "name": "Thunderous Crowd Roar",
+        "file": "audio/fs-130568.mp3"
+      },
+      {
+        "clip": "fs-184833",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Live Crowd Cheer Burst",
+        "file": "audio/fs-184833.mp3"
+      }
+    ],
+    "pitch": [
+      -1,
+      1.5
+    ],
+    "gainDb": [
+      -1.5,
+      1.0
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.6,
+    "maxVoices": 3,
+    "priority": 8,
+    "distance": {
+      "min": 12,
+      "max": 100
+    },
+    "notes": "Stands rising and roaring when a combatant falls to the sand"
+  },
+  "arena_crowd_victory": {
+    "id": "sfx.arena.crowd-victory",
+    "name": "Arena: sustained victory cheer and applause",
+    "category": "sfx.combat",
+    "bus": "amb",
+    "variants": [
+      {
+        "clip": "fs-130568",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.3,
+        "fx": {},
+        "name": "Thunderous Victory Roar & Applause",
+        "file": "audio/fs-130568.mp3"
+      },
+      {
+        "clip": "fs-365132",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.1,
+        "fx": {},
+        "name": "Sustained Crowd Cheering",
+        "file": "audio/fs-365132.mp3"
+      },
+      {
+        "clip": "fs-184833",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Live Victory Ovations",
+        "file": "audio/fs-184833.mp3"
+      }
+    ],
+    "pitch": [
+      -1,
+      1
+    ],
+    "gainDb": [
+      -1.0,
+      1.5
+    ],
+    "noRepeat": 1,
+    "cooldown": 1.0,
+    "maxVoices": 2,
+    "priority": 9,
+    "distance": {
+      "min": 12,
+      "max": 110
+    },
+    "notes": "Sustained crowd cheer and applause when a bout is won and survivors salute"
+  },
+  "arena_crowd_gasp": {
+    "id": "sfx.arena.crowd-gasp",
+    "name": "Arena: crowd gasp and reaction on heavy impact",
+    "category": "sfx.combat",
+    "bus": "amb",
+    "variants": [
+      {
+        "clip": "fs-207779",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.1,
+        "fx": {},
+        "name": "Crowd Simultaneous Gasp",
+        "file": "audio/fs-207779.mp3"
+      },
+      {
+        "clip": "fs-324898",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Crowd Shocked Reaction",
+        "file": "audio/fs-324898.mp3"
+      },
+      {
+        "clip": "fs-333404",
+        "start": 0.0,
+        "end": 0,
+        "weight": 0.7,
+        "fx": {},
+        "name": "Crowd Excited Reaction",
+        "file": "audio/fs-333404.mp3"
+      }
+    ],
+    "pitch": [
+      -1,
+      1
+    ],
+    "gainDb": [
+      -4.5,
+      -2.0
+    ],
+    "noRepeat": 1,
+    "cooldown": 2.2,
+    "maxVoices": 2,
+    "priority": 6,
+    "distance": {
+      "min": 10,
+      "max": 90
+    },
+    "notes": "Reactive crowd gasp or ooh! on guard break, knockdown or crippled limb"
+  },
+  "arena_gong": {
+    "id": "sfx.arena.gong",
+    "name": "Arena: 32-inch bronze bout gong",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "fs-486629",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.3,
+        "fx": {},
+        "name": "32-Inch Bronze Arena Gong",
+        "file": "audio/fs-486629-gong.mp3"
+      },
+      {
+        "clip": "sfxmint-instrument-gong-36",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Deep Cast Bronze Gong",
+        "file": "audio/cc0-gong-36.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      1
+    ],
+    "gainDb": [
+      0.0,
+      2.0
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.5,
+    "maxVoices": 2,
+    "priority": 9,
+    "distance": {
+      "min": 6,
+      "max": 95
+    },
+    "notes": "Resonant bronze gong on the gate piers struck when a bout begins"
+  },
+  "arena_portcullis_lift": {
+    "id": "sfx.arena.portcullis-lift",
+    "name": "Arena: portcullis windlass and chain lift",
+    "category": "sfx.tool",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "fs-456763",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.2,
+        "fx": {},
+        "name": "Windlass & Gate Hoist Creak",
+        "file": "audio/fs-456763-winch.mp3"
+      },
+      {
+        "clip": "fs-571419",
+        "start": 0.0,
+        "end": 0,
+        "weight": 0.8,
+        "fx": {},
+        "name": "Iron Gate Grate Rattle",
+        "file": "audio/fs-571419.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      1
+    ],
+    "gainDb": [
+      -3.5,
+      -1.0
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.8,
+    "maxVoices": 2,
+    "priority": 6,
+    "distance": {
+      "min": 4,
+      "max": 65
+    },
+    "notes": "East or West portcullis grate hoisted by windlass cables"
+  },
+  "arena_portcullis_drop": {
+    "id": "sfx.arena.portcullis-drop",
+    "name": "Arena: portcullis iron grate slam shut",
+    "category": "sfx.tool",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "fs-571419",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.3,
+        "fx": {},
+        "name": "Heavy Iron Gate Slam",
+        "file": "audio/fs-571419.mp3"
+      },
+      {
+        "clip": "fs-673462-close",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Heavy Portcullis Close Thud",
+        "file": "audio/fs-673462-close.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      1
+    ],
+    "gainDb": [
+      -2.0,
+      0.5
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.8,
+    "maxVoices": 2,
+    "priority": 7,
+    "distance": {
+      "min": 4,
+      "max": 70
+    },
+    "notes": "East or West portcullis iron bars dropping shut to seal the pit for a bout"
+  }
+}

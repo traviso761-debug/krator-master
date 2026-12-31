@@ -20,7 +20,7 @@ const CAP := 340
 const UPLOADS := 6                        # tiles made textures a frame
 const CLICK_PX := 6.0                    # a press that moves less than this is a click
 const PLAN_MPP := 9.0                    # the towns' buildings are drawn from here in
-const RANK_MPP := [1.0e9, 170.0, 75.0, 32.0, 12.0]   # the widest view (metres a pixel) each rank of place is named at
+const RANK_MPP := [1.0e9, 340.0, 240.0, 95.0, 32.0]   # the widest view (metres a pixel) each rank of place is named at
 const GOLD := Color(0.94, 0.83, 0.55)
 const INK := Color(0.05, 0.05, 0.06, 0.88)
 

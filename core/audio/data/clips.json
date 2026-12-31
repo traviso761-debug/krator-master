@@ -4891,6 +4891,29 @@
    "attribution": "\"sant-roll-A#3.aif\" by batchku, https://freesound.org/s/10676/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
+   "id": "fs-113698",
+   "title": "goalloop.wav",
+   "creator": "huubjeroen",
+   "source": "https://freesound.org/s/113698/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arena",
+    "cheer",
+    "crowd",
+    "knockdown",
+    "roar",
+    "stadium"
+   ],
+   "notes": "Short stadium crowd eruption on fighter knockdown. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: 245566e02c70eb5267a33e76ae320f0151cc2a9ee9d5113699ab6a8e4a831b47",
+   "duration": 5.161,
+   "file": "library/fs-113698.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"goalloop.wav\" by huubjeroen, https://freesound.org/s/113698/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-118851",
    "title": "Tollbell - 9 strikes.wav",
    "creator": "daytripper",
@@ -4967,6 +4990,30 @@
    "status": "candidate",
    "attribution": "\"howler_monkey_jungle_4.wav\" by itsmrjack, https://freesound.org/people/itsmrjack/sounds/123044/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "123044.mp3"
+  },
+  {
+   "id": "fs-130568",
+   "title": "RoaringCrowd.wav",
+   "creator": "benfree",
+   "source": "https://freesound.org/s/130568/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "amb.bed",
+   "tags": [
+    "applause",
+    "arena",
+    "audience",
+    "cheering",
+    "crowd",
+    "roar",
+    "stadium"
+   ],
+   "notes": "Arena thunderous crowd roar and applause. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: 1da40de9826f03a47a2cd7babb3769d1201dc25ce34fbf19c8bb2300936c34dc",
+   "duration": 19.293,
+   "file": "library/fs-130568.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"RoaringCrowd.wav\" by benfree, https://freesound.org/s/130568/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-131348",
@@ -5081,6 +5128,28 @@
    "share": true,
    "status": "candidate",
    "attribution": "\"Dhol outside.wav\" by makbulchowdhury, https://freesound.org/s/172446/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-184833",
+   "title": "Crowd",
+   "creator": "Gauraa",
+   "source": "https://freesound.org/s/184833/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arena",
+    "cheer",
+    "cheering",
+    "crowd",
+    "victory"
+   ],
+   "notes": "Live crowd cheering burst for bout victory. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: 960d26b4677f1a000d8e7240661d440d033e6a7ea7c5f549104fafb1d6bdac52",
+   "duration": 8.499,
+   "file": "library/fs-184833.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Crowd\" by Gauraa, https://freesound.org/s/184833/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-19292",
@@ -5788,6 +5857,28 @@
    "share": true,
    "status": "candidate",
    "attribution": "\"snore.wav\" by sirplus, https://freesound.org/s/20545/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-207779",
+   "title": "Gasp.wav",
+   "creator": "Dvideoguy",
+   "source": "https://freesound.org/s/207779/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arena",
+    "crowd",
+    "gasp",
+    "reaction",
+    "surprise"
+   ],
+   "notes": "Simultaneous crowd gasp on guard break or heavy blow. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: 0c8ca2c7860a6fe6c0e56ecabf06a77dea1ae7158457045f4db0caf99bce4f0a",
+   "duration": 1.486,
+   "file": "library/fs-207779.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Gasp.wav\" by Dvideoguy, https://freesound.org/s/207779/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-210511-01",
@@ -7170,6 +7261,78 @@
    "attribution": "\"Clothes Movements Foley\" by leonelmail, https://freesound.org/s/320876/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
+   "id": "fs-324898",
+   "title": "Crowd shock.wav",
+   "creator": "deleted_user_2104797",
+   "source": "https://freesound.org/s/324898/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arena",
+    "crowd",
+    "gasp",
+    "reaction",
+    "shock"
+   ],
+   "notes": "Crowd shocked ooh/ugh reaction on knockdown. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: be58c2f0c4fbcd5913bd96ce3ef6b512891cd891c9d5565e7e6b7cd8efcec274",
+   "duration": 3.75,
+   "file": "library/fs-324898.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Crowd shock.wav\" by deleted_user_2104797, https://freesound.org/s/324898/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-326803",
+   "title": "Sword_Clash (3).wav",
+   "creator": "JohnBuhr",
+   "source": "https://freesound.org/s/326803/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arena",
+    "blade",
+    "clang",
+    "clash",
+    "metal",
+    "parry",
+    "steel",
+    "sword"
+   ],
+   "notes": "Sharp steel-on-steel sword clash. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: dc4f8b61a2d222e5b099a45abef3433be1e38d56c4c21c04790d76bf9fd6aa2b",
+   "duration": 0.413,
+   "file": "library/fs-326803.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Sword_Clash (3).wav\" by JohnBuhr, https://freesound.org/s/326803/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-326867",
+   "title": "Sword_Clash (9).wav",
+   "creator": "JohnBuhr",
+   "source": "https://freesound.org/s/326867/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arena",
+    "blade",
+    "clang",
+    "clash",
+    "metal",
+    "parry",
+    "ring",
+    "sword"
+   ],
+   "notes": "Ringing clang sword-on-sword clash. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: b2e507b0e17fa3a96575c1b75b6b95ece8db1340203fd13d15b1de176bb94a22",
+   "duration": 1.509,
+   "file": "library/fs-326867.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Sword_Clash (9).wav\" by JohnBuhr, https://freesound.org/s/326867/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-333225",
    "legacy": "333225",
    "title": "Bako National Park, Borneo Island, Rain Forest Ambience daytime 01.10.2013 Roland R-26 OMNI Mics.wav",
@@ -7190,6 +7353,29 @@
    "status": "candidate",
    "attribution": "\"Bako National Park, Borneo Island, Rain Forest Ambience daytime 01.10.2013 Roland R-26 OMNI Mics.wav\" by gladkiy, https://freesound.org/people/gladkiy/sounds/333225/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "333225.mp3"
+  },
+  {
+   "id": "fs-333404",
+   "title": "Cheer 2.wav",
+   "creator": "jayfrosting",
+   "source": "https://freesound.org/s/333404/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "applause",
+    "arena",
+    "audience",
+    "cheer",
+    "clapping",
+    "crowd"
+   ],
+   "notes": "Compact audience cheer and applause. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: 4ce1f4971be9c43b04540d388f115e6dcb775239fea68d0e59c2048469006e15",
+   "duration": 4.133,
+   "file": "library/fs-333404.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Cheer 2.wav\" by jayfrosting, https://freesound.org/s/333404/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-342465",
@@ -8077,6 +8263,30 @@
    "share": true,
    "status": "candidate",
    "attribution": "\"G56-22-Sandstorm.wav\" by craigsmith, https://freesound.org/s/438877/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-442769",
+   "title": "Sword Hit",
+   "creator": "qubodup",
+   "source": "https://freesound.org/s/442769/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arena",
+    "armor",
+    "blade",
+    "hit",
+    "metal",
+    "slash",
+    "sword"
+   ],
+   "notes": "Metallic sword hit on armor. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: f316c1ff8c6b3a5a63b90d5f764096dcb4bb7c13c7f5a613e0d40d8d9e3129aa",
+   "duration": 0.761,
+   "file": "library/fs-442769.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Sword Hit\" by qubodup, https://freesound.org/s/442769/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-446753",
@@ -9090,6 +9300,80 @@
    "attribution": "\"horse with old cart.wav\" by bruno.auzet, https://freesound.org/s/538438/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
+   "id": "fs-547035",
+   "title": "Hit Impact Sword",
+   "creator": "CogFireStudios",
+   "source": "https://freesound.org/s/547035/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arena",
+    "blade",
+    "cut",
+    "heavy-sword",
+    "hit",
+    "impact",
+    "sword"
+   ],
+   "notes": "Heavy arena blade strike and draw 3. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: 79fe2826ecc03e9c79569193ac6cc36c0e74865bef4bbc4fa3668a0cf50fd3ea",
+   "duration": 1.3,
+   "file": "library/fs-547035.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Hit Impact Sword\" by CogFireStudios, https://freesound.org/s/547035/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-547036",
+   "title": "Hit Impact Sword 2",
+   "creator": "CogFireStudios",
+   "source": "https://freesound.org/s/547036/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arena",
+    "blade",
+    "cleave",
+    "cut",
+    "heavy-sword",
+    "hit",
+    "impact",
+    "sword"
+   ],
+   "notes": "Heavy arena sword slash and flesh impact 1. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: 09f83c7328824631ef9b4d8d900d3b4bd57a3b8c0a4dd7f5a54d7f521c2875c3",
+   "duration": 1.209,
+   "file": "library/fs-547036.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Hit Impact Sword 2\" by CogFireStudios, https://freesound.org/s/547036/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-547038",
+   "title": "Hit Swing Sword",
+   "creator": "CogFireStudios",
+   "source": "https://freesound.org/s/547038/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arena",
+    "blade",
+    "cut",
+    "heavy-sword",
+    "hit",
+    "slash",
+    "swing",
+    "sword"
+   ],
+   "notes": "Heavy arena sword swing and cut impact 2. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: bc8cd4fffb855ea61a3528971d4588dac8bb9a29b32d54eaf3ab31e6eddc3fcf",
+   "duration": 0.992,
+   "file": "library/fs-547038.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Hit Swing Sword\" by CogFireStudios, https://freesound.org/s/547038/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-547898",
    "legacy": "547898",
    "title": "Madagascar hissing cockroach (Gromphadorhina portentosa) hissing",
@@ -9157,6 +9441,31 @@
    "share": true,
    "status": "candidate",
    "attribution": "\"Horses Pavement Then Cobblestone.m4a\" by guynoland, https://freesound.org/s/549882/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-553173",
+   "title": "Monster Roar 4",
+   "creator": "NachtmahrTV",
+   "source": "https://freesound.org/s/553173/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "arena",
+    "beast",
+    "growl",
+    "lion",
+    "monster",
+    "predator",
+    "roar",
+    "tiger"
+   ],
+   "notes": "Deep arena beast roar and rumble. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: 1e79e320ea9d25f7091fcbeec9234256101da5ff9eca20089ebcdf0dc5b76772",
+   "duration": 3.612,
+   "file": "library/fs-553173.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Monster Roar 4\" by NachtmahrTV, https://freesound.org/s/553173/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-553796",
@@ -9564,6 +9873,31 @@
    "status": "candidate",
    "attribution": "\"Dragonfly flying by\" by RatBird, https://freesound.org/people/RatBird/sounds/570203/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)",
    "origFile": "570203.mp3"
+  },
+  {
+   "id": "fs-571419",
+   "title": "swinging metal gate closed.mp3",
+   "creator": "FartMuffin",
+   "source": "https://freesound.org/s/571419/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "arena",
+    "chain",
+    "close",
+    "gate",
+    "heavy-gate",
+    "metal",
+    "portcullis",
+    "slam"
+   ],
+   "notes": "Heavy metal arena gate and portcullis clang. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: e0a9f0a17836a401147cd74449d14dd6cf2405e04c601c5f9449d1e08ffecd33",
+   "duration": 2.989,
+   "file": "library/fs-571419.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"swinging metal gate closed.mp3\" by FartMuffin, https://freesound.org/s/571419/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-572768",
@@ -10882,6 +11216,30 @@
    "share": true,
    "status": "cleared",
    "origFile": "fs-835857.mp3"
+  },
+  {
+   "id": "fs-840717",
+   "title": "Sword Swing 3",
+   "creator": "Nomagician",
+   "source": "https://freesound.org/s/840717/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arena",
+    "blade",
+    "heavy",
+    "slash",
+    "swing",
+    "sword",
+    "whoosh"
+   ],
+   "notes": "Heavy steel sword swing whoosh. Freesound HQ preview (mp3); CC0 1.0 verified on sound page at download (2026-12-31). SHA256: 9e433e151977928b30dfd16403c8f16378bffc05676d4259f49b5022070ef698",
+   "duration": 0.757,
+   "file": "library/fs-840717.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Sword Swing 3\" by Nomagician, https://freesound.org/s/840717/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-850650",

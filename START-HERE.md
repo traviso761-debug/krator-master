@@ -7,8 +7,7 @@ programming knowledge is needed. The first time takes about 15 minutes, most of 
 You do three things once: **install Python**, **download Krator**, and **start it**. After that, starting it again
 takes one double-click (Windows and Mac) or one command (Linux).
 
-**Good to know:** these are the original browser worlds. Krator itself is now being made in the Godot game engine, so the
-worlds here no longer get new work. They stay available to explore and compare.
+**Good to know:** these instructions below cover the original browser worlds. **Krator's canonical build is now the native Godot 4.7.2 desktop app (`Krator.exe`).** To reconstruct and run the latest `Krator.exe` launcher from `main` (opening the 4-quadrant Krator Home Screen, Open Worlds, Citadel, Character Creator, and Thunderdome), see **[BUILDING-KRATOR-EXE.md](BUILDING-KRATOR-EXE.md)** (or run `py -3 tools\build_krator_exe.py` on Windows with `Godot_v4.7.2-stable_win64.exe` installed). The original browser worlds below remain available to explore and compare.
 
 **Jump to your computer:** [Windows](#windows) · [Mac](#mac) · [Linux](#linux) · then
 [open Krator in Chrome](#open-krator-in-chrome).

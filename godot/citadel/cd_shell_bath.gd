@@ -17,8 +17,12 @@ const Facade := preload("res://citadel/cd_facade.gd")
 const AT := Vector2(172.0, 120.0)        # the zone's own origin, in the citadel's axes
 const TURQ := "pt.#12767c"
 const HOUSE := {"lean": 0.04, "foot": [["poly", 1.3, 0.09]], "body": TURQ, "frieze": {"key": "gz.nv", "h": 0.7, "disc": 0.0, "line": "pt.cm", "end": "pt.wh"}, "cap": "cu.bk", "crest": ""}
+const HOUSE_GROUND := {"lean": 0.04, "foot": [["poly", 2.5, 0.09]], "body": TURQ, "frieze": {"key": "gz.nv", "h": 0.7, "disc": 0.0, "line": "pt.cm", "end": "pt.wh"}, "cap": "cu.bk", "crest": ""}
+const HOUSE_CHEEK := {"lean": 0.04, "foot": [["poly", 2.5, 0.09]], "body": TURQ, "frieze": {}, "cap": "cu.bk", "crest": ""}
 const LOW := {"lean": 0.04, "foot": [["poly", 1.0, 0.08]], "body": TURQ, "frieze": {"key": "gz.nv", "h": 0.5, "disc": 0.0, "line": "pt.cm"}, "cap": "cu.bk", "crest": ""}
+const LOW_GROUND := {"lean": 0.04, "foot": [["poly", 2.2, 0.08]], "body": TURQ, "frieze": {"key": "gz.nv", "h": 0.5, "disc": 0.0, "line": "pt.cm"}, "cap": "cu.bk", "crest": ""}
 const WORKS := {"lean": 0.05, "foot": [["cu.bk", 0.5, 0.10]], "body": "bk.plain", "frieze": {}, "cap": "cu.bk", "crest": ""}
+const WORKS_GROUND := {"lean": 0.05, "foot": [["cu.bk", 1.7, 0.10]], "body": "bk.plain", "frieze": {}, "cap": "cu.bk", "crest": ""}
 const SR := 8.45                         # the star dome as it is seen: how wide, from where, how high
 const SY := 7.35
 const SH := 7.5
@@ -120,7 +124,7 @@ static func _rest(z: Node3D) -> void:
 	Shell.coping(z, Cd.rect2(143.75, 98.75, 158.7, 111.75), 6.9, LOW, {"skip": [2], "gold": ""})
 	for q: Array in [[v2(143.75, 98.75), v2(143.75, 111.75), v2(0, 105)], [v2(143.75, 98.75), v2(158.7, 98.75), v2(150, 0)]]:
 		var L := k.on_wall(q[0], q[1], q[2], 0.0)
-		k.skin("cu.gy", 0.0, L, 0.0, 0.5)
+		k.skin("cu.gy", 0.0, L, -1.25, 0.5)
 		k.skin("win.p", 0.0, L, 0.5, 4.3)
 		k.skin(TURQ, 0.0, L, 4.3, 6.9)
 		var n := roundi(L / 1.0)
@@ -128,10 +132,11 @@ static func _rest(z: Node3D) -> void:
 			k.bx("beam", L * i / n - 0.04, 0.46, 0.0, L * i / n + 0.04, 4.34, 0.07, 0.0, "nb")
 		for y: float in [0.48, 1.42, 2.38, 3.34, 4.3]:
 			k.bx("beam", 0.0, y - 0.03, 0.0, L, y + 0.03, 0.05, 0.0, "n")
-		k.sol_box(0.0, 0.0, -0.4, L, 6.9, 0.0)
+		k.sol_box(0.0, -1.25, -0.4, L, 6.9, 0.0)
 		k.pop()
-	Garden.wall(z, v2(142.95, 97.45), v2(142.95, 111.8), -0.2, 3.3, "pt.wh", {"t": 0.62, "tiles": "rf.tq"})
-	Garden.wall(z, v2(158.9, 97.45), v2(142.65, 97.45), -0.2, 3.3, "pt.wh", {"t": 0.62, "tiles": "rf.tq"})
+	Garden.wall(z, v2(142.95, 97.45), v2(142.95, 111.8), -0.2, 3.3, "pt.wh", {"t": 0.62, "tiles": "rf.tq", "deep": 1.15})
+	Garden.wall(z, v2(158.9, 97.45), v2(142.65, 97.45), -0.2, 3.3, "pt.wh", {"t": 0.62, "tiles": "rf.tq", "deep": 1.15})
+	Garden.wall(z, v2(158.9, 98.25), v2(158.9, 97.45), -0.2, 3.3, "pt.wh", {"t": 0.62, "tiles": "rf.tq", "deep": 1.15})
 	k.flat("moss", Cd.rect2(143.2, 97.7, 158.9, 98.8), 0.02)
 	k.flat("moss", Cd.rect2(143.2, 98.8, 143.8, 111.8), 0.02)
 	var g: RefCounted = z.grow()
@@ -149,9 +154,10 @@ static func _rest(z: Node3D) -> void:
 # ------------------------------------------------------------------ the low rooms between
 static func _low(z: Node3D) -> void:
 	var k: Cd = z.k
-	Shell.block(z, Cd.rect2(158.7, 97.9, 170.8, 112.3), 0.0, 6.9, LOW, {}, {"skip": [1, 2, 3], "behind": false, "gold": "", "hole": Cd.rect2(165.6, 99.5, 168.9, 110.5)})
+	Shell.block(z, Cd.rect2(158.65, 97.85, 170.85, 112.3), -1.2, 6.9, LOW_GROUND, {}, {"skip": [1, 2, 3], "behind": false, "gold": "", "hole": Cd.rect2(165.6, 99.5, 168.9, 110.5)})
+	Shell.wall(z, v2(158.65, 98.95), v2(158.65, 97.85), v2(150.0, 98.4), -1.2, 6.9, LOW_GROUND, [], {"ends": [false, true], "solid": false})
 	Shell.block(z, Cd.rect2(158.7, 112.3, 170.3, 128.0), 0.0, 6.9, LOW, {}, {"skip": [0, 1, 3], "behind": false, "gold": "", "roof": "pt.wh"})
-	Shell.block(z, Cd.rect2(170.3, 111.4, 187.9, 129.0), 0.0, 7.3, LOW, {}, {"skip": [0], "behind": false, "gold": "", "from": {1: 5.0, 3: 6.2}})
+	Shell.block(z, Cd.rect2(170.3, 111.4, 187.95, 129.0), -1.2, 7.3, LOW_GROUND, {}, {"skip": [0], "behind": false, "gold": "", "from": {1: 5.0, 2: 0.0, 3: 6.2}})
 	# the skylight over the cold pool: a glass box to walk round
 	k.push(Transform3D(Basis.IDENTITY, Vector3(167.25, 6.3, 105.0)))
 	for s: float in [-1.0, 1.0]:
@@ -168,7 +174,7 @@ static func _low(z: Node3D) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(163.0, 0.0, 97.9)))
 	k.lathe_z("trav", Vector3(0, 1.05, -0.02), 0.26, 0.07, 24)
 	k.tube("bron", PackedVector3Array([Vector3(0, 1.05, -0.2), Vector3(0, 1.08, 0.24), Vector3(0, 1.02, 0.44), Vector3(0, 0.94, 0.52)]), [0.075, 0.075, 0.080, 0.085], 14, true)
-	k.lathe_at("trav", v2(0, 0.85), PackedVector2Array([v2(0.72, -0.9), v2(0.74, 0.18), v2(0.70, 0.24), v2(0.52, 0.24), v2(0.46, 0.05), v2(0.0, 0.0)]), 28)
+	k.lathe_at("trav", v2(0, 0.85), PackedVector2Array([v2(0.72, -1.25), v2(0.74, 0.18), v2(0.70, 0.24), v2(0.52, 0.24), v2(0.46, 0.05), v2(0.0, 0.0)]), 28)
 	k.flat("wa.pool", Cd.ring(24, 0.50, v2(0, 0.85)), 0.16)
 	k.sol_cyl(Vector3(0, -0.9, 0.85), 0.74, 1.14)
 	k.pop()
@@ -217,8 +223,10 @@ static func _domes(z: Node3D) -> void:
 # ------------------------------------------------------------------ the Sultan's pool, under a roof of lead
 static func _pool(z: Node3D) -> void:
 	var k: Cd = z.k
-	Shell.block(z, Cd.rect2(170.7, 97.3, 188.8, 111.5), 0.0, 10.7, HOUSE, {}, {"from": {1: 0.0, 2: 7.3, 3: 6.9}, "gold": "", "bare": true, "brow": "", "reach": 2.0,
+	Shell.block(z, Cd.rect2(170.65, 97.25, 188.85, 111.5), -1.2, 10.7, HOUSE_GROUND, {}, {"from": {2: 7.3, 3: 6.9}, "gold": "", "bare": true, "brow": "", "reach": 2.0,
 		"look": {"persian": {"fill": "gl.frost.o", "fill_d": 0.34, "orders": [[0.10, -0.05, "trav"], [0.30, 0.07, "haft.s"], [0.05, 0.05, "trav"]]}}})
+	Shell.wall(z, v2(170.65, 98.45), v2(170.65, 97.25), v2(160.0, 97.8), -1.2, 6.94, HOUSE_CHEEK, [], {"ends": [false, true], "solid": false})
+	Shell.wall(z, v2(188.85, 111.5), v2(187.55, 111.5), v2(188.2, 116.0), -1.2, 7.34, HOUSE_CHEEK, [], {"ends": [true, false], "solid": false})
 	Shell.hipped(k, "rf.pb", Vector3(179.75, 10.86, 104.4), 9.7, 7.8, 4.6, {"under": "wal", "fin": 2.0, "gold": "bron"})
 	# two pipes for what the roof sheds
 	for x: float in [171.35, 188.15]:      # (they lean as the wall leans)
@@ -235,10 +243,10 @@ static func _fire(z: Node3D) -> void:
 	var vent := func(n: int, gap: float) -> Array:
 		var out: Array = []
 		for j in n:
-			out.append({"x": (j - (n - 1) * 0.5) * gap, "y": 2.9, "w": 1.5, "h": 0.8, "head": "flat", "shut": true, "orders": [[0.14, -0.03, "cu.gy"]], "rev": "cu.gy", "deep": 0.4, "fill": "ja.k", "fill_d": 0.2, "glow": "win", "sill": "cu.gy"})
+			out.append({"x": (j - (n - 1) * 0.5) * gap, "y": 4.1, "w": 1.5, "h": 0.8, "head": "flat", "shut": true, "orders": [[0.14, -0.03, "cu.gy"]], "rev": "cu.gy", "deep": 0.4, "fill": "ja.k", "fill_d": 0.2, "glow": "win", "sill": "cu.gy"})
 		return out
-	Shell.block(z, Cd.rect2(187.9, 111.8, 202.8, 128.7), 0.0, 5.2, WORKS, {0: vent.call(3, 4.2), 1: vent.call(4, 3.8),
-		2: [{"x": -4.35, "y": -1.6, "w": 1.8, "h": 2.6, "head": "flat", "door": true, "orders": [[0.32, -0.07, "old.d"]], "rev": "old.d", "deep": 0.42, "sill": ""}]}, {"skip": [3], "gold": "", "doors": {}})      # (its door is at the foot of the yard's ramp, under the wall's own foot: cut by hand)
+	Shell.block(z, Cd.rect2(187.84, 111.74, 202.86, 128.76), -1.2, 5.2, WORKS_GROUND, {0: vent.call(3, 4.2), 1: vent.call(4, 3.8),
+		2: [{"x": -4.35, "y": -0.4, "w": 1.8, "h": 2.6, "head": "flat", "door": true, "orders": [[0.32, -0.07, "old.d"]], "rev": "old.d", "deep": 0.42, "sill": ""}]}, {"skip": [3], "gold": "", "doors": {}})      # (its door is at the foot of the yard's ramp, under the wall's own foot: cut by hand)
 	Roofs.life(z, Rect2(193.4, 112.8, 8.6, 14.8), 4.6, 33, {"fill": 0.8, "kinds": ["dry", "dry", "line", "shade", "chim", "pots"]})
 	var at := Vector3(190.6, 4.4, 120.2)
 	var rows: Array = []

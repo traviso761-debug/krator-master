@@ -39,6 +39,11 @@ const SCENE_CARDS := {
 	"gihon_forbidden_mint": ["Gihon — Forbidden City, Royal Qud Mint & Heir's Palace", "world", "Eight-zone sovereign citadel inside Gihon's slate moat: 5-stage Royal Qud Mint, Fifth bullion scale, -4.2 m gold & fire-opal vault, Sultan's Heir's throne hall, and Chahar-Bagh water-court."],
 	"maiti_bathhouse": ["Māiti-Phāuntan — Mighty Fountain Bathhouse & Retreat", "world", "Eight-zone Lake Erehwon geothermal spa: opaline sinter cascades, 14.5 m star-oculus public hammam, Order of the White Lily cure pool, aristocratic suites, dulcimer loggia, and -3.6 m hypocaust."],
 	"gardans_brait_shrine": ["Gārdans-Brāit — Terrace of the Three Watchers", "world", "Eight-zone bluff sanctuary around three Pre-Cataclysm megaliths: live Broken Station orbital ignition, 64 copper Kora prayer wheels, spring-head bronze water-weir, and -3.6 m inductive root crypt."],
+	"sekrid_crimson_monastery": ["Sēkrid — Crimson Monastery & Cliff Sanctuary", "world", "Prismarchy crimson-spoke cliff monastery overlooking Lake Erehwon with tiered prayer halls, Kora gallery, and rock-cut cloisters."],
+	"sinyuas_reed_shrine": ["Sinyuas-Rilz — Reed-Delta Water Shrine", "world", "Lakeshore reed-marsh sanctuary and boardwalk shrine on Lake Erehwon's fertile delta."],
+	"lightwall_glazier_temple": ["Lāitwāl — Glazier Moonglass Temple", "world", "Opal Valley moonglass sanctuary and refracting prism hall carved into Lāitwāl's glowing scarp."],
+	"bay_dome": ["The Pleasure Dome of the Bay — Islet Pavilion", "world", "Erehwon Bay's black-and-white marble islet Pleasure Dome, water-gardens, and mirrored boat landing."],
+	"strongbow_inside": ["Strongbow — Grand Arcology Interior (T1–T3, Lobby & Terminus)", "world", "Walkable interior of Strongbow's Spine arcology: Tier-3 Burned Run, Grand Lobby, Scarp Lift landings, and Rift-Line Terminus."],
 	"oidong": ["The Oidong Valley — A Station", "world", "A place to stand in the walled valley under the High Rift, on its own baked ground."],
 	"grand_chapels": ["Qiblai's Grand Chapels & the History Monks' Houses", "world", "Eight grand chapels and the History Monks' two houses in a row, lit from the sky's clock."],
 	"xanadu_sphere": ["The Xanadu Sphere — The Party's Travel Map", "openworld", "The whole sphere, 1,160 by 886 km, at a coarse scale: in party mode the party walks its roads from town to town (M: the map)."],
@@ -666,7 +671,8 @@ const CURATED := {
 		"source": "godot/arena",
 		"tag": "Godot Native · Timetabled Bouts & Crowd",
 		"scene": "res://thunderdome_arena.tscn",
-		"blurb": "The post-apoc kit's arena with its show running: Voth's eight weighted fight cards on a timetable (fill, enter, fight, change, empty), stands re-raked so every seat sees the 6 m circle, a VIP box, stage crews hauling sets through the gates, the fallen dragged off, and a see-through chain-link cage. Its toolbar has the camera and five views, chooses who fights next, and hands you one of the fighters (J)."
+		"args": ["--ready-bout"],
+		"blurb": "The post-apoc kit's arena with its show running: Voth's eight weighted fight cards on a timetable (fill, enter, fight, change, empty), stands re-raked so every seat sees the 6 m circle, a VIP box, stage crews hauling sets through the gates, the fallen dragged off, and a see-through chain-link cage. Its toolbar has the camera and five views, chooses who fights next, sends fighters out at once (B), and hands you one of the fighters (J)."
 	},
 	"native:girder": {
 		"name": "Girder (Gördar) — Cyclopean Steel-Ruin Refuge, Market & Rural Hub",

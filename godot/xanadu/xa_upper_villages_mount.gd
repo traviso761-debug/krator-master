@@ -216,6 +216,24 @@ func village_of(key: String) -> Dictionary:
 	return {}
 
 
+func view_entries() -> Array:
+	var out: Array = []
+	for V_v: Variant in villages:
+		var V: Dictionary = V_v
+		var cxz: Vector2 = V["centre_xz"]
+		var c3: Vector3 = (V["xf"] as Transform3D) * Vector3(cxz.x, 0.0, cxz.y)
+		var e3: Vector3 = (V["xf"] as Transform3D) * Vector3(120.0, 0.0, -220.0)
+		var is_ring := str(V.get("key", "")).begins_with("pher-") or not bool((V.get("doc", {}) as Dictionary).get("shore", true))
+		var prefix := "Ring village" if is_ring else "Upper Lake village"
+		out.append({
+			"label": "%s · %s" % [prefix, str(V["name"])],
+			"scene_eye": Vector3(e3.x, 90.0, e3.z),
+			"scene_at": Vector3(c3.x, 8.0, c3.z),
+			"back": 245.0,
+		})
+	return out
+
+
 func _stamp_scene(p: Vector2) -> void:
 	keep_bins[Vector2i(floori(p.x / KEEP_BIN), floori(p.y / KEEP_BIN))] = true
 

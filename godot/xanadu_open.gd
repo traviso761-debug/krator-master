@@ -56,6 +56,7 @@ const XaLandingMount := preload("res://xanadu/xa_landing_mount.gd")
 const XaLowerVillagesMount := preload("res://xanadu/xa_lower_villages_mount.gd")
 const XaUpperVillagesMount := preload("res://xanadu/xa_upper_villages_mount.gd")
 const XaPlacedSitesMount := preload("res://xanadu/xa_placed_sites_mount.gd")
+const XaBanditCampsMount := preload("res://xanadu/xa_bandit_camps_mount.gd")
 const XaLizardTownMount := preload("res://xanadu/xa_lizard_town_mount.gd")
 const XaTownLods := preload("res://xanadu/xa_town_lods.gd")
 const XaTwins := preload("res://xanadu/xa_twins.gd")
@@ -158,6 +159,7 @@ var landing_mount: RefCounted = null      # The Landing relocated to the real dr
 var lower_villages_mount: RefCounted = null # 7 remaining T.lowerLake villages + Jāl on Lake Qiblai (xanadu/xa_lower_villages_mount.gd)
 var upper_villages_mount: RefCounted = null # 3 Great Isle shore villages + 6 Pher ring farming villages (xanadu/xa_upper_villages_mount.gd)
 var placed_sites_mount: RefCounted = null # Greater Xanadu's already-built places: Esper with its sim, Mantis, Solta, Ranger HQ, wayhouses, camps, roads (xanadu/xa_placed_sites_mount.gd)
+var bandit_camps_mount: RefCounted = null # Greater Xanadu's Fellgang fell-fires, Black Ninth, Dust-Devils & Goldclaws camps with furnished interiors (xanadu/xa_bandit_camps_mount.gd)
 var tuatara_mount: RefCounted = null      # East Coil Lizardman volcanic-savanna & copper town (`szv27b2reu`, xanadu/xa_lizard_town_mount.gd)
 var komodo_mount: RefCounted = null       # East Coil Lizardman cassiterite-tin & Eastern Terminal Sea town (`spnqhezhiw`, xanadu/xa_lizard_town_mount.gd)
 var town_lods: RefCounted = null          # Horizon-ring pre-baked settlement LOD shells (xanadu/xa_town_lods.gd)
@@ -389,6 +391,8 @@ func _setup_life() -> void:
 		if placed_sites_mount != null:
 			placed_sites_mount.call("keep_plants", flora)
 			overland_trails.merge(placed_sites_mount.call("road_bins"))
+		if bandit_camps_mount != null:
+			bandit_camps_mount.call("keep_plants", flora)
 		if highways != null:
 			overland_trails.merge(highways.road_bins(4.0, 2))
 			var fb: Dictionary = flora.get("trail_bins") as Dictionary
@@ -887,6 +891,16 @@ func _setup_world() -> void:
 		else:
 			placed_sites_mount = null
 		_wlap("placed sites")
+	if drawn and not OS.get_cmdline_user_args().has("--no-bandit-camps"):
+		bandit_camps_mount = XaBanditCampsMount.new()
+		if not _batch_jobs.is_empty():
+			bandit_camps_mount.set("auto", false)
+		if bool(bandit_camps_mount.call("setup", region, anchor, _se_station_boxes())):
+			metrics["bandit_camps"] = bandit_camps_mount.get("stats")
+			extra_cuts.append_array(bandit_camps_mount.get("cut_records"))
+		else:
+			bandit_camps_mount = null
+		_wlap("bandit camps")
 	if not extra_cuts.is_empty():
 		var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
 		all_cuts.append_array(extra_cuts)
@@ -1392,6 +1406,60 @@ func site_pois() -> Array:
 		out.append_array(twins_tubes_mount.call("views") as Array)
 	if lower_villages_mount != null:
 		out.append_array(lower_villages_mount.call("view_entries") as Array)
+	if upper_villages_mount != null:
+		out.append_array(upper_villages_mount.call("view_entries") as Array)
+	if caves_of_ice_mount != null:
+		var coi_xf: Transform3D = caves_of_ice_mount.get("xf")
+		out.append(_view_rec("Monastery · The Caves of Ice", Vector2(coi_xf.origin.x, coi_xf.origin.z), 360.0, 155.0, 10.0))
+	if longsong_mount != null:
+		var ls_s: Vector2 = longsong_mount.get("seat")
+		if ls_s.is_finite():
+			var has_ls := false
+			for pv_l: Variant in out:
+				if str((pv_l as Dictionary).get("label", "")).contains("Longsong"):
+					has_ls = true
+					break
+			if not has_ls:
+				out.append(_view_rec("Monastery · Longsong", ls_s, 420.0, 190.0, 12.0))
+	for lzm_pair: Array in [["Tuatara", tuatara_mount], ["Komodo", komodo_mount]]:
+		var lzm := lzm_pair[1] as RefCounted
+		if lzm != null:
+			var lxf: Transform3D = lzm.get("xf")
+			out.append(_view_rec("Town · %s" % str(lzm_pair[0]), Vector2(lxf.origin.x, lxf.origin.z), 440.0, 195.0, 10.0))
+	if south_sites_mount != null:
+		var seen_ss := {}
+		for pv_s: Variant in out:
+			var sa_s: Vector3 = (pv_s as Dictionary).get("scene_at", Vector3.INF)
+			seen_ss[str((pv_s as Dictionary).get("label", ""))] = Vector2(sa_s.x, sa_s.z)
+		for SS_v: Variant in (south_sites_mount.get("sites") as Array):
+			var SS: Dictionary = SS_v
+			var sp_s: Vector2 = SS["pin"]
+			var dup_s := false
+			for ex_p: Variant in seen_ss.values():
+				if (ex_p as Vector2).is_finite() and (ex_p as Vector2).distance_to(sp_s) < 350.0:
+					dup_s = true
+					break
+			if not dup_s:
+				out.append(_view_rec("South site · %s" % str(SS["name"]), sp_s, 290.0, 125.0, 8.0))
+	if placed_sites_mount != null:
+		for PS_v: Variant in (placed_sites_mount.get("sites") as Array):
+			var PS: Dictionary = PS_v
+			var prec: Dictionary = PS.get("rec", {})
+			if bool(prec.get("hidden", false)) or str(PS.get("name", "")) == "":
+				continue
+			var po: Vector2 = PS["origin"] + (PS.get("centre", Vector2.ZERO) as Vector2)
+			var pfx := "Fort" if str(PS["key"]) == "ranger_hq" else "Town"
+			out.append(_view_rec("%s · %s" % [pfx, str(PS["name"])], po, 500.0 if pfx == "Town" else 340.0, 225.0 if pfx == "Town" else 150.0, 10.0))
+		for PC_v: Variant in (placed_sites_mount.get("camps") as Array):
+			var PC: Dictionary = PC_v
+			if str(PC.get("kind", "")) == "outlaw_hq":
+				var cat: Vector2 = PC["at"]
+				var vr_b := _view_rec("Bandit HQ · %s" % str(PC["name"]), cat, 115.0, 48.0, 4.0)
+				vr_b["is_bandit"] = true
+				vr_b["camp_id"] = str(PC["key"])
+				out.append(vr_b)
+	if bandit_camps_mount != null:
+		out.append_array(bandit_camps_mount.call("view_entries", true) as Array)
 	if qiblai_mount != null and not OS.get_cmdline_user_args().has("--no-qiblai-concession"):
 		var qc_sc3: Vector3 = (qiblai_mount.get("xf") as Transform3D) * Vector3(-1010.0, 0.0, -55.0)
 		out.append(_view_rec("Qiblai · Oilfield & Yuni Mission", Vector2(qc_sc3.x, qc_sc3.z), 165.0, 72.0, 12.0))
@@ -1472,6 +1540,14 @@ func _drawn_at(s: Vector2) -> Vector2:
 	if landing_mount != null and s.distance_to(landing_mount.get("pin_sc") as Vector2) < 50.0:
 		var l_c: Vector3 = (landing_mount.get("xf") as Transform3D) * Vector3(-150.0, 0.0, -60.0)
 		return Vector2(l_c.x, l_c.z)
+	if strongbow != null:
+		var sb_foot: Vector2 = strongbow.get("foot")
+		if sb_foot.is_finite() and s.distance_to(sb_foot) < VIEW_DRAWN_R * 2.0:
+			return sb_foot
+	if longsong_mount != null:
+		var ls_seat: Vector2 = longsong_mount.get("seat")
+		if ls_seat.is_finite() and s.distance_to(ls_seat) < VIEW_DRAWN_R:
+			return ls_seat
 	if south_sites_mount != null and float(south_sites_mount.call("distance_to_nearest", g)) < VIEW_DRAWN_R:
 		return s
 	return Vector2.INF
@@ -1546,19 +1622,246 @@ func _station_views() -> Array:
 	return out
 
 
+static func _norm_place_search(s: String) -> String:
+	var t := s.to_lower()
+	for pair: Array in [
+		["ā", "a"], ["ē", "e"], ["ī", "i"], ["ō", "o"], ["ū", "u"],
+		["ṭ", "t"], ["ḍ", "d"], ["ṣ", "s"], ["ṇ", "n"], ["ḥ", "h"], ["ṛ", "r"],
+		["-", " "], ["_", " "], ["'", ""], ["’", ""], ["·", " "],
+	]:
+		t = t.replace(str(pair[0]), str(pair[1]))
+	while t.contains("  "):
+		t = t.replace("  ", " ")
+	# Support common phonetic spelling "shel heru" -> "shel hiru"
+	t = t.replace("shel heru", "shel hiru")
+	return t.strip_edges()
+
+
+static func _short_map_label(s: String) -> String:
+	var out := s
+	for sep: String in [" — ", " (", ":", ","]:
+		out = out.get_slice(sep, 0)
+	return out.strip_edges()
+
+
+## Complete list of bandit camps in Greater Xanadu: [{id, name, full_name, p (scene Vector2), is_hq}]
+func all_bandit_camps() -> Array:
+	var out: Array = []
+	if placed_sites_mount != null:
+		var sub_labels := {
+			"BF-05": "The Salt-Thirsters",
+			"BF-05.sub0": "Salt-Thirsters (Pan Camp)",
+			"BF-05.sub1": "Salt-Thirsters (Road Camp)",
+			"BF-06": "The Glass-Eaters",
+			"BF-06.sub0": "Glass-Eaters (Slot Camp)",
+			"BF-06.sub1": "Glass-Eaters (Pass Camp)",
+			"BF-07": "The Tin-Skulls",
+			"BF-07.sub0": "Tin-Skulls (Rim Camp)",
+			"BF-07.sub1": "Tin-Skulls (Basin Camp)",
+		}
+		for C_v: Variant in (placed_sites_mount.get("camps") as Array):
+			var C: Dictionary = C_v
+			var k := str(C.get("kind", ""))
+			if k == "outlaw_hq" or k == "outlaw_camp":
+				var cid := str(C["key"])
+				var snm := str(sub_labels.get(cid, _short_map_label(str(C.get("name", cid)))))
+				out.append({
+					"id": cid,
+					"name": snm,
+					"full_name": str(C.get("name", snm)),
+					"p": C["at"] as Vector2,
+					"is_hq": k == "outlaw_hq",
+				})
+		var qpt: Vector2 = placed_sites_mount.get("qaht")
+		if qpt.is_finite():
+			out.append({
+				"id": "BF-05.qaht",
+				"name": "Bani Qaht Camp",
+				"full_name": "Bani Qaht Raiders' Camp",
+				"p": qpt,
+				"is_hq": false,
+			})
+	if bandit_camps_mount != null:
+		for BC_v: Variant in (bandit_camps_mount.get("camps") as Array):
+			var BC: Dictionary = BC_v
+			out.append({
+				"id": str(BC["key"]),
+				"name": str(BC.get("short", _short_map_label(str(BC.get("name", ""))))),
+				"full_name": str(BC.get("name", "")),
+				"p": BC["at"] as Vector2,
+				"is_hq": str(BC.get("kind", "")) == "outlaw_hq",
+			})
+	return out
+
+
+## Unified directory of ALL settlements & camps for Minimap (`xa_map_pins.gd`) and Map Mode (`xa_region_map.gd`).
+## Never includes hidden `hub01`. In Party Mode (`for_party_mode = true`), bandit camps are omitted until discovered!
+func all_map_settlements(for_party_mode: bool = false) -> Array:
+	_load_towns()
+	var out: Array = []
+	var seen_pts: Array[Vector2] = []
+	var seen_names := {}
+	var views_by_pt: Array = []
+	for pv_v: Variant in site_pois():
+		var pv: Dictionary = pv_v
+		if pv.has("scene_at"):
+			var sa: Vector3 = pv["scene_at"]
+			views_by_pt.append([Vector2(sa.x, sa.z), pv])
+
+	var find_view := func(p: Vector2, tol: float = 420.0) -> Dictionary:
+		var best_v := {}
+		var best_d := tol
+		for vp_pair: Array in views_by_pt:
+			var d := (vp_pair[0] as Vector2).distance_to(p)
+			if d < best_d:
+				best_d = d
+				best_v = vp_pair[1]
+		return best_v
+
+	var add_entry := func(id_s: String, nm_raw: String, p: Vector2, rank: int, kind_s: String, is_bdt: bool, dedup_m: float = 240.0) -> void:
+		if not p.is_finite():
+			return
+		var nm := _short_map_label(nm_raw)
+		if nm == "" or id_s == "hub01" or id_s == "sodpa02bfv":
+			return
+		if is_bdt and for_party_mode:
+			if party_mode == null or not bool(party_mode.call("is_camp_discovered", id_s)):
+				return
+		if not is_bdt:
+			for sp: Vector2 in seen_pts:
+				if sp.distance_to(p) < dedup_m and seen_names.has(nm.to_lower()):
+					return
+				if sp.distance_to(p) < 120.0:
+					return
+			seen_pts.append(p)
+			seen_names[nm.to_lower()] = true
+		out.append({
+			"id": id_s,
+			"name": nm,
+			"full_name": nm_raw,
+			"p": p,
+			"rank": clampi(rank, 0, 3),
+			"kind": kind_s,
+			"is_bandit": is_bdt,
+			"view": find_view.call(p, 450.0 if not is_bdt else 180.0),
+		})
+
+	# 1. Drawn cities, arcologies, monasteries, towns & forts from towns_table (using actual mounted aim coordinates)
+	for r_v: Variant in towns_table:
+		var r: Dictionary = r_v
+		if not r.has("sx"):
+			continue
+		var raw_p := Vector2(float(r["sx"]), float(r["sz"]))
+		var aim := _drawn_at(raw_p)
+		var pt := aim if aim.is_finite() else raw_p
+		var k := str(r.get("kind", "town"))
+		var rnk := 0 if k in ["city", "arcology"] else (1 if k in ["monastery", "town", "fort"] else 2)
+		add_entry.call(str(r.get("id", r.get("name", ""))), str(r.get("name", "")), pt, rnk, k, false, 280.0)
+
+	# 2. Placed Greater Xanadu towns & Ranger HQ (Esper, Mantis, Estates, Solta, Jabal, Eidolon, Ruinsgate, Wadi Winda, Upsprings, Ranger HQ)
+	if placed_sites_mount != null:
+		for PS_v: Variant in (placed_sites_mount.get("sites") as Array):
+			var PS: Dictionary = PS_v
+			var prec: Dictionary = PS.get("rec", {})
+			if bool(prec.get("hidden", false)):
+				continue
+			var key_p := str(PS.get("key", ""))
+			var po: Vector2 = (PS["origin"] as Vector2) + (PS.get("centre", Vector2.ZERO) as Vector2)
+			var rnk_p := 2 if key_p == "estates" else 1
+			add_entry.call(key_p, str(PS.get("name", "")), po, rnk_p, str(PS.get("kind", "town")), false, 220.0)
+
+	# 3. Standalone major mounts not in towns.json or shifted (Longsong, Caves of Ice, Strongbow, Tuatara, Komodo)
+	if strongbow != null and (strongbow.get("foot") as Vector2).is_finite():
+		add_entry.call("strongbow", "Strongbow", strongbow.get("foot") as Vector2, 0, "arcology", false, 600.0)
+	if longsong_mount != null and (longsong_mount.get("seat") as Vector2).is_finite():
+		add_entry.call("longsong", "Longsong", longsong_mount.get("seat") as Vector2, 1, "monastery", false, 500.0)
+	if caves_of_ice_mount != null:
+		var cxf: Transform3D = caves_of_ice_mount.get("xf")
+		add_entry.call("er.caves", "The Caves of Ice", Vector2(cxf.origin.x, cxf.origin.z), 1, "monastery", false, 260.0)
+	if tuatara_mount != null:
+		var txf: Transform3D = tuatara_mount.get("xf")
+		add_entry.call("lz.tuatara", "Tuatara", Vector2(txf.origin.x, txf.origin.z), 1, "town", false, 260.0)
+	if komodo_mount != null:
+		var kxf: Transform3D = komodo_mount.get("xf")
+		add_entry.call("lz.komodo", "Komodo", Vector2(kxf.origin.x, kxf.origin.z), 1, "town", false, 260.0)
+
+	# 4. All 16 Lake Erehwon lake_towns
+	if lake_towns != null:
+		for LT_v: Variant in (lake_towns.get("towns") as Array):
+			var LT: Dictionary = LT_v
+			add_entry.call(str(LT.get("key", "")), str(LT.get("name", "")), LT["pin"] as Vector2, 2, "lake-town", false, 300.0)
+
+	# 5. All 10 Lower Lake (Lake Qiblai) settlements (Shel-Hīru, Sekrid, Phisharī, Kāko-Bāgh, Rīd, Krimsan-Grōbh, Shāh-Isṭabal, Rāis-Teras, Katal, Jāl)
+	if lower_villages_mount != null:
+		for LV_v: Variant in (lower_villages_mount.get("villages") as Array):
+			var LV: Dictionary = LV_v
+			var lv_c: Vector3 = (LV["xf"] as Transform3D) * (LV["centre_local"] as Vector3)
+			var tr_lv := str(LV.get("trade", ""))
+			var rnk_lv := 1 if (tr_lv == "stud" or tr_lv == "lacquer") else 2
+			add_entry.call(str(LV.get("key", "")), str(LV.get("name", "")), Vector2(lv_c.x, lv_c.z), rnk_lv, "lake-village", false, 220.0)
+
+	# 6. All 9 Upper Lake & Phēr Ring villages (West-Ēn, Nōr-Shōr, Īst-Ēn, Phēr ring villages)
+	if upper_villages_mount != null:
+		for UV_v: Variant in (upper_villages_mount.get("villages") as Array):
+			var UV: Dictionary = UV_v
+			var uv_c: Vector3 = (UV["xf"] as Transform3D) * (UV["centre_local"] as Vector3)
+			add_entry.call(str(UV.get("key", "")), str(UV.get("name", "")), Vector2(uv_c.x, uv_c.z), 2, "village", false, 200.0)
+
+	# 7. All 20 South Sites (islands, Strongwall, Tempest, Rēnbō-Phāl, Ōpal-Phōrḍ, Opal Mines, Kōlḍ-Lōḍ, watch posts)
+	if south_sites_mount != null:
+		for SS_v: Variant in (south_sites_mount.get("sites") as Array):
+			var SS: Dictionary = SS_v
+			var skey := str(SS.get("key", ""))
+			if skey in ["opal_adits", "opal_ford_house"]:
+				continue
+			var rnk_ss := 1 if skey in ["strongwall", "tempest", "renbo_phal", "opal_ford", "koldlod"] else (3 if skey.begins_with("post_") or skey == "tempest_lookout" else 2)
+			add_entry.call(skey, str(SS.get("name", "")), SS["pin"] as Vector2, rnk_ss, "south-site", false, 240.0)
+
+	# 8. Theodiga's 6 dam-bench villages
+	for tv_v: Variant in _theodiga_village_views():
+		var tv: Dictionary = tv_v
+		var tsa: Vector3 = tv["scene_at"]
+		var tnm := str(tv["label"]).get_slice(" · ", 1) if str(tv["label"]).contains(" · ") else str(tv["label"])
+		add_entry.call("theodiga." + tnm.to_lower(), tnm, Vector2(tsa.x, tsa.z), 3, "village", false, 150.0)
+
+	# 9. Stalker Gate kept wayhouses & Rangers' Last Cairn
+	if placed_sites_mount != null:
+		for WC_v: Variant in (placed_sites_mount.get("camps") as Array):
+			var WC: Dictionary = WC_v
+			var wk := str(WC.get("kind", ""))
+			if wk == "wayhouse" or wk == "cairn":
+				add_entry.call(str(WC["key"]), str(WC.get("name", "")), WC["at"] as Vector2, 3, wk, false, 140.0)
+
+	# 10. All Bandit / Outlaw HQs & Sub-Camps (hidden in Party Mode until discovered!)
+	for bc_v: Variant in all_bandit_camps():
+		var bc: Dictionary = bc_v
+		add_entry.call(str(bc["id"]), str(bc["name"]), bc["p"] as Vector2, 2 if bool(bc["is_hq"]) else 3, "bandit_hq" if bool(bc["is_hq"]) else "bandit_camp", true, 80.0)
+
+	return out
+func _surface_y_scene(sx: float, sz: float) -> float:
+	if region == null:
+		return 0.0
+	var gy := float(region.call("height_at", sx, sz))
+	var L: Dictionary = region.call("lake_at", sx, sz, null, gy)
+	if not L.is_empty():
+		return maxf(gy, float(L.get("level", gy)))
+	return gy
+
+
 ## the eye's place (scene x, z; y the rise kept) round `sa` at `back` metres: of eight bearings from VIEW_DIR, the one whose sight
-## line clears the ground most (a village under a cliff is seen from the open side); VIEW_DIR wins ties, so the sun is behind
+## line clears the ground and water most (a village under a cliff is seen from the open side); VIEW_DIR wins ties, so the sun is behind
 func _open_eye(sa: Vector3, gy_at: float, back: float, rise: float) -> Vector3:
 	var best := Vector3.INF
 	var best_c := -INF
 	for i: int in 8:
 		var d := VIEW_DIR.rotated(TAU * float(i) / 8.0)
 		var e := Vector2(sa.x, sa.z) + d * back
-		var ey := maxf(float(region.call("height_at", e.x, e.y)) + 30.0, gy_at + rise)
+		var sy_e := _surface_y_scene(e.x, e.y)
+		var ey := maxf(sy_e + 30.0, gy_at + rise)
 		var clear := INF
 		for f: float in [0.25, 0.5, 0.75]:
 			var q := Vector2(sa.x, sa.z) + d * back * f
-			clear = minf(clear, lerpf(gy_at + sa.y, ey, f) - float(region.call("height_at", q.x, q.y)))
+			clear = minf(clear, lerpf(gy_at + sa.y, ey, f) - _surface_y_scene(q.x, q.y))
 		clear -= 15.0 * float(mini(i, 8 - i))  # a slight preference for the sun behind the eye
 		if clear > best_c:
 			best_c = clear
@@ -1571,11 +1874,12 @@ func _view_points(pd: Dictionary) -> Array:
 	var se: Vector3 = pd["scene_eye"]
 	var sa: Vector3 = pd["scene_at"]
 	if bool(pd.get("abs_y", false)):
-		return [se, sa]
-	var gy_at: float = region.call("height_at", sa.x, sa.z)
+		var min_eye_y := _surface_y_scene(se.x, se.z) + 12.0
+		return [Vector3(se.x, maxf(se.y, min_eye_y), se.z), sa]
+	var gy_at := _surface_y_scene(sa.x, sa.z)
 	if pd.has("back"):
 		se = _open_eye(sa, gy_at, float(pd["back"]), se.y)
-	var gy_eye: float = region.call("height_at", se.x, se.z)
+	var gy_eye := _surface_y_scene(se.x, se.z)
 	return [Vector3(se.x, maxf(gy_eye + 30.0, gy_at + se.y), se.z), Vector3(sa.x, gy_at + sa.y, sa.z)]
 
 
@@ -2826,26 +3130,50 @@ func _next_batch_job() -> void:
 				lake_towns.call("mount_now", str(LT["key"]))
 		# "view": "<text>": the drop-down's view whose label holds that text (site_pois, the first, any case), as go_view frames it
 		if j.has("view"):
+			var want_v := _norm_place_search(str(j["view"]))
 			for pv_v: Variant in site_pois():
 				var pv: Dictionary = pv_v
-				if str(pv["label"]).findn(str(j["view"])) >= 0:
+				var lbl_s := str(pv["label"])
+				if lbl_s.findn(str(j["view"])) >= 0 or _norm_place_search(lbl_s).contains(want_v):
 					var vp := _view_points(pv)
 					j["eye"] = [vp[0].x, vp[0].y, vp[0].z]
 					j["at"] = [vp[1].x, vp[1].y, vp[1].z]
-					j["view_label"] = str(pv["label"])
-					print("xanadu_open: shot view '%s' eye %s at %s" % [pv["label"], j["eye"], j["at"]])
+					j["view_label"] = lbl_s
+					print("xanadu_open: shot view '%s' eye %s at %s" % [lbl_s, j["eye"], j["at"]])
+					var g_aim: Vector3 = region.call("scene_to_local", vp[1])
 					# Theodiga's town is built at once only for a dam-frame job (above): a view of it needs the same
 					var thm: RefCounted = _theodiga_town_mount()
-					if thm != null and float(thm.call("distance_to", region.call("scene_to_local", vp[1]))) < VIEW_DRAWN_R:
-						thm.call("mount_now")
-					if qiblai_mount != null and float(qiblai_mount.call("distance_to", region.call("scene_to_local", vp[1]))) < VIEW_DRAWN_R:
-						qiblai_mount.call("mount_now")
-					if gihon_mount != null and float(gihon_mount.call("distance_to", region.call("scene_to_local", vp[1]))) < VIEW_DRAWN_R:
-						gihon_mount.call("mount_now")
-					if kirstabal_mount != null and float(kirstabal_mount.call("distance_to", region.call("scene_to_local", vp[1]))) < VIEW_DRAWN_R:
-						kirstabal_mount.call("mount_now")
-					if landing_mount != null and float(landing_mount.call("distance_to", region.call("scene_to_local", vp[1]))) < VIEW_DRAWN_R:
-						landing_mount.call("mount_now")
+					for sm_m: Variant in [thm, qiblai_mount, gihon_mount, kirstabal_mount, landing_mount, erehwon_mount, pher_mount,
+							thalaba_mount, caves_of_ice_mount, lightwall_mount, viridian_mount, tuatara_mount, komodo_mount]:
+						if sm_m != null and float((sm_m as RefCounted).call("distance_to", g_aim)) < VIEW_DRAWN_R:
+							(sm_m as RefCounted).call("mount_now")
+					if longsong_mount != null and (longsong_mount.get("seat") as Vector2).distance_to(Vector2(vp[1].x, vp[1].z)) < VIEW_DRAWN_R:
+						longsong_mount.call("mount_now")
+					if strongbow != null and (strongbow.get("foot") as Vector2).distance_to(Vector2(vp[1].x, vp[1].z)) < VIEW_DRAWN_R * 2.0:
+						strongbow.call("mount_now")
+					if lower_villages_mount != null and float(lower_villages_mount.call("distance_to_nearest", g_aim)) < VIEW_DRAWN_R:
+						for lv_v: Variant in (lower_villages_mount.get("villages") as Array):
+							var lv_d: Dictionary = lv_v
+							var lv_c: Vector3 = (lv_d["xf"] as Transform3D) * (lv_d["centre_local"] as Vector3)
+							if Vector2(lv_c.x, lv_c.z).distance_to(Vector2(vp[1].x, vp[1].z)) < 1200.0:
+								lower_villages_mount.call("mount_now", str(lv_d["key"]))
+					if upper_villages_mount != null:
+						for uv_v: Variant in (upper_villages_mount.get("villages") as Array):
+							var uv_d: Dictionary = uv_v
+							var uv_c: Vector3 = (uv_d["xf"] as Transform3D) * (uv_d["centre_local"] as Vector3)
+							if Vector2(uv_c.x, uv_c.z).distance_to(Vector2(vp[1].x, vp[1].z)) < 1200.0:
+								upper_villages_mount.call("mount_now", str(uv_d["key"]))
+					if south_sites_mount != null and float(south_sites_mount.call("distance_to_nearest", g_aim)) < VIEW_DRAWN_R:
+						south_sites_mount.call("mount_now", "", g_aim)
+					if placed_sites_mount != null:
+						placed_sites_mount.call("mount_now", "", g_aim)
+					if bandit_camps_mount != null:
+						bandit_camps_mount.call("mount_now", "", g_aim)
+					if lake_towns != null:
+						for lt_v: Variant in (lake_towns.get("towns") as Array):
+							var lt_d: Dictionary = lt_v
+							if (lt_d["pin"] as Vector2).distance_to(Vector2(vp[1].x, vp[1].z)) < 1000.0:
+								lake_towns.call("mount_now", str(lt_d["key"]))
 					break
 			if not j.has("view_label"):
 				print("xanadu_open: no view begins with '%s'" % str(j["view"]))
@@ -2969,6 +3297,8 @@ func _next_batch_job() -> void:
 			upper_villages_mount.call("mount_now", "", cam.global_position)
 		if placed_sites_mount != null:
 			placed_sites_mount.call("mount_now", "", cam.global_position)
+		if bandit_camps_mount != null:
+			bandit_camps_mount.call("mount_now", "", cam.global_position)
 	if town_lods != null:
 		town_lods.call("update", cam.global_position, 1.0, true)
 	if qiblai_mount != null:
@@ -3295,7 +3625,7 @@ func _step_settlement_mounts(cam_pos: Vector3) -> void:
 		erehwon_mount, lake_towns, pher_mount, thalaba_mount, caves_of_ice_mount,
 		south_sites_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount,
 		landing_mount, lower_villages_mount, upper_villages_mount, viridian_mount,
-		twins_tubes_mount, placed_sites_mount, longsong_mount, citadel_mount,
+		twins_tubes_mount, placed_sites_mount, bandit_camps_mount, longsong_mount, citadel_mount,
 		tuatara_mount, komodo_mount,
 	]
 	# Step any already-busy mount first; if one is busy, do not start a second heavy city worker simultaneously
@@ -3313,7 +3643,7 @@ func _step_settlement_mounts(cam_pos: Vector3) -> void:
 		var m2 := m_v2 as RefCounted
 		if m2 == null:
 			continue
-		if m2 in [viridian_mount, placed_sites_mount] and not bool(m2.get("auto")):
+		if m2 in [viridian_mount, placed_sites_mount, bandit_camps_mount] and not bool(m2.get("auto")):
 			continue
 		ranked.append([_mount_priority_score(m2, cam_pos), m2])
 	ranked.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
@@ -3391,6 +3721,20 @@ func _active_city_roots() -> Array:
 			var nd_p := (P_v as Dictionary).get("node") as Node3D
 			if nd_p != null and is_instance_valid(nd_p) and nd_p.visible:
 				_collect_city_roots_in(nd_p, out, ref_p)
+		for PC_v2: Variant in (placed_sites_mount.get("camps") as Array):
+			var nd_pc := (PC_v2 as Dictionary).get("node") as Node3D
+			if nd_pc != null and is_instance_valid(nd_pc) and nd_pc.visible:
+				_collect_city_roots_in(nd_pc, out, ref_p)
+		var es_sm: Variant = placed_sites_mount.get("sim")
+		if es_sm is Node3D and is_instance_valid(es_sm):
+			var rc_nd := (es_sm as Node3D).get_node_or_null("RaidCamp") as Node3D
+			if rc_nd != null:
+				_collect_city_roots_in(rc_nd, out, ref_p)
+	if bandit_camps_mount != null:
+		for BC_v2: Variant in (bandit_camps_mount.get("camps") as Array):
+			var nd_bc := (BC_v2 as Dictionary).get("node") as Node3D
+			if nd_bc != null and is_instance_valid(nd_bc) and nd_bc.visible:
+				_collect_city_roots_in(nd_bc, out, ref_p)
 	if anchor != null:
 		var dw := anchor.get_node_or_null("TheodigaDam") as Node3D
 		if dw != null and dw.has_meta("town_mount"):

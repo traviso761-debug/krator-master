@@ -21,7 +21,8 @@ const GATES := {"a": "W", "b": "E"}
 const PHASES := {"fill": "The crowd comes in", "enter": "They come in", "fight": "They fight", "after": "It is over", "change": "The set is changed",
 	"empty": "The crowd goes home", "interval": "Between two sessions"}
 const BRING_STEP := 0.05                 # "Bring them on": steps of the show of this length ...
-const BRING_RATE := 12.0                 # ... so many seconds of it to a second ...
+const BRING_RATE := 12.0                 # ... so many seconds of it to a second during the opening fill ...
+const BRING_FAST_RATE := 84.0            # ... and faster across stage hauls / prior bouts so combatants arrive promptly ...
 const BRING_MS := 30                     # ... or as many as the machine does in so many milliseconds of a frame
 const ROWS_S := 0.2                      # the rows are looked at this often
 
@@ -34,6 +35,7 @@ var clock_rate := 0.0                    # the sky's clock, seconds of the day t
 var card_opt: OptionButton = null
 var who_opt := {"a": [], "b": []}        # side -> its three choosers
 var now_lbl: Label = null
+var btn_send: Button = null
 var btn_bring: Button = null
 var btn_crowd: Button = null
 var as_row: HFlowContainer = null
@@ -75,6 +77,7 @@ func _ready() -> void:
 	add_child(hand)
 	for k: Array in [
 			["arena_pause", "Settlement & Simulation", "Pause / Go On With The Show", "Space", KEY_SPACE, func() -> void: arena.paused = not arena.paused],
+			["arena_send", "Settlement & Simulation", "Send Chosen Fighters Out Immediately", "B", KEY_B, send_out_now],
 			["arena_bring", "Settlement & Simulation", "Bring On The Next Bout", "N", KEY_N, bring_on],
 			["arena_hand", "Settlement & Simulation", "Take A Fighter In Hand / Let Go", "J", KEY_J, jump_in],
 			["arena_next", "Settlement & Simulation", "Take The Next Fighter", "Shift+J", KEY_J, func() -> void: hand.take_next(), true],
@@ -100,9 +103,14 @@ func _build_rows() -> void:
 		card_opt.add_item(_sentence(c["note"]))
 	card_opt.add_item("A match of my own")
 	card_opt.item_selected.connect(_pick_card)
+	btn_send = KratorHostUI._make_btn("Fight now! (B)", "Place the stage set and walk the chosen combatants out through the gates immediately (B)")
 	btn_bring = KratorHostUI._make_btn("Bring them on (N)", "Run the show faster until the next bout's fighters come in (N)", true)
+	btn_send.pressed.connect(send_out_now)
 	btn_bring.pressed.connect(bring_on)
-	_row("Next:", [card_opt, btn_bring])
+	_row("Next:", [card_opt, btn_send, btn_bring])
+	btn_send.add_theme_color_override("font_color", Color(0.72, 1.0, 0.78))
+	btn_send.add_theme_stylebox_override("normal", KratorHostUI._box_style(Color(0.11, 0.27, 0.14, 0.96), Color(0.42, 0.86, 0.50, 0.96), 4, 8, 4))
+	btn_send.add_theme_stylebox_override("hover", KratorHostUI._box_style(Color(0.16, 0.36, 0.20, 0.98), Color(0.62, 0.96, 0.68, 1.0), 4, 8, 4))
 	for side: String in SIDES:
 		for i in range(3):
 			var o := OptionButton.new()
@@ -165,7 +173,7 @@ func _sync_rows() -> void:
 	now_lbl.text = "%s%s  ·  %s%s" % ["Bout %d of %d: " % [plan.bout_i + 1, Plan.BOUTS_PER_SESSION] if plan.phase in ["enter", "fight", "after"] else "",
 		PHASES[plan.phase], "%d s" % left if left > 0 else "they walk out", "  ·  PAUSED" if arena.paused else ""]
 	btn_bring.set_pressed_no_signal(bringing)
-	btn_bring.disabled = hand.node != null
+	btn_bring.disabled = false
 	btn_crowd.set_pressed_no_signal(arena.crowd_on)
 	var c := bout()
 	var next: Dictionary = plan.coming()
@@ -221,11 +229,41 @@ func jump_in() -> void:
 	_sync_rows()
 
 
+## clear the sand, set the stage, and walk the chosen combatants out through the gates immediately
+func send_out_now() -> void:
+	if hand.node != null:
+		hand.let_go()
+	bringing = false
+	arena.call("trigger_bout_now")
+	_shown = ""
+	_sync_rows()
+
+
 ## the show run fast until the next bout's fighters come in; asked again, it goes on at its own pace
 func bring_on() -> void:
 	if hand.node != null:
-		hand.say("Let your fighter go first (J)")
-	bringing = not bringing and hand.node == null
+		hand.let_go()
+	# If fighters were just spawned behind the rear screen in "enter" and no new card was queued, step them right up to the gate mouth instead of skipping their bout
+	if not bringing and plan.phase == "enter" and plan.called.is_empty() and not (arena.fighters as Array).is_empty():
+		var all_hidden: bool = (arena.fighters as Array).all(func(f: Dictionary) -> bool:
+			return not is_instance_valid(f["node"]) or absf((f["node"] as Node3D).position.x) > Plan.GATEWAY[1])
+		if all_hidden:
+			arena.paused = false
+			arena.crowd_waits = true
+			for _k in range(80):
+				if plan.phase != "enter":
+					break
+				var reached: bool = (arena.fighters as Array).any(func(f2: Dictionary) -> bool:
+					return is_instance_valid(f2["node"]) and absf((f2["node"] as Node3D).position.x) <= Plan.GATEWAY[1] + 1.2)
+				if reached:
+					break
+				arena.fast_stepping = true
+				arena._process(BRING_STEP)
+				arena.fast_stepping = false
+			arena.crowd_waits = false
+			_sync_rows()
+			return
+	bringing = not bringing
 	_bring_from = plan.n_bouts
 	if bringing:
 		arena.paused = false
@@ -236,10 +274,18 @@ func bring_on() -> void:
 func _bring(dt: float) -> void:
 	var t0 := Time.get_ticks_msec()
 	arena.crowd_waits = true
-	for i in range(clampi(ceili(dt * BRING_RATE / BRING_STEP), 1, 60)):
+	var rate := BRING_RATE if (plan.phase == "fill" and plan.t < 61.0) else BRING_FAST_RATE
+	var n_steps := clampi(ceili(dt * rate / BRING_STEP), 1, 200)
+	for i in range(n_steps):
+		var is_last := i == n_steps - 1
+		arena.fast_stepping = not is_last
 		arena._process(BRING_STEP)
+		arena.fast_stepping = false
 		bringing = plan.n_bouts == _bring_from
 		if not bringing or Time.get_ticks_msec() - t0 > BRING_MS:
+			for f_p: Dictionary in arena.fighters:
+				if is_instance_valid(f_p["node"]) and f_p["node"] is KFightBody:
+					(f_p["node"] as Node3D).call("step", 0.0)
 			break
 	arena.crowd_waits = false
 

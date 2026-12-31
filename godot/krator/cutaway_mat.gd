@@ -97,14 +97,18 @@ static func sync(city_root: Node3D, cam_pos: Vector3, cut: bool) -> void:
 	var cut_r := KratorMultikitCity.CUTAWAY_R
 	for ex_v: Variant in (B.get("ex_mmis", []) as Array):
 		var ex_r: Array = ex_v
-		var ex_m := ex_r[0] as MultiMeshInstance3D
-		if ex_m != null and is_instance_valid(ex_m):
+		var raw_ex: Variant = ex_r[0]
+		if raw_ex != null and is_instance_valid(raw_ex):
+			var ex_m := raw_ex as MultiMeshInstance3D
 			var hide_shell := cut and cam_local.distance_to(ex_r[1] as Vector3) <= cut_r + float(ex_r[2])
 			ex_m.visible = not hide_shell
 	for wn_v: Variant in (B.get("win_mmis", []) as Array):
 		var wn_r: Array = wn_v
-		var wn_m := wn_r[0] as MultiMeshInstance3D
-		if wn_m == null or not is_instance_valid(wn_m) or wn_m.multimesh == null:
+		var raw_wn: Variant = wn_r[0]
+		if raw_wn == null or not is_instance_valid(raw_wn):
+			continue
+		var wn_m := raw_wn as MultiMeshInstance3D
+		if wn_m.multimesh == null:
 			continue
 		var want_w := false
 		if cut:
@@ -114,9 +118,10 @@ static func sync(city_root: Node3D, cam_pos: Vector3, cut: bool) -> void:
 		_apply_geom(wn_m, wn_m.multimesh.mesh, want_w)
 	for rec_v: Variant in (B.get("lots", []) as Array):
 		var rec: Dictionary = rec_v
-		var lnd := rec.get("node", null) as Node3D
-		if lnd == null or not is_instance_valid(lnd):
+		var raw_lnd: Variant = rec.get("node", null)
+		if raw_lnd == null or not is_instance_valid(raw_lnd):
 			continue
+		var lnd := raw_lnd as Node3D
 		var want_b := cut and cam_local.distance_to(rec["center"] as Vector3) <= cut_r + float(rec["radius"])
 		for ch: Node in lnd.get_children():
 			if ch is MeshInstance3D:

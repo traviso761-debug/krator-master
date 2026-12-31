@@ -1,0 +1,418 @@
+{
+  "whoosh_blade_heavy": {
+    "id": "sfx.combat.whoosh-blade-heavy",
+    "name": "Combat: whoosh_blade_heavy",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "fs-840717",
+        "start": 0.04,
+        "end": 0,
+        "weight": 1.2,
+        "fx": {},
+        "name": "Heavy Steel Sword Swing",
+        "file": "audio/fs-840717.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-19312",
+        "start": 0.02,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Double Sword Swoosh",
+        "file": "audio/fs-19312.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-877976",
+        "start": 0.02,
+        "end": 0,
+        "weight": 0.8,
+        "fx": {},
+        "name": "Heavy Blade Swipe",
+        "file": "audio/fs-877976.mp3"
+      }
+    ],
+    "pitch": [
+      -3,
+      1
+    ],
+    "gainDb": [
+      -3,
+      0
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.04,
+    "maxVoices": 5,
+    "priority": 5,
+    "distance": {
+      "min": 2.5,
+      "max": 45
+    },
+    "notes": "Heavy sword, axe or polearm swing whoosh on heavy armed exchanges"
+  },
+  "hit_blade_heavy": {
+    "id": "sfx.combat.hit-blade-heavy",
+    "name": "Combat: hit_blade_heavy",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "fs-547036",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.2,
+        "fx": {},
+        "name": "Heavy Sword Hit Impact",
+        "file": "audio/fs-547036.mp3"
+      },
+      {
+        "clip": "fs-547038",
+        "start": 0.01,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Heavy Sword Slash Impact",
+        "file": "audio/fs-547038.mp3"
+      },
+      {
+        "clip": "fs-547035",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Heavy Blade Strike",
+        "file": "audio/fs-547035.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-388028",
+        "start": 0.22,
+        "end": 0,
+        "weight": 0.9,
+        "fx": {},
+        "name": "Flesh Cleave Impact",
+        "file": "audio/fs-388028.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      2
+    ],
+    "gainDb": [
+      -1.5,
+      1.0
+    ],
+    "noRepeat": 2,
+    "cooldown": 0.03,
+    "maxVoices": 6,
+    "priority": 6,
+    "distance": {
+      "min": 2.5,
+      "max": 48
+    },
+    "notes": "Visceral heavy blade slash and cleave impact"
+  },
+  "hit_armor_metal": {
+    "id": "sfx.combat.hit-armor-metal",
+    "name": "Combat: hit_armor_metal",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "fs-442769",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.2,
+        "fx": {},
+        "name": "Sword Hit Armor Plate",
+        "file": "audio/fs-442769.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-244983",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Metal Harness Impact",
+        "file": "audio/fs-244983.mp3"
+      },
+      {
+        "clip": "fs-326803",
+        "start": 0.0,
+        "end": 0,
+        "weight": 0.9,
+        "fx": {},
+        "name": "Steel Armor Glance",
+        "file": "audio/fs-326803.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      2
+    ],
+    "gainDb": [
+      -3.0,
+      -0.5
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.04,
+    "maxVoices": 4,
+    "priority": 5,
+    "distance": {
+      "min": 2.5,
+      "max": 45
+    },
+    "notes": "Metallic clang layered when a strike lands on plate or harness armor"
+  },
+  "clash_blade": {
+    "id": "sfx.combat.clash-blade",
+    "name": "Combat: clash_blade",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "fs-326867",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.1,
+        "fx": {},
+        "name": "Ringing Sword Clash",
+        "file": "audio/fs-326867.mp3"
+      },
+      {
+        "clip": "fs-326803",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.1,
+        "fx": {},
+        "name": "Sharp Steel Sword Clash",
+        "file": "audio/fs-326803.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-37596",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Sword Metal Clash",
+        "file": "audio/fs-37596.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      3
+    ],
+    "gainDb": [
+      -1.5,
+      1.0
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.04,
+    "maxVoices": 5,
+    "priority": 6,
+    "distance": {
+      "min": 2.5,
+      "max": 48
+    },
+    "notes": "Weapon-on-weapon steel block and blade lock"
+  },
+  "battle_cry": {
+    "id": "sfx.combat.battle-cry",
+    "name": "Combat: battle_cry",
+    "category": "sfx.combat",
+    "bus": "voice",
+    "variants": [
+      {
+        "clip": "freesound-medieval-warrior-battle-cry",
+        "start": 0.02,
+        "end": 0,
+        "weight": 1.1,
+        "fx": {},
+        "name": "Warrior Battle Cry",
+        "file": "audio/fs-14780.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-823246",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Fierce Charge Shout",
+        "file": "audio/fs-823246.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-57204",
+        "start": 0.0,
+        "end": 0,
+        "weight": 0.9,
+        "fx": {},
+        "name": "Arena War Shout",
+        "file": "audio/fs-57204.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      2
+    ],
+    "gainDb": [
+      -4.0,
+      -1.5
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.6,
+    "maxVoices": 3,
+    "priority": 5,
+    "distance": {
+      "min": 3.0,
+      "max": 55
+    },
+    "notes": "Gladiator or warrior charge battle cry"
+  },
+  "beast_tiger_roar": {
+    "id": "sfx.combat.beast-tiger-roar",
+    "name": "Combat: beast_tiger_roar",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "fs-553173",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.2,
+        "fx": {},
+        "name": "Deep Arena Tiger Roar",
+        "file": "audio/fs-553173.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-564957",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Predator Guttural Snarl",
+        "file": "audio/fs-564957.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      3
+    ],
+    "gainDb": [
+      -2.0,
+      0.5
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.35,
+    "maxVoices": 3,
+    "priority": 6,
+    "distance": {
+      "min": 3.0,
+      "max": 55
+    },
+    "notes": "Arena tiger or feline predator lunge roar and snarl"
+  },
+  "beast_reptile_snap": {
+    "id": "sfx.combat.beast-reptile-snap",
+    "name": "Combat: beast_reptile_snap",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "sfxmint-crocodile-jaws-snap-03",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.3,
+        "fx": {},
+        "name": "Reptile Jaws Snap",
+        "file": "audio/cc0-croc-snap.mp3"
+      },
+      {
+        "clip": "fs-527844",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Dalab Lizard Growl",
+        "file": "audio/fs-527844.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-268580",
+        "start": 0.0,
+        "end": 0,
+        "weight": 0.8,
+        "fx": {},
+        "name": "Reptile Threat Hiss",
+        "file": "audio/fs-268580.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      2
+    ],
+    "gainDb": [
+      -2.0,
+      0.5
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.25,
+    "maxVoices": 4,
+    "priority": 6,
+    "distance": {
+      "min": 3.0,
+      "max": 50
+    },
+    "notes": "Dalab lizard and giant reptile jaw snap, growl and hiss"
+  },
+  "beast_chitin_gore": {
+    "id": "sfx.combat.beast-chitin-gore",
+    "name": "Combat: beast_chitin_gore",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "nps-bighorn-clash",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.2,
+        "fx": {},
+        "name": "Staghorn Ram Clash",
+        "file": "audio/pd-horn-clash.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-443328",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Chitin Mandible Clack",
+        "file": "audio/fs-443328.mp3"
+      },
+      {
+        "clip": "fs-831713",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Carapace Snap Click",
+        "file": "audio/fs-831713.mp3"
+      }
+    ],
+    "pitch": [
+      -3,
+      2
+    ],
+    "gainDb": [
+      -2.0,
+      0.5
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.2,
+    "maxVoices": 4,
+    "priority": 6,
+    "distance": {
+      "min": 2.5,
+      "max": 48
+    },
+    "notes": "Staghorn beetle and giant arthropod horn-gore clash and mandible click"
+  }
+}

@@ -151,6 +151,23 @@ const SETTLEMENT_LORE := {
 	"furtxa": {"title": "Furtxa", "nation": "Hill Talei Iron-Clans", "subfaction": "Charcoal & Ore Sept", "culture": "hill-talei", "condition": "Sound · Occupied"},
 	"samarfera": {"title": "Samarfera", "nation": "Hill Talei Iron-Clans", "subfaction": "Forge-Masters' Sept", "culture": "hill-talei", "condition": "Sound · Occupied"},
 	"uintarfera": {"title": "Uintarfera", "nation": "Hill Talei Iron-Clans", "subfaction": "High-Ridge Iron Sept", "culture": "hill-talei", "condition": "Sound · Occupied"},
+	"bf-05": {"title": "Salt-Thirsters Culvert Hold", "nation": "Outlaw Band (BF-05)", "subfaction": "The Salt-Thirsters · Pan-Debtor Raiders", "culture": "dasri", "condition": "Rough · Fortified outlaw camp"},
+	"bf-05.sub0": {"title": "Salt-Thirsters South-Pan Lie-Up", "nation": "Outlaw Band (BF-05)", "subfaction": "The Salt-Thirsters", "culture": "dasri", "condition": "Rough · Hidden raid camp"},
+	"bf-05.sub1": {"title": "Salt-Thirsters Highway Lie-Up", "nation": "Outlaw Band (BF-05)", "subfaction": "The Salt-Thirsters", "culture": "dasri", "condition": "Rough · Hidden raid camp"},
+	"bf-05.qaht": {"title": "Bani Qaht Raid Camp", "nation": "Outlaw Band (BF-05)", "subfaction": "Kamal's Bani Qaht Raiders", "culture": "dasri", "condition": "Rough · Active raid camp"},
+	"bf-06": {"title": "Glass-Eaters Graben Slot", "nation": "Outlaw Band (BF-06)", "subfaction": "The Glass-Eaters · Naphtha-Still Raiders", "culture": "yuni", "condition": "Weathered · Fortified outlaw camp"},
+	"bf-06.sub0": {"title": "Glass-Eaters Graben Lie-Up", "nation": "Outlaw Band (BF-06)", "subfaction": "The Glass-Eaters", "culture": "yuni", "condition": "Rough · Hidden raid camp"},
+	"bf-06.sub1": {"title": "Glass-Eaters Pass Lie-Up", "nation": "Outlaw Band (BF-06)", "subfaction": "The Glass-Eaters", "culture": "yuni", "condition": "Rough · Hidden raid camp"},
+	"bf-07": {"title": "Tin-Skulls Launch Wreck Hold", "nation": "Outlaw Band (BF-07)", "subfaction": "The Tin-Skulls · Stalker-Mimic Raiders", "culture": "xanadu", "condition": "Salvaged hull-plate · Outlaw hold"},
+	"bf-07.sub0": {"title": "Tin-Skulls Rim Lie-Up", "nation": "Outlaw Band (BF-07)", "subfaction": "The Tin-Skulls", "culture": "xanadu", "condition": "Rough · Hidden raid camp"},
+	"bf-07.sub1": {"title": "Tin-Skulls Basin Lie-Up", "nation": "Outlaw Band (BF-07)", "subfaction": "The Tin-Skulls", "culture": "xanadu", "condition": "Rough · Hidden raid camp"},
+	"fb-wildcat": {"title": "The Cat's Bowl Fell-Fire", "nation": "Fellgang Raider Band (BF-08)", "subfaction": "Wildcat's Pack", "culture": "tungang", "condition": "Rough · Highland fell-fire hold"},
+	"fb-skalphorn": {"title": "The Neck Fell-Fire", "nation": "Fellgang Raider Band (BF-08b)", "subfaction": "The Hornbairns", "culture": "tungang", "condition": "Rough · Gorge fell-fire hold"},
+	"fb-kraghoul": {"title": "The Notch Fell-Fire", "nation": "Fellgang Raider Band (BF-08c)", "subfaction": "The Crag Drove", "culture": "tungang", "condition": "Rough · Pass fell-fire hold"},
+	"bf-11": {"title": "Dry Hollow Hold (The Black Ninth)", "nation": "Outlaw Monastic Sect (BF-11)", "subfaction": "The Black Ninth · Backward-Wheel Band", "culture": "xanadu", "condition": "Weathered · Outlaw stronghold"},
+	"bf-12.summer": {"title": "Crow's Table Summer Hold", "nation": "Outlaw Raider Band (BF-12)", "subfaction": "The Dust-Devils", "culture": "dasri", "condition": "Rough · Seasonal outlaw camp"},
+	"bf-12.winter": {"title": "The Thorn Winter Hold", "nation": "Outlaw Raider Band (BF-12)", "subfaction": "The Dust-Devils", "culture": "dasri", "condition": "Rough · Seasonal outlaw camp"},
+	"bf-13": {"title": "Goldclaws Coil Detachment", "nation": "Renegade Coil Host (BF-13)", "subfaction": "The Goldclaws", "culture": "lizardmen", "condition": "Sound · Armed outlaw stockade"},
 }
 
 
@@ -564,6 +581,31 @@ static func _iter_mounted_town_plans(scene: Node) -> Array:
 					"xf": ps["xf"],
 					"sim": (psm as Object).get("sim") if str(ps.get("key", "")) == "esper" else null,
 					"city": shared_city,
+				})
+	if psm is Object and (psm as Object).get("camps") is Array:
+		for pc_v: Variant in ((psm as Object).get("camps") as Array):
+			var pc: Dictionary = pc_v
+			if pc.get("node") != null and pc.get("laid") is Dictionary and pc.get("xf") is Transform3D:
+				plans.append({
+					"site": str(pc.get("key", "camp")),
+					"title": str(pc.get("name", "")),
+					"laid": pc["laid"],
+					"xf": pc["xf"],
+					"sim": null,
+					"city": null,
+				})
+	var bcm: Variant = scene.get("bandit_camps_mount")
+	if bcm is Object and (bcm as Object).get("camps") is Array:
+		for bc_v: Variant in ((bcm as Object).get("camps") as Array):
+			var bc: Dictionary = bc_v
+			if bc.get("node") != null and bc.get("laid") is Dictionary and bc.get("xf") is Transform3D:
+				plans.append({
+					"site": str(bc.get("key", "bandit_camp")),
+					"title": str(bc.get("name", "")),
+					"laid": bc["laid"],
+					"xf": bc["xf"],
+					"sim": null,
+					"city": null,
 				})
 
 	# 3. SE Basins `SbTowns` (`towns.towns`) & `SbKyrene` (`kf-darling`)

@@ -434,6 +434,7 @@ static func _orchard(z: Node3D, k: Cd) -> void:
 	# seats under the trees, and a ladder with nobody on it
 	for q: Array in [[9.4, 3.2, PI], [25.4, 3.2, PI], [19.2, 6.9, 0.0], [31.2, 6.9, 0.0]]:
 		k.put(Garden.bench(k, 1.9, "wal"), Transform3D(Basis(Vector3.UP, float(q[2])), Vector3(q[0], y, q[1])))
+	k.put(Cats.cat(k, "sits", 4), Transform3D(Basis(Vector3.UP, 0.42), Vector3(10.85, y + 0.004, 3.32)))
 	var up := Transform3D(Basis(Vector3.UP, 0.5), Vector3(13.4, y, -3.4))
 	k.put(Craft.ladder(k, 2.6), up)
 	k.put(Craft.hat(k), up * Transform3D(Basis(Vector3(1, 0, 0), 0.20) * Basis(Vector3(0, 0, 1), 0.10), Vector3(0.03, 2.275 - 0.088, -0.545)))      # (on its top rung)

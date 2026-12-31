@@ -888,27 +888,34 @@ static func _small(what: String, H: float, seed_: int) -> Array:
 		var C := PackedColorArray()
 		var I := PackedInt32Array()
 		var id := 0
+		var total_of: int = int(s["of"])
+		var keep_n: int = maxi(1, roundi(float(total_of) * ([1.0, 0.65, 0.34][li] as float)))
+		var scale_k: float = ([1.0, 1.20, 1.56][li] as float)
+		var cols: int = 3 if li < 2 else 2
+		var rows: int = 3 if li < 2 else 2
 		for e: Array in tufts:
 			var c: Vector3 = e[0]
 			var cr: float = e[1]
 			var away: Vector3 = e[2]
-			var lot: float = float(s["of"]) * ([1.0, 0.50, 0.24][li] as float)
-			for j in int(lot):
+			for j in total_of:
 				var d := Vector3(g.randfn(), g.randfn(), g.randfn()).normalized()
 				d = (d + away * 0.80 + Vector3.UP * 0.12).normalized()
 				var foot := c + d * cr * g.randf_range(-0.15, 0.62)
 				var out_ := (d + Vector3.DOWN * g.randf_range(-0.15, 0.40)).normalized()
 				var face := Vector3.UP.lerp(away, g.randf_range(0.10, 0.90)) + Vector3(g.randf_range(-0.55, 0.55), g.randf_range(-0.1, 0.1), g.randf_range(-0.55, 0.55))
+				var z0: float = float(s["spray"]) * g.randf_range(0.74, 1.16)
+				var fold0 := g.randf_range(0.25, 0.60)
+				if j >= keep_n:
+					continue
 				var side := out_.cross(face).normalized()
 				face = side.cross(out_).normalized()
-				var z: float = float(s["spray"]) * ([1.0, 1.40, 1.95][li] as float) * g.randf_range(0.74, 1.16)
-				var fold := g.randf_range(0.25, 0.60) if li < 2 else 0.0
-				var cols: int = 3 if li < 2 else 2
-				var rows: int = [3, 2, 2][li]
+				var z: float = z0 * scale_k
+				var foot_li := foot - out_ * ((z - z0) * 0.60)
+				var fold := fold0 if li < 2 else 0.0
 				var base := V.size()
 				for r in rows:
 					var t := float(r) / (rows - 1)
-					var w := foot + out_ * z * t + face * (-0.16 * z * t * t)
+					var w := foot_li + out_ * z * t + face * (-0.16 * z * t * t)
 					var inn := (w - mid) / wide
 					var shade := lerpf(0.34, 1.0, smoothstep(0.42, 0.98, inn.length() + 0.12 * inn.y))
 					for h in cols:
@@ -984,9 +991,9 @@ static func _hung(s: Dictionary, mid: Vector3, wide: Vector3, skin: Callable, li
 	var peel: Array = s["peel"]
 	var seg: int = [9, 6, 4][li]
 	var rings: int = [6, 4, 3][li]
-	var n: int = [s["fruit"], s["fruit"], int(s["fruit"]) / 2][li]
+	var total_fruit: int = int(s["fruit"])
 	var from := Vector3.ZERO
-	for i in n:
+	for i in total_fruit:
 		if i % 5 in [0, 2]:
 			var y := g.randf_range(-0.72, 0.50)
 			var a := g.randf() * TAU
@@ -995,6 +1002,8 @@ static func _hung(s: Dictionary, mid: Vector3, wide: Vector3, skin: Callable, li
 		var c := from + Vector3(g.randf_range(-0.05, 0.05), g.randf_range(-0.09, 0.01), g.randf_range(-0.05, 0.05))
 		var r := g.randf_range(0.031, 0.040) * ([1.0, 1.0, 1.35][li] as float)
 		var ripe := g.randf()
+		if li == 2 and i % 2 == 1:
+			continue
 		var col: Color = peel[0] if ripe < 0.46 else peel[1] if ripe < 0.74 else peel[2] if ripe < 0.92 else peel[3]
 		var base := V.size()
 		for h in rings + 1:
@@ -1149,7 +1158,7 @@ static func species(key: String) -> Dictionary:
 		for j in int(TREES[key][1]):
 			(d["kinds"] as Array).append(_willow(H, 71 + j * 13, str(TREES[key][0]).get_slice(":", 3) if str(TREES[key][0]).get_slice_count(":") > 3 else "whip", float(str(TREES[key][0]).get_slice(":", 4)) if str(TREES[key][0]).get_slice_count(":") > 4 else 1.0) if str(TREES[key][0]).contains(":willow") else _plane(H, 71 + j * 13) if str(TREES[key][0]).contains(":plane") else _small(str(TREES[key][0]).get_slice(":", 3), H, 71 + j * 13) if str(TREES[key][0]).contains(":small") else _cypress(H, 71 + j * 13))
 		d["h"] = H
-		d["far"] = [24.0, 80.0, 460.0]
+		d["far"] = [42.0, 115.0, 480.0] if str(TREES[key][0]).contains(":small") else [32.0, 95.0, 480.0]
 	elif TREES.has(key):
 		var t: Array = TREES[key]
 		var lib: Array = Lib.variants(t[0], 1816, t[1], 3)
@@ -1269,9 +1278,10 @@ func build(parent: Node3D, layers: int, solid: CollisionObject3D = null, far := 
 			continue
 		var tiles := {}
 		var list: Array = at[key]
+		var cell_m: float = minf(tile, 12.0) if TREES.has(key) else tile
 		for i in list.size():
 			var p: Vector3 = (list[i] as Transform3D).origin
-			var tk := Vector3i(floori(p.x / tile), floori(p.z / tile), i % kinds.size())
+			var tk := Vector3i(floori(p.x / cell_m), floori(p.z / cell_m), i % kinds.size())
 			if not tiles.has(tk):
 				tiles[tk] = []
 			(tiles[tk] as Array).append(list[i])

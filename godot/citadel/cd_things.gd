@@ -17,6 +17,7 @@ const CdText := preload("res://citadel/cd_wares_text.gd")
 const CdTalk := preload("res://citadel/cd_talk.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
 const Audio := preload("res://citadel/cd_audio.gd")
+const Cats := preload("res://citadel/cd_cats.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const TradeWindow := preload("res://krator/items/trade_window.gd")
 const TEA := "street.counter.4"        # where something can really be bought: by the brick, out of the sim's own shop
@@ -25,6 +26,16 @@ const LIE := 0.30                      # ... and over the pillow
 const ENTERED_AT := 3                  # so many things looked at make a place that can be valued
 const ON_A_PAGE := 5
 const PEOPLE_M := 11.0                 # as far off as people are outlined
+const CAT_M := 14.0                    # ... and the palace cats
+const CAT_REACH := 2.45                # arm's reach to pet a cat
+const CAT_LINES := [
+	"Warm fur, and an engine in the ribs like a small clock. It leans its ear into my thumb and does not open an eye.",
+	"It arches its back an inch to meet my hand, settles again, and goes on purring. Not entered on the long form.",
+	"One ear turns, the chin comes up for a scratch under the jaw, and the tail gives a single tap against the stone.",
+	"A steady purr under the palm, thirty breaths to the minute. Whatever else in this house is owed, this one owes nothing.",
+	"It butts its brow once against my knuckles, tucks a paw over its nose, and lets me stay.",
+	"Soft behind the ears and warm from the sun. It blinks slowly at my cuff and returns to its own business.",
+]
 const LOAD := {"dish": "hot dishes", "greens": "greens", "roots": "snow roots", "tea": "tea", "wood": "firewood", "grain": "grain"}      # as whoever carries it calls it
 const OF_RANK := ["sultan", "vizier", "valide", "consort.first", "consort.second", "prince"]      # one does not ask them for their names
 
@@ -38,6 +49,8 @@ var _tea := {}                         # the clerk of the counter for tea
 var _spoken := {}                      # who has been spoken to, and when
 var _shop: Control = null              # its window, and where it is
 var _shop_at := Vector3.INF
+var _purrs: Array = []                 # active 3D =^_^= purr floaters: [{node, label, motes, head, age, dur}]
+static var _purr_wav: AudioStreamWAV = null
 
 
 func _init() -> void:
@@ -193,6 +206,7 @@ func setup(p_host: Node) -> void:
 	hl.set("gain", func() -> float: return 1.0 / maxf((host.get("env") as Environment).tonemap_exposure, 0.01))      # (by what the eye sees with, which in the open world is not always the sky's)
 	for b: String in ["m", "f", "s"]:      # (men, women and the Sultan move by a picture of their own)
 		hl.call("family", "folk_" + b, load("res://citadel/shaders/cd_hl_fill.gdshader"), load("res://citadel/shaders/cd_hl_line.gdshader"))
+	hl.call("add", "cats", _cats)
 	for id: String in (host.get("zones") as Dictionary):
 		var z: Node3D = (host.get("zones") as Dictionary)[id]
 		for u: Dictionary in (z.get("uses") as Array):
@@ -201,6 +215,12 @@ func setup(p_host: Node) -> void:
 
 
 func _exit_tree() -> void:      # (what a script keeps would outlive the scene, and at the end the renderer)
+	for q: Dictionary in _purrs:
+		if is_instance_valid(q.get("node")):
+			(q["node"] as Node).free()
+	_purrs.clear()
+	_purr_wav = null
+	Cats.forget()
 	CdWords.here.clear()
 	CdWares._mats = null
 	Goods._mats = null
@@ -403,6 +423,7 @@ func step(dt: float, ctx: Dictionary, walking: bool, hud: CanvasLayer) -> void:
 		u["p"] = ((u["rides"] as Node3D).transform * (u["own"] as Vector3))
 		_boxes.erase(hl_id(q[0], u))
 	super(dt, ctx, walking, hud)
+	_step_purrs(dt)
 	if trading() and ((ctx["viewer"] as Vector3).distance_to(_shop_at) > LEAVE_M or teaman().is_empty()):
 		_shop.call("close")
 	if _still_seated():
@@ -435,6 +456,7 @@ func offers(c: Dictionary) -> Array:
 					out.append(KInteract.cand("talk", near, "Speak", _first(called(who)), func(_c: Variant = null) -> bool:
 						speak(who)
 						return true, hl))
+	_offer_cats(c, out)
 	return out
 
 
@@ -546,6 +568,13 @@ func batch(j: Dictionary, zone: String) -> void:
 		for c: Dictionary in (host.get("sim") as Node).get("everybody"):
 			if str(c["id"]) == "cd." + str(j["act"]).trim_prefix("talk."):
 				speak(c)
+	if str(j.get("act", "")) == "pet_cat":
+		var cam_node: Node3D = host.get("cam")
+		var from_pos: Vector3 = _in(cam_node.global_position) if cam_node != null else (host.call("eye_feet") as Vector3)
+		var best_cat := _nearest_cat(from_pos, 6.0)
+		if not best_cat.is_empty():
+			pet_cat(best_cat[0], best_cat[1])
+			_step_purrs(0.28)
 
 
 var _made := {}
@@ -605,3 +634,242 @@ func use() -> bool:
 		host.call("rise")
 		return true
 	return super()
+
+
+# ------------------------------------------------------------------ the palace cats (=^_^=)
+func _offer_cats(c: Dictionary, out: Array) -> void:
+	var v: Vector3 = c["viewer"]
+	var eye: Vector3 = c.get("eye", (host.get("cam") as Node3D).global_position)
+	var ray: Vector3 = c["ray_dir"]
+	var zones: Dictionary = host.get("zones")
+	for id: String in zones:
+		var z: Node3D = zones[id]
+		if not z.visible or not z.has_meta("cats"):
+			continue
+		for cat_rec: Dictionary in (z.get_meta("cats") as Array):
+			var p: Vector3 = z.transform * (cat_rec["p"] as Vector3)
+			if absf(p.y - v.y) > 2.6:
+				continue
+			var f := KInteract.facing(c, p)
+			var b: AABB = z.transform * (cat_rec["box"] as AABB)
+			var off := _off(eye, ray, b)
+			if off < 0.14:
+				f.y = cos(off)
+			if f.x > CAT_REACH or (f.y < 0.08 and f.x > 1.15) or not _sees(eye, p, 0.55):
+				continue
+			var gaze := clampf(1.0 - off / 0.14, 0.0, 1.0)
+			var sc := KInteract.score(f.x, f.y, 1.15, -0.18) + 0.65 * off - 1.45 * gaze
+			var zr := z
+			var cr := cat_rec
+			out.append(KInteract.cand("use", sc, "Pet the cat", str(cat_rec["sub"]), func(_c: Variant = null) -> bool:
+				return pet_cat(zr, cr), {"hl": str(cat_rec["id"]), "cat": cat_rec}))
+
+
+func _cats(c: Dictionary) -> Array:
+	var out: Array = []
+	var v: Vector3 = c["viewer"]
+	var zones: Dictionary = host.get("zones")
+	for id: String in zones:
+		var z: Node3D = zones[id]
+		if not z.visible or not z.has_meta("cats"):
+			continue
+		for cat_rec: Dictionary in (z.get_meta("cats") as Array):
+			var p: Vector3 = z.transform * (cat_rec["p"] as Vector3)
+			if p.distance_to(v) > CAT_M:
+				continue
+			var mesh: ArrayMesh = cat_rec.get("mesh")
+			var rec := {
+				"id": str(cat_rec["id"]),
+				"kind": "use",
+				"at": _out(p),
+				"name": str(cat_rec["sub"]),
+				"far": CAT_M + 2.0,
+			}
+			if mesh != null:
+				rec["make"] = _cat_ghost.bind(mesh)
+				rec["pose"] = _cat_pose.bind(z, cat_rec["xf"])
+			out.append(rec)
+	return out
+
+
+func _cat_ghost(h: Node3D, ref: int, mesh: ArrayMesh) -> Node3D:
+	var g := MeshInstance3D.new()
+	g.mesh = mesh
+	h.call("dress", g, ref, "", 0.48)
+	return g
+
+
+func _cat_pose(n: Node3D, z: Node3D, local_xf: Transform3D) -> void:
+	if is_instance_valid(z):
+		n.global_transform = z.global_transform * local_xf
+
+
+func _nearest_cat(feet: Vector3, max_d: float) -> Array:
+	var best_d := max_d
+	var found: Array = []
+	var zones: Dictionary = host.get("zones")
+	for id: String in zones:
+		var z: Node3D = zones[id]
+		if not z.visible or not z.has_meta("cats"):
+			continue
+		for cat_rec: Dictionary in (z.get_meta("cats") as Array):
+			var p: Vector3 = z.transform * (cat_rec["p"] as Vector3)
+			var d := p.distance_to(feet)
+			if d < best_d:
+				best_d = d
+				found = [z, cat_rec]
+	return found
+
+
+func pet_cat(z: Node3D, cat_rec: Dictionary) -> bool:
+	var flags: Dictionary = host.get("flags")
+	var count := int(flags.get("cats_petted", 0)) + 1
+	flags["cats_petted"] = count
+	var seen_cats: Dictionary = flags.get_or_add("cats_petted_ids", {})
+	var cid := str(cat_rec["id"])
+	seen_cats[cid] = int(seen_cats.get(cid, 0)) + 1
+	var line_idx := posmod(hash(cid) + int(seen_cats[cid]) - 1, CAT_LINES.size())
+	var line: String = CAT_LINES[line_idx]
+	spoke = true
+	var hud: Variant = host.get("hud")
+	if hud != null:
+		(hud as Node).call("show_toast", "The cat purrs  =^_^=", line, 4.5)
+	_spawn_purr_fx(z, cat_rec)
+	_play_purr_sound(z, cat_rec)
+	return true
+
+
+func _spawn_purr_fx(z: Node3D, cat_rec: Dictionary) -> void:
+	if not is_instance_valid(z):
+		return
+	var cid := str(cat_rec["id"])
+	for i in range(_purrs.size() - 1, -1, -1):
+		var old: Dictionary = _purrs[i]
+		if str(old.get("id", "")) == cid:
+			if is_instance_valid(old.get("node")):
+				(old["node"] as Node).queue_free()
+			_purrs.remove_at(i)
+	var holder := Node3D.new()
+	holder.name = "CatPurrFx"
+	var head: Vector3 = cat_rec["head"]
+	holder.position = head + Vector3(0.0, 0.04, 0.0)
+	z.add_child(holder)
+	var lbl := Label3D.new()
+	lbl.text = "=^_^="
+	lbl.font_size = 44
+	lbl.outline_size = 10
+	lbl.pixel_size = 0.0028
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.modulate = Color(1.0, 0.91, 0.64, 0.98)
+	lbl.outline_modulate = Color(0.16, 0.10, 0.05, 0.92)
+	lbl.shaded = false
+	lbl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lbl.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	holder.add_child(lbl)
+	var motes: Array = []
+	for j in 3:
+		var m := Label3D.new()
+		m.text = "~"
+		m.font_size = 30
+		m.outline_size = 6
+		m.pixel_size = 0.0022
+		m.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		m.modulate = Color(1.0, 0.84, 0.48, 0.85)
+		m.outline_modulate = Color(0.16, 0.10, 0.05, 0.75)
+		m.shaded = false
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		var ang := -0.65 + 0.65 * j
+		m.position = Vector3(sin(ang) * 0.13, -0.04 + 0.03 * (j % 2), cos(ang) * 0.05)
+		holder.add_child(m)
+		motes.append([m, m.position, 1.4 + 0.35 * j])
+	_purrs.append({
+		"id": cid,
+		"node": holder,
+		"label": lbl,
+		"motes": motes,
+		"base": head + Vector3(0.0, 0.04, 0.0),
+		"age": 0.0,
+		"dur": 1.85,
+	})
+
+
+func _step_purrs(dt: float) -> void:
+	if _purrs.is_empty():
+		return
+	for i in range(_purrs.size() - 1, -1, -1):
+		var q: Dictionary = _purrs[i]
+		var holder: Node3D = q.get("node")
+		if not is_instance_valid(holder):
+			_purrs.remove_at(i)
+			continue
+		var age := float(q["age"]) + dt
+		var dur := float(q["dur"])
+		if age >= dur:
+			holder.queue_free()
+			_purrs.remove_at(i)
+			continue
+		q["age"] = age
+		var t := clampf(age / dur, 0.0, 1.0)
+		var fade := smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.62, 1.0, t))
+		var base: Vector3 = q["base"]
+		holder.position = base + Vector3(0.02 * sin(age * 4.2), 0.13 * (1.0 - pow(1.0 - t, 2.0)), 0.0)
+		var lbl: Label3D = q["label"]
+		lbl.modulate.a = 0.98 * fade
+		lbl.outline_modulate.a = 0.92 * fade
+		for entry: Array in (q["motes"] as Array):
+			var m: Label3D = entry[0]
+			var p0: Vector3 = entry[1]
+			var spd: float = entry[2]
+			m.position = p0 + Vector3(0.03 * sin(age * 5.0 + spd), 0.14 * t * spd * 0.6, 0.0)
+			m.modulate.a = 0.85 * fade
+			m.outline_modulate.a = 0.75 * fade
+
+
+static func _ensure_purr_wav() -> AudioStreamWAV:
+	if _purr_wav != null:
+		return _purr_wav
+	var rate := 22050
+	var dur := 1.55
+	var samples := int(rate * dur)
+	var pcm := PackedByteArray()
+	pcm.resize(samples * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2605
+	var lp := 0.0
+	for i in samples:
+		var t := float(i) / float(rate)
+		var env := smoothstep(0.0, 0.18, t) * (1.0 - smoothstep(dur - 0.32, dur, t))
+		var breath := 0.68 + 0.32 * sin(TAU * 0.72 * t)
+		var pulse := pow(0.5 + 0.5 * sin(TAU * 25.5 * t + 0.35 * sin(TAU * 1.4 * t)), 1.7)
+		var tone := 0.56 * sin(TAU * 25.5 * t) + 0.28 * sin(TAU * 51.0 * t + 0.4) + 0.14 * sin(TAU * 76.5 * t + 0.9)
+		lp = lerpf(lp, rng.randf_range(-1.0, 1.0), 0.055)
+		var sig := env * breath * (0.48 * tone * (0.45 + 0.55 * pulse) + 0.32 * lp * pulse)
+		var s16 := clampi(int(sig * 15500.0), -32767, 32767)
+		pcm.encode_s16(i * 2, s16)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.stereo = false
+	wav.data = pcm
+	_purr_wav = wav
+	return wav
+
+
+func _play_purr_sound(z: Node3D, cat_rec: Dictionary) -> void:
+	if DisplayServer.get_name() == "headless" or AudioServer.get_driver_name() == "Dummy" or not KFxSwitch.on("cd_sound"):
+		return
+	if not is_instance_valid(z):
+		return
+	var pl := AudioStreamPlayer3D.new()
+	pl.stream = _ensure_purr_wav()
+	pl.position = cat_rec["head"]
+	pl.unit_size = 2.2
+	pl.max_distance = 12.0
+	pl.volume_db = -7.5
+	pl.max_db = -5.0
+	pl.pitch_scale = 0.94 + 0.03 * float(int(cat_rec["coat"]) % 5)
+	z.add_child(pl)
+	pl.finished.connect(pl.queue_free)
+	pl.play()
+

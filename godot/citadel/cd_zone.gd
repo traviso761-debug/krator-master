@@ -130,9 +130,17 @@ func hears(kind: String, p: Vector3, spl: float, o := {}) -> void:
 
 
 func _heed() -> void:
+	const Cats := preload("res://citadel/cd_cats.gd")
 	var st: Array = []
 	var tr: Array = []
-	for q: CdKit in kits():
+	var cats: Array = []
+	var kit_pairs: Array = [[k, Transform3D.IDENTITY]]
+	for m: Dictionary in more:
+		var mnode: Node3D = m.get("node")
+		kit_pairs.append([m["kit"], mnode.transform if mnode != null else Transform3D.IDENTITY])
+	for pair: Array in kit_pairs:
+		var q: CdKit = pair[0]
+		var kxf: Transform3D = pair[1]
 		st.append_array(q.streams)
 		tr.append_array(q.treads)
 		for nm: String in q.puts:
@@ -140,13 +148,44 @@ func _heed() -> void:
 				var l := nm.split("_")
 				var half := Vector2(float(l[-2]), float(l[-1])) * 0.005
 				for t: Transform3D in (q.puts[nm] as Array):
+					var wt := kxf * t
 					var c := PackedVector2Array()
 					for e: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-						var w := t * Vector3(e.x * half.x, 0.02, e.y * half.y)
+						var w := wt * Vector3(e.x * half.x, 0.02, e.y * half.y)
 						c.append(Vector2(w.x, w.z))
-					tr.append(["soft", c, t.origin.y + 0.02])
+					tr.append(["soft", c, wt.origin.y + 0.02])
+			elif nm.begins_with("cat_") or nm == "vz_cat":
+				var pose := "sits"
+				var coat := 1
+				var mesh: ArrayMesh = null
+				if nm.begins_with("cat_"):
+					var parts := nm.split("_")
+					if parts.size() >= 3:
+						pose = str(parts[1])
+						coat = int(parts[2])
+					mesh = Cats.mesh_of(pose)
+				else:
+					mesh = Cats.mesh_from_part("vz_cat", q.parts.get("vz_cat"))
+				var local_box := mesh.get_aabb() if mesh != null else AABB(Vector3(-0.16, 0.0, -0.22), Vector3(0.32, 0.28, 0.44))
+				for t: Transform3D in (q.puts[nm] as Array):
+					var wt := kxf * t
+					var cid := "cat/%s/%d" % [id, cats.size()]
+					cats.append({
+						"id": cid,
+						"part": nm,
+						"pose": pose,
+						"coat": coat,
+						"sub": Cats.describe(pose, coat),
+						"xf": wt,
+						"p": wt * local_box.get_center(),
+						"head": wt * Vector3(0.0, local_box.end.y + 0.06, 0.0),
+						"box": wt * local_box.grow(0.04),
+						"mesh": mesh,
+					})
 	set_meta("streams", st)
 	set_meta("treads", tr)
+	if not cats.is_empty():
+		set_meta("cats", cats)
 	_embers()
 	if plants != null:
 		var on := PackedVector3Array()

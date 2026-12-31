@@ -1958,6 +1958,31 @@ func _begin_bout() -> void:
 	roar(0.35)
 
 
+## send the chosen (or next) bout's fighters out at once: its set placed on the sand, the fallen cleared, the crowd seated
+func start_bout_now() -> void:
+	var c := called if not called.is_empty() else (coming() if not coming().is_empty() else pick_card(n_bouts))
+	fallen = []
+	leaving = false
+	stage_now.clear()
+	var spots := stage_spots(String(c["stage"]), n_bouts)
+	for i in range(spots.size()):
+		spots[i]["state"] = "in"
+		spots[i]["hand"] = i
+	order_in(spots, clock - 600.0)
+	for s: Dictionary in spots:
+		s["passes"] = []
+	stage_now.append_array(spots)
+	busy = clock
+	edge = edge_of(stage_now)
+	next_card = c
+	called = {}
+	_begin_bout()
+	bars["E"] = 1.0
+	bars["W"] = 1.0
+	_calls["E"] = true
+	_calls["W"] = true
+
+
 func take_events() -> Array:
 	var e := events
 	events = []

@@ -9,6 +9,16 @@
       "blurb": "Make your character, then dress, pose, arm and fight them.",
       "groups": [
         {
+          "title": "The Thunderdome",
+          "kind": "hero",
+          "entries": [
+            "native:thunderdome-arena"
+          ],
+          "labels": {
+            "native:thunderdome-arena": "⚔  The Thunderdome — Fight Arena"
+          }
+        },
+        {
           "title": "Your character",
           "kind": "card",
           "entries": [
@@ -47,8 +57,49 @@
       "blurb": "Walk the provinces, the towns and the wild country between them.",
       "groups": [
         {
+          "title": "Recently added",
+          "kind": "card",
+          "recent_mode": "added",
+          "compact_header": true,
+          "entries": [
+            { "id": "scene:pher_fairground", "ts": 1798697342 },
+            { "id": "scene:sekrid_crimson_monastery", "ts": 1798697342 },
+            { "id": "scene:lightwall_glazier_temple", "ts": 1798697341 },
+            { "id": "scene:sinyuas_reed_shrine", "ts": 1798697341 },
+            { "id": "scene:landing_dockyards", "ts": 1798697340 },
+            { "id": "scene:maiti_bathhouse", "ts": 1798697340 },
+            { "id": "scene:gardans_brait_shrine", "ts": 1798697339 },
+            { "id": "scene:gihon_forbidden_mint", "ts": 1798697339 },
+            { "id": "scene:qiblai_concession", "ts": 1798674465 },
+            { "id": "scene:rare_devisers_hq", "ts": 1798674465 },
+            { "id": "scene:two_horns_hq", "ts": 1798674465 },
+            { "id": "scene:bay_dome", "ts": 1798649411 }
+          ]
+        },
+        {
+          "title": "Recently updated",
+          "kind": "card",
+          "recent_mode": "updated",
+          "compact_header": true,
+          "entries": [
+            { "id": "native:se-basins", "ts": 1798751000 },
+            { "id": "native:citadel", "ts": 1798749252 },
+            { "id": "native:greater-xanadu", "ts": 1798749252 },
+            { "id": "native:catch-bowl", "ts": 1798739107 },
+            { "id": "native:ehighlands", "ts": 1798739107 },
+            { "id": "native:esper", "ts": 1798736733 },
+            { "id": "native:erewhon", "ts": 1798736733 },
+            { "id": "native:lightwall", "ts": 1798736733 },
+            { "id": "native:qiblai", "ts": 1798674465 },
+            { "id": "native:girder", "ts": 1798673825 },
+            { "id": "native:mavs-refuge", "ts": 1798673825 },
+            { "id": "native:guari", "ts": 1798647959 }
+          ]
+        },
+        {
           "title": "Open-world provinces",
           "kind": "wide",
+          "compact_header": true,
           "entries": [
             "native:ehighlands",
             "native:greater-xanadu",

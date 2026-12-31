@@ -4127,7 +4127,7 @@ func _load_camels() -> void:
 var saddle_y := 2.0
 
 
-## the band's raiding camp drawn: the desert nomads' tents in a loose ring, a fire in the middle (Kamal's camp)
+## the band's raiding camp drawn: the desert nomads' tents in a loose ring, a fire in the middle (Kamal's camp, furnished inside)
 func _draw_raid_camp() -> void:
 	var city: KratorMultikitCity = town.get("city") if town != null else null
 	if band.is_empty() or city == null:
@@ -4135,32 +4135,32 @@ func _draw_raid_camp() -> void:
 	var root := Node3D.new()
 	root.name = "RaidCamp"
 	add_child(root)
-	var tents := [["tent-bayt-small", 0.0, 11.0], ["tent-hide-wedge", 1.3, 10.0], ["tent-bayt-small", 2.5, 12.0], ["tent-hide-wedge", 3.7, 10.5], ["tent-bayt-small", 5.0, 11.5]]
-	for t_v: Variant in tents:
-		var t: Array = t_v
-		var pk := "desert-nomads:%s#0" % str(t[0])
-		if not city.protos.has(pk):
-			city.only_protos[pk] = true
-			city.loaded_kits.erase("desert-nomads")
-			city.ensure_kit("desert-nomads")
-		var P: Dictionary = city.protos.get(pk, {})
-		if P.is_empty():
-			continue
-		var at: Vector2 = raid_camp + Vector2(cos(float(t[1])), sin(float(t[1]))) * float(t[2])
-		var node := Node3D.new()
-		node.position = Vector3(at.x, ground.height_at(at.x, at.y), at.y)
-		node.rotation.y = atan2(raid_camp.x - at.x, raid_camp.y - at.y)
-		root.add_child(node)
-		for s_v: Variant in (P["surfaces"] as Array):
-			var sf: Dictionary = s_v
-			var am := ArrayMesh.new()
-			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf["arrays"])
-			if sf["material"] != null:
-				am.surface_set_material(0, sf["material"])
-			var mi := MeshInstance3D.new()
-			mi.mesh = am
-			node.add_child(mi)
+	# First child sits directly at raid_camp ground height (`xanadu_placed_sites_test.gd` checks `RaidCamp.get_child(0)`)
 	root.add_child(camp_fire(Vector3(raid_camp.x, ground.height_at(raid_camp.x, raid_camp.y), raid_camp.y)))
+	var tents := [["tent-bayt-small", 0.0, 11.0, 7.2, 5.2], ["tent-hide-wedge", 1.3, 10.0, 4.8, 4.2], ["tent-bayt-small", 2.5, 12.0, 7.2, 5.2], ["tent-hide-wedge", 3.7, 10.5, 4.8, 4.2], ["tent-bayt-small", 5.0, 11.5, 7.2, 5.2]]
+	var raid_lots: Array = []
+	for ti in range(tents.size()):
+		var t: Array = tents[ti]
+		var at: Vector2 = raid_camp + Vector2(cos(float(t[1])), sin(float(t[1]))) * float(t[2])
+		var gy: float = ground.height_at(at.x, at.y)
+		var yaw: float = atan2(raid_camp.x - at.x, raid_camp.y - at.y)
+		raid_lots.append({
+			"id": "qaht.tent.%d" % ti,
+			"kit": "desert-nomads",
+			"key": str(t[0]),
+			"v": 0,
+			"slot": "boss" if ti == 0 else "raider",
+			"x": at.x,
+			"y": gy,
+			"z": at.y,
+			"ry": yaw,
+			"w": float(t[3]),
+			"d": float(t[4]),
+			"h": 3.0,
+		})
+	var bcm_scr := load("res://xanadu/xa_bandit_camps_mount.gd") as GDScript
+	if bcm_scr != null:
+		bcm_scr.call("build_camp_kit_lots", root, bcm_scr.call("shared_camp_city"), raid_lots, "BF-05.qaht")
 
 
 ## a camp's fire: a ring of stones, the embers, its light at night (the open world's camps take it too:

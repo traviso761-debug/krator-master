@@ -425,6 +425,8 @@ func _build_contents(id: String, t: Dictionary) -> void:
 			var it: Dictionary = it_v
 			var e: Dictionary = it["entry"]
 			match kind:
+				"hero":
+					flow.add_child(_hero(e, col, str(labels.get(str(e.get("id", "")), ""))))
 				"major":
 					flow.add_child(_major(e, it.get("near", []) as Array, col))
 				"link":
@@ -489,6 +491,7 @@ func _group_items(g: Dictionary) -> Array:
 		return out
 	for it_v: Variant in (g.get("entries", []) as Array):
 		var id2 := str((it_v as Dictionary).get("id", "")) if it_v is Dictionary else str(it_v)
+		var rec_ts := int((it_v as Dictionary).get("ts", 0)) if it_v is Dictionary else 0
 		var e2 := _entry(id2)
 		if e2.is_empty():
 			continue
@@ -502,8 +505,64 @@ func _group_items(g: Dictionary) -> Array:
 					ne = ne.duplicate()
 					ne["home_label"] = str((n_v as Dictionary)["label"])
 				near.append(ne)
-		out.append({"entry": e2, "near": near})
+		out.append({"entry": e2, "near": near, "ts": rec_ts})
+	var rmode := str(g.get("recent_mode", ""))
+	if rmode in ["added", "updated"]:
+		var baseline_mt := _checkout_baseline_mtime()
+		if rmode == "added":
+			var seen_ids := {}
+			for it_a: Dictionary in out:
+				var ea: Dictionary = it_a["entry"]
+				seen_ids[str(ea.get("id", ""))] = true
+				if int(it_a.get("ts", 0)) <= 0:
+					it_a["ts"] = _live_scene_mtime(ea, baseline_mt, true)
+			if baseline_mt > 0:
+				for bid: String in by_id:
+					if bid.begins_with("scene:") and not seen_ids.has(bid):
+						var be: Dictionary = by_id[bid]
+						var sp_b := str(be.get("scene", ""))
+						if str(be.get("section", "")) in ["world", "openworld"] and sp_b != "" and FileAccess.file_exists(sp_b):
+							var mt_b := int(FileAccess.get_modified_time(sp_b))
+							if mt_b > baseline_mt + 120:
+								out.append({"entry": be, "near": [], "ts": mt_b})
+		else:
+			for it_u: Dictionary in out:
+				var eu: Dictionary = it_u["entry"]
+				var live_u := _live_scene_mtime(eu, baseline_mt, false)
+				it_u["ts"] = maxi(int(it_u.get("ts", 0)), live_u)
+		# Sort strictly most-recent-first (monotonically non-increasing timestamp; preserve config tie-order)
+		var indexed: Array = []
+		for idx_s in range(out.size()):
+			indexed.append([int((out[idx_s] as Dictionary).get("ts", 0)), idx_s, out[idx_s]])
+		indexed.sort_custom(func(a: Array, b: Array) -> bool:
+			return int(a[0]) > int(b[0]) if int(a[0]) != int(b[0]) else int(a[1]) < int(b[1]))
+		out = indexed.map(func(x: Array) -> Dictionary: return x[2] as Dictionary)
 	return out
+
+
+func _checkout_baseline_mtime() -> int:
+	var vals: Array[int] = []
+	for bid: String in by_id:
+		var sp := str((by_id[bid] as Dictionary).get("scene", ""))
+		if sp != "" and FileAccess.file_exists(sp):
+			vals.append(int(FileAccess.get_modified_time(sp)))
+	if vals.is_empty():
+		return 0
+	vals.sort()
+	return int(vals[vals.size() / 2])
+
+
+func _live_scene_mtime(e: Dictionary, baseline_mt: int, raw_fallback: bool) -> int:
+	var sp := str(e.get("scene", ""))
+	if sp == "":
+		return 0
+	var best := 0
+	for cand: String in [sp, sp.trim_suffix(".tscn") + ".gd"]:
+		if FileAccess.file_exists(cand):
+			best = maxi(best, int(FileAccess.get_modified_time(cand)))
+	if raw_fallback:
+		return best
+	return best if (baseline_mt > 0 and best > baseline_mt + 120) else 0
 
 
 func _entry(id: String) -> Dictionary:
@@ -594,6 +653,61 @@ func _card(e: Dictionary, col: Color, width: float, label: String = "") -> Contr
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
 		b.add_theme_font_size_override("font_size", 15)
+	return b
+
+
+func _hero(e: Dictionary, col: Color, label: String = "") -> Control:
+	var ready := bool(e.get("ready", false))
+	var b := Button.new()
+	b.name = "Hero_" + str(e.get("id", "")).replace(":", "_")
+	b.custom_minimum_size = Vector2(620.0, 110.0)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.tooltip_text = _tip(e)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_stylebox_override("normal", _sb(col.darkened(0.18 if ready else 0.50), GOLD, 10, 12))
+	b.add_theme_stylebox_override("hover", _sb(col.darkened(0.04), Color(1.0, 0.90, 0.58), 10, 12))
+	b.add_theme_stylebox_override("pressed", _sb(col.darkened(0.32), GOLD, 10, 12))
+	b.pressed.connect(func(): open_entry(e))
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 12.0
+	row.offset_top = 10.0
+	row.offset_right = -14.0
+	row.offset_bottom = -10.0
+	row.add_theme_constant_override("separation", 14)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(row)
+	var pic := _thumb(e, GOLD.darkened(0.25))
+	pic.custom_minimum_size = Vector2(148.0, 86.0)
+	row.add_child(pic)
+	var names := VBoxContainer.new()
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.add_theme_constant_override("separation", 3)
+	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(names)
+	var n1 := Label.new()
+	n1.text = (label if label != "" else short_name(e)).to_upper()
+	n1.add_theme_font_size_override("font_size", 20)
+	n1.add_theme_font_override("font", _font_spaced(2))
+	n1.add_theme_color_override("font_color", Color(1.0, 0.93, 0.68) if ready else Color(INK.r, INK.g, INK.b, 0.5))
+	n1.clip_text = true
+	names.add_child(n1)
+	var n2 := Label.new()
+	n2.text = "Live Post-Apocalyptic Fight Arena · 8 Fight Cards, Beasts & Gladiators, Over-the-Shoulder Combat (J)" + ("" if ready else "   (needs data)")
+	n2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	n2.max_lines_visible = 2
+	n2.add_theme_font_size_override("font_size", 13)
+	n2.add_theme_color_override("font_color", INK)
+	names.add_child(n2)
+	var cta := Label.new()
+	cta.text = "ENTER ARENA  ▸"
+	cta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cta.add_theme_font_size_override("font_size", 15)
+	cta.add_theme_font_override("font", _font_spaced(1))
+	cta.add_theme_color_override("font_color", GOLD)
+	cta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(cta)
 	return b
 
 
@@ -729,6 +843,24 @@ func _build_character(v: VBoxContainer, col: Color) -> void:
 		c.queue_free()
 	var store := PlayerAvatar.load_store()
 	var sel := str(store.get("selected_id", ""))
+	v.add_child(_group_title("Do"))
+	var acts := HFlowContainer.new()
+	acts.add_theme_constant_override("h_separation", 10)
+	acts.add_theme_constant_override("v_separation", 8)
+	v.add_child(acts)
+	for spec: Array in [["⚔  Enter the Thunderdome", "thunderdome"], ["Open the Character Creator", "creator"], ["Spar as the picked character", "spar"], ["Characters + Combat labs", "labs"]]:
+		var ab := Button.new()
+		ab.text = str(spec[0])
+		ab.custom_minimum_size = Vector2(300.0, 54.0)
+		ab.add_theme_font_size_override("font_size", 15)
+		var what := str(spec[1])
+		_button_style(ab, GOLD.darkened(0.12) if what == "thunderdome" else col, true)
+		if what == "thunderdome":
+			ab.add_theme_stylebox_override("normal", _sb(Color(0.42, 0.16, 0.11, 0.96), GOLD, 8, 10))
+			ab.add_theme_stylebox_override("hover", _sb(Color(0.54, 0.21, 0.14, 0.98), Color(1.0, 0.92, 0.60), 8, 10))
+			ab.add_theme_color_override("font_color", Color(1.0, 0.93, 0.68))
+		ab.pressed.connect(func(): _character_action(what))
+		acts.add_child(ab)
 	v.add_child(_group_title("Saved characters: the one picked is who you walk the world and spar as"))
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 10)
@@ -773,23 +905,13 @@ func _build_character(v: VBoxContainer, col: Color) -> void:
 			_refresh_strip()
 			_build_character(v, col))
 		flow.add_child(b)
-	v.add_child(_group_title("Do"))
-	var acts := HFlowContainer.new()
-	acts.add_theme_constant_override("h_separation", 10)
-	v.add_child(acts)
-	for spec: Array in [["Open the Character Creator", "creator"], ["Spar as the picked character", "spar"], ["Characters + Combat labs", "labs"]]:
-		var ab := Button.new()
-		ab.text = str(spec[0])
-		ab.custom_minimum_size = Vector2(300.0, 54.0)
-		ab.add_theme_font_size_override("font_size", 15)
-		_button_style(ab, col, true)
-		var what := str(spec[1])
-		ab.pressed.connect(func(): _character_action(what))
-		acts.add_child(ab)
 
 
 func _character_action(what: String) -> void:
 	match what:
+		"thunderdome":
+			var td := _entry("native:thunderdome-arena")
+			open_entry(td if not td.is_empty() else {"id": "native:thunderdome-arena", "name": "The Thunderdome", "scene": "res://thunderdome_arena.tscn", "args": ["--ready-bout"]})
 		"creator":
 			var e := _entry("lab:character_creator")
 			open_entry(e if not e.is_empty() else {"id": "lab:character_creator", "name": "Character Creator", "scene": "res://character_creator.tscn"})
@@ -1257,15 +1379,26 @@ func _toggle_fullscreen() -> void:
 
 func _build_compact(id: String, t: Dictionary) -> void:
 	var sc := t["compact"] as ScrollContainer
-	var flow := HFlowContainer.new()
-	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	flow.add_theme_constant_override("h_separation", 6)
-	flow.add_theme_constant_override("v_separation", 6)
-	flow.mouse_filter = Control.MOUSE_FILTER_PASS
-	sc.add_child(flow)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 6)
+	box.mouse_filter = Control.MOUSE_FILTER_PASS
+	sc.add_child(box)
+	var flow: HFlowContainer = null
+	var ensure_flow := func(new_row: bool) -> HFlowContainer:
+		if flow == null or new_row:
+			var nf := HFlowContainer.new()
+			nf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			nf.add_theme_constant_override("h_separation", 6)
+			nf.add_theme_constant_override("v_separation", 6)
+			nf.mouse_filter = Control.MOUSE_FILTER_PASS
+			box.add_child(nf)
+			return nf
+		return flow
 	var col: Color = t["color"]
 	var q: Dictionary = t["q"]
 	for l_v: Variant in (q.get("links", []) as Array):
+		flow = ensure_flow.call(false)
 		var l: Dictionary = l_v
 		var abs_path := ProjectSettings.globalize_path("res://").path_join(str(l.get("file", ""))).simplify_path()
 		var there := FileAccess.file_exists(abs_path)
@@ -1276,6 +1409,7 @@ func _build_compact(id: String, t: Dictionary) -> void:
 				OS.shell_open(abs_path))
 		flow.add_child(lb)
 	if q.has("encyclopedia"):
+		flow = ensure_flow.call(false)
 		var eb := _small("Encyclopedia  (%d)  ▸" % KratorLore.entries().size(), col, true)
 		eb.tooltip_text = "Short entries on the world, its peoples and places"
 		eb.pressed.connect(func(): maximize(id))
@@ -1285,20 +1419,57 @@ func _build_compact(id: String, t: Dictionary) -> void:
 		var items := _group_items(g)
 		if items.is_empty():
 			continue
-		if bool(g.get("fold", false)) or items.size() > FOLD_OVER:
+		var kind := str(g.get("kind", "card"))
+		var labels: Dictionary = g.get("labels", {}) as Dictionary
+		if kind == "hero":
+			for it_h: Variant in items:
+				var eh: Dictionary = (it_h as Dictionary)["entry"]
+				var hready := bool(eh.get("ready", false))
+				var hb := Button.new()
+				hb.name = "CompactHero_" + str(eh.get("id", "")).replace(":", "_")
+				hb.text = str(labels.get(str(eh.get("id", "")), short_name(eh))) + "   ·   Enter Arena  ▸"
+				hb.custom_minimum_size = Vector2(0.0, 44.0)
+				hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				hb.add_theme_font_size_override("font_size", 16)
+				hb.focus_mode = Control.FOCUS_NONE
+				hb.tooltip_text = _tip(eh)
+				hb.add_theme_stylebox_override("normal", _sb(col.darkened(0.16 if hready else 0.50), GOLD, 8, 10))
+				hb.add_theme_stylebox_override("hover", _sb(col.darkened(0.02), Color(1.0, 0.92, 0.60), 8, 10))
+				hb.add_theme_stylebox_override("pressed", _sb(col.darkened(0.32), GOLD, 8, 10))
+				hb.add_theme_color_override("font_color", Color(1.0, 0.94, 0.70) if hready else Color(INK.r, INK.g, INK.b, 0.5))
+				hb.pressed.connect(func(): open_entry(eh))
+				box.add_child(hb)
+			flow = null
+			continue
+		if bool(g.get("compact_header", false)):
+			var hl := Label.new()
+			hl.text = str(g.get("title", "")).to_upper()
+			hl.add_theme_font_size_override("font_size", 11)
+			hl.add_theme_font_override("font", _font_spaced(1))
+			hl.add_theme_color_override("font_color", GOLD)
+			box.add_child(hl)
+			flow = ensure_flow.call(true)
+		else:
+			flow = ensure_flow.call(false)
+		if bool(g.get("fold", false)) or (not g.has("recent_mode") and items.size() > FOLD_OVER):
 			var fb := _small("%s  (%d)  ▸" % [str(g.get("title", "")), items.size()], col, true)
 			fb.tooltip_text = "Open the full list"
 			fb.pressed.connect(func(): maximize(id))
 			flow.add_child(fb)
 			continue
-		var labels: Dictionary = g.get("labels", {}) as Dictionary
-		for it_v: Variant in items:
-			var e: Dictionary = (it_v as Dictionary)["entry"]
+		var cap := mini(items.size(), 6) if g.has("recent_mode") else items.size()
+		for idx_c in range(cap):
+			var e: Dictionary = (items[idx_c] as Dictionary)["entry"]
 			var txt := str(labels.get(str(e.get("id", "")), short_name(e)))
 			var b := _small(txt, col, bool(e.get("ready", false)))
 			b.tooltip_text = _tip(e)
 			b.pressed.connect(func(): open_entry(e))
 			flow.add_child(b)
+		if g.has("recent_mode") and items.size() > cap:
+			var mb := _small("+%d more  ▸" % (items.size() - cap), col, true)
+			mb.tooltip_text = "Open %s (%d worlds)" % [str(g.get("title", "")), items.size()]
+			mb.pressed.connect(func(): maximize(id))
+			flow.add_child(mb)
 
 
 func _small(txt: String, col: Color, ready: bool) -> Button:

@@ -8,6 +8,8 @@ uniform sampler2D weave : hint_default_white, filter_linear_mipmap_anisotropic, 
 uniform vec2 size = vec2(2.0, 3.0);
 uniform bool metres = false;
 uniform float sway = 0.03;
+uniform float rate = 1.0;
+uniform float travel = 0.0;
 uniform float fold = 0.25;
 uniform float folds = 2.2;              // a metre
 uniform vec3 tint = vec3(1.0);
@@ -23,9 +25,22 @@ const vec3 GOLD = vec3(0.694, 0.376, 0.0144);
 
 void vertex() {
 	if (sway > 0.0) {
-		float k = metres ? 0.5 : UV.y * UV.y;
 		vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		VERTEX += NORMAL * (sin(TIME * 0.6 + w.x * 0.9 + w.z * 0.7 + w.y * 0.5) + 0.4 * sin(TIME * 1.3 + w.y * 1.7 + w.x)) * sway * k;
+		if (travel > 0.0) {
+			float v = clamp(UV.y, 0.0, 1.0);
+			float amp = sway * (0.14 * v + 0.86 * v * v);
+			float ph = float(int(floor(UV.x))) * 2.39996 + w.x * 1.7 + w.y * 2.3 + w.z * 1.3;
+			float gust = 0.76 + 0.24 * sin(TIME * 1.05 + ph * 0.43);
+			float w1 = sin(TIME * rate - v * travel + ph);
+			float w2 = sin(TIME * (rate * 1.85) - v * (travel * 1.55) + ph * 1.63 + 1.1);
+			float w3 = cos(TIME * (rate * 1.33) - v * (travel * 1.25) + ph * 2.17);
+			vec3 up_ax = vec3(0.0, 1.0, 0.0);
+			vec3 side_ax = normalize(vec3(NORMAL.x, 0.0, NORMAL.z) + vec3(1e-4, 0.0, 1e-4));
+			VERTEX += up_ax * ((w1 + 0.36 * w2) * amp * gust) + side_ax * (w3 * amp * 0.48 * gust);
+		} else {
+			float k = metres ? 0.5 : UV.y * UV.y;
+			VERTEX += NORMAL * (sin(TIME * 0.6 * rate + w.x * 0.9 + w.z * 0.7 + w.y * 0.5) + 0.4 * sin(TIME * 1.3 * rate + w.y * 1.7 + w.x)) * sway * k;
+		}
 	}
 }
 

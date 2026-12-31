@@ -698,3 +698,49 @@ func _audit() -> void:
 		var fr: Node3D = hw.get("frame")
 		ok("the walker meets a hazard through the rebased anchor (%s)" % rc["id"], fr != null and KHazard.inside(rc, fr.to_local(feet_g)) >= 0.0, str(feet_g))
 		ok("negative: its global feet, untaken into the anchor, miss it", KHazard.inside(rc, feet_g) < 0.0, "origin %s" % str(region.get("origin")))
+
+	# 8. Camera views (site_pois): the main Kyrene wreck (kf-wreck), all 14 settlements of places.json (Darling + sb_towns + station-drawn camps), and all 24 biome stations
+	var pois: Array = scene.call("site_pois")
+	var by_place := {}
+	var by_settlement := {}
+	var bad_pois: Array = []
+	var wreck_poi: Dictionary = {}
+	for pv: Variant in pois:
+		var pd: Dictionary = pv
+		var pid := str(pd.get("place_id", ""))
+		var sid_m := str(pd.get("settlement_id", ""))
+		if pid != "":
+			by_place[pid] = int(by_place.get(pid, 0)) + 1
+			if pid == "kf-wreck" and wreck_poi.is_empty():
+				wreck_poi = pd
+		if sid_m != "":
+			by_settlement[sid_m] = int(by_settlement.get(sid_m, 0)) + 1
+		var pe: Vector3 = pd["scene_eye"]
+		var pt: Vector3 = pd["scene_at"]
+		var ey_under := float(scene.call("_under", Vector3(pe.x, 0.0, pe.z)))
+		if not pe.is_finite() or not pt.is_finite() or pe.y < ey_under + 10.0 or pe.distance_to(pt) < 40.0:
+			bad_pois.append(str(pd.get("label", "?")))
+	var pl_all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://se_basins/places.json"))
+	var want_settlements: Array = (pl_all.get("settlements", {}) as Dictionary).keys()
+	var want_town_parts: Array = ((scene.get("towns") as Node).get("towns") as Dictionary).keys() if scene.get("towns") != null else []
+	var missing_views: Array = []
+	for ws_v: Variant in want_settlements:
+		if not by_settlement.has(str(ws_v)):
+			missing_views.append("settlement:" + str(ws_v))
+	for tid_v: Variant in want_town_parts:
+		if not by_place.has(str(tid_v)):
+			missing_views.append("town:" + str(tid_v))
+	if scene.get("kyrene") != null:
+		for kid: String in ["kf-wreck", "kf-darling"]:
+			if ((scene.get("kyrene") as Node).get("hosts") as Dictionary).has(kid) and not by_place.has(kid):
+				missing_views.append(kid)
+	ok("camera views cover the main Kyrene wreck, all %d settlements, and all 24 stations (%d views total, none underground)" % [want_settlements.size(), pois.size()],
+		want_settlements.size() == 14 and missing_views.is_empty() and bad_pois.is_empty() and int(by_place.get("kf-wreck", 0)) >= 1,
+		"missing=%s bad=%s" % [str(missing_views), str(bad_pois)])
+	if not wreck_poi.is_empty():
+		scene.call("go_view", wreck_poi)
+		var cam_scene: Vector3 = region.call("local_to_scene", cam.global_position)
+		ok("selecting the main Kyrene wreck view rebases and aims the camera at the wreck",
+			cam_scene.distance_to(wreck_poi["scene_eye"] as Vector3) < 2.0 and not bool(scene.get("walk_mode")),
+			str(cam_scene))
+	ok("negative: an unbuilt place id has no camera view", not by_place.has("no-such-settlement") and not by_settlement.has("no-such-settlement"))

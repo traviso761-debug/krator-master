@@ -158,7 +158,35 @@ func _process(_dt: float) -> bool:
 		if str(home.get("maxed")) != "" or not _tile("world").visible or _tile(id2).size.x > home.size.x * 0.5:
 			full_ok = false
 	ok("each area, and the character screen, maximizes to fill the window under the bars and restores", full_ok, str(held))
-	ok("Characters + Combat holds the Character Creator and five labs", int(held["characters"]) >= 7, str(held["characters"]))
+	ok("Characters + Combat holds the Thunderdome hero card, Character Creator and labs", int(held["characters"]) >= 8, str(held["characters"]))
+	var char_groups: Array = (((home.get("tiles") as Dictionary)["characters"] as Dictionary)["q"] as Dictionary)["groups"]
+	var td_first := not char_groups.is_empty() and str((char_groups[0] as Dictionary).get("kind", "")) == "hero" \
+		and ((char_groups[0] as Dictionary).get("entries", []) as Array).has("native:thunderdome-arena")
+	var compact_hero := (((home.get("tiles") as Dictionary)["characters"] as Dictionary)["compact"] as Node).find_child("CompactHero_native_thunderdome-arena", true, false) as Button
+	home.call("maximize", "character", true)
+	var char_screen_btns: Array = []
+	_buttons(((home.get("tiles") as Dictionary)["character"] as Dictionary)["holder"], char_screen_btns)
+	var td_on_char_screen := char_screen_btns.any(func(b: BaseButton) -> bool: return b is Button and (b as Button).text.contains("Thunderdome"))
+	home.call("restore")
+	_settle()
+	ok("The Thunderdome stands prominently at the top of Characters + Combat and on the Characters screen", td_first and compact_hero != null and td_on_char_screen)
+	var world_groups: Array = (((home.get("tiles") as Dictionary)["world"] as Dictionary)["q"] as Dictionary)["groups"]
+	var w_t0 := str((world_groups[0] as Dictionary).get("title", "")) if world_groups.size() > 0 else ""
+	var w_t1 := str((world_groups[1] as Dictionary).get("title", "")) if world_groups.size() > 1 else ""
+	var items_added: Array = (home.call("_group_items", world_groups[0]) as Array) if world_groups.size() > 0 else []
+	var items_updated: Array = (home.call("_group_items", world_groups[1]) as Array) if world_groups.size() > 1 else []
+	var n_added := items_added.size()
+	var n_updated := items_updated.size()
+	ok("Biomes + World leads with Recently added (%d) and Recently updated (%d) sections" % [n_added, n_updated],
+		w_t0 == "Recently added" and w_t1 == "Recently updated" and n_added >= 5 and n_updated >= 5, "%s, %s" % [w_t0, w_t1])
+	var sorted_recent := true
+	for lst: Array in [items_added, items_updated]:
+		for ri in range(lst.size()):
+			var ts_here := int((lst[ri] as Dictionary).get("ts", 0))
+			if ts_here <= 0 or (ri > 0 and ts_here > int((lst[ri - 1] as Dictionary).get("ts", 0))):
+				sorted_recent = false
+	ok("Recently added and Recently updated are sorted most-recent-first", sorted_recent,
+		"top added=%d, top updated=%d" % [int((items_added[0] as Dictionary).get("ts", 0)) if n_added > 0 else 0, int((items_updated[0] as Dictionary).get("ts", 0)) if n_updated > 0 else 0])
 	ok("Kits, Fauna + Objects holds the kits, vehicles, fauna and objects", int(held["kits"]) >= 60, str(held["kits"]))
 	ok("the character screen lists the saved characters and what to do with one", int(held["character"]) >= 4, str(held["character"]))
 	# the arcologies on the kits page (the owner, 2026-12-28): the great ones, and every one of the Menagerie's

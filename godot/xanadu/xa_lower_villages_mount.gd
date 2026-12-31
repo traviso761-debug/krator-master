@@ -229,16 +229,26 @@ func view_entries() -> Array:
 	var out: Array = []
 	for V_v: Variant in villages:
 		var V: Dictionary = V_v
-		var c3: Vector3 = (V["xf"] as Transform3D) * Vector3(float((V["centre_xz"] as Vector2).x), 0.0, float((V["centre_xz"] as Vector2).y))
-		var e3: Vector3 = (V["xf"] as Transform3D) * Vector3(135.0, 0.0, -240.0)
-		var dm := float(V["datum_m"])
+		var cxz: Vector2 = V["centre_xz"]
+		var doc: Dictionary = V.get("doc", {})
+		var rise := 92.0
+		var lift := 8.0
+		var back := 260.0
+		if doc.has("hero_pueblo"):
+			var hp: Dictionary = doc["hero_pueblo"]
+			cxz = Vector2(lerpf(cxz.x, float(hp.get("x", 0.0)), 0.55), lerpf(cxz.y, float(hp.get("z", 98.0)), 0.55))
+			rise = 76.0
+			lift = 11.0
+			back = 215.0
+		var c3: Vector3 = (V["xf"] as Transform3D) * Vector3(cxz.x, 0.0, cxz.y)
+		var e3: Vector3 = (V["xf"] as Transform3D) * Vector3(120.0, 0.0, -back * 0.85)
 		var tr_s := str(V.get("trade", ""))
 		var prefix := "Lake town" if (tr_s == "stud" or tr_s == "lacquer") else "Lake village"
 		out.append({
 			"label": "%s · %s" % [prefix, str(V["name"])],
-			"scene_eye": Vector3(e3.x, dm + 105.0, e3.z),
-			"scene_at": Vector3(c3.x, dm + 8.0, c3.z),
-			"back": 280.0,
+			"scene_eye": Vector3(e3.x, rise, e3.z),
+			"scene_at": Vector3(c3.x, lift, c3.z),
+			"back": back,
 		})
 	return out
 

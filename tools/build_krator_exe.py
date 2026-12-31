@@ -52,6 +52,7 @@ as well as `godot --path godot res://gallery.tscn -- <flag>` and `res://characte
     Krator.exe --uintarfera     -> Uintarfera Southern Salt-Pan Village (`res://uintarfera.tscn`)
     Krator.exe --creator        -> Standalone 3D Character Creator (`res://character_creator.tscn` or Studio Wardrobe)
     Krator.exe --party          -> Party Yard: the twin sisters, inventory, equipment, hauling and carts (`res://party_yard.tscn`)
+    Krator.exe --thunderdome    -> The Thunderdome: working post-apocalyptic fight arena (`res://thunderdome_arena.tscn -- --ready-bout`)
     Krator.exe --esper          -> Esper, the caravan town (`res://esper.tscn`)
     Krator.exe --mantis         -> Mantis, the oasis town (`res://mantis.tscn`)
     Krator.exe --mavs-refuge    -> Mav's Refuge — Maabin Erepyuj Canopy City (`res://mavs_refuge.tscn`)
@@ -126,6 +127,8 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--gihon-mint": ("res://gihon_forbidden_mint.tscn", [], "Gihon — Forbidden City, Royal Qud Mint & Heir's Palace"),
     "--maiti-baths": ("res://maiti_bathhouse.tscn", [], "Māiti-Phāuntan — Mighty Fountain Bathhouse & Aristocratic Retreat"),
     "--gardans-brait": ("res://gardans_brait_shrine.tscn", [], "Gārdans-Brāit — Terrace of the Three Watchers Megalith Shrine"),
+    "--thunderdome": ("res://thunderdome_arena.tscn", ["--ready-bout"], "The Thunderdome — Working Post-Apocalyptic Fight Arena"),
+    "--arena": ("res://thunderdome_arena.tscn", ["--ready-bout"], "The Thunderdome — Working Post-Apocalyptic Fight Arena"),
 }
 
 BOOT_PROJECT_GODOT = """\
@@ -339,18 +342,27 @@ def find_godot_gui_exe() -> Path:
     env_p = os.environ.get("KRATOR_GODOT_EXE", "").strip()
     if env_p and Path(env_p).exists():
         return Path(env_p).resolve()
-    dl = Path(os.environ.get("USERPROFILE", r"C:\Users\travi")) / "Downloads"
-    exact = dl / "Godot_v4.7.2-stable_win64.exe"
-    if exact.exists():
-        return exact.resolve()
-    cands = sorted(
-        [p for p in dl.glob("Godot_v4.7*-stable_win64.exe") if "console" not in p.name.lower()],
-        reverse=True,
-    )
-    if cands:
-        return cands[0].resolve()
+    search_dirs = [
+        REPO,
+        Path(os.environ.get("USERPROFILE", r"C:\Users\travi")) / "Downloads",
+        Path(r"C:\Tools\Godot"),
+        Path(os.environ.get("LOCALAPPDATA", r"C:\Users\travi\AppData\Local")) / "Godot",
+    ]
+    for d in search_dirs:
+        if not d.exists():
+            continue
+        exact = d / "Godot_v4.7.2-stable_win64.exe"
+        if exact.exists():
+            return exact.resolve()
+        cands = sorted(
+            [p for p in d.glob("Godot_v4.7*-stable_win64.exe") if "console" not in p.name.lower()],
+            reverse=True,
+        )
+        if cands:
+            return cands[0].resolve()
     raise FileNotFoundError(
-        f"Could not find Godot_v4.7.2-stable_win64.exe in {dl}. Set KRATOR_GODOT_EXE if located elsewhere."
+        "Could not find Godot_v4.7.2-stable_win64.exe in <repo>, ~/Downloads, or C:\\Tools\\Godot. "
+        "Download the official Godot 4.7.2 Windows 64-bit GUI binary or set KRATOR_GODOT_EXE=<path>."
     )
 
 

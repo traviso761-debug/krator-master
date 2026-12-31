@@ -123,6 +123,8 @@ const CD := {
 	"opal.g": {"cs": "cd_opal", "cell": 0.021, "zone": 0.155, "body": Color(0.07, 0.11, 0.18), "deep": Color(0.008, 0.014, 0.034), "fire": 1.35, "rough": 0.07, "gi": Color(0.08, 0.14, 0.24)},      # (the great one)
 	"opal.b": {"cs": "cd_opal", "cell": 0.060, "body": Color(0.10, 0.16, 0.26), "deep": Color(0.01, 0.02, 0.05), "fire": 1.15, "gi": Color(0.08, 0.14, 0.24)},      # black opal
 	"dip": {"cs": "cd_dip", "lib": "cloth.linen.sea", "tile": 0.30, "gi": Color(0.05, 0.08, 0.20), "both": true},      # linen dipped in indigo by lengths, white at the hem: the Room of Dreams
+	"silk.wind": {"cs": "cd_hang", "lib": "cloth.silk", "size": Vector2(1.3, 1.3), "metres": false, "sway": 0.11, "rate": 8.4, "travel": 5.6, "fold": 0.14, "sat": 0.0, "gold": 0.0, "tint": "ece3d0", "gain": 1.65, "rough": 0.52, "sheen": 0.65, "thru": 0.65, "both": true},
+	"silk.wind.c": {"cs": "cd_hang", "lib": "cloth.silk", "size": Vector2(1.3, 1.3), "metres": false, "sway": 0.11, "rate": 7.8, "travel": 5.3, "fold": 0.14, "sat": 0.0, "gold": 0.0, "tint": "d9cdb4", "gain": 1.58, "rough": 0.54, "sheen": 0.60, "thru": 0.60, "both": true},
 	"opals": {"cs": "cd_opals", "gi": Color(0.035, 0.040, 0.042)},      # a wall of small niches with a stone in each: the Room of Opals (UV: niches and rows)
 	"opal.m": {"lib": "rock.opal.matrix", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.4},
 	"laz": {"lib": "stone.amazonite", "tile": 1.6, "sat": 0.0, "norm": true, "tint": "1b3a96", "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.15},                   # lazuli

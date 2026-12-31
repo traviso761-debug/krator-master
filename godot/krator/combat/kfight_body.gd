@@ -40,6 +40,7 @@ var idle := "idle"
 var pace := 1.0                       # its statuses and stance (kparty_combat sets it)
 var _run := false
 var _once_t := 0.0
+var skip_pose := false                # fast-forward substeps move the body without re-skinning its figure
 var _legs: KCharStride = null         # which clip its legs take at the speed it goes at, and how fast, so its feet hold the ground
 
 
@@ -186,7 +187,7 @@ func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
 		else:
 			holder.position = position
 		holder.rotation = Vector3(0.0, yaw, 0.0)
-	if fig == null:
+	if fig == null or skip_pose:
 		return
 	if pose_by.is_valid() and bool(pose_by.call(self, vel, dt)):
 		return

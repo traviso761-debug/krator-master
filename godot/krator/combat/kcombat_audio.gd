@@ -85,6 +85,20 @@ static func candidate_cues_paths(preferred_path: String = "") -> Array[String]:
 	return out
 
 
+static var _static_stream_cache: Dictionary = {}
+static var _static_json_cache: Dictionary = {}
+
+
+static func _read_json_cached(path: String) -> Variant:
+	if _static_json_cache.has(path):
+		return _static_json_cache[path]
+	var txt := FileAccess.get_file_as_string(path)
+	var j: Variant = JSON.parse_string(txt)
+	if j is Dictionary:
+		_static_json_cache[path] = j
+	return j
+
+
 func load_cues_and_streams(preferred_path: String = "") -> bool:
 	cues.clear()
 	kcues.clear()
@@ -95,8 +109,7 @@ func load_cues_and_streams(preferred_path: String = "") -> bool:
 	var parsed: Variant = null
 	for p in candidate_cues_paths(preferred_path):
 		if FileAccess.file_exists(p):
-			var txt := FileAccess.get_file_as_string(p)
-			var j: Variant = JSON.parse_string(txt)
+			var j: Variant = _read_json_cached(p)
 			if j is Dictionary:
 				parsed = j
 				source_path = p
@@ -124,6 +137,49 @@ func load_cues_and_streams(preferred_path: String = "") -> bool:
 					streams[short_id] = strm
 
 	return not cues.is_empty()
+
+
+## merge an arena/scene-specific cue bank (e.g. res://data/sfx/arena/arena-combat-cues.json) on top of the base 26 cues
+func load_extra_cues(extra_cues_path: String, extra_sfx_dir: String = "") -> int:
+	if not FileAccess.file_exists(extra_cues_path):
+		return 0
+	var parsed: Variant = _read_json_cached(extra_cues_path)
+	if not (parsed is Dictionary):
+		return 0
+	var added := 0
+	var raw_dict: Dictionary = parsed
+	for cue_key in raw_dict.keys():
+		var raw_cue: Variant = raw_dict[cue_key]
+		if not (raw_cue is Dictionary):
+			continue
+		var k := String(cue_key)
+		var norm := _normalize_cue(k, raw_cue as Dictionary)
+		cues[k] = norm
+		kcues[k] = KCue.clean(raw_cue)
+		var st0 := KCue.state()
+		st0["ends"] = []
+		_cue_states[k] = st0
+		for v: Dictionary in norm["variants"]:
+			var short_id := String(v["short_id"])
+			if short_id != "" and not streams.has(short_id):
+				var cache_key := "%s|%s" % [extra_sfx_dir, short_id]
+				var strm: AudioStreamMP3 = _static_stream_cache.get(cache_key, null)
+				if strm == null and extra_sfx_dir != "":
+					var ep := "%s/%s.mp3" % [extra_sfx_dir.trim_suffix("/"), short_id]
+					for cp: String in [ep, ProjectSettings.globalize_path(ep).simplify_path()]:
+						if FileAccess.file_exists(cp):
+							var bytes := FileAccess.get_file_as_bytes(cp)
+							if bytes.size() > 256:
+								strm = AudioStreamMP3.new()
+								strm.data = bytes
+								_static_stream_cache[cache_key] = strm
+								break
+				if strm == null:
+					strm = _load_mp3_for_short_id(short_id)
+				if strm != null:
+					streams[short_id] = strm
+		added += 1
+	return added
 
 
 static func _normalize_cue(cue_key: String, r: Dictionary) -> Dictionary:
@@ -181,6 +237,8 @@ static func _normalize_cue(cue_key: String, r: Dictionary) -> Dictionary:
 
 
 static func _load_mp3_for_short_id(short_id: String) -> AudioStreamMP3:
+	if _static_stream_cache.has(short_id):
+		return _static_stream_cache[short_id]
 	var res_path := "%s/%s.mp3" % [SFX_DIR, short_id]
 	var candidates: Array[String] = [
 		res_path,
@@ -193,10 +251,12 @@ static func _load_mp3_for_short_id(short_id: String) -> AudioStreamMP3:
 			if not bytes.is_empty():
 				var stream := AudioStreamMP3.new()
 				stream.data = bytes
+				_static_stream_cache[short_id] = stream
 				return stream
 	if ResourceLoader.exists(res_path):
 		var loaded := ResourceLoader.load(res_path)
 		if loaded is AudioStreamMP3:
+			_static_stream_cache[short_id] = loaded
 			return loaded as AudioStreamMP3
 	return null
 
@@ -277,9 +337,57 @@ static func is_heavy(link: Dictionary) -> bool:
 	return bool(link.get("heavy", false)) or float(link.get("poise_dmg", 0.0)) >= 26.0 or float(link.get("base_dmg", 0.0)) >= 28.0
 
 
-## a fighter's voice for "effort" or "pain": the cue for its body's sex, "" if combat-cues.json has none for it (no
-## voice, rather than the other's)
+## creature vocalization family when `brain_var` drives a non-human beast or arthropod (`"tiger"`, `"reptile"`, `"chitin"`, or `""`)
+static func creature_family(brain_var: Variant, link: Dictionary = {}) -> String:
+	var tag := String(link.get("style", "")).to_lower()
+	if brain_var is KCombatBrain:
+		var b := brain_var as KCombatBrain
+		if b.actor_3d != null and is_instance_valid(b.actor_3d):
+			var a := b.actor_3d
+			if "pid" in a:
+				tag += " " + String(a.get("pid")).to_lower()
+			tag += " " + String(a.name).to_lower()
+			for w: String in ["beetle", "spider", "mantis", "crab", "hornet", "scorpion", "arthropod", "centipede", "scoria"]:
+				if tag.contains(w):
+					return "chitin"
+			for w2: String in ["lizard", "croc", "gharial", "caiman", "serpent", "snake", "boa", "drake", "reptil", "basilisk"]:
+				if tag.contains(w2):
+					return "reptile"
+			if a is KCombatCreature:
+				return "tiger"
+	for w3: String in ["beetle", "spider", "mantis", "crab", "hornet", "arthropod"]:
+		if tag.contains(w3):
+			return "chitin"
+	return ""
+
+
+static func _defender_armour(brain_var: Variant) -> float:
+	if not (brain_var is KCombatBrain):
+		return 0.0
+	var b := brain_var as KCombatBrain
+	if b.stats == null:
+		return 0.0
+	var ch: Dictionary = b.stats.limbs.get("chest", {}) if b.stats.limbs.get("chest") is Dictionary else {}
+	var hd: Dictionary = b.stats.limbs.get("head", {}) if b.stats.limbs.get("head") is Dictionary else {}
+	return maxf(float(ch.get("armor_cut", 0.0)), float(hd.get("armor_cut", 0.0)))
+
+
+func _creature_cue(fam: String) -> String:
+	match fam:
+		"tiger":
+			return _first_cue(["beast_tiger_roar", "windup_whoosh"])
+		"reptile":
+			return _first_cue(["beast_reptile_snap", "windup_whoosh"])
+		"chitin":
+			return _first_cue(["beast_chitin_gore", "hit_blunt"])
+	return ""
+
+
+## a fighter's voice for "effort" or "pain": the cue for its body's sex, a beast's roar/snap/clack for a creature, or ""
 func _voice(kind: String, brain_var: Variant) -> String:
+	var cfam := creature_family(brain_var)
+	if cfam != "":
+		return _creature_cue(cfam) if kind == "pain" else ""
 	var female := false
 	if brain_var is KCombatBrain and (brain_var as KCombatBrain).figure != null:
 		female = String((brain_var as KCombatBrain).figure.body).contains("female")
@@ -287,8 +395,8 @@ func _voice(kind: String, brain_var: Variant) -> String:
 	return key if cues.has(key) else ""
 
 
-## what a blocked blow sounds like: on a shield, the shield; a fist or a foot met with the arms, flesh on flesh; a
-## weapon met with whatever the defender has, as before
+## what a blocked blow sounds like: on a shield, the shield; a fist or a foot met with the arms, flesh on flesh; an armed
+## blow met with a blade or haft (no shield), steel-on-steel blade clash
 func _block_cue(ex: Dictionary, link: Dictionary) -> String:
 	var def: Variant = ex.get("defender")
 	if def is KCombatBrain and (def as KCombatBrain).figure != null:
@@ -296,7 +404,9 @@ func _block_cue(ex: Dictionary, link: Dictionary) -> String:
 		var l: Variant = fig.held.get("L")
 		if l != null and String((fig.props.get(String(l), {}) as Dictionary).get("kind", "")) == "shield":
 			return "block_shield"
-	return _first_cue(["block_forearm", "block_shield"]) if strike_kind(link) != "" else "block_shield"
+	if strike_kind(link) != "":
+		return _first_cue(["block_forearm", "block_shield"])
+	return _first_cue(["clash_blade", "parry_ring", "block_shield"])
 
 
 ## the first of `keys` that combat-cues.json has (a cue not yet recorded falls back to the one after it)
@@ -314,6 +424,10 @@ func _on_exchange_started(ex: Dictionary) -> void:
 	var link: Dictionary = ex.get("link", {}) if ex.get("link") is Dictionary else {}
 	var atk_key := String(link.get("attack", ""))
 	var pos: Variant = _fighter_pos(atk)
+	var cfam := creature_family(atk, link)
+	if cfam != "":
+		play_cue(_creature_cue(cfam), pos)
+		return
 	match atk_key:
 		"energy_burst":
 			play_cue("energy_burst_charge", pos)
@@ -324,16 +438,21 @@ func _on_exchange_started(ex: Dictionary) -> void:
 		"gun_shot":
 			play_cue("gun_shot", pos)
 		_:
-			# a heavy blow is thrown with a grunt (before its whoosh: the whoosh stays the last thing played)
-			if is_heavy(link) and _unit_hash(seed_value, 7001, int(ex.get("id", 0)), 1) < EFFORT_SHARE:
-				play_cue(_voice("effort", atk), pos)
-			match strike_kind(link):
+			var sk := strike_kind(link)
+			# a heavy blow is thrown with a grunt or war-cry (before its whoosh: the whoosh stays the last thing played)
+			if is_heavy(link):
+				var roll := _unit_hash(seed_value, 7001, int(ex.get("id", 0)), 1)
+				if sk == "" and roll < 0.24 and cues.has("battle_cry"):
+					play_cue("battle_cry", pos)
+				elif roll < EFFORT_SHARE:
+					play_cue(_voice("effort", atk), pos)
+			match sk:
 				"kick":
 					play_cue(_first_cue(["whoosh_kick", "windup_whoosh"]), pos)
 				"punch":
 					play_cue(_first_cue(["whoosh_punch", "windup_whoosh"]), pos)
 				_:
-					play_cue("windup_whoosh", pos)
+					play_cue(_first_cue(["whoosh_blade_heavy", "windup_whoosh"]) if is_heavy(link) else "windup_whoosh", pos)
 
 
 func _on_exchange_reaction(ex: Dictionary) -> void:
@@ -380,17 +499,28 @@ func _on_exchange_contact(ex: Dictionary, report: Dictionary) -> void:
 			elif atk_key == "lightning_blast":
 				play_cue("lightning_blast", pos)
 			else:
-				# one struck by a fist, a foot or a weapon may cry out (before the blow's own sound, which stays the last)
+				# one struck by a fist, a foot, claws or a weapon may cry out (before the blow's own sound, which stays the last)
 				var down_now := bool(report.get("knocked_down", false))
 				if down_now or _unit_hash(seed_value, 7002, int(ex.get("id", 0)), 1) < PAIN_SHARE:
 					play_cue(_voice("pain", ex.get("defender")), pos)
-				match strike_kind(link):
+				var sk2 := strike_kind(link)
+				if sk2 == "" and _defender_armour(ex.get("defender")) >= 0.25 and cues.has("hit_armor_metal"):
+					play_cue("hit_armor_metal", pos)
+				var atk_fam := creature_family(ex.get("attacker"), link)
+				match sk2:
 					"kick":
 						play_cue(_first_cue(["hit_kick", "hit_blunt"]), pos)
 					"punch":
 						play_cue(_first_cue(["hit_punch_heavy" if is_heavy(link) else "hit_punch_light", "hit_blunt"]), pos)
 					_:
-						play_cue("hit_cut" if dmg_type == "cut" or dmg_type == "pierce" else "hit_blunt", pos)
+						if atk_fam == "chitin":
+							play_cue(_first_cue(["beast_chitin_gore", "hit_blade_heavy", "hit_blunt"]), pos)
+						elif atk_fam == "reptile":
+							play_cue(_first_cue(["beast_reptile_snap", "hit_blade_heavy", "hit_cut"]), pos)
+						elif dmg_type == "cut" or dmg_type == "pierce":
+							play_cue(_first_cue(["hit_blade_heavy", "hit_cut"]) if (is_heavy(link) or atk_fam == "tiger") else "hit_cut", pos)
+						else:
+							play_cue("hit_blunt", pos)
 
 	if outcome != "guard_break" and bool(report.get("guard_broken", false)):
 		play_cue("guard_break", pos)

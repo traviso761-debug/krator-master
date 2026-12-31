@@ -1028,12 +1028,12 @@ static func _terrace(z: Node3D) -> void:
 	var y := -3.7
 	# a stage over the head of the pool: black and white rays from the arch, a white parapet, a stair down on either hand
 	var m := v2(0.0, -21.6)
-	var deck := Cd.rect2(-7.2, -25.7, 7.2, -21.55)
+	var deck := Cd.rect2(-7.2, -25.7, 7.2, -20.18)
 	for j in 32:
 		var a0 := -PI * j / 32.0
 		var a1 := -PI * (j + 1) / 32.0
 		for p: PackedVector2Array in Geometry2D.intersect_polygons(PackedVector2Array([m, m + v2(cos(a0), sin(a0)) * 20.0, m + v2(cos(a1), sin(a1)) * 20.0]), deck):
-			k.flat(BW[j % 2], p, -0.02)
+			k.flat(BW[j % 2], p, -0.006)
 	k.sol_floor(Cd.rect2(-7.2, -25.7, 7.2, -20.2), -0.02, 0.4)      # (and in under the arch, as far as the hall's own floor)
 	k.bx("cal", -7.2, y, -25.7, 7.2, -0.02, -25.4, 0.0, "stb")
 	k.sol_box(-7.2, y, -25.7, 7.2, -0.1, -25.4)

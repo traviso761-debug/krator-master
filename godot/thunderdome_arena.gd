@@ -35,6 +35,7 @@ const Gate := preload("res://arena/arena_gate.gd")
 const PitGate := preload("res://arena/arena_pit_gate.gd")
 const Ways := preload("res://arena/arena_ways.gd")
 const Host := preload("res://arena/arena_host.gd")
+const ArenaAudio := preload("res://arena/arena_audio.gd")
 const FlyCamera := preload("res://krator/fly_camera.gd")
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const SkyScript := preload("res://krator/sky.gd")
@@ -60,6 +61,7 @@ var arena_root: Node3D = null
 var crowd: KratorSimCrowd = null
 var spawner: KratorCaravanSpawner = null
 var combat: Node = null
+var arena_audio: Node = null
 var fighters: Array = []                 # [{node, side, kind, home (gate), creature}]
 var portcullis := {}                     # gate -> its portcullis (arena/arena_gate.gd)
 var piece_nodes := {}                    # piece id -> {node, sledge}
@@ -67,6 +69,8 @@ var _glb_cache := {}
 var _slots := {}
 var crowd_on := true                     # the spectators are drawn
 var crowd_waits := false                 # the crowd stands as it is in this frame (its time is made up in the next)
+var fast_stepping := false               # fast-forward substep: move bodies without re-skinning figures until the frame's last step
+var ready_bout := false                  # start with the first bout's fighters walking out of the gates at once
 var _crowd_dt := 0.0
 var paused := false
 var shots: Array = []
@@ -105,6 +109,10 @@ func _ready() -> void:
 			show_pace = float(a.trim_prefix("--pace="))
 		elif a.begins_with("--pool="):
 			pool_max = int(a.trim_prefix("--pool="))
+		elif a == "--ready-bout":
+			ready_bout = true
+	if KratorGalleryNav.has_arg("--ready-bout"):
+		ready_bout = true
 	if headless_test:
 		pool_max = mini(pool_max, 60)
 	plan = Plan.new(5610, show_pace)
@@ -119,9 +127,14 @@ func _ready() -> void:
 	spawner = KratorCaravanSpawner.new()
 	add_child(spawner)
 	_build_crowd()
+	arena_audio = ArenaAudio.new()
+	arena_audio.name = "ArenaAudio"
+	add_child(arena_audio)
 	_place_camera()
 	if shot_prefix == "" and perf_s <= 0.0 and not headless_test:
 		mount_host()
+	if ready_bout:
+		trigger_bout_now()
 	print("THUNDERDOME census=%s pool=%d" % [plan.census(), pool_max])
 
 
@@ -970,7 +983,15 @@ func _start_fight() -> void:
 	combat = PartyCombat.new()
 	combat.name = "Bout%d" % plan.n_bouts
 	add_child(combat)
-	combat.call("setup", null, false)
+	combat.call("setup", null, true)
+	if combat.get("audio") != null:
+		var ca := combat.get("audio") as KCombatAudio
+		ca.load_extra_cues("res://data/sfx/arena/arena-combat-cues.json", "res://data/sfx/arena")
+		ca.enabled = not fast_stepping
+	if combat.get("director") != null and arena_audio != null:
+		(combat.get("director") as KCombatDirector).exchange_contact.connect(func(ex: Dictionary, rep: Dictionary) -> void:
+			if arena_audio != null:
+				arena_audio.call("on_exchange_contact", ex, rep, crowd_on))
 	call_out(combat, fighters, plan.n_bouts, plan.show_seed)
 	var sides := {"party": 0, "foe": 0}
 	for f: Dictionary in fighters:
@@ -1043,7 +1064,10 @@ static func half_of(who: Node3D) -> float:
 
 func _on_fight_over(w: String) -> void:
 	tend(combat, w)
-	plan.bout_over("a" if w == "party" else "b")
+	var win_side := "a" if w == "party" else "b"
+	plan.bout_over(win_side)
+	if arena_audio != null:
+		arena_audio.call("on_bout_over", win_side, crowd_on)
 
 
 ## the bout is over. Those who won it and are on their feet, man or beast, have their wounds bound there and then: left to bleed, one in four
@@ -1062,6 +1086,8 @@ static func tend(fight: Node, won: String) -> void:
 
 func _on_fighter_down(_m: Node3D, _by: Node3D, _z: String) -> void:
 	plan.fighter_down()
+	if arena_audio != null:
+		arena_audio.call("on_fighter_down", crowd_on)
 
 
 static func _skills(kind: String) -> Dictionary:
@@ -1104,6 +1130,48 @@ func _clear_fighters() -> void:
 		if is_instance_valid(f["node"]):
 			_take_out(f["node"])
 	fighters.clear()
+
+
+## send the chosen (or next) bout's fighters straight through the gates onto the sand at once
+func trigger_bout_now() -> void:
+	paused = false
+	_clear_fighters()
+	drags.clear()
+	drag_hands.clear()
+	plan.start_bout_now()
+	for ev: Dictionary in plan.take_events():
+		if String(ev["kind"]) == "enter":
+			_spawn_fighters(plan.card)
+			stats["bouts"].append(plan.card["key"])
+	# Advance the unseen walk behind the 10.5 m rear screen (~4.8 s at 1/30 s steps) so men and beasts immediately step under the raised portcullis onto the sand
+	var pre_dt := 1.0 / 30.0
+	var pre_steps := int(round(4.8 * plan.pace / pre_dt))
+	for _k in range(pre_steps):
+		plan.step(pre_dt)
+		for f: Dictionary in fighters:
+			var n: Node3D = f["node"] if is_instance_valid(f["node"]) else null
+			if n != null:
+				if n is KFightBody:
+					(n as KFightBody).skip_pose = true
+				n.call("step", pre_dt / plan.pace)
+				if n is KFightBody:
+					(n as KFightBody).skip_pose = false
+	for f2: Dictionary in fighters:
+		var n2: Node3D = f2["node"] if is_instance_valid(f2["node"]) else null
+		if n2 != null:
+			n2.call("step", 1.0 / 60.0)
+	plan.bars["E"] = 1.0
+	plan.bars["W"] = 1.0
+	plan._calls["E"] = true
+	plan._calls["W"] = true
+	for g2: String in portcullis:
+		portcullis[g2].call("draw_bars", plan.bars_lift(g2))
+	if arena_audio != null:
+		arena_audio.call("sync_bars_quiet", plan.bars)
+		arena_audio.call("play_cue", "arena_portcullis_lift", Vector3(-13.6, 2.2, 0.0))
+		arena_audio.call("on_enter", crowd_on)
+	var haul := _step_stage()
+	_step_crowd(1.0 / 30.0, haul)
 
 
 func _take_out(node: Node3D) -> void:
@@ -1232,17 +1300,32 @@ func _process(dt: float) -> void:
 		return
 	var step := 1.0 / 30.0 if shot_prefix != "" or headless_test else minf(dt, 0.05)
 	var t_a := Time.get_ticks_usec()
+	if arena_audio != null:
+		arena_audio.set("muted_fast", fast_stepping)
+	if combat != null and combat.get("audio") != null:
+		(combat.get("audio") as KCombatAudio).enabled = not fast_stepping
 	plan.step(step)
 	for ev: Dictionary in plan.take_events():
 		match String(ev["kind"]):
 			"enter":
 				_spawn_fighters(plan.card)
 				stats["bouts"].append(plan.card["key"])
+				if arena_audio != null:
+					arena_audio.call("on_enter", crowd_on)
 			"gong":
 				_start_fight()
+				if arena_audio != null:
+					arena_audio.call("on_gong", crowd_on)
 			"bout_over":
-				if String(ev["winner"]) == "draw" and combat != null:
-					_call_off()
+				if String(ev["winner"]) == "draw":
+					if combat != null:
+						_call_off()
+					if arena_audio != null:
+						arena_audio.call("on_bout_over", "draw", crowd_on)
+	if fast_stepping:
+		for f_s: Dictionary in fighters:
+			if is_instance_valid(f_s["node"]) and f_s["node"] is KFightBody:
+				(f_s["node"] as KFightBody).skip_pose = true
 	if plan.phase == "enter":
 		# (at the show's own pace, as the set and its hands: they are through the gates, and the bars down, before the gong)
 		for f: Dictionary in fighters:
@@ -1260,14 +1343,21 @@ func _process(dt: float) -> void:
 		plan.leaving = not _still_in().is_empty()
 	elif plan.phase in ["change", "empty"]:
 		_step_free(step)
+	if fast_stepping:
+		for f_s2: Dictionary in fighters:
+			if is_instance_valid(f_s2["node"]) and f_s2["node"] is KFightBody:
+				(f_s2["node"] as KFightBody).skip_pose = false
 	var t_b := Time.get_ticks_usec()
 	_step_drags()
-	for gate: Node3D in portcullis.values():
-		(gate.get("rig") as Node).call("step_station", step)
+	if not fast_stepping:
+		for gate: Node3D in portcullis.values():
+			(gate.get("rig") as Node).call("step_station", step)
 	_step_bars(step)
 	var haul := _step_stage()
 	var t_c := Time.get_ticks_usec()
 	_step_crowd(step, haul)
+	if arena_audio != null:
+		arena_audio.call("step", step, plan.house(), plan.arousal, crowd_on, plan.bars)
 	var t_d := Time.get_ticks_usec()
 	_sect = [float(t_b - t_a) / 1000.0, float(t_c - t_b) / 1000.0, float(t_d - t_c) / 1000.0]
 	_perf(dt)

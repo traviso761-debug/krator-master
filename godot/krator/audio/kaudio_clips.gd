@@ -15,7 +15,7 @@ extends RefCounted
 
 const KAudioSynth := preload("res://krator/audio/kaudio_synth.gd")
 const EXTS := ["ogg", "mp3", "wav"]
-const RES_DIRS := ["res://audio", "res://data/sfx/combat"]
+const RES_DIRS := ["res://audio", "res://data/sfx/combat", "res://data/sfx/arena"]
 const USER_CFG := "user://krator_audio.cfg"
 ## words in a clip id or its track's name that say what it is a recording of
 const FAMILY_WORDS := [["thunder", "thunder"], ["rain", "rain"], ["downpour", "rain"], ["wind", "wind"], ["brazier", "fire"],

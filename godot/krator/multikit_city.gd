@@ -2934,8 +2934,10 @@ static func update_interiors(city_root: Node3D, cam_pos: Vector3, viewers: Packe
 	pts_local.resize(pts.size())
 	for vi in pts.size():
 		pts_local[vi] = inv_city * pts[vi]
-	var city_obj: KratorMultikitCity = B.get("city", null)
-	var holder: Node3D = B.get("holder", null)
+	var raw_city: Variant = B.get("city", null)
+	var city_obj: KratorMultikitCity = (raw_city as KratorMultikitCity) if (raw_city != null and is_instance_valid(raw_city)) else null
+	var raw_holder: Variant = B.get("holder", null)
+	var holder: Node3D = (raw_holder as Node3D) if (raw_holder != null and is_instance_valid(raw_holder)) else null
 	var active_n := 0
 	for rec_v: Variant in (B["lots"] as Array):
 		var rec: Dictionary = rec_v
@@ -2987,23 +2989,25 @@ static func update_interiors(city_root: Node3D, cam_pos: Vector3, viewers: Packe
 				holder.add_child(lot_nd)
 				rec["node"] = lot_nd
 			else:
-				var old_nd: Node = rec.get("node", null)
-				if old_nd != null and is_instance_valid(old_nd):
-					old_nd.queue_free()
+				var raw_old: Variant = rec.get("node", null)
+				if raw_old != null and is_instance_valid(raw_old):
+					(raw_old as Node).queue_free()
 				rec["node"] = null
 		if want:
 			active_n += 1
 	if cut or bool(B.get("was_cutaway", false)):
 		for ex_v: Variant in (B.get("ex_mmis", []) as Array):
 			var ex_r: Array = ex_v
-			var ex_m: MultiMeshInstance3D = ex_r[0]
-			if ex_m != null and is_instance_valid(ex_m):
+			var raw_ex: Variant = ex_r[0]
+			if raw_ex != null and is_instance_valid(raw_ex):
+				var ex_m := raw_ex as MultiMeshInstance3D
 				var hide_shell := cut and cam_local.distance_to(ex_r[1] as Vector3) <= CUTAWAY_R + float(ex_r[2])
 				ex_m.visible = not hide_shell
 		for wn_v: Variant in (B.get("win_mmis", []) as Array):
 			var wn_r: Array = wn_v
-			var wn_m: MultiMeshInstance3D = wn_r[0]
-			if wn_m != null and is_instance_valid(wn_m):
+			var raw_wn: Variant = wn_r[0]
+			if raw_wn != null and is_instance_valid(raw_wn):
+				var wn_m := raw_wn as MultiMeshInstance3D
 				wn_m.visibility_range_end = 0.0 if cut else float(wn_r[1])
 		B["was_cutaway"] = cut
 	B["active_count"] = active_n

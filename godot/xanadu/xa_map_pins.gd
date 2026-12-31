@@ -67,8 +67,14 @@ func setup(p_scene: Node3D) -> void:
 	_load()
 
 
-## the eye in the scene frame
+## the eye (or party leader in party mode) in the scene frame
 func eye_scene() -> Vector3:
+	if _is_party_mode():
+		var pm := scene.get("party_mode") as Node
+		if pm != null and pm.has_method("leader_scene"):
+			var ls: Vector2 = pm.call("leader_scene")
+			if ls.is_finite():
+				return Vector3(ls.x, float(region.call("height_at", ls.x, ls.y)), ls.y)
 	var cam: Camera3D = scene.get("cam")
 	var walker: Node3D = scene.get("walker")
 	var p: Vector3 = walker.global_position if bool(scene.get("walk_mode")) and walker != null else cam.global_position
@@ -201,20 +207,68 @@ func _clear_labels() -> void:
 	mm.follow_viewer = fol
 
 
-## the labels near the eye: the rivers and streams, the towns, the Opal Valley's sites, the pins (as records, so the map's hover
-## names them)
+const BANDIT_COL := Color(0.96, 0.38, 0.28, 0.96)
+const BANDIT_TEXT := Color(1.0, 0.68, 0.58, 0.98)
+const TOWN_RANK_COLS := [
+	Color(1.0, 0.86, 0.46, 0.98),
+	Color(0.96, 0.82, 0.55, 0.95),
+	Color(0.90, 0.86, 0.68, 0.92),
+	Color(0.76, 0.88, 0.92, 0.88),
+]
+const MM_LETTER_W := 115.0
+const MM_LINE_H := 230.0
+var _mm_label_boxes: Array[Rect2] = []
+
+
+func _mm_label_z(p: Vector2, nm: String) -> float:
+	var w := MM_LETTER_W * float(nm.length())
+	var z := p.y - 135.0
+	for dz: float in [-135.0, 290.0, -365.0, 520.0, -595.0]:
+		var b := Rect2(p.x - w * 0.5, p.y + dz - MM_LINE_H * 0.5, w, MM_LINE_H)
+		if not _mm_label_boxes.any(func(o: Rect2) -> bool: return o.intersects(b)):
+			z = p.y + dz
+			_mm_label_boxes.append(b)
+			break
+	return z
+
+
+func _is_party_mode() -> bool:
+	return scene != null and scene.get("party_mode") != null and bool((scene.get("party_mode") as Node).call("active"))
+
+
+## the labels near the eye: the rivers and streams, highways, all settlements (bandit camps hidden until discovered in party mode),
+## the Opal Valley's sites, and the owner's pins
 func _relabel() -> void:
 	_clear_labels()
+	_mm_label_boxes.clear()
 	var c := _labels_at
 	var R := RELIEF_SPAN
 	_draw_waters(c, R)
 	_draw_highways(c, R)
-	for r_v: Variant in (scene.get("towns_table") as Array):
-		var r: Dictionary = r_v
-		var p := Vector2(float(r["sx"]), float(r["sz"]))
-		if p.distance_to(c) < R:
-			mm.add_disc(p.x, p.y, 60.0, {"col": Color(0.95, 0.85, 0.55, 0.95), "name": str(r["name"])})
-			mm.add_label(p.x, p.y - 140.0, str(r["name"]), {"size": 10})
+	var in_party := _is_party_mode()
+	if scene != null and scene.has_method("all_map_settlements"):
+		for s_v: Variant in (scene.call("all_map_settlements", in_party) as Array):
+			var s_rec: Dictionary = s_v
+			var p: Vector2 = s_rec["p"]
+			if p.distance_to(c) >= R:
+				continue
+			var rnk := clampi(int(s_rec.get("rank", 2)), 0, 3)
+			var is_bdt := bool(s_rec.get("is_bandit", false))
+			var col: Color = BANDIT_COL if is_bdt else TOWN_RANK_COLS[rnk]
+			var rad := 78.0 if rnk == 0 else (60.0 if rnk == 1 else (46.0 if rnk == 2 else 34.0))
+			var nm := str(s_rec["name"])
+			mm.add_disc(p.x, p.y, rad, {"col": col, "name": nm})
+			var lopts := {"size": 11 if rnk == 0 else (10 if rnk <= 2 else 9)}
+			if is_bdt:
+				lopts["text_col"] = BANDIT_TEXT
+			mm.add_label(p.x, _mm_label_z(p, nm), nm, lopts)
+	else:
+		for r_v: Variant in (scene.get("towns_table") as Array):
+			var r: Dictionary = r_v
+			var p := Vector2(float(r["sx"]), float(r["sz"]))
+			if p.distance_to(c) < R:
+				mm.add_disc(p.x, p.y, 60.0, {"col": Color(0.95, 0.85, 0.55, 0.95), "name": str(r["name"])})
+				mm.add_label(p.x, p.y - 140.0, str(r["name"]), {"size": 10})
 	var os: Node = scene.get("opal_sites")
 	if os != null and os.has_method("report"):
 		for rec_v: Variant in ((os.call("report") as Dictionary).get("records", []) as Array):
@@ -399,10 +453,13 @@ func go_to(i: int) -> void:
 	_relabel()
 
 
-## the eye 60 m back and 30 m up from a scene point, looking at it
+## the eye 60 m back and 30 m up from a scene point, looking at it (always clearing lake water sheets)
 func _fly(sx: float, sz: float, gy := INF) -> void:
 	if gy == INF:
-		gy = float(region.call("height_at", sx, sz))
+		gy = float(scene.call("_surface_y_scene", sx, sz)) if scene.has_method("_surface_y_scene") else float(region.call("height_at", sx, sz))
+	else:
+		var sy := float(scene.call("_surface_y_scene", sx, sz)) if scene.has_method("_surface_y_scene") else gy
+		gy = maxf(gy, sy)
 	scene.set("walk_mode", false)
 	scene.call("jump_to", sx, sz, 30.0, false)
 	var cam: Camera3D = scene.get("cam")
@@ -410,11 +467,18 @@ func _fly(sx: float, sz: float, gy := INF) -> void:
 	var back := Vector3(cam.global_transform.basis.z.x, 0.0, cam.global_transform.basis.z.z)
 	back = back.normalized() if back.length() > 1e-3 else Vector3(0, 0, 1)
 	var eye := tgt + back * 60.0
-	eye.y = maxf(gy + 30.0, float(scene.call("height_at", eye.x, eye.z)) + 8.0)
+	var eye_sc: Vector3 = region.call("local_to_scene", eye)
+	var eye_surf := float(scene.call("_surface_y_scene", eye_sc.x, eye_sc.z)) if scene.has_method("_surface_y_scene") else float(scene.call("height_at", eye.x, eye.z))
+	eye.y = maxf(gy + 30.0, eye_surf + 12.0)
 	scene.call("_look_from", eye, tgt)
 
 
 func _on_map_picked(xz: Vector2, shift: bool, _rec: Dictionary) -> void:
+	if _is_party_mode():
+		var pm := scene.get("party_mode") as Node
+		if pm != null and pm.has_method("map_go"):
+			pm.call("map_go", xz)
+		return
 	if shift:
 		drop_pin(xz.x, xz.y)
 	else:

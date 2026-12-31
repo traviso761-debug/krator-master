@@ -57,6 +57,9 @@ var mounts: Array = []              # KMount
 var march: Array = []               # Vector2 (scene metres): the way still to go
 var march_name := ""
 var line_lbl: Label = null
+var discovered_camps := {}          # camp_id -> true (persisted in game["discovered_camps"])
+const CAMP_DISCOVER_HQ_M := 220.0
+const CAMP_DISCOVER_SUB_M := 160.0
 
 var _spawner: Node = null
 var _mount_n := 0
@@ -146,6 +149,7 @@ func fighting() -> bool:
 func _on_mode(on: bool) -> void:
 	if session != null:
 		session.set_process_unhandled_input(on)      # (its E and K are the party's keys)
+	var host_ui: Variant = (scene.get("host") as Node).get("ui") if scene != null and scene.get("host") is Node else null
 	if on:
 		_dev_rate = float(scene.get("clock_rate"))
 		scene.set("_drag_btn", 0)
@@ -155,13 +159,81 @@ func _on_mode(on: bool) -> void:
 		scene.set("walk_mode", true)         # (the walker's place is the party's: the colliders and the rocks come up round it)
 		_focus = _want_focus()
 		_view(1.0)
+		if host_ui is Control or host_ui is CanvasLayer:
+			var mmp: Control = (host_ui as Node).get("minimap_panel") as Control
+			if mmp != null and party_hud != null and mmp.get_parent() != party_hud:
+				mmp.reparent(party_hud, false)
+				mmp.visible = bool((host_ui as Node).get("minimap_open"))
+				(host_ui as Node).call_deferred("_place_minimap")
 	else:
 		scene.set("clock_rate", _dev_rate)
 		scene.set("walk_mode", false)
 		_orbiting = false
-		var ui: Variant = (scene.get("host") as Node).get("ui") if scene.get("host") is Node else null
-		if ui is Node and (ui as Node).get("btn_walk") is BaseButton:
-			((ui as Node).get("btn_walk") as BaseButton).set_pressed_no_signal(false)
+		if host_ui is Node:
+			if (host_ui as Node).get("btn_walk") is BaseButton:
+				((host_ui as Node).get("btn_walk") as BaseButton).set_pressed_no_signal(false)
+			var mmp2: Control = (host_ui as Node).get("minimap_panel") as Control
+			if mmp2 != null and mmp2.get_parent() != (host_ui as Node):
+				mmp2.reparent(host_ui as Node, false)
+				mmp2.visible = bool((host_ui as Node).get("chrome_visible")) and bool((host_ui as Node).get("minimap_open"))
+				(host_ui as Node).call_deferred("_place_minimap")
+	_refresh_maps_visibility()
+
+
+func is_camp_discovered(camp_id: String) -> bool:
+	return bool(discovered_camps.get(camp_id, false))
+
+
+func discover_camp(camp_id: String, camp_name: String = "", quiet: bool = false) -> bool:
+	if camp_id == "" or bool(discovered_camps.get(camp_id, false)):
+		return false
+	discovered_camps[camp_id] = true
+	if game is Dictionary:
+		game["discovered_camps"] = discovered_camps.keys()
+	if not quiet and camp_name != "":
+		say("Discovered %s" % camp_name)
+	_refresh_maps_visibility()
+	return true
+
+
+func _refresh_maps_visibility() -> void:
+	if scene == null:
+		return
+	var mp: Variant = scene.get("map_pins")
+	if mp is Node and (mp as Node).get("mm") != null:
+		(mp as Node).set("_labels_at", (mp as Node).call("eye_scene_xz") if (mp as Node).has_method("eye_scene_xz") else Vector2((mp as Node).call("eye_scene").x, (mp as Node).call("eye_scene").z))
+		(mp as Node).call("_relabel")
+		((mp as Node).get("mm") as Control).queue_redraw()
+	var rm: Variant = scene.get("region_map")
+	if rm == null:
+		rm = scene.find_child("RegionMap*", true, false)
+	if rm is Node and bool((rm as Node).get("is_open")):
+		var src: Variant = (rm as Node).get("src")
+		if src is RefCounted:
+			(rm as Node).set("_places", (src as RefCounted).call("places"))
+			(rm as Node).set("_plans", (src as RefCounted).call("plans"))
+			var cv: Variant = (rm as Node).get("_canvas")
+			if cv == null:
+				cv = (rm as Node).get("canvas")
+			if cv is Control:
+				(cv as Control).queue_redraw()
+
+
+func _check_bandit_discovery() -> void:
+	if not active() or scene == null or not scene.has_method("all_bandit_camps"):
+		return
+	var lpos := leader_scene()
+	if not lpos.is_finite():
+		return
+	for bc_v: Variant in (scene.call("all_bandit_camps") as Array):
+		var bc: Dictionary = bc_v
+		var cid := str(bc.get("id", ""))
+		if cid == "" or is_camp_discovered(cid):
+			continue
+		var cp: Vector2 = bc.get("p", Vector2.INF)
+		var rad := CAMP_DISCOVER_HQ_M if bool(bc.get("is_hq", false)) else CAMP_DISCOVER_SUB_M
+		if cp.is_finite() and lpos.distance_to(cp) <= rad:
+			discover_camp(cid, str(bc.get("full_name", bc.get("name", cid))))
 
 
 ## the world brought back to the party where dev mode took the eye far from it
@@ -420,6 +492,7 @@ func frame(dt: float) -> void:
 			for p_v: Variant in session.get("people") as Array:
 				var who: Node3D = (p_v as Dictionary)["member"]        # (a floor come up under them as the town streams in)
 				who.position.y = foot_y(who.position.x, who.position.z, who)
+		_check_bandit_discovery()
 		line_lbl.text = _world_line()
 
 
@@ -964,6 +1037,15 @@ func spot_world(sp: Dictionary) -> Array:
 ## the game opened: the player and her kit (KGameSession), and the beasts she has
 func start_game(rec: Dictionary) -> void:
 	game = rec
+	discovered_camps.clear()
+	var saved_dc: Variant = rec.get("discovered_camps", [])
+	if saved_dc is Array:
+		for cid_v: Variant in (saved_dc as Array):
+			discovered_camps[str(cid_v)] = true
+	elif saved_dc is Dictionary:
+		for cid_k: Variant in (saved_dc as Dictionary).keys():
+			if bool((saved_dc as Dictionary)[cid_k]):
+				discovered_camps[str(cid_k)] = true
 	# the town she is in is up before she is stood in it (else it would come up round her)
 	KWorkers.settle_headless()
 	for k: String in ["erehwon_mount", "longsong_mount", "gihon_mount", "qiblai_mount", "lightwall_mount", "strongbow"]:
@@ -1004,6 +1086,7 @@ func game_save(rec: Dictionary) -> void:
 	for k_v: Variant in mounts:
 		out.append((k_v as KMount).species)
 	rec["beasts"] = out
+	rec["discovered_camps"] = discovered_camps.keys()
 
 
 ## the towns Traveling Phil may be in here (krator/kphil.gd), in the local frame: the two the origins start from

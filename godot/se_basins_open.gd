@@ -610,6 +610,8 @@ func station_point(sid: String) -> Vector2:
 func _start_point() -> Vector2:
 	var p := station_point(_cli_start)
 	if p.x == INF:
+		p = place_point(_cli_start)
+	if p.x == INF:
 		p = station_point("pitfloor")
 	return p if p.x != INF else Vector2.ZERO
 
@@ -639,7 +641,7 @@ func _settle_ground(at_scene: Vector3) -> void:
 	var fast_settle := _batch_jobs.is_empty() and _shot_path == "" and not sys_args.has("--script") and not sys_args.has("-s") \
 		and DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--full-settle")
 	var cap_ms := 900000 if not _batch_jobs.is_empty() else 120000
-	region.call("cache_begin", at_scene)
+	region.call("cache_begin", "se_basins")
 	region.set("settling_blocking", true)
 	while true:
 		region.call("update_local", at_local)
@@ -706,24 +708,209 @@ func jump_to(scene_x: float, scene_z: float, rise: float = 150.0) -> Vector3:
 		flora.call("settle", Vector3(scene_x, gy, scene_z))
 	if highways != null:
 		highways.update(Vector3(scene_x, gy, scene_z), true)
+	if kyrene != null:
+		kyrene.call("follow", Vector3(scene_x, gy + rise, scene_z), true)
 	region.call("collide_now", Vector3(scene_x, gy, scene_z))
 	return delta
 
 
-## the host's views: each station from above its pin
+## the host's views: the main Kyrene wreck, every settlement (Darling, sb_towns settlements, and station-drawn camps in places.json), and each biome station
 func site_pois() -> Array:
 	var out: Array = []
-	if region == null or sites == null:
+	if region == null:
 		return out
-	for ks_v: Variant in SbSites.all_stations():
-		var ks: Array = ks_v
-		var p := station_point(str(ks[1]))
-		if p.x == INF:
-			continue
-		var gy := float(region.call("height_at", p.x, p.y))
-		out.append({"label": "%s: %s" % [str(ks[0]), str(ks[1])], "scene_eye": Vector3(p.x - 420.0, gy + 260.0, p.y + 520.0),
-			"scene_at": Vector3(p.x, gy, p.y)})
+	# 1. The main Kyrene wreck (kf-wreck: 6.4 km hull + south end cap)
+	if kyrene != null and (kyrene.get("hosts") as Dictionary).has("kf-wreck"):
+		var wh: Node = (kyrene.get("hosts") as Dictionary)["kf-wreck"]
+		var wo: Vector2 = wh.get("origin")
+		var wrec: Dictionary = ((kyrene.get("places") as Dictionary).get("kyrene", {}) as Dictionary).get("kf-wreck", {})
+		var wtr: Array = wrec.get("track", [0.5892, -0.808])
+		var wax := Vector2(float(wtr[0]), float(wtr[1])).normalized()
+		var wside := Vector2(-wax.y, wax.x)
+		var seat_y := _under(Vector3(wo.x, 0.0, wo.y))
+		var mouth_xz := wo + wax * -4900.0 + wside * -850.0
+		var mouth_at := wo + wax * -1300.0
+		var mouth_ey := maxf(seat_y + 340.0, _under(Vector3(mouth_xz.x, 0.0, mouth_xz.y)) + 110.0)
+		out.append({
+			"label": "Kyrene Wreck: Main Hull & Open Barrel",
+			"place_id": "kf-wreck",
+			"scene_eye": Vector3(mouth_xz.x, mouth_ey, mouth_xz.y),
+			"scene_at": Vector3(mouth_at.x, seat_y + 760.0, mouth_at.y),
+		})
+		var air_xz := wo + wax * -7800.0 + wside * 4800.0
+		var air_at := wo + wax * -500.0
+		var air_ey := maxf(seat_y + 2200.0, _under(Vector3(air_xz.x, 0.0, air_xz.y)) + 900.0)
+		out.append({
+			"label": "Kyrene Wreck: Aerial Panorama",
+			"place_id": "kf-wreck",
+			"scene_eye": Vector3(air_xz.x, air_ey, air_xz.y),
+			"scene_at": Vector3(air_at.x, seat_y + 440.0, air_at.y),
+		})
+	# 2. Darling (kf-darling, Kyrene's 2,000-person scrap town with terrace & 68 m sun tube)
+	var covered_settlements := {}
+	if kyrene != null and (kyrene.get("hosts") as Dictionary).has("kf-darling"):
+		var dh: Node = (kyrene.get("hosts") as Dictionary)["kf-darling"]
+		var do0: Vector2 = dh.get("origin")
+		var drec: Dictionary = ((kyrene.get("places") as Dictionary).get("kyrene", {}) as Dictionary).get("kf-darling", {})
+		var dtr: Array = drec.get("track", [0.5848, -0.8112])
+		var dax := Vector2(float(dtr[0]), float(dtr[1])).normalized()
+		var dside := Vector2(-dax.y, dax.x)
+		var dat_xz := do0 + dax * -195.0
+		var deye_xz := do0 + dax * -465.0 + dside * -170.0
+		var dgy := _under(Vector3(dat_xz.x, 0.0, dat_xz.y))
+		var dey := maxf(dgy + 92.0, _under(Vector3(deye_xz.x, 0.0, deye_xz.y)) + 26.0)
+		out.append({
+			"label": "Settlement: Darling",
+			"place_id": "kf-darling",
+			"settlement_id": "darling",
+			"scene_eye": Vector3(deye_xz.x, dey, deye_xz.y),
+			"scene_at": Vector3(dat_xz.x, dgy + 8.0, dat_xz.y),
+		})
+		covered_settlements["darling"] = true
+	# 3. Every SE Basins town & sub-site built by sb_towns.gd
+	var all_srecs: Dictionary = {}
+	if towns != null and towns.get("places") is Dictionary:
+		all_srecs = ((towns.get("places") as Dictionary).get("settlements", {}) as Dictionary)
+	elif FileAccess.file_exists("res://se_basins/places.json"):
+		var pl_doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://se_basins/places.json"))
+		if pl_doc is Dictionary:
+			all_srecs = (pl_doc as Dictionary).get("settlements", {})
+	if towns != null and towns.get("towns") is Dictionary:
+		var ts: Dictionary = towns.get("towns")
+		var tkeys := ts.keys()
+		tkeys.sort()
+		for tid_v: Variant in tkeys:
+			var tid := String(tid_v)
+			var td: Dictionary = ts[tid]
+			var base_id := tid.get_slice("/", 0)
+			var raw_nm := String((all_srecs.get(base_id, {}) as Dictionary).get("name", base_id.replace("-", " ").capitalize()))
+			var clean_nm := raw_nm.get_slice(",", 0).strip_edges()
+			if tid.contains("/"):
+				clean_nm += " (%s)" % tid.get_slice("/", 1).capitalize()
+			var vp := _frame_town_view(td)
+			out.append({
+				"label": "Settlement: %s" % clean_nm,
+				"place_id": tid,
+				"settlement_id": base_id,
+				"scene_eye": vp[0],
+				"scene_at": vp[1],
+			})
+			covered_settlements[base_id] = true
+	# 4. Station-drawn settlements/camps in places.json (The Sill, Scarp Pass tollhouse, The Halves, Ricochet claims/refuge/bandits, Yuni-Gate)
+	if sites != null and not all_srecs.is_empty():
+		var skeys := all_srecs.keys()
+		skeys.sort()
+		for sid_v: Variant in skeys:
+			var sid := String(sid_v)
+			if covered_settlements.has(sid):
+				continue
+			var srec: Dictionary = all_srecs[sid]
+			var cpts := _camp_scene_points(sid)
+			if cpts.is_empty() and srec.has("drawn"):
+				var fallback_pt: Vector2 = region.call("sphere_to_scene", float(srec["drawn"][0]), float(srec["drawn"][1]))
+				if fallback_pt.is_finite():
+					cpts.append(fallback_pt)
+			if cpts.is_empty():
+				continue
+			var clean_s := String(srec.get("name", sid.replace("-", " ").capitalize())).get_slice(",", 0).strip_edges()
+			var cvp := _frame_points_view(cpts)
+			out.append({
+				"label": "Settlement: %s" % clean_s,
+				"place_id": sid,
+				"settlement_id": sid,
+				"scene_eye": cvp[0],
+				"scene_at": cvp[1],
+			})
+			covered_settlements[sid] = true
+	# 5. All natural biome stations (clamped clear of surrounding maar/canyon rims)
+	if sites != null:
+		for ks_v: Variant in SbSites.all_stations():
+			var ks: Array = ks_v
+			var p := station_point(str(ks[1]))
+			if p.x == INF:
+				continue
+			var gy := float(region.call("height_at", p.x, p.y))
+			var sx := p.x - 420.0
+			var sz := p.y + 520.0
+			var sey := maxf(gy + 260.0, _under(Vector3(sx, 0.0, sz)) + 45.0)
+			out.append({"label": "%s: %s" % [str(ks[0]), str(ks[1])], "scene_eye": Vector3(sx, sey, sz),
+				"scene_at": Vector3(p.x, gy, p.y)})
 	return out
+
+
+## scene-frame footprints of a station-drawn settlement's placed Camp_* dwellings (krator/station_camps.gd)
+func _camp_scene_points(settlement_id: String) -> Array[Vector2]:
+	var pts: Array[Vector2] = []
+	if sites == null or region == null or not (sites.get("looks") is Dictionary):
+		return pts
+	var needle := "_" + settlement_id
+	for lk_v: Variant in (sites.get("looks") as Dictionary).values():
+		var lk := lk_v as Node3D
+		if lk == null or not is_instance_valid(lk):
+			continue
+		for ch: Node in lk.find_children("Camp_*", "Node3D", true, false):
+			var nm := String(ch.name)
+			if nm.contains(needle + "_") or nm.contains(needle + "-"):
+				var sc: Vector3 = region.call("local_to_scene", (ch as Node3D).global_position)
+				pts.append(Vector2(sc.x, sc.z))
+	return pts
+
+
+## frame a settlement's actual built lots from an unoccluded sunlit quarter above local ground/water
+func _frame_town_view(td: Dictionary) -> Array:
+	var orig: Vector2 = td.get("origin", Vector2.ZERO)
+	var lots: Array = td.get("lots", [])
+	var bldg_pts: Array[Vector2] = []
+	var all_pts: Array[Vector2] = []
+	for l_v: Variant in lots:
+		var l: Dictionary = l_v
+		var pt := orig + Vector2(float(l.get("x", 0.0)), float(l.get("z", 0.0)))
+		all_pts.append(pt)
+		if String(l.get("kind", "building")) != "field" and String(l.get("role", "")) != "field":
+			bldg_pts.append(pt)
+	var use_pts: Array[Vector2] = bldg_pts if not bldg_pts.is_empty() else all_pts
+	if use_pts.is_empty():
+		use_pts.append(orig)
+	return _frame_points_view(use_pts)
+
+
+func _frame_points_view(use_pts: Array[Vector2]) -> Array:
+	var center := use_pts[0]
+	var span := 42.0
+	if use_pts.size() > 1:
+		var sum := Vector2.ZERO
+		for p: Vector2 in use_pts:
+			sum += p
+		center = sum / float(use_pts.size())
+		var max_r := 32.0
+		for p2: Vector2 in use_pts:
+			max_r = maxf(max_r, center.distance_to(p2))
+		span = clampf(max_r, 32.0, 260.0)
+	var tgy := _under(Vector3(center.x, 0.0, center.y))
+	var at3 := Vector3(center.x, tgy + 5.5, center.y)
+	var dist := clampf(span * 1.25 + 78.0, 105.0, 320.0)
+	var rise := clampf(dist * 0.46, 50.0, 155.0)
+	var best_eye := Vector3(center.x - dist * 0.65, tgy + rise, center.y + dist * 0.76)
+	var best_score := INF
+	for ai in range(8):
+		var ang := deg_to_rad(125.0 + float(ai) * 45.0)
+		var ex := center.x + cos(ang) * dist
+		var ez := center.y + sin(ang) * dist
+		var egy := _under(Vector3(ex, 0.0, ez))
+		var ey := maxf(tgy + rise, egy + 20.0)
+		var cand := Vector3(ex, ey, ez)
+		var penalty := absf(egy - tgy) * 0.35 + float(mini(ai, 8 - ai)) * 4.0
+		for f: float in [0.32, 0.64]:
+			var mx := lerpf(center.x, ex, f)
+			var mz := lerpf(center.y, ez, f)
+			var mgy := _under(Vector3(mx, 0.0, mz))
+			var ray_y := lerpf(at3.y, ey, f)
+			if mgy > ray_y - 4.0:
+				penalty += (mgy - (ray_y - 4.0)) * 25.0
+		if penalty < best_score:
+			best_score = penalty
+			best_eye = cand
+	return [best_eye, at3]
 
 
 func go_view(pd: Dictionary) -> void:
@@ -733,6 +920,8 @@ func go_view(pd: Dictionary) -> void:
 	var o: Vector2 = region.get("origin")
 	walk_mode = false
 	_look_from(Vector3(e.x - o.x, e.y, e.z - o.y), Vector3(t.x - o.x, t.y, t.z - o.y))
+	if str(pd.get("place_id", "")) == "kf-darling" and kyrene != null:
+		kyrene.call("ensure_sim_ready", "kf-darling", cam.global_position)
 
 
 func _process(dt: float) -> void:
@@ -789,12 +978,26 @@ func _under(p: Vector3) -> float:
 	return y if L.is_empty() else maxf(y, float(L["level"]))
 
 
-## a piece of Kyrene (sb_kyrene.gd) or a settlement (sb_towns.gd) where it was set down, scene frame; INF if it is not built
+## a piece of Kyrene (sb_kyrene.gd) or a settlement (sb_towns.gd or station-drawn camp in places.json), scene frame; INF if not built
 func place_point(id: String) -> Vector2:
 	if kyrene != null and (kyrene.get("hosts") as Dictionary).has(id):
 		return (kyrene.get("hosts") as Dictionary)[id].get("origin")
+	if id == "darling" and kyrene != null and (kyrene.get("hosts") as Dictionary).has("kf-darling"):
+		return (kyrene.get("hosts") as Dictionary)["kf-darling"].get("origin")
 	if towns != null and (towns.get("towns") as Dictionary).has(id):
 		return ((towns.get("towns") as Dictionary)[id] as Dictionary).origin
+	var camp_pts := _camp_scene_points(id)
+	if not camp_pts.is_empty():
+		var s := Vector2.ZERO
+		for cp: Vector2 in camp_pts:
+			s += cp
+		return s / float(camp_pts.size())
+	if FileAccess.file_exists("res://se_basins/places.json"):
+		var pl: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://se_basins/places.json"))
+		if pl is Dictionary:
+			var srec: Dictionary = ((pl as Dictionary).get("settlements", {}) as Dictionary).get(id, {})
+			if srec.has("drawn") and region != null:
+				return region.call("sphere_to_scene", float(srec["drawn"][0]), float(srec["drawn"][1]))
 	return Vector2.INF
 
 

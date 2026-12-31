@@ -100,10 +100,17 @@ static func _block(z: Node3D) -> void:
 			k.lathe_z("blk", c + Vector3(0, 0, 0.03), 1.33, 0.05, 40)
 			k.put(k.wheel_part("gilt", 8, 0.10), Transform3D(Basis.IDENTITY.scaled(Vector3(1.22, 1.22, 1.0)), c + Vector3(0, 0, 0.058)))
 		k.pop()
-		for s: float in [-1.0, 1.0]:      # its sides
+		for s: float in [-1.0, 1.0]:      # its sides, and its black marble pedestal where the stairs climb past it
 			var x := m + s * B
 			k.quad("cal.o", Vector3(x, foot, 0), Vector3(x, foot, P), Vector3(x, T, P), Vector3(x, T, 0), Vector3(s, 0, 0))
+			if e == 0:
+				var px0 := minf(m + s * 6.18, x)
+				var px1 := maxf(m + s * 6.18, x)
+				k.bx("blk", px0, G, -0.45, px1, 0.01, P, 0.015)
+				k.bx("blk", px0 - 0.03, -0.05, -0.45, px1 + 0.03, 0.03, P + 0.03, 0.01)
 			holes.append(PackedVector2Array())
+		if e > 0:
+			k.quad("cal.o", Vector3(m - B, foot, 0), Vector3(m + B, foot, 0), Vector3(m + B, foot, P), Vector3(m - B, foot, P), Vector3.DOWN)
 		holes = holes.filter(func(h: PackedVector2Array) -> bool: return not h.is_empty())
 		k.bx("cal", m - B, TOP - 0.7, -1.3, m + B, T, 0.0, 0.0, "s")
 		k.bx("blk", m - B - 0.22, T, -1.5, m + B + 0.22, T + 0.28, P + 0.22, 0.02)

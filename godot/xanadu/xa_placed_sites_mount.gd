@@ -41,6 +41,7 @@ const TOWNS := {"mantis": MantisTown, "jabal": JabalTown, "eidolon": EidolonTown
 const EsperSimLayer := preload("res://esper/es_sim_layer.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
+const XaBanditCampsMount := preload("res://xanadu/xa_bandit_camps_mount.gd")
 
 const DATA := "res://data/gx-placed/"
 const KEEP_BIN := 4.0
@@ -1116,7 +1117,8 @@ func _stream_small(cam: Vector3, n: int) -> void:
 			if d > CAMP_DROP:
 				(C["node"] as Node).queue_free()
 				C["node"] = null
-		elif left > 0 and d < CAMP_MOUNT and (n > 1 or not _needs_tents(C) or _tents_ready(false)):
+				C["city_root"] = null
+		elif left > 0 and d < CAMP_MOUNT:
 			_build_camp(C)
 			left -= 1
 	left = n
@@ -1449,18 +1451,18 @@ func _run_sim_steps(budget_ms: float) -> void:
 ## of one another by RADII; `mouth` stands either side of the way in. (tents.glb's tn-camp-halt is a whole caravan's laager of
 ## 40 m by 55, not a tent: it is not for these)
 const RINGS := {
-	"BF-05": {"ring": ["tn-black-m", "BdtSth_SlitSaltSackLeavings", "tn-fly-m", "tn-black-l", "@bdt_sth_sluice_wheel_court_rig", "tn-black-m",
+	"BF-05": {"ring": ["tn-black-m", "BdtSth_SlitSaltSackLeavings", "sth-culvert-sworn", "sth-culvert-court", "@bdt_sth_sluice_wheel_court_rig", "tn-black-l",
 			"@bdt_outlaw_hq_cage_winch_and_cache_rig", "tn-wedge-s"], "mouth": ["BdtSth_WagonWreckBarricade", "BdtSth_CrackedWaterskinPole"]},
-	"BF-05.sub0": {"ring": ["tn-wedge-s", "tn-black-m", "BdtSth_SlitSaltSackLeavings", "tn-fly-m"], "mouth": ["BdtSth_WaterRansomDropCairn"]},
-	"BF-05.sub1": {"ring": ["tn-black-m", "tn-struck-camel-bale", "tn-black-m", "tn-wedge-m", "tn-struck-camel-bale"], "mouth": ["BdtSth_CrackedWaterskinPole", "BdtSth_WagonWreckBarricade"]},
-	"BF-06": {"ring": ["tn-ridge-s", "tn-ridge-m", "@bdt_ge_cullet_quern_court_rig", "tn-ridge-l", "@bdt_glass_eater_naphtha_retort_rig", "tn-awning-m",
+	"BF-05.sub0": {"ring": ["tn-wedge-s", "sth-solta-sworn", "BdtSth_SlitSaltSackLeavings", "tn-black-m"], "mouth": ["BdtSth_WaterRansomDropCairn"]},
+	"BF-05.sub1": {"ring": ["sth-highway-sworn", "tn-struck-camel-bale", "tn-black-m", "tn-wedge-m", "tn-struck-camel-bale"], "mouth": ["BdtSth_CrackedWaterskinPole", "BdtSth_WagonWreckBarricade"]},
+	"BF-06": {"ring": ["yu_ge_booth", "yu_ge_vault", "@bdt_ge_cullet_quern_court_rig", "yu_ge_camp_chief", "@bdt_glass_eater_naphtha_retort_rig", "tn-ridge-l",
 			"tn-ridge-m", "BdtGe_BurntKeroseneTrain"], "mouth": ["BdtGe_FirePotBreastwork", "BdtGe_CrackedRetortDaubStele"]},
-	"BF-06.sub0": {"ring": ["tn-awning-m", "tn-ridge-s", "tn-ridge-m", "BdtGe_BurntKeroseneTrain"], "mouth": ["BdtGe_RetortTributeCairn"]},
-	"BF-06.sub1": {"ring": ["tn-ridge-m", "tn-wedge-m", "tn-struck-pony-load", "tn-ridge-s"], "mouth": ["BdtGe_CrackedRetortDaubStele", "BdtGe_FirePotBreastwork"]},
-	"BF-07": {"ring": ["tn-bell-s", "BdtTs_StrippedCartLeavings", "tn-bell-s", "@bdt_ts_dead_cell_court_rig", "tn-bell-m", "@bdt_lookout_mirror_tripwire_rig",
-			"tn-wagon-m", "tn-bell-s"], "mouth": ["BdtTs_TinSkullTotem", "BdtTs_DeclarationPost"]},
-	"BF-07.sub0": {"ring": ["tn-wagon-m", "tn-bell-s", "BdtTs_StrippedCartLeavings", "tn-wedge-m"], "mouth": ["BdtTs_TinSkullTotem"]},
-	"BF-07.sub1": {"ring": ["tn-bell-s", "tn-fly-l", "tn-bell-s"], "mouth": ["BdtTs_SandBedAmbushPit", "BdtTs_TinSkullTotem"]},
+	"BF-06.sub0": {"ring": ["yu_ge_booth", "tn-ridge-s", "yu_ge_camp_chief", "BdtGe_BurntKeroseneTrain"], "mouth": ["BdtGe_RetortTributeCairn"]},
+	"BF-06.sub1": {"ring": ["yu_ge_vault", "tn-ridge-m", "tn-struck-pony-load", "tn-ridge-s"], "mouth": ["BdtGe_CrackedRetortDaubStele", "BdtGe_FirePotBreastwork"]},
+	"BF-07": {"ring": ["ts-wreck-unit", "BdtTs_StrippedCartLeavings", "ts-wreck-senior", "@bdt_ts_dead_cell_court_rig", "ts-wreck-prime", "@bdt_lookout_mirror_tripwire_rig",
+			"tn-bell-m", "tn-bell-s"], "mouth": ["BdtTs_TinSkullTotem", "BdtTs_DeclarationPost"]},
+	"BF-07.sub0": {"ring": ["ts-wreck-unit", "tn-wagon-m", "BdtTs_StrippedCartLeavings", "tn-bell-s"], "mouth": ["BdtTs_TinSkullTotem"]},
+	"BF-07.sub1": {"ring": ["ts-wreck-senior", "tn-bell-s", "tn-wedge-m"], "mouth": ["BdtTs_SandBedAmbushPit", "BdtTs_TinSkullTotem"]},
 	"gate.w1": {"ring": ["tn-ridge-m", "SEWall_GateBellFoghornCache", "StalkerGate_KeptWayhouseAndTank", "#beasts", "tn-struck-pony-load"], "mouth": ["@stalker_pneumatic_gategun_turret"]},
 	"gate.w2": {"ring": ["#beasts", "StalkerGate_KeptWayhouseAndTank", "Catch_DomedSabilAndBirka", "tn-awning-m"], "mouth": ["Catch_FourTongueWaterRationBoard"]},
 	"gate.w3": {"ring": ["tn-wagon-m", "tn-wagon-m", "StalkerGate_KeptWayhouseAndTank", "#beasts", "tn-fly-l"], "mouth": ["SEWall_GateBellFoghornCache"]},
@@ -1479,8 +1481,23 @@ const BOTHY_LEFT := ["", "tn-struck-yak-load", "", "tn-wedge-s", "tn-struck-pony
 const RADII := {"tn-black-m": 5.9, "tn-black-l": 7.7, "tn-fly-m": 3.6, "tn-fly-l": 4.6, "tn-wedge-s": 4.2, "tn-wedge-m": 4.5, "tn-ridge-s": 4.6,
 	"tn-ridge-m": 5.5, "tn-ridge-l": 6.8, "tn-awning-m": 3.6, "tn-bell-s": 6.2, "tn-bell-m": 6.9, "tn-wagon-m": 4.0, "tn-yurt-s": 4.7, "tn-yurt-m": 5.6,
 	"tn-marquee-m": 6.4, "tn-cone-s": 4.6, "tn-cone-m": 5.2, "tn-struck-camel-bale": 1.4, "tn-struck-pony-load": 1.4, "tn-struck-yak-load": 1.4,
+	"sth-culvert-court": 6.8, "sth-culvert-sworn": 6.6, "sth-highway-sworn": 6.8, "sth-solta-sworn": 6.6,
+	"yu_ge_booth": 3.8, "yu_ge_vault": 3.6, "yu_ge_camp_chief": 3.6,
+	"ts-wreck-unit": 6.0, "ts-wreck-senior": 6.8, "ts-wreck-prime": 7.8,
 	"StalkerGate_KeptWayhouseAndTank": 6.7, "SEWall_GateBellFoghornCache": 2.8, "Catch_DomedSabilAndBirka": 5.0, "Catch_FourTongueWaterRationBoard": 2.4,
 	"Catch_LassoFreightTransferYard": 10.8, "Frontier_RangersLastCairnAndSillStones": 2.1, "Twins_ThreeBreathsWindbreakBothy": 7.7, "#beasts": 4.6}
+const KIT_DIMS := {
+	"sth-culvert-court": ["salt-thirsters", 12.0, 9.0, 5.5, "boss"],
+	"sth-culvert-sworn": ["salt-thirsters", 12.0, 9.0, 5.5, "sworn"],
+	"sth-highway-sworn": ["salt-thirsters", 12.0, 9.5, 4.0, "sworn"],
+	"sth-solta-sworn": ["salt-thirsters", 12.0, 9.0, 4.0, "sworn"],
+	"yu_ge_booth": ["glass-eaters", 4.8, 5.4, 3.6, "store"],
+	"yu_ge_vault": ["glass-eaters", 6.0, 3.6, 5.0, "vault"],
+	"yu_ge_camp_chief": ["glass-eaters", 5.0, 4.5, 2.8, "boss"],
+	"ts-wreck-unit": ["tin-skulls", 9.0, 10.0, 6.0, "raider"],
+	"ts-wreck-senior": ["tin-skulls", 12.5, 10.0, 6.0, "sworn"],
+	"ts-wreck-prime": ["tin-skulls", 16.0, 10.0, 6.5, "boss"],
+}
 const BDT_R := 2.8
 const RIG_R := 3.0
 const RING_GAP := 1.6            # between two neighbours' reaches
@@ -1543,7 +1560,7 @@ static func layout_of(kind: String, key: String) -> Dictionary:
 			out["beasts"] = it[1]
 		elif nm.begins_with("@"):
 			(out["stations"] as Array).append([nm.substr(1), it[1], it[2]])
-		elif nm.begins_with("tn-"):
+		elif nm.begins_with("tn-") or KIT_DIMS.has(nm):
 			(out["kits"] as Array).append([nm + "__v0", it[1], it[2]])
 		else:
 			(out["setpieces"] as Array).append([nm, it[1], it[2]])
@@ -1609,8 +1626,6 @@ static func _needs_tents(C: Dictionary) -> bool:
 
 
 func _build_camp(C: Dictionary) -> void:
-	if _needs_tents(C):
-		_tents_ready(true)
 	var o: Vector2 = C["at"]
 	var y0 := _h(o)
 	var root := Node3D.new()
@@ -1618,6 +1633,7 @@ func _build_camp(C: Dictionary) -> void:
 	root.position = Vector3(o.x, y0, o.y)
 	holder.add_child(root)
 	C["node"] = root
+	C["xf"] = Transform3D(Basis.IDENTITY, Vector3(o.x, y0, o.y))
 	var L := layout_of(str(C["kind"]), str(C["key"]))
 	var placed := 0
 	for it: Array in (L["setpieces"] as Array):
@@ -1629,14 +1645,36 @@ func _build_camp(C: Dictionary) -> void:
 			inst.transform = KratorTrailsideSetpieces.compute_aligned_transform(str(it[0]), Vector3(p.x - o.x, y - y0, p.y - o.y), float(it[2]), nrm, _corner_dh(p, y, minf(4.5, _reach(str(it[0])) * 0.7)))
 			root.add_child(inst)
 			placed += 1
+	var kit_lots: Array = []
+	var ki := 0
 	for it: Array in (L["kits"] as Array):
+		var raw_nm := str(it[0]).trim_suffix("__v0")
 		var p: Vector2 = o + (it[1] as Vector2)
 		var y := _h(p)
-		var k := _tent(str(it[0]))
-		if k != null:
-			k.transform = Transform3D(Basis(Vector3.UP, float(it[2])), Vector3(p.x - o.x, y - y0 + _corner_dh(p, y, minf(5.0, _reach(str(it[0]).trim_suffix("__v0")) * 0.7)) - (0.18 if _reach(str(it[0]).trim_suffix("__v0")) > 2.0 else 0.03), p.y - o.y))
-			root.add_child(k)
-			placed += 1
+		var rch := _reach(raw_nm)
+		var ly := y - y0 + _corner_dh(p, y, minf(5.0, rch * 0.7)) - (0.12 if rch > 2.0 else 0.02)
+		var kd: Array = KIT_DIMS.get(raw_nm, ["tents", rch * 1.35, rch * 1.35, 3.2, "raider"])
+		kit_lots.append({
+			"id": "%s.k%d" % [str(C["key"]), ki],
+			"kit": str(kd[0]),
+			"key": raw_nm,
+			"v": 0,
+			"slot": str(kd[4]),
+			"x": p.x - o.x,
+			"y": ly,
+			"z": p.y - o.y,
+			"ry": float(it[2]),
+			"w": float(kd[1]),
+			"d": float(kd[2]),
+			"h": float(kd[3]),
+		})
+		ki += 1
+	if not kit_lots.is_empty():
+		var st_c := XaBanditCampsMount.build_camp_kit_lots(root, XaBanditCampsMount.shared_camp_city(), kit_lots, str(C["key"]))
+		C["city_root"] = st_c["city_root"]
+		C["laid"] = {"lots": kit_lots, "frame": {"datum_m": 0.0}}
+		C["stats"] = st_c
+		placed += int(st_c.get("standing_lots", 0))
 	for it: Array in (L["stations"] as Array):
 		var p: Vector2 = o + (it[1] as Vector2)
 		var rig := KratorHeroStationRig.make(str(it[0]), Transform3D(Basis(Vector3.UP, float(it[2])), Vector3(p.x - o.x, _h(p) - y0 - 0.04, p.y - o.y)))
@@ -1659,3 +1697,13 @@ func _build_camp(C: Dictionary) -> void:
 			root.add_child(br)
 	C["placed"] = placed
 	C["want"] = (L["setpieces"] as Array).size() + (L["kits"] as Array).size() + (L["stations"] as Array).size()
+
+
+func active_camp_city_roots() -> Array:
+	var out: Array = []
+	var city := XaBanditCampsMount.shared_camp_city()
+	for C_v: Variant in camps:
+		var cr: Variant = (C_v as Dictionary).get("city_root")
+		if cr is Node3D and is_instance_valid(cr) and (cr as Node3D).is_inside_tree():
+			out.append([city, cr])
+	return out

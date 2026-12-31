@@ -521,6 +521,25 @@ func paving_ways() -> Array:
 	return out
 
 
+static func _short_endpoint(s: String) -> String:
+	var out := s.strip_edges()
+	for sep: String in [": ", ", ", " — ", " ("]:
+		var idx := out.find(sep)
+		if idx > 1:
+			out = out.substr(0, idx).strip_edges()
+	return out
+
+
+static func _short_road_label(raw: String) -> String:
+	var s := raw.strip_edges()
+	if s.contains("<>"):
+		var a := _short_endpoint(s.get_slice("<>", 0))
+		var b := _short_endpoint(s.get_slice("<>", 1))
+		if a != "" and b != "":
+			return "%s – %s" % [a, b]
+	return s
+
+
 func map_line_specs() -> Array:
 	var out: Array = []
 	# Paint Tier 3 first, Tier 2 over it, Tier 1 & Ex-Ancient on top
@@ -549,7 +568,7 @@ func map_line_specs() -> Array:
 				w = 2.0
 				max_mpp = INF
 			out.append({
-				"name": "%s (%s)" % [str(rec.get("name", "")), tier_label(tier, mode)],
+				"name": "%s (%s)" % [_short_road_label(str(rec.get("name", ""))), tier_label(tier, mode)],
 				"pts": rec["pts"],
 				"col": col,
 				"w": w,

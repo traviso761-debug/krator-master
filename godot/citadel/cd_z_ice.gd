@@ -721,18 +721,23 @@ static func _wind(z: Node3D) -> void:
 			var y := rng.randf_range(0.7, 3.1)
 			var l := rng.randf_range(1.5, 3.4)
 			var ph := rng.randf() * TAU
-			var a := PackedVector3Array()
-			var b := PackedVector3Array()
-			for i in 19:
-				var t := i / 18.0
+			var key_r := "silk.wind" if j % 4 else "silk.wind.c"
+			Parts.cloth(k, key_r, 0.09, l, 2, 18, func(u: float, t: float) -> Vector3:
 				var p := Vector3(x + 0.16 * sin(t * 5.0 + ph) * t, y - 0.42 * t * t * l * 0.5 + 0.10 * sin(t * 9.0 + ph) * t, -0.10 + t * l)
 				var w := 0.045 * (1.0 - 0.4 * t)
 				var tw := t * 2.6 * sin(ph)
-				a.append(p + Vector3(cos(tw), sin(tw), 0) * w)
-				b.append(p - Vector3(cos(tw), sin(tw), 0) * w)
-			k.sheet("sk.wh" if j % 4 else "sk.#d9cdb4", [a, b], false, 1.0, true)
+				return p + Vector3(cos(tw), sin(tw), 0) * (w * (2.0 * u - 1.0)), false, false)
 		if side == 0:      # and one that is not white, and not silk
-			k.put(House.blown(k), Transform3D(Basis.IDENTITY, Vector3(-0.31, 0.803, -0.094)))
+			var hk := Cd.new()
+			hk.put(House.blown(hk), Transform3D.IDENTITY)
+			var hnode: Node3D = z.mover("BlownHair", hk, fr * Transform3D(Basis.IDENTITY, Vector3(-0.31, 1.703, -0.094)), false)
+			var hbase := hnode.basis
+			var ht := [0.0]
+			z.tick(func(dt: float) -> void:
+				ht[0] = float(ht[0]) + dt
+				if is_instance_valid(hnode):
+					var tt := float(ht[0])
+					hnode.basis = hbase * Basis.from_euler(Vector3(-0.055 * sin(tt * 4.6) - 0.025 * sin(tt * 9.3), 0.045 * sin(tt * 3.7 + 0.8), 0.035 * cos(tt * 5.4))))
 			k.tube("hair", PackedVector3Array([Vector3(-0.31, 0.803, -0.094), Vector3(-0.306, 0.846, -0.110), Vector3(-0.302, 0.844, -0.136), Vector3(-0.306, 0.800, -0.146), Vector3(-0.31, 0.794, -0.110), Vector3(-0.31, 0.803, -0.094)]), 0.0085, 6)
 			z.thing({"id": "ice.hair", "p": fr * Vector3(-0.31, 1.58, 0.05), "kind": "look", "reach": 2.3})
 		# ice on its upper lip
