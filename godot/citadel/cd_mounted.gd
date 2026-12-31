@@ -7,6 +7,7 @@ extends "res://citadel.gd"
 ## scene, empty) and then `step`, a zone a frame, and at the end the people. Shifted, never turned: `here` and `there` are one addition.
 
 const Lent := preload("res://citadel/cd_lent.gd")
+const KWorkers := preload("res://krator/kworkers.gd")
 const ROAD := "res://citadel/cd_z_road.gd"
 const AWAY := 320.0              # m from the walls: beyond this nobody is drawn and nobody steps
 const NIGH := 40.0               # and so near them the walker has the citadel's feet, and the night's great light throws shadows
@@ -29,6 +30,10 @@ func _ready() -> void:
 	pass
 
 
+func _stopped() -> bool:
+	return aborted or KWorkers.cancelled()
+
+
 ## on a worker, with nothing of it in the scene; `back`: one has been here before, and its people are waiting
 func draw(day: float, hour: float, back: bool) -> void:
 	sim_day = floorf(day)
@@ -47,7 +52,7 @@ func draw(day: float, hour: float, back: bool) -> void:
 	var fetch_ms := 0
 	var order_built: Array = []
 	for id: String in ORDER:
-		if aborted:
+		if _stopped():
 			_blank()
 			return
 		_draw_zone(id)
@@ -62,7 +67,7 @@ func draw(day: float, hour: float, back: bool) -> void:
 		mats.call("load_all", _keys.keys())
 		fetch_ms += Time.get_ticks_msec() - tf
 		_keys.clear()
-		if aborted:
+		if _stopped():
 			_blank()
 			return
 		var t := Time.get_ticks_msec()
@@ -70,11 +75,14 @@ func draw(day: float, hour: float, back: bool) -> void:
 		z.call("finish", town_root)
 		_place_figures(z)
 		order_built.append([id, z, rec[1], Time.get_ticks_msec() - t])
-	if aborted:
+	if _stopped():
 		_blank()
 		return
 	var tf_p := Time.get_ticks_msec()
 	dress.call("fetch", _asked.keys())
+	if _stopped():
+		_blank()
+		return
 	for item: Array in order_built:
 		for q: Dictionary in ((item[1] as Node3D).get("props") as Array):
 			for g: String in ([] if Wares.SWAP.has(q["key"]) else dress.call("wears", q["key"], q["pal"])):
@@ -85,7 +93,7 @@ func draw(day: float, hour: float, back: bool) -> void:
 		_keys.clear()
 	fetch_ms += Time.get_ticks_msec() - tf_p
 	for item: Array in order_built:
-		if aborted:
+		if _stopped():
 			_blank()
 			return
 		var t2 := Time.get_ticks_msec()
@@ -98,6 +106,9 @@ func draw(day: float, hour: float, back: bool) -> void:
 		if body != null and body.get_parent() != null:
 			body.get_parent().remove_child(body)
 		_drawn.append([item[0], z, body, item[2], int(item[3]) + (Time.get_ticks_msec() - t2)])
+	if _stopped():
+		_blank()
+		return
 	if KFxSwitch.on("cd_doors"):
 		doors = Doors.new()
 		interiors_root.add_child(doors)
@@ -107,9 +118,14 @@ func draw(day: float, hour: float, back: bool) -> void:
 		var tf2 := Time.get_ticks_msec()
 		mats.call("load_all", dkeys)
 		fetch_ms += Time.get_ticks_msec() - tf2
+		if _stopped():
+			_blank()
+			return
 		doors.call("hang", mats)
 	_blank()
 	print("CITADEL %d stuffs read in %d ms; missing %s; furniture missing %s" % [all_keys.size(), fetch_ms, str(mats.get("missing")), str(dress.get("missing"))])
+	if _stopped():
+		return
 	if not back and bool(_opt["people"]) and KFxSwitch.on("cd_people"):
 		SimLayer.Lanes.Town.doors.clear()      # (whoever has been in the citadel by itself before has had a town of ours: here the world's own stands)
 		_first = SimLayer.new()

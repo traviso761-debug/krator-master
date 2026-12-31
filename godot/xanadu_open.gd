@@ -3403,3 +3403,9 @@ func _under_ground_ok(p: Vector3) -> bool:
 	if walk_mode and walker != null and walker.is_on_floor() and p.y > height_at(p.x, p.z) - 8.5:
 		return true
 	return false
+
+
+func _exit_tree() -> void:
+	if citadel_mount != null:
+		citadel_mount.call("shutdown")
+		citadel_mount = null

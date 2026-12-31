@@ -202,15 +202,21 @@ func hold_still(eye: Vector3) -> Vector3:
 	return region.call("rebase_to", c.x, c.y)
 
 
+func shutdown() -> void:
+	if _drawing != null and is_instance_valid(_drawing):
+		_drawing.set("aborted", true)
+	if _task >= 0:
+		KWorkers.join(_task, "citadel")
+		_task = -1
+	var sim: Variant = _kept.get("sim")
+	if is_instance_valid(sim) and sim is Node:
+		(sim as Node).free()
+	_kept.clear()
+	if _drawing != null and is_instance_valid(_drawing):
+		_drawing.free()
+	_drawing = null
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		if _drawing != null and is_instance_valid(_drawing):
-			_drawing.set("aborted", true)
-		if _task >= 0:
-			KWorkers.join(_task, "citadel")
-			_task = -1
-		var sim: Variant = _kept.get("sim")
-		if is_instance_valid(sim) and sim is Node:
-			(sim as Node).free()
-		if _drawing != null and is_instance_valid(_drawing):
-			_drawing.free()
+		shutdown()
