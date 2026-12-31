@@ -455,13 +455,16 @@ static func carve(design: Node3D, boxes: Array, rounds: Array = []) -> Dictionar
 	var rep := {"cut": 0, "sheets": 0}
 	var all := []                          # [its box, its planes]
 	for q: AABB in boxes:
-		all.append([q, _sides(q)])
+		var qa := q.abs()
+		all.append([qa, _sides(qa)])
 	for r: Array in rounds:
 		if r[0] is PackedVector2Array:
 			all.append(_prism(r[0], float(r[1]), float(r[2])))
 			continue
-		var q := AABB(Vector3(r[0] - r[2], r[3], r[1] - r[2]), Vector3(r[2] * 2.0, r[4] - r[3], r[2] * 2.0))
-		var pl := [Plane(Vector3.DOWN, -float(r[3])), Plane(Vector3.UP, float(r[4]))]
+		var ry0 := minf(float(r[3]), float(r[4]))
+		var ry1 := maxf(float(r[3]), float(r[4]))
+		var q := AABB(Vector3(r[0] - r[2], ry0, r[1] - r[2]), Vector3(r[2] * 2.0, ry1 - ry0, r[2] * 2.0))
+		var pl := [Plane(Vector3.DOWN, -ry0), Plane(Vector3.UP, ry1)]
 		for i in 64:
 			var n := Vector3(cos(TAU * i / 64.0), 0.0, sin(TAU * i / 64.0))
 			pl.append(Plane(n, n.dot(Vector3(r[0], 0.0, r[1])) + float(r[2]) * cos(PI / 64.0)))
@@ -496,12 +499,14 @@ static func carve(design: Node3D, boxes: Array, rounds: Array = []) -> Dictionar
 
 
 static func _prism(P: PackedVector2Array, y0: float, y1: float) -> Array:
-	var q := AABB(Vector3(P[0].x, y0, P[0].y), Vector3(0.0, y1 - y0, 0.0))
+	var ya := minf(y0, y1)
+	var yb := maxf(y0, y1)
+	var q := AABB(Vector3(P[0].x, ya, P[0].y), Vector3(0.0, yb - ya, 0.0))
 	var mid := Vector2.ZERO
 	for p: Vector2 in P:
-		q = q.expand(Vector3(p.x, y0, p.y))
+		q = q.expand(Vector3(p.x, ya, p.y))
 		mid += p / float(P.size())
-	var pl := [Plane(Vector3.DOWN, -y0), Plane(Vector3.UP, y1)]
+	var pl := [Plane(Vector3.DOWN, -ya), Plane(Vector3.UP, yb)]
 	for i in P.size():
 		var n := (P[(i + 1) % P.size()] - P[i]).orthogonal().normalized()
 		if n.dot(mid - P[i]) > 0.0:
