@@ -174,5 +174,156 @@
     "sites": ["rare-devisers-quarter", "sekrid-crimson-monastery"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_sekrid_crimson_monastery.md"]
+  },
+  {
+    "id": "quest.pher_caravan_champion",
+    "kind": "quest",
+    "title": "Pher Caravan-Master's Patronage",
+    "summary": "Conferred by accepting a caravan-master's high-stakes fairground patronage wager at Pher.",
+    "source": {"quest_id": "q-pher-caravan-wager", "status": ["active", "done"], "min_step": 0},
+    "sites": ["pher-fairground", "landing-dockyards"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_pher_fairground.md"]
+  },
+  {
+    "id": "quest.two_horns_factor",
+    "kind": "quest",
+    "title": "Two Horns Guild Factor",
+    "summary": "Conferred when carrying a Two Horns Caravan Guild assay commission to Pher's livestock yards.",
+    "source": {"quest_id": "q-two-horns-pher-tally", "status": ["active", "done"], "min_step": 0},
+    "sites": ["pher-fairground", "two-horns-hq"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_pher_fairground.md"]
+  },
+  {
+    "id": "event.two_horns_vouched",
+    "kind": "event",
+    "title": "Vouched by the Two Horns",
+    "summary": "Earned in-world by vouching or settling a verified caravan tally with the Two Horns Guild.",
+    "source": {"event": "two_horns_vouched"},
+    "sites": ["pher-fairground", "two-horns-hq"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_pher_fairground.md"]
+  },
+  {
+    "id": "event.pher_champion_badge",
+    "kind": "event",
+    "title": "Pher Fairground Contender's Rosette",
+    "summary": "Earned in-world by winning an open fairground qualifying trial at Pher.",
+    "source": {"event": "pher_won_qualifying_trial"},
+    "sites": ["pher-fairground"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_pher_fairground.md"]
+  },
+  {
+    "id": "quest.pher_fair_contender",
+    "kind": "quest",
+    "title": "Entered in Pher's Grand Exhibition",
+    "summary": "Conferred when registered by the Ringmaster's clerk for a formal Pher arena showcase.",
+    "source": {"quest_id": "q-pher-exhibition-entry", "status": ["active", "done"], "min_step": 0},
+    "sites": ["pher-fairground"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_pher_fairground.md"]
+  },
+  {
+    "id": "event.landing_drydock_assist",
+    "kind": "event",
+    "title": "Landing Drydock Keel-Hand",
+    "summary": "Earned in-world by assisting with a drydock drainage, caulking, or keel-rigging work cycle at The Landing.",
+    "source": {"event": "landing_drydock_assist"},
+    "sites": ["landing-dockyards"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_landing_dockyards.md"]
+  },
+  {
+    "id": "quest.landing_smuggler_signal",
+    "kind": "quest",
+    "title": "Lower-Quay Lantern Signal",
+    "summary": "Conferred by learning the coded blue-glass lantern signal used at The Landing's lower stone quay stair.",
+    "source": {"quest_id": "q-landing-smuggler-signal", "status": ["active", "done"], "min_step": 0},
+    "sites": ["landing-dockyards"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_landing_dockyards.md"]
+  },
+  {
+    "id": "quest.lightwall_kiln_envoy",
+    "kind": "quest",
+    "title": "Tungang-Xanadu Kiln Envoy",
+    "summary": "Conferred by carrying diplomatic credentials or kiln-treaty dispatches to the Lightwall Glazier Council.",
+    "source": {"quest_id": "q-lightwall-kiln-envoy", "status": ["active", "done"], "min_step": 0},
+    "sites": ["lightwall-glazier-temple"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_lightwall_glazier_temple.md"]
+  },
+  {
+    "id": "event.lightwall_anneal_mastery",
+    "kind": "event",
+    "title": "Moonglass Anneal-Trial Completer",
+    "summary": "Earned in-world by successfully completing the public gloryhole kiln-annealing trial at Lightwall.",
+    "source": {"event": "lightwall_anneal_mastery"},
+    "sites": ["lightwall-glazier-temple"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_lightwall_glazier_temple.md"]
+  },
+  {
+    "id": "quest.lightwall_border_scout",
+    "kind": "quest",
+    "title": "Fault-Scarp Border Watch",
+    "summary": "Conferred when assigned to inspect the eastern fault-scarp heliograph approaches from Lightwall.",
+    "source": {"quest_id": "q-lightwall-border-scout", "status": ["active", "done"], "min_step": 0},
+    "sites": ["lightwall-glazier-temple"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_lightwall_glazier_temple.md"]
+  },
+  {
+    "id": "quest.sinyuas_reed_pilgrim",
+    "kind": "quest",
+    "title": "Drift-Sect Reed Pilgrim",
+    "summary": "Conferred by taking up a pilgrimage vow to seek the moving Reed Shrine across Sinyuas-Rilz.",
+    "source": {"quest_id": "q-sinyuas-reed-pilgrim", "status": ["active", "done"], "min_step": 0},
+    "sites": ["sinyuas-rilz-reed-shrine"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_sinyuas_rilz_reed_shrine.md"]
+  },
+  {
+    "id": "event.sinyuas_berth_witness",
+    "kind": "event",
+    "title": "Four-Berth Lake-Circuit Witness",
+    "summary": "Earned in-world by riding the floating Sinyuas-Rilz Reed Shrine through all four seasonal lake berths.",
+    "source": {"event": "sinyuas_berth_witness"},
+    "sites": ["sinyuas-rilz-reed-shrine"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_sinyuas_rilz_reed_shrine.md"]
+  },
+  {
+    "id": "standing.sinyuas_sect_trusted",
+    "kind": "standing",
+    "title": "Trusted by the Sinyuas Drift-Sect",
+    "summary": "Conferred upon reaching trusted standing (>= 1.0) with the Sinyuas-Rilz floating reed-shrine keepers.",
+    "source": {"faction": "sinyuas_drift_sect", "min_standing": 1.0},
+    "sites": ["sinyuas-rilz-reed-shrine"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_sinyuas_rilz_reed_shrine.md"]
+  },
+  {
+    "id": "quest.sekrid_victory_pilgrim",
+    "kind": "quest",
+    "title": "Crimson Victory-Shrine Pilgrim",
+    "summary": "Conferred by undertaking the formal unarmed pilgrimage to the 800 BP Lizardman-victory shrine at Sekrid.",
+    "source": {"quest_id": "q-sekrid-victory-pilgrim", "status": ["active", "done"], "min_step": 0},
+    "sites": ["sekrid-crimson-monastery"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_sekrid_crimson_monastery.md"]
+  },
+  {
+    "id": "event.sekrid_kora_completed",
+    "kind": "event",
+    "title": "Eyes-Open Kora Circuit Completer",
+    "summary": "Earned in-world by completing a full unarmed clockwise kora circuit around Sekrid's Rayed-Eye court.",
+    "source": {"event": "sekrid_kora_completed"},
+    "sites": ["sekrid-crimson-monastery"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_sekrid_crimson_monastery.md"]
   }
 ]
+

@@ -1,0 +1,52 @@
+[
+  {
+    "gate_id": "pher.patron_pavilion_wagers",
+    "site": "pher-fairground",
+    "target_npc_or_prop": "npc:patron_steward",
+    "category": "dialogue_and_activity",
+    "requires_any": ["origin.xanadu_noble", "quest.pher_caravan_champion"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "steward_patron_wager_box",
+      "unlocks_activities": ["patron_high_stakes_ledger", "judges_tea_box_seat"],
+      "unlocks_doors": ["patron_pavilion_curtain"]
+    },
+    "fallback": {
+      "dialogue_key": "steward_generic_fairgoer",
+      "behavior": "Public fairground spectator banter; ordinary coin wagers available at the public rail only."
+    }
+  },
+  {
+    "gate_id": "pher.two_horns_backstage_tally",
+    "site": "pher-fairground",
+    "target_npc_or_prop": "npc:livestock_factor",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.two_horns_factor", "event.two_horns_vouched"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "factor_backstage_assay_tally",
+      "unlocks_activities": ["livestock_assay_ledger", "caravan_broker_discount"],
+      "unlocks_doors": ["assay_yard_postern"]
+    },
+    "fallback": {
+      "dialogue_key": "factor_generic_drover",
+      "behavior": "Generic drover and herder small talk plus standard public bazaar livestock browsing."
+    }
+  },
+  {
+    "gate_id": "pher.ringmaster_exhibition_entry",
+    "site": "pher-fairground",
+    "target_npc_or_prop": "npc:fair_ringmaster",
+    "category": "dialogue_and_activity",
+    "requires_any": ["event.pher_champion_badge", "quest.pher_fair_contender"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "ringmaster_contender_summons",
+      "unlocks_activities": ["grand_arena_exhibition_showcase"]
+    },
+    "fallback": {
+      "dialogue_key": "ringmaster_generic_spectator",
+      "behavior": "Booming public welcome to an ordinary fairgoer watching from the spectator bleachers."
+    }
+  }
+]

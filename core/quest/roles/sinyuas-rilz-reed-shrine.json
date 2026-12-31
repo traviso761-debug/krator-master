@@ -1,0 +1,35 @@
+[
+  {
+    "gate_id": "sinyuas.sect_inner_liturgy",
+    "site": "sinyuas-rilz-reed-shrine",
+    "target_npc_or_prop": "npc:reed_keeper",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.sinyuas_reed_pilgrim", "event.sinyuas_berth_witness"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "keeper_drift_sect_cosmology",
+      "unlocks_activities": ["drift_sect_inner_liturgy", "woven_inner_sanctum_entry"],
+      "unlocks_doors": ["inner_reed_sanctum_curtain"]
+    },
+    "fallback": {
+      "dialogue_key": "keeper_generic_lakeside",
+      "behavior": "Calm, hospitable lakeside greeting explaining basic balance and lantern safety on the floating reed deck."
+    }
+  },
+  {
+    "gate_id": "sinyuas.shrine_helm_stewardship",
+    "site": "sinyuas-rilz-reed-shrine",
+    "target_npc_or_prop": "prop:shrine_helm_pin",
+    "category": "dialogue_and_activity",
+    "requires_all": ["event.sinyuas_berth_witness", "standing.sinyuas_sect_trusted"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "helm_warden_berth_command",
+      "unlocks_activities": ["ring_departure_bell", "select_next_lake_berth"]
+    },
+    "fallback": {
+      "dialogue_key": "helm_warden_generic_refusal",
+      "behavior": "Polite refusal explaining that only sworn pole-wardens loose the shrine's mooring lines."
+    }
+  }
+]

@@ -1,0 +1,51 @@
+[
+  {
+    "gate_id": "sekrid.deviser_acoustic_archive",
+    "site": "sekrid-crimson-monastery",
+    "target_npc_or_prop": "npc:crimson_archivist",
+    "category": "dialogue_and_activity",
+    "requires_any": ["event.devisers_proven_ally"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "archivist_acoustic_annals",
+      "unlocks_activities": ["inspect_acoustic_invasion_annals", "compare_shang_bronze_marks"],
+      "unlocks_doors": ["acoustic_archive_grille"]
+    },
+    "fallback": {
+      "dialogue_key": "archivist_generic_pilgrim",
+      "behavior": "Respectful public historical overview of the 800 BP Victory Shrine given to ordinary pilgrims."
+    }
+  },
+  {
+    "gate_id": "sekrid.garrison_messenger_exchange",
+    "site": "sekrid-crimson-monastery",
+    "target_npc_or_prop": "npc:garrison_dispatch_rider",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.strongbow_messenger"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "rider_border_watch_intel",
+      "unlocks_activities": ["trade_border_watch_intelligence", "verify_strongbow_seal"]
+    },
+    "fallback": {
+      "dialogue_key": "rider_generic_askari",
+      "behavior": "Generic respectful nod from askari messengers waiting outside the unarmed sacred precinct."
+    }
+  },
+  {
+    "gate_id": "sekrid.oath_stone_night_vigil",
+    "site": "sekrid-crimson-monastery",
+    "target_npc_or_prop": "npc:crimson_abbot",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.sekrid_victory_pilgrim", "event.sekrid_kora_completed"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "abbot_eyes_open_night_vigil",
+      "unlocks_activities": ["join_eyes_open_chant_vigil", "receive_oath_stone_blessing"]
+    },
+    "fallback": {
+      "dialogue_key": "abbot_generic_welcome",
+      "behavior": "Calm monastic welcome reminding visitors that no weapons enter the inner Dukhang hall."
+    }
+  }
+]
