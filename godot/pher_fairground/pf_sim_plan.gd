@@ -142,7 +142,7 @@ const SEATS := {
 const STATION_SLOTS := {
 	"quay_mid":       [Vector3(-3.2, 0.80, 41.2), Vector3(3.4, 0.80, 41.8), Vector3(0.0, 0.80, 39.2), Vector3(-5.0, 0.80, 38.8)],
 	"quay_crane":     [Vector3(-7.6, 0.80, 44.2), Vector3(-5.0, 0.80, 44.6)],
-	"dragon_slip":    [Vector3(20.5, 0.80, 40.0), Vector3(22.2, 0.80, 43.2), Vector3(27.5, 0.80, 41.5)],
+	"dragon_slip":    [Vector3(20.5, 0.80, 40.0), Vector3(22.2, 0.80, 43.8), Vector3(26.6, 0.80, 40.6)],
 	"west_wharf":     [Vector3(-21.0, 0.80, 41.0), Vector3(-24.8, 0.80, 39.5)],
 	"customs_mid":    [Vector3(-6.2, 2.40, 20.3), Vector3(6.2, 2.40, 20.3), Vector3(-1.4, 2.40, 23.6), Vector3(1.4, 2.40, 25.4), Vector3(-0.6, 2.40, 26.8)],
 	"two_horns_mid":  [Vector3(23.1, 2.40, 26.2), Vector3(20.6, 2.40, 24.4), Vector3(21.4, 2.40, 29.8)],

@@ -490,7 +490,7 @@ func _apply_dynamo_lamp_visuals() -> void:
 			var amat: StandardMaterial3D = dr["arc_mat"]
 			amat.emission_energy_multiplier = 3.40 if _dynamo_on else 0.05
 		if oz.has_meta("dynamo_arc_light"):
-			(oz.get_meta("dynamo_arc_light") as OmniLight3D).light_energy = 10.5 if _dynamo_on else 0.35
+			(oz.get_meta("dynamo_arc_light") as OmniLight3D).light_energy = 6.0 if _dynamo_on else 0.35
 
 
 func _apply_chute_visuals() -> void:

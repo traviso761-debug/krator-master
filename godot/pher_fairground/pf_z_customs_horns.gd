@@ -7,9 +7,11 @@ extends RefCounted
 ## Cleanly split across x = 0.0 for airtight N-S long-section poché!
 
 const Parts := preload("res://pher_fairground/pf_parts.gd")
+const Dress := preload("res://pher_fairground/pf_dress.gd")
 
 
 static func build(z: Node3D) -> void:
+	Dress.dress_warehouse(z)   # working clutter (pf_dress.gd)
 	var k: RefCounted = z.get("kit")
 	var host: Node = z.get("host")
 	var lmask := int(z.call("layers"))
@@ -245,6 +247,7 @@ static func build(z: Node3D) -> void:
 	k.call("cyl", "pf.glow.fire", Vector3(-26.94, 2.82, 26.84), 0.11, 0.24, 10, false)
 	k.call("cyl", "pf.brass",     Vector3(-26.94, 2.98, 26.84), 0.15, 0.08, 10, false)
 	Parts.brandy_flagon_cluster(k, Vector3(-26.0, 2.44, 27.38), 3, true)
+	(k.get("k") as RefCounted).call("sol_box", -26.74, 2.40, 27.0, -25.26, 3.20, 27.8)   # nobody stands in the joist cavity
 
 	# ---- 5. ELEVATED VICE-REGAL & PATRONS' TEA-BOX WAGER PAVILION (X[-14..+14], Z[+18..+32], y = +6.80 m!)
 	# Overlooks BOTH the Grand Exhibition Ring & 32 Stalls (North) AND Lake Erehwon (South)!
@@ -288,7 +291,7 @@ static func build(z: Node3D) -> void:
 			k.call("bx", "pf.trav.d", Vector3(cx, 7.20, cz), Vector3(0.56, 0.80, 0.56), true)
 			k.call("bx", "pf.walnut", Vector3(cx, 9.45, cz), Vector3(0.32, 3.80, 0.32), true)
 			k.call("bx", "pf.gilt",   Vector3(cx, 11.38, cz), Vector3(0.46, 0.14, 0.46), false)
-			k.call("bx", "pf.lacquer",Vector3(cx, 11.02, cz + (0.44 if cz < 25.0 else -0.44)), Vector3(0.24, 0.28, 0.72), false)
+			k.call("bx", "pf.carv.w", Vector3(cx, 11.02, cz + (0.44 if cz < 25.0 else -0.44)), Vector3(0.24, 0.28, 0.72), false)
 		# Continuous N-S structural tie-beam spanning cleanly between north & south columns!
 		k.call("bx", "pf.walnut", Vector3(cx, 11.34, 24.95), Vector3(0.30, 0.38, 13.20), false)
 	for cz_b: float in [18.5, 21.8, 28.2, 31.4]:
@@ -312,6 +315,10 @@ static func build(z: Node3D) -> void:
 	for oc_z: float in [21.78, 28.22]:
 		k.call("bx", "pf.gilt", Vector3(-1.60, 11.46, oc_z), Vector3(3.16, 0.16, 0.24), false)
 		k.call("bx", "pf.gilt", Vector3( 1.60, 11.46, oc_z), Vector3(3.16, 0.16, 0.24), false)
+	# Squinch plates in the oculus corners: the square opening turns to the round drum (inner face r = 4.02 m)
+	for sqx: float in [-2.79, 2.79]:
+		for sqz: float in [-2.79, 2.79]:
+			k.call("bx", "pf.cedar", Vector3(sqx, 11.72, 25.0 + sqz), Vector3(0.86, 0.40, 0.86), false)
 	# DOUBLE-WALLED RIBBED TURQUOISE XANADUI DOME (+11.88..+17.6 m) — open glazed kashi drum & glowing turquoise-gilt ribbed interior visible from floor!
 	var drum_out: Array[Vector2] = [Vector2(4.62, 0.0), Vector2(4.62, 1.15), Vector2(4.74, 1.28), Vector2(4.56, 1.38)]
 	var drum_in: Array[Vector2]  = [Vector2(4.02, 0.0), Vector2(4.02, 1.38)]

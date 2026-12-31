@@ -173,7 +173,7 @@ static func build(z: Node3D) -> void:
 	Parts.hanging_lamp(z, Vector3(-38.5, 10.6, -4.5), 12.75, "pf.glow.lamp", "electric")
 	Parts.hanging_lamp(z, Vector3(-38.5, 10.6,  5.5), 12.75, "pf.glow.lamp", "electric")
 	z.call("lamp", Vector3(-43.6, 8.6, 2.2), Color(1.00, 0.68, 0.32), 12.0, 28.0, true)
-	var arc_l: OmniLight3D = z.call("lamp", Vector3(-33.6, 8.6, 4.2), Color(0.58, 0.88, 1.00), 10.5, 28.0, false)
+	var arc_l: OmniLight3D = z.call("lamp", Vector3(-36.4, 8.0, -2.4), Color(0.58, 0.88, 1.00), 6.0, 22.0, false)   # over the commutator, clear of the switchboard face
 	z.call("lamp", Vector3(-40.0, 8.2, 15.8), Color(1.00, 0.78, 0.42), 4.8, 16.0, true)
 	z.set_meta("dynamo_arc_light", arc_l)
 

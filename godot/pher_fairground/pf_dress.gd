@@ -348,6 +348,105 @@ static func straw(z: Node3D, p: Vector3, r := 0.9) -> void:
 	_vc(k, "pf.reed", p + Vector3(r * 0.6, 0.009, -r * 0.3), r * 0.55, 0.02, 10, false)
 
 
+## a cacao drying trestle: four legs, a reed tray, a layer of beans raked into ridges (solid)
+static func drying_trestle(z: Node3D, p: Vector3, yaw := 0.0, fill := "pf.cacao.dark") -> void:
+	var sk := _sk(z)
+	_push(sk, p, yaw)
+	for lx: float in [-0.72, 0.72]:
+		for lz: float in [-0.42, 0.42]:
+			_lb(sk, "pf.walnut", Vector3(lx - 0.04, 0.0, lz - 0.04), Vector3(lx + 0.04, 0.62, lz + 0.04))
+	for lz2: float in [-0.42, 0.42]:
+		_lb(sk, "pf.walnut", Vector3(-0.72, 0.22, lz2 - 0.025), Vector3(0.72, 0.27, lz2 + 0.025))
+	_lb(sk, "pf.oak", Vector3(-0.80, 0.62, -0.50), Vector3(0.80, 0.66, 0.50))
+	_lb(sk, "pf.reed", Vector3(-0.76, 0.66, -0.46), Vector3(0.76, 0.69, 0.46))
+	for ri in 5:
+		var rz := -0.36 + 0.18 * float(ri)
+		_lb(sk, fill, Vector3(-0.70, 0.69, rz - 0.06), Vector3(0.70, 0.73 + 0.012 * float(ri % 2), rz + 0.06), false, 0.02)
+	_lb(sk, "pf.oak", Vector3(0.80, 0.70, -0.04), Vector3(1.30, 0.73, 0.04))   # a wooden rake left across the tray
+	_lb(sk, "pf.oak", Vector3(0.62, 0.697, -0.20), Vector3(0.70, 0.755, 0.20))
+	sk.call("sol_box", -0.80, 0.0, -0.50, 0.80, 0.75, 0.50)
+	sk.call("pop")
+
+
+## a heap of beans tipped on a linen sheet (solid low mound)
+static func bean_heap(z: Node3D, p: Vector3, w := 1.6, d := 1.2, yaw := 0.0, key := "pf.cacao.dark") -> void:
+	var sk := _sk(z)
+	_push(sk, p, yaw)
+	_lb(sk, "pf.linen", Vector3(-w * 0.5, 0.004, -d * 0.5), Vector3(w * 0.5, 0.014, d * 0.5))
+	_lb(sk, key, Vector3(-w * 0.36, 0.014, -d * 0.34), Vector3(w * 0.36, 0.20, d * 0.34), true, 0.08)
+	_lb(sk, key, Vector3(-w * 0.22, 0.20, -d * 0.20), Vector3(w * 0.20, 0.34, d * 0.22), false, 0.07)
+	sk.call("pop")
+	var bas := Basis(Vector3.UP, yaw)
+	var bumps := [Vector3(-0.30, 0.30, 0.10), Vector3(0.22, 0.34, -0.08), Vector3(0.0, 0.40, 0.0), Vector3(0.40, 0.18, 0.26), Vector3(-0.48, 0.15, -0.24)]
+	for i in bumps.size():
+		var b: Vector3 = bumps[i]
+		sk.call("ball", key if i % 2 == 0 else "pf.bark", p + bas * Vector3(b.x * w, b.y, b.z * d), 0.20 + 0.03 * float(i % 3), 10, 0.55)
+	sk.call("tube", "pf.oak", PackedVector3Array([p + bas * Vector3(w * 0.42, 0.02, -d * 0.40), p + bas * Vector3(w * 0.10, 0.62, -d * 0.12)]), 0.025, 6, false)
+
+
+## a cable reel on its end: two iron cheeks and a drum wound in cable (solid)
+static func cable_reel(z: Node3D, p: Vector3, r := 0.5) -> void:
+	var k: RefCounted = z.get("kit")
+	_vc(k, "pf.walnut", p, r, 0.06, 16, true)
+	_vc(k, "pf.bronze.d", p + Vector3(0, 0.06, 0), r * 0.82, 0.44, 16, true)
+	_vc(k, "pf.lacquer.b", p + Vector3(0, 0.22, 0), r * 0.84, 0.05, 16, false)
+	_vc(k, "pf.walnut", p + Vector3(0, 0.50, 0), r, 0.06, 16, false)
+	_vc(k, "pf.iron", p + Vector3(0, 0.56, 0), 0.08, 0.06, 8, false)
+	var sk := _sk(z)
+	sk.call("tube", "pf.bronze.d", PackedVector3Array([p + Vector3(r * 0.84, 0.40, 0.0), p + Vector3(r + 0.30, 0.10, 0.25), p + Vector3(r + 0.90, 0.03, 0.40)]), 0.03, 6, false)
+
+
+## a dark stain on the floor (oil, butter, soot); i keeps stacked stains at distinct heights
+static func floor_stain(z: Node3D, p: Vector3, r: float, key := "pf.basalt.d", i := 0) -> void:
+	var k: RefCounted = z.get("kit")
+	_vc(k, key, p + Vector3(0, 0.003 + 0.0035 * float(i), 0), r, 0.004, 14, false)
+	_vc(k, key, p + Vector3(r * 1.40, 0.0045 + 0.0035 * float(i), r * 0.56), r * 0.46, 0.004, 12, false)
+
+
+## steam or smoke: soft translucent puffs rising from p (no collision, no shadow)
+static func steam(z: Node3D, p: Vector3, n := 5, col := Color(0.92, 0.90, 0.86, 0.22)) -> void:
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = col
+	m.cull_mode = BaseMaterial3D.CULL_BACK
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	var lm: int = int(z.call("layers")) if z.has_method("layers") else 1
+	for i in n:
+		var t := float(i) / float(maxi(1, n - 1))
+		var mi := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		var r := 0.18 + 0.32 * t
+		sm.radius = r; sm.height = r * 1.6; sm.radial_segments = 12; sm.rings = 6
+		mi.mesh = sm
+		mi.position = p + Vector3(0.10 * sin(float(i) * 1.9), 0.30 * float(i) + 0.15 * t * t, 0.10 * cos(float(i) * 2.3))
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.layers = lm
+		mi.name = "Steam"
+		z.add_child(mi)
+
+
+## a timber work bench with a vice, a hammer and a coil of wire (solid)
+static func work_bench(z: Node3D, p: Vector3, l := 2.0, yaw := 0.0) -> void:
+	var sk := _sk(z)
+	_push(sk, p, yaw)
+	for lx: float in [-l * 0.5 + 0.08, l * 0.5 - 0.08]:
+		for lz: float in [-0.30, 0.30]:
+			_lb(sk, "pf.walnut", Vector3(lx - 0.05, 0, lz - 0.05), Vector3(lx + 0.05, 0.86, lz + 0.05))
+	_lb(sk, "pf.oak", Vector3(-l * 0.5, 0.86, -0.38), Vector3(l * 0.5, 0.94, 0.38))
+	_lb(sk, "pf.walnut", Vector3(-l * 0.5 + 0.1, 0.18, -0.30), Vector3(l * 0.5 - 0.1, 0.22, 0.30))
+	_lb(sk, "pf.iron", Vector3(l * 0.5 - 0.40, 0.94, -0.12), Vector3(l * 0.5 - 0.16, 1.08, 0.12))
+	_lb(sk, "pf.iron", Vector3(l * 0.5 - 0.44, 1.02, -0.04), Vector3(l * 0.5 - 0.12, 1.12, 0.04))
+	_lb(sk, "pf.oak", Vector3(-0.30, 0.95, -0.03), Vector3(0.10, 0.98, 0.0))
+	_lb(sk, "pf.iron", Vector3(0.08, 0.94, -0.06), Vector3(0.16, 1.00, 0.06))
+	_lb(sk, "pf.engine", Vector3(-l * 0.5 + 0.2, 0.22, -0.26), Vector3(-l * 0.5 + 0.7, 0.52, 0.22), false, 0.02)
+	sk.call("sol_box", -l * 0.5, 0.0, -0.38, l * 0.5, 0.94, 0.38)
+	sk.call("pop")
+	var k: RefCounted = z.get("kit")
+	_vc(k, "pf.copper", p + Basis(Vector3.UP, yaw) * Vector3(-0.6, 0.94, 0.12), 0.12, 0.06, 12, false)
+
+
 ## ======================= zone dressings =======================
 
 static func dress_cacao(z: Node3D) -> void:
@@ -379,6 +478,33 @@ static func dress_cacao(z: Node3D) -> void:
 	bucket(z, Vector3(47.3, y, 1.6), "pf.copper", "pf.cacao.but")
 	crate(z, Vector3(46.8, y, 14.4), 0.62, 0.3)
 	crate(z, Vector3(46.9, y + 0.62, 14.4), 0.50, 0.7)
+	# (2026-12-31) the roast floor worked edge to edge: drying trestles, a tipped heap, fuel and sacks behind the drums
+	drying_trestle(z, Vector3(34.4, y, -6.0), 0.0, "pf.cacao.dark")
+	drying_trestle(z, Vector3(34.4, y, -4.0), 0.0, "pf.cacao.but")
+	bean_heap(z, Vector3(43.4, y, -17.8), 1.4, 1.0, 0.1)
+	sack_pile(z, Vector3(45.8, y, -10.7), PI * 0.5, 2)
+	log_pile(z, Vector3(47.8, y, -10.7), 2.4, 0.0)
+	sack_pile(z, Vector3(47.4, y, -3.6), PI * 0.5, 3)
+	tray_rack(z, Vector3(47.6, y, -6.8), 2.4, PI * 0.5)
+	basket(z, Vector3(41.6, y, -4.6), "pf.cacao.but")
+	basket(z, Vector3(42.2, y, -4.2))
+	floor_stain(z, Vector3(41.8, y, -14.6), 0.5, "pf.poche", 0)
+	floor_stain(z, Vector3(41.8, y, -7.6), 0.5, "pf.poche", 0)
+	steam(z, Vector3(43.16, 9.0, -14.2), 5, Color(0.80, 0.76, 0.70, 0.20))
+	steam(z, Vector3(43.16, 9.0, -7.2), 5, Color(0.80, 0.76, 0.70, 0.20))
+	# the press floor: beans drying for the next pressing, cake waiting for the moulds, butter dripped round the presses
+	drying_trestle(z, Vector3(36.8, y, 13.8), 0.0, "pf.cacao.dark")
+	drying_trestle(z, Vector3(42.6, y, 12.0), PI * 0.5, "pf.cacao.but")
+	cake_pallet(z, Vector3(43.0, y, 5.8), PI * 0.5)
+	bean_heap(z, Vector3(31.6, y, 9.6), 1.6, 1.2, -0.3)
+	hand_cart(z, Vector3(30.4, y, 12.0), PI * 0.5)
+	floor_stain(z, Vector3(41.2, y, 2.2), 0.45, "pf.cacao.but", 1)
+	floor_stain(z, Vector3(41.2, y, 8.6), 0.45, "pf.cacao.but", 1)
+	sack_pile(z, Vector3(44.6, y, 13.4), 0.0, 2)
+	jars(z, Vector3(44.8, y, -0.6), 2)
+	basket(z, Vector3(40.4, y, 6.6))
+	bucket(z, Vector3(40.9, y, 7.1), "pf.copper", "pf.cacao.but")
+	steam(z, Vector3(47.0, 7.1, -0.55), 4, Color(0.95, 0.88, 0.74, 0.18))
 
 
 static func dress_dynamo(z: Node3D) -> void:
@@ -396,6 +522,24 @@ static func dress_dynamo(z: Node3D) -> void:
 	crate(z, Vector3(-30.0, y, 11.6), 0.66, 0.2)
 	crate(z, Vector3(-30.8, y, 11.8), 0.56, -0.3, "pf.pine")
 	sack_pile(z, Vector3(-29.6, y, 9.4), PI * 0.5, 2)
+	# (2026-12-31) the engine floor worked edge to edge: the fuel drums racked by the west wall, cable reels, spares, oil underfoot
+	for dx: float in [-47.4, -46.76, -46.12]:
+		for dz: float in [3.6, 4.24]:
+			drum(z, Vector3(dx, y, dz), false)
+	floor_stain(z, Vector3(-46.6, y, 5.0), 0.7, "pf.basalt.d", 0)
+	drum_on_side(z, Vector3(-44.6, y, 6.0), 0.3)
+	cable_reel(z, Vector3(-43.2, y, 6.6), 0.55)
+	cable_reel(z, Vector3(-41.6, y, 6.4), 0.45)
+	crate(z, Vector3(-31.6, y, 6.4), 0.7, 0.15)
+	crate(z, Vector3(-31.6, y + 0.7, 6.4), 0.55, 0.5, "pf.pine")
+	crate(z, Vector3(-32.5, y, 7.0), 0.6, -0.2)
+	cable_run(z, Vector3(-35.0, y, -2.2), Vector3(-29.2, y, -2.2))
+	floor_stain(z, Vector3(-37.0, y, 7.0), 0.7, "pf.basalt.d", 1)
+	floor_stain(z, Vector3(-33.0, y, 5.0), 0.5, "pf.basalt.d", 2)
+	floor_stain(z, Vector3(-36.6, y, -3.0), 0.6, "pf.basalt.d", 1)
+	work_bench(z, Vector3(-45.0, y, -12.6), 2.2, 0.0)
+	bucket(z, Vector3(-33.6, y, 4.6), "pf.lacquer", "pf.sand")
+	bucket(z, Vector3(-38.0, y, -3.0), "pf.iron", "pf.basalt.d")
 
 
 static func dress_quays(z: Node3D) -> void:
@@ -414,6 +558,26 @@ static func dress_quays(z: Node3D) -> void:
 	jars(z, Vector3(6.6, y, 42.2), 3)
 	shade_sail(z, Vector3(-6.6, y, 42.2), 3.0, 2.4, "pf.saffron.c", 0.0, 2.5)
 	sack_pile(z, Vector3(-6.6, y, 42.2), 0.0, 2)
+	# (2026-12-31) the working quay: fish sold under an indigo cloth, nets and floats drying, rope, crates, trees in tubs, wet grime
+	shade_sail(z, Vector3(3.6, y, 43.6), 3.0, 2.4, "pf.azure.c", 0.0, 2.6)
+	for fb: Vector3 in [Vector3(2.9, y, 44.1), Vector3(3.6, y, 44.3), Vector3(4.3, y, 44.0)]:
+		fish_basket(z, fb)
+	trough(z, Vector3(3.6, y, 43.1), 1.8)
+	shade_sail(z, Vector3(-10.4, y, 38.0), 2.8, 2.0, "pf.awning.ind", 0.0, 2.6)
+	net_pile(z, Vector3(-10.4, y, 38.0), 0.4)
+	crate(z, Vector3(-9.6, y, 38.5), 0.6, 0.2)
+	for tx: float in [-4.8, 4.8]:
+		potted_tree(z, Vector3(tx, y, 36.0))
+	potted_tree(z, Vector3(-11.6, y, 41.6))
+	for rx2: float in [-2.6, 6.0, 12.6]:
+		rope_coil(z, Vector3(rx2, y, 46.9), 0.34)
+	net_pile(z, Vector3(-2.2, y, 45.6), -0.1)
+	crate(z, Vector3(6.8, y, 45.4), 0.62, 0.1)
+	crate(z, Vector3(7.5, y, 45.5), 0.55, -0.25, "pf.pine")
+	crate(z, Vector3(6.8, y + 0.62, 45.4), 0.48, 0.5)
+	drum_on_side(z, Vector3(9.0, y, 44.9), 1.2)
+	for gp: Array in [[3.0, 44.2, 1.0, 5], [8.4, 46.2, 0.8, 1], [-1.6, 39.6, 0.9, 2], [-9.4, 44.8, 0.9, 0], [10.2, 38.6, 0.8, 1]]:
+		floor_stain(z, Vector3(float(gp[0]), y, float(gp[1])), float(gp[2]), "pf.basalt.d", int(gp[3]))
 
 
 static func dress_fair(z: Node3D) -> void:
@@ -422,6 +586,32 @@ static func dress_fair(z: Node3D) -> void:
 		planter(z, Vector3(px, y, 11.45), 1.4, 0.7, 0.0, "pf.awning.crim" if px > 0.0 else "pf.saffron.c")
 	jars(z, Vector3(8.0, y, 6.0), 3)
 	sack_pile(z, Vector3(-8.4, y, 5.9), 0.0, 2)
+	# (2026-12-31) the fair's edges lived in: a sherbet seller's blue cloth, trees in tubs, fodder for the show beasts, worn paving
+	shade_sail(z, Vector3(10.6, y, 3.4), 3.0, 2.4, "pf.azure.c", PI * 0.5, 2.6)
+	jars(z, Vector3(10.6, y, 3.4), 3)
+	basket(z, Vector3(9.8, y, 2.2), "pf.saffron.c")
+	basket(z, Vector3(11.4, y, 2.3), "pf.awning.crim")
+	shade_sail(z, Vector3(-10.6, y, 3.4), 3.0, 2.4, "pf.awning.crim", PI * 0.5, 2.6)
+	hay_bale(z, Vector3(-10.6, y, 3.0), 0.0)
+	hay_bale(z, Vector3(-10.4, y, 4.0), 0.3)
+	trough(z, Vector3(-11.6, y, 3.4), 1.6, PI * 0.5)
+	for tp: Vector3 in [Vector3(12.2, y, 10.6), Vector3(-12.2, y, 10.6), Vector3(12.0, y, -12.6), Vector3(-12.0, y, -12.6)]:
+		potted_tree(z, tp)
+	for gp: Array in [[4.2, 5.0, 1.1, 0], [9.6, 9.6, 0.9, 1], [-3.4, 10.8, 1.0, 5], [-9.6, 8.8, 0.8, 1]]:
+		floor_stain(z, Vector3(float(gp[0]), y, float(gp[1])), float(gp[2]), "pf.trav.d", int(gp[3]))
+	crate(z, Vector3(16.2, y, 6.2), 0.62, 0.3)
+	crate(z, Vector3(16.3, y + 0.62, 6.2), 0.5, 0.7)
+	sack_pile(z, Vector3(-16.2, y, -0.6), PI * 0.5, 2)
+
+
+## the fair warehouse floor (customs_horns): goods waiting to be shelved, clear of the walk to the rack slots
+static func dress_warehouse(z: Node3D) -> void:
+	var y := 2.40
+	sack_pile(z, Vector3(-27.4, y, 24.7), PI * 0.5, 2)
+	crate(z, Vector3(-27.9, y, 23.0), 0.6, 0.2)
+	crate(z, Vector3(-27.9, y + 0.6, 23.0), 0.5, 0.6, "pf.pine")
+	crate(z, Vector3(-23.7, y, 24.9), 0.56, -0.3)
+	basket(z, Vector3(-23.0, y, 25.1), "pf.cacao.dark")
 
 
 static func dress_caravan(z: Node3D) -> void:
@@ -440,3 +630,29 @@ static func dress_caravan(z: Node3D) -> void:
 	sack_pile(z, Vector3(19.2, y, -27.5), 0.0, 3)
 	husk_spill(z, Vector3(23.0, y, -35.6), 0.7)
 	planter(z, Vector3(34.6, y, -23.2), 1.6, 0.7, 0.0, "pf.awning.crim")
+	# (2026-12-31) the gate court and wagon yard in use: a fodder shade, hay, crates, tubs of trees, rope, straw and trodden muck
+	shade_sail(z, Vector3(-10.8, y, -26.8), 3.0, 2.4, "pf.awning.ind", 0.0, 2.6)
+	hay_bale(z, Vector3(-11.3, y, -26.6), 0.1)
+	hay_bale(z, Vector3(-10.2, y, -26.9), -0.2)
+	hay_bale(z, Vector3(-10.8, y + 0.42, -26.7), 0.3)
+	sack_pile(z, Vector3(-10.6, y, -27.7), 0.0, 2)
+	crate(z, Vector3(3.2, y, -26.0), 0.66, 0.2)
+	crate(z, Vector3(3.95, y, -26.2), 0.56, -0.3, "pf.pine")
+	crate(z, Vector3(3.3, y + 0.66, -26.0), 0.5, 0.6)
+	for tp: Vector3 in [Vector3(-13.6, y, -23.4), Vector3(13.6, y, -23.4), Vector3(17.2, y, -23.2)]:
+		potted_tree(z, tp)
+	for gp: Array in [[-3.4, -30.2, 0.8, 0], [3.4, -34.6, 0.9, 1], [-8.2, -38.6, 0.8, 5], [6.4, -28.6, 0.7, 0]]:
+		floor_stain(z, Vector3(float(gp[0]), y, float(gp[1])), float(gp[2]), "pf.sand", int(gp[3]))
+	# wagon yard
+	hay_bale(z, Vector3(33.4, y, -40.6), 0.1)
+	hay_bale(z, Vector3(34.4, y, -40.2), -0.2)
+	hay_bale(z, Vector3(33.9, y + 0.42, -40.4), 0.4)
+	shade_sail(z, Vector3(32.4, y, -35.4), 3.0, 2.6, "pf.awning.crim", 0.0, 2.6)
+	trough(z, Vector3(32.4, y, -35.4), 1.8)
+	straw(z, Vector3(31.0, y, -38.4), 1.0)
+	straw(z, Vector3(21.6, y, -33.0), 0.8)
+	rope_coil(z, Vector3(17.4, y, -34.4), 0.36)
+	crate(z, Vector3(17.6, y, -40.6), 0.62, 0.2)
+	crate(z, Vector3(18.3, y, -41.0), 0.55, -0.3, "pf.pine")
+	for gp2: Array in [[21.0, -35.4, 0.6, 0], [27.0, -29.0, 0.8, 1]]:
+		floor_stain(z, Vector3(float(gp2[0]), y, float(gp2[1])), float(gp2[2]), "pf.bark", int(gp2[3]))

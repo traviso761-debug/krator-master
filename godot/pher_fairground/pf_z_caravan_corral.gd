@@ -52,23 +52,6 @@ static func build(z: Node3D) -> void:
 		k.call("bx", "pf.trav.d", Vector3(bnx, 6.42, -43.52), Vector3(3.68, 0.20, 0.24), false)
 	k.call("bx", "pf.roof.tile", Vector3(-20.4, 10.54, -44.0), Vector3(31.0, 0.28, 1.04), false)
 	k.call("bx", "pf.roof.tile", Vector3( 20.4, 10.54, -44.0), Vector3(31.0, 0.28, 1.04), false)
-	# Basalt cobble caravan wheel-rut tracks framing the unobstructed central Caravan Gate axis & east wagon yard approach (clears well cleanly!)
-	# (laid as raised chamfered setts, worn shell-stone with a basalt sett here and there: a fixed index pattern, no draws)
-	var sk_r: RefCounted = k.get("k")
-	for wtx: float in [-1.55, 1.55]:
-		for si in 61:
-			for sj in 2:
-				var sx0 := wtx - 0.32 + float(sj) * 0.34
-				var sz0 := -43.4 + float(si) * 0.34
-				var skey := "pf.basalt" if (si * 7 + sj * 13 + int(wtx * 10.0)) % 5 == 0 else "pf.glypt.shell"
-				sk_r.call("bx", skey, sx0, 5.78, sz0, sx0 + 0.30, 5.83 + 0.012 * float((si + sj) % 3), sz0 + 0.30, 0.03)
-	for wtz: float in [-31.8, -29.2]:
-		for si in 48:
-			for sj in 2:
-				var sx1 := 1.84 + float(si) * 0.34
-				var sz1 := wtz - 0.32 + float(sj) * 0.34
-				var skey2 := "pf.basalt" if (si * 11 + sj * 5 + int(absf(wtz))) % 5 == 0 else "pf.glypt.shell"
-				sk_r.call("bx", skey2, sx1, 5.78, sz1, sx1 + 0.30, 5.83 + 0.012 * float((si + 2 * sj) % 3), sz1 + 0.30, 0.03)
 	# Solid timber iron-studded Caravan Gate Portcullis Grille closing outer north portal cleanly (no walk leak!)
 	k.call("bx", "pf.walnut", Vector3(0.0, 7.90, -44.28), Vector3(5.40, 4.20, 0.24), true)
 	for gbx: float in [-2.0, -1.0, 0.0, 1.0, 2.0]:
@@ -102,7 +85,7 @@ static func build(z: Node3D) -> void:
 	k.call("wall", "pf.trav.d", Vector3(28.0, 5.80, -22.0), Vector3(36.0, 5.80, -22.0), 3.80, 0.65, [])
 
 	# ---- 3. ROOFED CARAVAN WEIGH-BRIDGE PAVILION [E] (stone footings, carved brackets, pitched terracotta hood, balance pans & dial!)
-	k.call("bx", "pf.basalt.d", Vector3(-6.6, 5.87, -34.2), Vector3(4.80, 0.18, 4.30), true)
+	k.call("bx", "pf.basalt", Vector3(-6.6, 5.87, -34.2), Vector3(4.80, 0.18, 4.30), true)
 	k.call("bx", "pf.oak",      Vector3(-6.6, 6.00, -34.2), Vector3(4.20, 0.10, 3.74), false)
 	for wx: float in [-8.9, -4.3]:
 		k.call("bx", "pf.trav.d", Vector3(wx, 6.13, -34.2), Vector3(0.64, 0.66, 0.64), true)

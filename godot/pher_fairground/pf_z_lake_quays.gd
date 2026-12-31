@@ -153,7 +153,8 @@ static func build(z: Node3D) -> void:
 	k.call("bx", "pf.trav.d", Vector3(20.15, 1.55, 35.6), Vector3(0.45, 1.50, 3.20), true)
 	k.call("bx", "pf.trav.d", Vector3(23.85, 1.55, 35.6), Vector3(0.45, 1.50, 3.20), true)
 	# Ceremonial Xanadui Dragon-Boat cradled on slipway skids pointed straight out the open wet water-gate + Championship Oars on flanking piers!
-	Parts.dragon_boat(z, Vector3(25.5, 0.80, 42.2), 0.0, lmask, mats_ref)
+	Parts.dragon_boat(z, Vector3(25.5, 0.96, 42.2), 0.0, lmask, mats_ref)
+	(k.get("k") as RefCounted).call("sol_box", 19.6, 0.80, 41.45, 27.22, 2.0, 42.95)   # the hull is solid: walkers go round it
 	# Horizontal carved walnut cleat racks bolted strictly to north (z=35.0..38.8) & south (z=45.2..47.4) solid masonry piers!
 	for cl_z: Array in [[36.9, 3.30], [46.3, 2.10]]:
 		k.call("bx", "pf.walnut", Vector3(33.62, 2.35, float(cl_z[0])), Vector3(0.10, 0.14, float(cl_z[1])), false)

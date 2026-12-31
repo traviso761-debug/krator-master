@@ -68,25 +68,26 @@ static func build(z: Node3D) -> void:
 			ami.mesh = abm; ami.position = Vector3(rx, float(a_seg[1]), float(a_seg[0])); ami.rotation.x = float(a_seg[2]); ami.layers = lmask
 			ami.material_override = mats_ref.call("mat", "pf.basalt" if rx != 0.0 else "pf.trav.d") as Material
 			z.add_child(ami)
-	# Solid diaphragm webs: each rib is walled up to the ceiling slab, so the vault reads as carried on its ribs
-	var web_basis := Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0))   # local x -> world z, local y -> world x, local z -> world y
+	# The vault's shell: a plastered barrel soffit laid on the ribs' backs (the ribs stand 0.29 m proud below it; its crown stays under the wall heads), wall to
+	# wall and split at x = 0 for the section cut; its outer courses run into the side walls, so nothing above it shows
 	var segs_t: Array = [[19.72, 1.06, -0.28, 2.18], [21.75, 1.42, -0.11, 2.38], [24.00, 1.54, 0.00, 2.48], [26.25, 1.42, 0.11, 2.38], [28.28, 1.06, 0.28, 2.18]]
-	var web_poly := PackedVector2Array()
-	web_poly.append(Vector2(18.62, 1.68))
-	web_poly.append(Vector2(29.38, 1.68))
-	for si in range(segs_t.size() - 1, -1, -1):
+	for si in segs_t.size():
 		var sg_a: Array = segs_t[si]
-		var ang := float(sg_a[2]); var hl := float(sg_a[3]) * 0.5
+		var ang := float(sg_a[2])
 		var along := Vector2(cos(ang), -sin(ang))            # (z, y) of the rib's long axis
 		var upn := Vector2(sin(ang), cos(ang))               # (z, y) of the rib's up axis
-		var ctr := Vector2(float(sg_a[0]), float(sg_a[1])) + upn * 0.11
-		web_poly.append(ctr + along * hl)
-		web_poly.append(ctr - along * hl)
-	for rxw: float in [-12.0, -8.0, -4.0, 0.0, 4.0, 8.0, 12.0]:
-		var sk: RefCounted = k.get("k")
-		sk.call("push", Transform3D(web_basis, Vector3(0, 0, 0)))
-		sk.call("prism", "pf.basalt.d" if rxw != 0.0 else "pf.trav.d", web_poly, rxw - 0.17, rxw + 0.17, {"bot": true})
-		sk.call("pop")
+		var ctr := Vector2(float(sg_a[0]), float(sg_a[1])) + upn * 0.17
+		var sl := float(sg_a[3]) + 0.12
+		if si == 0:
+			sl += 0.60; ctr -= along * 0.30
+		elif si == segs_t.size() - 1:
+			sl += 0.60; ctr += along * 0.30
+		for sx: float in [-6.95, 6.95]:
+			var smi := MeshInstance3D.new()
+			var sbm := BoxMesh.new(); sbm.size = Vector3(13.9, 0.10, sl)
+			smi.mesh = sbm; smi.position = Vector3(sx, ctr.y, ctr.x); smi.rotation.x = ang; smi.layers = lmask
+			smi.material_override = mats_ref.call("mat", "pf.plaster") as Material
+			z.add_child(smi)
 	# Perimeter stone seepage drainage curbs along north & south vault walls (sunk 2 cm -> 0 coplanar!)
 	for cz_v: float in [18.46, 29.54]:
 		k.call("bx", "pf.trav.d", Vector3(-7.0, -1.28, cz_v), Vector3(13.6, 0.28, 0.28), false)
@@ -258,6 +259,13 @@ static func build(z: Node3D) -> void:
 	k.call("cyl", "pf.brass",Vector3(-31.8, 3.44, 30.1), 0.18, 0.10, 12, false)
 	k.call("cyl", "pf.reed", Vector3(-31.8, 2.68, 30.1), 0.025, 1.38, 6, false)
 	k.call("cyl", "pf.iron", Vector3(-31.8, 1.96, 30.1), 0.14, 0.28, 10, false)
+	# the bracket's tip and the chute's low end carried on a timber gallows standing on the deck
+	for gpz: float in [29.36, 30.84]:
+		k.call("bx", "pf.walnut", Vector3(-32.05, 2.17, gpz), Vector3(0.16, 2.50, 0.16), true)
+		k.call("bx", "pf.trav.d", Vector3(-32.05, 0.86, gpz), Vector3(0.30, 0.12, 0.30), false)
+	k.call("bx", "pf.walnut", Vector3(-32.05, 3.49, 30.1), Vector3(0.20, 0.14, 1.84), false)    # head beam under the bracket tip
+	k.call("bx", "pf.walnut", Vector3(-32.05, 1.24, 30.1), Vector3(0.12, 0.14, 1.48), false)    # cross-rail under the chute's low end
+	(k.get("k") as RefCounted).call("sol_box", -32.13, 0.80, 29.28, -30.30, 3.40, 30.92)        # the chute bay is not floor
 	# Sleek low dressed-stone mooring curb (0.38 m high -> WalkAudit leaks=0 while revealing the ENTIRE sculpted wooden skiff & water!)
 	k.call("bx", "pf.trav.d", Vector3(-36.1, 0.99, 36.4), Vector3(0.32, 0.38, 14.8), true)
 	k.call("bx", "pf.trav.d", Vector3(-41.0, 0.99, 29.1), Vector3(10.0, 0.38, 0.32), true)

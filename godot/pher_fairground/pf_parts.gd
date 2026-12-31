@@ -64,7 +64,7 @@ static func num_dial(parent: Node3D, pos: Vector3, rot_deg: Vector3, txt: String
 	var m_brass := StandardMaterial3D.new()
 	m_brass.albedo_color = Color(0.86, 0.68, 0.28); m_brass.metallic = 0.86; m_brass.roughness = 0.28
 	var m_face := StandardMaterial3D.new()
-	m_face.albedo_color = Color(0.92, 0.88, 0.76); m_face.roughness = 0.54
+	m_face.albedo_color = Color(0.74, 0.70, 0.60); m_face.roughness = 0.62
 	var m_dark := StandardMaterial3D.new()
 	m_dark.albedo_color = Color(0.12, 0.14, 0.16); m_dark.metallic = 0.55; m_dark.roughness = 0.36
 	var m_needle := StandardMaterial3D.new()
@@ -237,11 +237,11 @@ static func fair_stall(k: RefCounted, parent: Node3D, pos: Vector3, yaw_deg: flo
 	folded.name = "FoldedStall"
 	root.add_child(folded)
 	# drab tarpaulin thrown over the whole counter, skirts hanging to the paving (sags a little off true)
-	add_b.call(folded, "pf.leather", Vector3(0.0, 0.985, 0.47), Vector3(2.86, 0.05, 0.86), Vector3(0.0, 0.0, 0.012))
-	add_b.call(folded, "pf.leather", Vector3(0.0, 0.62, 0.915), Vector3(2.84, 0.70, 0.04), Vector3(0.06, 0.0, 0.0))
-	add_b.call(folded, "pf.leather", Vector3(0.0, 0.66, 0.025), Vector3(2.84, 0.62, 0.04), Vector3(-0.05, 0.0, 0.0))
+	add_b.call(folded, "pf.sack", Vector3(0.0, 0.985, 0.47), Vector3(2.86, 0.05, 0.86), Vector3(0.0, 0.0, 0.012))
+	add_b.call(folded, "pf.sack", Vector3(0.0, 0.62, 0.915), Vector3(2.84, 0.70, 0.04), Vector3(0.06, 0.0, 0.0))
+	add_b.call(folded, "pf.sack", Vector3(0.0, 0.66, 0.025), Vector3(2.84, 0.62, 0.04), Vector3(-0.05, 0.0, 0.0))
 	for s_x: float in [-1.42, 1.42]:
-		add_b.call(folded, "pf.leather", Vector3(s_x, 0.66, 0.47), Vector3(0.04, 0.62, 0.84))
+		add_b.call(folded, "pf.sack", Vector3(s_x, 0.66, 0.47), Vector3(0.04, 0.62, 0.84))
 	for r_x: float in [-0.95, 0.0, 0.95]:   # ropes lashed over the tarp
 		add_b.call(folded, "pf.reed", Vector3(r_x, 0.99, 0.47), Vector3(0.05, 0.08, 0.90))
 	# the stall's own striped awning, furled tight in a roll on the tarp
@@ -430,9 +430,9 @@ static func dragon_boat(parent: Node3D, pos: Vector3, yaw_deg: float, lmask: int
 		mi.mesh = cm; mi.position = off; mi.rotation = rot; mi.layers = lmask
 		mi.material_override = mats_ref.call("mat", mkey) as Material
 		root.add_child(mi)
-	# Oak slipway cradle skids with braced chocks
-	for sx: float in [-4.2, -1.4, 1.4, 4.2]:
-		add_b.call("pf.walnut", Vector3(sx, 0.22, 0), Vector3(0.32, 0.44, 2.15))
+	# Oak slipway cradle skids with braced chocks (all four on the dry deck: the bow overhangs the slip, clear of its curb)
+	for sx: float in [-4.6, -2.2, 0.0, 1.6]:
+		add_b.call("pf.walnut", Vector3(sx, 0.14, 0), Vector3(0.32, 0.60, 2.15))
 		for cz: float in [-0.72, 0.72]:
 			add_b.call("pf.oak", Vector3(sx, 0.48, cz), Vector3(0.28, 0.22, 0.24), Vector3(cz * 0.45, 0, 0))
 	# Tapered hollow crimson-and-black lacquered hull (multi-segment sheer + open interior floor & gunwales!)
