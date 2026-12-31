@@ -1,0 +1,52 @@
+[
+  {
+    "gate_id": "landing.harbormaster_sealed_manifest",
+    "site": "landing-dockyards",
+    "target_npc_or_prop": "npc:harbormaster",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.landing_harbor_manifest", "quest.gihon_heir_summons"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "harbormaster_sealed_manifest_audit",
+      "unlocks_activities": ["sealed_manifest_inspection", "private_slipway_audit", "night_launch_charter"],
+      "unlocks_doors": ["customs_manifest_vault"]
+    },
+    "fallback": {
+      "dialogue_key": "harbormaster_generic_passenger",
+      "behavior": "Generic dockside passenger directions and standard public Lake Qiblai ferry ticket trade."
+    }
+  },
+  {
+    "gate_id": "landing.shipwright_keel_council",
+    "site": "landing-dockyards",
+    "target_npc_or_prop": "npc:master_shipwright",
+    "category": "dialogue_and_activity",
+    "requires_any": ["origin.lake_boatman", "event.landing_drydock_assist"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "shipwright_keel_council_briefing",
+      "unlocks_activities": ["keel_pit_inspection", "hull_resin_discount"],
+      "unlocks_doors": ["drydock_keel_pit_hatch"]
+    },
+    "fallback": {
+      "dialogue_key": "shipwright_generic_visitor",
+      "behavior": "Ordinary visitor greeting and polite warning to stay clear of active keel ropes."
+    }
+  },
+  {
+    "gate_id": "landing.contraband_quay_whisper",
+    "site": "landing-dockyards",
+    "target_npc_or_prop": "npc:lower_quay_boatman",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.landing_smuggler_signal"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "boatman_coded_lantern_handover",
+      "unlocks_activities": ["covert_crate_handover", "lower_stair_night_skiff"]
+    },
+    "fallback": {
+      "dialogue_key": "boatman_generic_fisherman",
+      "behavior": "Guarded fisherman small talk about lake weather, reed winds, and ordinary fish prices."
+    }
+  }
+]

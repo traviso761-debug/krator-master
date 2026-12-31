@@ -1,0 +1,51 @@
+[
+  {
+    "gate_id": "lightwall.syncretic_council_floor",
+    "site": "lightwall-glazier-temple",
+    "target_npc_or_prop": "npc:count_wall_elder",
+    "category": "dialogue_and_activity",
+    "requires_any": ["origin.glazier_apprentice", "quest.lightwall_kiln_envoy"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "elder_council_floor_invitation",
+      "unlocks_activities": ["address_glazier_council", "cast_prism_vote_token"],
+      "unlocks_doors": ["count_wall_floor_gate"]
+    },
+    "fallback": {
+      "dialogue_key": "elder_generic_tea_visitor",
+      "behavior": "Hospitable public tea-court greeting; visitor watches the Shadow-Vote council quietly from the upper balcony."
+    }
+  },
+  {
+    "gate_id": "lightwall.prism_lens_apprenticeship",
+    "site": "lightwall-glazier-temple",
+    "target_npc_or_prop": "npc:master_glazier",
+    "category": "dialogue_and_activity",
+    "requires_any": ["origin.glazier_apprentice", "event.lightwall_anneal_mastery"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "glazier_secret_melt_calibration",
+      "unlocks_activities": ["cobalt_celadon_melt_recipe", "optical_prism_calibration"]
+    },
+    "fallback": {
+      "dialogue_key": "glazier_generic_artisan",
+      "behavior": "Generic artisan chatter and standard public stained-glass souvenir browsing."
+    }
+  },
+  {
+    "gate_id": "lightwall.fault_rift_watch",
+    "site": "lightwall-glazier-temple",
+    "target_npc_or_prop": "npc:scarp_watchman",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.lightwall_border_scout", "quest.strongbow_messenger"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "watchman_heliograph_briefing",
+      "unlocks_activities": ["eastern_fault_scarp_briefing", "glass_mirror_heliograph_code"]
+    },
+    "fallback": {
+      "dialogue_key": "watchman_generic_weather",
+      "behavior": "Ordinary wind-and-weather remark from temple cliffside watchmen."
+    }
+  }
+]

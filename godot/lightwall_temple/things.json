@@ -1,0 +1,47 @@
+{
+"stair_foot_treaty": {
+	"fifth_assay_balance": [[4.2, -10.3, 22.3, 6.8, -8.0, 24.2]],
+	"fifth_treaty_stele": [[-8.0, -10.3, 22.2, -5.0, -6.7, 24.2]],
+	"bazaar_moonglass_crate": [[14.5, -10.3, 14.1, 15.9, -9.3, 15.1]]
+},
+"wheel_walk_terrace": {
+	"click_wheel_row": [[-25.7, -0.1, 5.9, -22.3, 2.3, 7.5]],
+	"band2_overlook_bench": [[-25.8, 10.1, -0.3, -22.2, 11.4, 0.8]],
+	"visitor_balcony_rail": [[-3.5, 5.1, -2.1, 3.5, 6.4, -1.4]],
+	"heliograph_lookout": [[18.2, 10.1, -2.8, 19.8, 12.1, -1.2]]
+},
+"glaziers_tea_hall": {
+	"tea_hall_samovar": [[17.6, -0.1, -4.7, 20.4, 1.9, -0.1]],
+	"steward_sash_display": [[26.2, 0.8, -5.4, 27.6, 3.3, -3.0]],
+	"slurry_floor_grate": [[10.5, -0.1, -6.7, 18.5, 0.3, -5.7]]
+},
+"count_wall_temple": {
+	"count_lamps_bank": [[-2.7, -0.1, -16.4, -1.7, 0.8, -6.3]],
+	"the_book_lectern": [[-0.8, -0.1, -19.2, 0.8, 1.6, -17.8]],
+	"timetable_shrine": [[-2.2, 0.1, -21.4, 2.2, 5.7, -19.6]],
+	"count_wall_screen": [[-9.7, 0.3, -17.7, -9.3, 6.6, -5.3]],
+	"temple_offering_chest": [[3.1, -0.1, -16.2, 4.5, 0.9, -15.0]]
+},
+"register_monks": {
+	"register_veins_wall": [[27.0, 1.0, -17.5, 28.0, 5.0, -8.5]],
+	"pigment_mill": [[17.0, 0.3, -23.0, 21.0, 3.2, -19.0]],
+	"flawed_opal_slab": [[18.0, 0.3, -15.1, 19.6, 1.7, -11.3]],
+	"register_enamel_chest": [[12.5, 0.3, -17.3, 13.9, 1.3, -16.3]]
+},
+"moonglass_glassworks": {
+	"gloryhole_furnace": [[-30.0, -0.1, -12.0, -26.4, 3.6, -9.0]],
+	"wet_gangsaw": [[-17.8, -0.1, -11.8, -14.2, 2.5, -9.2]],
+	"opal_lapidary": [[-29.4, -0.1, -5.3, -26.6, 1.9, -3.1]],
+	"silvering_tilt_mirror": [[-20.6, -0.1, -19.4, -17.4, 2.3, -17.0]],
+	"opal_goggles_pegboard": [[-28.4, 1.0, 1.2, -26.0, 2.6, 1.8]],
+	"glassworks_goggle_locker": [[-27.9, -0.1, 0.3, -26.5, 1.0, 1.4]]
+},
+"potch_vein_gallery": {
+	"lamp_code_rack": [[-5.9, -1.9, -31.5, -2.1, 0.1, -30.7]],
+	"potch_vein_seam": [[-23.9, -1.4, -38.4, -22.8, 2.0, -31.6]]
+},
+"dark_adit_face": {
+	"dark_adit_lantern": [[-4.5, -3.7, -45.7, -3.5, -1.7, -44.7]],
+	"dark_adit_survey_box": [[2.1, -3.7, -47.1, 3.5, -2.7, -46.1]]
+}
+}

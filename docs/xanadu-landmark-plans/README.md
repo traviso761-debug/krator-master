@@ -1,6 +1,6 @@
 # Xanadu Interactive AAA Landmark Plans (`docs/xanadu-landmark-plans/`)
 
-This folder collects the Fulcrum Sanctum / Black Monastery–grade architectural, simulation, and open-world drop-in plans for the next 12 Xanadu landmarks, plus the canonical `core/quest/` opt-in role-flag registry specification and the completed hub plans.
+This folder collects the Fulcrum Sanctum / Black Monastery–grade architectural, simulation, and open-world drop-in plans for **18 Xanadu & West-Rift landmarks**, plus the canonical `core/quest/` opt-in role-flag registry specification and the completed hub plans.
 
 ---
 
@@ -22,7 +22,7 @@ This folder collects the Fulcrum Sanctum / Black Monastery–grade architectural
 
 ---
 
-## 12 Planned Interactive AAA Landmarks
+## 18 Planned Interactive AAA Landmarks
 
 | # | Landmark | Location | Highlights | Plan |
 |---:|---|---|---|---|
@@ -38,6 +38,12 @@ This folder collects the Fulcrum Sanctum / Black Monastery–grade architectural
 | 10 | **Sinyuas-Rilz Moving Reed Shrine** | Sinyuas-Rilz | Local drift-sect **moving `AnimatableBody3D` totora-reed temple** cycling across 4 lake berths | [`plan_sinyuas_rilz_reed_shrine.md`](plan_sinyuas_rilz_reed_shrine.md) |
 | 11 | **Gārdans-Brāit Trio-Megalith Shrine** | Gārdans-Brāit | Orchard shrine around a `KMegalith` `"triplets"` trio **lit by live `2.4689 h` Station orbital ephemeris** | [`plan_gardans_brait_megalith_shrine.md`](plan_gardans_brait_megalith_shrine.md) |
 | 12 | **Sekriḍ Crimson Monastery & Victory Shrine** | Sekriḍ | Unarmed Qiblai Crimson monastery around the 800 BP Great Lizardman Invasion Oath-Stone & iron-free Shang-bronze trophy reliquary | [`plan_sekrid_crimson_monastery.md`](plan_sekrid_crimson_monastery.md) |
+| 13 | **House of the Golden Tears / Xanadu Mission** | Blakhed (East Road) | Winterized `3,653 m` walled caravanserai, Hall of the Decree, peat-hypocaust hammam, bullion escrow vault & Gihon-style blind-shuttered dark-slate cipher chancellery | [`plan_blakhed_golden_tears_mission.md`](plan_blakhed_golden_tears_mission.md) |
+| 14 | **Blakhed Meeting Grounds** | Blakhed (Town Core) | 16 Truce Monoliths & Peace Stone sanctuary, Double Meeting Hall (72 Fowler rope pegs vs. 48 Ice-Cutter slats), lanternlobelia Dugout Ice-House, Cairn Hall & Fairfell cob-racing ring | [`plan_blakhed_meeting_grounds.md`](plan_blakhed_meeting_grounds.md) |
+| 15 | **Dalab Fellgang Mission & Blaktol Cryo-Toll** | Blakhed (Ring 2 `bm.0`) | Sovereign Dalab overlord enclave (thematic inverse of Thalaba), glacier-ice cryo-assay vault (`Batch #09` link), alpine Seed Bank, soft-power Fellgang Healers' Hall, `4.6 m`-arched Giant Guardhouse & Skinchanger watch-corridor | [`plan_blakhed_dalab_fellgang_mission.md`](plan_blakhed_dalab_fellgang_mission.md) |
+| 16 | **Lake Island Lighthouse (`Lāiṭ-Hāus` / `east_isle`)** | Lake Erehwon (East Channel) | Off-grid `36 m` oil-and-clockwork moonglass Fresnel lighthouse seconded by Order of the Beacon keepers, Sultan's Lake Customs House, wave-lapping Tidal Smuggler's Arch & watch over Lake Erehwon's solitary `lake_plesiosaur` | [`plan_lake_island_lighthouse.md`](plan_lake_island_lighthouse.md) |
+| 17 | **Custom Iziz Embassy & Trade Mission** | Erewhon (District D7 East) | Verdigris-copper domed & Iziz-orange Tier-A embassy across Fondaco Ave from Rare Devisers: Vinzenda IX Audience Dome, rival Getmastarz/Goldanda Rare-Earth Vault (`82%` war lifeline), `iz_catulus` drone bay, `iz_six_wheeler` Courier, Watch "Quiet-Copy" cipher attic & `0.5 t` diplomatic pouch vault | [`plan_erewhon_iziz_embassy.md`](plan_erewhon_iziz_embassy.md) |
+| 18 | **Summit of Mt. Abora Pilgrimage Shrine** | Grēṭ-Āil (Mt. Abora Caldera Rim) | Pan-Prismarchy Damsel & Dulcimer Sanctuary perched on `xd.trail.abora`'s `1.174 atm` volcanic caldera rim overlooking the `640 m` reed-ringed Crater Lake ("Mirror of the Dome in Air"), 8-spoke *kora*, rock-cut prayer-wheel tunnel & Station-watch armillary | [`plan_mt_abora_summit_shrine.md`](plan_mt_abora_summit_shrine.md) |
 
 ---
 
