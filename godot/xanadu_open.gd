@@ -1574,17 +1574,43 @@ func biome_lie() -> RefCounted:
 	return _lie
 
 
+## keep-outs specifically for NearGround (--soils): instead of blanking out entire towns and 60 m outer collars via town_cuts / towns_r discs
+## (which left a flat unshaded ring discontinuity around every city), NearGround runs continuously right into cities and holds flat only actual
+## building footprints, streets/ways and plazas (pave_tiles_of). --flat-town-ground or --held-squares restores whole-cut town blanking.
+func near_ground_keep_outs() -> Dictionary:
+	if not drawn or OS.get_cmdline_user_args().has("--flat-town-ground") or OS.get_cmdline_user_args().has("--held-squares"):
+		return near_keep_outs()
+	var ko := keep_outs()
+	var rects: Array = ko["keep_rects"]
+	var stations := rects.slice(rects.size() - int(ko["station_rects"]))
+	ko["keep_rects"] = rects.slice(0, (region.get("sites") as Array).size())
+	if longsong_mount != null:
+		(ko["keep_rects"] as Array).append(longsong_mount.call("scene_rect"))
+	ko["keep_discs"] = []
+	var out := NearGround.open_ground(ko, stations, "res://data/xanadu-sphere/solids.json", region.get("off"), [])
+	var extra_polys: Array = []
+	if citadel_mount != null:
+		var cxf: Transform3D = citadel_mount.get("xf")
+		var co := Vector2(cxf.origin.x, cxf.origin.z)
+		for g: PackedVector2Array in CdPlace.grounds():
+			for p: PackedVector2Array in Geometry2D.offset_polygon(g, 2.5):
+				extra_polys.append([co, p])
+	out["pave_tiles"] = NearGround.pave_tiles_of(settlement_grounds(), extra_polys)
+	return out
+
+
 ## THE NEAR GROUND (krator/near_ground.gd): the land at a walker's feet with its lumps, its loose stones, their shade and its grass, out of
-## the rocks' own keep-outs. Only with the biomes' soils (--soils), and with something to draw with. --no-near-ground, --no-near-grass
+## the stations' solids and the cities' paved streets & building footprints. Only with the biomes' soils (--soils), and with something to draw with. --no-near-ground, --no-near-grass
 func lay_near_ground() -> void:
 	if near_ground != null or DisplayServer.get_name() == "headless" or OS.get_cmdline_user_args().has("--no-near-ground"):
 		return
 	near_ground = NearGround.new()
 	near_ground.name = "NearGround"
 	add_child(near_ground)
-	var ko := near_keep_outs()
+	var ko := near_ground_keep_outs()
 	metrics["near_open_stations"] = [(ko.get("squares", []) as Array).size(), int(ko.get("station_rects", 0))]
 	metrics["near_town_cuts"] = [(ko.get("cuts", []) as Array).size(), (ko["keep_rects"] as Array).size(), (ko["keep_discs"] as Array).size()]
+	metrics["near_pave_tiles"] = (ko.get("pave_tiles", {}) as Dictionary).size()
 	if not near_ground.setup(region, ko):
 		near_ground.queue_free()
 		near_ground = null
@@ -2563,11 +2589,12 @@ func _next_batch_job() -> void:
 			citadel_mount.call("mount_now")
 		if bool(j.get("erehwon_frame", false)) and erehwon_mount != null:
 			var ex: Transform3D = erehwon_mount.get("xf")
-			for key_e: String in ["eye", "at"]:
+			for key_e: String in ["eye", "at", "eye_agl", "at_agl"]:
 				if j.has(key_e):
 					var qe: Array = j[key_e]
-					var se3: Vector3 = ex * Vector3(float(qe[0]), float(qe[1]), float(qe[2]))
-					j[key_e] = [se3.x, se3.y, se3.z]
+					var agl_e: bool = key_e.ends_with("_agl")
+					var se3: Vector3 = ex * Vector3(float(qe[0]), 0.0 if agl_e else float(qe[1]), float(qe[2]))
+					j[key_e] = [se3.x, float(qe[1]) if agl_e else se3.y, se3.z]
 			if j.has("walk_pos"):
 				var we2: Array = j["walk_pos"]
 				var se2: Vector3 = ex * Vector3(float(we2[0]), 0.0, float(we2[1]))

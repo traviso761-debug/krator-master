@@ -80,6 +80,7 @@ func _run() -> void:
 		if id == "the Bowl":
 			_posts(region, near)
 			_yard(near, yard)
+			_city_paving(region, near)
 			await _walk(region, near, cam)
 			_off(region, near, cam)
 	await _snow(region, near, cam)
@@ -424,6 +425,31 @@ func _yard(near: NearGround, yard: Rect2) -> void:
 			beside = maxf(beside, absf(c.r))
 	ok("nothing of it lies in a yard it is kept out of: no lump, no stone, no grass", inside < 0.002, "%.4f" % inside)
 	ok("  negative: beside the yard it does", beside > 0.01, "%.3f m" % beside)
+
+
+# ---- inside a city: paved streets and building footprints stay flat (0), while unpaved city parks and borders 8+ m off keep full relief and grass (1)
+func _city_paving(region: RefCounted, near: NearGround) -> void:
+	var xf := Transform3D(Basis.IDENTITY, Vector3(1200.0, 0.0, -800.0))
+	var settlements := [{
+		"name": "test_city",
+		"xf": xf,
+		"lots": [{"x": 20.0, "z": 0.0, "w": 12.0, "d": 10.0, "ry": 0.35}],
+		"ways": [{"w": 6.0, "pts": [[-30.0, 0.0], [50.0, 0.0]]}],
+	}]
+	var tiles := NearGround.pave_tiles_of(settlements)
+	var probe := NearGround.new()
+	probe.hold(region, {"pave_tiles": tiles})
+	var kept: Array = probe.call("_keep_outs", Rect2(1160.0, -840.0, 120.0, 80.0))
+	var on_road := float(probe.call("_leave", kept, 1200.0, -800.0, 0.0))
+	var on_house := float(probe.call("_leave", kept, 1220.0, -800.0, 0.0))
+	var in_park := float(probe.call("_leave", kept, 1200.0, -784.0, 0.0))
+	var park_ours := probe.ours(Rect2(1180.0, -760.0, 32.0, 32.0))
+	var street_ours := probe.ours(Rect2(1184.0, -816.0, 32.0, 32.0))
+	ok("city streets and houses stay flat while unpaved city ground 16 m off keeps full relief",
+		on_road == 0.0 and on_house == 0.0 and in_park == 1.0 and park_ours,
+		"road=%.3f house=%.3f park=%.3f park_ours=%s" % [on_road, on_house, in_park, str(park_ours)])
+	ok("  negative: a grass cell crossing a paved city street is not wholly NearGround's", not street_ours)
+	probe.free()
 
 
 # ---- a walk of 40 m: what was under the eye stays as it was

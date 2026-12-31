@@ -113,7 +113,8 @@ var _keep_rects: Array = []
 var _keep_discs: Array = []
 var _floors := {}                 # Vector2i, squares of FLOOR_BIN metres -> what lies flat in the stations there, [Vector4 of x0 z0 x1 z1]
 var _waters: Array = []           # [Rect2, level] of the stations' own pools
-var _cuts: Array = []             # the towns' own ground: krator/xa_region_ground.gd town_cuts' records
+var _cuts: Array = []             # the towns' own ground: krator/xa_region_ground.gd town_cuts' records (only with --flat-town-ground / --held-squares)
+var _pave_tiles := {}             # Vector2i (64 m tiles) -> PackedByteArray (32x32 2 m cells: 1 on building footprints, streets & plazas)
 var _sheets: Array[Sheet] = []
 var _rings: Array[Node3D] = []
 var _ring_mesh := []
@@ -136,6 +137,9 @@ var _drawn_now := false
 var _ways_eye := Vector2(INF, INF)      # where the eye was (the scene's frame) when the rings were given the trails' pieces
 
 const FLOOR_BIN := 32.0
+const PAVE_TILE_M := 64.0
+const PAVE_CELL_M := 2.0
+const PAVE_N := 32
 const WET := 0.35                 # metres over a pool's level up to which its bank stays level
 const TOWN := Vector2(0.85, 0.95) # the weight of a town's own ground (XsLakeMount.cut_w) up to which it is the country's, and from which it is held level:
                                   # some 60 m from the lots and the ways of a village
@@ -286,6 +290,112 @@ func hold(ground: RefCounted, opts: Dictionary) -> void:
 	_waters = opts.get("waters", [])
 	_cuts = opts.get("cuts", [])
 	_floors = opts.get("floors", {})
+	_pave_tiles = opts.get("pave_tiles", {})
+
+
+class PaveTile:
+	var b := PackedByteArray()
+
+
+static func _stamp_pave_pt(tiles: Dictionary, p: Vector2) -> void:
+	var cx := floori(p.x / PAVE_CELL_M)
+	var cz := floori(p.y / PAVE_CELL_M)
+	var tk := Vector2i(cx >> 5, cz >> 5)
+	var pt: PaveTile = tiles.get(tk)
+	if pt == null:
+		pt = PaveTile.new()
+		pt.b.resize(PAVE_N * PAVE_N)
+		tiles[tk] = pt
+	pt.b[((cz & 31) << 5) | (cx & 31)] = 1
+
+
+static func _stamp_pave_disc(tiles: Dictionary, c: Vector2, rad: float) -> void:
+	var rr := rad * rad
+	var dx := -rad
+	while dx <= rad + 0.01:
+		var dz := -rad
+		while dz <= rad + 0.01:
+			if dx * dx + dz * dz <= rr:
+				_stamp_pave_pt(tiles, c + Vector2(dx, dz))
+			dz += PAVE_CELL_M * 0.5
+		dx += PAVE_CELL_M * 0.5
+
+
+## 2 m paved-surface & building-footprint tiles for built settlements (scene frame), so NearGround runs continuously across city borders,
+## hillsides, parks and shores while staying 0 on streets, plazas and building floors
+static func pave_tiles_of(settlements: Array, extra_polys: Array = []) -> Dictionary:
+	var tiles := {}
+	for g_v: Variant in settlements:
+		var G: Dictionary = g_v
+		if str(G.get("name", "")) == "longsong":
+			continue
+		var xf: Transform3D = G["xf"]
+		var lots: Array = G.get("lots", [])
+		var ways: Array = G.get("ways", [])
+		if lots.is_empty() and ways.is_empty():
+			continue
+		var pin_v: Variant = G.get("pin", Vector2.INF)
+		var pin_sc: Vector2 = pin_v if (pin_v is Vector2 and (pin_v as Vector2) != Vector2.INF) else Vector2(xf.origin.x, xf.origin.z)
+		_stamp_pave_disc(tiles, pin_sc, 8.0)
+		for L_v: Variant in lots:
+			var L: Dictionary = L_v
+			if bool(L.get("walk_through", false)):
+				continue
+			var lx := float(L.get("x", 0.0))
+			var lz := float(L.get("z", 0.0))
+			var ry := float(L.get("ry", 0.0))
+			var ca := cos(ry)
+			var sa := sin(ry)
+			var w := float(L.get("w", 8.0)) + 1.0
+			var d := float(L.get("d", 8.0)) + 1.0
+			var u := -w * 0.5
+			while u <= w * 0.5 + 0.01:
+				var v := -d * 0.5
+				while v <= d * 0.5 + 0.01:
+					var p3 := xf * Vector3(lx + u * ca + v * sa, 0.0, lz - u * sa + v * ca)
+					_stamp_pave_pt(tiles, Vector2(p3.x, p3.z))
+					v += PAVE_CELL_M * 0.5
+				u += PAVE_CELL_M * 0.5
+		for w_v: Variant in ways:
+			var w_d: Dictionary = w_v
+			var half := float(w_d.get("w", 4.5)) * 0.5 + 0.6
+			var pts: Array = w_d.get("pts", [])
+			for k in range(1, pts.size()):
+				var a0: Array = pts[k - 1]
+				var b0: Array = pts[k]
+				var a := Vector2(float(a0[0]), float(a0[1]))
+				var b := Vector2(float(b0[0]), float(b0[1]))
+				var seg_len := a.distance_to(b)
+				if seg_len < 0.05:
+					continue
+				var dir := (b - a) / seg_len
+				var nrm := Vector2(-dir.y, dir.x)
+				var m := maxi(1, int(ceil(seg_len / (PAVE_CELL_M * 0.5))))
+				for q in range(m + 1):
+					var c := a.lerp(b, float(q) / float(m))
+					var s := -half
+					while s <= half + 0.01:
+						var tp := c + nrm * s
+						var p3w := xf * Vector3(tp.x, 0.0, tp.y)
+						_stamp_pave_pt(tiles, Vector2(p3w.x, p3w.z))
+						s += PAVE_CELL_M * 0.5
+	for ep_v: Variant in extra_polys:
+		var ep: Array = ep_v
+		var orig: Vector2 = ep[0]
+		var poly: PackedVector2Array = ep[1]
+		if poly.is_empty():
+			continue
+		var lo := poly[0]
+		var hi := poly[0]
+		for q: Vector2 in poly:
+			lo = lo.min(q)
+			hi = hi.max(q)
+		for ix in range(floori((lo.x + orig.x) / PAVE_CELL_M), floori((hi.x + orig.x) / PAVE_CELL_M) + 1):
+			for iz in range(floori((lo.y + orig.y) / PAVE_CELL_M), floori((hi.y + orig.y) / PAVE_CELL_M) + 1):
+				var pt := Vector2((ix + 0.5) * PAVE_CELL_M, (iz + 0.5) * PAVE_CELL_M)
+				if Geometry2D.is_point_in_polygon(pt - orig, poly):
+					_stamp_pave_pt(tiles, pt)
+	return tiles
 
 
 ## another layer's material that stands its plants on this ground (krator/wildflowers): the maps now, and every frame what the grass is told
@@ -739,18 +849,83 @@ func _keep_outs(r: Rect2) -> Array:
 	for c: Dictionary in _cuts:
 		if (c["box"] as Rect2).intersects(r):
 			out.append(c)
+	if not _pave_tiles.is_empty() and _has_pave(r.grow(7.0)):
+		out.append(&"pave")
 	return out
+
+
+func _has_pave(r: Rect2) -> bool:
+	var tx0 := floori(r.position.x / PAVE_TILE_M)
+	var tz0 := floori(r.position.y / PAVE_TILE_M)
+	var tx1 := floori(r.end.x / PAVE_TILE_M)
+	var tz1 := floori(r.end.y / PAVE_TILE_M)
+	var cx0 := floori(r.position.x / PAVE_CELL_M)
+	var cz0 := floori(r.position.y / PAVE_CELL_M)
+	var cx1 := floori(r.end.x / PAVE_CELL_M)
+	var cz1 := floori(r.end.y / PAVE_CELL_M)
+	for tz in range(tz0, tz1 + 1):
+		for tx in range(tx0, tx1 + 1):
+			var pt: PaveTile = _pave_tiles.get(Vector2i(tx, tz))
+			if pt == null:
+				continue
+			var lx0 := maxi(0, cx0 - (tx << 5))
+			var lx1 := mini(31, cx1 - (tx << 5))
+			var lz0 := maxi(0, cz0 - (tz << 5))
+			var lz1 := mini(31, cz1 - (tz << 5))
+			for lz in range(lz0, lz1 + 1):
+				var ro := lz << 5
+				for lx in range(lx0, lx1 + 1):
+					if pt.b[ro | lx] != 0:
+						return true
+	return false
+
+
+func _pave_leave(x: float, z: float) -> float:
+	var cx := floori(x / PAVE_CELL_M)
+	var cz := floori(z / PAVE_CELL_M)
+	var pt0: PaveTile = _pave_tiles.get(Vector2i(cx >> 5, cz >> 5))
+	if pt0 != null and pt0.b[((cz & 31) << 5) | (cx & 31)] != 0:
+		return 0.0
+	var best_d2 := 100
+	var last_tk := Vector2i(999999, 999999)
+	var cur_pt: PaveTile = null
+	for dz in range(-3, 4):
+		var nz := cz + dz
+		var tz := nz >> 5
+		var row := (nz & 31) << 5
+		var dz2 := dz * dz
+		if dz2 >= best_d2:
+			continue
+		for dx in range(-3, 4):
+			var d2 := dx * dx + dz2
+			if d2 >= best_d2:
+				continue
+			var nx := cx + dx
+			var tk := Vector2i(nx >> 5, tz)
+			if tk != last_tk:
+				last_tk = tk
+				cur_pt = _pave_tiles.get(tk)
+			if cur_pt != null and cur_pt.b[row | (nx & 31)] != 0:
+				best_d2 = d2
+				if best_d2 <= 1:
+					return 0.0
+	if best_d2 >= 10:
+		return 1.0
+	return smoothstep(2.4, 6.2, sqrt(float(best_d2)) * PAVE_CELL_M)
 
 
 ## how much relief may stand at a place of the scene, y its height: none in a keep-out nor within 6 m of one (it is read off posts 4 m apart, so what a
 ## post allows reaches past it), all of it 14 m from one; none on what lies flat in a station and all of it a post further, none in a pool; none on a
-## town's own ground; none on a trail
+## town's paved streets, plazas or building footprints; none on a trail
 func _leave(kept: Array, x: float, z: float, y: float) -> float:
 	var d := INF
 	var flat := INF
 	var town := 0.0
+	var check_pave := false
 	for q: Variant in kept:
-		if q is Vector4:
+		if q is StringName:
+			check_pave = true
+		elif q is Vector4:
 			var b: Vector4 = q
 			flat = minf(flat, Vector2(maxf(maxf(b.x - x, x - b.z), 0.0), maxf(maxf(b.y - z, z - b.w), 0.0)).length())
 		elif q is Rect2:
@@ -766,6 +941,8 @@ func _leave(kept: Array, x: float, z: float, y: float) -> float:
 	var k := smoothstep(6.0, 14.0, d) if d < 14.0 else 1.0
 	k *= smoothstep(0.0, 4.0, flat) if flat < 4.0 else 1.0
 	k *= 1.0 - smoothstep(TOWN.x, TOWN.y, town) if town > TOWN.x else 1.0
+	if check_pave and k > 0.0:
+		k *= _pave_leave(x, z)
 	if region.get("land_ways") == null and region.has_method("trail_near"):
 		var t: float = (region.call("trail_near", x, z) as Vector2).x
 		if t < 6.0:

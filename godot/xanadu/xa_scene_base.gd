@@ -18,6 +18,7 @@ const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const KBeast := preload("res://krator/kbeast.gd")
 const TradeWindow := preload("res://krator/items/trade_window.gd")
+const BiomeSoils := preload("res://krator/biome_soils.gd")
 
 const GROUND_SHADER := preload("res://esper/es_ground.gdshader")
 const STILL_SHADER := preload("res://shaders/water_still.gdshader")
@@ -336,6 +337,15 @@ func build_heightfield_terrain(p_grid_n: int, p_cell_m: float, h_fn: Callable, l
 			if ld.get("nr") != null:
 				mat.set_shader_parameter(slot + "_nr", ld.get("nr"))
 			mat.set_shader_parameter(slot + "_tile", float(ld.get("tile_m", 2.0)))
+
+	if BiomeSoils.wanted():
+		var osp_v: Variant = cfg.get("origin_sphere", null)
+		if not (osp_v is Array):
+			var ld_v: Variant = get("laid")
+			if ld_v is Dictionary:
+				osp_v = ((ld_v as Dictionary).get("frame", {}) as Dictionary).get("origin_sphere", null)
+		var osp: Array = osp_v if (osp_v is Array and (osp_v as Array).size() >= 2) else [-238000.0, -64200.0]
+		BiomeSoils.switch_on(mat, Vector2(float(osp[0]), float(osp[1])))
 
 	var mi := MeshInstance3D.new()
 	mi.name = "TerrainMesh"
