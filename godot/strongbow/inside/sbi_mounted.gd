@@ -68,6 +68,10 @@ func build_mounted(p_world: Node, kept := {}) -> void:
 		sky = world.get("sky")
 		cam = world.get("cam")
 		walker = world.get("walker")
+		if sky != null and sky.get("day") != null:
+			sim_day = floorf(float(sky.get("day")))
+		if sky != null and sky.get("hour") != null:
+			sim_hour = float(sky.get("hour"))
 		if sky != null and sky.get("env") is Environment:
 			_world_sky_env = sky.get("env") as Environment
 			env_mine = _world_sky_env.duplicate() as Environment
@@ -79,12 +83,18 @@ func build_mounted(p_world: Node, kept := {}) -> void:
 			lent.set("of", _world_sky_env)
 			lent.set("mine", env_mine)
 			add_child(lent)
+	if kept.has("sim") and is_instance_valid(kept["sim"]):
+		sim = kept["sim"]
+	_build_sim()
+	if world != null:
+		hud = world.get("hud") if world.get("hud") != null else PROMPT.new()
+		if hud != null and hud.get_parent() == null:
+			add_child(hud)
 		touch = _hand if _hand != null else its_touch.new()
 		if touch != null and touch.get_parent() == null:
 			add_child(touch)
 			touch.call("setup", self)
-		if world.has_node("CanvasLayer") or world.get("hud") != null:
-			hud = world.get("hud")
+			picker.add("strongbow_inside", func(c: Dictionary) -> Array: return touch.call("offers", c))
 	_setup_hand_lamp()
 	stands = true
 	active = ""
@@ -106,6 +116,16 @@ func here_dir(world_d: Vector3) -> Vector3:
 	return (global_transform.basis.inverse() * world_d).normalized() if is_inside_tree() else world_d
 
 
+func eye_at() -> Vector3:
+	return here(cam.global_position) if cam != null else Vector3.ZERO
+
+
+func eye_feet() -> Vector3:
+	if walk_mode and walker != null:
+		return here(walker.global_position)
+	return eye_at() - Vector3(0.0, 1.62, 0.0)
+
+
 ## Determine which Strongbow room/zone a world point is inside ("" if outside Strongbow's interior!).
 func zone_at_world(world_p: Vector3) -> String:
 	var lp := here(world_p)
@@ -125,10 +145,17 @@ func zone_at_world(world_p: Vector3) -> String:
 func unmount_state() -> Dictionary:
 	if lent != null:
 		lent.call("give_back")
-	return {
+	var out := {
 		"flags": flags.duplicate(true),
 		"delve": delve.call("to_dict") if delve != null else {},
 	}
+	if sim != null and is_instance_valid(sim):
+		if sim.get_parent() != null:
+			sim.get_parent().remove_child(sim)
+		sim.set("folk_ref", null)
+		out["sim"] = sim
+		sim = null
+	return out
 
 
 func _process(dt: float) -> void:
@@ -137,6 +164,10 @@ func _process(dt: float) -> void:
 	if world != null:
 		cam = world.get("cam")
 		walker = world.get("walker")
+		walk_mode = bool(world.get("walk_mode"))
+		first_person = bool(world.get("first_person"))
+		yaw = float(world.get("yaw"))
+		pitch = float(world.get("pitch"))
 		if sky != null and sky.get("hour") != null:
 			sim_hour = float(sky.get("hour"))
 		if sky != null and sky.get("day") != null:
@@ -165,17 +196,38 @@ func _process(dt: float) -> void:
 			lent.call("give_back")
 
 	# Visibility distance gating (keep open-world perf >= 50 FPS when flying outside!)
-	var dist_local := here(cam.global_position).length()
+	var local_eye := eye_at()
+	var dist_local := local_eye.length()
 	for id: String in zones:
 		var zn: Node3D = zones[id]
 		if z_now == id:
 			zn.visible = true
 		elif id == "burned":
 			# Burned Run is completely underground — only draw when near T3 cellar or inside Burned Run!
-			zn.visible = (z_now == "burned") or (here(cam.global_position).distance_to((frames["t3"] as Transform3D).origin) < 75.0)
+			zn.visible = (z_now == "burned") or (local_eye.distance_to((frames["t3"] as Transform3D).origin) < 75.0)
 		else:
 			zn.visible = dist_local < 420.0
+	if sim != null and dist_local < 220.0:
+		sim.call("set_viewer", eye_feet() if walk_mode else Vector3.INF)
+		sim.call("tick_frame", dt, sim_day, sim_hour, local_eye)
+		if folk != null:
+			folk.visible = true
+			folk.call("draw", dt, local_eye, _shown_at)
+	elif folk != null and folk.visible:
+		folk.visible = false
+	if touch != null and hud != null:
+		if z_now != "" and dist_local < 180.0:
+			hud.set("suppressed", world != null and not (world.get("_batch_jobs") as Array).is_empty())
+			ctx_now = KInteract.ctx(eye_feet(), here_dir(-cam.global_transform.basis.z), {}, {"hud": hud, "host": self, "eye": local_eye})
+			touch.call("step", dt, ctx_now, walk_mode and haul_now.is_empty(), hud)
+		else:
+			hud.call("set_prompt", "", "", "")
 	_tick_hand_lamp()
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if stands and active != "" and touch != null and bool(touch.call("input", ev, walk_mode)):
+		get_viewport().set_input_as_handled()
 
 
 func _physics_process(dt: float) -> void:

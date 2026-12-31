@@ -520,7 +520,7 @@ for (let gx = QC_B.x1 + 52, k = 0; gx < ghatPos[0] - 42; gx += 62, k++) {
 }
 pushLakeLot('qiblai', 'qb_ghats', ghatPos[0], ghatPos[1], Math.PI / 2, ghatBase, { id: 'ghats', kind: 'ghats' });
 pushLakeLot('qiblai', 'qb_caravanserai', csPos[0], csPos[1], Math.PI / 2, csBase, { id: 'caravanserai', kind: 'caravanserai' });
-pushExtraLot('highlands-rustic', 'hl_rus_mercenary_bourse', boursePos[0], boursePos[1], -Math.PI / 2, bourseBase, { id: 'qb.venue.mercenary_bourse', kind: 'venue' });
+pushExtraLot('xanadu', 'xa_muster', boursePos[0], boursePos[1], -Math.PI / 2, bourseBase, { id: 'qb.venue.mercenary_bourse', kind: 'venue' });
 
 /* 7. Geomancers' Oilfield & Yuni's Mission (89zr-qc-oil-site.js), sited on the level west bench outside the West Gate
    (x in [-1190, -840], z in [-380, +380], natural h ~ +10..+32 m — level with the outer mandala, zero cliff!). */
@@ -568,9 +568,9 @@ addOil('yuni', 'park_gatehouse', 64, -195, N_PI / 2, 'mission_gate');
 addOil('yuni', 'civic_school', -34, -225, N_PI / 2, 'mission_school');
 addOil('yuni', 'civic_bell_tower', 18, -260, 0, 'mission_bell');
 addOil('yuni', 'civic_bathhouse', 26, -210, -N_PI / 2, 'mission_bath');
-/* Prismarchy's council generator & tithe house */
-const cgPos = [110, QC_B.z1 + 115];
-pushExtraLot('locus', 'ind_generator_house', cgPos[0], cgPos[1], -N_PI / 2, Hloc(cgPos[0], cgPos[1]), { id: 'oil:council_gen', kind: 'oil' });
+/* Prismarchy's council generator & tithe house (adjacent at West Gate power apron) */
+const cgPos = [-868, 34];
+pushExtraLot('locus', 'ind_generator_house', cgPos[0], cgPos[1], -N_PI / 2, Math.max(OUTER_BASE, Hloc(cgPos[0], cgPos[1])), { id: 'oil:council_gen', kind: 'oil' });
 const tithePos = [-865, -24];
 pushLakeLot('qiblai', 'qb_gate_temple', tithePos[0], tithePos[1], N_PI / 2, Hloc(tithePos[0], tithePos[1]), { id: 'oil:tithe', kind: 'oil' });
 

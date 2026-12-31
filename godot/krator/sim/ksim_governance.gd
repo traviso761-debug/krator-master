@@ -54,6 +54,22 @@ const ARCHETYPES := {
 		"intel_bonus": 1.45,
 		"decrees": ["reagent_charter", "artifact_catalogue", "guild_apprenticeship", "vault_containment", "expedition_grant"],
 	},
+	"EIGHTFOLD_PRISMARCHY": {
+		"label": "Eightfold Prismarchy of Qiblai (8 Order Seats + Empty 9th Sultan Seat)",
+		"tax_rate": 0.08,
+		"tariff_rate": 0.05,
+		"industry_cap": 0.72,
+		"intel_bonus": 1.50,
+		"decrees": ["lc06_avenue_electrification", "rainbow_temple_kora_waqf", "cataract_pilgrim_escort", "yuni_ayan_customs_schedule", "ninth_seat_fealty_embassy"],
+	},
+	"SULTANATE_DIWAN": {
+		"label": "Reigning Xanadu Sultanate Diwan & Royal Fifth",
+		"tax_rate": 0.20,
+		"tariff_rate": 0.05,
+		"industry_cap": 0.90,
+		"intel_bonus": 1.30,
+		"decrees": ["royal_fifth_assay", "chartered_avenue_dynamos", "march_musketeer_muster", "ninth_seat_esteem_grant", "godshearth_haul_audit"],
+	},
 }
 
 var settlement_id: String = ""

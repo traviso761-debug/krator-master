@@ -64,6 +64,15 @@ func _grid_y(ix: int, iz: int) -> float:
 
 
 func height_at(x: float, z: float) -> float:
+	# West-Bench LC-06 Oil Concession, Workers' Village & Yuni Mission graded pads
+	if x >= -1180.0 and x <= -890.0 and z >= -110.0 and z <= 115.0:
+		return _datum_m + 18.1
+	if x >= -1150.0 and x <= -940.0 and z >= 160.0 and z <= 315.0:
+		return _datum_m + 28.9
+	if x >= -1090.0 and x <= -935.0 and z >= -240.0 and z <= -140.0:
+		return _datum_m + 13.9
+	if x >= -890.0 and x <= -845.0 and z >= -45.0 and z <= 55.0:
+		return _datum_m + 24.0
 	if _nx <= 1 or _nz <= 1:
 		return _datum_m
 	var fx := (x - _x0) / _step
@@ -244,8 +253,26 @@ func _build_temple_mountain_plaza(parent: Node3D, p: Dictionary) -> int:
 	return 1
 
 
+static func is_concession_landmark_overlap(L: Dictionary) -> bool:
+	if OS.get_cmdline_user_args().has("--no-qiblai-concession"):
+		return false
+	var lid := str(L.get("id", ""))
+	if lid in ["oil:refinery", "oil:chapterhouse", "oil:generator", "oil:pipe_-36", "oil:pipe_-8",
+			"oil:tank_54_-44", "oil:tank_80_-44", "oil:tank_54_-18", "oil:tank_80_-18",
+			"oil:drum_-30", "oil:drum_18", "oil:drum_46", "oil:drum_-78",
+			"oil:mission_gate", "oil:mission_school", "oil:mission_bell", "oil:mission_bath"]:
+		return true
+	return false
+
+
 func _build_extra_pack_lots(parent: Node3D, lots: Array) -> Dictionary:
 	if lots.is_empty():
+		return {"standing_lots": 0, "massing_lots": 0}
+	var filtered: Array = []
+	for L_f: Variant in lots:
+		if not is_concession_landmark_overlap(L_f as Dictionary):
+			filtered.append(L_f)
+	if filtered.is_empty():
 		return {"standing_lots": 0, "massing_lots": 0}
 	var city_f := KratorMultikitCity.new("res://data/kits", "locus")
 	city_f.keep_arrays = false
@@ -259,14 +286,14 @@ func _build_extra_pack_lots(parent: Node3D, lots: Array) -> Dictionary:
 	city_f.shadow_min_h = 1.0
 	city_f.mesh_lods = true
 	var kits := {}
-	for L_v: Variant in lots:
+	for L_v: Variant in filtered:
 		var L: Dictionary = L_v
 		var k := str(L.get("kit", "locus"))
 		city_f.only_protos["%s:%s#%d" % [k, str(L["key"]), int(L.get("v", 0))]] = true
 		kits[k] = true
 	for k: String in kits.keys():
 		city_f.ensure_kit(k)
-	var root_f := city_f.build_plan({"lots": lots}, {})
+	var root_f := city_f.build_plan({"lots": filtered}, {})
 	root_f.name = "OilfieldAndMission"
 	parent.add_child(root_f)
 	var rep: Dictionary = root_f.get_meta("report", {})
@@ -276,7 +303,7 @@ func _build_extra_pack_lots(parent: Node3D, lots: Array) -> Dictionary:
 	var body := XaShapeBody.new()
 	body.name = "OilfieldColliders"
 	parent.add_child(body)
-	for L_v: Variant in lots:
+	for L_v: Variant in filtered:
 		var L2: Dictionary = L_v
 		var bs := BoxShape3D.new()
 		var h := maxf(2.0, float(L2.get("h", 6.0)))

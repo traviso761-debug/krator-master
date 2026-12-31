@@ -178,7 +178,18 @@ func _wlap(nm: String) -> void:
 
 
 func _settlement_polity_id() -> String:
-	return "erewhon"
+	return "xanadu_sultanate"
+
+
+func _setup_polity_governance() -> void:
+	super._setup_polity_governance()
+	if polities != null:
+		KSimWorldPolities.register_xanadu_organizations(polities)
+		var pid := _settlement_polity_id()
+		governance = polities.governances.get(pid) as KSimGovernance
+		if polity_hud != null:
+			polity_hud.governance = governance
+			polity_hud.focus_organization(pid)
 
 
 func _site_px() -> Vector2:
@@ -684,8 +695,10 @@ func _setup_world() -> void:
 			extra_cuts.append_array(viridian_mount.get("cut_records") as Array)
 		else:
 			viridian_mount = null
+	var use_citadel := drawn and (CdPlace.on() or not OS.get_cmdline_user_args().has("--no-citadel"))
 	if drawn and not OS.get_cmdline_user_args().has("--no-erehwon"):
 		erehwon_mount = XaErehwonCityMount.new()
+		erehwon_mount.set("use_citadel_trim", use_citadel)
 		if not _batch_jobs.is_empty():
 			erehwon_mount.set("auto", false)
 		if bool(erehwon_mount.call("setup", region, anchor, towns_table)):
@@ -706,8 +719,8 @@ func _setup_world() -> void:
 		else:
 			longsong_mount = null
 	# THE CITADEL OF EREHWON (2026-12-26, citadel/cd_mount.gd): the Sultan's palace of its own scene (citadel.tscn) in the place of the
-	# one the town was laid out with. --citadel on (off by default); its cut comes after the town's
-	if drawn and CdPlace.on() and erehwon_mount != null:
+	# one the town was laid out with. Mounted by default on the open world (`--no-citadel` disables); its cut comes after the town's
+	if use_citadel and erehwon_mount != null:
 		citadel_mount = (load("res://citadel/cd_mount.gd") as GDScript).new()
 		if not _batch_jobs.is_empty():
 			citadel_mount.set("auto", false)
@@ -1355,6 +1368,22 @@ func site_pois() -> Array:
 		out.append_array(twins_tubes_mount.call("views") as Array)
 	if lower_villages_mount != null:
 		out.append_array(lower_villages_mount.call("view_entries") as Array)
+	if qiblai_mount != null and not OS.get_cmdline_user_args().has("--no-qiblai-concession"):
+		var qc_sc3: Vector3 = (qiblai_mount.get("xf") as Transform3D) * Vector3(-1010.0, 0.0, -55.0)
+		out.append(_view_rec("Qiblai · Oilfield & Yuni Mission", Vector2(qc_sc3.x, qc_sc3.z), 165.0, 72.0, 12.0))
+	if erehwon_mount != null and not OS.get_cmdline_user_args().has("--no-two-horns-hq"):
+		var th_sc3: Vector3 = (erehwon_mount.get("xf") as Transform3D) * Vector3(-698.0, 0.0, -2.0)
+		out.append(_view_rec("Erehwon · Two Horns & Rare Devisers Fondacos", Vector2(th_sc3.x, th_sc3.z), 115.0, 52.0, 12.0))
+	var th_m := _theodiga_town_mount()
+	if th_m != null and th_m.get("holder") != null and not OS.get_cmdline_user_args().has("--no-rare-devisers-hq"):
+		var hd_t: Node3D = th_m.get("holder")
+		var rd_sc3: Vector3 = hd_t.transform * Vector3(176.0, 0.0, 340.0)
+		var rd_eye3: Vector3 = hd_t.transform * Vector3(84.0, 0.0, 286.0)
+		out.append({
+			"label": "Theodiga · Rare Devisers HQ & Bore to Stair",
+			"scene_eye": Vector3(rd_eye3.x, 34.0, rd_eye3.z),
+			"scene_at": Vector3(rd_sc3.x, 8.0, rd_sc3.z),
+		})
 	return out
 
 
@@ -1801,11 +1830,42 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if map_pins != null and bool(map_pins.call("handle_input", ev)):
 		get_viewport().set_input_as_handled()
 		return
-	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo and (ev as InputEventKey).keycode == KEY_B:
-		if open_nearest_town_trade():
-			get_viewport().set_input_as_handled()
-			return
+	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo:
+		var kc := (ev as InputEventKey).keycode
+		if kc == KEY_B:
+			if open_nearest_town_trade():
+				get_viewport().set_input_as_handled()
+				return
+		elif kc == KEY_E and walk_mode and cam != null:
+			if try_interact_nearest_lift(cam.global_position, -cam.global_transform.basis.z):
+				get_viewport().set_input_as_handled()
+				return
 	super._unhandled_input(ev)
+
+
+func try_interact_nearest_lift(eye_world: Vector3, fwd_world: Vector3) -> bool:
+	var best_lift: Node = null
+	var best_d := 5.0
+	for n: Node in get_tree().get_nodes_in_group("krator_cliff_lifts"):
+		if n == null or not is_instance_valid(n) or not n.has_method("offer_interact"):
+			continue
+		var off: Dictionary = n.call("offer_interact", eye_world, fwd_world)
+		if not off.is_empty() and float(off.get("dist", 99.0)) < best_d:
+			best_d = float(off.get("dist", 99.0))
+			best_lift = n
+	if best_lift == null:
+		return false
+	var res: Dictionary = best_lift.call("try_interact", eye_world, fwd_world)
+	if not bool(res.get("ok", false)):
+		return false
+	var msg := "%s — %s" % [str(res.get("title", "Lift")), str(res.get("body", ""))]
+	if party_mode != null and bool(party_mode.call("active")) and party_mode.has_method("say"):
+		party_mode.call("say", msg)
+	elif has_method("show_toast"):
+		call("show_toast", msg)
+	else:
+		print(msg)
+	return true
 
 
 var _open_trade_sim: Node = null
@@ -1828,6 +1888,20 @@ func _nearest_mounted_sim() -> Node:
 		if d < bd:
 			bd = d
 			best = s
+	if citadel_mount != null and citadel_mount.get("node") is Node:
+		var cd_n := citadel_mount.get("node") as Node
+		if is_instance_valid(cd_n) and bool(cd_n.get("stands")) and cd_n.get("sim") is Node:
+			var cd_off := float(cd_n.call("off", cd_n.call("eye_at")))
+			if cd_off <= 24.0:
+				var cd_s := cd_n.get("sim") as Node
+				if is_instance_valid(cd_s) and cd_s.has_method("shop_record"):
+					return cd_s
+	if strongbow != null and "inside" in strongbow and strongbow.get("inside") != null:
+		var sbi := strongbow.get("inside") as Node
+		if sbi != null and is_instance_valid(sbi) and str(sbi.get("active")) != "" and sbi.get("sim") is Node:
+			var sbi_s := sbi.get("sim") as Node
+			if is_instance_valid(sbi_s) and sbi_s.has_method("shop_record"):
+				return sbi_s
 	if strongbow != null and "sim" in strongbow:
 		var sb_s := strongbow.get("sim") as Node
 		if sb_s != null and is_instance_valid(sb_s) and sb_s.has_method("shop_record"):
@@ -3305,6 +3379,13 @@ func _under_ground_ok(p: Vector3) -> bool:
 	if longsong_mount != null and bool(longsong_mount.call("contains_point", p)):
 		return true
 	if thalaba_mount != null and bool(thalaba_mount.call("contains_underground", p)):
+		return true
+	if qiblai_mount != null and bool(qiblai_mount.call("contains_underground", p)):
+		return true
+	if erehwon_mount != null and bool(erehwon_mount.call("contains_underground", p)):
+		return true
+	var th_ug := _theodiga_town_mount()
+	if th_ug != null and bool(th_ug.call("contains_underground", p)):
 		return true
 	if walk_mode and walker != null and walker.is_on_floor() and p.y > height_at(p.x, p.z) - 8.5:
 		return true

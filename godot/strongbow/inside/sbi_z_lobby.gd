@@ -71,8 +71,8 @@ static func build(z: Node3D) -> void:
 	z.set_meta("start", [Vector3(0.0, 0.15, 36.2), 0.0])
 
 	# ================================================================== 1. ROTUNDA FLOOR, ROOF & CENTRAL ANCIENT CORE
-	# Widened watertight floor slab (RC - 0.5 .. R + 0.8) & ceiling slab so ZERO outer-wall light leaks!
-	k.arc("sb.f.trav", Vector2.ZERO, RC - 0.5, R + 0.8, 0.0, TAU, 0.0, 0.55, 32, {"under": "sb.anc.conc"})
+	# Widened watertight floor slab (0 .. R + 0.8 including hollow core interior for Lift L1!) & ceiling slab so ZERO outer-wall light leaks!
+	k.arc("sb.f.trav", Vector2.ZERO, 0.0, R + 0.8, 0.0, TAU, 0.0, 0.55, 32, {"under": "sb.anc.conc"})
 	k.arc("sb.anc.conc", Vector2.ZERO, RC - 0.5, R + 0.8, 0.0, TAU, H, 0.55, 32, {"under": "sb.anc", "solid": false})
 	for si in 8:
 		var a := float(si) * TAU / 8.0 + 0.39
@@ -80,22 +80,40 @@ static func build(z: Node3D) -> void:
 		k.bx("sb.anc.dead", -11.0, -0.06, -0.25, 11.0, 0.02, 0.25, 0.0)
 		k.pop()
 
-	# Central 19.4 m Pale Ancient Core Cylinder (`r = 9.7 m`) + Maroon Handprint Frieze (`y = 0.85..2.05 m`) + Stone Plinth & Bronze Stringcourses!
-	var core_poly := SbiPlan.ngon(32, RC)
-	k.prism("sb.sand", SbiPlan.ngon(32, RC + 0.18), -0.25, 0.45, {"top": true, "smooth": true})
-	k.prism("sb.anc", core_poly, 0.45, 0.85, {"top": false, "smooth": true})
-	k.prism("sb.handprints", core_poly, 0.85, 2.05, {"top": false, "smooth": true})
-	k.prism("sb.anc", core_poly, 2.05, H + 0.4, {"top": false, "smooth": true})
+	# Central 19.4 m Pale Ancient Core Cylinder (`r = 9.7 m`) with open +Z Lift L1 Portal (`80..100 deg`, 3.4 m wide, 3.8 m tall!) + Maroon Handprint Frieze!
+	var core_segs := 24
+	for ci in core_segs:
+		var ca0 := float(ci) * 360.0 / float(core_segs)
+		var ca1 := float(ci + 1) * 360.0 / float(core_segs)
+		var cam_d := (ca0 + ca1) * 0.5
+		var cp0 := SbiPlan.polar(RC, ca0)
+		var cp1 := SbiPlan.polar(RC, ca1)
+		var c_len := cp0.distance_to(cp1)
+		var is_lift_door := absf(cam_d - 90.0) < 9.0
+		var cops := [{"s": c_len * 0.5, "w": minf(2.2, c_len * 0.88), "h": 3.6, "y": 0.0, "head": "flat"}] if is_lift_door else []
+		k.wall("sb.anc", cp0, cp1, 0.42, -0.25, H + 0.4, cops, {"at": Vector2.ZERO, "back": true, "backkey": "sb.anc.conc", "revkey": "sb.brz"})
+		if not is_lift_door:
+			var hp0 := SbiPlan.polar(RC + 0.03, ca0)
+			var hp1 := SbiPlan.polar(RC + 0.03, ca1)
+			k.wall("sb.handprints", hp0, hp1, 0.04, 0.85, 2.05, [], {"at": Vector2.ZERO, "solid": false})
 	for sy: float in [2.05, 6.23, 14.5, 22.0]:
-		k.prism("sb.brz", SbiPlan.ngon(32, RC + 0.10), sy - 0.10, sy + 0.10, {"top": true, "smooth": true})
-	k.sol_cyl(Vector3.ZERO, RC + 0.18, 6.0)
+		var a_start := deg_to_rad(101.0) if sy < 4.0 else 0.0
+		var a_end := deg_to_rad(439.0) if sy < 4.0 else TAU
+		k.arc("sb.brz", Vector2.ZERO, RC - 0.08, RC + 0.14, a_start, a_end, sy + 0.10, 0.20, 24, {"solid": false})
 
-	# Interactive [E] Lay Your Hand on the Core!
-	z.call("use", Vector3(0.0, 1.45, RC + 0.35), "Lay your hand on the white core", func(_c: Dictionary) -> bool:
+	# Interactive [E] Lay Your Hand on the Core (right beside the Core Lift L1 Portal)!
+	z.call("use", Vector3(3.1, 1.45, RC + 0.25), "Lay your hand on the white core", func(_c: Dictionary) -> bool:
 		var h: Node = z.get("host")
 		h.call("set_flag", "lobby.handprint", true)
 		h.call("toast", "A Mark on the Core", "Cool pale metal under centuries of warm ochre and maroon palms. Every trader who rides the lifts leaves one.", 5.5)
-		return true, {"sub": "the bazaar's arrival custom", "reach": 3.2})
+		return true, {"sub": "the bazaar's arrival custom", "reach": 3.4})
+
+	# Interactive [E] Trade at Bazaar Provisions Stall (`lob.shop`)!
+	z.call("use", Vector3(8.5, 1.15, 28.5), "Trade with Strongbow Bazaar Provisions", func(_c: Dictionary) -> bool:
+		var h: Node = z.get("host")
+		if h != null and h.has_method("open_strongbow_trade"):
+			return bool(h.call("open_strongbow_trade"))
+		return false, {"sub": "buy & sell beans, grain, and Oidong tea", "reach": 3.6})
 
 	# ================================================================== 2. OUTER ROTUNDA SHELL & TRANSLUCENT STAINED WEST GLASS FRONT
 	# Angles: 90 deg = +z (West front toward plain!), 180 deg = -x (North -> passage to Terminus Hall!)

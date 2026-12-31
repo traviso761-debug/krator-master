@@ -5,9 +5,21 @@ extends RefCounted
 ## in one shared closed-conservation world so every settlement scene runs on the exact
 ## same interchangeable governance & faction layer.
 
-var factions: Dictionary = {}    # id -> KSimFaction
+var factions: Dictionary = {}    # id -> KSimOrganization (extends KSimFaction)
 var governances: Dictionary = {} # settlement_id -> KSimGovernance
 var initial_world_talents: float = 0.0
+var xanadu_orgs_registered: bool = false
+var _last_xanadu_org_day: int = -999999
+
+
+static func build_xanadu_world() -> KSimWorldPolities:
+	var w := build_canonical_world()
+	return register_xanadu_organizations(w)
+
+
+static func register_xanadu_organizations(w: KSimWorldPolities) -> KSimWorldPolities:
+	KSimXanaduOrganizations.register_all(w)
+	return w
 
 
 static func build_canonical_world() -> KSimWorldPolities:
@@ -142,10 +154,56 @@ static func build_canonical_world() -> KSimWorldPolities:
 	return w
 
 
-func _add(p_id: String, p_name: String, p_kind: String, p_culture: String, p_talents: float) -> KSimFaction:
-	var f := KSimFaction.new(p_id, p_name, p_kind, p_culture, p_talents)
+func _add(p_id: String, p_name: String, p_kind: String, p_culture: String, p_talents: float) -> KSimOrganization:
+	var f := KSimOrganization.new(p_id, p_name, p_kind, p_culture, p_talents, p_kind)
 	factions[p_id] = f
 	return f
+
+
+func _add_org(p_id: String, p_name: String, p_kind: String, p_culture: String, p_talents: float, p_scope: String) -> KSimOrganization:
+	if factions.has(p_id):
+		var raw_f: Variant = factions[p_id]
+		if raw_f is KSimOrganization:
+			var existing := raw_f as KSimOrganization
+			existing.display_name = p_name
+			existing.kind = p_kind
+			existing.culture = p_culture
+			existing.org_scope = p_scope
+			return existing
+		elif raw_f is KSimFaction:
+			var old_f := raw_f as KSimFaction
+			var upg := KSimOrganization.new(p_id, p_name, p_kind, p_culture, old_f.treasury_talents, p_scope)
+			upg.suzerain_id = old_f.suzerain_id
+			upg.seat_share = old_f.seat_share
+			upg.relations = old_f.relations.duplicate(true)
+			upg.treaties = old_f.treaties.duplicate(true)
+			factions[p_id] = upg
+			if governances.has(p_id):
+				(governances[p_id] as KSimGovernance).faction = upg
+			return upg
+	var org := KSimOrganization.new(p_id, p_name, p_kind, p_culture, p_talents, p_scope)
+	factions[p_id] = org
+	return org
+
+
+func get_org(org_id: String) -> KSimOrganization:
+	if factions.has(org_id):
+		return factions[org_id] as KSimOrganization
+	# Backward-compat fallback if a caller queries `prismatic_seven_orders` after 8-order unbundling:
+	if org_id == "prismatic_seven_orders" and factions.has("order_beacon"):
+		return factions["order_beacon"] as KSimOrganization
+	return null
+
+
+func organizations_in_settlement(settlement_id: String) -> Array:
+	var out: Array = []
+	for fid: String in factions.keys():
+		var org := factions[fid] as KSimOrganization
+		if org == null:
+			continue
+		if org.id == settlement_id or org.host_settlements.has(settlement_id):
+			out.append(org)
+	return out
 
 
 func attach_governance(settlement_id: String, archetype_id: String) -> KSimGovernance:
@@ -164,9 +222,14 @@ func step_world_day(day: int) -> Dictionary:
 		var res := g.step_day(day, factions)
 		if bool(res.get("stepped", false)):
 			stepped += 1
+	var org_rep := {}
+	if xanadu_orgs_registered and day != _last_xanadu_org_day:
+		_last_xanadu_org_day = day
+		org_rep = KSimXanaduOrganizations.step_xanadu_organizations_day(day, self)
 	return {
 		"day": day,
 		"settlements_stepped": stepped,
+		"organizations_report": org_rep,
 		"world_talents": total_world_talents(),
 		"conservation_residual": conservation_residual(),
 	}

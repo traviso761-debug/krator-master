@@ -14,6 +14,8 @@ extends "res://sanctum.gd"
 const SbiPlan := preload("res://strongbow/inside/sbi_plan.gd")
 const SbiMats := preload("res://strongbow/inside/sbi_mats.gd")
 const SbiDelve := preload("res://strongbow/inside/sbi_delve.gd")
+const SbiFolk := preload("res://strongbow/inside/sbi_folk.gd")
+const CliffLiftScript := preload("res://krator/cliff_lift.gd")
 const Bounce := preload("res://black_ninth/bn_bounce.gd")
 const Things := preload("res://sanctum/sn_things.gd")
 const DIR := "res://strongbow/inside/"
@@ -33,6 +35,7 @@ var _cut_amb := 0.0                    # optional architectural cut ambient fill
 var _cut_dir := 0.0                    # optional architectural cut key-light fill (only active for "cut" jobs)
 var _cut_show: Array = []              # optional explicit zone list shown during architectural cut shots
 var _cut_light: DirectionalLight3D = null
+var standalone_lifts: Array = []
 
 
 func _init() -> void:
@@ -70,6 +73,9 @@ func _ready() -> void:
 				set_flag(fl, true)
 	if "--with-shell" in OS.get_cmdline_user_args():
 		_load_optional_shell()
+	if not ("world" in self):
+		_build_standalone_lifts()
+		picker.add("lifts", _lift_offers)
 
 
 ## Opt-in quest flag controlling whether the player is treated as a messenger from Gihon (default false).
@@ -145,15 +151,191 @@ func _build_sim() -> void:
 	if not ResourceLoader.exists(DIR + "sbi_sim_layer.gd"):
 		return
 	var t := Time.get_ticks_msec()
-	if enable_crowd and KratorSimCrowd.has_character_pieces():
+	if sim == null:
+		sim = (load(DIR + "sbi_sim_layer.gd") as GDScript).new()
+		sim.name = "Sim"
+		sim.call("setup_simulation", (load(DIR + "sbi_sim_plan.gd") as GDScript).call("make"), sim_day, sim_hour, null)
+	if sim.get_parent() == null:
+		add_child(sim)
+	if enable_crowd and SbiFolk.pieces_present():
 		crowd = KratorSimCrowd.new()
-	sim = (load(DIR + "sbi_sim_layer.gd") as GDScript).new()
-	sim.name = "Sim"
-	sim.call("setup_simulation", (load(DIR + "sbi_sim_plan.gd") as GDScript).call("make"), sim_day, sim_hour, crowd)
-	if crowd != null:
+		crowd.name = "StrongbowInteriorCrowd"
+		crowd.light_layers = 0xFFFFF
+		crowd.set("spawn_specs", SbiFolk.spawn_specs_for(sim.get("citizens") as Array))
+		crowd.set("external_sim_driven", true)
+		crowd.set("spawn_batch_per_frame", 12)
+		crowd.set("cull_dist", 125.0)
 		town_root.add_child(crowd)
-	add_child(sim)
-	print("STRONGBOW %d residents in %d ms" % [(sim.get("citizens") as Array).size(), Time.get_ticks_msec() - t])
+		if not _batch_jobs.is_empty() or _shot_path != "":
+			crowd.flush_spawns()
+	folk = SbiFolk.new()
+	folk.name = "StrongbowInteriorFolk"
+	add_child(folk)
+	folk.call("setup", sim, self, crowd, 0xFFFFF)
+	sim.set("folk_ref", folk)
+	var eye_l := call("eye_at") as Vector3 if has_method("eye_at") else (cam.global_position if cam != null else Vector3.ZERO)
+	folk.call("draw", 0.2, eye_l, _shown_at)
+	print("STRONGBOW %d embodied residents in %d ms%s" % [(sim.get("citizens") as Array).size(), Time.get_ticks_msec() - t, " (MPFB2 + fallback)" if crowd != null else " (articulated Scrap-Xanadu figures)"])
+
+
+func _speak(who: Dictionary) -> void:
+	var c: Dictionary = who.get("c", {})
+	var desc: Array = sim.call("describe", c) if sim != null else [str(who.get("says", "Resident")), ""]
+	if touch != null and touch.get("rd") != null:
+		(touch.get("rd") as Node).call("observe", str(desc[0]), str(desc[1]))
+	else:
+		toast(str(desc[0]), str(desc[1]), 5.5)
+
+
+func open_strongbow_trade() -> bool:
+	if "world" in self and get("world") != null and (get("world") as Node).has_method("open_nearest_town_trade"):
+		return bool((get("world") as Node).call("open_nearest_town_trade", sim))
+	if sim == null or not sim.has_method("shop_record"):
+		return false
+	var shop: Dictionary = sim.call("shop_record")
+	if shop.is_empty():
+		return false
+	if _trade_win == null:
+		_trade_layer = CanvasLayer.new()
+		_trade_layer.layer = 20
+		add_child(_trade_layer)
+		_trade_win = TradeWindow.new()
+		_trade_layer.add_child(_trade_win)
+		_trade_win.connect("traded", func(kind: String, good: String, qty: float, _amt: int) -> void:
+			if sim != null and sim.has_method("book_player_trade"):
+				sim.call("book_player_trade", kind, good, qty))
+	_trade_win.call("bind", sim.get("kmoney"), shop, sim.call("get_player_inv"), "player")
+	_trade_win.visible = true
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_trade_win.position = Vector2(maxf(12.0, (vp.x - 660.0) * 0.5), maxf(12.0, (vp.y - 460.0) * 0.5))
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	return true
+
+
+## Build working Core Lift L1 (Lobby -> T1 Transfer Deck) & Lift L2 (T1 -> T3 Wedge 0 Apron) in standalone strongbow_inside.tscn!
+func _build_standalone_lifts() -> void:
+	if not zones.has("lobby") or not zones.has("t3") or town_root == null:
+		return
+	var mats_pbr := XaPbrMaterials.get_palette()
+	var lob_o := (frames["lobby"] as Transform3D).origin
+	var t3_o := (frames["t3"] as Transform3D).origin
+	var y_t1 := 75.84
+	var y_t2 := 118.74
+	var y_t3 := t3_o.y
+
+	# L1 inside the hollow Lobby Core (`lob_o`), open gate facing +Z straight out the Core Portal!
+	var l1 := CliffLiftScript.new()
+	l1.name = "Lift_L1"
+	l1.position = Vector3(lob_o.x, lob_o.y, lob_o.z)
+	town_root.add_child(l1)
+	l1.setup({
+		"id": "L1",
+		"stops": [
+			{"y": 0.0, "label": "Grand Lobby Core"},
+			{"y": 28.9, "label": "Drum 6.1"},
+			{"y": 51.7, "label": "Drum 6.0"},
+			{"y": y_t1 - lob_o.y, "label": "Terrace One (T1 Transfer)"},
+		],
+		"deck_size": Vector3(3.8, 0.36, 3.8),
+		"speed_mps": 16.0,
+		"dwell_s": 4.0,
+		"gate_side": 1,
+		"shaft": true,
+		"cage_h": 3.4,
+	}, mats_pbr)
+	standalone_lifts.append(l1)
+
+	# L2 positioned just south of T3 Wedge 0 South Lift Apron (`r = 55.4 m` at `0.66 deg`), open gate facing -X onto T3!
+	var w0_rad := deg_to_rad(SbiPlan.T3_WEDGE_0)
+	var l2_xz := Vector2(t3_o.x, t3_o.z) + Vector2(cos(w0_rad), sin(w0_rad)) * 55.4
+	var l2 := CliffLiftScript.new()
+	l2.name = "Lift_L2"
+	l2.position = Vector3(l2_xz.x, y_t1, l2_xz.y)
+	l2.rotation.y = -PI * 0.5 - w0_rad
+	town_root.add_child(l2)
+	l2.setup({
+		"id": "L2",
+		"stops": [
+			{"y": 0.0, "label": "Terrace One (T1 Transfer)"},
+			{"y": y_t2 - y_t1, "label": "Terrace Two (T2)"},
+			{"y": y_t3 - y_t1, "label": "Terrace Three (Rare Devisers)"},
+		],
+		"deck_size": Vector3(3.4, 0.36, 3.4),
+		"speed_mps": 16.0,
+		"dwell_s": 4.0,
+		"gate_side": 1,
+		"shaft": true,
+		"cage_h": 3.4,
+	}, mats_pbr)
+	standalone_lifts.append(l2)
+
+	# Walkable T1 Transfer Sky-Bridge connecting L1's T1 apron `(lob_o.x, y_t1, lob_o.z + 5.0)` straight to L2's T1 apron!
+	var xfer := Node3D.new()
+	xfer.name = "T1_TransferWalkway"
+	town_root.add_child(xfer)
+	var xbody := StaticBody3D.new()
+	xbody.name = "T1_TransferCollider"
+	xfer.add_child(xbody)
+	var p_a := Vector3(lob_o.x, y_t1, lob_o.z + 4.8)
+	var p_b := l2.transform * Vector3(0.0, 0.0, 4.6)
+	var bridge_vec := p_b - p_a
+	var bridge_len := Vector2(bridge_vec.x, bridge_vec.z).length() + 3.2
+	var bridge_mid := (p_a + p_b) * 0.5 - Vector3(0.0, 0.18, 0.0)
+	var bridge_yaw := atan2(bridge_vec.x, bridge_vec.z)
+	var bm := BoxMesh.new()
+	bm.size = Vector3(4.2, 0.36, bridge_len)
+	var bmi := MeshInstance3D.new()
+	bmi.mesh = bm
+	bmi.material_override = mats_pbr.get("flagstone") as Material
+	bmi.position = bridge_mid
+	bmi.rotation.y = bridge_yaw
+	xfer.add_child(bmi)
+	var bcs := CollisionShape3D.new()
+	var bsh := BoxShape3D.new()
+	bsh.size = bm.size
+	bcs.shape = bsh
+	bcs.position = bridge_mid
+	bcs.rotation.y = bridge_yaw
+	xbody.add_child(bcs)
+	for sx: float in [-2.0, 2.0]:
+		var rm := BoxMesh.new()
+		rm.size = Vector3(0.14, 1.08, bridge_len - 3.6)
+		var rmi := MeshInstance3D.new()
+		rmi.mesh = rm
+		rmi.material_override = mats_pbr.get("bronze_trim") as Material
+		var off_x := Vector3(cos(bridge_yaw) * sx, 0.72, -sin(bridge_yaw) * sx)
+		rmi.position = bridge_mid + off_x
+		rmi.rotation.y = bridge_yaw
+		xfer.add_child(rmi)
+		var rcs := CollisionShape3D.new()
+		var rsh := BoxShape3D.new()
+		rsh.size = rm.size
+		rcs.shape = rsh
+		rcs.position = rmi.position
+		rcs.rotation.y = bridge_yaw
+		xbody.add_child(rcs)
+
+
+func _lift_offers(_c: Dictionary) -> Array:
+	var out: Array = []
+	if cam == null:
+		return out
+	var eye_w := cam.global_position
+	var fwd_w := -cam.global_transform.basis.z
+	for l_v: Variant in standalone_lifts:
+		var l := l_v as Node3D
+		if l == null or not is_instance_valid(l):
+			continue
+		var off: Dictionary = l.call("offer_interact", eye_w, fwd_w)
+		if not off.is_empty():
+			var l_ref := l
+			out.append(KInteract.cand("use", float(off.get("dist", 1.5)) * 0.4, str(off["prompt"]), str(off["sub"]), func(_ctx: Variant = null) -> bool:
+				var res: Dictionary = l_ref.call("try_interact", cam.global_position, -cam.global_transform.basis.z)
+				if bool(res.get("ok", false)):
+					toast(str(res.get("title", "Cliff Lift")), str(res.get("body", "")), 4.0)
+					return true
+				return false, {"hl": "lift/" + str(l.name)}))
+	return out
 
 
 ## Xanadu celebrates vermilion & maroon: never strip red from Strongbow's props!
@@ -200,6 +382,11 @@ func _enter(id: String, now := false) -> void:
 
 func _show_neighbours(_y: float) -> void:
 	if active == "" or not zones.has(active):
+		for l_v: Variant in standalone_lifts:
+			if l_v is Node3D and is_instance_valid(l_v) and bool((l_v as Node3D).call("is_world_point_in_car", cam.global_position - Vector3(0, 1.0, 0), 1.5)):
+				for zn_id: String in ["lobby", "t3"]:
+					if zones.has(zn_id):
+						(zones[zn_id] as Node3D).visible = true
 		return
 	if not _cut.is_empty() and not _cut_show.is_empty():
 		for o: String in zones:

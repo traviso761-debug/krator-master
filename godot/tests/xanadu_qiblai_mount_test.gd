@@ -202,6 +202,9 @@ func _phase_mount() -> void:
 	ok("8 married GrandChapels built with lights", int(st.get("grand_chapels_built", 0)) == 8 and int(st.get("grand_chapel_lights", 0)) > 0,
 		"built=%d pieces=%d lights=%d" % [int(st.get("grand_chapels_built", 0)), int(st.get("grand_chapel_pieces", 0)), int(st.get("grand_chapel_lights", 0))])
 	ok("5 hero stations attached", int(st.get("hero_stations", 0)) == 5, "n=%d" % int(st.get("hero_stations", 0)))
+	ok("8-zone Qiblai Concession (Geomancers + independent Yuni Mission) mounted on West Bench",
+		int(st.get("concession_zones", 0)) == 8 and nd.get_node_or_null("QiblaiConcession") != null,
+		"concession_zones=%d" % int(st.get("concession_zones", 0)))
 	var n_tri := _count_trimesh(nd)
 	ok("0 ConcavePolygonShape3D trimesh colliders", n_tri == 0, "trimesh=%d" % n_tri)
 	var n_untex := _count_untex(nd)

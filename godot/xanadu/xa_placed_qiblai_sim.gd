@@ -7,7 +7,11 @@ extends "res://xanadu/xa_placed_city_sim.gd"
 ## `bactrian-camel` `KBeast` pilgrimage/trade caravans at all four cardinal Mandala gates.
 
 const QbWorks := preload("res://qiblai/qb_works.gd")
+const QbRituals := preload("res://qiblai/qb_rituals.gd")
 const KPersonRef := preload("res://krator/sim/town/kperson.gd")
+
+var ritual_attendance: Dictionary = {}
+var last_ritual_schedule: Dictionary = {}
 
 const NO_PLACE := [
 	"qb_wall", "qb_wall_corner", "qb_terrace_stair", "qb_kora_arcade", "qb_chorten",
@@ -159,12 +163,13 @@ func get_tiers() -> Array:
 	return [
 		"monk_crimson", "monk_beacon", "monk_viridian", "monk_iridescent",
 		"monk_azure", "monk_violet_storm", "monk_white_lily", "priest",
+		"qib_prismarch_councillor", "qib_kora_pilgrim", "house_two_horns",
 		"town", "guild", "rich", "askari", "serai_keeper", "twohorns_factor",
 		"guild_goldsmith", "craft_wheelwright_qiblai", "hired_musketeer",
 	]
 
 func get_pool_cultures() -> Array:
-	return ["xanadu", "xanadu", "xanadu", "yuni"]
+	return ["xanadu", "xanadu", "xanadu", "historians", "yuni"]
 
 func get_pack_fauna() -> String:
 	return "bactrian-camel"
@@ -228,6 +233,15 @@ func _build_extra_nav() -> void:
 
 
 func _register_extra_places() -> void:
+	var rk := Vector2(0.0, 48.0)
+	var rk_spots: Array = []
+	for kr in range(32):
+		var a := float(kr) * TAU / 32.0
+		var r := 38.0 + float(kr % 4) * 3.5
+		rk_spots.append(Vector2(sin(a) * r, cos(a) * r))
+	_open_place("qb.plaza.rainbow_kora", "temple", rk, rk_spots, ["SOCIALIZE", "RELAX", "WORK"], 8,
+		"Rainbow Temple Kora Square & Broken Wheel Sanctuary", true)
+
 	var sp := Vector2(0.0, 328.0)
 	var sp_spots: Array = []
 	for k in range(12):
@@ -324,37 +338,100 @@ func _role_of(L: Dictionary) -> Dictionary:
 func _people_culture_for_place(p: Dictionary, _i: int) -> String:
 	var id := str(p.get("id", ""))
 	var nm := str(p.get("name", ""))
+	var k := str(p.get("key", ""))
 	var lot: Dictionary = p.get("lot", {})
 	if id.begins_with("oil:") or id == "qb.plaza.oil_yard" or nm.begins_with("oil:") or str(lot.get("kit", "")) in ["locus", "yuni"]:
 		return "yuni"
+	if k in ["qb_monastery", "qb_monastery_half", "xa_temple_grand"]:
+		var cen: Vector2 = p.get("centre", Vector2.ZERO)
+		if QbRituals.order_for_xz(cen.x, cen.y, id) == "order_history_monks":
+			return "historians"
 	return "xanadu"
 
 
 func _tier_for_place(p: Dictionary, i: int) -> String:
 	var id := str(p.get("id", ""))
 	var k := str(p.get("key", ""))
-	if _people_culture_for_place(p, i) == "yuni":
-		var yuni_tiers := ["trade", "peasant", "geomancer", "trooper", "yuni_hero_qiblai_legate"]
+	var cult := _people_culture_for_place(p, i)
+	if cult == "yuni":
+		var yuni_tiers := ["yun_ayan_guild_syndic", "trade", "peasant", "geomancer", "trooper", "yuni_hero_qiblai_legate"]
 		return yuni_tiers[i % yuni_tiers.size()]
-	if id == "qb.venue.mercenary_bourse":
-		return "hired_musketeer"
+	if cult == "historians":
+		var h_tiers := ["monk", "printer_artisan", "abbot_chronicler", "astronomer_monk"]
+		return h_tiers[i % h_tiers.size()]
+	if id == "qb.venue.mercenary_bourse" or k == "hl_rus_mercenary_bourse":
+		return "hired_musketeer" if i % 2 == 0 else "house_two_horns"
 	if k in ["qb_monastery", "qb_monastery_half", "qb_temple", "xa_temple_grand"]:
-		var monks := [
-			"monk_crimson", "monk_beacon", "monk_viridian", "monk_iridescent",
-			"monk_azure", "monk_violet_storm", "monk_white_lily", "priest",
-		]
-		return monks[i % monks.size()]
+		var cen: Vector2 = p.get("centre", Vector2.ZERO)
+		var oid := QbRituals.order_for_xz(cen.x, cen.y, id)
+		if QbRituals.ORDERS.has(oid) and oid != "order_history_monks":
+			return str((QbRituals.ORDERS[oid] as Dictionary)["tier"])
+		return "qib_prismarch_councillor"
 	if k in ["qb_caravanserai", "qb_hostel"]:
-		return "serai_keeper" if i % 2 == 0 else "twohorns_factor"
+		return "serai_keeper" if i % 2 == 0 else "house_two_horns"
 	if k == "qb_guild_gold":
 		return "guild_goldsmith"
 	if GREAT.has(k):
-		return "rich" if i % 3 == 0 else "priest"
+		return "rich" if i % 3 == 0 else "qib_prismarch_councillor"
 	var pool := [
-		"town", "town", "guild", "monk_beacon", "monk_crimson",
-		"monk_viridian", "priest", "askari", "serai_keeper", "craft_wheelwright_qiblai",
+		"town", "town", "guild", "qib_kora_pilgrim", "monk_beacon", "monk_crimson",
+		"monk_viridian", "monk_white_lily", "askari", "craft_wheelwright_qiblai",
 	]
 	return pool[i % pool.size()]
+
+
+func order_of_citizen(c: Dictionary) -> String:
+	if c.has("order_id"):
+		return str(c["order_id"])
+	for pid_k: String in ["work", "home"]:
+		var pid := str(c.get(pid_k, ""))
+		if pid != "" and places.has(pid):
+			var p: Dictionary = places[pid]
+			var k := str(p.get("key", ""))
+			if k in ["qb_monastery", "qb_monastery_half", "xa_temple_grand"]:
+				var cen: Vector2 = p.get("centre", Vector2.ZERO)
+				var oid := QbRituals.order_for_xz(cen.x, cen.y, pid)
+				c["order_id"] = oid
+				return oid
+	c["order_id"] = ""
+	return ""
+
+
+func _choose_task(c: Dictionary) -> void:
+	var day_now := floorf(clock_min / 1440.0)
+	var hr_now := _hour_of(clock_min)
+	last_ritual_schedule = QbRituals.active_schedule(day_now, hr_now)
+	if bool(last_ritual_schedule.get("active_at_temple", false)):
+		var nd: Dictionary = c.get("needs", {})
+		var bags_empty := (c.get("bag", {}) as Dictionary).is_empty()
+		if bags_empty and float(nd.get("eat", 1.0)) >= NEED_EAT_LOW and float(nd.get("drink", 1.0)) >= NEED_DRINK_LOW and float(nd.get("sleep", 1.0)) >= 0.28:
+			var c_ord := order_of_citizen(c)
+			var active_ord := str(last_ritual_schedule["order_id"])
+			# History Monks ONLY attend Rainbow Temple ceremony on Double Dark; each of the 7 other Orders attends on its weekday!
+			var joins := false
+			if c_ord != "" and c_ord == active_ord:
+				joins = bool(last_ritual_schedule["is_double_dark"]) if c_ord == "order_history_monks" else (not bool(last_ritual_schedule["is_double_dark"]))
+			elif c_ord == "" and (int(c.get("seed", 0)) % 14 == int(last_ritual_schedule["weekday"])):
+				# A contingent of lay devotees & pilgrims joins that day's Order community activity on the Kora!
+				joins = str(last_ritual_schedule["phase"]) in ["MORNING_CALL", "COMMUNITY_ACTIVITY"]
+			if joins:
+				var phase := str(last_ritual_schedule["phase"])
+				var target_id := "qb.plaza.rainbow_kora" if (phase in ["MORNING_CALL", "COMMUNITY_ACTIVITY"] or not places.has("tm:temple")) else "tm:temple"
+				var cur_p := str(c.get("place", ""))
+				if places.has(target_id) and cur_p != "" and places.has(cur_p) and _way(cur_p, target_id) <= MAX_LEG_M:
+					ritual_attendance[active_ord] = int(ritual_attendance.get(active_ord, 0)) + 1
+					_assign(c, target_id, "SOCIALIZE", 35.0)
+					return
+	super._choose_task(c)
+
+
+func active_ritual_report() -> Dictionary:
+	var day_now := floorf(clock_min / 1440.0)
+	var hr_now := _hour_of(clock_min)
+	return {
+		"schedule": QbRituals.active_schedule(day_now, hr_now),
+		"attendance_totals": ritual_attendance.duplicate(true),
+	}
 
 
 func person(ci: int) -> Dictionary:

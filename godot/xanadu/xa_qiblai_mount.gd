@@ -14,6 +14,7 @@ extends RefCounted
 const KWorkers := preload("res://krator/kworkers.gd")
 const XaQiblaiTown := preload("res://xanadu/xa_qiblai_town.gd")
 const PlacedQiblaiSim := preload("res://xanadu/xa_placed_qiblai_sim.gd")
+const QiblaiConcessionOpen := preload("res://qiblai_concession/qc_open_mount.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
 const LAID_PATH := "res://data/lower-lake-survey/qiblai-laid.json"
@@ -28,7 +29,8 @@ const WARM_K := 1.8
 const FADE_SPEED := 3.2
 const SIM_ON_WORKER := ["climate", "nav", "lots", "gathering", "people_open", "depots", "containers_open",
 	"containers", "keeps", "people", "posts", "seats", "stocks", "accounts", "ledger", "clock", "supply", "warm"]
-const FLOORS := ["PlinthColliders", "TempleMountainColliders"]
+const FLOORS := ["PlinthColliders", "TempleMountainColliders", "QiblaiConcessionBodies"]
+const CONCESSION_LOCAL := Vector3(-1010.0, 18.2, -55.0)
 
 var region: RefCounted = null
 var holder: Node3D = null
@@ -52,6 +54,7 @@ var trail_spur_pts_sc: PackedVector2Array = PackedVector2Array()
 
 var town: RefCounted = null
 var node: Node3D = null
+var concession: Node3D = null
 var sim: Node3D = null
 var crowd: Node3D = null
 var people: Node3D = null
@@ -66,6 +69,7 @@ var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins
 var chapel_state: Dictionary = {}
 
 var _city: KratorMultikitCity = null
+var _qc_mats: RefCounted = null
 var _task := -1
 var _dress := -1
 var _sim_new: Node3D = null
@@ -131,6 +135,8 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 	if not cut_record.is_empty():
 		stats["river_keep_cells"] = XsLakeMount.keep_off_rivers(cut_record, region.get("region_streams") as Array, ["xd.river.16"])
 	XaQiblaiTown.warm_materials()
+	if not OS.get_cmdline_user_args().has("--no-qiblai-concession"):
+		_qc_mats = QiblaiConcessionOpen.warm_materials()
 	return true
 
 
@@ -150,6 +156,25 @@ func _build_cut_record(rot: float) -> Dictionary:
 		var q := raw.decode_s16(idx * 2)
 		grid[idx] = 0.0 if q == -32768 else float(q) * 0.1
 
+	# Grade West-Bench LC-06 Oil Concession, 12 relocated pumpjacks, Workers' Village, Council Generator & sunken vaults cleanly
+	for iz_g in range(gn):
+		var pz := -ghalf + float(iz_g) * gcell
+		var row_g := iz_g * gn
+		for ix_g in range(gn):
+			var px := -ghalf + float(ix_g) * gcell
+			if px < -840.0 and px > -1188.0 and pz > -245.0 and pz < 320.0:
+				# Excavate sunken -3.8 m Blowout Cellar ([-1090..-1030] x [10..50]) & -2.4 m Yuni Cloister/School/Tower ([-1096..-972] x [-160..-66])
+				if px >= -1090.0 and px <= -1030.0 and pz >= 10.0 and pz <= 50.0:
+					grid[row_g + ix_g] = 13.7
+				elif px >= -1096.0 and px <= -972.0 and pz >= -160.0 and pz <= -66.0:
+					grid[row_g + ix_g] = 15.1
+				elif px >= -890.0 and px <= -845.0 and pz >= -45.0 and pz <= 55.0:
+					grid[row_g + ix_g] = 23.9
+				elif px >= -1150.0 and px <= -940.0 and pz >= 160.0 and pz <= 315.0:
+					grid[row_g + ix_g] = 28.8
+				elif px >= -1180.0 and px <= -890.0 and pz >= -110.0 and pz <= 115.0:
+					grid[row_g + ix_g] = 18.0
+
 	var cut_cell := 20.0
 	var mn := int(round(2.0 * ghalf / cut_cell)) + 1
 	var mask := PackedFloat32Array()
@@ -158,20 +183,21 @@ func _build_cut_record(rot: float) -> Dictionary:
 		var lz := -ghalf + float(j) * cut_cell
 		for i in range(mn):
 			var lx := -ghalf + float(i) * cut_cell
-			# Full weight across ±804 m outer mandala (widened 240 m outer feather to 1000..1170) and west oilfield bench.
+			# Full weight across ±804 m outer mandala (widened 240 m outer feather to 1000..1170) and full West Bench [-1185..-804] x [-330..+320].
 			var d_mandala := maxf(absf(lx), absf(lz))
 			var w_city := 1.0 - smoothstep(1000.0, 1170.0, d_mandala)
-			var dx_oil := maxf(0.0, maxf(-1160.0 - lx, lx + 804.0))
-			var dz_oil := maxf(0.0, maxf(-140.0 - lz, lz - 240.0))
+			var dx_oil := maxf(0.0, maxf(-1185.0 - lx, lx + 804.0))
+			var dz_oil := maxf(0.0, maxf(-330.0 - lz, lz - 320.0))
 			var d_oil := sqrt(dx_oil * dx_oil + dz_oil * dz_oil)
-			var w_oil := 1.0 - smoothstep(20.0, 150.0, d_oil)
+			var w_oil := 1.0 - smoothstep(12.0, 95.0, d_oil)
 			var w := maxf(w_city, w_oil)
 			# Feather out north of z=-835..-980 so Nahr ash-Shalalat (xd.river.16) stays natural.
 			var n_guard := 1.0 - smoothstep(835.0, 980.0, -lz)
 			# Guarantee mask==0.0 around baked skm4jjo2vl pin (-272.7, -1110.3).
 			var d_pin := Vector2(lx - pin_local.x, lz - pin_local.y).length()
 			var p_guard := smoothstep(55.0, 110.0, d_pin)
-			var edge := 1.0 - smoothstep(ghalf - 120.0, ghalf - 20.0, maxf(absf(lx), absf(lz)))
+			var west_oil_band := lx < -820.0 and absf(lz) < 360.0
+			var edge := (1.0 - smoothstep(ghalf - 24.0, ghalf - 4.0, maxf(absf(lx), absf(lz)))) if west_oil_band else (1.0 - smoothstep(ghalf - 120.0, ghalf - 20.0, maxf(absf(lx), absf(lz))))
 			mask[j * mn + i] = w * n_guard * p_guard * edge
 
 	var bx := Rect2(origin_sc, Vector2.ZERO)
@@ -359,12 +385,12 @@ func keep_plants(flora: Object) -> void:
 	for t_v: Variant in trs:
 		var t: Array = t_v
 		if Vector2(float(t[0]), float(t[1])).distance_to(oil_sc) < 20.0:
-			t[2] = maxf(float(t[2]), 210.0)
-			t[3] = maxf(float(t[3]), 340.0)
+			t[2] = maxf(float(t[2]), 260.0)
+			t[3] = maxf(float(t[3]), 400.0)
 			oil_found = true
 			break
 	if not oil_found:
-		trs.append([oil_sc.x, oil_sc.y, 210.0, 340.0])
+		trs.append([oil_sc.x, oil_sc.y, 260.0, 400.0])
 	if keep_bins.is_empty():
 		_bin_keep()
 	stats["keep_bins"] = keep_bins.size()
@@ -469,6 +495,7 @@ func update(cam_global: Vector3) -> void:
 			_job = {}
 		node.queue_free()
 		node = null
+		concession = null
 		town = null
 		chapel_state = {}
 		stats["dropped"] += 1
@@ -575,6 +602,14 @@ func _finish() -> void:
 	stats["grand_chapels_built"] = int(chapel_state.get("count", 0))
 	stats["grand_chapel_pieces"] = int(chapel_state.get("pieces", 0))
 	stats["grand_chapel_lights"] = int(chapel_state.get("lights", 0))
+	if not OS.get_cmdline_user_args().has("--no-qiblai-concession"):
+		concession = QiblaiConcessionOpen.new()
+		concession.name = "QiblaiConcession"
+		var c_pos := Vector3(CONCESSION_LOCAL.x, datum_m + CONCESSION_LOCAL.y, CONCESSION_LOCAL.z)
+		concession.position = c_pos
+		node.add_child(concession)
+		var qc_st: Dictionary = concession.call("build_all", _qc_mats, Callable(self, "height_in_town_frame"), c_pos)
+		stats["concession_zones"] = int(qc_st.get("zones", 0))
 	holder.add_child(node)
 	stats["mounted"] += 1
 	stats["build_ms"] = Time.get_ticks_msec() - int(J["t0"])
@@ -630,6 +665,8 @@ func _start_sim() -> void:
 		crowd = cr
 		sim = _sim_new
 		_sim_new = null
+		if concession != null and is_instance_valid(concession):
+			concession.set("sim_ref", sim)
 		_tell_floors())
 	_job = {"sim": true, "t0": Time.get_ticks_msec()}
 	_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(_sim_new, on_worker), false, "qiblai city people"), "qiblai city people")
@@ -669,7 +706,7 @@ func _tell_floors() -> void:
 		return
 	var out := {}
 	for b: Node in node.find_children("*", "CollisionObject3D", true, false):
-		if not FLOORS.has(str(b.name)):
+		if not FLOORS.has(str(b.name)) and not (b.get_parent() != null and str(b.get_parent().name) == "QiblaiConcessionBodies"):
 			out[(b as CollisionObject3D).get_rid()] = true
 	if people != null:
 		for b2: Node in people.find_children("*", "CollisionObject3D", true, false):
@@ -686,7 +723,15 @@ func _sim_awake(on: bool) -> void:
 	people.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 
+func contains_underground(world_p: Vector3) -> bool:
+	if concession != null and is_instance_valid(concession):
+		return bool(concession.call("contains_underground", world_p))
+	return false
+
+
 func tick(dt: float, day: float, hour: float, cam: Vector3) -> void:
+	if concession != null and is_instance_valid(concession):
+		concession.call("tick_anim", dt, cam)
 	if _dress >= 0 and KWorkers.pump(_dress):
 		KWorkers.join(_dress)
 		_dress = -1

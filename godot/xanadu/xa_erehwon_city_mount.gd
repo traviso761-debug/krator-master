@@ -18,6 +18,8 @@ const KLetGo := preload("res://krator/klet_go.gd")
 const PlacedErehwonSim := preload("res://xanadu/xa_placed_erehwon_sim.gd")
 const SIM_ON_WORKER := ["climate", "nav", "lots", "gathering", "depots", "containers_open", "containers", "keeps", "people_open", "people", "posts", "stocks", "accounts", "ledger", "clock", "supply", "warm"]
 const CdPlace := preload("res://citadel/cd_place.gd")
+const ThPlan := preload("res://two_horns/th_plan.gd")
+const TwoHornsOpen := preload("res://two_horns/th_open_mount.gd")
 
 const LAID_PATH := "res://data/erehwon-city/town-laid.json"
 const GROUND_META_PATH := "res://data/erehwon-city/town-ground.json"
@@ -43,6 +45,8 @@ var warm_r := 0.0         # the pack's warm distance when the open world narrows
 
 var town: RefCounted = null
 var node: Node3D = null
+var two_horns_hq: Node3D = null
+var _th_mats: RefCounted = null
 var keep_bins := {}
 var cut_record: Dictionary = {}
 var auto := DisplayServer.get_name() != "headless"
@@ -50,6 +54,7 @@ var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins
 
 var with_sim := not OS.get_cmdline_user_args().has("--no-erehwon-sim")
 var with_crowd := true
+var use_citadel_trim := CdPlace.on()
 var sim: Node3D = null            # the city's people once they are up (kept when the drawn city is dropped)
 var crowd: Node3D = null
 var people: Node3D = null         # what holds them, in the town's frame beside the city's node
@@ -74,7 +79,8 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 	var gdoc: Variant = JSON.parse_string(FileAccess.get_file_as_string(GROUND_META_PATH))
 	if not (doc is Dictionary) or not (gdoc is Dictionary):
 		return false
-	laid = CdPlace.trim(doc as Dictionary) if CdPlace.on() else doc as Dictionary      # (--citadel: without the old palace)
+	var base_laid: Dictionary = CdPlace.trim(doc as Dictionary) if (use_citadel_trim or CdPlace.on()) else doc as Dictionary      # (citadel mounted: without the old stand-in palace)
+	laid = ThPlan.trim_erehwon_laid(base_laid)
 	ground_meta = gdoc as Dictionary
 	var fr: Dictionary = laid.get("frame", {})
 	var os_sp: Array = fr.get("origin_sphere", [-238000.0, -64200.0])
@@ -91,6 +97,8 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 
 	cut_record = _build_cut_record(rot)
 	XaErehwonCityTown.warm_materials()
+	if not OS.get_cmdline_user_args().has("--no-two-horns-hq"):
+		_th_mats = TwoHornsOpen.warm_materials()
 	return true
 
 
@@ -109,6 +117,20 @@ func _build_cut_record(rot: float) -> Dictionary:
 	for idx in range(gn * gn):
 		var q := raw.decode_s16(idx * 2)
 		grid[idx] = 0.0 if q == -32768 else float(q) * 0.1
+	# Excavate strictly inside Two-Horns HQ interior cells (gx in [-728..-668], gz in [-44..+40]) to 5.8 m (-4.7 m below +10.5 m anchor)
+	# so -4.0 m Dark-Tube Undercroft & Tally Hall are clear while touching ZERO remaining lots or KRoadGrade avenues!
+	if not OS.get_cmdline_user_args().has("--no-two-horns-hq"):
+		var x0_g := -ghalf
+		var z0_g := -ghalf
+		for iz_t in range(gn):
+			var gz_t := z0_g + float(iz_t) * gcell
+			if gz_t < -44.0 or gz_t > 40.0:
+				continue
+			var r_off := iz_t * gn
+			for ix_t in range(gn):
+				var gx_t := x0_g + float(ix_t) * gcell
+				if gx_t >= -728.0 and gx_t <= -668.0:
+					grid[r_off + ix_t] = minf(grid[r_off + ix_t], 5.8)
 
 	var cut_cell := 20.0
 	var mn := int(round(2.0 * ghalf / cut_cell)) + 1
@@ -288,6 +310,7 @@ func update(cam_global: Vector3) -> void:
 		stats["let_go"] = {}
 		_going = KLetGo.start(node, stats["let_go"])
 		node = null
+		two_horns_hq = null
 		town = null
 		stats["dropped"] += 1
 		_sim_awake(false)
@@ -419,6 +442,14 @@ func _finish() -> void:
 		return
 	var nd := _job["node"] as Node3D
 	XaErehwonCityTown.add_lamp_lights(nd, laid, Callable(self, "height_in_town_frame"), 28)
+	if not OS.get_cmdline_user_args().has("--no-two-horns-hq"):
+		two_horns_hq = TwoHornsOpen.new()
+		two_horns_hq.name = "TwoHornsHQ"
+		var th_pos := Vector3(-698.0, -520.0 + 10.5, -2.0)
+		two_horns_hq.position = th_pos
+		nd.add_child(two_horns_hq)
+		var th_st: Dictionary = two_horns_hq.call("build_all", _th_mats, Callable(self, "height_in_town_frame"), th_pos)
+		stats["two_horns_zones"] = int(th_st.get("zones", 0))
 	if _job.has("q"):
 		# THE STAGED ADD (2026-12-24, as the lake towns': xs_lake_towns_mount.gd): the city whole in one frame held it, and the
 		# first draws after it, 0.7 to 1.7 s each. Its parts come in a few milliseconds a frame, its walls' shapes a cell at a time
@@ -522,6 +553,8 @@ func _start_sim() -> void:
 		crowd = cr
 		sim = _sim_new
 		_sim_new = null
+		if two_horns_hq != null and is_instance_valid(two_horns_hq):
+			two_horns_hq.set("sim_ref", sim)
 		_tell_floors())
 	_job = {"sim": true, "t0": Time.get_ticks_msec()}
 	_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(_sim_new, on_worker), false, "erehwon city people"), "erehwon city people")
@@ -559,13 +592,13 @@ func _sim_now() -> void:
 
 
 ## the drawn city's solid bodies nobody stands on: all but its plinths and its garden paving
-const FLOORS := ["PlinthColliders", "GardenColliders"]
+const FLOORS := ["PlinthColliders", "GardenColliders", "TwoHornsHQBodies"]
 func _tell_floors() -> void:
 	if sim == null or node == null:
 		return
 	var out := {}
 	for b: Node in node.find_children("*", "CollisionObject3D", true, false):
-		if not FLOORS.has(str(b.name)):
+		if not FLOORS.has(str(b.name)) and not (b.get_parent() != null and str(b.get_parent().name) == "TwoHornsHQBodies"):
 			out[(b as CollisionObject3D).get_rid()] = true
 	sim.set("not_floor", out)
 
@@ -580,8 +613,16 @@ func _sim_awake(on: bool) -> void:
 	people.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 
+func contains_underground(world_p: Vector3) -> bool:
+	if two_horns_hq != null and is_instance_valid(two_horns_hq):
+		return bool(two_horns_hq.call("contains_underground", world_p))
+	return false
+
+
 ## the city's day: its sim stepped to the world's clock, seen from the eye in the town's own frame
 func tick(dt: float, day: float, hour: float, cam: Vector3) -> void:
+	if two_horns_hq != null and is_instance_valid(two_horns_hq):
+		two_horns_hq.call("update_lights", cam)
 	# (here, not in update(): that one is not called while another town builds)
 	if _dress >= 0 and KWorkers.pump(_dress):
 		KWorkers.join(_dress)

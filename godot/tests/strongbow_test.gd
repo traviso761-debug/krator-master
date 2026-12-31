@@ -86,7 +86,7 @@ func _poly_gap(a: PackedVector2Array, b: PackedVector2Array) -> float:
 ## the town's systemic venues: each laid on the ground and a sim place of its role; the new buildings clear of every other lot
 func _check_venues(c: RefCounted, sim: Node) -> void:
 	var lots: Array = c.get("placed_lots")
-	var want := {"lift_head_customs": ["xa_fort_watch", "customs"], "mercenary_bourse": ["hl_rus_mercenary_bourse", "hall"]}
+	var want := {"lift_head_customs": ["xa_fort_watch", "customs"], "mercenary_bourse": ["xa_muster", "hall"]}
 	for vid: String in want:
 		var L: Dictionary = {}
 		for L_v: Variant in lots:

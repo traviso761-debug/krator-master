@@ -28,6 +28,14 @@ var _state := "DWELL"          # "DWELL" | "MOVE"
 var _dwell_left := 1.2
 var _car_y := 0.0
 var _mats: Dictionary = {}
+var _manual_hold_s := 0.0
+var _queued_stop := -1
+var _landing_posts: Array = []
+var selector_post: Node3D = null
+
+
+func _ready() -> void:
+	add_to_group("krator_cliff_lifts")
 
 
 func _mat(key: String, fallback: String = "ancient_white") -> Material:
@@ -93,7 +101,9 @@ func setup(cfg: Dictionary, p_mats: Dictionary = {}) -> void:
 	if bool(cfg.get("shaft", true)):     # false: the car runs in a frame that already stands, to landings already there
 		_build_shaft(min_y, max_y)
 	_build_car()
+	_build_landing_controls()
 	car.position = Vector3(0.0, _car_y, 0.0)
+	add_to_group("krator_cliff_lifts")
 
 
 func _build_shaft(min_y: float, max_y: float) -> void:
@@ -200,6 +210,123 @@ func _build_car() -> void:
 	lantern.position = Vector3(0.0, cage_h - 0.45, 0.0)
 	car.add_child(lantern)
 
+	# In-car floor selector capstan & bell-pull post (tucked at side corner so center walk path x=0 stays 100% clear!)
+	selector_post = Node3D.new()
+	selector_post.name = "SelectorPost"
+	selector_post.position = Vector3(cw - 0.22, 0.0, float(gate_side) * (cd - 0.36))
+	car.add_child(selector_post)
+	_add_box_mesh(selector_post, "Post", Vector3(0.0, 0.58, 0.0), Vector3(0.14, 1.16, 0.14), m_brass)
+	_add_box_mesh(selector_post, "DialBox", Vector3(0.0, 1.22, 0.0), Vector3(0.24, 0.28, 0.18), m_trim)
+	_add_box_mesh(selector_post, "Lever", Vector3(-0.12, 1.24, 0.0), Vector3(0.18, 0.06, 0.06), m_frame)
+
+
+func _build_landing_controls() -> void:
+	for n_old: Variant in _landing_posts:
+		if n_old is Node and is_instance_valid(n_old):
+			(n_old as Node).queue_free()
+	_landing_posts.clear()
+	var m_brass := _mat("bronze_trim")
+	var m_trim := _mat("gold_trim")
+	var side_x := deck_size.x * 0.5 + 0.72
+	var gate_z := float(gate_side) * (deck_size.z * 0.5 + 0.85)
+	for si in stops.size():
+		var sy := float((stops[si] as Dictionary)["y"])
+		var lp := Node3D.new()
+		lp.name = "LandingCallPost_%d" % si
+		lp.position = Vector3(side_x, sy, gate_z)
+		add_child(lp)
+		_add_box_mesh(lp, "BellPost", Vector3(0.0, 0.62, 0.0), Vector3(0.16, 1.24, 0.16), m_brass)
+		_add_box_mesh(lp, "BellCap", Vector3(0.0, 1.30, 0.0), Vector3(0.26, 0.22, 0.22), m_trim)
+		_landing_posts.append(lp)
+
+
+func stop_label(idx: int) -> String:
+	if idx < 0 or idx >= stops.size():
+		return "Stop %d" % idx
+	var raw := str((stops[idx] as Dictionary).get("label", "")).strip_edges()
+	if raw != "":
+		return raw
+	return "Level %.0f m" % float((stops[idx] as Dictionary).get("y", 0.0))
+
+
+func _collect_rider_bodies() -> Array:
+	var out: Array = []
+	var seen := {}
+	var tree := get_tree()
+	if tree == null:
+		return out
+	var root := tree.current_scene if tree.current_scene != null else get_parent()
+	if root == null:
+		return out
+	var wk: Variant = root.get("walker")
+	if wk is Node3D and is_instance_valid(wk):
+		out.append(wk)
+		seen[(wk as Node).get_instance_id()] = true
+	var pm: Variant = root.get("party_mode")
+	if pm is Node and is_instance_valid(pm) and pm.get("party") is Node:
+		var p_node: Node = pm.get("party")
+		var mems: Variant = p_node.get("members")
+		if mems is Array:
+			for m: Variant in (mems as Array):
+				if m is Node3D and is_instance_valid(m) and not seen.has((m as Node).get_instance_id()):
+					out.append(m)
+					seen[(m as Node).get_instance_id()] = true
+	# Also support any direct CharacterBody3D riders under parent/mount (e.g. headless test riders!)
+	var p_par := get_parent()
+	while p_par != null and p_par != tree.root:
+		for ch: Node in p_par.get_children():
+			if ch is CharacterBody3D and not seen.has(ch.get_instance_id()):
+				out.append(ch)
+				seen[ch.get_instance_id()] = true
+		p_par = p_par.get_parent()
+	return out
+
+
+func is_world_point_in_car(world_p: Vector3, pad_xz := 0.25) -> bool:
+	if car == null or not is_inside_tree():
+		return false
+	var car_xf := global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, _car_y, 0.0))
+	var lp := car_xf.affine_inverse() * world_p
+	return absf(lp.x) <= deck_size.x * 0.5 + pad_xz and absf(lp.z) <= deck_size.z * 0.5 + pad_xz and lp.y >= -0.55 and lp.y <= cage_h + 0.55
+
+
+func _carry_riders(dy: float) -> void:
+	# Upward carry is handled natively by AnimatableBody3D (sync_to_physics = true) without double-moving CharacterBody3D riders.
+	# On fast downward descents (dy < 0, 14..16 m/s > walk gravity), keep any standing rider's feet clamped to the descending deck.
+	if dy >= -1e-6 or car == null or not is_inside_tree():
+		return
+	var prev_y := _car_y - dy
+	var prev_car_xf := global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, prev_y, 0.0))
+	var cur_car_xf := global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, _car_y, 0.0))
+	for b_v: Variant in _collect_rider_bodies():
+		var b := b_v as Node3D
+		if b == null or not b.is_inside_tree():
+			continue
+		if b is CharacterBody3D and (b as CharacterBody3D).velocity.y > 0.5:
+			continue
+		var lp_prev := prev_car_xf.affine_inverse() * b.global_position
+		if absf(lp_prev.x) <= deck_size.x * 0.5 + 0.28 and absf(lp_prev.z) <= deck_size.z * 0.5 + 0.28 and lp_prev.y >= -0.45 and lp_prev.y <= 0.95:
+			var lp_cur := cur_car_xf.affine_inverse() * b.global_position
+			if lp_cur.y > 0.04:
+				b.global_position += global_transform.basis.y * (0.02 - lp_cur.y)
+			if b is CharacterBody3D and (b as CharacterBody3D).velocity.y < 0.0:
+				(b as CharacterBody3D).velocity.y = 0.0
+
+
+func _player_approaching_open_gate() -> bool:
+	if car == null or not car.is_inside_tree():
+		return false
+	var tree := get_tree()
+	if tree == null or tree.current_scene == null:
+		return false
+	var wk: Variant = tree.current_scene.get("walker")
+	if not (wk is Node3D) or not (wk as Node3D).is_inside_tree():
+		return false
+	var lp := car.global_transform.affine_inverse() * (wk as Node3D).global_position
+	var gate_z := float(gate_side) * (deck_size.z * 0.5)
+	var dz := (lp.z - gate_z) * float(gate_side)
+	return absf(lp.y) < 2.2 and absf(lp.x) < deck_size.x * 0.5 + 1.8 and dz >= -0.2 and dz <= 4.6
+
 
 func _physics_process(dt: float) -> void:
 	if auto_step:
@@ -209,17 +336,30 @@ func _physics_process(dt: float) -> void:
 func step_lift(dt: float) -> void:
 	if car == null or stops.size() < 2 or dt <= 0.0:
 		return
+	var prev_y := _car_y
 	if _state == "DWELL":
-		_dwell_left -= dt
+		if _manual_hold_s > 0.0:
+			_manual_hold_s = maxf(0.0, _manual_hold_s - dt)
+			_dwell_left = maxf(_dwell_left, _manual_hold_s)
+		elif _player_approaching_open_gate():
+			_dwell_left = maxf(_dwell_left, 1.4)
+		else:
+			_dwell_left -= dt
 		if gate_node != null:
 			gate_node.position.x = lerpf(gate_node.position.x, deck_size.x * 0.82, minf(1.0, dt * 8.0))
 		if _dwell_left <= 0.0:
 			_state = "MOVE"
-			if _stop_idx >= stops.size() - 1:
-				_dir = -1
-			elif _stop_idx <= 0:
-				_dir = 1
-			_target_idx = clampi(_stop_idx + _dir, 0, stops.size() - 1)
+			if _queued_stop >= 0 and _queued_stop != _stop_idx:
+				_target_idx = clampi(_queued_stop, 0, stops.size() - 1)
+				_queued_stop = -1
+				_dir = 1 if _target_idx > _stop_idx else -1
+			else:
+				_queued_stop = -1
+				if _stop_idx >= stops.size() - 1:
+					_dir = -1
+				elif _stop_idx <= 0:
+					_dir = 1
+				_target_idx = clampi(_stop_idx + _dir, 0, stops.size() - 1)
 	else:
 		if gate_node != null:
 			gate_node.position.x = lerpf(gate_node.position.x, 0.0, minf(1.0, dt * 10.0))
@@ -234,16 +374,96 @@ func step_lift(dt: float) -> void:
 		else:
 			_car_y += signf(diff) * max_step
 		car.position.y = _car_y
+		_carry_riders(_car_y - prev_y)
 
 
 func call_to_stop(idx: int) -> void:
 	if stops.is_empty():
 		return
+	_queued_stop = -1
+	_manual_hold_s = 0.0
 	_target_idx = clampi(idx, 0, stops.size() - 1)
-	if _target_idx != _stop_idx:
-		_dir = 1 if _target_idx > _stop_idx else -1
+	if _target_idx != _stop_idx or absf(float((stops[_target_idx] as Dictionary)["y"]) - _car_y) > 0.05:
+		_dir = 1 if float((stops[_target_idx] as Dictionary)["y"]) >= _car_y else -1
 		_state = "MOVE"
 		_dwell_left = 0.0
+	else:
+		_state = "DWELL"
+		_dwell_left = maxf(_dwell_left, dwell_s)
+
+
+## Check whether a viewer at `eye_world` looking along `fwd_world` can operate this lift's in-car selector or landing bell.
+func offer_interact(eye_world: Vector3, fwd_world: Vector3) -> Dictionary:
+	if car == null or not is_inside_tree() or stops.size() < 2:
+		return {}
+	var feet_world := eye_world - Vector3(0.0, 1.5, 0.0)
+	var in_car := is_world_point_in_car(feet_world, 0.35) or is_world_point_in_car(eye_world - Vector3(0.0, 0.6, 0.0), 0.35)
+	if not in_car and selector_post != null and selector_post.is_inside_tree():
+		var sp := selector_post.global_position + Vector3(0.0, 1.15, 0.0)
+		var dv := sp - eye_world
+		if dv.length() < 2.8 and (fwd_world.length_squared() < 0.01 or dv.normalized().dot(fwd_world.normalized()) > 0.45):
+			in_car = true
+	if in_car:
+		var base_idx := _queued_stop if _queued_stop >= 0 else (_stop_idx if _state == "DWELL" else _target_idx)
+		var next_idx := (base_idx + 1) % stops.size()
+		if next_idx == _stop_idx and stops.size() > 1:
+			next_idx = (next_idx + 1) % stops.size()
+		return {
+			"kind": "select",
+			"stop": next_idx,
+			"dist": 0.9,
+			"prompt": "Haul Lift %s to %s" % [lift_id, stop_label(next_idx)],
+			"sub": "now at %s · press again to cycle %d stops" % [stop_label(_stop_idx), stops.size()],
+		}
+	# Check landing call posts
+	var best_si := -1
+	var best_d := 4.4
+	for si in _landing_posts.size():
+		var lp: Node3D = _landing_posts[si]
+		if lp == null or not lp.is_inside_tree():
+			continue
+		var p := lp.global_position + Vector3(0.0, 1.1, 0.0)
+		var dv2 := p - eye_world
+		var d2 := dv2.length()
+		if d2 < best_d and absf(p.y - eye_world.y) < 2.8:
+			if fwd_world.length_squared() < 0.01 or dv2.normalized().dot(fwd_world.normalized()) > 0.30 or d2 < 2.0:
+				best_d = d2
+				best_si = si
+	if best_si >= 0:
+		var here_now := (_state == "DWELL" and _stop_idx == best_si and absf(float((stops[best_si] as Dictionary)["y"]) - _car_y) < 0.25)
+		return {
+			"kind": "hold" if here_now else "call",
+			"stop": best_si,
+			"dist": best_d,
+			"prompt": ("Hold Lift %s Gate Open (%s)" if here_now else "Call Lift %s to %s") % [lift_id, stop_label(best_si)],
+			"sub": "step into cage and pull selector for destination" if here_now else ("cage currently at %s" % stop_label(_stop_idx)),
+		}
+	return {}
+
+
+func try_interact(eye_world: Vector3, fwd_world: Vector3) -> Dictionary:
+	var off := offer_interact(eye_world, fwd_world)
+	if off.is_empty():
+		return {}
+	var k := str(off["kind"])
+	var si := int(off["stop"])
+	if k == "select":
+		if stops.size() <= 2:
+			call_to_stop(si)
+			return {"ok": true, "title": "Lift %s -> %s" % [lift_id, stop_label(si)], "body": "Capstan crew hauling cage toward %s." % stop_label(si)}
+		_queued_stop = si
+		if _state == "DWELL":
+			_manual_hold_s = 1.45
+			_dwell_left = maxf(_dwell_left, 1.45)
+			return {"ok": true, "title": "Lift %s: %s Selected" % [lift_id, stop_label(si)], "body": "Departing for %s (press [E] again to choose next stop)." % stop_label(si)}
+		call_to_stop(si)
+		return {"ok": true, "title": "Lift %s -> %s" % [lift_id, stop_label(si)], "body": "Redirected cage to %s." % stop_label(si)}
+	elif k == "call":
+		call_to_stop(si)
+		return {"ok": true, "title": "Called Lift %s" % lift_id, "body": "Signalled the capstan crew — cage coming to %s." % stop_label(si)}
+	else:
+		_dwell_left = maxf(_dwell_left, 5.5)
+		return {"ok": true, "title": "Lift %s Ready at %s" % [lift_id, stop_label(si)], "body": "Gate held open — step aboard and pull the brass selector post."}
 
 
 func snap_walker_to_deck(wk: CharacterBody3D) -> void:

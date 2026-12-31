@@ -9,6 +9,9 @@ const KWorkers := preload("res://krator/kworkers.gd")
 const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
 const XaFields := preload("res://xanadu/xa_fields.gd")
 const XaBridges := preload("res://xanadu/xa_bridges.gd")
+const RareDevisersOpen := preload("res://rare_devisers/rd_open_mount.gd")
+const DEVISERS_HQ_LOCAL := Vector3(176.0, 0.0, 340.0)
+const BORE_CUT_KEY := "theodiga_devisers_bore"
 const TABLE := "res://data/xanadu-sphere/towns.json"
 ## the province's villages (settlements/theodiga/world/lay_villages.js, PLAN-PROVINCE.md 9a): drawn by the town's drawer from their
 ## own records, in the same dam frame, built with the town (they are within its mount radius)
@@ -24,6 +27,8 @@ var drop_r := 16000.0
 var town: RefCounted = null
 var villages: RefCounted = null    # the villages' drawer (XaTown on villages-laid.json), built with the town
 var node: Node3D = null
+var devisers_hq: Node3D = null
+var _rd_mats: RefCounted = null
 var _boxes_at := 0   # ms: the next shadow-box tick
 var _task := -1
 ## driven by the camera each frame (xanadu_open); a test drives it itself. Off in a headless run (the tools, the tests): a scene
@@ -52,6 +57,9 @@ func setup(dam_holder: Node3D) -> bool:
 	centre = Vector3(float(P.get("x", 0.0)), y, float(P.get("z", 0.0)))
 	_cut_benches(L as Dictionary)
 	_cut_fields(L as Dictionary)
+	_cut_devisers_bore()
+	if not OS.get_cmdline_user_args().has("--no-rare-devisers-hq"):
+		_rd_mats = RareDevisersOpen.warm_materials()
 	var T: Variant = JSON.parse_string(FileAccess.get_file_as_string(TABLE))
 	if T is Dictionary:
 		for r_v: Variant in ((T as Dictionary).get("towns", []) as Array):
@@ -244,6 +252,61 @@ func _cut_fields(L: Dictionary) -> void:
 	stats["field_cuts"] = recs.size()
 
 
+## Flat canyon-floor pad (x:138..212, z:298..382 -> -0.18 m) & depressed Bore-to-Stair tunnel floor (x:212..266, z:331..349 -> -0.25 m)
+## so open-world terrain never blocks the 6.5 m-radius Pre-Cataclysm Nine-Lamp Bore tunnel while keeping all Theodiga bench lots (x>=263.8) untouched!
+func _cut_devisers_bore() -> void:
+	if OS.get_cmdline_user_args().has("--no-rare-devisers-hq") or holder == null or not holder.is_inside_tree():
+		return
+	var region: Object = null
+	var n: Node = holder
+	while n != null and region == null:
+		var r: Variant = n.get("region")
+		if r is Object and (r as Object).has_method("set_town_cuts"):
+			region = r
+		n = n.get_parent()
+	if region == null:
+		return
+	var groot: Node3D = region.get("root")
+	if groot == null or not groot.is_inside_tree():
+		return
+	var to_region := groot.global_transform.affine_inverse() * holder.global_transform
+	var cen := Vector2(200.0, 340.0)
+	var ghalf := 100.0
+	var gcell := 4.0
+	var gn := int(round(2.0 * ghalf / gcell)) + 1
+	var grid := PackedFloat32Array(); grid.resize(gn * gn)
+	var mask := PackedFloat32Array(); mask.resize(gn * gn)
+	for j in range(gn):
+		var lz := cen.y - ghalf + float(j) * gcell
+		for i in range(gn):
+			var lx := cen.x - ghalf + float(i) * gcell
+			var in_yard := lx >= 138.0 and lx <= 212.0 and lz >= 298.0 and lz <= 382.0
+			var in_bore := lx > 212.0 and lx <= 265.0 and lz >= 331.0 and lz <= 349.0
+			if in_yard:
+				grid[j * gn + i] = -0.18
+				mask[j * gn + i] = 1.0
+			elif in_bore:
+				grid[j * gn + i] = -0.25
+				mask[j * gn + i] = 1.0
+	var bx := Rect2(Vector2(to_region.origin.x, to_region.origin.z), Vector2.ZERO)
+	for sx: float in [-ghalf, ghalf]:
+		for sz: float in [-ghalf, ghalf]:
+			var p3 := to_region * Vector3(cen.x + sx, 0.0, cen.y + sz)
+			bx = bx.expand(Vector2(p3.x, p3.z))
+	var rec := {
+		"key": BORE_CUT_KEY, "pin": Vector2(to_region.origin.x, to_region.origin.z),
+		"rot": to_region.basis.get_euler().y + PI, "c0": cen.x, "c1": cen.y,
+		"level": to_region.origin.y, "grid": grid, "gn": gn, "gcell": gcell, "ghalf": ghalf,
+		"mcell": gcell, "mn": gn, "mask": mask, "box": bx,
+	}
+	var cuts: Array = []
+	for r_v: Variant in (region.get("town_cuts") as Array):
+		if str((r_v as Dictionary).get("key", "")) != BORE_CUT_KEY:
+			cuts.append(r_v)
+	cuts.append(rec)
+	region.call("set_town_cuts", cuts)
+
+
 ## THE PLANTS KEPT OFF THE TOWN (xanadu_open's _register_town_grass_paving and keep_plants, as the other mounts): its lots, its
 ## ways (the terrace streets' decks, the stair lanes, Bazaar Street), the leat's channel and the head cistern, in the town's frame
 ## (`xf`: the dam frame to the scene's, the holder under the anchor). The ways' points [x, z] (the records keep y too)
@@ -288,6 +351,8 @@ func paving() -> Dictionary:
 		for k_v: Variant in ((W as Dictionary).get("works", []) as Array):
 			var k: Dictionary = k_v
 			lots.append({"x": k["x"], "z": k["z"], "ry": k.get("yaw", 0.0), "w": 2.0 * float(k.get("hx", 5.0)), "d": 2.0 * float(k.get("hz", 4.0))})
+	if not OS.get_cmdline_user_args().has("--no-rare-devisers-hq"):
+		lots.append({"x": 176.0, "z": 340.0, "ry": 0.0, "w": 76.0, "d": 88.0})
 	return {"xf": holder.transform, "lots": lots, "ways": ways}
 
 
@@ -357,6 +422,7 @@ func update(cam_global: Vector3) -> void:
 	elif node != null and d > drop_r:
 		node.queue_free()
 		node = null
+		devisers_hq = null
 		town = null
 		villages = null
 		stats["dropped"] += 1
@@ -369,6 +435,8 @@ func _shadow_boxes(cam_global: Vector3) -> void:
 	if node == null or now < _boxes_at:
 		return
 	_boxes_at = now + 250
+	if devisers_hq != null and is_instance_valid(devisers_hq):
+		devisers_hq.call("update_lights", cam_global)
 	for T: Variant in [town, villages]:
 		var cr: Node3D = (T as Object).get("city_root") if T != null else null
 		if cr != null and is_instance_valid(cr) and cr.is_inside_tree():
@@ -438,6 +506,13 @@ func _finish() -> void:
 	node = _job["node"]
 	town = _job["town"]
 	villages = _job.get("villages", null)
+	if not OS.get_cmdline_user_args().has("--no-rare-devisers-hq"):
+		devisers_hq = RareDevisersOpen.new()
+		devisers_hq.name = "RareDevisersHQ"
+		devisers_hq.position = DEVISERS_HQ_LOCAL
+		node.add_child(devisers_hq)
+		var rd_st: Dictionary = devisers_hq.call("build_all", _rd_mats)
+		stats["devisers_hq_zones"] = int(rd_st.get("zones", 0))
 	holder.add_child(node)
 	_fit_falls()
 	stats["mounted"] += 1
@@ -447,3 +522,9 @@ func _finish() -> void:
 	if villages != null:
 		stats["villages"] = (villages.get("stats") as Dictionary).duplicate()
 	_job = {}
+
+
+func contains_underground(world_p: Vector3) -> bool:
+	if devisers_hq != null and is_instance_valid(devisers_hq):
+		return bool(devisers_hq.call("contains_underground", world_p))
+	return false
