@@ -98,10 +98,11 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 				KBC.dir_stat("res://data/xanadu-sphere/biomes"), KBC.dir_stat("res://data/biome-testbed/opalvalley"),
 				KBC.dir_stat(repo_l + "/biomes/xanadu/tex"), KBC.dir_stat(repo_l + "/core/materials/library"),
 				KBC.env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]), KratorKmat.vram_mode()], ["res://xanadu/xa_flora.gd"])
-			# (the KLPLANT swap's switches are not in the key: the swap runs after the cache, every launch, on what it holds)
+			# (KLPlant swap runs after LIB_CACHE using KLPlantLibS's own BC7 disk cache so ImageTextures are never duplicated in a 300 MB .res)
 			hit = bool(h.call("_lib_from_cache", KBC.load_entry(LIB_CACHE, ck)))
 			if not hit:
 				KratorCook.log_begin()
+		var cold_deps: Dictionary = {}
 		if not hit:
 			h.set("lib_ok", h.call("_load_lib"))
 		if not hit and bool(h.get("lib_ok")) and not KW.cancelled():
@@ -138,16 +139,11 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 				st.call()
 		if ck != "" and not hit:
 			var deps: PackedStringArray = KratorCook.log_end()
+			cold_deps = KBC.deps(deps)
 			if bool(h.get("lib_ok")) and not KW.cancelled():
-				h.call("_lib_to_cache", ck, KBC.deps(deps))
+				h.call("_lib_to_cache", ck, cold_deps)
 		# ==== AFTER THE LIBRARY: cached or built ====
-		# what must run every launch on the library as read or built (the KLPLANT tree swap, kind-goldwasser's branch: plan,
-		# bake and adopt on protos and by_species) goes here, not above: the cache holds the library before it
 		if bool(h.get("lib_ok")) and not KW.cancelled():
-			# KLPLANT'S TREES IN PLACE OF THE KIT'S (krator/lplant/lplant_swap.gd), on by default (the owner, 2026-12-17):
-			# KRATOR_LPLANT_TREES=0 keeps the kit's, <species>,... swaps only those; the variants come from KLPLANT's own disk
-			# cache (krator/lplant/lplant_lib.gd) once baked. (Before the library's cache the replaced prototypes were set aside
-			# while the passes ran; the passes now run only on a cold launch, so they see the whole library, as the cache holds it)
 			var lt_env := OS.get_environment("KRATOR_LPLANT_TREES")
 			var lt_sp := PackedStringArray(["*"]) if lt_env == "" else lt_env.split(",", false)
 			if lt_env != "0" and not lt_sp.is_empty():
@@ -161,8 +157,6 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					lp_st["ms"] = Time.get_ticks_msec() - t1
 					lp_st["cache_hits"] = int(KLPlantLibS.disk_stats["hits"]) - c0
 					h.set("lplant_stats", lp_st)
-			# Opal Valley's natives on KLPLANT (on by default; KRATOR_LPLANT_OPAL=0 keeps original, <species>,... swaps only those): baked here, adopted
-			# in _finish_lib before the dresser, which passes them over. The mask is read on a hit too (_lib_from_cache), so loaded() holds either way
 			var lpop_env := OS.get_environment("KRATOR_LPLANT_OPAL").strip_edges()
 			if lpop_env != "0" and XaOpal.loaded() \
 					and not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("opal"):
@@ -172,7 +166,6 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					var op_t0 := Time.get_ticks_msec()
 					h.set("_opal_lp_baked", Swap.bake(op_job, 7))
 					h.set("_opal_lp_ms", Time.get_ticks_msec() - op_t0)
-			# the low plants out of real leaves (xanadu/xa_undergrowth.gd): grown here, set in place of the library's in _adopt_lib
 			if Undergrowth.wanted():
 				var ug_t0 := Time.get_ticks_msec()
 				var ug := Undergrowth.grow()
@@ -194,8 +187,20 @@ var lib_cached := false             # the library came from the build cache (kra
 ## THE LIBRARY'S CACHE ENTRY: the prototypes, the species and each pass's stats, and the map files the passes read with their
 ## hashes (deps). Its meshes, materials and maps are the entry's own (one binary resource), shared as they were shared
 const LIB_CACHE := "xa_flora_lib"
+const READY_CACHE := "xa_flora_ready_v1"
+const OH_READY_CACHE := "xa_oh_ready_v1"
+const TREE_R_EXT := 3200.0
 const LIB_STATS := ["cypress_stats", "soft_stats", "trumpet_stats", "palm_stats", "ribbon_stats", "crown_stats", "oriental_stats",
 	"station_stats", "opal_stats", "gh_stats"]
+var _cached_deps: Dictionary = {}
+
+
+static func tree_r() -> float:
+	return TREE_R if Swap.old_tree_lod() else TREE_R_EXT
+
+
+func effective_tree_r() -> float:
+	return tree_r()
 
 
 func _lib_to_cache(ck: String, deps: Dictionary) -> void:
@@ -242,6 +247,75 @@ func _lib_from_cache(r: Resource) -> bool:
 	if not masks_ok:
 		protos = {}
 		by_species = {}
+		for n2: String in LIB_STATS:
+			set(n2, {})
+		return false
+	lib_ok = not protos.is_empty()
+	lib_cached = lib_ok
+	if lib_ok and d.get("deps") is Dictionary:
+		_cached_deps = d["deps"]
+	return lib_ok
+
+
+func _ready_lib_to_cache(ck_r: String, deps: Dictionary) -> void:
+	var KBC: GDScript = preload("res://krator/kbuild_cache.gd")
+	var st := {}
+	for n: String in LIB_STATS:
+		st[n] = get(n)
+	var r := Resource.new()
+	r.set_meta("d", {
+		"protos": protos,
+		"by_species": by_species,
+		"stats": st,
+		"lplant_stats": lplant_stats,
+		"opal_lp_st": _opal_lp_st,
+		"opal_lp_ms": _opal_lp_ms,
+		"ug_grown": _ug_grown,
+		"dressed": dressed,
+		"lib_line": _lib_line,
+		"deps": deps,
+		"sig": lib_signature(protos, by_species),
+		"opal_floor_mix": XaOpal.floor_mix.duplicate(true),
+	})
+	var t0 := Time.get_ticks_msec()
+	var b: int = KBC.save_entry(READY_CACHE, ck_r, r)
+	print("xa_flora: ready post-KLPlant library cached (%d MB) in %d ms" % [b / 1048576, Time.get_ticks_msec() - t0])
+
+
+func _ready_lib_from_cache(r: Resource) -> bool:
+	if r == null or not r.has_meta("d"):
+		return false
+	var d: Dictionary = r.get_meta("d")
+	var KBC: GDScript = preload("res://krator/kbuild_cache.gd")
+	if not (d.get("protos") is Dictionary) or not KBC.deps_ok(d.get("deps")):
+		return false
+	var p_in: Dictionary = d["protos"]
+	var b_in: Dictionary = d["by_species"]
+	if lib_signature(p_in, b_in) != str(d.get("sig", "")):
+		return false
+	protos = p_in
+	by_species = b_in
+	for n: String in LIB_STATS:
+		set(n, (d.get("stats", {}) as Dictionary).get(n, {}))
+	lplant_stats = d.get("lplant_stats", {})
+	_opal_lp_st = d.get("opal_lp_st", {})
+	_opal_lp_ms = int(d.get("opal_lp_ms", 0))
+	_ug_grown = d.get("ug_grown", {})
+	dressed = d.get("dressed", {})
+	_lib_line = d.get("lib_line", [lib_counts(protos), str(d.get("sig", ""))])
+	var masks_ok := true
+	if not opal_stats.is_empty():
+		masks_ok = XaOpal.load_mask() and d.get("opal_floor_mix") is Dictionary and not (d["opal_floor_mix"] as Dictionary).is_empty()
+		if masks_ok:
+			XaOpal.floor_mix = (d["opal_floor_mix"] as Dictionary).duplicate(true)
+	if masks_ok and not gh_stats.is_empty():
+		masks_ok = XaGH.load_mask()
+	if not masks_ok:
+		protos = {}
+		by_species = {}
+		lplant_stats = {}
+		_opal_lp_st = {}
+		_ug_grown = {}
 		for n2: String in LIB_STATS:
 			set(n2, {})
 		return false
@@ -471,7 +545,10 @@ func _adopt_lib() -> void:
 			var P := {}
 			var B := {}
 			var st := {}
+			var oh_lp_st := {}
+			var oh_lp_ms := 0
 			var oh_hit := false
+			var oh_deps := {}
 			if KBC.enabled():
 				ck_oh = KBC.key(["xa_oh protos", KBC.dir_stat("res://data/xanadu-sphere/biomes"), KBC.dir_stat(repo_oh + "/core/materials/library"),
 					KBC.args(), KratorKmat.vram_mode()], ["res://xanadu/xa_oh.gd", "res://xanadu/xa_flora.gd"])
@@ -483,21 +560,19 @@ func _adopt_lib() -> void:
 					B = d["by_species"]
 					st = (d.get("stats", {}) as Dictionary).duplicate()
 					st["cached"] = true
+					oh_deps = d.get("deps", {})
 					oh_hit = true
 				else:
 					KratorCook.log_begin()
 			if not oh_hit:
 				st = XaOH.build_protos(P, B, repo_oh, {})
 				if ck_oh != "":
-					var deps: Dictionary = KBC.deps(KratorCook.log_end())
+					oh_deps = KBC.deps(KratorCook.log_end())
 					var rs := Resource.new()
-					rs.set_meta("d", {"protos": P, "by_species": B, "stats": st, "deps": deps, "sig": lib_signature(P, B)})
+					rs.set_meta("d", {"protos": P, "by_species": B, "stats": st, "deps": oh_deps, "sig": lib_signature(P, B)})
 					KBC.save_entry("xa_oh_protos", ck_oh, rs)
-			# the KLPLANT swap after the cache, on a hit or a build (the cache holds the library before it)
 			if not Swap.old_tiers():
 				XaOH.give_tiers(P, B)
-			var oh_lp_st := {}
-			var oh_lp_ms := 0
 			var lpo_env := OS.get_environment("KRATOR_LPLANT_OIDONG").strip_edges()
 			if lpo_env != "0":
 				var sp_list := PackedStringArray(["*"]) if (lpo_env == "" or lpo_env == "1") else lpo_env.split(",", false)
@@ -505,7 +580,6 @@ func _adopt_lib() -> void:
 				if not oh_job.is_empty():
 					var oh_t0 := Time.get_ticks_msec()
 					var oh_baked := Swap.bake(oh_job, 7)
-					# Adopt on the same worker (matches XaOH.build_protos above) so _merge_oh never stalls the main thread > 20 ms
 					oh_lp_st = Swap.adopt(P, oh_baked, {"oh_dressed": true})
 					oh_lp_ms = Time.get_ticks_msec() - oh_t0
 			_oh_lib = {"protos": P, "by_species": B, "stats": st, "lplant_stats": oh_lp_st, "lplant_ms": oh_lp_ms}, true, "xa_flora: Oidong & High Rift")
@@ -4430,12 +4504,13 @@ func _append_staged_tree(out: Dictionary, excl_bins: Dictionary, sp: String, sta
 		sy *= k
 		sxz *= k * lerpf(0.8, 1.25, KRand.unit(KRand.mix32(hs + 1)))
 		sink *= k
-	var er := _tree_excl_radii(sp, stage_name, sxz)
-	# Primary 12 m-cell trees only yield on direct trunk/cone collision; halo saplings respect full crown-skirt clearance
-	var check_r := er.x if is_halo_kid else (er.x * 0.42)
-	if _excl_blocked(excl_bins, x, z, check_r, false):
-		return false
-	_excl_add(excl_bins, x, z, er.x if is_halo_kid else (er.x * 0.72), er.y)
+	if d <= HERO_R + 24.0:
+		var er := _tree_excl_radii(sp, stage_name, sxz)
+		# Primary 12 m-cell trees only yield on direct trunk/cone collision; halo saplings respect full crown-skirt clearance
+		var check_r := er.x if is_halo_kid else (er.x * 0.42)
+		if _excl_blocked(excl_bins, x, z, check_r, false):
+			return false
+		_excl_add(excl_bins, x, z, er.x if is_halo_kid else (er.x * 0.72), er.y)
 	if not out.has(pkey):
 		out[pkey] = PackedFloat32Array()
 	_xform_3d(out[pkey], x, y - sink, z, yaw, sxz, sy)
@@ -4454,6 +4529,9 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 	var gh_tally := {}              # God's Hearth's (xa_godshearth.gd)
 	var oh_tally := {}              # Oidong's and the High Rift's (xa_oh.gd)
 
+	var eff_tree_r := tree_r()
+	var old_lod := Swap.old_tree_lod()
+
 	# 1. Town/hamlet planted stand-ins
 	for e_v: Variant in planted:
 		var e: Array = e_v
@@ -4462,7 +4540,7 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 		var d := Vector2(x - centre.x, z - centre.y).length()
 		var kind := str(e[3])
 		var list: Array = _plant_map().get(kind, [])
-		if list.is_empty() or d > (UG_R if kind == "flowers" else TREE_R):
+		if list.is_empty() or d > (UG_R if kind == "flowers" else eff_tree_r):
 			continue
 		var hp := KRand.cell(SEED + 41, int(round(x * 8.0)), int(round(z * 8.0)))
 		var pick := int(e[5]) if kind in ["orchard", "shade"] else int(KRand.unit(hp) * 997.0)
@@ -4489,7 +4567,7 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 
 	# 2a. Primary country & extreme-climate tree lattice across all 5 growth stages (placed BEFORE dispersal halos!)
 	var halo_parents: Array = []
-	var half := int(TREE_R / TREE_CELL)
+	var half := int(eff_tree_r / TREE_CELL)
 	var ci := int(floor(centre.x / TREE_CELL))
 	var cj := int(floor(centre.y / TREE_CELL))
 	for j in range(cj - half, cj + half + 1):
@@ -4498,9 +4576,9 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 			var x := (float(i) + 0.1 + 0.8 * KRand.unit(h)) * TREE_CELL
 			var z := (float(j) + 0.1 + 0.8 * KRand.unit(KRand.mix32(h + 1))) * TREE_CELL
 			var d := Vector2(x - centre.x, z - centre.y).length()
-			if d > TREE_R:
+			if d > eff_tree_r:
 				continue
-			var keep := 1.0 - 0.66 * smoothstep(HERO_R, TREE_R, d)
+			var keep := (1.0 - 0.66 * smoothstep(HERO_R, TREE_R, d)) if old_lod else (1.0 - 0.24 * smoothstep(HERO_R, 1200.0, d) - 0.56 * smoothstep(1200.0, eff_tree_r, d))
 			if KRand.unit(KRand.mix32(h + 2)) > keep:
 				continue
 			var y := float(ground.call("height_at", x, z))
@@ -4515,7 +4593,7 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 			var u_var := KRand.unit(KRand.mix32(h + 5))
 			var u_sz := KRand.unit(KRand.mix32(h + 6))
 			var yaw := TAU * KRand.unit(KRand.mix32(h + 7))
-			var dist_boost := 1.0 + 0.18 * smoothstep(HERO_R, TREE_R, d)
+			var dist_boost := (1.0 + 0.18 * smoothstep(HERO_R, TREE_R, d)) if old_lod else (1.0 + 0.28 * smoothstep(HERO_R, eff_tree_r, d))
 
 			var stage_name := "mature"
 			var climax_w := 0.0

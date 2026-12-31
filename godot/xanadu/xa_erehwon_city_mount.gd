@@ -329,14 +329,14 @@ func update(cam_global: Vector3) -> void:
 			return
 	if not auto or node != null or _failed:
 		return
-	if _city == null and not _warm_failed and d < maxf(mount_r * WARM_K, warm_r):
-		_job = {"warm": true, "t0": Time.get_ticks_msec()}
-		_task = KWorkers.track(WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "erehwon city kit pack"), "erehwon city kit pack")
-		return
 	if d < mount_r:
 		_job = _new_build_job()
 		_job["staged"] = true
 		_task = KWorkers.track(WorkerThreadPool.add_task(_build_worker.bind(_job), false, "erehwon city"), "erehwon city")
+		return
+	if _city == null and not _warm_failed and d < maxf(mount_r * WARM_K, warm_r):
+		_job = {"warm": true, "t0": Time.get_ticks_msec()}
+		_task = KWorkers.track(WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "erehwon city kit pack"), "erehwon city kit pack")
 
 
 ## building on its worker, or still being added over frames, or its people's setup in its last few frames (were the next town let
@@ -398,11 +398,12 @@ func _build_worker(J: Dictionary) -> void:
 		return
 	if _city == null:
 		_city = T.new_city()
+	J["city"] = _city
 	T.build(J["node"] as Node3D, _city, Callable(self, "height_in_town_frame"))
 	# the staged add's queue, made here off the main thread (the city is not in the tree yet)
 	if bool(J.get("staged", false)):
 		var q: Array = []
-		XsLakeTownsMount._strip(J["node"] as Node, q)
+		J["ex_end"] = XsLakeTownsMount._strip(J["node"] as Node, q)
 		J["q"] = q
 	else:
 		_in_cells(J["node"] as Node3D)   # (_strip has made the cells of a staged one)
@@ -434,6 +435,8 @@ func _finish() -> void:
 			stats["warm_ms"] = Time.get_ticks_msec() - int(_job["t0"])
 		_job = {}
 		return
+	if _job.get("city") != null:
+		_city = _job["city"]
 	if _job.get("town") == null:
 		_failed = true
 		stats["failed"] += 1
@@ -453,7 +456,7 @@ func _finish() -> void:
 	if _job.has("q"):
 		# THE STAGED ADD (2026-12-24, as the lake towns': xs_lake_towns_mount.gd): the city whole in one frame held it, and the
 		# first draws after it, 0.7 to 1.7 s each. Its parts come in a few milliseconds a frame, its walls' shapes a cell at a time
-		_stage = {"node": nd, "q": _job["q"], "i": 0, "job": _job, "frames": 0, "max_us": 0, "t0": Time.get_ticks_msec()}
+		_stage = {"node": nd, "q": _job["q"], "ex_end": int(_job.get("ex_end", 0)), "i": 0, "job": _job, "frames": 0, "max_us": 0, "t0": Time.get_ticks_msec()}
 		_job = {}
 		holder.add_child(nd)
 		_stage_step(XsLakeTownsMount.STAGE_MS)
@@ -476,6 +479,30 @@ func _mounted(nd: Node3D, J: Dictionary) -> void:
 			_start_sim()
 		else:
 			_sim_awake(true)
+
+
+## Flush Tier 0 exteriors of Erehwon City so Frame 1 opens with crisp PBR buildings & quays while interiors & furniture stage over frames
+func flush_exterior_stage(wait_ms: int = 0) -> bool:
+	if node != null:
+		return true
+	if _task >= 0:
+		var deadline := Time.get_ticks_msec() + maxi(0, wait_ms)
+		while not KWorkers.pump(_task):
+			if Time.get_ticks_msec() >= deadline:
+				return false
+			OS.delay_msec(2)
+		KWorkers.join(_task)
+		_task = -1
+		_finish()
+	if node != null:
+		return true
+	if _stage.is_empty():
+		return false
+	var q: Array = _stage["q"]
+	var target_i := clampi(int(_stage.get("ex_end", q.size())), 0, q.size())
+	while not _stage.is_empty() and int(_stage["i"]) < target_i:
+		_stage_step(50.0)
+	return true
 
 
 ## parts added until `budget_ms` of this frame is spent (< 0: all of them)

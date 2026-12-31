@@ -224,6 +224,8 @@ func _wire_ui() -> void:
 			_flora_vis = on
 		elif ln == "buildings":
 			_builds_vis = on
+		elif ln == "cutaway":
+			KratorMultikitCity.cutaway_active = on
 		_apply_layers()
 	)
 	ui.gi_toggled.connect(func(on: bool):
@@ -1773,10 +1775,21 @@ func _handle_viewport_click(screen_pos: Vector2) -> void:
 		if txt.begins_with("Sky /"):
 			_inspect_locked = false
 			ui.set_detail_text("OBJECT & RECORD INSPECTOR (hover or click)", txt, false)
+			if ui.status_window != null:
+				ui.status_window.clear_selection()
 		else:
 			_inspect_locked = not _inspect_locked
 			var ttl := "OBJECT & RECORD INSPECTOR [LOCKED — click sky or Esc to unlock]" if _inspect_locked else "OBJECT & RECORD INSPECTOR (hover or click)"
 			ui.set_detail_text(ttl, txt, false)
+			if ui.status_window != null:
+				var card_i := KratorWorldInspector.inspect_click(self, W.cam, screen_pos, true)
+				ui.status_window.show_status(card_i, ui.chrome_visible and not _no_ui)
+	elif ui.active_tool == "" and ui.status_window != null:
+		var card := KratorWorldInspector.inspect_click(self, W.cam, screen_pos, true)
+		if card.is_empty():
+			ui.status_window.clear_selection()
+		else:
+			ui.status_window.show_status(card, ui.chrome_visible and not _no_ui)
 
 
 func _process(dt: float) -> void:

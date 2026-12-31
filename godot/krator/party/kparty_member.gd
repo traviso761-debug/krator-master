@@ -44,6 +44,7 @@ var carry_clip := false                     # walks with the arms out for a load
 var carry_walk := ""                        # ... or with this clip instead (a body over the shoulder: her hands are put on it)
 var pull_clip := false                      # walks leaning into a cart's shafts
 var pace := 1.0                             # what a load in the hands costs (a cart pulled near her limit)
+var road_pace := 1.0                        # graded road-quality movement speed bonus (1.00 off-road .. 1.22 highway)
 var activity := "Idle"
 var pose_by: Callable = Callable()          # (member, velocity, dt) -> bool: who poses the figure instead, when it says so (a fight)
 var ground_y: Callable = Callable()
@@ -77,8 +78,8 @@ func setup(p_preset: Dictionary, p_ground: Callable) -> void:
 	inv = KInventory.new(strength)
 	inv.athletics = athletics
 	fig = PlayerAvatar.spawn_figure_from_preset(preset, false, true)
-	if fig != null:
-		fig.cloth_steps = 2                  # (real time down to 30 frames a second; under it the cloth slows, the frame does not)
+	if fig != null and "cloth_steps" in fig:
+		fig.set("cloth_steps", 2)            # (real time down to 30 frames a second; under it the cloth slows, the frame does not)
 	if fig != null:
 		fig.name = "Figure"
 		# step() poses the figure, so its own _process stays off. Godot turns processing back on at _ready for a script
@@ -136,8 +137,10 @@ func _build_marks() -> void:
 
 func set_selected(on: bool) -> void:
 	selected = on
-	_ring.visible = on
-	_arrow.visible = on
+	if _ring != null:
+		_ring.visible = on
+	if _arrow != null:
+		_arrow.visible = on
 
 
 func feet() -> Vector3:
@@ -198,8 +201,8 @@ func stop() -> void:
 func speed_now() -> float:
 	if mount != null:
 		# (ridden: the beast's gait, not her legs nor her pack; KMount.speed, the registry's travel.mount)
-		return float(mount.call("speed", _run and not sneaking)) * pace
-	return (WALK if pull_clip else (RUN if _run and not sneaking else WALK)) * float(inv.call("speed")) * pace * gait()
+		return float(mount.call("speed", _run and not sneaking)) * pace * road_pace
+	return (WALK if pull_clip else (RUN if _run and not sneaking else WALK)) * float(inv.call("speed")) * pace * road_pace * gait()
 
 
 ## what its athletics and its sneaking make of its pace
@@ -214,9 +217,9 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 	if slaved:
 		pass                                 # the haul has placed it and set `moving`
 	elif manual:
-		vel = manual_vel * float(inv.call("speed")) * pace * gait()
-		if pull_clip and vel.length() > WALK * pace:
-			vel = vel.normalized() * WALK * pace
+		vel = manual_vel * float(inv.call("speed")) * pace * road_pace * gait()
+		if pull_clip and vel.length() > WALK * pace * road_pace:
+			vel = vel.normalized() * WALK * pace * road_pace
 		moving = vel.length() > 0.2
 		if moving:
 			position += vel * dt
@@ -260,7 +263,8 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 	if not slaved and ground_y.is_valid():
 		position.y = float(ground_y.call(position.x, position.z))
 	rotation = Vector3(0.0, yaw, 0.0)
-	_ring.material_override.set_shader_parameter("spin", float(Time.get_ticks_msec()) * 0.0006)
+	if _ring != null and _ring.material_override is ShaderMaterial:
+		(_ring.material_override as ShaderMaterial).set_shader_parameter("spin", float(Time.get_ticks_msec()) * 0.0006)
 	if fig == null:
 		return
 	if _dress_dirty:

@@ -208,6 +208,7 @@ func _relabel() -> void:
 	var c := _labels_at
 	var R := RELIEF_SPAN
 	_draw_waters(c, R)
+	_draw_highways(c, R)
 	for r_v: Variant in (scene.get("towns_table") as Array):
 		var r: Dictionary = r_v
 		var p := Vector2(float(r["sx"]), float(r["sz"]))
@@ -278,6 +279,42 @@ func _draw_waters(c: Vector2, R: float) -> void:
 			else:
 				streams += 1
 	waters_drawn = Vector2i(rivers, streams)
+
+
+func _draw_highways(c: Vector2, R: float) -> void:
+	var hw: Variant = scene.get("highways") if scene != null else null
+	if not (hw is KratorMacroHighways):
+		return
+	for spec_v: Variant in (hw as KratorMacroHighways).map_line_specs():
+		var spec: Dictionary = spec_v
+		var pts: PackedVector2Array = spec["pts"]
+		if pts.size() < 2:
+			continue
+		var tier := int(spec.get("tier", 3))
+		var mode := str(spec.get("mode", "modern_highway"))
+		var col: Color
+		var w_map: float
+		if mode == "ex_ancient_surface":
+			col = Color(0.86, 0.84, 0.78, 0.90)
+			w_map = 28.0
+		elif tier == 1:
+			col = Color(0.96, 0.76, 0.30, 0.95)
+			w_map = 30.0
+		elif tier == 2:
+			col = Color(0.84, 0.63, 0.32, 0.86)
+			w_map = 20.0
+		else:
+			col = Color(0.68, 0.52, 0.34, 0.74)
+			w_map = 13.0
+		var nm := str(spec.get("name", "Highway"))
+		var last := Vector2(INF, INF)
+		for i in range(pts.size()):
+			var p := pts[i]
+			if last.x != INF and p.distance_to(last) < 40.0 and i < pts.size() - 1:
+				continue
+			if last.x != INF and (p.distance_to(c) < R or last.distance_to(c) < R):
+				mm.add_strip(last, p, w_map, {"col": col, "name": nm, "y": -0.5})
+			last = p
 
 
 # ---------------------------------------------------------------- the pins

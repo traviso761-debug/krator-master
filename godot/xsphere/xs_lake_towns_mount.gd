@@ -306,6 +306,11 @@ func update(cam_global: Vector3) -> void:
 			best = T
 	if not auto:
 		return
+	if not best.is_empty():
+		_job = _new_job(best)
+		_job["staged"] = true
+		_task = KWorkers.track(WorkerThreadPool.add_task(_build.bind(_job), false, "lake town %s" % best["key"]), "lake town %s" % best["key"])
+		return
 	if _city == null and not _warm_failed:
 		for T_v: Variant in towns:
 			var T: Dictionary = T_v
@@ -313,11 +318,6 @@ func update(cam_global: Vector3) -> void:
 				_job = {"warm": true, "t0": Time.get_ticks_msec()}
 				_task = KWorkers.track(WorkerThreadPool.add_task(_warm.bind(_job), false, "lake towns' pack"), "lake towns' pack")
 				return
-	if best.is_empty():
-		return
-	_job = _new_job(best)
-	_job["staged"] = true
-	_task = KWorkers.track(WorkerThreadPool.add_task(_build.bind(_job), false, "lake town %s" % best["key"]), "lake town %s" % best["key"])
 
 
 ## at once on the main thread (a shot's jump, a test): `key` the town's, else every town within its mount_r of `at` (global)
@@ -431,7 +431,7 @@ func _build(J: Dictionary) -> void:
 	# the staged add's queue made here, off the main thread (the town is not in the tree yet): 90 ms on the main thread
 	if bool(J.get("staged", false)):
 		var q: Array = []
-		_strip(nd, q)
+		J["ex_end"] = _strip(nd, q)
 		J["q"] = q
 	st["worker_ms"] = {"buildings": t1 - t0, "ways": t2 - t1, "stage_queue": Time.get_ticks_msec() - t2,
 		"from_job": t0 - int(J["t0"])}
@@ -506,30 +506,82 @@ func _finish(whole := false) -> void:
 func _stage_begin(T: Dictionary, J: Dictionary) -> void:
 	var nd: Node3D = J["node"]
 	var q: Array = J.get("q", [])
+	var ex_end := int(J.get("ex_end", 0))
 	if not J.has("q"):
-		_strip(nd, q)
+		ex_end = _strip(nd, q)
 	T["staging"] = true
-	_stage = {"T": T, "node": nd, "q": q, "i": 0, "job": J, "t0": Time.get_ticks_usec(), "frames": 0, "max_us": 0}
+	_stage = {"T": T, "node": nd, "q": q, "ex_end": ex_end, "i": 0, "job": J, "t0": Time.get_ticks_usec(), "frames": 0, "max_us": 0}
 	var ta := Time.get_ticks_usec()
 	holder.add_child(nd)
 	_stage["max_us"] = Time.get_ticks_usec() - ta
 	_stage_step(STAGE_MS)
 
 
-## a script-less node's children come off into the queue (each followed by its own parts); a node with a script keeps its
-## children (its _ready may look for them), a body keeps its shapes, and a shape body's queued shapes become cell bodies
-static func _strip(n: Node, q: Array) -> void:
+## Flush Tier 0 exteriors of an in-flight or staging lake town so Frame 1 opens with textured exteriors instead of horizon LOD blocks
+func flush_exterior_stage(wait_ms: int = 0) -> bool:
+	if _task >= 0:
+		var deadline := Time.get_ticks_msec() + maxi(0, wait_ms)
+		while not KWorkers.pump(_task):
+			if Time.get_ticks_msec() >= deadline:
+				return false
+			OS.delay_msec(2)
+		KWorkers.join(_task)
+		_task = -1
+		_finish()
+	if _stage.is_empty():
+		return false
+	var q: Array = _stage["q"]
+	var target_i := clampi(int(_stage.get("ex_end", q.size())), 0, q.size())
+	while not _stage.is_empty() and int(_stage["i"]) < target_i:
+		_stage_step(50.0)
+	return true
+
+
+## a script-less node's children come off into the queue in strict exterior-first order:
+##   Tier 0: Containers, Exterior building shells ("ex", HLODs, ShadowStandIns, uncut exteriors), Plinths, Ways, Harbour & Colliders
+##   Tier 1: Windowed interiors ("in"), Doors, Fountains & Lights
+##   Tier 2: Furniture visual cells (TownFurniture / XaFurniture Cell_* nodes)
+## tier(child) >= tier(parent) always holds so every parent is in the tree before any of its children.
+## Returns the queue index where Tier 0 exteriors finish (`ex_end`).
+static func _strip(n: Node, q: Array) -> int:
+	var q0: Array = []
+	var q1: Array = []
+	var q2: Array = []
+	_strip_tiered(n, 0, false, q0, q1, q2)
+	q.append_array(q0)
+	q.append_array(q1)
+	q.append_array(q2)
+	return q0.size()
+
+
+static func _stage_tier_of(c: Node, parent_tier: int, in_furn: bool) -> int:
+	if c is CollisionObject3D:
+		return parent_tier
+	if in_furn:
+		return maxi(parent_tier, 2)
+	if c.has_meta("krator_indoor_part") and str(c.get_meta("krator_indoor_part")) == "in":
+		return maxi(parent_tier, 1)
+	var nm := str(c.name)
+	if nm in ["Doors", "Lights", "Fountains"]:
+		return maxi(parent_tier, 1)
+	return parent_tier
+
+
+static func _strip_tiered(n: Node, parent_tier: int, in_furn: bool, q0: Array, q1: Array, q2: Array) -> void:
 	var open := n.get_script() == null and not (n is CollisionObject3D)
+	var n_is_furn := in_furn or n.has_meta("furn_cells") or n.has_meta("blind_furn") or str(n.name).contains("Furniture")
 	for c: Node in n.get_children():
 		var cells: Array = []
 		if c.has_method("split"):
 			cells = c.call("split", STAGE_CELL_M)
+		var ct := _stage_tier_of(c, parent_tier, n_is_furn and not (c is CollisionObject3D) and not str(c.name).ends_with("Colliders"))
+		var dst: Array = q0 if ct == 0 else (q1 if ct == 1 else q2)
 		if open:
 			n.remove_child(c)
-			q.append([n, c])
-			_strip(c, q)
+			dst.append([n, c])
+			_strip_tiered(c, ct, n_is_furn, q0, q1, q2)
 		for b_v: Variant in cells:
-			q.append([c, b_v])
+			dst.append([c, b_v])
 
 
 ## parts added until `budget_ms` of this frame is spent (< 0: all of them); the town mounted when the last is in

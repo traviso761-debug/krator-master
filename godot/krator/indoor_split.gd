@@ -25,15 +25,22 @@ const EPS := 0.015        # a plane this close to a corner does not cut it
 const DOOR_OUT := 1.8     # a door's threshold outside, from its centre line
 const DOOR_PAD := 0.35    # either side of the opening
 const WIN_OUT := 0.5
+const WIN_ROOM_PAD_XZ := 0.95
+const WIN_ROOM_PAD_Y := 0.25
 
 
-static func plan(pmeta: Dictionary, box_room := false) -> Dictionary:
+static func plan(pmeta: Dictionary, box_room := false, extra_rooms: Array = []) -> Dictionary:
 	var rooms := PackedFloat32Array()
+	var room_win := PackedByteArray()
+	var no_room_cull := OS.get_cmdline_user_args().has("--no-room-cull")
 	var room_list: Array = pmeta.get("rooms", [])
-	# box_room: a piece with no rooms (the JS kits) that is enclosed takes its lighting interiorBox as its one room
+	# Hollow Xanadu / Qiblai JS kit buildings expose per-room footprints through XaRooms (extra_rooms);
+	# otherwise box_room takes lighting.interiorBox as one enclosed room.
 	var lm0: Dictionary = pmeta.get("lighting", {})
 	var is_box := false
-	if room_list.is_empty() and box_room and bool(lm0.get("enclosed", false)) and lm0.get("interiorBox") is Array:
+	if room_list.is_empty() and not extra_rooms.is_empty():
+		room_list = extra_rooms
+	elif room_list.is_empty() and box_room and bool(lm0.get("enclosed", false)) and lm0.get("interiorBox") is Array:
 		room_list = [{"box": lm0["interiorBox"], "enclosed": true}]
 		is_box = true
 	for r_v: Variant in room_list:
@@ -54,12 +61,15 @@ static func plan(pmeta: Dictionary, box_room := false) -> Dictionary:
 		if x1 - x0 < 0.3 or y1 - y0 < 0.3 or z1 - z0 < 0.3:
 			continue
 		rooms.append_array(PackedFloat32Array([x0, y0, z0, x1, y1, z1]))
+		room_win.append(1 if (no_room_cull or bool(r.get("force_win", false))) else 0)
 	if rooms.is_empty():
 		return {}
+	var nr := rooms.size() / 6
 	# the portals: [px, py, pz, out_x, out_z, half_w, h, depth_out, is_door]
 	var zones := PackedFloat32Array()
 	var lmeta: Dictionary = pmeta.get("lighting", {})
-	for pd_v: Variant in (lmeta.get("portals", []) as Array):
+	var raw_portals: Array = lmeta.get("portals", [])
+	for pd_v: Variant in raw_portals:
 		if not (pd_v is Dictionary):
 			continue
 		var pd: Dictionary = pd_v
@@ -69,18 +79,32 @@ static func plan(pmeta: Dictionary, box_room := false) -> Dictionary:
 		var pa: Array = pd.get("pos", [])
 		if pa.size() < 3:
 			continue
+		var px := float(pa[0])
+		var py := float(pa[1])
+		var pz := float(pa[2])
+		var ph := float(pd.get("h", 2.2))
 		var yaw := float(pd.get("yaw", 0.0))
 		var is_door := kind != "window"
-		zones.append_array(PackedFloat32Array([float(pa[0]), float(pa[1]), float(pa[2]), sin(yaw), cos(yaw),
-			float(pd.get("w", 1.2)) * 0.5 + DOOR_PAD, float(pd.get("h", 2.2)), DOOR_OUT if is_door else WIN_OUT,
+		zones.append_array(PackedFloat32Array([px, py, pz, sin(yaw), cos(yaw),
+			float(pd.get("w", 1.2)) * 0.5 + DOOR_PAD, ph, DOOR_OUT if is_door else WIN_OUT,
 			1.0 if is_door else 0.0]))
-	return {"rooms": rooms, "zones": zones, "nr": rooms.size() / 6, "box": is_box}
+		# Windows and open arches/gates expose a room to the outside; closed solid doors do not.
+		if kind in ["window", "arch", "gate"]:
+			for ri in nr:
+				var o := ri * 6
+				if px >= rooms[o] - WIN_ROOM_PAD_XZ and px <= rooms[o + 3] + WIN_ROOM_PAD_XZ \
+						and pz >= rooms[o + 2] - WIN_ROOM_PAD_XZ and pz <= rooms[o + 5] + WIN_ROOM_PAD_XZ \
+						and py + ph >= rooms[o + 1] - WIN_ROOM_PAD_Y and py <= rooms[o + 4] + WIN_ROOM_PAD_Y:
+					room_win[ri] = 1
+	if is_box and raw_portals.is_empty():
+		room_win[0] = 1
+	return {"rooms": rooms, "room_win": room_win, "zones": zones, "nr": nr, "box": is_box}
 
 
 ## each room's ceiling grid: the lowest downward face over each cell above (y1 - 0.3), else y1. A box room (a JS kit's
 ## interiorBox, which spans a whole building) gets a cover grid instead: the highest downward face over each cell, so
 ## a point is inside only under a roof (a roof terrace or a setback's walls in the box stay outside)
-static func prepare(ctx: Dictionary, all_arrays: Array) -> void:
+static func prepare(ctx: Dictionary, all_arrays: Array, glass_arrays: Array = []) -> void:
 	if ctx.is_empty():
 		return
 	var rooms: PackedFloat32Array = ctx["rooms"]
@@ -167,20 +191,47 @@ static func prepare(ctx: Dictionary, all_arrays: Array) -> void:
 	ctx["ceil"] = g
 	ctx["offs"] = offs
 	ctx["dims"] = dims
+	if not glass_arrays.is_empty() and ctx.has("room_win"):
+		var rw: PackedByteArray = ctx["room_win"]
+		for garr_v: Variant in glass_arrays:
+			var garr: Array = garr_v
+			if garr.is_empty() or not (garr[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+				continue
+			var GV: PackedVector3Array = garr[Mesh.ARRAY_VERTEX]
+			for gv: Vector3 in GV:
+				for ri in nr:
+					if rw[ri] != 0:
+						continue
+					var o := ri * 6
+					if gv.x >= rooms[o] - WIN_ROOM_PAD_XZ and gv.x <= rooms[o + 3] + WIN_ROOM_PAD_XZ \
+							and gv.z >= rooms[o + 2] - WIN_ROOM_PAD_XZ and gv.z <= rooms[o + 5] + WIN_ROOM_PAD_XZ \
+							and gv.y >= rooms[o + 1] - WIN_ROOM_PAD_Y and gv.y <= rooms[o + 4] + WIN_ROOM_PAD_Y:
+						rw[ri] = 1
+		ctx["room_win"] = rw
 
 
-## does a piece (its middle c, its normal n) look into a room?
-static func _is_in(ctx: Dictionary, c: Vector3, n: Vector3) -> bool:
+## classifies a face (middle c, normal n): 0 = exterior ("ex"), 1 = windowed interior or portal reveal ("in"),
+## 2 = windowless enclosed interior ("blind")
+static func _classify_in(ctx: Dictionary, c: Vector3, n: Vector3) -> int:
 	var rooms: PackedFloat32Array = ctx["rooms"]
 	var nr := int(ctx["nr"])
 	var box := bool(ctx.get("box", false))
+	var rw: PackedByteArray = ctx.get("room_win", PackedByteArray())
+	var has_rw := rw.size() == nr
+	var saw_blind := false
+	var saw_win := false
 	for ri in nr:
 		if box:
 			break   # a box room: by the point it looks at, under the cover (below)
 		var o := ri * 6
 		if c.x >= rooms[o] - A_IN and c.x <= rooms[o + 3] + A_IN and c.y >= rooms[o + 1] - A_IN and c.y <= rooms[o + 4] + A_IN \
 				and c.z >= rooms[o + 2] - A_IN and c.z <= rooms[o + 5] + A_IN:
-			return true
+			if not has_rw or rw[ri] != 0:
+				saw_win = true
+			else:
+				saw_blind = true
+	if saw_win:
+		return 1
 	var q := c + n * Q_STEP
 	var grid: PackedFloat32Array = ctx["ceil"]
 	var offs: PackedInt32Array = ctx["offs"]
@@ -193,13 +244,27 @@ static func _is_in(ctx: Dictionary, c: Vector3, n: Vector3) -> bool:
 		var dm: Vector2i = dims[ri]
 		var ii := clampi(floori((q.x - rooms[o]) / (rooms[o + 3] - rooms[o]) * dm.x), 0, dm.x - 1)
 		var jj := clampi(floori((q.z - rooms[o + 2]) / (rooms[o + 5] - rooms[o + 2]) * dm.y), 0, dm.y - 1)
+		var inside_r := false
 		if box:
-			# in the box (its own height too) and under a roof
 			if q.y <= rooms[o + 4] + Q_PAD and q.y < grid[offs[ri] + ii * dm.y + jj] + 0.05:
-				return true
+				inside_r = true
 		elif q.y <= grid[offs[ri] + ii * dm.y + jj] + Q_PAD:
-			return true
-	return in_opening(ctx, c, n)
+			inside_r = true
+		if inside_r:
+			if not has_rw or rw[ri] != 0:
+				return 1
+			saw_blind = true
+	# Doorway thresholds, frames and window sills stay in "in" (1) so exterior thresholds never disappear when outside a blind room
+	if in_opening(ctx, c, n):
+		return 1
+	if saw_blind:
+		return 2
+	return 0
+
+
+## does a piece (its middle c, its normal n) look into a room?
+static func _is_in(ctx: Dictionary, c: Vector3, n: Vector3) -> bool:
+	return _classify_in(ctx, c, n) != 0
 
 
 ## does a piece (its middle c, its normal n) belong to an opening: a door's reveals, head and threshold out to its apron,
@@ -355,13 +420,22 @@ static func split(ctx: Dictionary, arrays: Array) -> Dictionary:
 			shi = shi.max(v)
 		var reach := Q_STEP + Q_PAD + A_IN + 0.25
 		var near := false
+		var near_zone := false
 		var whole_in := false
+		var whole_win := false
+		var whole_blind := false
 		var rooms: PackedFloat32Array = ctx["rooms"]
+		var rw: PackedByteArray = ctx.get("room_win", PackedByteArray())
+		var has_rw := rw.size() == int(ctx["nr"])
 		for ri in int(ctx["nr"]):
 			var o := ri * 6
 			if not (shi.x < rooms[o] - reach or slo.x > rooms[o + 3] + reach or shi.y < rooms[o + 1] - reach \
 					or slo.y > rooms[o + 4] + reach or shi.z < rooms[o + 2] - reach or slo.z > rooms[o + 5] + reach):
 				near = true
+				if not has_rw or rw[ri] != 0:
+					whole_win = true
+				else:
+					whole_blind = true
 			if not bool(ctx.get("box", false)) and slo.x >= rooms[o] and shi.x <= rooms[o + 3] and slo.y >= rooms[o + 1] \
 					and shi.y <= rooms[o + 4] and slo.z >= rooms[o + 2] and shi.z <= rooms[o + 5]:
 				whole_in = true
@@ -372,10 +446,13 @@ static func split(ctx: Dictionary, arrays: Array) -> Dictionary:
 			if not (shi.x < zones[o] - zr or slo.x > zones[o] + zr or shi.z < zones[o + 2] - zr or slo.z > zones[o + 2] + zr \
 					or shi.y < zones[o + 1] - 1.0 or slo.y > zones[o + 1] + zones[o + 6] + 1.0):
 				near = true
-		if whole_in:
-			return {"in": arrays, "ex": [], "n_in": nt, "n_ex": 0, "cut": 0}
+				near_zone = true
+		if whole_in and not (whole_win and whole_blind) and not (whole_blind and near_zone):
+			if whole_blind and not whole_win:
+				return {"in": [], "ex": [], "blind": arrays, "n_in": 0, "n_ex": 0, "n_blind": nt, "cut": 0}
+			return {"in": arrays, "ex": [], "blind": [], "n_in": nt, "n_ex": 0, "n_blind": 0, "cut": 0}
 		if not near:
-			return {"in": [], "ex": arrays, "n_in": 0, "n_ex": nt, "cut": 0}
+			return {"in": [], "ex": arrays, "blind": [], "n_in": 0, "n_ex": nt, "n_blind": 0, "cut": 0}
 	# a surface whose vertices carry anything this does not interpolate is classed triangle by triangle, uncut
 	var can_cut := true
 	for k in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
@@ -385,6 +462,7 @@ static func split(ctx: Dictionary, arrays: Array) -> Dictionary:
 	var nv_src: Array = []
 	var idx_in := PackedInt32Array()
 	var idx_ex := PackedInt32Array()
+	var idx_blind := PackedInt32Array()
 	var n_cut := 0
 	var base_n := V.size()
 	for t in nt:
@@ -417,8 +495,11 @@ static func split(ctx: Dictionary, arrays: Array) -> Dictionary:
 								nxt.append(half)
 				pieces = nxt
 		if pieces.size() <= 1:
-			if _is_in(ctx, (a + b + c) / 3.0, n):
+			var cls := _classify_in(ctx, (a + b + c) / 3.0, n)
+			if cls == 1:
 				idx_in.append(i0); idx_in.append(i1); idx_in.append(i2)
+			elif cls == 2:
+				idx_blind.append(i0); idx_blind.append(i1); idx_blind.append(i2)
 			else:
 				idx_ex.append(i0); idx_ex.append(i1); idx_ex.append(i2)
 			continue
@@ -442,10 +523,12 @@ static func split(ctx: Dictionary, arrays: Array) -> Dictionary:
 				else:
 					ids.append(base_n + nv_src.size())
 					nv_src.append([i0, i1, i2, bw])
-			var inside2 := _is_in(ctx, cen, n)
+			var cls2 := _classify_in(ctx, cen, n)
 			for k in range(1, ids.size() - 1):
-				if inside2:
+				if cls2 == 1:
 					idx_in.append(ids[0]); idx_in.append(ids[k]); idx_in.append(ids[k + 1])
+				elif cls2 == 2:
+					idx_blind.append(ids[0]); idx_blind.append(ids[k]); idx_blind.append(ids[k + 1])
 				else:
 					idx_ex.append(ids[0]); idx_ex.append(ids[k]); idx_ex.append(ids[k + 1])
 	var ext_arrays := arrays
@@ -454,7 +537,8 @@ static func split(ctx: Dictionary, arrays: Array) -> Dictionary:
 	return {
 		"in": _compact(ext_arrays, idx_in) if idx_in.size() > 0 else [],
 		"ex": _compact(ext_arrays, idx_ex) if idx_ex.size() > 0 else [],
-		"n_in": idx_in.size() / 3, "n_ex": idx_ex.size() / 3, "cut": n_cut,
+		"blind": _compact(ext_arrays, idx_blind) if idx_blind.size() > 0 else [],
+		"n_in": idx_in.size() / 3, "n_ex": idx_ex.size() / 3, "n_blind": idx_blind.size() / 3, "cut": n_cut,
 	}
 
 

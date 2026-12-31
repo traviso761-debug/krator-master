@@ -112,8 +112,8 @@ func setup(p_scene: Node3D) -> void:
 	add_child(party_hud)
 	var h := party_hud.get("hint") as Label
 	if h != null:
-		h.text = "Right click: go there  ·  Left click: select  ·  Middle drag or Q, R: look round  ·  Wheel: near, far  ·  M: the map\n" \
-			+ "I packs  ·  E clothes  ·  K skills  ·  F door  ·  Shift+M ride  ·  Tab next  ·  Space pause, - and = speed  ·  F9 dev mode"
+		h.text = "Right click: go there  ·  Left click: select or inspect  ·  Middle drag or Q, R: look round  ·  Wheel: near, far  ·  M: the map\n" \
+			+ "I packs  ·  E clothes  ·  K skills  ·  F door  ·  X cutaway  ·  Shift+M ride  ·  Tab next  ·  Space pause, - and = speed  ·  F9 dev mode"
 	line_lbl = Label.new()
 	line_lbl.name = "WorldLine"
 	line_lbl.position = Vector2(14.0, 50.0)
@@ -424,6 +424,11 @@ func frame(dt: float) -> void:
 
 
 func step(dt: float) -> void:
+	for m_v: Variant in party.get("members") as Array:
+		var m := m_v as Node3D
+		if m != null:
+			var rd := KratorMacroHighways.scene_road_at(scene, m.position)
+			m.set("road_pace", float(rd.get("speed_mult", 1.0)))
 	party.call("step", dt, Vector3.ZERO)
 	for k_v: Variant in mounts:
 		(k_v as KMount).follow(dt)
@@ -480,6 +485,13 @@ func _world_line() -> String:
 			best = str(r["name"])
 	if best != "":
 		t += "  ·  " + best
+	var lead_m: Node3D = party.call("leader") if party != null else null
+	if lead_m != null:
+		var rd_here := KratorMacroHighways.scene_road_at(scene, lead_m.position)
+		if bool(rd_here.get("on_road", false)):
+			var pct := int(round((float(rd_here.get("speed_mult", 1.0)) - 1.0) * 100.0))
+			var rnm := str(rd_here.get("name", ""))
+			t += "  ·  %s (+%d%%)" % [rnm if rnm != "" else str(rd_here.get("label", "Road")), pct]
 	if not march.is_empty():
 		t += "  ·  %.1f km to go" % (march_len() / 1000.0)
 	return t
@@ -526,7 +538,14 @@ func _roads() -> Array:
 			for p_v: Variant in (t_v as Dictionary).get("pts", []) as Array:
 				line.append(Vector2(float((p_v as Array)[0]), float((p_v as Array)[1])) - off)
 			if line.size() > 1:
-				out.append(line)
+				out.append({"pts": line, "w": 1.0})
+	if scene != null and scene.get("highways") is KratorMacroHighways:
+		for rec_v: Variant in (scene.get("highways") as KratorMacroHighways).roads:
+			var rec: Dictionary = rec_v
+			var hpts: PackedVector2Array = rec["pts"]
+			if hpts.size() > 1:
+				var tier := int(rec.get("tier", 3))
+				out.append({"pts": hpts, "w": 0.72 if tier == 1 else (0.86 if tier == 2 else 1.0)})
 	return out
 
 
@@ -565,7 +584,9 @@ func way(a: Vector2, b: Vector2) -> Array:
 			g.set_point_weight_scale(Vector2i(i, j), 2.0 + 24.0 * up * up)
 			if h != h:
 				g.set_point_solid(Vector2i(i, j))
-	for line: PackedVector2Array in _roads():
+	for r_entry: Dictionary in _roads():
+		var line: PackedVector2Array = r_entry["pts"]
+		var rw: float = float(r_entry["w"])
 		for k in range(line.size() - 1):
 			if not box.grow(cell).intersects(Rect2(line[k], Vector2.ZERO).expand(line[k + 1]).grow(1.0)):
 				continue
@@ -574,7 +595,7 @@ func way(a: Vector2, b: Vector2) -> Array:
 				var c := Vector2i(((line[k].lerp(line[k + 1], float(q) / float(n)) - box.position) / cell).round())
 				if g.region.has_point(c):
 					g.set_point_solid(c, false)
-					g.set_point_weight_scale(c, 1.0)
+					g.set_point_weight_scale(c, minf(g.get_point_weight_scale(c), rw))
 	var ca := Vector2i(((a - box.position) / cell).round())
 	var cb := Vector2i(((b - box.position) / cell).round())
 	g.set_point_solid(ca, false)
@@ -842,6 +863,13 @@ func handle_input(ev: InputEvent) -> bool:
 				var on: Dictionary = party.call("click", o2, d2, right, mb.shift_pressed, mb.ctrl_pressed)
 				if right and str(on.get("kind", "")) == "ground":
 					march.clear()              # (an order given by hand ends the way the map set)
+				elif not right:
+					var okind := str(on.get("kind", ""))
+					if okind == "member":
+						party_hud.call("clear_inspected")
+					else:
+						var icard := KratorWorldInspector.inspect_click(scene, cam, mb.position, false)
+						party_hud.call("set_inspected", icard)
 		return true
 	var k := ev as InputEventKey
 	if k == null or not k.pressed or k.echo:
@@ -862,7 +890,14 @@ func handle_input(ev: InputEvent) -> bool:
 				pass
 			elif (scene.call("toggle_nearest_door", 4.8) as Dictionary).is_empty():
 				say("There is no door here")
+		KEY_ESCAPE:
+			if not bool(party_hud.call("clear_inspected")):
+				return false
+		KEY_X:
+			if scene != null and scene.has_method("set_cutaway"):
+				scene.call("set_cutaway", not bool(scene.get("cutaway_mode")))
 		KEY_TAB:
+			party_hud.call("clear_inspected")
 			var ms: Array = party.get("members")
 			party.call("select_index", (ms.find(party.call("leader")) + 1) % maxi(1, ms.size()))
 		_:

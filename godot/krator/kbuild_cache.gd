@@ -550,6 +550,7 @@ static func filter_args(raw_args: PackedStringArray) -> String:
 				"--defer-stations", "--no-defer-stations", "--no-city-hlod", "--city-hlod", "--no-erehwon-sim",
 				"--only=", "--hours=", "--ablate", "--groups", "--rs-light", "--lib-wait=", "--jump-settle=", "--vsync", "--stop=",
 				"--no-flora", "--no-grass", "--no-bushes", "--no-life", "--no-fauna", "--fauna", "--no-map",
+				"--no-room-cull", "--cutaway", "--old-tree-lod", "--fast-settle", "--full-settle", "--no-flora-ready-cache", "--no-kit-cache",
 				"--qiblai", "--gihon", "--south", "--theodiga", "--twins-tubes"]:
 			if a.begins_with(pre):
 				drop = true

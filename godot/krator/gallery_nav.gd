@@ -12,6 +12,13 @@ static var opened_from_home := false      # the home screen (res://home.tscn) op
 static var home_hub := ""                 # ... and the quadrant it was opened from, shown again on the way back
 static var home_redirect_done := false    # a plain launch of the Gallery is shown the home screen first, once a run
 
+
+static func has_arg(flag: String) -> bool:
+	if OS.get_cmdline_user_args().has(flag):
+		return true
+	var pend: Variant = pending_entry.get("args", [])
+	return pend is Array and (pend as Array).has(flag)
+
 ## the scenes with a party to command (krator/game_mode.gd attached): where the menus' Party choice means something
 const PARTY_SCENES := ["res://girder.tscn", "res://mavs_refuge.tscn", "res://party_yard.tscn", "res://xanadu_sphere.tscn", "res://xanadu_open.tscn"]
 
@@ -150,7 +157,7 @@ const CURATED := {
 		"source": "openworld/xanadu-sphere",
 		"tag": "New",
 		"scene": "res://xanadu_open.tscn",
-		"args": ["--drawn"],
+		"args": ["--drawn", "--soils"],
 		"data_dir": "res://data/xanadu-drawn",
 		"blurb": "Greater Xanadu with Abora's lens: Erehwon City and the Caves of Ice, all 32 Lake Erehwon towns, islands & sanctuaries with horizon LODs, Theodiga's dam, town and six villages with Mist-Gardan's tea estate, the Twins' and the Catch's 21 stations, rock fields between them, Lake Qiblai, Opal Valley, trails, flora & valley meadows. The views list jumps to every city, monastery, town, fort and station.",
 	},
@@ -178,6 +185,7 @@ const CURATED := {
 		"source": "openworld/se-basins",
 		"tag": "New",
 		"scene": "res://se_basins_open.tscn",
+		"args": ["--soils"],
 		"data_dir": "res://data/se-basins-drawn",
 		"blurb": "The Loom Chasms, the Siphon Pits, the Slabfields and the Ricochet crater range in one streamed world: slot canyons strung with cables, fog pooled in the maars at dawn, alien grass on the pit floors, the Yuni towns, and Kyrene's wreck lying across it. The views list jumps to every station.",
 	},

@@ -5,6 +5,7 @@ extends RefCounted
 ## Public Samovar Tea Arbor, and Dark-Cedar Sandal Vestibule with True Recessed Pigeonhole Cubbies!
 
 const Parts := preload("res://maiti_bathhouse/mb_parts.gd")
+const CdFlow := preload("res://citadel/cd_flow.gd")
 
 
 static func build(z: Node3D) -> void:
@@ -25,6 +26,8 @@ static func build(z: Node3D) -> void:
 	k.call("bx", "mb.sinter", Vector3( 7.0025, 0.95, 20.5), Vector3(13.995, 0.50, 5.2), true)
 
 	# SWEEPING 5-TIER SCALLOPED TRAVERTINE RIMSTONE SINTER CASCADE BASINS (culminating FLUSH at y=+1.20 m -> 0 floating rim bar!)
+	var cascade_flow := CdFlow.new()
+	var casc_idx := 0
 	for side_x: float in [-9.2, 10.0]:
 		var sw := 5.6 if side_x < 0.0 else 7.4
 		for ti in 5:
@@ -36,15 +39,28 @@ static func build(z: Node3D) -> void:
 			k.call("bx", "mb.sinter.wet", Vector3(side_x - sw * 0.48, ty + 0.045, tz), Vector3(0.18, 0.09, 1.20), false)
 			k.call("bx", "mb.sinter.wet", Vector3(side_x + sw * 0.48, ty + 0.045, tz), Vector3(0.18, 0.09, 1.20), false)
 			k.call("bx", "mb.kashi",      Vector3(side_x, ty + 0.015, tz - 0.04), Vector3(sw - 0.44, 0.03, 0.96), false)
-			k.call("bx", "mb.water.pool", Vector3(side_x, ty + 0.055, tz - 0.04), Vector3(sw - 0.46, 0.04, 0.96), false)
-			# Shimmering translucent water curtain spilling cleanly down the travertine weir to the tier below!
-			k.call("bx", "mb.water.jet",  Vector3(side_x, ty - 0.06, tz + 0.67), Vector3(sw * 0.78, 0.24, 0.05), false)
+			Parts.fountain_water_surface(z, "RimstonePool_%d" % casc_idx, Vector3(side_x, ty + 0.072, tz - 0.04), (sw - 0.46) * 0.5, lmask, {
+				"shape": "rect", "w": sw - 0.46, "d": 0.96, "has_rings": false,
+				"colour": Vector3(0.014, 0.096, 0.102), "clarity": 1.6, "caustic_k": 0.65,
+			})
+			casc_idx += 1
+			# Live animated torn water sheet spilling down the travertine weir to the tier below!
+			var weir_edge := PackedVector3Array()
+			var hw_w := sw * 0.39
+			for wi in 7:
+				var wx := lerpf(side_x - hw_w, side_x + hw_w, float(wi) / 6.0)
+				weir_edge.append(Vector3(wx, ty + 0.082, tz + 0.63))
+			var land_y := 0.02 if ti == 0 else (0.22 * float(ti) + 0.072)
+			cascade_flow.sheet(weir_edge, Vector3(0.0, 0.03, 0.34), land_y, {"seg": 7, "dense": 0.72, "air": 0.25, "reach": 0.22})
 			# Curved scalloped travertine sinter lobes softening the terrace rim (staggered base -> 0 coplanar!)
 			for si_l in 3:
 				var lx := side_x + (float(si_l) - 1.0) * (sw * 0.28)
 				var by_l := 0.015 + float(ti) * 0.022 + float(si_l) * 0.008
 				var lh := (ty + 0.04) - by_l
 				k.call("cyl", "mb.sinter", Vector3(lx, by_l + lh * 0.5, tz + 0.52), 0.78, lh, 12, false)
+	var casc_mi := cascade_flow.build(z, "RimstoneCascadesWater", {"rate": 1.45, "flutter": 0.010, "opacity": 0.86, "far": 220.0})
+	if casc_mi != null:
+		casc_mi.layers = lmask
 
 	# P0-1 FIX: Solid bedrock poché STRICTLY BELOW stairs under z:[22.8,26.0] (y1 = -0.02 m -> ZERO black cliff!)
 	# High substructure poché strictly BEHIND z = 22.8 under the +1.2 m court terrace (inset 4 cm from x=-12 -> 0 coplanar!)

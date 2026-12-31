@@ -161,6 +161,7 @@ var placed_sites_mount: RefCounted = null # Greater Xanadu's already-built place
 var tuatara_mount: RefCounted = null      # East Coil Lizardman volcanic-savanna & copper town (`szv27b2reu`, xanadu/xa_lizard_town_mount.gd)
 var komodo_mount: RefCounted = null       # East Coil Lizardman cassiterite-tin & Eastern Terminal Sea town (`spnqhezhiw`, xanadu/xa_lizard_town_mount.gd)
 var town_lods: RefCounted = null          # Horizon-ring pre-baked settlement LOD shells (xanadu/xa_town_lods.gd)
+var highways: KratorMacroHighways = null  # 3-tier modern highway & surface Ex-Ancient network (krator/macro_highways.gd)
 var _hold_all_towns := false              # --mount-all-towns / "mount_all_towns": true keeps all 32 basin settlements mounted
 var _all_towns_mounted := false
 var _mount_all_queue: Array = []          # Incremental 2-per-frame mount queue preventing WDDM 2s TDR timeout
@@ -388,6 +389,10 @@ func _setup_life() -> void:
 		if placed_sites_mount != null:
 			placed_sites_mount.call("keep_plants", flora)
 			overland_trails.merge(placed_sites_mount.call("road_bins"))
+		if highways != null:
+			overland_trails.merge(highways.road_bins(4.0, 2))
+			var fb: Dictionary = flora.get("trail_bins") as Dictionary
+			fb.merge(highways.road_bins(4.0, 1))
 		var th_m := _theodiga_town_mount()
 		if th_m != null:
 			th_m.call("keep_plants", flora)
@@ -923,6 +928,19 @@ func _setup_world() -> void:
 		if not OS.get_cmdline_user_args().has("--no-trail-bench"):
 			_bench_trails()
 		_build_trails()
+		highways = KratorMacroHighways.new()
+		highways.name = "MacroHighways"
+		anchor.add_child(highways)
+		if highways.setup(region, "xanadu_drawn"):
+			if erehwon_mount != null:
+				for w_v: Variant in (erehwon_mount.call("ways_scene") as Array):
+					if w_v is Dictionary and (w_v as Dictionary).get("pts") is PackedVector2Array:
+						var wd: Dictionary = w_v
+						highways.add_auxiliary_way("er.way", "Erehwon City Avenue", wd["pts"], float(wd.get("w", 6.0)) * 0.5, 2, "town_street", false)
+			metrics["highways"] = highways.stats.duplicate()
+		else:
+			highways.queue_free()
+			highways = null
 	_wlap("trails")
 	if OS.get_cmdline_user_args().has("--mount-all-towns"):
 		_hold_all_towns = true
@@ -1719,14 +1737,23 @@ func _start_point() -> Vector2:
 func _settle_ground(at_scene: Vector3) -> void:
 	var t0 := Time.get_ticks_msec()
 	var at_local: Vector3 = region.call("scene_to_local", at_scene)
+	var sys_args := OS.get_cmdline_args()
+	var is_script_run := sys_args.has("--script") or sys_args.has("-s")
+	var fast_settle := OS.get_cmdline_user_args().has("--fast-settle") or (
+		DisplayServer.get_name() != "headless" and not is_script_run
+		and _batch_jobs.is_empty() and _shot_path == ""
+		and not OS.get_cmdline_user_args().has("--full-settle")
+	)
 	region.set("settling_blocking", true)
+	region.set("_close_cache_when_settled", false)
 	region.call("cache_begin", "xanadu-drawn" if drawn else "xanadu", [KBuildCacheEnv.args()])
 	var timed_out := false
 	while true:
 		var prev_chunks := int((region.get("stats") as Dictionary).get("ground_chunks", 0))
 		var prev_tasks := int(region.get("_tasks"))
 		region.call("update_local", at_local)
-		if bool(region.call("is_settled")):
+		var done_settle := bool(region.call("is_near_settled", 1)) if fast_settle else bool(region.call("is_settled"))
+		if done_settle:
 			break
 		if Time.get_ticks_msec() - t0 > 120000:
 			push_warning("xanadu_open: the ground did not settle in 120 s")
@@ -1737,8 +1764,12 @@ func _settle_ground(at_scene: Vector3) -> void:
 	region.set("settling_blocking", false)
 	if timed_out:
 		region.call("_visibility")
-	region.call("cache_end")
+	if fast_settle and not timed_out and not bool(region.call("is_settled")):
+		region.set("_close_cache_when_settled", true)
+	else:
+		region.call("cache_end")
 	metrics["chunk_cache"] = (region.get("chunk_cache_stats") as Dictionary).duplicate()
+	metrics["fast_settle"] = fast_settle
 	_settle_ms = Time.get_ticks_msec() - t0
 
 
@@ -1755,6 +1786,19 @@ func _apply_initial_view() -> void:
 		_cli_yaw = float(_game_at["yaw"])
 	super._apply_initial_view()
 	_setup_party()
+	# Kick off or flush Tier 0 exteriors of the spawn settlement so Frame 1 opens onto textured exteriors instead of horizon LOD shells
+	if drawn and _batch_jobs.is_empty() and cam != null and not _hold_all_towns:
+		_step_settlement_mounts(cam.global_position)
+		var sys_a := OS.get_cmdline_args()
+		var interactive_start := DisplayServer.get_name() != "headless" and not sys_a.has("--script") and not sys_a.has("-s") and _shot_path == ""
+		if interactive_start:
+			var t_fl := Time.get_ticks_msec()
+			for m_fl: Variant in [erehwon_mount, lake_towns]:
+				if m_fl != null and _mount_is_busy(m_fl as RefCounted) and (m_fl as RefCounted).has_method("flush_exterior_stage"):
+					var rem := maxi(0, 4500 - (Time.get_ticks_msec() - t_fl))
+					(m_fl as RefCounted).call("flush_exterior_stage", rem)
+			if town_lods != null:
+				town_lods.call("update", cam.global_position, 1.0, true)
 
 
 ## the ground under a local-frame point (every esper.gd caller passes local metres)
@@ -2133,6 +2177,7 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	# data (they read -40 C) and the rest do not follow the height (xs01 treeline probe, 2026-12-07)
 	mat.set_shader_parameter("tree_line", tree_line_m(meta))
 	mat.set_shader_parameter("forest_far", 1.0)
+	mat.set_shader_parameter("forest_fade", Vector2(900.0, 1700.0) if OS.get_cmdline_user_args().has("--old-tree-lod") else Vector2(1600.0, 3250.0))
 	mat.set_shader_parameter("woods_turn", 0.0 if OS.get_cmdline_user_args().has("--no-woods-turn") else 1.0)
 	# the ground's pictures begin in a corner of their own every metre and a half, so near the eye they lie in no rows (es_ground.gdshader
 	# near_detile). --no-near-detile: as they repeat
@@ -2233,7 +2278,8 @@ func _ask_station_rock() -> void:
 
 
 func _process(dt: float) -> void:
-	if party_mode != null and bool(party_mode.call("active")) and not (dev_notes != null and bool(dev_notes.get("is_open"))):
+	var batch_pins_cam := _batch_i >= 0 and _batch_i < _batch_jobs.size() and (_batch_jobs[_batch_i] as Dictionary).has("eye")
+	if party_mode != null and bool(party_mode.call("active")) and not batch_pins_cam and not (dev_notes != null and bool(dev_notes.get("is_open"))):
 		party_mode.call("frame", dt)
 	if not perf_skip.has("super"):
 		super._process(dt)
@@ -2303,77 +2349,7 @@ func _process(dt: float) -> void:
 	if cd_busy and not _hold_all_towns:
 		citadel_mount.call("update", cam.global_position)
 	if not _hold_all_towns and not prewarm_busy and not ls_busy and not cd_busy:
-		# busy while a town builds on its worker or is still being added over frames (its staged add: a half-added town waits for no one)
-		var lt_busy := lake_towns != null and bool(lake_towns.call("is_busy"))
-		var ph_busy := pher_mount != null and bool(pher_mount.call("is_busy"))
-		var tb_busy := thalaba_mount != null and bool(thalaba_mount.call("is_busy"))
-		var er_busy := erehwon_mount != null and bool(erehwon_mount.call("is_busy"))
-		var ci_busy := caves_of_ice_mount != null and bool(caves_of_ice_mount.call("is_busy"))
-		var ss_busy := south_sites_mount != null and bool(south_sites_mount.call("is_busy"))
-		var tt_busy := twins_tubes_mount != null and bool(twins_tubes_mount.call("is_busy"))
-		var lw_busy := lightwall_mount != null and bool(lightwall_mount.call("is_busy"))
-		var qb_busy := qiblai_mount != null and bool(qiblai_mount.call("is_busy"))
-		var gh_busy := gihon_mount != null and bool(gihon_mount.call("is_busy"))
-		var ks_busy := kirstabal_mount != null and int(kirstabal_mount.get("_task")) >= 0
-		var ld_busy := landing_mount != null and int(landing_mount.get("_task")) >= 0
-		var lv_busy := lower_villages_mount != null and bool(lower_villages_mount.call("is_busy"))
-		var uv_busy := upper_villages_mount != null and bool(upper_villages_mount.call("is_busy"))
-		if lightwall_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
-			lightwall_mount.call("update", cam.global_position)
-			lw_busy = bool(lightwall_mount.call("is_busy"))
-		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
-			erehwon_mount.call("update", cam.global_position)
-			er_busy = bool(erehwon_mount.call("is_busy"))
-		if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
-			caves_of_ice_mount.call("update", cam.global_position)
-			ci_busy = bool(caves_of_ice_mount.call("is_busy"))
-		if south_sites_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
-			south_sites_mount.call("update", cam.global_position)
-			ss_busy = bool(south_sites_mount.call("is_busy"))
-		if qiblai_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
-			qiblai_mount.call("update", cam.global_position)
-			qb_busy = bool(qiblai_mount.call("is_busy"))
-		if gihon_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
-			gihon_mount.call("update", cam.global_position)
-			gh_busy = bool(gihon_mount.call("is_busy"))
-		if kirstabal_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ld_busy and not lv_busy and not uv_busy:
-			kirstabal_mount.call("update", cam.global_position)
-			ks_busy = int(kirstabal_mount.get("_task")) >= 0
-		if landing_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not lv_busy and not uv_busy:
-			landing_mount.call("update", cam.global_position)
-			ld_busy = int(landing_mount.get("_task")) >= 0
-		if lower_villages_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not uv_busy:
-			lower_villages_mount.call("update", cam.global_position)
-			lv_busy = bool(lower_villages_mount.call("is_busy"))
-		if upper_villages_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
-			upper_villages_mount.call("update", cam.global_position)
-			uv_busy = bool(upper_villages_mount.call("is_busy"))
-		if lake_towns != null and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
-			lake_towns.call("update", cam.global_position)
-			lt_busy = bool(lake_towns.call("is_busy"))
-		if pher_mount != null and not lt_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
-			pher_mount.call("update", cam.global_position)
-			ph_busy = bool(pher_mount.call("is_busy"))
-		if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
-			thalaba_mount.call("update", cam.global_position)
-			tb_busy = bool(thalaba_mount.call("is_busy"))
-		if viridian_mount != null and bool(viridian_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
-			viridian_mount.call("update", cam.global_position)
-		if twins_tubes_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
-			twins_tubes_mount.call("update", cam.global_position)
-			tt_busy = bool(twins_tubes_mount.call("is_busy"))
-		if placed_sites_mount != null and bool(placed_sites_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy:
-			placed_sites_mount.call("update", cam.global_position)
-		if longsong_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy and not uv_busy:
-			longsong_mount.call("update", cam.global_position)
-		var lz_wait := lt_busy or ph_busy or tb_busy or er_busy or ci_busy or ss_busy or tt_busy or lw_busy or qb_busy or gh_busy or ks_busy or ld_busy or lv_busy or uv_busy
-		if citadel_mount != null and not lz_wait:
-			citadel_mount.call("update", cam.global_position)
-			cd_busy = bool(citadel_mount.call("is_busy"))
-		if tuatara_mount != null and not lz_wait and not cd_busy and not (komodo_mount != null and bool(komodo_mount.call("is_busy"))):
-			tuatara_mount.call("update", cam.global_position)
-		if komodo_mount != null and not lz_wait and not cd_busy and not (tuatara_mount != null and bool(tuatara_mount.call("is_busy"))):
-			komodo_mount.call("update", cam.global_position)
+		_step_settlement_mounts(cam.global_position)
 	if erehwon_mount != null:
 		erehwon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if pher_mount != null:
@@ -2433,6 +2409,8 @@ func _process(dt: float) -> void:
 		landing_mount.call("update_lod", cam.global_position, dt)
 	if lower_villages_mount != null:
 		lower_villages_mount.call("update_lod", cam.global_position, dt)
+	if highways != null and not perf_skip.has("highways"):
+		highways.update(region.call("local_to_scene", cam.global_position))
 	if rocks != null and not perf_skip.has("rocks"):
 		rocks.call("update", region.call("local_to_scene", cam.global_position),
 			region.call("local_to_scene", walker.global_position) if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
@@ -2968,7 +2946,8 @@ func _next_batch_job() -> void:
 			erehwon_mount.call("mount_now")
 		if longsong_mount != null and float(longsong_mount.call("distance_to", cam.global_position)) < float(longsong_mount.get("mount_r")):
 			longsong_mount.call("mount_now")
-		if citadel_mount != null and float(citadel_mount.call("distance_to", cam.global_position)) < float(citadel_mount.call("near_r")):
+		var rj_cit: bool = bool((_batch_jobs[_batch_i] as Dictionary).get("citadel_frame", false))
+		if citadel_mount != null and (rj_cit or float(citadel_mount.call("distance_to", cam.global_position)) < 260.0):
 			citadel_mount.call("mount_now")
 		if caves_of_ice_mount != null and float(caves_of_ice_mount.call("distance_to", cam.global_position)) < float(caves_of_ice_mount.get("mount_r")):
 			caves_of_ice_mount.call("mount_now")
@@ -3002,6 +2981,8 @@ func _next_batch_job() -> void:
 		landing_mount.call("update_lod", cam.global_position, 1.0, true)
 	if lower_villages_mount != null:
 		lower_villages_mount.call("update_lod", cam.global_position, 1.0, true)
+	if highways != null:
+		highways.update(cp, true)
 	if flora != null:
 		# the plants round the new eye stand before the frames are counted
 		flora.call("settle")
@@ -3259,8 +3240,92 @@ func _step_mount_all_queue(per_frame: int = 2) -> void:
 		_all_towns_mounted = true
 
 
+func _kick_spawn_settlement_early() -> void:
+	var sys_a := OS.get_cmdline_args()
+	if not drawn or DisplayServer.get_name() == "headless" or sys_a.has("--script") or sys_a.has("-s"):
+		return
+	if not _batch_jobs.is_empty() or _shot_path != "" or _hold_all_towns:
+		return
+	var st := _start_point()
+	var gy := float(region.call("height_at", st.x, st.y))
+	var start_global: Vector3 = anchor.global_transform * Vector3(st.x, gy + 2.0, st.y) if (anchor != null and anchor.is_inside_tree()) else Vector3(st.x, gy + 2.0, st.y)
+	_step_settlement_mounts(start_global)
+
+
+static func _mount_is_busy(m: RefCounted) -> bool:
+	if m == null:
+		return false
+	if m.has_method("is_busy"):
+		return bool(m.call("is_busy"))
+	var t_v: Variant = m.get("_task")
+	return t_v is int and int(t_v) >= 0
+
+
+## Nearest-first settlement mount scheduler:
+##   1. Any mount already building or staging continues its frame slice first.
+##   2. Otherwise, settlements where the camera/PC is INSIDE `mount_r` run strictly ahead of distant `warm_r` prewarms,
+##      ordered by distance to `cam_pos` so the town right around the player never waits behind 10-18 km kit prewarms.
+func _mount_priority_score(m: RefCounted, cam_pos: Vector3) -> float:
+	if m == null:
+		return INF
+	if m.has_method("distance_to"):
+		var d := float(m.call("distance_to", cam_pos))
+		var mr_v: Variant = m.get("mount_r")
+		var mr := float(mr_v) if mr_v != null else 1400.0
+		return d if d < mr else (100000.0 + d)
+	for pair: Array in [["towns", "mount_r"], ["sites", "mount_r"], ["villages", "mount_r"]]:
+		var arr_v: Variant = m.get(pair[0])
+		if arr_v is Array:
+			var best := INF
+			for E_v: Variant in (arr_v as Array):
+				var E: Dictionary = E_v
+				if E.has("xf"):
+					var origin_w: Vector3 = anchor.global_transform * ((E["xf"] as Transform3D).origin) if (anchor != null and anchor.is_inside_tree()) else (E["xf"] as Transform3D).origin
+					var de := origin_w.distance_to(cam_pos)
+					var emr := float(E.get(pair[1], 1000.0))
+					var sc := de if de < emr else (100000.0 + de)
+					if sc < best:
+						best = sc
+			return best
+	return 50000.0
+
+
+func _step_settlement_mounts(cam_pos: Vector3) -> void:
+	var all_mounts: Array = [
+		erehwon_mount, lake_towns, pher_mount, thalaba_mount, caves_of_ice_mount,
+		south_sites_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount,
+		landing_mount, lower_villages_mount, upper_villages_mount, viridian_mount,
+		twins_tubes_mount, placed_sites_mount, longsong_mount, citadel_mount,
+		tuatara_mount, komodo_mount,
+	]
+	# Step any already-busy mount first; if one is busy, do not start a second heavy city worker simultaneously
+	var any_busy := false
+	for m_v: Variant in all_mounts:
+		var m := m_v as RefCounted
+		if m != null and _mount_is_busy(m):
+			m.call("update", cam_pos)
+			if _mount_is_busy(m):
+				any_busy = true
+	if any_busy:
+		return
+	var ranked: Array = []
+	for m_v2: Variant in all_mounts:
+		var m2 := m_v2 as RefCounted
+		if m2 == null:
+			continue
+		if m2 in [viridian_mount, placed_sites_mount] and not bool(m2.get("auto")):
+			continue
+		ranked.append([_mount_priority_score(m2, cam_pos), m2])
+	ranked.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	for item: Array in ranked:
+		var m3: RefCounted = item[1]
+		m3.call("update", cam_pos)
+		if _mount_is_busy(m3):
+			break
+
+
 func _is_city_root_node(n: Node3D) -> bool:
-	return n.has_meta("door_rig") or n.has_meta("shadow_chunks") or n.has_meta("hlod_chunks")
+	return n.has_meta("door_rig") or n.has_meta("shadow_chunks") or n.has_meta("hlod_chunks") or n.has_meta("blind_interiors")
 
 
 func _collect_city_roots_in(nd: Node3D, out: Array, ref_p: Vector3 = Vector3.INF) -> void:
@@ -3270,7 +3335,7 @@ func _collect_city_roots_in(nd: Node3D, out: Array, ref_p: Vector3 = Vector3.INF
 		if not (ch is Node3D):
 			continue
 		var ch3 := ch as Node3D
-		if ref_p != Vector3.INF and ch3.has_meta("furn_cells"):
+		if ref_p != Vector3.INF and (ch3.has_meta("furn_cells") or ch3.has_meta("blind_furn")):
 			XaFurnish.update_cells(ch3, ref_p)
 		if _is_city_root_node(ch3):
 			out.append(ch3)
@@ -3279,7 +3344,7 @@ func _collect_city_roots_in(nd: Node3D, out: Array, ref_p: Vector3 = Vector3.INF
 			if not (sub is Node3D):
 				continue
 			var sub3 := sub as Node3D
-			if ref_p != Vector3.INF and sub3.has_meta("furn_cells"):
+			if ref_p != Vector3.INF and (sub3.has_meta("furn_cells") or sub3.has_meta("blind_furn")):
 				XaFurnish.update_cells(sub3, ref_p)
 			if _is_city_root_node(sub3):
 				out.append(sub3)
@@ -3291,13 +3356,21 @@ func _active_city_roots() -> Array:
 	for m: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount, landing_mount, tuatara_mount, komodo_mount]:
 		if m != null:
 			var nd := (m as RefCounted).get("node") as Node3D
-			if nd != null and is_instance_valid(nd):
+			if nd == null:
+				var stg_m: Variant = (m as RefCounted).get("_stage")
+				if stg_m is Dictionary and (stg_m as Dictionary).get("node") is Node3D:
+					nd = (stg_m as Dictionary)["node"] as Node3D
+			if nd != null and is_instance_valid(nd) and nd.is_inside_tree():
 				_collect_city_roots_in(nd, out, ref_p)
 	if lake_towns != null:
+		var lt_stg: Variant = lake_towns.get("_stage")
+		var lt_stg_nd: Node3D = (lt_stg as Dictionary).get("node") as Node3D if (lt_stg is Dictionary) else null
 		for T_v: Variant in (lake_towns.get("towns") as Array):
 			var nd_t := (T_v as Dictionary).get("node") as Node3D
 			if nd_t != null and is_instance_valid(nd_t):
 				_collect_city_roots_in(nd_t, out, ref_p)
+		if lt_stg_nd != null and is_instance_valid(lt_stg_nd) and lt_stg_nd.is_inside_tree():
+			_collect_city_roots_in(lt_stg_nd, out, ref_p)
 	if south_sites_mount != null:
 		for S_v: Variant in (south_sites_mount.get("sites") as Array):
 			var nd_s := (S_v as Dictionary).get("node") as Node3D
@@ -3395,6 +3468,10 @@ func settlement_grounds() -> Array:
 		for PP_v: Variant in (placed_sites_mount.call("paving_sets") as Array):
 			var PP: Dictionary = PP_v
 			out.append({"name": "placed", "xf": PP["xf"], "lots": PP["lots"], "ways": PP["ways"], "pin": PP["pin"]})
+	if highways != null:
+		var hw_ways := highways.paving_ways()
+		if not hw_ways.is_empty():
+			out.append({"name": "macro_highways", "xf": Transform3D.IDENTITY, "lots": [], "ways": hw_ways})
 	return out
 
 

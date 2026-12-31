@@ -237,9 +237,12 @@ func lines() -> Array:
 		return []
 	var S: Array = region.get("region_streams")
 	var T: Array = (region.get("idx") as Dictionary).get("trails", []) if region.get("idx") is Dictionary else []
-	if _lines_n == S.size() + T.size():
+	var H: Array = []
+	if scene != null and scene.get("highways") is KratorMacroHighways:
+		H = (scene.get("highways") as KratorMacroHighways).map_line_specs()
+	if _lines_n == S.size() + T.size() + H.size():
 		return _lines
-	_lines_n = S.size() + T.size()
+	_lines_n = S.size() + T.size() + H.size()
 	_lines = []
 	for s_v: Variant in S:
 		var s: Dictionary = s_v
@@ -249,6 +252,11 @@ func lines() -> Array:
 		var river := bool(s.get("river", false)) or str(s["id"]).begins_with("xd.river.")
 		var big := river and float(s.get("km2", 4.0)) >= 200.0
 		_lines.append(line_row(str(s.get("name", "")), pts, RIVER, 2.6 if big else (1.8 if river else 1.1), INF if river else 30.0))
+	for h_v: Variant in H:
+		var hd: Dictionary = h_v
+		var hpts: PackedVector2Array = hd["pts"]
+		if hpts.size() >= 2:
+			_lines.append(line_row(str(hd["name"]), hpts, hd["col"], float(hd["w"]), float(hd["max_mpp"])))
 	var off: Vector2 = region.get("off")
 	for t_v: Variant in T:
 		var tp := _points((t_v as Dictionary).get("pts", []), off)

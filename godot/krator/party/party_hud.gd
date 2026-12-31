@@ -55,6 +55,7 @@ var _status_t := 0.0
 var _shown: Node3D = null
 var _store: Dictionary = {}
 var _row_for: Array = []
+var inspected_data: Dictionary = {}   # pinned world object / NPC info card from left-click inspection in Party Mode
 var abilities: PanelContainer = null   # the ability bar (krator/party/ability_bar.gd): shown once a fight is set (set_combat)
 
 signal store_closed(t: Dictionary)
@@ -77,8 +78,11 @@ func _ready() -> void:
 	add_child(catcher)
 	status = KratorSelectionStatus.new()
 	add_child(status)
+	status.closed.connect(func(): clear_inspected())
 	status.equipment_requested.connect(func(): toggle_equipment())
-	status.citizen_selected.connect(func(i: int): party.call("select_index", i))
+	status.citizen_selected.connect(func(i: int):
+		clear_inspected()
+		party.call("select_index", i))
 	status.inventory_requested.connect(func(): toggle_inventory())
 	inv_win = InventoryWindow.new()
 	inv_win.set("thumbs", thumbs)
@@ -226,6 +230,7 @@ func _portrait_button(m: Node3D) -> Button:
 	b.gui_input.connect(func(ev: InputEvent):
 		var mb := ev as InputEventMouseButton
 		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			inspected_data = {}
 			if mb.ctrl_pressed and not mb.shift_pressed:
 				party.call("toggle", m)
 			else:
@@ -273,13 +278,37 @@ func _on_selection() -> void:
 	var lead_m: Node3D = party.call("leader")
 	if lead_m != _shown:
 		_shown = lead_m
+		inspected_data = {}
 		if lead_m != null:
 			inv_win.call("bind", lead_m.get("inv"), str(lead_m.get("who")))
 			eq_win.call("bind", lead_m.get("inv"), str(lead_m.get("who")))
 	_refresh_status()
 
 
+func set_inspected(data: Dictionary) -> void:
+	inspected_data = data
+	if inspected_data.is_empty():
+		_refresh_status()
+	else:
+		status.show_status(inspected_data)
+
+
+func clear_inspected() -> bool:
+	if inspected_data.is_empty():
+		return false
+	inspected_data = {}
+	_refresh_status()
+	return true
+
+
+func has_inspected() -> bool:
+	return not inspected_data.is_empty()
+
+
 func _refresh_status() -> void:
+	if not inspected_data.is_empty():
+		status.show_status(inspected_data)
+		return
 	var m: Node3D = party.call("leader") if party != null else null
 	if m == null:
 		status.clear_selection()
@@ -321,7 +350,10 @@ func toggle_equipment(on: Variant = null) -> void:
 
 
 func close_all() -> bool:
-	var any := inv_win.visible or eq_win.visible or store_win.visible
+	var any := inv_win.visible or eq_win.visible or store_win.visible or not inspected_data.is_empty()
+	if not inspected_data.is_empty():
+		inspected_data = {}
+		_refresh_status()
 	var had_store := store_win.visible
 	var prev_store := _store
 	inv_win.visible = false

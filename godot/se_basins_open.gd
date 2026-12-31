@@ -42,6 +42,7 @@ var towns: Node3D = null               # the settlements (se_basins/sb_towns.gd)
 var kyrene: Node3D = null              # Kyrene's fall on the map (se_basins/sb_kyrene.gd)
 var flora: Node3D = null
 var rocks: Node3D = null
+var highways: KratorMacroHighways = null
 var xlook: RefCounted = null
 var air: Node = null                    # the haze and the veil by the hour, the stations' own near them (se_basins/sb_air.gd)
 var grass: Node3D = null                # the 3D sward round the eye (se_basins/sb_grass.gd)
@@ -157,6 +158,14 @@ func _setup_world() -> void:
 		var bs := BiomeSoils.switch_on(region.get("mat_ground"), region.get("off"), false, CONTROL)
 		if not bs.is_empty():
 			metrics["biome_soils"] = bs
+	highways = KratorMacroHighways.new()
+	highways.name = "MacroHighways"
+	anchor.add_child(highways)
+	if highways.setup(region, "se_basins_drawn"):
+		metrics["highways"] = highways.stats.duplicate()
+	else:
+		highways.queue_free()
+		highways = null
 	if _cli_ground_debug > 0:
 		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)
 
@@ -207,6 +216,7 @@ static func ground_look(mat: ShaderMaterial, rg: RefCounted) -> void:
 	mat.set_shader_parameter("tree_line", float(rg.call("drawn_of_real", float(clim.get("tree_line_real_m", TREE_REAL)))))
 	mat.set_shader_parameter("tree_line_soft", 36.0)
 	mat.set_shader_parameter("forest_far", 0.6)
+	mat.set_shader_parameter("forest_fade", Vector2(900.0, 1600.0) if OS.get_cmdline_user_args().has("--old-tree-lod") else Vector2(1400.0, 2550.0))
 	mat.set_shader_parameter("woods_turn", 0.0 if OS.get_cmdline_user_args().has("--no-woods-turn") else 1.0)
 	mat.set_shader_parameter("forest_low", Vector2(-9000.0, -8990.0))
 
@@ -625,18 +635,44 @@ func _apply_initial_view() -> void:
 func _settle_ground(at_scene: Vector3) -> void:
 	var t0 := Time.get_ticks_msec()
 	var at_local: Vector3 = region.call("scene_to_local", at_scene)
-	# a shot waits up to 15 minutes (a paged-out machine took over 2 to load one spot, 2026-12-21: the shot then stood on
-	# the far layer's heights); a walk or a test up to 2
+	var sys_args := OS.get_cmdline_args()
+	var fast_settle := _batch_jobs.is_empty() and _shot_path == "" and not sys_args.has("--script") and not sys_args.has("-s") \
+		and DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--full-settle")
 	var cap_ms := 900000 if not _batch_jobs.is_empty() else 120000
+	region.call("cache_begin", at_scene)
+	region.set("settling_blocking", true)
 	while true:
 		region.call("update_local", at_local)
-		if bool(region.call("is_settled")):
+		if bool(region.call("is_near_settled", 1) if fast_settle else region.call("is_settled")):
 			break
 		if Time.get_ticks_msec() - t0 > cap_ms:
 			push_warning("se_basins_open: the ground did not settle in %d s" % (cap_ms / 1000))
 			break
-		OS.delay_msec(4)
+		OS.delay_msec(2)
+	region.set("settling_blocking", false)
+	if fast_settle and not bool(region.call("is_settled")):
+		region.set("_close_cache_when_settled", true)
+	else:
+		region.call("cache_end")
 	_settle_ms = Time.get_ticks_msec() - t0
+
+
+func _active_city_roots() -> Array:
+	var out: Array = []
+	if towns != null and towns.get("towns") is Dictionary:
+		for tr_v: Variant in (towns.get("towns") as Dictionary).values():
+			var nd := (tr_v as Dictionary).get("node") as Node3D
+			if nd != null and is_instance_valid(nd):
+				for ch: Node in nd.get_children():
+					if ch is Node3D and (ch.has_meta("krator_city_lighting") or ch.has_meta("blind_interiors") or ch.has_meta("door_rig")):
+						out.append(ch)
+	if kyrene != null and kyrene.get("hosts") is Dictionary:
+		for kh_v: Variant in (kyrene.get("hosts") as Dictionary).values():
+			if kh_v is Node:
+				for ch2: Node in (kh_v as Node).find_children("*", "Node3D", true, false):
+					if ch2.has_meta("krator_city_lighting") or ch2.has_meta("blind_interiors") or ch2.has_meta("door_rig"):
+						out.append(ch2)
+	return out
 
 
 func height_at(x: float, z: float) -> float:
@@ -668,6 +704,8 @@ func jump_to(scene_x: float, scene_z: float, rise: float = 150.0) -> Vector3:
 	_settle_ground(Vector3(scene_x, gy + rise, scene_z))
 	if flora != null:
 		flora.call("settle", Vector3(scene_x, gy, scene_z))
+	if highways != null:
+		highways.update(Vector3(scene_x, gy, scene_z), true)
 	region.call("collide_now", Vector3(scene_x, gy, scene_z))
 	return delta
 
@@ -731,6 +769,8 @@ func _process(dt: float) -> void:
 		flora.call("update", eye_s)
 		if _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
 			_batch_wait = 40
+	if highways != null:
+		highways.update(eye_s)
 	if rocks != null:
 		rocks.call("update", eye_s, region.call("local_to_scene", walker.global_position) if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
 	if kyrene != null and sky != null:
@@ -818,6 +858,8 @@ func _next_batch_job() -> void:
 	_settle_ground(cp)
 	if flora != null:
 		flora.call("settle", cp)
+	if highways != null:
+		highways.update(cp, true)
 	if rocks != null:
 		rocks.call("plan_now", cp, region.call("local_to_scene", walker.global_position) if walk_mode else Vector3(INF, 0.0, 0.0))
 	if sites != null:

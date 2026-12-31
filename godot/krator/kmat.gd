@@ -753,6 +753,7 @@ static func prefetch(jobs: Array) -> int:
 		var r0 := str(todo[0][1])
 		var t0: Texture2D = KratorCook.texture_file(p0, r0)
 		if t0 != null:
+			t0.set_meta("_kmat_src", [p0, r0])
 			_tex_mx.lock()
 			if not _tex_shared.has(p0 + "|" + r0):
 				_tex_shared[p0 + "|" + r0] = t0
@@ -769,6 +770,7 @@ static func prefetch(jobs: Array) -> int:
 		var t: Texture2D = KratorCook.texture_file(p, role)
 		if t == null:
 			return
+		t.set_meta("_kmat_src", [p, role])
 		_tex_mx.lock()
 		if not _tex_shared.has(p + "|" + role):
 			_tex_shared[p + "|" + role] = t
@@ -810,6 +812,8 @@ static func _tex(path: String, cache: Dictionary, role := "albedo") -> Texture2D
 	_tex_mx.unlock()
 	if t == null:
 		t = KratorCook.texture_file(path, role)   # decoded, mipmapped and compressed once (krator/cook.gd)
+		if t != null:
+			t.set_meta("_kmat_src", [path, role])
 		_tex_mx.lock()
 		if _tex_shared.has(sk):
 			t = _tex_shared[sk]   # another thread made it first: keep one copy

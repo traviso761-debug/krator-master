@@ -118,6 +118,11 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef K_LIB_CUTAWAY
+	if (dot(v_wn, CAMERA_POSITION_WORLD - v_wp) < 0.0) {
+		discard;
+	}
+#endif
 	vec2 uv = v_uv;
 	vec2 dx_uv = dFdx(uv);
 	vec2 dy_uv = dFdy(uv);

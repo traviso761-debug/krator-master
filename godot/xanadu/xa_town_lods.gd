@@ -52,6 +52,7 @@ func setup(p_holder: Node3D, lake_towns: RefCounted, erehwon_m: RefCounted, cave
 	mat.cull_mode = BaseMaterial3D.CULL_BACK
 
 	var lake_by_key := {}
+	_lake_towns_ref = lake_towns
 	if lake_towns != null:
 		for T_v: Variant in (lake_towns.get("towns") as Array):
 			var T: Dictionary = T_v
@@ -175,12 +176,39 @@ func _is_lod0_mounted(E: Dictionary) -> bool:
 	var sub: Dictionary = E["sub_dict"]
 	if not sub.is_empty():
 		var nd: Variant = sub.get("node")
-		return nd != null and is_instance_valid(nd as Object)
+		if nd != null and is_instance_valid(nd as Object):
+			return true
+		if bool(sub.get("staging", false)) and lake_stage_ex_ready(sub):
+			return true
+		return false
 	var m: RefCounted = E["mount_ref"]
 	if m != null:
 		var nd2: Variant = m.get("node")
-		return nd2 != null and is_instance_valid(nd2 as Object)
+		if nd2 != null and is_instance_valid(nd2 as Object):
+			return true
+		var stg_v: Variant = m.get("_stage")
+		if stg_v is Dictionary and not (stg_v as Dictionary).is_empty():
+			var stg: Dictionary = stg_v
+			var ex_end := maxi(1, int(stg.get("ex_end", (stg.get("q", []) as Array).size())))
+			if int(stg.get("i", 0)) >= ex_end:
+				return true
 	return false
+
+
+var _lake_towns_ref: RefCounted = null
+
+
+func lake_stage_ex_ready(sub: Dictionary) -> bool:
+	if _lake_towns_ref == null:
+		return false
+	var stg_v: Variant = _lake_towns_ref.get("_stage")
+	if not (stg_v is Dictionary) or (stg_v as Dictionary).is_empty():
+		return false
+	var stg: Dictionary = stg_v
+	if stg.get("T") != sub:
+		return false
+	var ex_end := maxi(1, int(stg.get("ex_end", (stg.get("q", []) as Array).size())))
+	return int(stg.get("i", 0)) >= ex_end
 
 
 func update(cam_global: Vector3, dt: float, instant: bool = false) -> void:

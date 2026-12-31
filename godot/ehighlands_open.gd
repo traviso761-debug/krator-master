@@ -40,6 +40,7 @@ var region: RefCounted = null        # the streamed ground (also `ground`)
 var towns := {}                      # site -> {"node": Node3D, "town": RefCounted, "state": 0 none 1 built}
 var _mats_cache := {}                # materials script path -> the built materials (shared by the towns of one culture)
 var trails: Node3D = null
+var highways: KratorMacroHighways = null
 var rocks: Node3D = null             # the rock packs on the puna (krator/rocks/krock_stream.gd), as in xanadu_open; --no-rocks
 var _cli_start := ""
 var _no_towns := false
@@ -185,15 +186,29 @@ func _apply_initial_view() -> void:
 ## the rings round a point built now (the main thread waits on the workers: the scene's load, a jump)
 func _settle_ground(at: Vector3) -> void:
 	var t0 := Time.get_ticks_msec()
+	var sys_args := OS.get_cmdline_args()
+	var fast_settle := _batch_jobs.is_empty() and _shot_path == "" and not sys_args.has("--script") and not sys_args.has("-s") \
+		and DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--full-settle")
+	region.set("settling_blocking", true)
 	while true:
 		region.call("update", at)
-		if bool(region.call("is_settled")):
+		if bool(region.call("is_near_settled", 1) if fast_settle else region.call("is_settled")):
 			break
 		if Time.get_ticks_msec() - t0 > 120000:
 			push_warning("ehighlands: the ground did not settle in 120 s")
 			break
-		OS.delay_msec(4)
+		OS.delay_msec(2)
+	region.set("settling_blocking", false)
 	_settle_ms = Time.get_ticks_msec() - t0
+
+
+func _active_city_roots() -> Array:
+	var out := super._active_city_roots()
+	for td_v: Variant in towns.values():
+		var tw: Variant = (td_v as Dictionary).get("town")
+		if tw is Object and (tw as Object).get("city_root") != null and not out.has((tw as Object).get("city_root")):
+			out.append((tw as Object).get("city_root"))
+	return out
 
 
 ## a settlement's own ground (its bake, read by the region ground when the eye came near it), or null
@@ -230,6 +245,7 @@ func _update_towns(cp: Vector3) -> void:
 		_town_task = -1
 		_finish_town(_town_job)
 		_town_job = {}
+	var mount_cands: Array = []
 	for site: String in TOWNS.keys():
 		var s := _site_record(site)
 		if s.is_empty():
@@ -237,13 +253,16 @@ func _update_towns(cp: Vector3) -> void:
 		var d := Vector2(cp.x - float(s["x"]), cp.z - float(s["z"])).length()
 		var T: Variant = towns.get(site)
 		if T == null and d < TOWN_MOUNT_R and int(s["state"]) == 2:
-			_town_job = _start_town(site, s)
-			if not _town_job.is_empty():
-				_town_task = WorkerThreadPool.add_task(_build_town_job.bind(_town_job), false, "eh town " + site)
-			return                        # one at a time
-		if T != null and d > TOWN_DROP_R and site != "guari":
+			mount_cands.append([d, site, s])
+		elif T != null and d > TOWN_DROP_R and site != "guari":
 			((T as Dictionary)["node"] as Node).queue_free()
 			towns.erase(site)
+	if not mount_cands.is_empty():
+		mount_cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		var pick: Array = mount_cands[0]
+		_town_job = _start_town(str(pick[1]), pick[2] as Dictionary)
+		if not _town_job.is_empty():
+			_town_task = WorkerThreadPool.add_task(_build_town_job.bind(_town_job), false, "eh town " + str(pick[1]))
 
 
 func _start_town(site: String, s: Dictionary) -> Dictionary:
@@ -330,6 +349,14 @@ func _setup_life() -> void:
 	apachetas.name = "GuariTrails"
 	world_root.add_child(apachetas)
 	apachetas.call("build", self, region)
+	highways = KratorMacroHighways.new()
+	highways.name = "MacroHighways"
+	world_root.add_child(highways)
+	if highways.setup(region, "ehighlands"):
+		metrics["highways"] = highways.stats.duplicate()
+	else:
+		highways.queue_free()
+		highways = null
 	metrics["trails_ms"] = Time.get_ticks_msec() - t0
 	_setup_rocks()
 
@@ -450,6 +477,8 @@ func _process(dt: float) -> void:
 	_update_towns(cp)
 	if trails != null:
 		trails.call("update", cp)
+	if highways != null:
+		highways.update(cp)
 	if rocks != null:
 		rocks.call("update", cp, walker.global_position if walker != null else cp)
 		if Engine.get_process_frames() % 120 == 0 and OS.get_environment("KRATOR_ROCK_DEBUG") == "1":
@@ -506,6 +535,8 @@ func _next_batch_job() -> void:
 		for q in range(40):
 			trails.call("update", cp)
 			trails.set("_last", Vector2(INF, INF))
+	if highways != null:
+		highways.update(cp, true)
 	if walk_mode:
 		_place_walker(walker.global_position.x, walker.global_position.z)
 		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)

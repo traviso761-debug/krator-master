@@ -9,6 +9,9 @@ extends RefCounted
 ##   - STRICT ZERO ENGLISH IN 3D!
 
 const MeshyProp := preload("res://xanadu/xa_meshy_prop.gd")
+const CdFlow := preload("res://citadel/cd_flow.gd")
+const KitFountains := preload("res://krator/kit_fountains.gd")
+const KWaterBake := preload("res://krator/water_bake.gd")
 
 ## Canonical carved brass pressure/temperature dial bezel with iron indicator needle (ZERO modern English/sans-serif!).
 static func num_medallion(parent: Node3D, pos: Vector3, rot_deg: Vector3, _txt: String, layer_mask: int, _fg := Color(0.98, 0.88, 0.48), scale_k := 1.0) -> Node3D:
@@ -269,65 +272,263 @@ static func palanquin(k: RefCounted, pos: Vector3, parent: Node3D = null, lmask 
 		k.call("bx", "mb.silk.gold", pos + Vector3(sx, 2.16,  0.00), Vector3(0.08, 0.24, 1.72), false)
 
 
-## Centerpiece Mighty Fountain Opaline Sinter Basin & 3-Tiered Sculpted Travertine Bowls with Translucent Curtains!
+## Helper: builds a refractive caustic `water_still.gdshader` fountain basin/bowl disc or rectangle on `z` with `lmask`.
+static func fountain_water_surface(z: Node3D, nm: String, local_pos: Vector3, r: float, lmask: int, opts := {}) -> MeshInstance3D:
+	var sh_still: Shader = load(KitFountains.SHADER_STILL)
+	if sh_still == null:
+		return null
+	var shape_str := str(opts.get("shape", "circle"))
+	var sides := int(opts.get("sides", 32))
+	var w_rect := float(opts.get("w", r * 2.0))
+	var d_rect := float(opts.get("d", r * 2.0))
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.position = local_pos
+	mi.mesh = KitFountains._build_basin_disc(r, sides, w_rect, d_rect, shape_str)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mi.layers = lmask
+	var sm := ShaderMaterial.new()
+	sm.shader = sh_still
+	sm.set_shader_parameter("colour", opts.get("colour", Vector3(0.012, 0.088, 0.096)))
+	sm.set_shader_parameter("roughness", float(opts.get("roughness", 0.038)))
+	sm.set_shader_parameter("metal", 0.10)
+	sm.set_shader_parameter("shore", true)
+	sm.set_shader_parameter("shore_foam", float(opts.get("shore_foam", 0.55)))
+	KWaterBake.clear_material(sm, float(opts.get("clarity", 2.2)))
+	sm.set_shader_parameter("caustic_k", float(opts.get("caustic_k", 0.72)))
+	sm.set_shader_parameter("fountain_local", true)
+	sm.set_shader_parameter("wk_still_count", 3)
+	sm.set_shader_parameter("wk_still", [
+		Vector4(0.020, 0.72, 0.34, 0.45),
+		Vector4(0.016, -0.48, 0.81, 0.62),
+		Vector4(0.013, 0.25, -0.92, 0.80),
+		Vector4.ZERO,
+	])
+	sm.set_shader_parameter("wk_still_d", [
+		Vector4(0.90, 0.43, 0.0, 0.0),
+		Vector4(-0.51, 0.86, 0.0, 0.0),
+		Vector4(0.26, -0.96, 0.0, 0.0),
+		Vector4.ZERO,
+	])
+	if bool(opts.get("has_rings", true)):
+		var ring_wl := clampf(r * 0.20, 0.18, 0.62)
+		sm.set_shader_parameter("wk_fountain", Vector4(0.0, 0.0, 1.0, 0.0))
+		sm.set_shader_parameter("wk_fountain_k", Vector4(1.0 / ring_wl, float(opts.get("ring_amp", 0.95)), 1.15 / maxf(r, 0.45), 0.0))
+	mi.material_override = sm
+	z.add_child(mi)
+	return mi
+
+
+## Helper: builds an expanding white-water `water_plunge.gdshader` ring disc on `z` with `lmask`.
+static func fountain_plunge_ring(z: Node3D, nm: String, local_pos: Vector3, splash_r: float, lmask: int, cull_dist := 180.0) -> MeshInstance3D:
+	var sh_plunge: Shader = load(KitFountains.SHADER_PLUNGE)
+	if sh_plunge == null:
+		return null
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.position = local_pos
+	mi.mesh = KitFountains._build_basin_disc(splash_r, 28, splash_r * 2.0, splash_r * 2.0, "circle")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mi.layers = lmask
+	mi.visibility_range_end = cull_dist
+	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	var pm := ShaderMaterial.new()
+	pm.shader = sh_plunge
+	pm.set_shader_parameter("plunge_local", true)
+	pm.set_shader_parameter("wk_plunge", Vector4(0.0, 0.0, splash_r * 0.72, 0.0))
+	pm.set_shader_parameter("wk_plunge_k", Vector2(1.0 / clampf(splash_r * 0.28, 0.16, 0.58), 0.82))
+	pm.set_shader_parameter("plunge_fade", Vector3(0.0, 0.0, splash_r))
+	mi.material_override = pm
+	z.add_child(mi)
+	return mi
+
+
+## Centerpiece Custom Sculpted 3-Tier Xanadui Mighty Fountain (Opaline Travertine, Turquoise Kashi,
+## Nephrite Jade & Gilded Bronze) driven by Krator's Real-Time Water & Ballistic Jet Shaders (`water_still.gdshader`,
+## `water_plunge.gdshader`, and `cd_flow.gd` -> `cd_jet.gdshader`).
 static func mighty_fountain(k: RefCounted, z: Node3D, pos: Vector3, lmask: int) -> void:
-	# Stepped carved cream travertine outer basin ring (open-bottom/top rim profile so basin holds recessed water!)
-	var rim_prof: Array[Vector2] = [
-		Vector2(4.30, 0.00), Vector2(4.12, 0.30), Vector2(3.92, 0.58),
-		Vector2(3.66, 0.84), Vector2(3.30, 0.86), Vector2(3.22, 0.32),
+	var p2 := Vector2(pos.x, pos.z)
+	# ---- 1. OUTER 36-SEG MOULDED OPALINE TRAVERTINE & TURQUOISE-KASHI CATCH-BASIN (r = 4.35 m, water y = +0.68 m)
+	var step_prof: Array[Vector2] = [
+		Vector2(4.48, 0.00), Vector2(4.44, 0.14), Vector2(4.24, 0.16),
+		Vector2(4.20, 0.30), Vector2(4.02, 0.32),
 	]
-	k.call("lathe_at", "mb.sinter", Vector2(pos.x, pos.z), rim_prof, 24, pos.y)
-	k.call("cyl", "mb.kashi",      pos + Vector3(0, 0.36, 0), 3.24, 0.06, 24, false)    # tiled recessed basin floor!
-	k.call("cyl", "mb.sinter.wet", pos + Vector3(0, 0.38, 0), 3.35, 0.72, 16, true)     # solid basin curb collider
-	k.call("cyl", "mb.water.pool", pos + Vector3(0, 0.66, 0), 3.26, 0.06, 24, false)    # recessed translucent water!
-	if MeshyProp.place(z, "res://data/maiti_bathhouse/props/mb_mighty_fountain_tiers.glb", pos + Vector3(0.0, 0.39, 0.0), 0.0, 3.98, lmask, {"max_span": 3.85}) == null:
-		# Tier 1: Carved travertine & kashi pedestal supporting wide scalloped lower catch-bowl!
-		var tier1_prof: Array[Vector2] = [
-			Vector2(1.45, 0.66), Vector2(1.18, 1.08), Vector2(0.82, 1.56),
-			Vector2(1.68, 1.92), Vector2(1.88, 2.08), Vector2(1.66, 2.12), Vector2(1.45, 1.92),
+	k.call("lathe_at", "mb.sinter", p2, step_prof, 36, pos.y)
+	# Glazed turquoise kashi dado frieze + carved Calacatta travertine ogee coping rim + recessed inner basin wall
+	var kashi_dado: Array[Vector2] = [
+		Vector2(4.00, 0.31), Vector2(3.96, 0.62), Vector2(4.02, 0.66),
+	]
+	k.call("lathe_at", "mb.kashi", p2, kashi_dado, 36, pos.y)
+	var coping_prof: Array[Vector2] = [
+		Vector2(4.04, 0.65), Vector2(4.12, 0.75), Vector2(4.06, 0.84),
+		Vector2(3.76, 0.86), Vector2(3.58, 0.80), Vector2(3.52, 0.24),
+	]
+	k.call("lathe_at", "mb.trav", p2, coping_prof, 36, pos.y)
+	# Solid curb collider (box/cylinder primitives only -> 0 trimesh)
+	k.call("cyl", "mb.sinter.wet", pos + Vector3(0.0, 0.40, 0.0), 3.68, 0.76, 18, true)
+	# Tiled submerged mosaic bed (seen clearly through refractive `water_still.gdshader` caustics!)
+	k.call("cyl", "mb.basalt.d", pos + Vector3(0.0, 0.24, 0.0), 3.56, 0.06, 32, false)
+	k.call("cyl", "mb.kashi",    pos + Vector3(0.0, 0.275, 0.0), 3.12, 0.04, 32, false)
+	k.call("cyl", "mb.pietra",   pos + Vector3(0.0, 0.295, 0.0), 2.28, 0.04, 24, false)
+	for si_st in 8:
+		var ast := TAU * float(si_st) / 8.0
+		var c_st := pos + Vector3(cos(ast) * 2.68, 0.30, sin(ast) * 2.68)
+		k.call("cyl", "mb.turq", c_st, 0.36, 0.04, 8, false)
+		# 8 carved travertine & gilt-bronze rim nozzle finials around the outer coping (shooting inward arcs!)
+		var r_fin := pos + Vector3(cos(ast) * 3.90, 0.85, sin(ast) * 3.90)
+		var fin_p: Array[Vector2] = [
+			Vector2(0.18, 0.00), Vector2(0.14, 0.10), Vector2(0.19, 0.18), Vector2(0.09, 0.28), Vector2(0.04, 0.34),
 		]
-		k.call("lathe_at", "mb.trav",  Vector2(pos.x, pos.z), tier1_prof, 24, pos.y)
-		k.call("cyl", "mb.kashi",      pos + Vector3(0, 1.02, 0), 1.32, 0.24, 18, false)
-		k.call("cyl", "mb.water.pool", pos + Vector3(0, 2.02, 0), 1.62, 0.05, 20, false)
-		# Tier 2: Burnished brass stem & scalloped upper lotus catch-bowl
-		var tier2_prof: Array[Vector2] = [
-			Vector2(0.42, 2.04), Vector2(0.28, 2.58), Vector2(0.36, 3.06),
-			Vector2(1.06, 3.38), Vector2(1.18, 3.54), Vector2(0.96, 3.58), Vector2(0.80, 3.40),
-		]
-		k.call("lathe_at", "mb.brass", Vector2(pos.x, pos.z), tier2_prof, 20, pos.y)
-		k.call("cyl", "mb.water.pool", pos + Vector3(0, 3.50, 0), 0.94, 0.05, 18, false)
-		# Tier 3: Gilded bronze lotus nozzle
-		var nozzle_prof: Array[Vector2] = [
-			Vector2(0.26, 3.52), Vector2(0.16, 3.92), Vector2(0.24, 4.18), Vector2(0.10, 4.40),
-		]
-		k.call("lathe_at", "mb.gilt", Vector2(pos.x, pos.z), nozzle_prof, 14, pos.y)
-	# Organic 12-Jet Parabolic Arching Water Rivulets & Translucent Mist Rings revealing sculpted travertine & brass bowls!
-	for ji in 12:
-		var a := TAU * float(ji) / 12.0
-		var ca := cos(a); var sa := sin(a)
-		# Lower bowl parabolic arching water jet (tier 1 rim -> lower basin!)
-		var l0 := pos + Vector3(ca * 1.82, 2.04, sa * 1.82)
-		var l1 := pos + Vector3(ca * 2.18, 1.56, sa * 2.18)
-		var l2 := pos + Vector3(ca * 2.40, 0.68, sa * 2.40)
-		_angled_tube(k, "mb.water.jet", l0, l1, 0.065, 0.055, 6)
-		_angled_tube(k, "mb.water.jet", l1, l2, 0.055, 0.075, 6)
-		# Upper lotus bowl parabolic arching water jet (tier 2 rim -> tier 1 catch-bowl!)
-		var h0 := pos + Vector3(ca * 1.12, 3.50, sa * 1.12)
-		var h1 := pos + Vector3(ca * 1.38, 2.94, sa * 1.38)
-		var h2 := pos + Vector3(ca * 1.52, 2.04, sa * 1.52)
-		_angled_tube(k, "mb.water.jet", h0, h1, 0.050, 0.044, 6)
-		_angled_tube(k, "mb.water.jet", h1, h2, 0.044, 0.060, 6)
-	var plume_p: Array[Vector2] = [Vector2(0.06, 4.38), Vector2(0.10, 5.05), Vector2(0.18, 5.55), Vector2(0.12, 5.82), Vector2(0.03, 5.96)]
-	k.call("lathe_at", "mb.water.jet", Vector2(pos.x, pos.z), plume_p, 14, pos.y, false, true)
-	# Subtle translucent splash-mist rings where jets enter each basin!
-	var rip_lo: Array[Vector2] = [Vector2(2.26, 0.0), Vector2(2.58, 0.05), Vector2(2.44, 0.22)]
-	var rip_hi: Array[Vector2] = [Vector2(1.40, 0.0), Vector2(1.66, 0.04), Vector2(1.54, 0.16)]
-	k.call("lathe_at", "mb.steam", Vector2(pos.x, pos.z), rip_lo, 22, pos.y + 0.68, false, false)
-	k.call("lathe_at", "mb.steam", Vector2(pos.x, pos.z), rip_hi, 18, pos.y + 2.04, false, false)
-	# Bronze spring-head pressure gauge pedestal on south rim
-	var gp := pos + Vector3(0.0, 0.0, 4.45)
-	k.call("cyl", "mb.sandstone", gp + Vector3(0, 0.52, 0), 0.34, 1.04, 10, true)
-	k.call("cyl", "mb.brass",     gp + Vector3(0, 1.14, 0), 0.26, 0.22, 12, false)
+		k.call("lathe_at", "mb.gilt", Vector2(r_fin.x, r_fin.z), fin_p, 12, r_fin.y)
+
+	# ---- 2. LOWER OCTAGONAL/FLUTED PEDESTAL, 8 BRONZE MAKARA/SWAN SPOUTS & TIER-1 LOTUS BOWL (r = 2.34 m, y = +2.08 m)
+	var ped1_base: Array[Vector2] = [
+		Vector2(1.56, 0.26), Vector2(1.48, 0.72), Vector2(1.30, 0.92),
+		Vector2(1.16, 1.18), Vector2(1.24, 1.38), Vector2(1.04, 1.56),
+	]
+	k.call("lathe_at", "mb.trav", p2, ped1_base, 32, pos.y)
+	var ped1_turq: Array[Vector2] = [
+		Vector2(1.27, 0.90), Vector2(1.22, 1.24), Vector2(1.26, 1.34),
+	]
+	k.call("lathe_at", "mb.turq", p2, ped1_turq, 24, pos.y)
+	k.call("cyl", "mb.gilt", pos + Vector3(0.0, 1.38, 0.0), 1.28, 0.08, 24, false)
+
+	# 8 Sculpted Dark-Bronze & Gilt Swan-Neck Spouts emerging from the pedestal collar at y = 1.26 m
+	for bi in 8:
+		var ab := TAU * float(bi) / 8.0 + PI / 8.0
+		var dir_b := Vector3(cos(ab), 0.0, sin(ab))
+		var b0 := pos + dir_b * 1.18 + Vector3(0.0, 1.18, 0.0)
+		var b1 := pos + dir_b * 1.46 + Vector3(0.0, 1.36, 0.0)
+		var b2 := pos + dir_b * 1.64 + Vector3(0.0, 1.30, 0.0)
+		_angled_tube(k, "mb.bronze.d", b0, b1, 0.115, 0.082, 10)
+		_angled_tube(k, "mb.gilt",     b1, b2, 0.086, 0.052, 10)
+		k.call("cyl", "mb.gilt", b0, 0.135, 0.10, 10, false)
+
+	# Wide Ogee-Moulded Tier-1 Calacatta Travertine Catch-Bowl (`r = 2.34 m`, inner water at `y = 2.04 m`, lip `y = 2.10 m`)
+	var bowl1_prof: Array[Vector2] = [
+		Vector2(0.98, 1.54), Vector2(1.28, 1.72), Vector2(1.86, 1.88),
+		Vector2(2.26, 2.00), Vector2(2.36, 2.10), Vector2(2.24, 2.12),
+		Vector2(2.14, 1.90), Vector2(0.76, 1.88),
+	]
+	k.call("lathe_at", "mb.trav", p2, bowl1_prof, 36, pos.y)
+	k.call("cyl", "mb.kashi", pos + Vector3(0.0, 1.90, 0.0), 2.12, 0.04, 32, false)
+	# 16 Carved Alabaster & Gilded-Rib Lotus Petals cupping the underside of Tier 1!
+	for pi_1 in 16:
+		var ap := TAU * float(pi_1) / 16.0
+		var dp := Vector3(cos(ap), 0.0, sin(ap))
+		_angled_tube(k, "mb.alabaster", pos + dp * 1.06 + Vector3(0.0, 1.60, 0.0), pos + dp * 2.24 + Vector3(0.0, 2.03, 0.0), 0.16, 0.24, 8)
+		_angled_tube(k, "mb.gilt",      pos + dp * 1.10 + Vector3(0.0, 1.58, 0.0), pos + dp * 2.32 + Vector3(0.0, 2.08, 0.0), 0.038, 0.028, 6)
+
+	# ---- 3. MIDDLE BALUSTER SHAFT, 12 GILT SPOUTS & TIER-2 NEPHRITE-JADE LOTUS BOWL (r = 1.34 m, y = +3.48 m)
+	var shaft2_prof: Array[Vector2] = [
+		Vector2(0.68, 1.90), Vector2(0.54, 2.18), Vector2(0.38, 2.46),
+		Vector2(0.52, 2.74), Vector2(0.36, 3.00), Vector2(0.46, 3.18),
+	]
+	k.call("lathe_at", "mb.celadon", p2, shaft2_prof, 28, pos.y)
+	var ring2_prof: Array[Vector2] = [
+		Vector2(0.48, 2.66), Vector2(0.58, 2.74), Vector2(0.48, 2.82),
+	]
+	k.call("lathe_at", "mb.gilt", p2, ring2_prof, 24, pos.y)
+	for mi_sp in 12:
+		var am_s := TAU * float(mi_sp) / 12.0
+		var dm_s := Vector3(cos(am_s), 0.0, sin(am_s))
+		_angled_tube(k, "mb.gilt", pos + dm_s * 0.52 + Vector3(0.0, 2.74, 0.0), pos + dm_s * 0.72 + Vector3(0.0, 2.78, 0.0), 0.048, 0.028, 8)
+
+	var bowl2_prof: Array[Vector2] = [
+		Vector2(0.44, 3.16), Vector2(0.84, 3.30), Vector2(1.24, 3.42),
+		Vector2(1.36, 3.52), Vector2(1.26, 3.54), Vector2(1.18, 3.36), Vector2(0.34, 3.34),
+	]
+	k.call("lathe_at", "mb.jade", p2, bowl2_prof, 32, pos.y)
+	var bowl2_gilt_lip: Array[Vector2] = [
+		Vector2(1.32, 3.50), Vector2(1.38, 3.54), Vector2(1.28, 3.55),
+	]
+	k.call("lathe_at", "mb.gilt", p2, bowl2_gilt_lip, 32, pos.y)
+	for pi_2 in 12:
+		var ap2 := TAU * float(pi_2) / 12.0 + PI / 12.0
+		var dp2 := Vector3(cos(ap2), 0.0, sin(ap2))
+		_angled_tube(k, "mb.gilt", pos + dp2 * 0.48 + Vector3(0.0, 3.20, 0.0), pos + dp2 * 1.30 + Vector3(0.0, 3.49, 0.0), 0.042, 0.026, 6)
+
+	# ---- 4. CROWN BLOOMING GILT-BRONZE & ALABASTER LOTUS FINIAL SPIRE (y = 3.36..4.52 m)
+	var crown_prof: Array[Vector2] = [
+		Vector2(0.36, 3.36), Vector2(0.24, 3.68), Vector2(0.34, 3.96),
+		Vector2(0.20, 4.22), Vector2(0.26, 4.36), Vector2(0.11, 4.50), Vector2(0.05, 4.54),
+	]
+	k.call("lathe_at", "mb.gilt", p2, crown_prof, 24, pos.y)
+	for ci_p in 8:
+		var ac := TAU * float(ci_p) / 8.0
+		var dc := Vector3(cos(ac), 0.0, sin(ac))
+		_angled_tube(k, "mb.alabaster", pos + dc * 0.20 + Vector3(0.0, 3.94, 0.0), pos + dc * 0.40 + Vector3(0.0, 4.20, 0.0), 0.070, 0.036, 8)
+
+	# ---- 5. REAL-TIME KRATOR WATER SHADERS: REFRACTIVE BASINS, PLUNGE FOAM, PARABOLIC ARCS, TORN SHEETS & GEYSER JET!
+	var y_main := pos.y + 0.68
+	var y_b1   := pos.y + 2.04
+	var y_b2   := pos.y + 3.48
+	fountain_water_surface(z, "MightyBasinWater", Vector3(pos.x, y_main, pos.z), 3.52, lmask, {
+		"sides": 36, "colour": Vector3(0.010, 0.086, 0.098), "clarity": 2.4, "caustic_k": 0.78, "ring_amp": 1.05,
+	})
+	fountain_water_surface(z, "MightyTier1Water", Vector3(pos.x, y_b1, pos.z), 2.18, lmask, {
+		"sides": 32, "colour": Vector3(0.014, 0.098, 0.108), "clarity": 1.6, "caustic_k": 0.68, "ring_amp": 1.15,
+	})
+	fountain_water_surface(z, "MightyTier2Water", Vector3(pos.x, y_b2, pos.z), 1.22, lmask, {
+		"sides": 28, "colour": Vector3(0.016, 0.106, 0.092), "clarity": 1.2, "caustic_k": 0.65, "ring_amp": 1.20,
+	})
+	fountain_plunge_ring(z, "MightyMainPlunge",  Vector3(pos.x, y_main + 0.012, pos.z), 3.18, lmask, 210.0)
+	fountain_plunge_ring(z, "MightyTier1Plunge", Vector3(pos.x, y_b1 + 0.010, pos.z),   1.85, lmask, 180.0)
+	fountain_plunge_ring(z, "MightyTier2Plunge", Vector3(pos.x, y_b2 + 0.010, pos.z),   0.98, lmask, 160.0)
+
+	# Physics-integrated multi-tier live water mesh (`cd_flow.gd` -> `res://citadel/shaders/cd_jet.gdshader`)
+	var flow := CdFlow.new()
+	# A) Central high-pressure thermal geyser spire (`y = 4.54 -> 6.85 m`) breaking into aerated veil & hundreds of drops
+	flow.jet(pos + Vector3(0.0, 4.54, 0.0), 2.32, y_b2, {"r": 0.14, "n": 24, "wide": 0.80})
+	# B) 8 Crown lotus-petal arching jets (`y = 4.20 m`) leaping into Tier-2 jade bowl
+	for ci_j in 8:
+		var aj := TAU * float(ci_j) / 8.0
+		var dj := Vector3(cos(aj), 0.0, sin(aj))
+		flow.arc(pos + dj * 0.38 + Vector3(0.0, 4.20, 0.0), dj * 0.95 + Vector3(0.0, 1.55, 0.0), y_b2, 0.013, 0.032, 6, 14, 0.90, 0.18)
+	# C) 4 Scalloped quadrants of torn overflowing water sheets spilling 360° off Tier-2 jade lip (`r = 1.35 m, y = 3.51 m`) into Tier-1
+	for qi2 in 4:
+		var edge2 := PackedVector3Array()
+		for si2 in 10:
+			var a2 := (float(qi2) + float(si2) / 9.0) * PI * 0.5
+			edge2.append(pos + Vector3(cos(a2) * 1.35, 3.51, sin(a2) * 1.35))
+		var mid_a2 := (float(qi2) + 0.5) * PI * 0.5
+		flow.sheet(edge2, Vector3(cos(mid_a2) * 0.42, 0.08, sin(mid_a2) * 0.42), y_b1, {"seg": 10, "dense": 0.72, "air": 0.22, "reach": 0.26})
+	# D) 12 Middle baluster brass-spout parabolic threads arcing into Tier-1 travertine bowl
+	for mi_j in 12:
+		var am_j := TAU * float(mi_j) / 12.0
+		var dm_j := Vector3(cos(am_j), 0.0, sin(am_j))
+		flow.arc(pos + dm_j * 0.72 + Vector3(0.0, 2.78, 0.0), dm_j * 1.95 + Vector3(0.0, 1.35, 0.0), y_b1, 0.014, 0.034, 6, 14, 0.92, 0.14)
+	# E) 8 Scalloped octants of torn overflowing water veil spilling off Tier-1 lotus rim (`r = 2.33 m, y = 2.09 m`) into Main Basin
+	for qi1 in 8:
+		var edge1 := PackedVector3Array()
+		for si1 in 7:
+			var a1 := (float(qi1) + float(si1) / 6.0) * (TAU / 8.0)
+			edge1.append(pos + Vector3(cos(a1) * 2.33, 2.09, sin(a1) * 2.33))
+		var mid_a1 := (float(qi1) + 0.5) * (TAU / 8.0)
+		flow.sheet(edge1, Vector3(cos(mid_a1) * 0.48, 0.06, sin(mid_a1) * 0.48), y_main, {"seg": 10, "dense": 0.68, "air": 0.24, "reach": 0.34})
+	# F) 8 Lower bronze swan-spout glass-clear water ropes (`pour`: clear core breaking into 7 strands & drops)
+	for bi_j in 8:
+		var ab_j := TAU * float(bi_j) / 8.0 + PI / 8.0
+		var db_j := Vector3(cos(ab_j), 0.0, sin(ab_j))
+		flow.pour(pos + db_j * 1.64 + Vector3(0.0, 1.30, 0.0), db_j * 2.35 + Vector3(0.0, 1.62, 0.0), y_main, 0.030, 7, 1700 + bi_j * 37)
+	# G) 8 Outer basin-coping gilt finials throwing inward-arching counter-jets into the main ring!
+	for oi_j in 8:
+		var ao_j := TAU * float(oi_j) / 8.0
+		var do_j := Vector3(cos(ao_j), 0.0, sin(ao_j))
+		flow.arc(pos + do_j * 3.86 + Vector3(0.0, 1.18, 0.0), -do_j * 1.85 + Vector3(0.0, 2.15, 0.0), y_main, 0.014, 0.032, 6, 14, 0.90, 0.16)
+	var flow_mi := flow.build(z, "MightyFountainJets", {"rate": 1.55, "flutter": 0.013, "opacity": 0.88, "far": 280.0})
+	if flow_mi != null:
+		flow_mi.layers = lmask
+	var sp := CdFlow.spray(z, pos + Vector3(0.0, 4.48, 0.0), 2.1, {"amount": 64, "far": 165.0})
+	if sp != null:
+		sp.layers = lmask
+
+	# ---- 6. BRONZE SPRING-HEAD PRESSURE GAUGE PEDESTAL ON SOUTH RIM
+	var gp := pos + Vector3(0.0, 0.0, 4.62)
+	k.call("cyl", "mb.sandstone", gp + Vector3(0, 0.52, 0), 0.34, 1.04, 12, true)
+	k.call("cyl", "mb.brass",     gp + Vector3(0, 1.14, 0), 0.26, 0.22, 14, false)
 	num_medallion(z, gp + Vector3(0, 1.42, 0.14), Vector3(0, 0, 0), "68", lmask, Color(1.0, 0.88, 0.44), 0.95)
 
 

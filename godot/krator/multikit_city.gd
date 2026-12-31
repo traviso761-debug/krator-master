@@ -8,6 +8,8 @@ extends RefCounted
 
 const KitLighting := preload("res://krator/kit_lighting.gd")
 const IndoorSplit := preload("res://krator/indoor_split.gd")
+const XaRooms := preload("res://xanadu/xa_rooms.gd")
+const KWorkers := preload("res://krator/kworkers.gd")
 
 var kit_dir := "res://data/kits"
 var extra_kit_dirs: Array = []
@@ -91,6 +93,68 @@ var split_indoor := true
 ## off the neighbours and the outside of its own walls and roof). --no-indoor-split-kits: the native packs only
 var split_indoor_kits := true
 var indoor_split_us := 0   # the time the cuts took, all pieces (load profile)
+## Windowed vs windowless indoor room culling (`--no-room-cull` restores always-on baseline):
+##   - exterior ("ex") shells load & draw across full near/HLOD range;
+##   - windowed interiors ("in") draw only within `window_interior_m` (or in cutaway mode);
+##   - windowless interiors ("blind") stay unrendered (0 MultiMeshes / 0 draws outside) until a PC or flying camera steps
+##     inside the building's OBB or activates cutaway (`[X]` / Host UI `Cutaway (X)` / `--cutaway`).
+var window_interior_m := 48.0
+const ENTRY_PAD_XZ := 1.45
+const ENTRY_PAD_Y := 1.25
+const CUTAWAY_R := 72.0
+static var cutaway_active := OS.get_cmdline_user_args().has("--cutaway")
+static var active_viewers := PackedVector3Array()
+
+
+static func _xa_extra_rooms(pkey_str: String) -> Array:
+	var hash_idx := pkey_str.rfind("#")
+	var raw_k := pkey_str.substr(0, hash_idx) if hash_idx > 0 else pkey_str
+	var v := int(pkey_str.substr(hash_idx + 1)) if hash_idx > 0 else 0
+	if not XaRooms.walkable(raw_k, v):
+		return []
+	var it := XaRooms.item(raw_k, v)
+	var out: Array = []
+	for R_v: Variant in (it.get("rooms", []) as Array):
+		var R: Dictionary = R_v
+		if not bool(R.get("open", false)):
+			continue
+		var y0 := float(R.get("y", 0.0))
+		var y1 := y0 + float(R.get("h", 2.8))
+		var force_w := str(R.get("kind", "")) in ["porch", "loggia", "arcade", "veranda", "balcony", "terrace", "courtyard", "yard"]
+		if R.has("rects") and not (R["rects"] as Array).is_empty():
+			for q_v: Variant in (R["rects"] as Array):
+				var q: Array = q_v
+				if q.size() >= 4:
+					out.append({"box": [float(q[0]), y0, float(q[1]), float(q[2]), y1, float(q[3])], "enclosed": true, "force_win": force_w})
+		elif R.get("box") is Array and (R["box"] as Array).size() >= 4:
+			var bx: Array = R["box"]
+			out.append({"box": [float(bx[0]), y0, float(bx[1]), float(bx[2]), y1, float(bx[3])], "enclosed": true, "force_win": force_w})
+	return out
+
+
+static func _proto_bounds(surfaces: Array, pmeta: Dictionary) -> AABB:
+	var have := false
+	var bb := AABB()
+	for s_v: Variant in surfaces:
+		var sd: Dictionary = s_v
+		var arrs: Variant = sd.get("arrays", null)
+		if arrs is Array and not (arrs as Array).is_empty() and (arrs as Array)[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+			var V: PackedVector3Array = (arrs as Array)[Mesh.ARRAY_VERTEX]
+			if not V.is_empty():
+				var lo := V[0]
+				var hi := V[0]
+				for vp: Vector3 in V:
+					lo = lo.min(vp)
+					hi = hi.max(vp)
+				var sbb := AABB(lo, hi - lo)
+				bb = sbb if not have else bb.merge(sbb)
+				have = true
+	if have:
+		return bb
+	var w := maxf(2.0, float(pmeta.get("w", 8.0)))
+	var d := maxf(2.0, float(pmeta.get("d", 8.0)))
+	var h := maxf(2.4, float(pmeta.get("h", 6.0)))
+	return AABB(Vector3(-w * 0.5, 0.0, -d * 0.5), Vector3(w, h, d))
 
 
 ## a surface's GPU mesh (its pack material), made once from its arrays; `lods`: with meshoptimizer LODs (0.8 ms a surface,
@@ -540,6 +604,19 @@ func _ensure_kit_unlocked(kit_id: String) -> bool:
 			meta_doc = md
 	_lap(km, "meta_json")
 
+	var KBC: GDScript = preload("res://krator/kbuild_cache.gd")
+	var split_on := split_indoor and not OS.get_cmdline_user_args().has("--no-indoor-split")
+	var split_kits_on := split_indoor_kits and not OS.get_cmdline_user_args().has("--no-indoor-split-kits")
+	var use_kit_cache: bool = not keep_arrays and load_textures and bool(KBC.enabled()) and not OS.get_cmdline_user_args().has("--no-kit-cache")
+	var kit_cache_name := ""
+	var kit_ck := ""
+	if use_kit_cache:
+		var pair_ck := _kit_cache_key_pair(KBC, kit_id, glb_path, meta_path, meta_doc.get("prototypes", {}) as Dictionary, split_on, split_kits_on)
+		kit_cache_name = str(pair_ck[0])
+		kit_ck = str(pair_ck[1])
+		if _load_kit_from_cache(KBC, kit_id, kit_cache_name, kit_ck, km):
+			return true
+
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	if not only_protos.is_empty():
@@ -583,8 +660,6 @@ func _ensure_kit_unlocked(kit_id: String) -> bool:
 	var us_find := 0
 	var indexed := 0
 	var new_pids: Array = []
-	var split_on := split_indoor and not OS.get_cmdline_user_args().has("--no-indoor-split")
-	var split_kits_on := split_indoor_kits and not OS.get_cmdline_user_args().has("--no-indoor-split-kits")
 	var us_split := 0
 	var n_split := 0
 	var to_split: Array = []
@@ -683,8 +758,10 @@ func _ensure_kit_unlocked(kit_id: String) -> bool:
 					var ib: Array = ib_v
 					if (float(ib[3]) - float(ib[0])) > 60.0 or (float(ib[5]) - float(ib[2])) > 60.0:
 						open_compound = true
-			var ictx: Dictionary = IndoorSplit.plan(pmeta, split_kits_on) if (split_on and not open_compound) else {}
-			var P_new := {"surfaces": surfaces, "meta": pmeta, "indoor": not ictx.is_empty(),
+			var proto_aabb := _proto_bounds(surfaces, pmeta)
+			var extra_rooms := _xa_extra_rooms(str(pkey)) if (split_on and not open_compound and (pmeta.get("rooms", []) as Array).is_empty()) else []
+			var ictx: Dictionary = IndoorSplit.plan(pmeta, split_kits_on, extra_rooms) if (split_on and not open_compound) else {}
+			var P_new := {"surfaces": surfaces, "meta": pmeta, "aabb": proto_aabb, "indoor": not ictx.is_empty(),
 				"indoor_rooms": ictx.get("rooms", PackedFloat32Array())}
 			if not ictx.is_empty():
 				P_new["indoor_ctx"] = ictx
@@ -714,10 +791,11 @@ func _ensure_kit_unlocked(kit_id: String) -> bool:
 			for s_d: Variant in ((protos[np_v] as Dictionary)["surfaces"] as Array):
 				var sd: Dictionary = s_d
 				if sd.has("indoor"):
-					# a cut surface draws as its two parts only; far HLOD keeps only exterior faces ("ex")
+					# a cut surface draws as its outdoor ("ex"), windowed indoor ("in") and windowless indoor ("blind") parts;
+					# far HLOD keeps only exterior faces ("ex")
 					var ind: Dictionary = sd["indoor"]
-					for part: String in ["in", "ex"]:
-						if not (ind[part] as Array).is_empty():
+					for part: String in ["ex", "in", "blind"]:
+						if ind.has(part) and not (ind[part] as Array).is_empty():
 							var part_hlod := want_hlod and part == "ex"
 							_surface_mesh(sd, mesh_lods and _lods_wanted(), part, part_hlod)
 							if part_hlod and sd.has("_hlod_ex"):
@@ -731,13 +809,302 @@ func _ensure_kit_unlocked(kit_id: String) -> bool:
 						sd.erase("_hlod_")
 				sd["arrays"] = []
 	_lap(km, "gpu_meshes")
+	loaded_kits[kit_id] = {"kitId": kit_id, "prototypes": indexed, "kmat": kmat_report}
+	if use_kit_cache and kit_ck != "" and not KWorkers.cancelled():
+		_save_kit_to_cache(KBC, kit_id, kit_cache_name, kit_ck, new_pids)
+		_lap(km, "cache_save")
 	km.erase("_t")
 	km["end"] = Time.get_ticks_msec()
 	km["protos"] = indexed
 	kit_ms[kit_id] = km
 	if OS.get_cmdline_user_args().has("--kit-prof"):   # where each kit's load went (the thread-model hunt, 2026-12-14)
 		print("kit-prof %s %s" % [kit_id, JSON.stringify(km)])
-	loaded_kits[kit_id] = {"kitId": kit_id, "prototypes": indexed, "kmat": kmat_report}
+	return true
+
+
+func _kit_cache_key_pair(KBC: GDScript, kit_id: String, glb_path: String, meta_path: String, proto_table: Dictionary,
+		split_on: bool, split_kits_on: bool) -> Array:
+	var want_list := PackedStringArray()
+	if only_protos.is_empty():
+		want_list.append("*")
+	else:
+		for pkey in proto_table:
+			if only_protos.has(kit_id + ":" + str(pkey)):
+				want_list.append(str(pkey))
+		want_list.sort()
+	var want_str := "|".join(want_list)
+	var scope_tag := "all" if only_protos.is_empty() else want_str.md5_text().left(8)
+	var cname := "mk_kit_v1_%s_%s" % [kit_id.validate_node_name(), scope_tag]
+	var has_meta_f := FileAccess.file_exists(meta_path)
+	var ck: String = KBC.key([
+		"mk_kit_v1", kit_id, glb_path,
+		FileAccess.get_size(glb_path), FileAccess.get_modified_time(glb_path),
+		FileAccess.get_size(meta_path) if has_meta_f else 0,
+		FileAccess.get_modified_time(meta_path) if has_meta_f else 0,
+		want_str, KratorKmat.vram_mode(),
+		str(mesh_lods and _lods_wanted()), str(_hlod_wanted()),
+		str(split_on), str(split_kits_on),
+		str(OS.get_cmdline_user_args().has("--no-room-cull")),
+	], ["res://krator/multikit_city.gd", "res://krator/indoor_split.gd", "res://krator/kmat.gd"])
+	return [cname, ck]
+
+
+static func _encode_kit_tex(t: Texture2D, tex_jobs: Array, seen_jobs: Dictionary) -> Variant:
+	if t == null:
+		return null
+	if t.has_meta("_kmat_src"):
+		var src: Array = t.get_meta("_kmat_src")
+		if src.size() >= 2:
+			var sk := str(src[0]) + "|" + str(src[1])
+			if not seen_jobs.has(sk):
+				seen_jobs[sk] = true
+				tex_jobs.append([str(src[0]), str(src[1])])
+			return {"_ktex": [str(src[0]), str(src[1])]}
+	if t.resource_path != "":
+		return {"_rpath": t.resource_path}
+	var img := t.get_image()
+	return {"_img": img} if img != null else null
+
+
+static func _decode_kit_tex(v: Variant) -> Texture2D:
+	if v == null or not (v is Dictionary):
+		return null
+	var d: Dictionary = v
+	if d.has("_ktex"):
+		var src: Array = d["_ktex"]
+		if src.size() >= 2:
+			return KratorKmat._tex(str(src[0]), {}, str(src[1]))
+	if d.has("_rpath"):
+		var rp := str(d["_rpath"])
+		if rp != "" and ResourceLoader.exists(rp):
+			return ResourceLoader.load(rp) as Texture2D
+	if d.has("_img") and d["_img"] is Image:
+		return ImageTexture.create_from_image(d["_img"] as Image)
+	return null
+
+
+static func _encode_kit_mat(m: Material, tex_jobs: Array, seen_jobs: Dictionary) -> Dictionary:
+	if m is ShaderMaterial:
+		var sm := m as ShaderMaterial
+		var spath := sm.shader.resource_path if sm.shader != null else ""
+		var params := {}
+		if sm.shader != null:
+			for pr: Dictionary in RenderingServer.get_shader_parameter_list(sm.shader.get_rid()):
+				var pn := str(pr.get("name", ""))
+				if pn == "":
+					continue
+				var pv: Variant = sm.get_shader_parameter(pn)
+				if pv == null:
+					continue
+				if pv is Texture2D:
+					var et: Variant = _encode_kit_tex(pv as Texture2D, tex_jobs, seen_jobs)
+					if et != null:
+						params[pn] = et
+				elif not (pv is Object):
+					params[pn] = pv
+		var pkeys: Array = params.keys()
+		pkeys.sort()
+		var sig := PackedStringArray([spath, "1" if sm.has_meta("srgb_vcol") else "0"])
+		for pk_v: Variant in pkeys:
+			sig.append(str(pk_v) + "=" + str(params[pk_v]))
+		return {
+			"kind": "shader",
+			"shader": spath,
+			"params": params,
+			"srgb_vcol": sm.has_meta("srgb_vcol"),
+			"ckey": "mkc|" + ("|".join(sig)).md5_text(),
+		}
+	if m is BaseMaterial3D:
+		var bm := m as BaseMaterial3D
+		return {
+			"kind": "std",
+			"albedo_color": bm.albedo_color,
+			"albedo_tex": _encode_kit_tex(bm.albedo_texture, tex_jobs, seen_jobs),
+			"normal_on": bm.normal_enabled,
+			"normal_scale": bm.normal_scale,
+			"normal_tex": _encode_kit_tex(bm.normal_texture, tex_jobs, seen_jobs) if bm.normal_enabled else null,
+			"rough": bm.roughness,
+			"rough_tex": _encode_kit_tex(bm.roughness_texture, tex_jobs, seen_jobs),
+			"metal": bm.metallic,
+			"spec": bm.metallic_specular,
+			"cull": int(bm.cull_mode),
+			"shade": int(bm.shading_mode),
+			"trans": int(bm.transparency),
+			"depth": int(bm.depth_draw_mode),
+			"vcol": bm.vertex_color_use_as_albedo,
+			"vsrgb": bm.vertex_color_is_srgb,
+			"uv_sc": bm.uv1_scale,
+			"uv_of": bm.uv1_offset,
+			"em_on": bm.emission_enabled,
+			"em_col": bm.emission,
+			"em_mul": bm.emission_energy_multiplier,
+			"em_same_albedo": bm.emission_enabled and bm.emission_texture != null and bm.emission_texture == bm.albedo_texture,
+			"glass_rim": bm.next_pass != null,
+		}
+	return {"kind": "none"}
+
+
+static func _decode_kit_mat(spec: Dictionary, mat_cache: Dictionary) -> Material:
+	var kind := str(spec.get("kind", "none"))
+	if kind == "shader":
+		var ckey := str(spec.get("ckey", ""))
+		if ckey != "" and mat_cache.has(ckey):
+			return mat_cache[ckey]
+		var spath := str(spec.get("shader", ""))
+		if spath == "" or not ResourceLoader.exists(spath):
+			return null
+		var sm := ShaderMaterial.new()
+		sm.shader = ResourceLoader.load(spath) as Shader
+		var params: Dictionary = spec.get("params", {})
+		for pn_v: Variant in params.keys():
+			var pn := str(pn_v)
+			var pv: Variant = params[pn_v]
+			if pv is Dictionary and ((pv as Dictionary).has("_ktex") or (pv as Dictionary).has("_rpath") or (pv as Dictionary).has("_img")):
+				var tx := _decode_kit_tex(pv)
+				if tx != null:
+					sm.set_shader_parameter(pn, tx)
+			else:
+				sm.set_shader_parameter(pn, pv)
+		if bool(spec.get("srgb_vcol", false)):
+			sm.set_meta("srgb_vcol", true)
+		if ckey != "":
+			mat_cache[ckey] = sm
+		return sm
+	if kind == "std":
+		var bm := StandardMaterial3D.new()
+		bm.albedo_color = spec.get("albedo_color", Color.WHITE)
+		bm.albedo_texture = _decode_kit_tex(spec.get("albedo_tex", null))
+		bm.normal_enabled = bool(spec.get("normal_on", false))
+		bm.normal_scale = float(spec.get("normal_scale", 1.0))
+		if bm.normal_enabled:
+			bm.normal_texture = _decode_kit_tex(spec.get("normal_tex", null))
+		bm.roughness = float(spec.get("rough", 0.85))
+		bm.roughness_texture = _decode_kit_tex(spec.get("rough_tex", null))
+		bm.metallic = float(spec.get("metal", 0.0))
+		bm.metallic_specular = float(spec.get("spec", 0.5))
+		bm.cull_mode = int(spec.get("cull", BaseMaterial3D.CULL_BACK)) as BaseMaterial3D.CullMode
+		bm.shading_mode = int(spec.get("shade", BaseMaterial3D.SHADING_MODE_PER_PIXEL)) as BaseMaterial3D.ShadingMode
+		bm.transparency = int(spec.get("trans", BaseMaterial3D.TRANSPARENCY_DISABLED)) as BaseMaterial3D.Transparency
+		bm.depth_draw_mode = int(spec.get("depth", BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY)) as BaseMaterial3D.DepthDrawMode
+		bm.vertex_color_use_as_albedo = bool(spec.get("vcol", false))
+		bm.vertex_color_is_srgb = bool(spec.get("vsrgb", false))
+		bm.uv1_scale = spec.get("uv_sc", Vector3.ONE)
+		bm.uv1_offset = spec.get("uv_of", Vector3.ZERO)
+		bm.emission_enabled = bool(spec.get("em_on", false))
+		bm.emission = spec.get("em_col", Color.BLACK)
+		bm.emission_energy_multiplier = float(spec.get("em_mul", 1.0))
+		if bool(spec.get("em_same_albedo", false)):
+			bm.emission_texture = bm.albedo_texture
+		if bool(spec.get("glass_rim", false)):
+			bm.next_pass = KDoor.glass_rim()
+		return bm
+	return null
+
+
+func _save_kit_to_cache(KBC: GDScript, kit_id: String, cname: String, ck: String, new_pids: Array) -> void:
+	var mat_to_idx := {}
+	var mat_specs: Array = []
+	var tex_jobs: Array = []
+	var seen_jobs := {}
+	var restore_meshes: Array = []
+	var c_protos := {}
+	for pid_v: Variant in new_pids:
+		var pid := str(pid_v)
+		if not protos.has(pid):
+			continue
+		var P: Dictionary = protos[pid]
+		var c_surfs: Array = []
+		for sd_v: Variant in (P["surfaces"] as Array):
+			var sd: Dictionary = sd_v
+			var sc := sd.duplicate()
+			sc["arrays"] = []
+			var m: Material = sd.get("material", null)
+			var midx := -1
+			if m != null:
+				if mat_to_idx.has(m):
+					midx = int(mat_to_idx[m])
+				else:
+					midx = mat_specs.size()
+					mat_to_idx[m] = midx
+					mat_specs.append(_encode_kit_mat(m, tex_jobs, seen_jobs))
+			sc.erase("material")
+			sc["_mat_idx"] = midx
+			for smk: String in ["_sm_", "_sm_ex", "_sm_in", "_sm_blind"]:
+				var am := sc.get(smk, null) as ArrayMesh
+				if am != null and am.get_surface_count() > 0:
+					var old_m := am.surface_get_material(0)
+					if old_m != null:
+						restore_meshes.append([am, old_m])
+						am.surface_set_material(0, null)
+			c_surfs.append(sc)
+		c_protos[pid] = {
+			"surfaces": c_surfs,
+			"meta": P.get("meta", {}),
+			"aabb": P.get("aabb", AABB()),
+			"indoor": bool(P.get("indoor", false)),
+			"indoor_rooms": P.get("indoor_rooms", PackedFloat32Array()),
+		}
+	var res := Resource.new()
+	res.set_meta("d", {
+		"kit_id": kit_id,
+		"protos": c_protos,
+		"mat_specs": mat_specs,
+		"tex_jobs": tex_jobs,
+		"kit_fams": kit_fams.get(kit_id, {}),
+		"loaded_entry": loaded_kits.get(kit_id, {}),
+	})
+	KBC.save_entry(cname, ck, res)
+	for pair_m: Array in restore_meshes:
+		(pair_m[0] as ArrayMesh).surface_set_material(0, pair_m[1] as Material)
+
+
+func _load_kit_from_cache(KBC: GDScript, kit_id: String, cname: String, ck: String, km: Dictionary) -> bool:
+	var res: Resource = KBC.load_entry(cname, ck)
+	if res == null or not res.has_meta("d"):
+		return false
+	var d: Variant = res.get_meta("d")
+	if not (d is Dictionary):
+		return false
+	var dd: Dictionary = d
+	if not (dd.get("protos") is Dictionary) or not (dd.get("mat_specs") is Array):
+		return false
+	_lap(km, "cache_read")
+	var tex_jobs: Array = dd.get("tex_jobs", [])
+	if load_textures and not tex_jobs.is_empty():
+		KratorKmat.prefetch(tex_jobs)
+	_lap(km, "cache_prefetch")
+	var mat_specs: Array = dd["mat_specs"]
+	var mats: Array = []
+	mats.resize(mat_specs.size())
+	for mi in mat_specs.size():
+		mats[mi] = _decode_kit_mat(mat_specs[mi] as Dictionary, _shared_mat_cache)
+	var c_protos: Dictionary = dd["protos"]
+	for pid_v: Variant in c_protos.keys():
+		var pid := str(pid_v)
+		var P: Dictionary = c_protos[pid_v]
+		for sd_v: Variant in (P["surfaces"] as Array):
+			var sd: Dictionary = sd_v
+			var midx := int(sd.get("_mat_idx", -1))
+			var mat: Material = mats[midx] if (midx >= 0 and midx < mats.size()) else null
+			sd["material"] = mat
+			sd.erase("_mat_idx")
+			sd["arrays"] = []
+			for smk: String in ["_sm_", "_sm_ex", "_sm_in", "_sm_blind"]:
+				var am := sd.get(smk, null) as ArrayMesh
+				if am != null and am.get_surface_count() > 0 and mat != null:
+					am.surface_set_material(0, mat)
+		protos[pid] = P
+	kit_fams[kit_id] = dd.get("kit_fams", {})
+	var lentry: Dictionary = dd.get("loaded_entry", {"kitId": kit_id, "prototypes": c_protos.size(), "kmat": {}})
+	loaded_kits[kit_id] = lentry
+	_lap(km, "cache_bind")
+	km.erase("_t")
+	km["end"] = Time.get_ticks_msec()
+	km["protos"] = c_protos.size()
+	km["cached"] = true
+	kit_ms[kit_id] = km
+	if OS.get_cmdline_user_args().has("--kit-prof"):
+		print("kit-prof %s (cached) %s" % [kit_id, JSON.stringify(km)])
 	return true
 
 
@@ -806,15 +1173,23 @@ func _indoor_cut(P: Dictionary) -> int:
 	P.erase("indoor_ctx")
 	var surfaces: Array = P["surfaces"]
 	var all_arr: Array = []
+	var glass_arr: Array = []
 	for s_a: Variant in surfaces:
-		all_arr.append((s_a as Dictionary)["arrays"])
-	IndoorSplit.prepare(ictx, all_arr)
+		var sa_d: Dictionary = s_a
+		all_arr.append(sa_d["arrays"])
+		if bool(sa_d.get("glass", false)):
+			glass_arr.append(sa_d["arrays"])
+	IndoorSplit.prepare(ictx, all_arr, glass_arr)
 	for s_b: Variant in surfaces:
 		var sd: Dictionary = s_b
 		if bool(sd["glass"]) or bool(sd["emissive"]) or not (sd["arrays"] is Array) or (sd["arrays"] as Array).is_empty():
 			continue
 		var sp: Dictionary = IndoorSplit.split(ictx, sd["arrays"])
-		sd["indoor"] = {"in": sp["in"], "ex": sp["ex"], "n_in": sp["n_in"], "n_ex": sp["n_ex"], "cut": sp["cut"]}
+		sd["indoor"] = {
+			"in": sp["in"], "ex": sp["ex"], "blind": sp.get("blind", []),
+			"n_in": sp["n_in"], "n_ex": sp["n_ex"], "n_blind": int(sp.get("n_blind", 0)),
+			"cut": sp["cut"]
+		}
 	return Time.get_ticks_usec() - ts
 
 
@@ -1751,12 +2126,18 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 	var hlod_mult := maxi(1, int(ceil(HLOD_MIN_CELL_M / eff_chunk_m))) if hlod_on else 1
 	var hlod_near_holders := {}   # Vector2i hck -> Node3D holding that cell's near MultiMeshInstance3Ds
 	var hlod_jobs := {}           # Vector2i hck -> {aabb, have_aabb, casts_shadow, buckets: {[mat, has_tan] -> Array}}
+	var room_cull_on := not OS.get_cmdline_user_args().has("--no-room-cull")
+	var blind_lots: Array = []
+	var win_mmis: Array = []
+	var ex_mmis: Array = []
 	for pid0 in batch_keys:
 		var pid := str(pid0)
 		var kit_id_b := pid.get_slice(":", 0)
 		var P2: Dictionary = protos[pid]
 		_indoor_split(P2)   # THE INDOOR LAYERS, the first time a plan lays this piece
 		var lots_list: Array = batches[pid]
+		var proto_aabb: AABB = P2.get("aabb", AABB(Vector3(-4.0, 0.0, -4.0), Vector3(8.0, 6.0, 8.0)))
+		var proto_rad := proto_aabb.size.length() * 0.5
 		var proto_no_hlod := kit_id_b == "tempest"
 		if not proto_no_hlod and hlod_on:
 			for L_sp: Variant in lots_list:
@@ -1764,6 +2145,37 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 					proto_no_hlod = true
 					break
 		var surfs: Array = P2["surfaces"]
+		var blind_surfs: Array = []
+		if room_cull_on and not birdseye_lightweight:
+			for si_b in surfs.size():
+				var surf_b: Dictionary = surfs[si_b]
+				if not surf_b.has("indoor") or int((surf_b["indoor"] as Dictionary).get("n_blind", 0)) <= 0:
+					continue
+				var bm := _surface_mesh(surf_b, mesh_lods and _lods_wanted(), "blind")
+				if bm != null:
+					var r_fam := str(surf_b.get("fam", "")) if surf_b.get("fam", null) != null else ""
+					blind_surfs.append({
+						"mesh": bm,
+						"is_wall_mural": _is_wall_mural_fam(r_fam),
+						"base_mat": surf_b.get("material"),
+					})
+		if not blind_surfs.is_empty():
+			for L_bl_v: Variant in lots_list:
+				var L_bl: Dictionary = L_bl_v
+				var lxf := _lot_transform(L_bl)
+				blind_lots.append({
+					"xf": lxf,
+					"inv_xf": lxf.affine_inverse(),
+					"box": proto_aabb,
+					"center": lxf * proto_aabb.get_center(),
+					"radius": proto_rad,
+					"pid": pid,
+					"kit": kit_id_b,
+					"mural": str(L_bl.get("mural", "")),
+					"surfs": blind_surfs,
+					"on": false,
+					"node": null,
+				})
 		var parsed_im := KratorKits.parse_key(pid.split("#")[0], default_kit)
 		var kid_im := str(parsed_im.get("kitId", default_kit))
 		for si in surfs.size():
@@ -1788,16 +2200,16 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 				var sub_lots: Array = sub_groups[mk_s]
 				# one GPU mesh a surface (its pack material); a mural group draws that same mesh with its mural as the
 				# instance's material override instead of a second copy of the mesh per mural
-				# [mesh, visual layers, name suffix] a batch: a cut surface (THE INDOOR LAYERS) as its part looking into
-				# the rooms (layers 1 + 2) and its part looking out (layer 1); an uncut surface of such a piece on both
-				# layers; any other surface on layer 1 as before
+				# Exterior ("ex") first, windowed interior ("in") second; windowless ("blind") is omitted from outside MultiMeshes
+				# unless --no-room-cull is active.
 				var parts: Array = []
 				if surf.has("indoor"):
-					for part: String in ["in", "ex"]:
-						if int((surf["indoor"] as Dictionary)["n_" + part]) > 0:
+					var part_names: Array = ["ex", "in"] if room_cull_on else ["ex", "in", "blind"]
+					for part: String in part_names:
+						if int((surf["indoor"] as Dictionary).get("n_" + part, 0)) > 0:
 							var pm := _surface_mesh(surf, mesh_lods and _lods_wanted(), part)
 							if pm != null:
-								parts.append([pm, KitLighting.BOTH_LAYERS if part == "in" else 1, "_" + part])
+								parts.append([pm, 1 if part == "ex" else KitLighting.BOTH_LAYERS, "_" + part])
 				else:
 					var whole := _surface_mesh(surf, mesh_lods and _lods_wanted())
 					if whole != null:
@@ -1869,18 +2281,28 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 						var c_xfs: Array[Transform3D] = []
 						c_xfs.resize(c_lots.size())
 						var y_sum_c := 0.0
+						var batch_ctr := Vector3.ZERO
 						for li_x in c_lots.size():
 							var L_x: Dictionary = c_lots[li_x]
-							c_xfs[li_x] = _lot_transform(L_x)
+							var l_tr := _lot_transform(L_x)
+							c_xfs[li_x] = l_tr
 							y_sum_c += float(L_x.get("y", 0.0))
+							batch_ctr += l_tr.origin
+						batch_ctr /= float(maxi(1, c_lots.size()))
+						var batch_rad := eff_chunk_m * 0.71 + proto_rad if eff_chunk_m > 0.0 else proto_rad
+						if eff_chunk_m <= 0.0 and c_xfs.size() > 1:
+							for xf_r: Transform3D in c_xfs:
+								batch_rad = maxf(batch_rad, xf_r.origin.distance_to(batch_ctr) + proto_rad)
 						var any_casts_c := false
 						var part_aabb := AABB()
 						var have_paabb := false
 						for part_v: Variant in parts:
 							var single: ArrayMesh = (part_v as Array)[0]
+							var part_sfx := str((part_v as Array)[2])
 							var sa := single.get_aabb()
-							part_aabb = sa if not have_paabb else part_aabb.merge(sa)
-							have_paabb = true
+							if part_sfx != "_in":
+								part_aabb = sa if not have_paabb else part_aabb.merge(sa)
+								have_paabb = true
 							var mm := MultiMesh.new()
 							mm.transform_format = MultiMesh.TRANSFORM_3D
 							mm.mesh = single
@@ -1890,20 +2312,29 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 							var mmi := MultiMeshInstance3D.new()
 							if g_ov != null:
 								mmi.material_override = g_ov
-							mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + str((part_v as Array)[2]) + ("_c%d_%d" % [ck_i.x, ck_i.y] if eff_chunk_m > 0.0 else "")).validate_node_name()
+							mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + part_sfx + ("_c%d_%d" % [ck_i.x, ck_i.y] if eff_chunk_m > 0.0 else "")).validate_node_name()
 							mmi.multimesh = mm
 							mmi.layers = int((part_v as Array)[1])
-							if str((part_v as Array)[2]) != "":
-								mmi.set_meta("krator_indoor_part", str((part_v as Array)[2]).substr(1))
-							if birdseye_lightweight or bool(surf.get("non_structural", false)) or (shadow_min_h > 0.0 and sa.end.y < shadow_min_h):
+							if part_sfx != "":
+								mmi.set_meta("krator_indoor_part", part_sfx.substr(1))
+							if birdseye_lightweight or part_sfx == "_in" or bool(surf.get("non_structural", false)) or (shadow_min_h > 0.0 and sa.end.y < shadow_min_h):
+								# Indoor linings ("_in") sit inside the double-sided exterior shell ("_ex") which already casts the building's sun shadow
 								mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 							else:
 								mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 								any_casts_c = true
-							if eff_chunk_m > 0.0 and small and small_vis_m > 0.0:
+							if room_cull_on and part_sfx == "_in" and window_interior_m > 0.0:
+								# Windowed interiors draw only when close enough to see through windows; lifted in cutaway mode
+								var win_end := window_interior_m + batch_rad
+								mmi.visibility_range_end = win_end
+								mmi.visibility_range_end_margin = 8.0
+								win_mmis.append([mmi, win_end])
+							elif eff_chunk_m > 0.0 and small and small_vis_m > 0.0:
 								# trim, glass and decor fade out past small_vis_m (from the chunk's centre, so a chunk's half-diagonal more)
 								mmi.visibility_range_end = small_vis_m + eff_chunk_m * 0.71
 								mmi.visibility_range_end_margin = 20.0
+							if room_cull_on and part_sfx == "_ex":
+								ex_mmis.append([mmi, batch_ctr, batch_rad])
 							mmi.set_meta("krator_proto", pid)
 							mmi.set_meta("krator_count", c_lots.size())
 							mmi_parent.add_child(mmi)
@@ -1944,6 +2375,20 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 	var hlod_chunks := 0
 	if hlod_on and not hlod_jobs.is_empty():
 		hlod_chunks = _build_hlod_cells(root, inst_parent, hlod_jobs, hlod_near_holders, sh_on)
+
+	if room_cull_on and (not blind_lots.is_empty() or not win_mmis.is_empty() or not ex_mmis.is_empty()):
+		root.set_meta("blind_interiors", {
+			"city": self,
+			"lots": blind_lots,
+			"win_mmis": win_mmis,
+			"ex_mmis": ex_mmis,
+			"holder": null,
+			"was_cutaway": false,
+			"last_pos": Vector3.INF,
+			"last_p0": Vector3.INF,
+			"last_n": -1,
+			"active_count": 0,
+		})
 
 	var light_rig := {}
 	var lit_buildings := 0
@@ -2469,11 +2914,108 @@ static var last_us := {}
 static var last_waiting := 0
 
 
+static func update_interiors(city_root: Node3D, cam_pos: Vector3, viewers: PackedVector3Array = PackedVector3Array(), cutaway := false) -> int:
+	if city_root == null or not is_instance_valid(city_root) or not city_root.is_inside_tree() or not city_root.has_meta("blind_interiors"):
+		return 0
+	var B: Dictionary = city_root.get_meta("blind_interiors")
+	var cut := cutaway or cutaway_active
+	var pts: PackedVector3Array = viewers if not viewers.is_empty() else (active_viewers if not active_viewers.is_empty() else PackedVector3Array([cam_pos]))
+	var p0 := pts[0] if not pts.is_empty() else cam_pos
+	if cut == bool(B.get("was_cutaway", false)) and pts.size() == int(B.get("last_n", -1)) \
+			and cam_pos.distance_squared_to(B.get("last_pos", Vector3.INF)) < 0.09 \
+			and p0.distance_squared_to(B.get("last_p0", Vector3.INF)) < 0.09:
+		return int(B.get("active_count", 0))
+	B["last_pos"] = cam_pos
+	B["last_p0"] = p0
+	B["last_n"] = pts.size()
+	var inv_city := city_root.global_transform.affine_inverse()
+	var cam_local := inv_city * cam_pos
+	var pts_local := PackedVector3Array()
+	pts_local.resize(pts.size())
+	for vi in pts.size():
+		pts_local[vi] = inv_city * pts[vi]
+	var city_obj: KratorMultikitCity = B.get("city", null)
+	var holder: Node3D = B.get("holder", null)
+	var active_n := 0
+	for rec_v: Variant in (B["lots"] as Array):
+		var rec: Dictionary = rec_v
+		var want := false
+		var ctr: Vector3 = rec["center"]
+		var rad := float(rec["radius"])
+		if cut and cam_local.distance_to(ctr) <= CUTAWAY_R + rad:
+			want = true
+		if not want:
+			var r_lim := rad + 2.5
+			var r_lim2 := r_lim * r_lim
+			for vp: Vector3 in pts_local:
+				if vp.distance_squared_to(ctr) > r_lim2:
+					continue
+				var lp: Vector3 = (rec["inv_xf"] as Transform3D) * vp
+				var bb: AABB = rec["box"]
+				if lp.x >= bb.position.x - ENTRY_PAD_XZ and lp.x <= bb.end.x + ENTRY_PAD_XZ \
+						and lp.z >= bb.position.z - ENTRY_PAD_XZ and lp.z <= bb.end.z + ENTRY_PAD_XZ \
+						and lp.y >= bb.position.y - 0.65 and lp.y <= bb.end.y + ENTRY_PAD_Y:
+					want = true
+					break
+		if want != bool(rec["on"]):
+			rec["on"] = want
+			if want:
+				if holder == null or not is_instance_valid(holder):
+					holder = Node3D.new()
+					holder.name = "BlindInteriors"
+					city_root.add_child(holder)
+					B["holder"] = holder
+				var lot_nd := Node3D.new()
+				lot_nd.name = ("Blind_" + str(rec["pid"])).validate_node_name()
+				lot_nd.transform = rec["xf"]
+				var m_str := str(rec["mural"])
+				var k_str := str(rec["kit"])
+				var si_idx := 0
+				for bs_v: Variant in (rec["surfs"] as Array):
+					var bs: Dictionary = bs_v
+					var mi := MeshInstance3D.new()
+					mi.name = "b_%d" % si_idx
+					mi.mesh = bs["mesh"]
+					mi.layers = KitLighting.BOTH_LAYERS
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					if m_str != "" and bool(bs["is_wall_mural"]) and city_obj != null:
+						var mov := city_obj._mural_override_mat(k_str, m_str, bs.get("base_mat"))
+						if mov != null:
+							mi.material_override = mov
+					lot_nd.add_child(mi)
+					si_idx += 1
+				holder.add_child(lot_nd)
+				rec["node"] = lot_nd
+			else:
+				var old_nd: Node = rec.get("node", null)
+				if old_nd != null and is_instance_valid(old_nd):
+					old_nd.queue_free()
+				rec["node"] = null
+		if want:
+			active_n += 1
+	if cut or bool(B.get("was_cutaway", false)):
+		for ex_v: Variant in (B.get("ex_mmis", []) as Array):
+			var ex_r: Array = ex_v
+			var ex_m: MultiMeshInstance3D = ex_r[0]
+			if ex_m != null and is_instance_valid(ex_m):
+				var hide_shell := cut and cam_local.distance_to(ex_r[1] as Vector3) <= CUTAWAY_R + float(ex_r[2])
+				ex_m.visible = not hide_shell
+		for wn_v: Variant in (B.get("win_mmis", []) as Array):
+			var wn_r: Array = wn_v
+			var wn_m: MultiMeshInstance3D = wn_r[0]
+			if wn_m != null and is_instance_valid(wn_m):
+				wn_m.visibility_range_end = 0.0 if cut else float(wn_r[1])
+		B["was_cutaway"] = cut
+	B["active_count"] = active_n
+	return active_n
+
+
 static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: float, override_mode := "auto", time_sec := 0.0, budget_ms := -1.0) -> Dictionary:
 	last_waiting = 0
 	if city_root == null:
 		return {}
 	var t0 := Time.get_ticks_usec()
+	update_interiors(city_root, cam_pos)
 	update_shadow_stand_ins(city_root, cam_pos)
 	update_hlod(city_root, cam_pos)
 	var t1 := Time.get_ticks_usec()

@@ -56,6 +56,7 @@ var btn_inspect: Button
 var btn_poly: Button
 var btn_flora: Button
 var btn_builds: Button
+var btn_cutaway: Button
 var btn_gi: Button
 var btn_map: Button
 var btn_graphics: Button
@@ -380,6 +381,14 @@ func _build_ui() -> void:
 			layer_toggled.emit("buildings", on)
 	)
 	r_lay.add_child(btn_builds)
+
+	btn_cutaway = _make_btn("Cutaway (X)", "Peel nearby building roofs & outer walls and reveal all indoor & windowless rooms (X)", true)
+	btn_cutaway.button_pressed = OS.get_cmdline_user_args().has("--cutaway")
+	btn_cutaway.toggled.connect(func(on: bool):
+		if not _syncing:
+			layer_toggled.emit("cutaway", on)
+	)
+	r_lay.add_child(btn_cutaway)
 
 	btn_gi = _make_btn("SDFGI", "Toggle real-time Signed Distance Field Global Illumination", true)
 	btn_gi.toggled.connect(func(on: bool):

@@ -557,6 +557,9 @@ func _parse_cli_args() -> void:
 			enable_crowd = false
 		elif a == "--no-desert":
 			_cli_no_desert = true
+		elif a == "--cutaway":
+			cutaway_mode = true
+			KratorMultikitCity.cutaway_active = true
 		elif a.begins_with("--raid-at="):
 			_cli_raid_at = float(a.get_slice("=", 1))
 		elif a.begins_with("--raid-outcome="):
@@ -902,6 +905,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 				toggle_nearest_door(4.8)
 		elif k == KEY_P and polity_hud != null:
 			polity_hud.toggle_panel()
+		elif k == KEY_X:
+			set_cutaway(not cutaway_mode)
 
 
 func _input(ev: InputEvent) -> void:
@@ -935,8 +940,12 @@ func _input(ev: InputEvent) -> void:
 			var fcombat: Node = (sim.get("fight") as Node).get("combat") if (party != null and sim != null and sim.get("fight") != null) else null
 			if fcombat != null:
 				struck = bool(fcombat.call("click", cam.project_ray_origin(_lmb_down), cam.project_ray_normal(_lmb_down), false))
-			if not struck and host != null:
-				host.click(_lmb_down)
+			if not struck:
+				if party != null and party_hud != null:
+					var icard := KratorWorldInspector.inspect_click(self, cam, _lmb_down, false)
+					party_hud.call("set_inspected", icard)
+				elif host != null:
+					host.click(_lmb_down)
 		get_viewport().set_input_as_handled()
 
 
@@ -970,9 +979,14 @@ func _physics_process(dt: float) -> void:
 			cam.global_position.y = maxf(cam.global_position.y, floor_y)
 		return
 	if party != null:
+		var lead_p: Node3D = party.call("leader")
+		if lead_p != null:
+			var rp_d := KratorMacroHighways.scene_road_at(self, lead_p.global_position)
+			lead_p.set("road_pace", float(rp_d.get("speed_mult", 1.0)))
 		_step_party(dt, wish, run)
 		return
-	var spd: float = 6.0 * speed_mult * run
+	var road_d := KratorMacroHighways.scene_road_at(self, walker.global_position)
+	var spd: float = 6.0 * speed_mult * run * float(road_d.get("speed_mult", 1.0))
 	if walker.is_on_floor():
 		_vel_y = -0.5
 		if Input.is_key_pressed(KEY_SPACE):
@@ -1023,6 +1037,55 @@ func _active_city_roots() -> Array:
 	return []
 
 
+var cutaway_mode := OS.get_cmdline_user_args().has("--cutaway")
+
+
+func set_cutaway(on: bool) -> void:
+	cutaway_mode = on
+	KratorMultikitCity.cutaway_active = on
+	if host != null and host.get("ui") is KratorHostUI:
+		var hui := host.get("ui") as KratorHostUI
+		if hui.btn_cutaway != null:
+			hui._syncing = true
+			hui.btn_cutaway.button_pressed = on
+			hui._syncing = false
+	if cam != null:
+		var vp := _viewer_points()
+		KratorMultikitCity.active_viewers = vp
+		for cr_v: Variant in _active_city_roots():
+			var cr := cr_v as Node3D
+			if cr != null and is_instance_valid(cr):
+				KratorMultikitCity.update_interiors(cr, cam.global_position, vp, on)
+				KratorCutawayMat.sync(cr, cam.global_position, on)
+
+
+func _viewer_points() -> PackedVector3Array:
+	var pts := PackedVector3Array()
+	if not walk_mode:
+		if cam != null:
+			pts.append(cam.global_position)
+		return pts
+	if walker != null:
+		pts.append(walker.global_position + Vector3(0.0, 1.0, 0.0))
+	if first_person and cam != null:
+		pts.append(cam.global_position)
+	var p_obj: Variant = party
+	var pm_obj: Variant = get("party_mode")
+	if pm_obj != null and (pm_obj as Object).has_method("active") and bool((pm_obj as Object).call("active")):
+		p_obj = (pm_obj as Object).get("party")
+	if p_obj != null and (p_obj as Object).get("members") is Array:
+		for m_v: Variant in ((p_obj as Object).get("members") as Array):
+			if m_v is Node3D and is_instance_valid(m_v as Node3D):
+				pts.append((m_v as Node3D).global_position + Vector3(0.0, 1.0, 0.0))
+			elif m_v is Dictionary and ((m_v as Dictionary).get("node") is Node3D):
+				var mnd := (m_v as Dictionary)["node"] as Node3D
+				if is_instance_valid(mnd):
+					pts.append(mnd.global_position + Vector3(0.0, 1.0, 0.0))
+	if pts.is_empty() and cam != null:
+		pts.append(cam.global_position)
+	return pts
+
+
 func toggle_nearest_door(max_dist: float = 4.8) -> Dictionary:
 	var viewer_pos := (walker.global_position + Vector3(0.0, 1.0, 0.0)) if (walk_mode and walker != null) else cam.global_position
 	var ro := cam.global_position if cam != null else viewer_pos
@@ -1052,6 +1115,9 @@ var _light_prof := OS.get_cmdline_user_args().has("--light-prof")   # each city 
 func _process(dt: float) -> void:
 	var u_top := Time.get_ticks_usec()
 	_apply_cam_rotation()
+	var vpts := _viewer_points()
+	KratorMultikitCity.active_viewers = vpts
+	KratorMultikitCity.cutaway_active = cutaway_mode
 	var city_roots := _active_city_roots()
 	if not city_roots.is_empty():
 		var u0 := Time.get_ticks_usec()
@@ -1059,6 +1125,8 @@ func _process(dt: float) -> void:
 			var cr_d := cr_v as Node3D
 			if cr_d != null and is_instance_valid(cr_d):
 				KratorMultikitCity.update_doors(cr_d, dt)
+				KratorMultikitCity.update_interiors(cr_d, cam.global_position, vpts, cutaway_mode)
+				KratorCutawayMat.sync(cr_d, cam.global_position, cutaway_mode)
 		var u1 := Time.get_ticks_usec()
 		# the lamps follow the sun and the walker slowly: four times a second is enough (Skywatch's throttled lighting tick)
 		_light_acc += dt
@@ -1115,6 +1183,16 @@ func _process(dt: float) -> void:
 			var jb: Dictionary = _batch_jobs[_batch_i]
 			if bool(jb.get("select_nearest", false)):
 				host.select_nearest_drawn()
+			if jb.has("inspect_at") and jb["inspect_at"] is Array and (jb["inspect_at"] as Array).size() >= 2:
+				var ia: Array = jb["inspect_at"]
+				var vs_i := get_viewport().get_visible_rect().size
+				var sp_i := Vector2(float(ia[0]) * vs_i.x if float(ia[0]) <= 1.0 else float(ia[0]), float(ia[1]) * vs_i.y if float(ia[1]) <= 1.0 else float(ia[1]))
+				var pm_node: Variant = get("party_mode")
+				if pm_node is Node and bool((pm_node as Node).call("active")):
+					var p_card := KratorWorldInspector.inspect_click(self, cam, sp_i, false)
+					((pm_node as Node).get("party_hud") as Node).call("set_inspected", p_card)
+				else:
+					host.click(sp_i)
 		if _batch_wait == 40 and (_batch_jobs[_batch_i] as Dictionary).has("carrier") and sim != null:
 			clock_rate = minf(clock_rate, 1.0)
 			_near_sim_carrier(str((_batch_jobs[_batch_i] as Dictionary)["carrier"]))
@@ -1145,13 +1223,6 @@ func _next_batch_job() -> void:
 	# drinkers to their seats (a jump re-tasks everyone from where they stand); left out, the clock stays as it was
 	if j.has("clock_rate"):
 		clock_rate = float(j["clock_rate"])
-	if host != null:
-		host.set_chrome(not bool(j.get("hide_ui", true)))
-		host.set("selected_ci", -1)
-		# a shot with the UI hidden hides the "UI (H)" restore pill too (the chrome's own hide leaves it showing)
-		var hui: Variant = host.get("ui")
-		if hui is KratorHostUI and (hui as KratorHostUI).show_pill != null:
-			(hui as KratorHostUI).show_pill.visible = not bool(j.get("hide_ui", true))
 	# a job's weather (the region's ids: deadheat, dust, gale, ...) for the heat shots
 	if sim != null and sim.get("climate") != null:
 		(sim.get("climate") as RefCounted).set("weather", str(j.get("weather", "clear")))
@@ -1167,6 +1238,25 @@ func _next_batch_job() -> void:
 		yaw = deg_to_rad(float(j.get("yaw_deg", 0.0)))
 		pitch = deg_to_rad(float(j.get("pitch_deg", -4.0)))
 		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
+	if j.has("party_mode") and get("party_mode") is Node:
+		var pm_n := get("party_mode") as Node
+		var gm_n: Variant = pm_n.get("gm")
+		if gm_n != null and gm_n.has_method("set_game"):
+			gm_n.call("set_game", bool(j["party_mode"]))
+		if j.has("eye"):
+			var e2: Array = j["eye"]
+			var t2: Array = j.get("at", [0, 763, 0])
+			walk_mode = false
+			_look_from(Vector3(float(e2[0]), float(e2[1]), float(e2[2])), Vector3(float(t2[0]), float(t2[1]), float(t2[2])))
+	set_cutaway(bool(j.get("cutaway", OS.get_cmdline_user_args().has("--cutaway"))))
+	if host != null:
+		var pm_active_b := get("party_mode") is Node and bool((get("party_mode") as Node).call("active"))
+		host.set_chrome(not bool(j.get("hide_ui", true)) and not pm_active_b)
+		host.set("selected_ci", -1)
+		# keep the "UI (H)" restore pill hidden during batch captures so it never overlaps top-left chrome or clean shots
+		var hui: Variant = host.get("ui")
+		if hui is KratorHostUI and (hui as KratorHostUI).show_pill != null:
+			(hui as KratorHostUI).show_pill.visible = false
 	_batch_wait = int(j.get("wait", 16))
 
 

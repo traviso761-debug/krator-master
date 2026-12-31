@@ -1392,12 +1392,15 @@ func _visibility() -> void:
 		if n2 != null:
 			n2.queue_free()
 		chunks.erase(k2_v)
+		_fallback.erase(k2_v)
 
 
 func _kick() -> void:
-	while _tasks < MAX_TASKS:
+	var cap := maxi(MAX_TASKS, OS.get_processor_count() - 2) if settling_blocking else MAX_TASKS
+	var wide_cap := maxi(WIDE_TASKS, cap / 2) if settling_blocking else WIDE_TASKS
+	while _tasks < cap:
 		var k := -1
-		if not _queue_wide.is_empty() and (_tasks_wide < WIDE_TASKS or _queue.is_empty()):
+		if not _queue_wide.is_empty() and (_tasks_wide < wide_cap or _queue.is_empty()):
 			k = _queue_wide.pop_front()
 		elif not _queue.is_empty():
 			k = _queue.pop_front()
@@ -1455,12 +1458,13 @@ const CACHE_SKIP := ["chunks", "_results", "_rmutex", "_tasks", "_queue", "_queu
 	"fallback_on", "_rings", "_last_cam", "_tiles", "_tmutex", "_sites_mutex", "root", "water_node", "_lake_nodes",
 	"_stream_nodes", "ready_once", "stats", "mat_ground", "lakes", "chunk_cache", "chunk_cache_stats", "chunk_cache_key",
 	"_last_water", "_water_todo", "water_nearest", "far_img", "_shore_lakes", "_shore_n", "cache_verify",   # (the shore band: an index of region_lakes, built when first asked)
-	"_hole_mats", "_hole_sync_on", "settling_blocking"]   # (the skylight holes' per-chunk materials and their sync: the chunks' materials, never their arrays)
+	"_hole_mats", "_hole_sync_on", "settling_blocking", "_close_cache_when_settled"]   # (the skylight holes' per-chunk materials and their sync: the chunks' materials, never their arrays)
 const CACHE_SKIP_PREFIX := ["_col", "_rock_col"]
 var chunk_cache := ""                 # the open entry's folder (cache_begin), "" when closed
 var chunk_cache_key := ""
 var chunk_cache_stats := {"hit": 0, "miss": 0, "saved": 0, "bad": 0, "read_us": 0, "key_ms": 0, "verify_ok": 0, "verify_bad": 0}
 var cache_verify := OS.get_environment("KRATOR_XA_CACHE_VERIFY") == "1"
+var _close_cache_when_settled := false
 
 
 ## the variables a subclass adds that are bookkeeping too (krator/xa_region_ground.gd: the origin, the far rings' sync)
@@ -1644,6 +1648,9 @@ func _drain_results() -> void:
 		_visibility()
 	if not ready_once and done_now:
 		ready_once = true
+		if _close_cache_when_settled:
+			_close_cache_when_settled = false
+			cache_end()
 
 
 ## a chunk's heights (with their one-cell border) the fast way, where no settlement reaches it and the tiles cover it: the 16 m
@@ -2340,6 +2347,34 @@ func set_fine_grounds(recs: Array) -> void:
 ## every wanted chunk built (the loading screen and the tests wait on it)
 func is_settled() -> bool:
 	return ready_once and _queue.is_empty() and _queue_wide.is_empty() and _tasks == 0
+
+
+## progressive startup settle: all wide horizon rings (lv >= FALLBACK_LV), all zero-hole _fallback cover chunks, and fine rings
+## lv <= max_tile_lv (lv 0 = 4 m out to 1 km, lv 1 = 8 m out to 2 km) are built and visible; mid-far tile rings 2..4 stream after frame 1
+func is_near_settled(max_tile_lv: int = 1) -> bool:
+	if _want.is_empty():
+		return false
+	_rmutex.lock()
+	var pending_res := not _results.is_empty()
+	_rmutex.unlock()
+	if pending_res:
+		return false
+	for fk_v: Variant in _fallback.keys():
+		var fc: Variant = chunks.get(fk_v)
+		if fc == null:
+			continue
+		if int((fc as Dictionary)["state"]) != 1 or (fc as Dictionary)["node"] == null:
+			return false
+	for wk_v: Variant in _want.keys():
+		var wc: Variant = chunks.get(wk_v)
+		if wc == null:
+			return false
+		var wlv := int((wc as Dictionary)["lv"])
+		if wlv >= FALLBACK_LV or wlv <= max_tile_lv:
+			if int((wc as Dictionary)["state"]) != 1 or (wc as Dictionary)["node"] == null:
+				return false
+	_visibility()
+	return true
 
 
 # ---------------------------------------------------------------------------------------------------------- collision

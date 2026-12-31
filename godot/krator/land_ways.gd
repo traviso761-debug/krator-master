@@ -15,6 +15,7 @@ extends RefCounted
 ## know those. Read by the chunks' workers: nothing is changed once the first chunk is asked for. With the biomes' soils; --old-trails: the
 ## strips, as they were. tests/xanadu_ways_test.gd
 
+const BiomeSoils := preload("res://krator/biome_soils.gd")
 const ZERO := 1000.0                # what UV2.y says on the middle itself; 0: no way comes near this chunk
 const LV_MAX := 2                   # the rings that carry it: 4, 8 and 16 m from vertex to vertex
 const FAR_CELLS := 3.0              # and as far as the metres count, in cells: past a cell's own diagonal, wherever the line runs through it
@@ -42,8 +43,7 @@ var _had := {}                      # a trail's id -> how many of its points wer
 
 
 static func wanted() -> bool:
-	var a := OS.get_cmdline_user_args()
-	return a.has("--soils") and not a.has("--old-trails")
+	return BiomeSoils.wanted() and not OS.get_cmdline_user_args().has("--old-trails")
 
 
 ## the ways of a ground (krator/xa_region_ground.gd) that has read its data, off its index; null where it has none

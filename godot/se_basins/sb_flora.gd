@@ -17,6 +17,10 @@ const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
 const STAGE_W := [0.14, 0.20, 0.26, 0.28, 0.12]
 const BLOCK := 512.0
 const R_PLANTS := 1400.0
+const R_PLANTS_EXT := 2400.0
+
+static func effective_r_plants() -> float:
+	return R_PLANTS if OS.get_cmdline_user_args().has("--old-tree-lod") else R_PLANTS_EXT
 const N_PLANTS := 900                  # candidates a block (about one a 290 m2 before the patch, slope and band gates)
 const N_ROCKS := 140
 const TREE_NY := 0.72
@@ -365,11 +369,12 @@ func settle(eye_scene: Vector3) -> void:
 func _want(e: Vector2) -> void:
 	var want := {}
 	var lst: Array = []
-	for bz in range(floori((e.y - R_PLANTS) / BLOCK), floori((e.y + R_PLANTS) / BLOCK) + 1):
-		for bx in range(floori((e.x - R_PLANTS) / BLOCK), floori((e.x + R_PLANTS) / BLOCK) + 1):
+	var rp := effective_r_plants()
+	for bz in range(floori((e.y - rp) / BLOCK), floori((e.y + rp) / BLOCK) + 1):
+		for bx in range(floori((e.x - rp) / BLOCK), floori((e.x + rp) / BLOCK) + 1):
 			var r := Rect2(bx * BLOCK, bz * BLOCK, BLOCK, BLOCK)
 			var q := Vector2(clampf(e.x, r.position.x, r.end.x), clampf(e.y, r.position.y, r.end.y))
-			if q.distance_to(e) <= R_PLANTS:
+			if q.distance_to(e) <= rp:
 				var k := Vector2i(bx, bz)
 				want[k] = true
 				if not blocks.has(k):

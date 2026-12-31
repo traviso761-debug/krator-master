@@ -94,7 +94,10 @@ var _flora_task := -1
 var _flora_snap := {}
 var _flora_cam := Vector3.ZERO
 var _flora_hero_r := 420.0
-var _flora_mid_r := 2800.0
+var _flora_mid_r := 3400.0
+
+static func default_flora_mid_r() -> float:
+	return 2800.0 if OS.get_cmdline_user_args().has("--old-tree-lod") else 3400.0
 var _flora_res := {}
 var _flora_queued_cam := Vector3.ZERO
 var _flora_has_queued := false
@@ -208,16 +211,11 @@ func update(at: Vector2, load_r: float, keep_r: float) -> Dictionary:
 		rebase(at.x, at.y)
 	var loaded := []
 	var unloaded := []
+	var chunk_cands: Array = []
 	for id in _box:
 		var d := box_dist(_box[id], at.x, at.y)
 		if d <= load_r and not chunks.has(id) and not pending.has(id):
-			if villages_enabled and stream_villages != null and stream_villages.has_chunk_villages(id):
-				StreamVillages.ensure_kit_ready("xanadu")
-			if threaded:
-				_enqueue("chunk", id)
-			else:
-				_attach("chunk", id, _build_chunk(id))
-				loaded.append(id)
+			chunk_cands.append([d, id])
 		elif d > keep_r:
 			if chunks.has(id):
 				var n: Node3D = chunks[id]
@@ -227,17 +225,24 @@ func update(at: Vector2, load_r: float, keep_r: float) -> Dictionary:
 				n.free()
 				unloaded.append(id)
 			_dequeue(id)
+	chunk_cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	for cc: Array in chunk_cands:
+		var id_c := str(cc[1])
+		if villages_enabled and stream_villages != null and stream_villages.has_chunk_villages(id_c):
+			StreamVillages.ensure_kit_ready("xanadu")
+		if threaded:
+			_enqueue("chunk", id_c)
+		else:
+			_attach("chunk", id_c, _build_chunk(id_c))
+			loaded.append(id_c)
 	if auto_places:
 		var csz := float(index["chunk"]["size"])
+		var place_cands: Array = []
 		for p in index.get("places", []):
 			var pid: String = p["id"]
 			var d := box_dist(p["box"], at.x, at.y)
 			if d <= load_r + csz and not places_open.has(pid) and not pending.has(pid):
-				if threaded:
-					_enqueue("place", pid)
-				else:
-					_attach("place", pid, _build_place(pid))
-					loaded.append(pid)
+				place_cands.append([d, pid])
 			elif d > keep_r + csz:
 				if places_open.has(pid):
 					var n: Node3D = places_open[pid]
@@ -248,6 +253,14 @@ func update(at: Vector2, load_r: float, keep_r: float) -> Dictionary:
 					n.free()
 					unloaded.append(pid)
 				_dequeue(pid)
+		place_cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		for pc: Array in place_cands:
+			var pid_c := str(pc[1])
+			if threaded:
+				_enqueue("place", pid_c)
+			else:
+				_attach("place", pid_c, _build_place(pid_c))
+				loaded.append(pid_c)
 	poll()
 	if (not loaded.is_empty() or not unloaded.is_empty()) and is_finite(_last_flora_cam.x):
 		if threaded:
@@ -4250,7 +4263,9 @@ func _drain_flora_uploads(max_per_frame: int) -> void:
 		done += 1
 
 
-func request_flora_async(cam_reg: Vector3, hero_r := 420.0, mid_r := 2800.0) -> void:
+func request_flora_async(cam_reg: Vector3, hero_r := 420.0, mid_r := -1.0) -> void:
+	if mid_r < 0.0:
+		mid_r = default_flora_mid_r()
 	if not flora_enabled or _stream_flora_root == null:
 		refresh_flora_at(cam_reg, hero_r, mid_r)
 		return
@@ -4281,6 +4296,37 @@ func _run_flora_job() -> void:
 # how many trees stand within 30 m of the camera (as of the last refresh_flora_at)
 func flora_near(_cam_reg: Vector3) -> float:
 	return float(trees_near) if flora_enabled else 0.0
+
+
+## Graded road-quality movement speed multiplier at region coordinates `(rx, rz)`:
+## 1.22x on main valley trunk highways (`clear_r >= 3.4`), 1.15x on graded village roads (`>= 2.7`),
+## 1.08x on footpaths/trails, 1.00x off-road.
+func road_speed_at(rx: float, rz: float) -> float:
+	_ensure_road_and_built_caches()
+	var gx := int(floor(rx / 64.0))
+	var gz := int(floor(rz / 64.0))
+	var ck := gx * 100003 + gz
+	if not _road_hash.has(ck):
+		return 1.0
+	var segs: PackedFloat32Array = _road_hash[ck]
+	var best_mul := 1.0
+	var k := 0
+	while k + 5 < segs.size():
+		var ax := segs[k]
+		var az := segs[k + 1]
+		var vx := segs[k + 2]
+		var vz := segs[k + 3]
+		var inv_l2 := segs[k + 4]
+		var cr := segs[k + 5]
+		var t := clampf(((rx - ax) * vx + (rz - az) * vz) * inv_l2, 0.0, 1.0)
+		var dx := rx - (ax + vx * t)
+		var dz := rz - (az + vz * t)
+		if dx * dx + dz * dz <= (cr + 1.2) * (cr + 1.2):
+			var mul := 1.22 if cr >= 3.4 else (1.15 if cr >= 2.7 else 1.08)
+			if mul > best_mul:
+				best_mul = mul
+		k += 6
+	return best_mul
 
 
 func refresh_flora_at(cam_reg: Vector3, hero_r := 420.0, mid_r := 2800.0) -> Dictionary:

@@ -10,7 +10,11 @@ const KMegalith := preload("res://krator/kmegalith.gd")
 const KBuild := preload("res://krator/kbuild.gd")
 const DATA := "res://data/ehighlands-ground/trails.json"
 const PIECE_R := 2600.0              # a path piece is built within this of the eye
-const PIECE_DROP := 3600.0
+const PIECE_R_EXT := 3600.0
+const PIECE_DROP := 4600.0
+
+static func effective_piece_r() -> float:
+	return PIECE_R if OS.get_cmdline_user_args().has("--old-tree-lod") else PIECE_R_EXT
 const CAIRN_R := 2600.0
 const MEGA_R := 9000.0
 
@@ -122,10 +126,11 @@ func update(cam: Vector3) -> void:
 		return
 	_last = cp
 	var built := 0
+	var pr := effective_piece_r()
 	for P_v: Variant in pieces:
 		var P: Dictionary = P_v
 		var d := cp.distance_to(P["c"])
-		if P["node"] == null and d < PIECE_R and built < 3:
+		if P["node"] == null and d < pr and built < 3:
 			P["node"] = _piece(trails[int(P["t"])], int(P["k0"]), int(P["k1"]))
 			built += 1
 		elif P["node"] != null and d > PIECE_DROP:
@@ -197,7 +202,8 @@ func _piece(T: Dictionary, k0: int, k1: int) -> MeshInstance3D:
 	mi.mesh = st.commit()
 	mi.material_override = path_mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = PATH_SEEN
+	mi.visibility_range_end = maxf(PATH_SEEN, effective_piece_r() + 400.0)
+	mi.set_meta("krator", {"kit": "ehighlands-trails", "id": str(T["id"]), "label": "%s (%s)" % [str(T.get("name", T["id"])), kind.capitalize()]})
 	add_child(mi)
 	stats["path_pieces"] = int(stats["path_pieces"]) + 1
 	return mi

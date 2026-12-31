@@ -942,6 +942,70 @@ static func door_keepouts(lighting: Dictionary, floor_y: float) -> Array:
 	return out
 
 
+const WINDOW_FURN_VIS_M := 44.0
+const FURN_ENTRY_PAD_XZ := 1.45
+const FURN_ENTRY_PAD_Y := 1.25
+const FURN_CUTAWAY_R := 72.0
+
+
+static func _is_room_windowed(lt: Dictionary, rb: Array, kind: String = "") -> bool:
+	if OS.get_cmdline_user_args().has("--no-room-cull"):
+		return true
+	if kind in ["porch", "loggia", "arcade", "veranda", "balcony", "terrace", "courtyard", "yard"]:
+		return true
+	var portals: Array = lt.get("portals", [])
+	if portals.is_empty():
+		return true
+	for pd_v: Variant in portals:
+		if not (pd_v is Dictionary):
+			continue
+		var pd: Dictionary = pd_v
+		var pk := str(pd.get("kind", ""))
+		if not (pk in ["window", "arch", "gate"]):
+			continue
+		var pos: Array = pd.get("pos", [])
+		if pos.size() < 3:
+			continue
+		var px := float(pos[0])
+		var py := float(pos[1])
+		var pz := float(pos[2])
+		var ph := float(pd.get("h", 1.6))
+		if px >= float(rb[0]) - 1.15 and px <= float(rb[3]) + 1.15 \
+				and pz >= float(rb[2]) - 1.15 and pz <= float(rb[5]) + 1.15 \
+				and py + ph >= float(rb[1]) - 0.35 and py <= float(rb[4]) + 0.35:
+			return true
+	return false
+
+
+static func _lot_local_obb(it: Dictionary, lt: Dictionary, L: Dictionary) -> Array:
+	var x0 := INF
+	var y0 := INF
+	var z0 := INF
+	var x1 := -INF
+	var y1 := -INF
+	var z1 := -INF
+	for R_v: Variant in (it.get("rooms", []) as Array):
+		var R: Dictionary = R_v
+		var bx: Array = R.get("box", [])
+		if bx.size() >= 4:
+			x0 = minf(x0, float(bx[0]))
+			z0 = minf(z0, float(bx[1]))
+			x1 = maxf(x1, float(bx[2]))
+			z1 = maxf(z1, float(bx[3]))
+			var ry0 := float(R.get("y", 0.0))
+			y0 = minf(y0, ry0)
+			y1 = maxf(y1, ry0 + float(R.get("h", 3.0)))
+	if x0 < INF:
+		return [x0, y0, z0, x1, y1, z1]
+	var ib: Array = lt.get("interiorBox", [])
+	if ib.size() >= 6:
+		return [float(ib[0]), float(ib[1]), float(ib[2]), float(ib[3]), float(ib[4]), float(ib[5])]
+	var w := maxf(3.0, float(L.get("w", 8.0)))
+	var d := maxf(3.0, float(L.get("d", 8.0)))
+	var h := maxf(2.8, float(L.get("h", 6.0)))
+	return [-w * 0.5, 0.0, -d * 0.5, w * 0.5, h, d * 0.5]
+
+
 ## a lot's furnished ground floor: {records: [{key, x, y, z, ry, room, use}], beds: [Vector2 a sleeper],
 ## dropped: [keys]}; empty records when the piece has no table or no usable interior box
 static func plan_lot(L: Dictionary) -> Dictionary:
@@ -955,6 +1019,8 @@ static func plan_lot(L: Dictionary) -> Dictionary:
 	var res := {"records": [], "beds": [], "dropped": []}
 	var key := str(L.get("key", ""))
 	var v := int(L.get("v", 0))
+	var kit_nm := str(L.get("kit", "xanadu"))
+	var lt := kit_lighting(kit_nm, key, v)
 	var base_key := key.get_slice("~", 0) if "~" in key else key
 	var rkey := key if ROOMS.has(key) else (base_key if ROOMS.has(base_key) else "")
 	if L.get("exact_room") is Dictionary:
@@ -963,11 +1029,12 @@ static func plan_lot(L: Dictionary) -> Dictionary:
 		_exact_into(res, L, EXACT[key])
 	elif XaRooms.walkable(key, v) or key in XaRooms.OWN_WALLS:
 		# (the Pleasure Domes draw their own walls: not walkable from the set item's rectangles, but its rooms furnish)
-		_rooms_into(res, L, XaRooms.item(key, v))
+		_rooms_into(res, L, XaRooms.item(key, v), lt)
 	elif rkey != "":
-		var lt := kit_lighting(str(L.get("kit", "xanadu")), key, v)
 		var ib: Array = (lt.get("interiorBox", []) as Array).duplicate()
 		if ib.size() >= 6 and float(ib[3]) - float(ib[0]) >= 2.6 and float(ib[5]) - float(ib[2]) >= 2.4:
+			var full_ib := ib.duplicate()
+			var win_single := _is_room_windowed(lt, full_ib)
 			# a compound's box: furnish a room of MAX_ROOM in its back left corner
 			ib[3] = minf(float(ib[3]), float(ib[0]) + MAX_ROOM.x)
 			ib[5] = minf(float(ib[5]), float(ib[2]) + MAX_ROOM.y)
@@ -976,6 +1043,12 @@ static func plan_lot(L: Dictionary) -> Dictionary:
 			else:
 				_plan_into(res, L, ib, door_keepouts(lt, float(ib[1])), ROOMS[rkey][0], str(ROOMS[rkey][1]),
 					maxi(2, int(L.get("people", 4))))
+			if not win_single:
+				var lobb := _lot_local_obb({}, lt, L)
+				for rb_v: Variant in (res["records"] as Array):
+					var rb_d: Dictionary = rb_v
+					rb_d["blind"] = true
+					rb_d["lot_obb"] = lobb
 	if cache_k != "":
 		_plan_cache[cache_k] = res
 	var seated := _seated(res, L)
@@ -987,9 +1060,17 @@ static func plan_lot(L: Dictionary) -> Dictionary:
 ## town's, whose heights are the drawn footings), every record's y its floor above the lot's y
 static func _seated(res: Dictionary, L: Dictionary) -> Dictionary:
 	var out := {"records": [], "beds": res["beds"], "dropped": res["dropped"]}
+	var lx := float(L.get("x", 0.0))
+	var ly := float(L.get("y", 0.0))
+	var lz := float(L.get("z", 0.0))
+	var lry := float(L.get("ry", 0.0))
+	var lid := "%s@%.1f,%.1f" % [str(L.get("id", L.get("tag", L.get("key", "lot")))), lx, lz]
 	for r_v: Variant in (res["records"] as Array):
 		var r: Dictionary = (r_v as Dictionary).duplicate()
-		r["y"] = float(L.get("y", 0.0)) + float(r["y_local"])
+		r["y"] = ly + float(r["y_local"])
+		if bool(r.get("blind", false)):
+			r["lot_id"] = lid
+			r["lot_xf"] = [lx, ly, lz, lry]
 		(out["records"] as Array).append(r)
 	if res.has("lamps"):
 		out["lamps"] = []
@@ -1026,9 +1107,10 @@ static func wealth_of(key: String) -> String:
 
 ## a hollow building's open rooms, each by its kind (KINDS) in its own box (XaRooms.room_box), clear of its doors and
 ## flights (XaRooms.keepouts); the lot's people sleep in its bed kinds' rooms, shared in proportion to their floor
-static func _rooms_into(res: Dictionary, L: Dictionary, it: Dictionary) -> void:
+static func _rooms_into(res: Dictionary, L: Dictionary, it: Dictionary, lt: Dictionary = {}) -> void:
 	var key := str(L.get("key", ""))
 	var wealth := wealth_of(key)
+	var lot_obb := _lot_local_obb(it, lt, L)
 	var rooms: Array = []
 	var bed_area := 0.0
 	for R_v: Variant in (it.get("rooms", []) as Array):
@@ -1066,6 +1148,13 @@ static func _rooms_into(res: Dictionary, L: Dictionary, it: Dictionary) -> void:
 		var RL := L.duplicate()
 		RL["id"] = "%s.%s" % [str(L.get("id", "")), str(R["id"])]
 		var rboxes := XaRooms.room_boxes(R)
+		var r_full := XaRooms.room_box(R)
+		var room_win := _is_room_windowed(lt, r_full, kind)
+		if not room_win and rboxes.size() > 1:
+			for rbw: Array in rboxes:
+				if _is_room_windowed(lt, rbw, kind):
+					room_win = true
+					break
 		var cells: Array = []
 		var cell_rbox: Array = []
 		for rb_v: Variant in rboxes:
@@ -1123,6 +1212,9 @@ static func _rooms_into(res: Dictionary, L: Dictionary, it: Dictionary) -> void:
 					continue
 				r["box"] = rb
 				r["rid"] = str(R["id"])
+				if not room_win:
+					r["blind"] = true
+					r["lot_obb"] = lot_obb
 				(sub["records"] as Array).append(r)
 				keep = keep + [[float(r["u"]), float(r["v"]), hu + 0.05, hv + 0.05]]
 			(sub["beds"] as Array).append_array(cell_sub["beds"])
@@ -1869,16 +1961,48 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 	var body: StaticBody3D = XaShapeBody.new()   # a box a piece, straight onto the physics server (no node a piece)
 	body.name = node_name + "Colliders"
 	root.add_child(body)
+	var room_cull_on := not OS.get_cmdline_user_args().has("--no-room-cull")
+	var eff_vis := minf(vis_end, WINDOW_FURN_VIS_M) if (room_cull_on and not shadows) else vis_end
 	var by_piece := {}
+	var all_colliders := {}   # key -> Array[Transform3D] (both windowed and blind rooms keep full physics colliders!)
+	var blind_lots := {}      # lot_id -> Dictionary
 	var hung := {}   # a piece on a table top or hung from a ceiling: drawn, never collided
 	for r_v: Variant in records:
 		var r: Dictionary = r_v
-		var gk := "%s@%d,%d" % [str(r["key"]), int(floor(float(r["x"]) / CELL_M)), int(floor(float(r["z"]) / CELL_M))]
+		var rkey := str(r["key"])
+		var pxf := Transform3D(Basis(Vector3.UP, float(r["ry"])), Vector3(float(r["x"]), float(r["y"]), float(r["z"])))
+		if not r.has("layer"):
+			if not all_colliders.has(rkey):
+				all_colliders[rkey] = []
+			(all_colliders[rkey] as Array).append(pxf)
+		if room_cull_on and not shadows and bool(r.get("blind", false)) and r.has("lot_xf") and r.has("lot_obb"):
+			var lid := str(r.get("lot_id", "blind"))
+			if not blind_lots.has(lid):
+				var lxf_a: Array = r["lot_xf"]
+				var lobb: Array = r["lot_obb"]
+				var lxf := Transform3D(Basis(Vector3.UP, float(lxf_a[3])), Vector3(float(lxf_a[0]), float(lxf_a[1]), float(lxf_a[2])))
+				var aabb := AABB(
+					Vector3(float(lobb[0]), float(lobb[1]), float(lobb[2])),
+					Vector3(maxf(0.5, float(lobb[3]) - float(lobb[0])), maxf(0.5, float(lobb[4]) - float(lobb[1])), maxf(0.5, float(lobb[5]) - float(lobb[2])))
+				)
+				blind_lots[lid] = {
+					"xf": lxf,
+					"inv_xf": lxf.affine_inverse(),
+					"box": aabb,
+					"center": lxf * aabb.get_center(),
+					"radius": aabb.size.length() * 0.5,
+					"items": [],
+					"on": false,
+					"node": null,
+				}
+			((blind_lots[lid] as Dictionary)["items"] as Array).append([rkey, pxf])
+			continue
+		var gk := "%s@%d,%d" % [rkey, int(floor(float(r["x"]) / CELL_M)), int(floor(float(r["z"]) / CELL_M))]
 		if r.has("layer"):
 			hung[gk] = true
 		if not by_piece.has(gk):
 			by_piece[gk] = []
-		(by_piece[gk] as Array).append(Transform3D(Basis(Vector3.UP, float(r["ry"])), Vector3(float(r["x"]), float(r["y"]), float(r["z"]))))
+		(by_piece[gk] as Array).append(pxf)
 	var keys: Array = by_piece.keys()
 	keys.sort()
 	var cell_nodes := {}   # Vector2i -> [Node3D, y_sum, count]
@@ -1920,29 +2044,65 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 			var mmi := MultiMeshInstance3D.new()
 			mmi.name = "%s_s%d" % [gkey.replace("@", "_").replace(",", "_"), si]
 			mmi.multimesh = mm
+			mmi.layers = 3 if not shadows else 1
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.visibility_range_end = vis_end + CELL_M * 0.71   # measured from the cell's centre: its half-diagonal more
+			mmi.visibility_range_end = eff_vis + CELL_M * 0.71   # measured from the cell's centre: its half-diagonal more
 			cell_parent.add_child(mmi)
 			si += 1
-		var m: Dictionary = P["meta"]
-		var h := float(m.get("h", 1.0))
-		if key in RUGS or h < 0.12 or hung.has(gkey):
-			# rugs and carpets: walked on, no collider
-			stats["pieces"] += xfs.size()
+		stats["pieces"] += xfs.size()
+	for ckey: String in all_colliders.keys():
+		var Pc: Dictionary = _set_proto(loader, ckey) if SETS.has(ckey) else loader.get_proto(COL, ckey, 0)
+		if Pc.is_empty():
 			continue
-		var size := Vector3(maxf(0.2, float(m.get("w", 1.0))), maxf(0.2, h), maxf(0.2, float(m.get("d", 1.0))))
+		var mc: Dictionary = Pc["meta"]
+		var hc := float(mc.get("h", 1.0))
+		var cxfs: Array = all_colliders[ckey]
+		if ckey in RUGS or hc < 0.12:
+			continue
+		var size := Vector3(maxf(0.2, float(mc.get("w", 1.0))), maxf(0.2, hc), maxf(0.2, float(mc.get("d", 1.0))))
 		_cache_mutex.lock()
-		var bs: BoxShape3D = _furn_shape_cache.get(key) as BoxShape3D
+		var bs: BoxShape3D = _furn_shape_cache.get(ckey) as BoxShape3D
 		if bs == null:
 			bs = BoxShape3D.new()
 			bs.size = size
-			_furn_shape_cache[key] = bs
+			_furn_shape_cache[ckey] = bs
 		_cache_mutex.unlock()
-		for xf_v: Variant in xfs:
+		for xf_v: Variant in cxfs:
 			var xf: Transform3D = xf_v
 			body.call("queue_shape", bs, Transform3D(xf.basis, xf.origin + Vector3(0.0, size.y * 0.5, 0.0)))
 			stats["colliders"] += 1
-		stats["pieces"] += xfs.size()
+	if not blind_lots.is_empty():
+		var resolved_lots: Array = []
+		for lid_v: Variant in blind_lots.keys():
+			var brec: Dictionary = blind_lots[lid_v]
+			var meshes_list: Array = []
+			for it_v: Variant in (brec["items"] as Array):
+				var it_pair: Array = it_v
+				var bkey := str(it_pair[0])
+				var Pb: Dictionary = _set_proto(loader, bkey) if SETS.has(bkey) else loader.get_proto(COL, bkey, 0)
+				if Pb.is_empty():
+					continue
+				for sb_v: Variant in (Pb["surfaces"] as Array):
+					var am_b: ArrayMesh = (sb_v as Dictionary)["array_mesh"]
+					XaGlowDimmer.note((sb_v as Dictionary).get("material"))
+					for gib in range(am_b.get_surface_count()):
+						XaGlowDimmer.note(am_b.surface_get_material(gib))
+					meshes_list.append([am_b, it_pair[1] as Transform3D])
+				stats["pieces"] += 1
+			brec.erase("items")
+			if not meshes_list.is_empty():
+				brec["meshes"] = meshes_list
+				resolved_lots.append(brec)
+		if not resolved_lots.is_empty():
+			root.set_meta("blind_furn", {
+				"lots": resolved_lots,
+				"holder": null,
+				"was_cutaway": false,
+				"last_pos": Vector3.INF,
+				"last_p0": Vector3.INF,
+				"last_n": -1,
+				"active_count": 0,
+			})
 	if not cell_nodes.is_empty():
 		var f_recs: Array = []
 		for cxy_v: Variant in cell_nodes.keys():
@@ -1950,33 +2110,106 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 			var cr: Array = cell_nodes[cxy]
 			var avg_y := float(cr[1]) / float(maxi(int(cr[2]), 1))
 			f_recs.append({"node": cr[0], "c": Vector3((float(cxy.x) + 0.5) * CELL_M, avg_y, (float(cxy.y) + 0.5) * CELL_M), "near": true})
-		root.set_meta("furn_cells", {"cull_m": vis_end + CELL_M * 0.71 + 16.0, "cells": f_recs})
+		root.set_meta("furn_cells", {"cull_m": eff_vis + CELL_M * 0.71 + 12.0, "cells": f_recs})
 	return root
 
 
-static func update_cells(furn_root: Node3D, cam_pos: Vector3) -> int:
-	if furn_root == null or not is_instance_valid(furn_root) or not furn_root.has_meta("furn_cells"):
+static func update_cells(furn_root: Node3D, cam_pos: Vector3, viewers: PackedVector3Array = PackedVector3Array(), cutaway := false) -> int:
+	if furn_root == null or not is_instance_valid(furn_root) or not furn_root.is_inside_tree():
 		return 0
-	var F: Dictionary = furn_root.get_meta("furn_cells")
-	var cull_m := float(F["cull_m"])
-	var on_cull := not OS.get_cmdline_user_args().has("--no-city-hlod")
-	var gxf := furn_root.global_transform
+	var cut := cutaway or KratorMultikitCity.cutaway_active
 	var vis_n := 0
-	for rec_v: Variant in (F["cells"] as Array):
-		var rec: Dictionary = rec_v
-		var nd: Node3D = rec["node"]
-		if nd == null or not is_instance_valid(nd):
-			continue
-		var near := bool(rec["near"])
-		var want := true
-		if on_cull:
-			var d := (gxf * (rec["c"] as Vector3)).distance_to(cam_pos)
-			want = d < cull_m + (12.0 if near else -12.0)
-		if want != near:
-			rec["near"] = want
-			nd.visible = want
-		if want:
-			vis_n += 1
+	if furn_root.has_meta("furn_cells"):
+		var F: Dictionary = furn_root.get_meta("furn_cells")
+		var cull_m := float(F["cull_m"])
+		var on_cull := not OS.get_cmdline_user_args().has("--no-city-hlod")
+		var gxf := furn_root.global_transform
+		for rec_v: Variant in (F["cells"] as Array):
+			var rec: Dictionary = rec_v
+			var nd: Node3D = rec["node"]
+			if nd == null or not is_instance_valid(nd):
+				continue
+			var near := bool(rec["near"])
+			var want := true
+			if on_cull:
+				var d := (gxf * (rec["c"] as Vector3)).distance_to(cam_pos)
+				var eff_cull := maxf(cull_m, FURN_CUTAWAY_R + CELL_M) if cut else cull_m
+				want = d < eff_cull + (8.0 if near else -8.0)
+			if want != near:
+				rec["near"] = want
+				nd.visible = want
+			if want:
+				vis_n += 1
+	if furn_root.has_meta("blind_furn"):
+		var B: Dictionary = furn_root.get_meta("blind_furn")
+		var pts: PackedVector3Array = viewers if not viewers.is_empty() else (KratorMultikitCity.active_viewers if not KratorMultikitCity.active_viewers.is_empty() else PackedVector3Array([cam_pos]))
+		var p0 := pts[0] if not pts.is_empty() else cam_pos
+		if cut != bool(B.get("was_cutaway", false)) or pts.size() != int(B.get("last_n", -1)) \
+				or cam_pos.distance_squared_to(B.get("last_pos", Vector3.INF)) >= 0.09 \
+				or p0.distance_squared_to(B.get("last_p0", Vector3.INF)) >= 0.09:
+			B["last_pos"] = cam_pos
+			B["last_p0"] = p0
+			B["last_n"] = pts.size()
+			B["was_cutaway"] = cut
+			var inv_root := furn_root.global_transform.affine_inverse()
+			var cam_local := inv_root * cam_pos
+			var pts_local := PackedVector3Array()
+			pts_local.resize(pts.size())
+			for vi in pts.size():
+				pts_local[vi] = inv_root * pts[vi]
+			var holder: Node3D = B.get("holder", null)
+			var act := 0
+			for lrec_v: Variant in (B["lots"] as Array):
+				var lrec: Dictionary = lrec_v
+				var want_b := false
+				var ctr: Vector3 = lrec["center"]
+				var rad := float(lrec["radius"])
+				if cut and cam_local.distance_to(ctr) <= FURN_CUTAWAY_R + rad:
+					want_b = true
+				if not want_b:
+					var r_lim := rad + 2.5
+					var r_lim2 := r_lim * r_lim
+					for vp: Vector3 in pts_local:
+						if vp.distance_squared_to(ctr) > r_lim2:
+							continue
+						var lp: Vector3 = (lrec["inv_xf"] as Transform3D) * vp
+						var bb: AABB = lrec["box"]
+						if lp.x >= bb.position.x - FURN_ENTRY_PAD_XZ and lp.x <= bb.end.x + FURN_ENTRY_PAD_XZ \
+								and lp.z >= bb.position.z - FURN_ENTRY_PAD_XZ and lp.z <= bb.end.z + FURN_ENTRY_PAD_XZ \
+								and lp.y >= bb.position.y - 0.65 and lp.y <= bb.end.y + FURN_ENTRY_PAD_Y:
+							want_b = true
+							break
+				if want_b != bool(lrec["on"]):
+					lrec["on"] = want_b
+					if want_b:
+						if holder == null or not is_instance_valid(holder):
+							holder = Node3D.new()
+							holder.name = "BlindFurn"
+							furn_root.add_child(holder)
+							B["holder"] = holder
+						var lnd := Node3D.new()
+						var idx_m := 0
+						for mp_v: Variant in (lrec["meshes"] as Array):
+							var mp: Array = mp_v
+							var mi_b := MeshInstance3D.new()
+							mi_b.name = "bf_%d" % idx_m
+							mi_b.mesh = mp[0] as ArrayMesh
+							mi_b.transform = mp[1] as Transform3D
+							mi_b.layers = 3
+							mi_b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+							lnd.add_child(mi_b)
+							idx_m += 1
+						holder.add_child(lnd)
+						lrec["node"] = lnd
+					else:
+						var old_f: Node = lrec.get("node", null)
+						if old_f != null and is_instance_valid(old_f):
+							old_f.queue_free()
+						lrec["node"] = null
+				if want_b:
+					act += 1
+			B["active_count"] = act
+		vis_n += int(B.get("active_count", 0))
 	return vis_n
 
 

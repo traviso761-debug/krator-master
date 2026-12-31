@@ -525,7 +525,11 @@ func _physics_process(dt: float) -> void:
 		elif inter:
 			iv = KInput.move_vector()   # WASD / arrows: length 1; the left stick: its deflection
 		var run_mul := 5.0 if inter and Input.is_action_pressed("k_sprint") else (0.35 if inter and Input.is_key_pressed(KEY_CTRL) else 1.0)
-		var v := speed * speed_mul * run_mul
+		var road_mul := 1.0
+		if not driving and stream != null:
+			var r_xz := region_xz()
+			road_mul = stream.road_speed_at(r_xz.x, r_xz.y)
+		var v := speed * speed_mul * run_mul * road_mul
 		if inter and not driving:
 			_hvel = hvel_step(_hvel, move_velocity(iv, _yaw, v), v, dt)
 		else:

@@ -60,6 +60,8 @@ func setup(p_scene: Node3D) -> void:
 				(scene.get("town_root") as Node3D).visible = on
 			if scene.get("wall_root") is Node3D:
 				(scene.get("wall_root") as Node3D).visible = on
+		elif lname == "cutaway" and scene.has_method("set_cutaway"):
+			scene.call("set_cutaway", on)
 	)
 	ui.gi_toggled.connect(func(on: bool) -> void:
 		var sky_n: Node = scene.get("sky")
@@ -104,6 +106,10 @@ func _register_scene_shortcuts() -> void:
 				var hit: Dictionary = (scene.get("party") as Node).call("pick", cm.global_position, fw)
 				if not hit.is_empty() and str(hit.get("id", "")) != "":
 					(scene.get("party") as Node).call("order_interact", str(hit["id"]))
+	)
+	ui.register_shortcut("es_cutaway", "Layers & View", "Toggle Building Cutaway (Reveal Windowless Rooms)", "X", KEY_X, func() -> void:
+		if scene.has_method("set_cutaway"):
+			scene.call("set_cutaway", not bool(scene.get("cutaway_mode")))
 	)
 	ui.register_shortcut("es_polities", "Settlement & Simulation", "Governance, Trade & Factions", "P", KEY_P, func() -> void:
 		var ph: Node = scene.get("polity_hud") as Node
@@ -425,13 +431,22 @@ func _exposure_at(pos: Vector3, climate: RefCounted, hour: float) -> String:
 
 
 const WHERE_WORDS := {"sun": "in the sun", "shade": "in shade", "water": "by the water", "indoors": "under a roof"}
+var inspected_card: Dictionary = {}
 
 
 func _refresh_status() -> void:
-	var sim: Node = scene.get("sim")
-	if sim == null or ui.status_window == null:
+	if ui == null or ui.status_window == null:
 		return
 	var chrome_on: bool = ui.chrome_visible and not bool(scene.get("_cli_hide_ui"))
+	if not inspected_card.is_empty():
+		var isig: String = JSON.stringify(inspected_card) + str(chrome_on)
+		if isig != _last_status_sig:
+			_last_status_sig = isig
+			ui.status_window.call("show_status", inspected_card, chrome_on)
+		return
+	var sim: Node = scene.get("sim")
+	if sim == null:
+		return
 	var data: Dictionary
 	if selected_ci >= 0:
 		data = sim.call("get_citizen_status_data", selected_ci)
@@ -484,32 +499,56 @@ func _citizen_of(id: String) -> int:
 	return int(id.get_slice(".", 2)) if id.get_slice(".", 1) == "cit" else -1
 
 
-## a click with no tool: the drawn townsperson nearest the click (within 36 px) is selected; a click on nothing clears it
+## a click with no tool (or with the inspect tool): picks any citizen, building, door, furniture, prop, highway, flora, or terrain
+## for the lower-left SelectionStatusWindow (with full building status + Dev item tags); clicking empty sky clears it.
 func click(screen_pos: Vector2) -> void:
-	if ui == null or ui.active_tool != "":
+	if ui == null or (ui.active_tool != "" and ui.active_tool != "inspect"):
 		return
+	var cam: Camera3D = scene.get("cam")
+	if cam == null:
+		return
+	if ui.status_window != null and not ui.status_window.closed.is_connected(_on_status_closed):
+		ui.status_window.closed.connect(_on_status_closed)
 	var crowd: Node = scene.get("crowd")
 	var sim: Node = scene.get("sim")
-	var cam: Camera3D = scene.get("cam")
-	if crowd == null or sim == null:
-		return
-	var slots: Dictionary = sim.get("_slot_to_cit")
-	var npcs: Array = crowd.get("npcs")
-	var best := -1
-	var best_d := 36.0
-	for i: int in slots.keys():
-		if i >= npcs.size():
-			continue
-		var a := (npcs[i] as Dictionary).get("actor") as Node3D
-		if a == null or not a.visible:
-			continue
-		var head: Vector3 = a.global_position + Vector3(0.0, 1.1, 0.0)
-		if cam.is_position_behind(head):
-			continue
-		var d: float = cam.unproject_position(head).distance_to(screen_pos)
-		var ci := _citizen_of(str(slots[i]))
-		if d < best_d and ci >= 0:
-			best_d = d
-			best = ci
-	selected_ci = best
-	_refresh_status()
+	if crowd != null and sim != null:
+		var slots: Dictionary = sim.get("_slot_to_cit")
+		var npcs: Array = crowd.get("npcs")
+		var best := -1
+		var best_d := 36.0
+		for i: int in slots.keys():
+			if i >= npcs.size():
+				continue
+			var a := (npcs[i] as Dictionary).get("actor") as Node3D
+			if a == null or not a.visible:
+				continue
+			var head: Vector3 = a.global_position + Vector3(0.0, 1.1, 0.0)
+			if cam.is_position_behind(head):
+				continue
+			var d: float = cam.unproject_position(head).distance_to(screen_pos)
+			var ci := _citizen_of(str(slots[i]))
+			if d < best_d and ci >= 0:
+				best_d = d
+				best = ci
+		if best >= 0:
+			inspected_card = {}
+			selected_ci = best
+			_refresh_status()
+			return
+	selected_ci = -1
+	var card := KratorWorldInspector.inspect_click(scene, cam, screen_pos, true)
+	inspected_card = card
+	if card.is_empty():
+		_last_status_sig = ""
+		if sim == null and ui.status_window != null:
+			ui.status_window.call("clear_selection")
+		else:
+			_refresh_status()
+	else:
+		_refresh_status()
+
+
+func _on_status_closed() -> void:
+	inspected_card = {}
+	selected_ci = -1
+	_last_status_sig = ""

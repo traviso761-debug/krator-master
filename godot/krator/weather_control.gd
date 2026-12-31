@@ -580,7 +580,7 @@ func _build_ui() -> void:
 	_ui_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	if ui_row == null:
 		_ui_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		_ui_box.position = Vector2(-300, 56)
+		_ui_box.position = Vector2(-300, 186)
 		_ui_box.size = Vector2(290, 30)
 	var lb := Label.new()
 	lb.text = "Weather (N)"

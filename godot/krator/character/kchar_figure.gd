@@ -365,17 +365,23 @@ func _low_heel(nm: String, a: Animation) -> Animation:
 
 # ---- reading the pieces ----
 
+static var _gsh_mutex := Mutex.new()
+
 # GSH1 (tools/make_mpfb.py godot_shapes): { json header, bytes }
 static func _gsh(path: String) -> Dictionary:
 	var b := FileAccess.get_file_as_bytes(path)
 	assert(b.size() > 8 and b.slice(0, 4).get_string_from_ascii() == "GSH1", "KCharFigure: no shapes in " + path)
 	var n := b.decode_u32(4)
-	# (the body's header is long, and read again for each age of child: kept)
+	# (the body's header is long, and read again for each age of child: kept under mutex for concurrent crowd prewarm workers)
+	_gsh_mutex.lock()
 	var h = _gsh_heads.get(path)
+	_gsh_mutex.unlock()
 	if h == null:
 		h = JSON.parse_string(b.slice(8, 8 + n).get_string_from_utf8())
 		if path.get_file().begins_with("base"):
+			_gsh_mutex.lock()
 			_gsh_heads[path] = h
+			_gsh_mutex.unlock()
 	return {"h": h, "b": b, "base": 8 + n}
 
 
@@ -387,11 +393,19 @@ static func _gsh_path(glb: String) -> String:
 ## whether a piece is here and has this target's shape (the pieces are not in git: a checkout may have none, or older ones)
 static func has_shape(glb: String, target: int) -> bool:
 	var key := "%s|%d" % [glb, target]
-	if not _has_shape.has(key):
-		_has_shape[key] = false
-		if FileAccess.file_exists(glb) and FileAccess.file_exists(_gsh_path(glb)):
-			_has_shape[key] = (_gsh(_gsh_path(glb))["h"]["meshes"] as Dictionary).values().any(func(m: Dictionary) -> bool: return PackedInt32Array(m["shapes"]).has(target))
-	return _has_shape[key]
+	_gsh_mutex.lock()
+	if _has_shape.has(key):
+		var cached := bool(_has_shape[key])
+		_gsh_mutex.unlock()
+		return cached
+	_gsh_mutex.unlock()
+	var ok := false
+	if FileAccess.file_exists(glb) and FileAccess.file_exists(_gsh_path(glb)):
+		ok = (_gsh(_gsh_path(glb))["h"]["meshes"] as Dictionary).values().any(func(m: Dictionary) -> bool: return PackedInt32Array(m["shapes"]).has(target))
+	_gsh_mutex.lock()
+	_has_shape[key] = ok
+	_gsh_mutex.unlock()
+	return ok
 
 
 # per bind of a skin: 1 on an arm's, from the upper arm to the fingertips (either pair of arms), else 0

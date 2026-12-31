@@ -1607,16 +1607,25 @@ func _unhandled_input(e: InputEvent) -> void:
 				_drag_btn = 1
 				_drag_moved = 0.0
 			else:
-				if _drag_btn == 1 and _drag_moved < 6.0 and ui != null and ui.active_tool != "":
-					var thit := _raycast_terrain(mb.position)
-					if ui.active_tool == "pin" and not thit.is_empty():
-						_place_pin(thit["pos"])
-					elif ui.active_tool == "inspect":
-						_inspect_locked = not _inspect_locked
-						ui.set_detail_text("REGIONAL INSPECTOR %s" % ("[LOCKED — click to unlock]" if _inspect_locked else "(hover or click)"), _inspect_at(mb.position))
-					elif ui.active_tool == "poly" and not thit.is_empty():
-						_poly_pts.append(thit["pos"])
-						_update_poly_ui()
+				if _drag_btn == 1 and _drag_moved < 6.0 and ui != null:
+					if ui.active_tool != "":
+						var thit := _raycast_terrain(mb.position)
+						if ui.active_tool == "pin" and not thit.is_empty():
+							_place_pin(thit["pos"])
+						elif ui.active_tool == "inspect":
+							_inspect_locked = not _inspect_locked
+							ui.set_detail_text("REGIONAL INSPECTOR %s" % ("[LOCKED — click to unlock]" if _inspect_locked else "(hover or click)"), _inspect_at(mb.position))
+							if ui.status_window != null:
+								ui.status_window.show_status(KratorWorldInspector.inspect_click(self, cam, mb.position, true), ui.chrome_visible)
+						elif ui.active_tool == "poly" and not thit.is_empty():
+							_poly_pts.append(thit["pos"])
+							_update_poly_ui()
+					elif ui.status_window != null:
+						var cb_card := KratorWorldInspector.inspect_click(self, cam, mb.position, true)
+						if cb_card.is_empty():
+							ui.status_window.clear_selection()
+						else:
+							ui.status_window.show_status(cb_card, ui.chrome_visible)
 				_drag_btn = 0
 		elif walk_mode and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			var z_in := mb.button_index == MOUSE_BUTTON_WHEEL_UP
@@ -1770,7 +1779,8 @@ func _step_walk(dt: float) -> void:
 		if iv.length_squared() > 0.0:
 			dir = (Basis(Vector3.UP, yaw) * Vector3(iv.x, 0.0, iv.y)).normalized()
 	var sprinting := Input.is_key_pressed(KEY_SHIFT) or driving
-	var spd := (85.0 if driving else 12.0) * speed_mul * (5.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	var road_bonus := 1.0 if driving else _catch_bowl_road_speed_at(walker_pos.x, walker_pos.z)
+	var spd := (85.0 if driving else 12.0 * road_bonus) * speed_mul * (5.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
 	if hazard_world == null:
 		hazard_world = KHazardWorld.attach(self, self)
 	if not driving:
@@ -1906,6 +1916,35 @@ func _cull_pins() -> void:
 			var d := eye.distance_to(n.global_position)
 			var min_pin_d := 1800.0 if (n is Label3D) else 4200.0
 			n.visible = d <= reach and d > min_pin_d
+
+
+func _catch_bowl_road_speed_at(wx: float, wz: float) -> float:
+	var best_mul := 1.0
+	var off: Array = meta.get("origin_offset_m", [0, 0])
+	var ox := float(off[0]) if off.size() >= 1 else 0.0
+	var oz := float(off[1]) if off.size() >= 2 else 0.0
+	var q := Vector2(wx, wz)
+	for r_v: Variant in (meta.get("routes", []) as Array):
+		if not (r_v is Dictionary):
+			continue
+		var rd: Dictionary = r_v
+		if bool(rd.get("underground", false)) or str(rd.get("mode", "")).contains("under"):
+			continue
+		var cls := str(rd.get("class", rd.get("kind", "trail"))).to_lower()
+		var mul := 1.22 if (cls.contains("highway") or cls.contains("ancient")) else (1.15 if (cls.contains("road") or cls.contains("caravan")) else 1.08)
+		if mul <= best_mul:
+			continue
+		var reach := 180.0 if mul >= 1.20 else (130.0 if mul >= 1.14 else 90.0)
+		var pts: Array = rd.get("pts", [])
+		for i in range(1, pts.size()):
+			var a := Vector2(float((pts[i - 1] as Array)[0]) - ox, float((pts[i - 1] as Array)[1]) - oz)
+			var b := Vector2(float((pts[i] as Array)[0]) - ox, float((pts[i] as Array)[1]) - oz)
+			var ab := b - a
+			var t := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
+			if q.distance_to(a + ab * t) <= reach:
+				best_mul = mul
+				break
+	return best_mul
 
 
 func _fit_clip() -> void:

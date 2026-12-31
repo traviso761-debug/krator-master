@@ -18,7 +18,10 @@ const D_STEP := 8.0
 
 
 static func wanted() -> bool:
-	return OS.get_cmdline_user_args().has("--soils")
+	var a := OS.get_cmdline_user_args()
+	if a.has("--no-soils"):
+		return false
+	return a.has("--soils") or KratorGalleryNav.has_arg("--soils")
 
 
 static func read(path: String) -> Dictionary:

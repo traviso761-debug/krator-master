@@ -111,6 +111,7 @@ const FRUIT_MID_R := 95.0
 ## impostor of its variant, two triangles (krator/kimpostor.gd's software baker: a worker can run it), baked once a variant
 ## from its coarsest LOD and kept in the disk cache beside the meshes. KRATOR_LPLANT_IMPOSTORS=0 turns it off
 const IMP_R := 320.0
+const IMP_R_EXT := 440.0
 const IMP_LOD := 2
 const IMP_GRID := 8
 const IMP_TILE := 48
@@ -133,6 +134,17 @@ const IMP_VER := 2
 static var _mats := {}
 static var _nacre_mat: Material = null
 static var _old_tiers := -1
+static var _old_tree_lod := -1
+
+
+static func old_tree_lod() -> bool:
+	if _old_tree_lod < 0:
+		_old_tree_lod = 1 if OS.get_cmdline_user_args().has("--old-tree-lod") else 0
+	return _old_tree_lod == 1
+
+
+static func imp_r() -> float:
+	return IMP_R if old_tree_lod() else IMP_R_EXT
 
 
 ## --old-tree-tiers: every tree of a kind the same one, another from 90 m on (and its shadow that other's), and Oidong's own trees in their near mesh
@@ -980,9 +992,9 @@ static func _imp_material(imp: Dictionary, s: float, tree_mat: ShaderMaterial = 
 	return _mats[ck]
 
 
-## the far tier's split, on the lattice's worker: each swapped mid prototype's trees past IMP_R move to its impostor
+## the far tier's split, on the lattice's worker: each swapped mid prototype's trees past imp_r() move to its impostor
 static func far_key(far: Dictionary, pkey: String, d: float) -> String:
-	return str(far[pkey]) if d > IMP_R and far.has(pkey) else pkey
+	return str(far[pkey]) if d > imp_r() and far.has(pkey) else pkey
 
 
 static func _tri_count(m: Mesh) -> int:
