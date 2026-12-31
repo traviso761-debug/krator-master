@@ -1472,6 +1472,13 @@ func _cache_skip_prefix() -> Array:
 	return CACHE_SKIP_PREFIX
 
 
+## transitive script & shader closure for this ground instance and any attached helper objects (land_ways, land_shape, twins)
+func _cache_scripts() -> Array:
+	var scripts := {}
+	KBuildCache.object_scripts(self, scripts, 3)
+	return Array(KBuildCache.closure_files(scripts.keys()))
+
+
 ## open the chunk cache for the ground as it stands (name: the scene's, parts: what else the scene's chunks depend on).
 ## Off when KBuildCache is off (KRATOR_XA_CACHE=0; headless unless =1)
 func cache_begin(name: String, parts: Array = []) -> void:

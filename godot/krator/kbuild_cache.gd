@@ -15,6 +15,7 @@
 extends RefCounted
 
 const VERSION := 1
+const MEMO_KEEP := 3
 const SRC_EXT := ["gd", "gdshader", "gdshaderinc"]
 const SKIP_DIRS := [".godot", "data", "addons", ".import"]
 
@@ -28,6 +29,7 @@ static var _class_paths: Dictionary = {}
 static var _dep_cache: Dictionary = {}
 static var _closure_cache: Dictionary = {}
 static var _rx_res: RegEx = null
+static var _rx_rel: RegEx = null
 static var _rx_inc: RegEx = null
 static var _rx_id: RegEx = null
 static var _mx := Mutex.new()
@@ -77,8 +79,19 @@ static func _ensure_class_map_locked() -> void:
 		var cp := str(entry.get("path", ""))
 		if cn != "" and cp.begins_with("res://"):
 			_class_paths[cn] = cp
+	var all_src: PackedStringArray = []
+	_walk("res://", all_src)
+	var rx_cn := RegEx.new()
+	rx_cn.compile("(?m)^\\s*class_name\\s+([A-Za-z_][A-Za-z0-9_]*)")
+	for fp: String in all_src:
+		if fp.ends_with(".gd"):
+			var m_cn := rx_cn.search(FileAccess.get_file_as_string(fp))
+			if m_cn != null and not _class_paths.has(m_cn.get_string(1)):
+				_class_paths[m_cn.get_string(1)] = fp
 	_rx_res = RegEx.new()
-	_rx_res.compile("\"(res://[^\"]+\\.(?:gd|gdshader|gdshaderinc))\"")
+	_rx_res.compile("[\"'](res://[^\"']+\\.(?:gd|gdshader|gdshaderinc))[\"']")
+	_rx_rel = RegEx.new()
+	_rx_rel.compile("[\"']([^\"'/][^\"']*\\.(?:gd|gdshader|gdshaderinc))[\"']")
 	_rx_inc = RegEx.new()
 	_rx_inc.compile("#include\\s+\"([^\"]+\\.gdshaderinc)\"")
 	_rx_id = RegEx.new()
@@ -87,13 +100,34 @@ static func _ensure_class_map_locked() -> void:
 
 static func _strip_comments(text: String) -> String:
 	var out := PackedStringArray()
-	for ln: String in text.split("\n"):
-		var hi := ln.find("#")
-		if hi >= 0:
-			var pre := ln.substr(0, hi)
-			if pre.count("\"") % 2 == 0 and pre.count("'") % 2 == 0:
-				ln = pre
-		out.append(ln)
+	for line: String in text.split("\n"):
+		var s := line.strip_edges(true, false)
+		if s.begins_with("#"):
+			continue
+		var in_q := ""
+		var i := 0
+		var n := line.length()
+		var clean := ""
+		while i < n:
+			var ch := line.substr(i, 1)
+			if in_q != "":
+				clean += ch
+				if ch == "\\" and i + 1 < n:
+					clean += line.substr(i + 1, 1)
+					i += 2
+					continue
+				if ch == in_q:
+					in_q = ""
+			else:
+				if ch == "\"" or ch == "'":
+					in_q = ch
+					clean += ch
+				elif ch == "#":
+					break
+				else:
+					clean += ch
+			i += 1
+		out.append(clean)
 	return "\n".join(out)
 
 
@@ -106,10 +140,11 @@ static func _direct_deps_locked(path: String) -> PackedStringArray:
 		return out
 	var raw := FileAccess.get_file_as_string(path)
 	var seen := {}
+	var base_dir := path.get_base_dir()
 	if path.ends_with(".gdshader") or path.ends_with(".gdshaderinc"):
 		for m: RegExMatch in _rx_inc.search_all(raw):
 			var inc := m.get_string(1)
-			var resolved := inc if inc.begins_with("res://") else path.get_base_dir().path_join(inc).simplify_path()
+			var resolved := inc if inc.begins_with("res://") else base_dir.path_join(inc).simplify_path()
 			if not seen.has(resolved) and FileAccess.file_exists(resolved):
 				seen[resolved] = true
 				out.append(resolved)
@@ -119,6 +154,11 @@ static func _direct_deps_locked(path: String) -> PackedStringArray:
 		if not seen.has(dep) and FileAccess.file_exists(dep):
 			seen[dep] = true
 			out.append(dep)
+	for mr: RegExMatch in _rx_rel.search_all(code):
+		var rdep := base_dir.path_join(mr.get_string(1)).simplify_path()
+		if not seen.has(rdep) and FileAccess.file_exists(rdep):
+			seen[rdep] = true
+			out.append(rdep)
 	if path.ends_with(".gd"):
 		for m3: RegExMatch in _rx_id.search_all(code):
 			var w := m3.get_string(1)
@@ -270,11 +310,32 @@ static func _walk_all(dir: String, out: PackedStringArray) -> void:
 ## build state), a Callable by its method's name. Nothing that differs from run to run (an object's id) goes in, so the
 ## same state gives the same hash in every process. per_prop (optional) gets each top-level variable's own hash, for
 ## telling which one moved when an entry missed.
+static func _add_script_chain(sc_v: Variant, out: Dictionary) -> void:
+	var s: Script = sc_v as Script
+	while s != null:
+		if s.resource_path != "":
+			out[s.resource_path] = true
+		s = s.get_base_script()
+
+
+## Collects `obj`'s own script (and inheritance chain) plus any nested script-variable objects' scripts into `out`.
+static func object_scripts(obj: Object, out: Dictionary, depth := 3) -> void:
+	if obj == null or depth < 0:
+		return
+	_add_script_chain(obj.get_script(), out)
+	if depth == 0 or obj is Node or obj is Mutex or obj is Semaphore or obj is Thread:
+		return
+	for pr: Dictionary in obj.get_property_list():
+		if (int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) == 0:
+			continue
+		var v: Variant = obj.get(str(pr["name"]))
+		if v is Object and v != null and not (v is Node or v is Mutex or v is Semaphore or v is Thread):
+			object_scripts(v as Object, out, depth - 1)
+
+
 static func state_hash(obj: Object, skip: Array, skip_prefix: Array = [], depth := 3, per_prop: Variant = null, out_scripts: Variant = null) -> String:
 	if out_scripts is Dictionary and obj != null:
-		var osc: Variant = obj.get_script()
-		if osc is Script and str((osc as Script).resource_path) != "":
-			(out_scripts as Dictionary)[str((osc as Script).resource_path)] = true
+		_add_script_chain(obj.get_script(), out_scripts as Dictionary)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_MD5)
 	for pr: Dictionary in obj.get_property_list():
@@ -345,8 +406,8 @@ static func _feed(c: HashingContext, v: Variant, depth: int, out_scripts: Varian
 			if depth <= 0 or o is Node or o is Mutex or o is Semaphore or o is Thread:
 				return
 			var sc: Variant = o.get_script()
-			if out_scripts is Dictionary and sc is Script and str((sc as Script).resource_path) != "":
-				(out_scripts as Dictionary)[str((sc as Script).resource_path)] = true
+			if out_scripts is Dictionary:
+				_add_script_chain(sc, out_scripts as Dictionary)
 			# an object that says what of it is build state (xanadu/xa_twins.gd: the same whether it was built or read back)
 			if o.has_method("cache_state"):
 				_feed(c, o.call("cache_state"), depth - 1, out_scripts)
@@ -449,16 +510,23 @@ static func memo_state(obj: Object, name: String, parts: Array, step: Callable, 
 	for nm3: String in keep_whole:
 		whole[nm3] = obj.get(nm3)
 	DirAccess.make_dir_recursive_absolute(root())
-	for f_old: String in DirAccess.get_files_at(root()):
-		if f_old.begins_with(name + "-") and f_old.ends_with(".bin"):
-			DirAccess.remove_absolute(root().path_join(f_old))
 	var tmp := "%s.tmp-%d" % [path, OS.get_thread_caller_id()]
 	var fw := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
 	if fw != null:
 		fw.store_var({"props": changed, "whole": whole})
 		fw.close()
+		DirAccess.remove_absolute(path)
 		DirAccess.rename_absolute(tmp, path)
 		_count("saved", 1)
+	var old_bins: Array = []
+	for f_old: String in DirAccess.get_files_at(root()):
+		if f_old.begins_with(name + "-") and f_old.ends_with(".bin"):
+			var fp_old := root().path_join(f_old)
+			if fp_old != path:
+				old_bins.append([FileAccess.get_modified_time(fp_old), fp_old])
+	old_bins.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	for qi in range(maxi(0, MEMO_KEEP - 1), old_bins.size()):
+		DirAccess.remove_absolute(str((old_bins[qi] as Array)[1]))
 	_count("save_ms", Time.get_ticks_msec() - t1)
 	return false
 
@@ -472,16 +540,15 @@ static func _set_prop(obj: Object, nm: String, v: Variant) -> void:
 		obj.set(nm, v)
 
 
-## the command line as the build caches take it: what places the eye, the shots, the hour and the weather left out
-static func args() -> String:
+## filter user CLI arguments down to world-shaping switches (dropping camera/perf/ablation/shot switches)
+static func filter_args(raw_args: PackedStringArray) -> String:
 	var keep: Array = []
-	for a: String in OS.get_cmdline_user_args():
+	for a: String in raw_args:
 		var drop := false
-		# (and the switches that time a load or change only when the towns' packs are parsed, never what is built)
 		for pre: String in ["--start=", "--shot", "--hour=", "--out=", "--weather=", "--clouds=", "--walk=", "--eye=", "--look", "--day=",
 				"--kit-prof", "--hbench", "--no-town-prewarm", "--town-prewarm",
-				"--defer-stations", "--no-defer-stations", "--no-city-hlod", "--no-erehwon-sim",
-				"--only=", "--hours=", "--ablate", "--jump-settle=", "--vsync", "--stop=",
+				"--defer-stations", "--no-defer-stations", "--no-city-hlod", "--city-hlod", "--no-erehwon-sim",
+				"--only=", "--hours=", "--ablate", "--groups", "--rs-light", "--lib-wait=", "--jump-settle=", "--vsync", "--stop=",
 				"--no-flora", "--no-grass", "--no-bushes", "--no-life", "--no-fauna", "--fauna", "--no-map",
 				"--qiblai", "--gihon", "--south", "--theodiga", "--twins-tubes"]:
 			if a.begins_with(pre):
@@ -490,8 +557,14 @@ static func args() -> String:
 		if not drop:
 			keep.append(a)
 	keep.sort()
-	keep.append(env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]))   # (KRATOR_XA_CACHE_VERIFY not: a verify run reads the same entries)
 	return " ".join(keep)
+
+
+## the command line as the build caches take it: what places the eye, the shots, the hour and the weather left out
+static func args() -> String:
+	var base := filter_args(OS.get_cmdline_user_args())
+	var e := env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"])   # (KRATOR_XA_CACHE_VERIFY not: a verify run reads the same entries)
+	return (base + " " + e).strip_edges()
 
 
 ## the environment's switches that steer a build: every KRATOR_* variable named
@@ -500,6 +573,10 @@ static func env(names: Array) -> String:
 	for n: String in names:
 		s += n + "=" + OS.get_environment(n) + ";"
 	return s
+
+
+static func scoped_key(parts: Array, script_roots: Array) -> String:
+	return key(parts, script_roots)
 
 
 ## an entry's key: the caller's parts, its script closure (or the whole project's source when script_roots is empty or KRATOR_CACHE_WIDE=1), the engine and VERSION
