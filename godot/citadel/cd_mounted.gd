@@ -39,30 +39,77 @@ func draw(day: float, hour: float, back: bool) -> void:
 	interiors_root = _root("Interiors")
 	_reckon()
 	_blank()
+	Goods.materials(mats)
+	for q: String in Wares.keys():
+		_keys[q] = true
+	var by := {}
+	var all_keys := {}
+	var fetch_ms := 0
+	var order_built: Array = []
 	for id: String in ORDER:
 		if aborted:
 			_blank()
 			return
 		_draw_zone(id)
+		if not _made.has(id) or by.has(id):
+			continue
+		var rec: Array = _made[id]
+		var z: Node3D = rec[0]
+		by[id] = z
+		for k: String in _keys:
+			all_keys[k] = true
+		var tf := Time.get_ticks_msec()
+		mats.call("load_all", _keys.keys())
+		fetch_ms += Time.get_ticks_msec() - tf
+		_keys.clear()
+		if aborted:
+			_blank()
+			return
+		var t := Time.get_ticks_msec()
+		Touch.dress(z)
+		z.call("finish", town_root)
+		_place_figures(z)
+		order_built.append([id, z, rec[1], Time.get_ticks_msec() - t])
 	if aborted:
 		_blank()
 		return
-	_fetch()
-	var made := _made
-	_blank()
-	for id: String in made:
+	var tf_p := Time.get_ticks_msec()
+	dress.call("fetch", _asked.keys())
+	for item: Array in order_built:
+		for q: Dictionary in ((item[1] as Node3D).get("props") as Array):
+			for g: String in ([] if Wares.SWAP.has(q["key"]) else dress.call("wears", q["key"], q["pal"])):
+				_keys[g] = true
+				all_keys[g] = true
+	if not _keys.is_empty():
+		mats.call("load_all", _keys.keys())
+		_keys.clear()
+	fetch_ms += Time.get_ticks_msec() - tf_p
+	for item: Array in order_built:
 		if aborted:
+			_blank()
 			return
-		var t := Time.get_ticks_msec()
-		var z: Node3D = made[id][0]
-		_make_zone(z)
+		var t2 := Time.get_ticks_msec()
+		var z: Node3D = item[1]
+		_place_props(z)
+		if KFxSwitch.on("cd_contact"):
+			z.set_meta("contact", Contact.lay(z))
 		interiors_root.remove_child(z)
 		var body: Node = z.get("body")
 		if body != null and body.get_parent() != null:
 			body.get_parent().remove_child(body)
-		_drawn.append([id, z, body, made[id][1], Time.get_ticks_msec() - t])
-	if doors != null:
+		_drawn.append([item[0], z, body, item[2], int(item[3]) + (Time.get_ticks_msec() - t2)])
+	if KFxSwitch.on("cd_doors"):
+		doors = Doors.new()
+		interiors_root.add_child(doors)
+		var dkeys: Array = doors.call("plan", self, by)
+		for k: String in dkeys:
+			all_keys[k] = true
+		var tf2 := Time.get_ticks_msec()
+		mats.call("load_all", dkeys)
+		fetch_ms += Time.get_ticks_msec() - tf2
 		doors.call("hang", mats)
+	_blank()
+	print("CITADEL %d stuffs read in %d ms; missing %s; furniture missing %s" % [all_keys.size(), fetch_ms, str(mats.get("missing")), str(dress.get("missing"))])
 	if not back and bool(_opt["people"]) and KFxSwitch.on("cd_people"):
 		SimLayer.Lanes.Town.doors.clear()      # (whoever has been in the citadel by itself before has had a town of ours: here the world's own stands)
 		_first = SimLayer.new()
