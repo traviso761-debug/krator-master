@@ -163,32 +163,34 @@ func _who(t0: float) -> void:
 		var setting: bool = float(ct["travel_start_min"]) >= t - step * 0.5
 		var h: float = held * (0.25 if setting else 1.0)
 		var why: Array = []
-		if h < float(sim.get("DRIVE_HELD_MIN")) * 4.0:
-			if setting and bool(sim.call("_caravan_comes", to[0])):
-				why.append("caravan comes")
-			if setting and bool(sim.call("_cart_comes", at, real, i)):
-				why.append("cart comes")
-			if bool(sim.call("_out_taken", at, i, to[0], to[1], -1, setting)):
-				why.append("out taken")
-			var onto: int = sim.call("_cart_on", ct, to[0], to[1], t + step)
-			if onto >= 0 and int(at[i][4]) != onto and bool(sim.call("_crossing_taken", at, real, i, onto, to[0], to[1], -1)):
-				var by: Array = []
-				for o: int in at.size():
-					if o != i and int(at[o][4]) == onto:
-						by.append(o)
-				why.append("crossing %d taken by %s" % [onto, str(by)])
-			if onto >= 0 and int(at[i][4]) != onto and bool(sim.call("_full_behind", at, real, i, onto, -1)):
-				why.append("no room behind crossing %d" % onto)
-			if bool(sim.call("_on_an_arc", at, i, to[0], to[1], -1)):
-				why.append("arc of another")
+		if setting and bool(sim.call("_caravan_comes", to[0])):
+			why.append("caravan comes")
+		if setting and bool(sim.call("_cart_comes", at, real, i)):
+			why.append("cart comes")
+		if not setting and bool(sim.call("_turn_in_taken", at, real, i)):
+			why.append("turn in taken")
+		if bool(sim.call("_out_taken", at, i, to[0], to[1], -1, setting)):
+			why.append("out taken")
+		var onto: int = sim.call("_cart_on", ct, to[0], to[1], t + step)
+		if onto >= 0 and int(at[i][4]) != onto and bool(sim.call("_crossing_taken", at, real, i, onto, to[0], to[1], -1)):
+			var by: Array = []
+			for o: int in at.size():
+				if o != i and int(at[o][4]) == onto:
+					by.append(o)
+			why.append("crossing %d taken by %s" % [onto, str(by)])
+		if onto >= 0 and int(at[i][4]) != onto and bool(sim.call("_full_behind", at, real, i, onto, -1)):
+			why.append("no room behind crossing %d" % onto)
+		if h < float(sim.get("DRIVE_HELD_MIN")) * 4.0 and bool(sim.call("_on_an_arc", at, i, to[0], to[1], -1)):
+			why.append("arc of another")
 		for o: int in at.size():
 			if o >= real and int(at[i][4]) >= 0:
 				break
-			if o == i or (h >= float(sim.get("DRIVE_HELD_MIN")) * (4.0 if at[o][5] else 1.0) and not at[o][2]):
+			var same_dir_w: bool = at[o][5] and cos(float(at[o][1]) - float(to[1])) > 0.7
+			if o == i or (h >= float(sim.get("DRIVE_HELD_MIN")) * 4.0 and not at[o][2] and not same_dir_w):
 				continue
 			if o >= real and not setting and cos(float(at[o][1]) - float(to[1])) > 0.7:
 				continue
-			var clear: float = float(K["VEH_CLEAR_M"]) + (0.7 if o >= real else 7.0 if setting and int(at[o][3]) >= 0 and at[o][5] else 3.0 if setting and at[o][2] else 0.0)
+			var clear: float = float(K["VEH_CLEAR_M"]) + (0.7 if o >= real else 7.0 if setting and int(at[o][3]) >= 0 and at[o][5] else 3.0 if setting and at[o][2] else 0.0 if at[o][5] else -0.3)
 			var gap: float = sim.call("_veh_gap", at[o][0], at[o][1], to[0], to[1])
 			if gap < clear:
 				var before: float = sim.call("_veh_gap", at[o][0], at[o][1], at[i][0], at[i][1])

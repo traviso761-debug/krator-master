@@ -230,7 +230,7 @@ const WAGON_ROUND_M := 3.0                  # ... and so much further, for who c
 const BAY_ROW := 18                         # so many bays in a row by the road at a shop or a field
 const DOCK_BAYS := 4                        # as many carts as the freight apron holds
 const YARD_HOLDS := {"sw_mesa_cliff_vault": DOCK_BAYS, "sw_town_windmill": 4, "sw_almanac_print_shop": 3, "sw_nw_cedar_camp": 4,
-	"sw_south_wayfarer_inn": 3, "sw_yak_switch_corral": 3}      # as many carts as a yard holds that has few bays (_yard_open); no more are sent there
+	"sw_south_wayfarer_inn": 3, "sw_kraal_wheelwright": 3, "sw_yak_switch_corral": 3}      # as many carts as a yard holds that has few bays (_yard_open); no more are sent there
 static var DRIVE_HELD_MIN: float = KGamePace.game_min(48.0)    # one waits this long for what stands in its way, and then squeezes by
 const DRAWN_ON_M := 200.0                   # what drives nearer to the viewer than this is put on its way in every frame
 const WAGON_GAP_M := 10.0                   # a caravan's wagons, one behind another on the road,
@@ -1391,7 +1391,11 @@ func _register_all_places() -> void:
 		"budget_m3": 165.0, "budget_kg": 76000.0,
 		"spots": [
 			Vector3(-22.4, 4.54, 65.0), Vector3(-17.6, 4.54, 65.0),      # (in the hall: beside the way in stand the gatehouse's wings)
-			Vector3(-20.0, 4.54, 70.0), Vector3(-20.0, 4.54, 60.0), Vector3(-20.0, 4.54, 52.0),
+			Vector3(-22.2, 4.54, 71.0), Vector3(-17.8, 4.54, 71.0),
+			Vector3(-22.2, 4.54, 65.5), Vector3(-17.8, 4.54, 65.5),
+			Vector3(-22.2, 4.54, 60.0), Vector3(-17.8, 4.54, 60.0),
+			Vector3(-22.2, 4.54, 54.5), Vector3(-17.8, 4.54, 54.5),
+			Vector3(-22.2, 4.54, 49.0), Vector3(-17.8, 4.54, 49.0),
 		],
 		"activities": ["WORK", "BUY"],
 		"shop": ["rice", "salt", "charcoal_fuel", "palm_paper", "almanacs"],
@@ -1520,6 +1524,8 @@ func _register_all_places() -> void:
 		"spots": [
 			Vector3(-17.2, 16.54, -3.2), Vector3(-17.2, 16.54, 3.2),
 			Vector3(-23.4, 16.54, -4.5), Vector3(-23.4, 16.54, 4.5),
+			Vector3(-13.5, 16.54, -4.5), Vector3(-13.5, 16.54, 4.5),
+			Vector3(-20.5, 16.54, -14.0), Vector3(-20.5, 16.54, 14.0),
 		],
 		"activities": ["WORK", "BUY"],
 		"shop": ["brass_optics", "fine_tools"],
@@ -1540,6 +1546,8 @@ func _register_all_places() -> void:
 		"spots": [
 			Vector3(-3.2, 16.54, -11.6), Vector3(3.2, 16.54, -11.6),
 			Vector3(-5.0, 16.54, -16.8), Vector3(5.0, 16.54, -16.8),
+			Vector3(0.0, 16.54, -9.2), Vector3(-7.5, 16.54, -10.8),
+			Vector3(7.5, 16.54, -10.8), Vector3(0.0, 16.54, -16.8),
 		],
 		"activities": ["WORK", "CONTEMPLATE", "BUY"],
 		"shop": ["almanacs", "palm_paper"],
@@ -1554,8 +1562,10 @@ func _register_all_places() -> void:
 		"indoor": true, "walkable_interior": true, "subterranean": true, "store": true,
 		"budget_m3": 118.0, "budget_kg": 56000.0,
 		"spots": [
-			Vector3(18.6, 16.54, -3.0), Vector3(18.6, 16.54, 3.0),
-			Vector3(21.5, 16.54, -6.0), Vector3(21.5, 16.54, 6.0),
+			Vector3(12.5, 16.54, -15.0), Vector3(12.5, 16.54, -4.5), Vector3(12.5, 16.54, 0.0),
+			Vector3(12.5, 16.54, 4.5), Vector3(12.5, 16.54, 15.0), Vector3(18.5, 16.54, -14.5),
+			Vector3(20.6, 16.54, -5.0), Vector3(20.6, 16.54, 0.0), Vector3(20.6, 16.54, 5.0),
+			Vector3(18.5, 16.54, 14.5), Vector3(24.0, 16.54, -14.5), Vector3(24.0, 16.54, 14.5),
 		],
 		"activities": ["WORK", "BUY"],
 		"shop": ["rice", "frostoat", "flour", "snowpotato", "apricot", "cloth"],
@@ -5215,6 +5225,8 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 			c["carrying_good"] = last_fg
 			c["carrying_qty"] = total_b
 			_citizen_spend_internal(c, cost_b, pid)
+			if pid == hid_b and not (c.get("bag", {}) as Dictionary).is_empty():
+				_deliver_bag(c, pid)
 		elif ekind == "tool":
 			var got_t: float = _draw_good_from_place_or_warehouses(pid, "fine_tools", 1.0, true)
 			if got_t >= 0.5:
@@ -5704,10 +5716,18 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 	# a load just taken off a cart goes into the dock's store
 	if str(c.get("porter_state", "")) == "from_cart" and str(c.get("porter_cargo_good", "")) != "":
 		var in_spots: Array = (places[DOCK] as Dictionary)["spots"] as Array
-		var store_at: Vector3 = in_spots[2 + int(c["idx"]) % 3]
+		var store_at: Vector3 = in_spots[2 + int(c["idx"]) % maxi(1, in_spots.size() - 2)]
 		return {"act": "WORK", "place_id": DOCK, "dur": 0.4, "errand_kind": "", "errand_good": "", "custom_spot": store_at, "exact_spot": true, "exact_y": true,
 			"walk_in_place": true}
 	c["porter_state"] = ""
+	# loads go round in turn (cart unloads included): a porter who has carried more today than one waiting by the door lets that one go first
+	var day_k: int = int(floorf(sim_minute / 1440.0))
+	var my_loads: int = int(c.get("porter_loads", 0)) if int(c.get("porter_loads_day", -1)) == day_k else 0
+	for o: Dictionary in citizens:
+		if o != c and str(o.get("porter_state", "")) == "rest" and str(o["place_id"]) == DOCK:
+			var o_loads: int = int(o.get("porter_loads", 0)) if int(o.get("porter_loads_day", -1)) == day_k else 0
+			if o_loads < my_loads:
+				return _porter_rest_task(c)
 	# a cart at the dock to unload comes before anything else
 	var unload_dec: Dictionary = _porter_unload_task(c)
 	if not unload_dec.is_empty():
@@ -5735,15 +5755,6 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 		if not _cart_reaches(str(w_m["to"])) and str(w_m["to"]) != DOCK and float(dock_stk.get(str(w_m["g"]), 0.0)) >= 1.0:
 			mesa_wants.append([str(w_m["g"]), str(w_m["to"])])
 	var offset_k: int = int(c["idx"]) + int(floorf(sim_minute / 15.0))
-	# loads go round in turn: a porter who has carried more today than one waiting by the door lets that one go first
-	# (strictly: on a slow day of few loads, every porter gets one before any gets a second)
-	var day_k: int = int(floorf(sim_minute / 1440.0))
-	var my_loads: int = int(c.get("porter_loads", 0)) if int(c.get("porter_loads_day", -1)) == day_k else 0
-	for o: Dictionary in citizens:
-		if o != c and str(o.get("porter_state", "")) == "rest" and str(o["place_id"]) == DOCK:
-			var o_loads: int = int(o.get("porter_loads", 0)) if int(o.get("porter_loads_day", -1)) == day_k else 0
-			if o_loads < my_loads:
-				return _porter_rest_task(c)
 	var n_mw: int = mesa_wants.size()
 	if n_mw > 0:
 		porter_routes = mesa_wants + porter_routes
@@ -5758,7 +5769,7 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 		if av_d >= 1.5 and room_u >= 1.0:
 			# a load is taken out of the dock's store at the store: a porter further off walks there first
 			var st_spots: Array = (places[DOCK] as Dictionary)["spots"] as Array
-			var st_at: Vector3 = st_spots[2 + int(c["idx"]) % 3]
+			var st_at: Vector3 = st_spots[2 + int(c["idx"]) % maxi(1, st_spots.size() - 2)]
 			if (c["pos"] as Vector3).distance_to(st_at) > 8.0:
 				return {"act": "WORK", "place_id": DOCK, "dur": 0.3, "errand_kind": "", "errand_good": "", "custom_spot": st_at, "exact_spot": true, "exact_y": true,
 					"walk_in_place": true}
@@ -7778,7 +7789,7 @@ func _cart_bay(ct: Dictionary, pid: String) -> int:
 		slot = _depot_dock_slot(pid, i)
 	ct["bay_pid"] = pid
 	ct["bay"] = i
-	ct["bay_at"] = slot
+	ct["bay_at"] = slot.duplicate()
 	return i
 
 
@@ -7788,7 +7799,8 @@ func _bay_stands(pid: String, i: int, slot: Dictionary) -> bool:
 	var key: String = "%s|%d" % [pid, i]
 	if not _bays_ok.has(key):
 		var at: Vector3 = slot["pos"]
-		var ok: bool = _crossing_at(at) <= 0 and absf(at.y - (_depot_dock_slot(pid, 0)["pos"] as Vector3).y) <= 0.7 and not _in_a_way(pid, slot)
+		var max_dy: float = 1.2 if pid in ["sw_south_wayfarer_inn", "sw_kraal_wheelwright", "sw_salt_bond_booth", "sw_yak_switch_corral"] else 0.7
+		var ok: bool = _crossing_at(at) <= 0 and absf(at.y - (_depot_dock_slot(pid, 0)["pos"] as Vector3).y) <= max_dy and not _in_a_way(pid, slot)
 		for w: Vector2 in ([Vector2(0.8, 1.9), Vector2(-0.8, 1.9), Vector2(0.8, -1.9), Vector2(-0.8, -1.9)] if ok else []):
 			var wheel: Vector3 = at + Vector3(w.x, 0.0, w.y).rotated(Vector3.UP, slot["yaw"])
 			ok = ok and absf(_snap_vehicle_ground_y(wheel) - at.y) <= 0.5
@@ -7818,10 +7830,18 @@ func _in_a_way(pid: String, slot: Dictionary) -> bool:
 
 
 ## whether cart `o` has the bay at `slot`: it stands there or is on its way to it, or is to leave it and waits there still till the road is clear
+## (centers closer than 5.5 m are rejected regardless of yaw so neighboring shops with opposite bay rows cannot park nose-to-tail 4.4 m apart)
 func _keeps_bay(o: Dictionary, slot: Dictionary) -> bool:
-	if o.has("bay_at") and _veh_gap(o["bay_at"]["pos"], o["bay_at"]["yaw"], slot["pos"], slot["yaw"]) < VEH_CLEAR_M:
-		return true
-	return _waits_to_leave(o) and _veh_gap(o["track"]["at"][0], o["track"]["yaw"][0], slot["pos"], slot["yaw"]) < VEH_CLEAR_M
+	var sp: Vector3 = slot["pos"]
+	if o.has("bay_at"):
+		var bp: Vector3 = o["bay_at"]["pos"]
+		if (absf(bp.y - sp.y) < 3.4 and Vector2(bp.x - sp.x, bp.z - sp.z).length() < 5.5) or _veh_gap(bp, o["bay_at"]["yaw"], sp, slot["yaw"]) < VEH_CLEAR_M:
+			return true
+	if _waits_to_leave(o):
+		var lp: Vector3 = o["track"]["at"][0]
+		if (absf(lp.y - sp.y) < 3.4 and Vector2(lp.x - sp.x, lp.z - sp.z).length() < 5.5) or _veh_gap(lp, o["track"]["yaw"][0], sp, slot["yaw"]) < VEH_CLEAR_M:
+			return true
+	return false
 
 
 ## whether a cart is to go somewhere and has not set out yet
@@ -7860,7 +7880,7 @@ func _bay_way(pid: String, idx: int) -> Array:
 		return [Vector3(signf(slot.x) * 96.0, 2.8, slot.z + 3.2)]
 	if pid == "sw_almanac_print_shop":
 		return _forecourt_way(17.7 if idx < 4 else 24.6, slot.z)
-	if pid == "sw_south_wayfarer_inn":
+	if pid in ["sw_south_wayfarer_inn", "sw_kraal_wheelwright", "sw_salt_bond_booth", "sw_yak_switch_corral"]:
 		return [Vector3(SkywatchTerrainFlora.highway_center_x(slot.z - 4.5), 2.2, slot.z - 4.5)]
 	if pid == "sw_nw_cedar_camp":
 		return [Vector3(-72.0, 2.5, slot.z + 4.5)]
@@ -7898,7 +7918,7 @@ func _bay_road_node(pid: String, idx: int) -> String:
 ## a depot with no yard of its own: its bays stand along the road at its road node, on the side its door is on, clear
 ## of both lanes. -> {road_id, road_p, dir (along the road), perp (toward the door)}; {} for a depot with its own yard
 func _generic_bay_frame(pid: String) -> Dictionary:
-	if pid in [DOCK, "sw_caravanserai", "sw_serai_cart_yard", "sw_almanac_print_shop", "sw_south_wayfarer_inn", "sw_nw_cedar_camp", "sw_town_windmill"]:
+	if pid in [DOCK, "sw_caravanserai", "sw_serai_cart_yard", "sw_almanac_print_shop", "sw_south_wayfarer_inn", "sw_kraal_wheelwright", "sw_salt_bond_booth", "sw_yak_switch_corral", "sw_nw_cedar_camp", "sw_town_windmill"]:
 		return {}
 	var key: String = "frame|" + pid
 	if _bay_node_cache.has(key):
@@ -8007,6 +8027,8 @@ func _route_cart(ct: Dictionary, dst_pid: String, now_min: float) -> void:
 	ct["arrive_min"] = t0 + maxf(0.3, tot / CART_M_PER_MIN)
 	ct["travel_end_min"] = float(ct["arrive_min"])
 	ct["park_yaw"] = float(track["yaw_end"])
+	if ct.has("bay_at"):
+		ct["bay_at"]["yaw"] = float(track["yaw_end"])
 
 
 ## where caravan `vi` stands while it stays: the road node it leaves the road at and its way in from there. Its lead
@@ -8426,25 +8448,35 @@ func _depot_dock_slot(pid: String, slot_idx: int) -> Dictionary:
 			p = Vector3(-21.2 if slot_idx % 2 == 0 else -12.4, 4.52, 86.8 + float(int(slot_idx / 2)) * 6.4)
 		yaw = PI
 	elif pid == "sw_caravanserai":
-		# on the ring road north of where the caravans stand (the serai's own walls are west of x = 88)
-		# (as far as the canal, which has no bridge there; and then by the West Ring, the same way, and north from there)
-		p = Vector3(91.8, 2.8, 209.0 - float(slot_idx) * 7.0) if slot_idx < 7 else Vector3(-91.8, 2.8, 209.0 - float(slot_idx - 7) * 7.0 if slot_idx < 14 else 216.0 + float(slot_idx - 14) * 7.0)
+		# on the ring road north of where the caravans stand (the serai's own walls are west of x = 88),
+		# staying well south of the north curtain wall (z = 168); then by the West Ring clear of the teamster serai
+		p = Vector3(91.8, 2.8, 209.0 - float(slot_idx) * 7.0) if slot_idx < 5 else Vector3(-91.8, 2.8, 202.0 - float(slot_idx - 5) * 7.0 if slot_idx < 9 else 246.0 + float(slot_idx - 9) * 7.0)
 	elif pid == "sw_serai_cart_yard":
 		if slot_idx < 8:
-			# East Ring outer shoulder abreast of the Caravanserai, north of where the second caravan stands (z >= 234)
-			p = Vector3(100.5, 2.8, 227.6 - float(slot_idx) * 6.4)
+			# East Ring outer shoulder abreast of the Caravanserai (7.0 m spacing so opposite headings clear nose-to-nose), south of north wall (z = 168)
+			p = Vector3(100.5, 2.8, 227.6 - float(slot_idx) * 7.0)
+		elif slot_idx < 17:
+			# West Ring outer shoulder well clear of Crossing 5 (z = 276) and the north wall (z = 168)
+			p = Vector3(-100.5, 2.8, 240.0 - float(slot_idx - 8) * 7.0)
 		else:
-			# and the West Ring's, the same way
-			p = Vector3(-100.5, 2.8, 239.0 - float(slot_idx - 8) * 6.4)
+			# overflow south of Crossing 5 on West Ring, clear of the south wall (z = 336)
+			p = Vector3(-100.5, 2.8, 294.0 + float(slot_idx - 17) * 7.0)
 		yaw = PI
 	elif pid == "sw_almanac_print_shop":
 		# East Forecourt Print Shop Apron bays clear of East Stair (x <= 9.7), print shop south wall (z = 82.4), and stepwell (x >= 33.4)
 		# (two columns either side of an aisle; and what they do not hold, east of them)
 		p = Vector3(13.3 + float(slot_idx % 2) * 8.8, 4.52, 86.8 + float(int(slot_idx / 2)) * 6.6) if slot_idx < 4 else Vector3(29.0, 4.52, 87.4 + float(slot_idx - 4) * 6.2)
 		yaw = PI
-	elif pid == "sw_south_wayfarer_inn":
-		var z_i: float = 354.0 + float(slot_idx) * 7.0
+	elif pid in ["sw_south_wayfarer_inn", "sw_kraal_wheelwright", "sw_salt_bond_booth", "sw_yak_switch_corral"]:
+		var z_i: float
+		if slot_idx < 3:
+			z_i = (368.0 - float(slot_idx) * 7.0) if pid == "sw_kraal_wheelwright" else (354.0 + float(slot_idx) * 7.0)
+		elif slot_idx == 3:
+			z_i = 347.0
+		else:
+			z_i = 382.0 + float(slot_idx - 4) * 7.0
 		p = Vector3(SkywatchTerrainFlora.highway_center_x(z_i) - 5.0, 2.2, z_i)
+		yaw = atan2(SkywatchTerrainFlora.highway_center_x(z_i + 1.0) - SkywatchTerrainFlora.highway_center_x(z_i - 1.0), 2.0)
 	elif pid == "sw_nw_cedar_camp":
 		# (southward from the gate, for the gate tower stands north, as far as the canal; on the one side of its road and on the other)
 		p = Vector3(-67.4 if slot_idx % 6 < 3 else -76.6, 2.45, 150.5 - float(slot_idx % 3) * 7.0)
@@ -8981,13 +9013,36 @@ func _crossing_on(p: Vector3, yaw: float) -> int:
 func _cart_on(ct: Dictionary, p: Vector3, yaw: float, t: float) -> int:
 	var track: Dictionary = ct["track"]
 	var m: float = _cart_m(ct, t)
-	if m > float(ct["path_total_m"]) - float(track.get("in_m", 0.0)):
-		return _crossing_at(p)
+	var total: float = float(ct["path_total_m"])
+	var in_m: float = float(track.get("in_m", 0.0))
+	if in_m > 0.0 and m > total - in_m:
+		var k_in: int = _crossing_at(p)
+		if k_in >= 0:
+			return k_in
+		if not track.has("in_k"):
+			var found_in: int = -1
+			var d_in: float = maxf(0.0, total - in_m)
+			while d_in <= total + 1e-4:
+				var pi: Array = SkywatchTracks.pose(track, minf(total, d_in))
+				var ki: int = _crossing_at(pi[0])
+				if ki >= 0:
+					found_in = ki
+					break
+				d_in += 1.2
+			track["in_k"] = found_in
+		return int(track["in_k"])
 	var k: int = _crossing_on(p, yaw)
 	if k < 0 and m < float(track.get("out_m", 0.0)):
 		if not track.has("out_k"):
-			var out: Array = SkywatchTracks.pose(track, track["out_m"])
-			track["out_k"] = _crossing_on(out[0], out[1])
+			var out_m_k: float = float(track["out_m"])
+			var found_out: int = -1
+			for d_out: float in [out_m_k, minf(total, out_m_k + 4.5)]:
+				var out_p: Array = SkywatchTracks.pose(track, d_out)
+				var ko: int = _crossing_on(out_p[0], out_p[1])
+				if ko >= 0:
+					found_out = ko
+					break
+			track["out_k"] = found_out
 		k = track["out_k"]
 	return k
 
@@ -9198,17 +9253,22 @@ func _cart_comes(at: Array, real: int, i: int) -> bool:
 				if _comes_near(mine[n], at[o]):
 					return true
 	if arc > 0:
-		var onto: int = _crossing_on(mine[arc - 1][0], mine[arc - 1][1])
-		if onto >= 0 and (_crossing_taken(at, real, i, onto, mine[arc - 1][0], mine[arc - 1][1], -1) or _full_behind(at, real, i, onto, -1)):
-			return true
+		var checked_k := {}
+		for n: int in mini(mine.size(), arc + 2):
+			var onto: int = _crossing_on(mine[n][0], mine[n][1])
+			if onto >= 0 and not checked_k.has(onto):
+				checked_k[onto] = true
+				if _crossing_taken(at, real, i, onto, mine[n][0], mine[n][1], -1) or _full_behind(at, real, i, onto, -1):
+					return true
+	var look_n: int = mini(8, maxi(arc + 2, 4))
 	for k: int in carts.size():
 		if k == i or not at[k][5]:
 			continue
 		var held: bool = float(carts[k].get("held_min", 0.0)) > 0.0
 		var its: Array = []
-		for m: int in range(0, 10):
+		for m: int in range(0, look_n + 2):
 			its.append(_cart_pose(carts[k], _drive_min + CART_LOOK_MIN * float(m)))
-		for n: int in range(1, 9):
+		for n: int in range(1, look_n + 1):
 			if held and _comes_near(mine[n - 1], its[0]):
 				return true
 			for m: int in range(1 if n <= arc else n, n + 2):
@@ -9244,6 +9304,27 @@ func _off_crossing(track: Dictionary, d: float, k: int) -> Dictionary:
 	return {}
 
 
+## whether moving cart `k` is about to brake behind a stopped vehicle within one cart pitch along its track
+func _queue_stopped(at: Array, real: int, k: int, skip_i: int, depth: int = 0) -> bool:
+	if depth >= 5:
+		return true
+	var ct: Dictionary = carts[k]
+	var m0: float = _cart_m(ct, _drive_min)
+	var tot: float = float(ct["path_total_m"])
+	if tot - m0 < TURNS_IN_M:
+		return true
+	var ahead: Array = SkywatchTracks.pose(ct["track"], minf(tot, m0 + 7.6))
+	for o: int in real:
+		if o == k or o == skip_i or not at[o][5]:
+			continue
+		if _veh_gap(at[o][0], at[o][1], ahead[0], ahead[1]) < VEH_CLEAR_M:
+			if not at[o][2] or int(at[o][3]) >= 0:
+				return true
+			if cos(float(at[o][1]) - float(ahead[1])) > 0.7 and _queue_stopped(at, real, o, skip_i, depth + 1):
+				return true
+	return false
+
+
 ## whether there is no room for vehicle `i` on its way behind crossing `k`: nobody drives on to a crossing who could not leave it, for those
 ## who stand on one keep everybody off it, and among them may be the one they wait for. (Carts that stood there behind others who waited for it
 ## themselves filled the roads of the town from midnight till five.) Room for those before it that go the same way is wanted too, and a caravan
@@ -9260,6 +9341,28 @@ func _full_behind(at: Array, real: int, i: int, k: int, vi: int) -> bool:
 		d = maxf(0.0, _caravan_m(caravans[vi], _drive_min))
 		room = 1 + ceili(Array(caravans[vi]["behind_m"]).max() / WAGON_GAP_M)
 	var off: Dictionary = _off_crossing(track, d, k)
+	# if a cart turns into a bay right past (or from inside) crossing `k`, wait outside the crossing while a vehicle sits across (or is approaching) that turn-in
+	if vi < 0:
+		var in_m_f: float = float(track.get("in_m", 0.0))
+		var tot_f: float = float(carts[i]["path_total_m"])
+		var ref_m: float = float(off["m"]) if not off.is_empty() else tot_f
+		if in_m_f > 0.0 and tot_f - ref_m <= in_m_f + 8.0:
+			var look_mov: bool = k >= 2 and float(carts[i].get("held_min", 0.0)) < DRIVE_HELD_MIN
+			var my_y_f: float = float(at[i][1])
+			var d_f: float = maxf(d + 1.5, tot_f - in_m_f)
+			while d_f <= tot_f + 1e-4:
+				var pf: Array = SkywatchTracks.pose(track, minf(tot_f, d_f))
+				for o: int in real:
+					if o == i or not at[o][5]:
+						continue
+					if not at[o][2] and _veh_gap(at[o][0], at[o][1], pf[0], pf[1]) < VEH_CLEAR_M + 0.3:
+						return true
+					if look_mov and o < carts.size() and at[o][2] and cos(float(at[o][1]) - my_y_f) <= 0.7 and absf(at[o][0].x - pf[0].x) + absf(at[o][0].z - pf[0].z) < 34.0:
+						for step_f: int in range(1, 7):
+							var op_f: Array = _cart_pose(carts[o], _drive_min + CART_LOOK_MIN * float(step_f))
+							if _veh_gap(op_f[0], op_f[1], pf[0], pf[1]) < VEH_CLEAR_M + 0.3:
+								return true
+				d_f += 1.5
 	if off.is_empty():
 		return false
 	if vi < 0:
@@ -9271,11 +9374,13 @@ func _full_behind(at: Array, real: int, i: int, k: int, vi: int) -> bool:
 						return true
 					room += 1
 	for n: int in room:
-		var there: Array = SkywatchTracks.pose(track, float(off["m"]) + float(n) * (8.4 if vi < 0 else WAGON_GAP_M))
+		var there: Array = SkywatchTracks.pose(track, float(off["m"]) + float(n) * (7.6 if vi < 0 else WAGON_GAP_M))
 		for o: int in real:
 			if o != i and at[o][5] and (vi < 0 or int(at[o][3]) != vi) and _veh_gap(at[o][0], at[o][1], there[0], there[1]) < VEH_CLEAR_M:
-				# (one that drives will be gone by then; but not a caravan, nor one that is about to turn into its bay there, across the others' lane it may be)
+				# (one that drives will be gone by then, unless it is rolling into a stopped queue; never ignore a caravan or one about to turn in)
 				if not at[o][2] or int(at[o][3]) >= 0 or float(carts[o]["path_total_m"]) - _cart_m(carts[o], _drive_min) < TURNS_IN_M:
+					return true
+				if int(at[o][3]) < 0 and cos(float(at[o][1]) - float(there[1])) > 0.7 and _queue_stopped(at, real, o, i):
 					return true
 	return false
 
@@ -9319,6 +9424,61 @@ func _on_an_arc(at: Array, i: int, p: Vector3, yaw: float, vi: int) -> bool:
 	return false
 
 
+## whether cart `i`, about to turn off the road into its bay, would cross in front of or into a vehicle on that turn-in arc:
+## it waits in its own lane before entering the turn-in so oncoming traffic clears instead of deadlocking mid-turn
+func _turn_in_taken(at: Array, real: int, i: int) -> bool:
+	if int(at[i][4]) >= 0:
+		return false                                   # (already on a crossing: finish clearing it instead of locking against traffic waiting outside)
+	var ct: Dictionary = carts[i]
+	var track: Dictionary = ct["track"]
+	var in_m: float = float(track.get("in_m", 0.0))
+	if in_m <= 0.0:
+		return false
+	var total: float = float(ct["path_total_m"])
+	var m0: float = _cart_m(ct, _drive_min)
+	var m1: float = _cart_m(ct, _drive_min + DRIVE_STEP_MIN)
+	if m0 > total - in_m or m1 <= total - in_m:
+		return false
+	var arc_pts: Array = []
+	var d_a: float = maxf(m0 + 1.5, total - in_m)
+	while d_a <= total + 1e-4:
+		arc_pts.append(SkywatchTracks.pose(track, minf(total, d_a)))
+		d_a += 1.5
+	var my_p: Vector3 = at[i][0]
+	var my_y: float = float(at[i][1])
+	var my_f: Vector2 = SkywatchTracks.fore(my_y)
+	for o: int in at.size():
+		if o == i or not at[o][5]:
+			continue
+		if absf(at[o][0].x - my_p.x) + absf(at[o][0].z - my_p.z) > 28.0:
+			continue
+		var same_dir: bool = cos(float(at[o][1]) - my_y) > 0.7
+		# never wait for a caravan's lookahead points (`o >= real`) behind us or belonging to a stopped caravan (empty road)
+		if o >= real and (same_dir or not at[o][2]):
+			continue
+		var ahead_o: float = Vector2(at[o][0].x - my_p.x, at[o][0].z - my_p.z).dot(my_f)
+		if same_dir and ahead_o <= 0.0:
+			continue
+		# of two stopped carts about to turn across each other, the earlier in the list goes first
+		if o < carts.size() and not at[o][2] and i < o:
+			var ot: Dictionary = carts[o]["track"]
+			var o_in: float = float(ot.get("in_m", 0.0))
+			if o_in > 0.0:
+				var o_tot: float = float(carts[o]["path_total_m"])
+				if _cart_m(carts[o], _drive_min) <= o_tot - o_in and _cart_m(carts[o], _drive_min + DRIVE_STEP_MIN) > o_tot - o_in:
+					continue
+		for a: Array in arc_pts:
+			if _veh_gap(at[o][0], at[o][1], a[0], a[1]) < VEH_CLEAR_M:
+				return true
+		if o < carts.size() and at[o][2] and not same_dir:
+			for step_n: int in range(1, 3):
+				var op: Array = _cart_pose(carts[o], _drive_min + CART_LOOK_MIN * float(step_n))
+				for a: Array in arc_pts:
+					if _veh_gap(op[0], op[1], a[0], a[1]) < VEH_CLEAR_M:
+						return true
+	return false
+
+
 ## whether vehicle `i` of `at`, gone on to `p`, would be too near another than it is now (it may always draw away from one). One
 ## that has waited long enough squeezes by what stands (much longer, by one that only waits too), not by what drives. From `real` on, `at` has the road a caravan is about
 ## to take: a cart stops short of it, if it is not in it already, and so does of two caravans the later in the list
@@ -9329,14 +9489,17 @@ func _in_the_way(at: Array, real: int, i: int, p: Vector3, yaw: float, vi: int, 
 	var comes_out: bool = vi >= 0 and caravans[vi].has("out_box") and _begun(caravans[vi]) and _caravan_m(caravans[vi], _drive_min) < float(caravans[vi]["behind_m"][0]) + OUT_M
 	if setting_off:
 		held *= 0.25                                   # (in its bay it is in nobody's way: it has time)
-	if held < DRIVE_HELD_MIN * 4.0:
-		if (setting_off and (_caravan_comes(p) or _cart_comes(at, real, i))) or _out_taken(at, i, p, yaw, vi, setting_off):
-			return true
-		var onto: int = _crossing_on(p, yaw) if vi >= 0 else _cart_on(carts[i], p, yaw, _drive_min + DRIVE_STEP_MIN)
-		if onto >= 0 and int(at[i][4]) != onto and not follows and (_crossing_taken(at, real, i, onto, p, yaw, vi) or _full_behind(at, real, i, onto, vi)):
-			return true
-		if not follows and _on_an_arc(at, i, p, yaw, vi):
-			return true
+	if setting_off and (_caravan_comes(p) or _cart_comes(at, real, i)):
+		return true
+	if vi < 0 and not setting_off and _turn_in_taken(at, real, i):
+		return true
+	if _out_taken(at, i, p, yaw, vi, setting_off):
+		return true
+	var onto: int = _crossing_on(p, yaw) if vi >= 0 else _cart_on(carts[i], p, yaw, _drive_min + DRIVE_STEP_MIN)
+	if onto >= 0 and int(at[i][4]) != onto and not follows and (_crossing_taken(at, real, i, onto, p, yaw, vi) or _full_behind(at, real, i, onto, vi)):
+		return true
+	if held < DRIVE_HELD_MIN * 4.0 and not follows and _on_an_arc(at, i, p, yaw, vi):
+		return true
 	var was_by: Dictionary = (carts[i] if vi < 0 else caravans[vi]).get("by", {})
 	for o: int in at.size():
 		if o >= real and vi < 0 and int(at[i][4]) >= 0:
@@ -9351,11 +9514,12 @@ func _in_the_way(at: Array, real: int, i: int, p: Vector3, yaw: float, vi: int, 
 			var was: float = _veh_gap(at[o][0], at[o][1], at[i][0], at[i][1])
 			var id: int = o if int(at[o][3]) < 0 else carts.size() + int(at[o][3])      # (a cart, or a whole caravan)
 			if gap < was - 1e-4 and (o < real or was >= VEH_CLEAR_M):
-				if at[o][2] or not (was_by.has(id) or held >= DRIVE_HELD_MIN * (4.0 if at[o][5] else 1.0)):
+				var same_dir: bool = at[o][5] and cos(float(at[o][1]) - yaw) > 0.7
+				if at[o][2] or same_dir or not (was_by.has(id) or held >= DRIVE_HELD_MIN * 4.0):
 					return true
 				_by[id] = true
-			elif was_by.has(id):
-				_by[id] = true                             # (beside it still)
+			elif was_by.has(id) and not at[o][2]:
+				_by[id] = true                             # (beside a stopped one still)
 	return false
 
 
