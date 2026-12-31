@@ -15,6 +15,7 @@ var world: Node = null           # the open world's scene: `sky`, `cam`, `walker
 var lent: Node = null
 var stands := false              # every zone is in the scene, and the people
 var nigh := false
+var aborted := false             # set by cd_mount when the viewer leaves Erehwon or quits before worker draw finishes
 var _drawn: Array = []           # [id, zone, its body, ms drawn, ms made] still to come in
 var _first: Node = null          # the people's book, read but not yet begun
 var _stood := Vector3.INF
@@ -37,8 +38,21 @@ func draw(day: float, hour: float, back: bool) -> void:
 	town_root = _root("TownRoot")
 	interiors_root = _root("Interiors")
 	_reckon()
-	var made := _draw_zones()
+	_blank()
+	for id: String in ORDER:
+		if aborted:
+			_blank()
+			return
+		_draw_zone(id)
+	if aborted:
+		_blank()
+		return
+	_fetch()
+	var made := _made
+	_blank()
 	for id: String in made:
+		if aborted:
+			return
 		var t := Time.get_ticks_msec()
 		var z: Node3D = made[id][0]
 		_make_zone(z)

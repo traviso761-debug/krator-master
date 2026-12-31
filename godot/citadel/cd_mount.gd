@@ -109,10 +109,18 @@ func update(cam_global: Vector3) -> void:
 			node.visible = town == null or town.get("node") != null      # (they stand together: until the town itself is there its likeness from afar has the old palace in it)
 		return
 	if _task >= 0:
+		var too_far := d > maxf(far_r(), near_r() * SOONER * 1.15)
+		if too_far and _drawing != null:
+			_drawing.set("aborted", true)
 		if WorkerThreadPool.is_task_completed(_task):
 			KWorkers.join(_task, "citadel")
 			_task = -1
-			_hang()
+			if _drawing != null and (too_far or bool(_drawing.get("aborted"))):
+				_drawing.free()
+				_drawing = null
+				stats["dropped"] += 1
+			else:
+				_hang()
 		return
 	if auto and d < near_r() * SOONER:
 		_begin()
@@ -136,6 +144,8 @@ func mount_now() -> void:
 
 
 func drop() -> void:
+	if _drawing != null:
+		_drawing.set("aborted", true)
 	if node == null:
 		return
 	_kept = node.call("leave")
@@ -194,6 +204,11 @@ func hold_still(eye: Vector3) -> Vector3:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		if _drawing != null and is_instance_valid(_drawing):
+			_drawing.set("aborted", true)
+		if _task >= 0:
+			KWorkers.join(_task, "citadel")
+			_task = -1
 		var sim: Variant = _kept.get("sim")
 		if is_instance_valid(sim) and sim is Node:
 			(sim as Node).free()
