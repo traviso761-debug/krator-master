@@ -133,10 +133,9 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	var gl := garden_lots()
 	var ways: Array = laid.get("ways", [])
 
-	var prev_chunk := city.chunk_m
-	city.chunk_m = 512.0
-	var st := XsLakeTownBuild.build_buildings(parent, bl, city, h_fn, ways)
-	city.chunk_m = prev_chunk
+	var hlod_on := not OS.get_cmdline_user_args().has("--no-city-hlod")
+	var g_cm := 256.0 if hlod_on else 512.0
+	var st := XsLakeTownBuild.build_buildings(parent, bl, city, h_fn, ways, g_cm)
 	var lll := ll_lots()
 	if not lll.is_empty():
 		var city_ll := KratorMultikitCity.new(LL_KITS_DIR, "xanadu-garden")
@@ -145,7 +144,7 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 		city_ll.light_full_m = 80.0
 		city_ll.light_fade_m = 110.0
 		city_ll.lazy_doors = true
-		city_ll.chunk_m = 512.0
+		city_ll.chunk_m = g_cm
 		city_ll.small_vis_m = 0.0
 		city_ll.shadow_near_m = 0.0 if OS.get_cmdline_user_args().has("--no-shadow-stand-ins") else 150.0
 		city_ll.shadow_min_h = 1.0
@@ -167,21 +166,18 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 		st["hollow_lots"] = int(st.get("hollow_lots", 0)) + int(st_ll.get("hollow_lots", 0))
 		st["furniture_pieces"] = int(st.get("furniture_pieces", 0)) + int(st_ll.get("furniture_pieces", 0))
 		st["podium_colliders"] = _build_temple_podium_colliders(ll_holder, lll)
-	city.chunk_m = 512.0
-	var g_rep := _build_garden_tiles(parent, gl, city, h_fn)
+	var g_rep := _build_garden_tiles(parent, gl, city, h_fn, g_cm)
 	st["garden_lots_placed"] = int(g_rep.get("standing_lots", 0))
 	st["garden_massing_lots"] = int(g_rep.get("massing_lots", 0))
 	st["lots_placed"] = int(st.get("lots_placed", 0)) + int(st["garden_lots_placed"])
 	st["massing_lots"] = int(st.get("massing_lots", 0)) + int(st["garden_massing_lots"])
 
-	city.chunk_m = 0.0
 	var blots := boat_lots()
 	if not blots.is_empty():
-		var br := city.build_plan({"lots": blots}, {})
+		var br := city.build_plan({"lots": blots, "chunk_m": 256.0 if hlod_on else 0.0}, {})
 		br.name = "Boats"
 		parent.add_child(br)
 		st["boats_placed"] = int((br.get_meta("report", {}) as Dictionary).get("standing_lots", 0))
-	city.chunk_m = prev_chunk
 
 	st["moats"] = _build_moat_ribbons(parent, laid.get("moats", {}) as Dictionary, h_fn)
 	var way_lots := bl.duplicate()
@@ -282,10 +278,13 @@ func _build_temple_podium_colliders(parent: Node3D, lots: Array) -> int:
 	return n
 
 
-func _build_garden_tiles(parent: Node3D, lots: Array, city: KratorMultikitCity, h_fn: Callable) -> Dictionary:
+func _build_garden_tiles(parent: Node3D, lots: Array, city: KratorMultikitCity, h_fn: Callable, p_chunk_m: float = -1.0) -> Dictionary:
 	if lots.is_empty():
 		return {"standing_lots": 0, "massing_lots": 0}
-	var groot := city.build_plan({"lots": lots}, {})
+	var plan_g := {"lots": lots}
+	if p_chunk_m >= 0.0:
+		plan_g["chunk_m"] = p_chunk_m
+	var groot := city.build_plan(plan_g, {})
 	groot.name = "GardenTiles"
 	parent.add_child(groot)
 	var body := XaShapeBody.new()

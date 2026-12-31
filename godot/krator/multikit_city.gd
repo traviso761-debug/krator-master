@@ -80,6 +80,8 @@ const HLOD_LOD_SIZE_MAX := 1.80
 const HLOD_LOD_REL := 0.14
 const HLOD_MIN_RATIO := 0.16
 const HLOD_MIN_TRIS := 12
+var _kit_mx := Mutex.new()
+static var _surf_mx := Mutex.new()
 ## true: THE INDOOR LAYERS (krator/indoor_split.gd). A piece that records its rooms (the native packs) has each surface cut
 ## into the faces that look into a room, drawn on layers 1 + 2, and those that look out, on layer 1 alone, and its lamps in
 ## enclosed rooms light layer 2 only (KitLighting INDOOR LAYERS): no lamp light through a wall or a roof onto the outside
@@ -95,34 +97,60 @@ var indoor_split_us := 0   # the time the cuts took, all pieces (load profile)
 ## LOD1 ~37% of the triangles, LOD2 ~11% on the xanadu kit); `want_hlod`: also extract compacted CPU LOD arrays before drop
 static func _surface_mesh(surf: Dictionary, lods := false, part := "", want_hlod := false) -> ArrayMesh:
 	var ck := "_sm_" + part
+	var hk := "_hlod_" + part
+	_surf_mx.lock()
 	var single: ArrayMesh = surf.get(ck, null)
-	if single != null:
+	var have_hl := surf.has(hk)
+	if single != null and (not want_hlod or have_hl):
+		_surf_mx.unlock()
 		return single
 	var arrs: Variant = surf.get("arrays", null) if part == "" else (surf.get("indoor", {}) as Dictionary).get(part, null)
+	var tris_n := int(surf.get("tris", 0))
+	var mat_v: Variant = surf.get("material")
+	_surf_mx.unlock()
 	if not (arrs is Array) or (arrs as Array).is_empty():
-		return null
+		return single
 	var im: ImporterMesh = null
-	if lods and (arrs as Array)[Mesh.ARRAY_INDEX] is PackedInt32Array and int(surf.get("tris", 0)) >= LOD_MIN_TRIS:
-		im = ImporterMesh.new()
-		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrs as Array, [], {}, surf.get("material"))
-		im.generate_lods(25.0, 60.0, [])
-		single = im.get_mesh()
-	if want_hlod:
-		var ha := _extract_hlod_arrays(arrs as Array, im)
-		if not ha.is_empty():
-			surf["_hlod_" + part] = ha
+	var alone := DisplayServer.get_name() == "headless"
 	if single == null:
-		single = ArrayMesh.new()
-		single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs as Array)
-		if surf.get("material") != null:
-			single.surface_set_material(0, surf["material"])
-	surf[ck] = single
+		if lods and (arrs as Array)[Mesh.ARRAY_INDEX] is PackedInt32Array and tris_n >= LOD_MIN_TRIS:
+			im = ImporterMesh.new()
+			im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrs as Array, [], {}, mat_v)
+			im.generate_lods(25.0, 60.0, [])
+			if alone:
+				KratorCook._made_mx.lock()
+			single = im.get_mesh()
+			if alone:
+				KratorCook._made_mx.unlock()
+		if single == null:
+			if alone:
+				KratorCook._made_mx.lock()
+			single = ArrayMesh.new()
+			single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs as Array)
+			if mat_v != null:
+				single.surface_set_material(0, mat_v)
+			if alone:
+				KratorCook._made_mx.unlock()
+	var ha: Array = []
+	if want_hlod and not have_hl:
+		ha = _extract_hlod_arrays(arrs as Array, im)
+	_surf_mx.lock()
+	if surf.has(ck):
+		single = surf[ck]
+	else:
+		surf[ck] = single
+	if want_hlod and not ha.is_empty() and not surf.has(hk):
+		surf[hk] = ha
+	_surf_mx.unlock()
 	KratorCook.upload_throttle(KratorCook.mesh_bytes(arrs as Array) * (2 if lods else 1))   # a worker's uploads a slice a frame
 	return single
 
 
 static func _hlod_wanted() -> bool:
-	return not OS.get_cmdline_user_args().has("--no-city-hlod")
+	var args := OS.get_cmdline_user_args()
+	if args.has("--no-city-hlod"):
+		return false
+	return DisplayServer.get_name() != "headless" or args.has("--city-hlod")
 
 
 ## Extract compact CPU arrays for far HLOD directly from ImporterMesh's generated LOD index buffer (no GPU readback,
@@ -479,6 +507,13 @@ func _init(p_kit_dir := "res://data/kits", p_default_kit := "islanders") -> void
 
 
 func ensure_kit(kit_id: String) -> bool:
+	_kit_mx.lock()
+	var ok := _ensure_kit_unlocked(kit_id)
+	_kit_mx.unlock()
+	return ok
+
+
+func _ensure_kit_unlocked(kit_id: String) -> bool:
 	if loaded_kits.has(kit_id):
 		return true
 	if missing_kits.has(kit_id):
@@ -1709,10 +1744,11 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 	var batch_keys: Array = batches.keys()
 	batch_keys.sort()
 	var n_imap_batches := 0
-	var sh_on := chunk_m > 0.0 and shadow_near_m > 0.0
+	var eff_chunk_m := float(plan["chunk_m"]) if plan.has("chunk_m") else chunk_m
+	var sh_on := eff_chunk_m > 0.0 and shadow_near_m > 0.0
 	var sh_casters := {}   # chunk -> the chunk's shadow-casting MultiMeshInstance3Ds (THE SHADOW STAND-INS)
-	var hlod_on := chunk_m > 0.0 and hlod_near_m > 0.0 and not keep_arrays and _hlod_wanted()
-	var hlod_mult := maxi(1, int(ceil(HLOD_MIN_CELL_M / chunk_m))) if hlod_on else 1
+	var hlod_on := eff_chunk_m > 0.0 and hlod_near_m > 0.0 and not keep_arrays and _hlod_wanted()
+	var hlod_mult := maxi(1, int(ceil(HLOD_MIN_CELL_M / eff_chunk_m))) if hlod_on else 1
 	var hlod_near_holders := {}   # Vector2i hck -> Node3D holding that cell's near MultiMeshInstance3Ds
 	var hlod_jobs := {}           # Vector2i hck -> {aabb, have_aabb, casts_shadow, buckets: {[mat, has_tan] -> Array}}
 	for pid0 in batch_keys:
@@ -1802,10 +1838,10 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 					# the whole town, so frustum, distance and shadow-cascade culling can drop the far ones (Erehwon City's 8,500
 					# town-wide MultiMeshes drew 43 M primitives a frame, every instance in every shadow cascade)
 					var cells := {}
-					if chunk_m > 0.0:
+					if eff_chunk_m > 0.0:
 						for L_c in g_lots:
 							var Lc: Dictionary = L_c
-							var ck := Vector2i(floori(float(Lc.get("x", 0.0)) / chunk_m), floori(float(Lc.get("z", 0.0)) / chunk_m))
+							var ck := Vector2i(floori(float(Lc.get("x", 0.0)) / eff_chunk_m), floori(float(Lc.get("z", 0.0)) / eff_chunk_m))
 							if not cells.has(ck):
 								cells[ck] = []
 							(cells[ck] as Array).append(Lc)
@@ -1813,7 +1849,7 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 						cells[Vector2i.ZERO] = g_lots
 					var small := bool(surf.get("non_structural", false)) or bool(surf.get("glass", false))
 					var sfx := ("_" + mk_s) if mk_s != "" else ""
-					var surf_hlod: Array = surf.get("_hlod", []) if (hlod_on and not proto_no_hlod and surf.has("_hlod")) else []
+					var surf_hlod: Array = surf.get("_hlod", []) if (hlod_on and not proto_no_hlod and g_sfx != "_imap" and surf.has("_hlod")) else []
 					var surf_has_hlod := not surf_hlod.is_empty()
 					var eff_mat: Material = g_ov if g_ov != null else (surf.get("material") as Material)
 					var hlod_has_t := surf_has_hlod and surf_hlod[Mesh.ARRAY_TANGENT] is PackedFloat32Array and not (surf_hlod[Mesh.ARRAY_TANGENT] as PackedFloat32Array).is_empty()
@@ -1854,7 +1890,7 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 							var mmi := MultiMeshInstance3D.new()
 							if g_ov != null:
 								mmi.material_override = g_ov
-							mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + str((part_v as Array)[2]) + ("_c%d_%d" % [ck_i.x, ck_i.y] if chunk_m > 0.0 else "")).validate_node_name()
+							mmi.name = (pid + "_s" + str(si) + sfx + g_sfx + str((part_v as Array)[2]) + ("_c%d_%d" % [ck_i.x, ck_i.y] if eff_chunk_m > 0.0 else "")).validate_node_name()
 							mmi.multimesh = mm
 							mmi.layers = int((part_v as Array)[1])
 							if str((part_v as Array)[2]) != "":
@@ -1864,9 +1900,9 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 							else:
 								mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 								any_casts_c = true
-							if chunk_m > 0.0 and small and small_vis_m > 0.0:
+							if eff_chunk_m > 0.0 and small and small_vis_m > 0.0:
 								# trim, glass and decor fade out past small_vis_m (from the chunk's centre, so a chunk's half-diagonal more)
-								mmi.visibility_range_end = small_vis_m + chunk_m * 0.71
+								mmi.visibility_range_end = small_vis_m + eff_chunk_m * 0.71
 								mmi.visibility_range_end_margin = 20.0
 							mmi.set_meta("krator_proto", pid)
 							mmi.set_meta("krator_count", c_lots.size())
@@ -1903,7 +1939,7 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 
 	var sh_chunks := 0
 	if sh_on and not sh_casters.is_empty():
-		sh_chunks = _build_shadow_stand_ins(root, inst_parent, batches, batch_keys, sh_casters)
+		sh_chunks = _build_shadow_stand_ins(root, inst_parent, batches, batch_keys, sh_casters, eff_chunk_m)
 
 	var hlod_chunks := 0
 	if hlod_on and not hlod_jobs.is_empty():
@@ -2034,7 +2070,7 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		root.add_child(mass_node)
 
 	# BUILDING OCCLUDERS (krator/occluders.gd): one merged occluder a chunk from the standing lots' solid ranges
-	KratorOccluders.plan_buildings(root, protos, batches, massing, chunk_m, plan)
+	KratorOccluders.plan_buildings(root, protos, batches, massing, eff_chunk_m, plan)
 
 	root.set_meta("report", {
 		"standing_lots": standing.size(),
@@ -2056,7 +2092,8 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 
 ## THE SHADOW STAND-INS (see shadow_near_m): a shadow-only box MultiMesh a chunk, hidden until update_lighting finds the
 ## chunk past shadow_near_m; the chunks' records on the root's "shadow_chunks" meta. Returns the chunks given stand-ins
-func _build_shadow_stand_ins(root: Node3D, inst_parent: Node3D, batches: Dictionary, batch_keys: Array, sh_casters: Dictionary) -> int:
+func _build_shadow_stand_ins(root: Node3D, inst_parent: Node3D, batches: Dictionary, batch_keys: Array, sh_casters: Dictionary, p_chunk_m: float = -1.0) -> int:
+	var cm := p_chunk_m if p_chunk_m >= 0.0 else chunk_m
 	var bounds := {}   # pid -> its structural surfaces' AABB, in the lot's frame
 	for pid_v in batch_keys:
 		var pid := str(pid_v)
@@ -2086,7 +2123,7 @@ func _build_shadow_stand_ins(root: Node3D, inst_parent: Node3D, batches: Diction
 		var box_xf := Transform3D(Basis.from_scale(sz), Vector3(c.x, bb.position.y + sz.y * 0.5, c.z))
 		for L_v in (batches[pid] as Array):
 			var L: Dictionary = L_v
-			var ck := Vector2i(floori(float(L.get("x", 0.0)) / chunk_m), floori(float(L.get("z", 0.0)) / chunk_m))
+			var ck := Vector2i(floori(float(L.get("x", 0.0)) / cm), floori(float(L.get("z", 0.0)) / cm))
 			if not sh_casters.has(ck):
 				continue
 			if not per.has(ck):
@@ -2111,7 +2148,7 @@ func _build_shadow_stand_ins(root: Node3D, inst_parent: Node3D, batches: Diction
 		px.visible = false
 		inst_parent.add_child(px)
 		recs.append({"ck": ck, "proxy": px, "casters": sh_casters[ck], "near": true,
-			"c": Vector3((float(ck.x) + 0.5) * chunk_m, float(per[ck][1]) / float(xfs.size()), (float(ck.y) + 0.5) * chunk_m)})
+			"c": Vector3((float(ck.x) + 0.5) * cm, float(per[ck][1]) / float(xfs.size()), (float(ck.y) + 0.5) * cm)})
 	root.set_meta("shadow_chunks", {"near_m": shadow_near_m, "chunks": recs})
 	return recs.size()
 
@@ -2247,13 +2284,12 @@ static func _build_one_hlod_cell_cpu(job: Dictionary) -> Array:
 	return out_surfs
 
 
-## Merge one HLOD cell's material buckets into a distance-LOD'd ArrayMesh (safe on WorkerThreadPool).
-static func _build_one_hlod_cell_mesh(job: Dictionary, gen_lods: bool) -> Array:
+## Merge one HLOD cell's material buckets and run meshoptimizer LOD generation on ImporterMesh (100% pure CPU, zero RenderingServer RIDs, safe on WorkerThreadPool).
+static func _build_one_hlod_cell_prep(job: Dictionary, gen_lods: bool) -> Array:
 	var surfs_out := _build_one_hlod_cell_cpu(job)
 	if surfs_out.is_empty():
-		return [null, 0]
+		return [null, [], 0]
 	var cell_bytes := 0
-	var am: ArrayMesh = null
 	if gen_lods:
 		var im := ImporterMesh.new()
 		for so_v: Variant in surfs_out:
@@ -2263,6 +2299,22 @@ static func _build_one_hlod_cell_mesh(job: Dictionary, gen_lods: bool) -> Array:
 			im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, mat)
 			cell_bytes += KratorCook.mesh_bytes(arr)
 		im.generate_lods(25.0, 60.0, [])
+		return [im, [], cell_bytes]
+	for so_v2: Variant in surfs_out:
+		cell_bytes += KratorCook.mesh_bytes((so_v2 as Array)[0] as Array)
+	return [null, surfs_out, cell_bytes]
+
+
+static func _finalize_hlod_cell_mesh(prep: Array) -> ArrayMesh:
+	var im: ImporterMesh = prep[0] as ImporterMesh
+	var surfs_out: Array = prep[1]
+	if im == null and surfs_out.is_empty():
+		return null
+	var alone := DisplayServer.get_name() == "headless"
+	if alone:
+		KratorCook._made_mx.lock()
+	var am: ArrayMesh = null
+	if im != null:
 		am = im.get_mesh()
 	else:
 		am = ArrayMesh.new()
@@ -2274,9 +2326,10 @@ static func _build_one_hlod_cell_mesh(job: Dictionary, gen_lods: bool) -> Array:
 			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 			if mat != null:
 				am.surface_set_material(si_out, mat)
-			cell_bytes += KratorCook.mesh_bytes(arr)
 			si_out += 1
-	return [am, cell_bytes]
+	if alone:
+		KratorCook._made_mx.unlock()
+	return am
 
 
 ## THE FAR HLOD CELLS: one material-merged, distance-LOD'd MeshInstance3D per HLOD cell (layers = 1),
@@ -2288,12 +2341,12 @@ func _build_hlod_cells(root: Node3D, inst_parent: Node3D, hlod_jobs: Dictionary,
 	var gen_lods := mesh_lods and _lods_wanted()
 	if keys.size() >= 4:
 		var work := func(i: int) -> void:
-			results[i] = _build_one_hlod_cell_mesh(hlod_jobs[keys[i]] as Dictionary, gen_lods)
+			results[i] = _build_one_hlod_cell_prep(hlod_jobs[keys[i]] as Dictionary, gen_lods)
 		var gid := WorkerThreadPool.add_group_task(work, keys.size(), maxi(2, OS.get_processor_count() / 2), true, "city hlod")
 		WorkerThreadPool.wait_for_group_task_completion(gid)
 	else:
 		for i in range(keys.size()):
-			results[i] = _build_one_hlod_cell_mesh(hlod_jobs[keys[i]] as Dictionary, gen_lods)
+			results[i] = _build_one_hlod_cell_prep(hlod_jobs[keys[i]] as Dictionary, gen_lods)
 
 	var sh_by_ck := {}
 	if sh_on and root.has_meta("shadow_chunks"):
@@ -2307,8 +2360,8 @@ func _build_hlod_cells(root: Node3D, inst_parent: Node3D, hlod_jobs: Dictionary,
 	for i in range(keys.size()):
 		var hck: Vector2i = keys[i]
 		var res: Array = results[i]
-		var am: ArrayMesh = res[0] as ArrayMesh
-		var cell_bytes := int(res[1])
+		var am := _finalize_hlod_cell_mesh(res)
+		var cell_bytes := int(res[2])
 		if am == null or am.get_surface_count() == 0:
 			continue
 		var hj: Dictionary = hlod_jobs[hck]

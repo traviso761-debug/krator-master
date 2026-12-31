@@ -69,6 +69,7 @@ const WeatherControl := preload("res://krator/weather_control.gd")
 const XaWeatherClimate := preload("res://xanadu/xa_weather_climate.gd")
 const DevNotes := preload("res://krator/dev_notes.gd")
 const KInteriorsLight := preload("res://krator/kinteriors_light.gd")
+const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const TOWN_TABLE := "res://data/xanadu-sphere/towns.json"
 const WXCELLS := "res://data/atmos/wxcells.json"
 const ER_PX := Vector2(841.0, 1507.9)
@@ -3233,53 +3234,65 @@ func _step_mount_all_queue(per_frame: int = 2) -> void:
 		_all_towns_mounted = true
 
 
-func _collect_city_roots_in(nd: Node3D, out: Array) -> void:
+func _is_city_root_node(n: Node3D) -> bool:
+	return n.has_meta("door_rig") or n.has_meta("shadow_chunks") or n.has_meta("hlod_chunks")
+
+
+func _collect_city_roots_in(nd: Node3D, out: Array, ref_p: Vector3 = Vector3.INF) -> void:
 	if nd == null or not is_instance_valid(nd):
 		return
 	for ch: Node in nd.get_children():
 		if not (ch is Node3D):
 			continue
 		var ch3 := ch as Node3D
-		if ch3.has_meta("door_rig") or ch3.has_meta("shadow_chunks") or ch3.has_meta("hlod_chunks"):
+		if ref_p != Vector3.INF and ch3.has_meta("furn_cells"):
+			XaFurnish.update_cells(ch3, ref_p)
+		if _is_city_root_node(ch3):
 			out.append(ch3)
-		elif ch3.name == "LowerLakeBuildings":
-			for sub: Node in ch3.get_children():
-				if sub is Node3D and (sub.has_meta("door_rig") or sub.has_meta("shadow_chunks") or sub.has_meta("hlod_chunks")):
-					out.append(sub)
+			continue
+		for sub: Node in ch3.get_children():
+			if not (sub is Node3D):
+				continue
+			var sub3 := sub as Node3D
+			if ref_p != Vector3.INF and sub3.has_meta("furn_cells"):
+				XaFurnish.update_cells(sub3, ref_p)
+			if _is_city_root_node(sub3):
+				out.append(sub3)
 
 
 func _active_city_roots() -> Array:
 	var out: Array = []
-	for m: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount, landing_mount]:
+	var ref_p: Vector3 = cam.global_position if cam != null else Vector3.INF
+	for m: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount, landing_mount, tuatara_mount, komodo_mount]:
 		if m != null:
 			var nd := (m as RefCounted).get("node") as Node3D
 			if nd != null and is_instance_valid(nd):
-				_collect_city_roots_in(nd, out)
+				_collect_city_roots_in(nd, out, ref_p)
 	if lake_towns != null:
 		for T_v: Variant in (lake_towns.get("towns") as Array):
 			var nd_t := (T_v as Dictionary).get("node") as Node3D
 			if nd_t != null and is_instance_valid(nd_t):
-				_collect_city_roots_in(nd_t, out)
+				_collect_city_roots_in(nd_t, out, ref_p)
 	if south_sites_mount != null:
 		for S_v: Variant in (south_sites_mount.get("sites") as Array):
 			var nd_s := (S_v as Dictionary).get("node") as Node3D
 			if nd_s != null and is_instance_valid(nd_s):
-				_collect_city_roots_in(nd_s, out)
+				_collect_city_roots_in(nd_s, out, ref_p)
 	if lower_villages_mount != null:
 		for LV_v: Variant in (lower_villages_mount.get("villages") as Array):
 			var nd_lv := (LV_v as Dictionary).get("node") as Node3D
 			if nd_lv != null and is_instance_valid(nd_lv):
-				_collect_city_roots_in(nd_lv, out)
+				_collect_city_roots_in(nd_lv, out, ref_p)
 	if upper_villages_mount != null:
 		for UV_v: Variant in (upper_villages_mount.get("villages") as Array):
 			var nd_uv := (UV_v as Dictionary).get("node") as Node3D
 			if nd_uv != null and is_instance_valid(nd_uv):
-				_collect_city_roots_in(nd_uv, out)
+				_collect_city_roots_in(nd_uv, out, ref_p)
 	if placed_sites_mount != null:
 		for P_v: Variant in (placed_sites_mount.get("sites") as Array):
 			var nd_p := (P_v as Dictionary).get("node") as Node3D
 			if nd_p != null and is_instance_valid(nd_p) and nd_p.visible:
-				_collect_city_roots_in(nd_p, out)
+				_collect_city_roots_in(nd_p, out, ref_p)
 	if anchor != null:
 		var dw := anchor.get_node_or_null("TheodigaDam") as Node3D
 		if dw != null and dw.has_meta("town_mount"):
@@ -3287,7 +3300,7 @@ func _active_city_roots() -> Array:
 			if tm != null:
 				var nd_d := tm.get("node") as Node3D
 				if nd_d != null and is_instance_valid(nd_d):
-					_collect_city_roots_in(nd_d, out)
+					_collect_city_roots_in(nd_d, out, ref_p)
 	return out
 
 

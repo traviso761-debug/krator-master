@@ -178,11 +178,16 @@ static func share(state: GLTFState, hashes: PackedStringArray) -> int:
 		var misses := 0
 		var created: Array = []
 		created.resize(todo.size())
+		var alone := DisplayServer.get_name() == "headless"
 		for qi in todo.size():
 			var pimg: Image = packed_imgs[qi] as Image
 			var orig_t: Texture2D = todo[qi][1] as Texture2D
 			if pimg != null:
+				if alone:
+					KratorCook._made_mx.lock()
 				var pt := ImageTexture.create_from_image(pimg)
+				if alone:
+					KratorCook._made_mx.unlock()
 				pt.resource_name = orig_t.resource_name
 				created[qi] = pt
 				if bool(hit_flags[qi]):

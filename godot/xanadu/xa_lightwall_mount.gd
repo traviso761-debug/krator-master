@@ -274,6 +274,8 @@ func update(cam_global: Vector3) -> void:
 	if holder == null or not holder.is_inside_tree() or laid.is_empty():
 		return
 	var d := _centre_global().distance_to(cam_global)
+	if node != null and is_instance_valid(node):
+		_update_interior_cull(cam_global)
 	if node != null and d > drop_r:
 		if _task >= 0:
 			KWorkers.join(_task)
@@ -309,6 +311,23 @@ func update(cam_global: Vector3) -> void:
 
 func _make_city() -> KratorMultikitCity:
 	return XsLakeTownBuild.new_city(XsLakeTownBuild.kit_dir(), _all_proto_lots)
+
+
+func _update_interior_cull(cam_global: Vector3) -> void:
+	var hi := node.get_node_or_null("LaitwalHeroInteriors") as Node3D
+	if hi == null or not hi.has_meta("cull_origin"):
+		return
+	if OS.get_cmdline_user_args().has("--no-city-hlod"):
+		if not hi.visible:
+			hi.visible = true
+			hi.set_meta("cull_near", true)
+		return
+	var near := bool(hi.get_meta("cull_near", true))
+	var d_hi := (node.global_transform * (hi.get_meta("cull_origin") as Vector3)).distance_to(cam_global)
+	var want := d_hi < (130.0 if near else 112.0)
+	if want != near:
+		hi.set_meta("cull_near", want)
+		hi.visible = want
 
 
 func mount_now() -> void:

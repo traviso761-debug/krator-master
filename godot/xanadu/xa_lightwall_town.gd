@@ -433,6 +433,8 @@ func _build_hero_interiors(parent: Node3D, h_fn: Callable) -> Dictionary:
 	]
 	var fz := XaFurnish.new()
 	fz.draw(interiors_root, prop_recs, "AssayHallFurniture", false, 80.0)
+	interiors_root.set_meta("cull_origin", Vector3(hall_x, hall_y, hall_z))
+	interiors_root.set_meta("cull_near", true)
 	return {
 		"hall_origin": [hall_x, hall_y, hall_z],
 		"hall_meshes": int(hall_stats.get("meshes", 0)),

@@ -172,7 +172,7 @@ static func new_city(kdir: String, lots: Array) -> KratorMultikitCity:
 
 
 ## the buildings (the city's plan), a box collider each, and the plinths down to `height` (the frame's ground): the stats
-static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCity, height: Callable, ways: Array = []) -> Dictionary:
+static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCity, height: Callable, ways: Array = [], p_chunk_m: float = -1.0) -> Dictionary:
 	var st := {}
 	var tb := Time.get_ticks_msec()
 	# the quays to their berths on this ground, before anything is drawn or laid round them (a variant the pack lacks is drawn as
@@ -182,7 +182,10 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 		if XaShore.is_quay(Lq) and not city.protos.has(_proto_key(Lq)):
 			Lq["v"] = 0
 	st["quay_slides"] = XaShore.seat_quays(lots, height)
-	var city_root := city.build_plan({"lots": lots}, {})
+	var plan_d := {"lots": lots}
+	if p_chunk_m >= 0.0:
+		plan_d["chunk_m"] = p_chunk_m
+	var city_root := city.build_plan(plan_d, {})
 	city_root.name = "Buildings"
 	parent.add_child(city_root)
 	var rep: Dictionary = city_root.get_meta("report", {})

@@ -1881,14 +1881,30 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 		(by_piece[gk] as Array).append(Transform3D(Basis(Vector3.UP, float(r["ry"])), Vector3(float(r["x"]), float(r["y"]), float(r["z"]))))
 	var keys: Array = by_piece.keys()
 	keys.sort()
+	var cell_nodes := {}   # Vector2i -> [Node3D, y_sum, count]
 	for gkey: String in keys:
 		var key := gkey.get_slice("@", 0)
+		var cell_str := gkey.get_slice("@", 1)
+		var cell_xy := Vector2i(int(cell_str.get_slice(",", 0)), int(cell_str.get_slice(",", 1)))
 		var P: Dictionary = _set_proto(loader, key) if SETS.has(key) else loader.get_proto(COL, key, 0)
 		if P.is_empty():
 			if not (stats["missing"] as Array).has(key):
 				(stats["missing"] as Array).append(key)
 			continue
 		var xfs: Array = by_piece[gkey]
+		var c_rec: Array
+		if cell_nodes.has(cell_xy):
+			c_rec = cell_nodes[cell_xy]
+		else:
+			var c_nd := Node3D.new()
+			c_nd.name = "Cell_%d_%d" % [cell_xy.x, cell_xy.y]
+			root.add_child(c_nd)
+			c_rec = [c_nd, 0.0, 0]
+			cell_nodes[cell_xy] = c_rec
+		var cell_parent: Node3D = c_rec[0]
+		for xf_y: Variant in xfs:
+			c_rec[1] = float(c_rec[1]) + (xf_y as Transform3D).origin.y
+		c_rec[2] = int(c_rec[2]) + xfs.size()
 		var si := 0
 		for s_v: Variant in (P["surfaces"] as Array):
 			XaGlowDimmer.note((s_v as Dictionary).get("material"))
@@ -1906,7 +1922,7 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 			mmi.multimesh = mm
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mmi.visibility_range_end = vis_end + CELL_M * 0.71   # measured from the cell's centre: its half-diagonal more
-			root.add_child(mmi)
+			cell_parent.add_child(mmi)
 			si += 1
 		var m: Dictionary = P["meta"]
 		var h := float(m.get("h", 1.0))
@@ -1927,7 +1943,41 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 			body.call("queue_shape", bs, Transform3D(xf.basis, xf.origin + Vector3(0.0, size.y * 0.5, 0.0)))
 			stats["colliders"] += 1
 		stats["pieces"] += xfs.size()
+	if not cell_nodes.is_empty():
+		var f_recs: Array = []
+		for cxy_v: Variant in cell_nodes.keys():
+			var cxy: Vector2i = cxy_v
+			var cr: Array = cell_nodes[cxy]
+			var avg_y := float(cr[1]) / float(maxi(int(cr[2]), 1))
+			f_recs.append({"node": cr[0], "c": Vector3((float(cxy.x) + 0.5) * CELL_M, avg_y, (float(cxy.y) + 0.5) * CELL_M), "near": true})
+		root.set_meta("furn_cells", {"cull_m": vis_end + CELL_M * 0.71 + 16.0, "cells": f_recs})
 	return root
+
+
+static func update_cells(furn_root: Node3D, cam_pos: Vector3) -> int:
+	if furn_root == null or not is_instance_valid(furn_root) or not furn_root.has_meta("furn_cells"):
+		return 0
+	var F: Dictionary = furn_root.get_meta("furn_cells")
+	var cull_m := float(F["cull_m"])
+	var on_cull := not OS.get_cmdline_user_args().has("--no-city-hlod")
+	var gxf := furn_root.global_transform
+	var vis_n := 0
+	for rec_v: Variant in (F["cells"] as Array):
+		var rec: Dictionary = rec_v
+		var nd: Node3D = rec["node"]
+		if nd == null or not is_instance_valid(nd):
+			continue
+		var near := bool(rec["near"])
+		var want := true
+		if on_cull:
+			var d := (gxf * (rec["c"] as Vector3)).distance_to(cam_pos)
+			want = d < cull_m + (12.0 if near else -12.0)
+		if want != near:
+			rec["near"] = want
+			nd.visible = want
+		if want:
+			vis_n += 1
+	return vis_n
 
 
 ## a set piece (SETS) as one mesh: its parts' surfaces from the catalog pack, placed in the set's frame and merged a

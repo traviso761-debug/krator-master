@@ -135,10 +135,7 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	var bldg_lots := lake_lots()
 	var ways: Array = laid.get("ways", [])
 
-	var prev_chunk := city.chunk_m
-	city.chunk_m = 256.0
-	var st := XsLakeTownBuild.build_buildings(parent, bldg_lots, city, h_fn, ways)
-	city.chunk_m = prev_chunk
+	var st := XsLakeTownBuild.build_buildings(parent, bldg_lots, city, h_fn, ways, 256.0)
 	var lll := ll_lots()
 	if not lll.is_empty():
 		var city_ll := KratorMultikitCity.new(LL_KITS_DIR, "qiblai")
