@@ -1252,7 +1252,7 @@ func _register_all_places() -> void:
 		"id": "sw_summit_observatory", "name": "Raja's Eye Summit Observatory", "kind": "observatory",
 		"pos": Vector3(0.0, 77.16, 0.0), "door": Vector3(0.0, 77.13, 13.4), "nav_id": "sum_door",
 		"indoor": true, "walkable_interior": true, "budget_m3": 9.0, "budget_kg": 4800.0,
-		"spots": [Vector3(0.0, 77.16, 4.26), Vector3(-5.2, 77.16, 1.8), Vector3(5.2, 77.16, 1.8), Vector3(-3.8, 77.16, -3.6), Vector3(3.8, 77.16, -3.6)],
+		"spots": [Vector3(0.0, 77.16, 5.6), Vector3(-5.2, 77.16, 3.2), Vector3(5.2, 77.16, 3.2), Vector3(-3.8, 77.16, -3.6), Vector3(3.8, 77.16, -3.6)],
 		"activities": ["WORK", "CONTEMPLATE"],
 		"posts": [
 			{"role": "Royal Eye Astronomer", "count": 6, "shift": "day", "tier": "skywatch_royal_eye", "people": "jimjam"},
@@ -1329,7 +1329,7 @@ func _register_all_places() -> void:
 		"id": "sw_ceremonial_sanctuary", "name": "Sanctuary of the Six Moons", "kind": "sanctuary",
 		"pos": Vector3(30.5, 28.18, -26.5), "door": Vector3(24.0, 28.06, -20.0), "nav_id": "mesa_ne",
 		"indoor": true, "walkable_interior": true,
-		"spots": [Vector3(27.8, 28.18, -24.0), Vector3(31.8, 28.18, -24.5), Vector3(29.0, 28.18, -28.5), Vector3(32.8, 28.18, -28.5)],
+		"spots": [Vector3(27.8, 28.18, -24.0), Vector3(31.8, 28.18, -24.5), Vector3(29.0, 28.18, -28.5), Vector3(29.8, 28.18, -25.8)],
 		"activities": ["WORK", "CONTEMPLATE", "SOCIALIZE"],
 		"posts": [
 			{"role": "Six-Moons Cantor-Priest", "count": 7, "shift": "day", "tier": "astronomer_priest", "people": "jimjam"},
@@ -1342,8 +1342,8 @@ func _register_all_places() -> void:
 		"indoor": true, "walkable_interior": true, "beds": 1, "rent_beds": 0, "mess": true,
 		"spots": [
 			Vector3(0.90, 28.16, -46.65),
-			Vector3(-1.75, 28.16, -42.85),
-			Vector3(3.55, 28.16, -42.85),
+			Vector3(-1.10, 28.16, -42.85),
+			Vector3(2.90, 28.16, -42.85),
 			Vector3(1.20, 33.44, -43.80),
 		],
 		"bed_spots": [
@@ -1408,7 +1408,7 @@ func _register_all_places() -> void:
 		"indoor": true, "walkable_interior": true, "beds": 22, "rent_beds": 2, "rent_rate_talents": 0.22, "mess": true,
 		"budget_m3": 14.0, "budget_kg": 6800.0,
 		"spots": [
-			Vector3(-23.9, 11.66, 70.0), Vector3(-17.1, 11.66, 70.0),
+			Vector3(-23.9, 11.66, 71.5), Vector3(-17.1, 11.66, 71.5),
 			Vector3(-20.5, 11.54, 78.2), Vector3(-13.2, 11.54, 78.2),
 		],
 		"bed_spots": [
@@ -1432,7 +1432,7 @@ func _register_all_places() -> void:
 		"indoor": true, "walkable_interior": true, "beds": 16, "mess": true,
 		"budget_m3": 16.0, "budget_kg": 7800.0,
 		"spots": [
-			Vector3(-24.2, 19.26, 58.2), Vector3(-15.8, 19.26, 58.2),
+			Vector3(-24.2, 19.26, 58.2), Vector3(-15.8, 19.26, 59.7),
 			Vector3(-20.0, 19.14, 67.2), Vector3(-15.5, 19.14, 69.5),
 		],
 		"bed_spots": [
@@ -1459,7 +1459,7 @@ func _register_all_places() -> void:
 		"indoor": true, "walkable_interior": true, "beds": 22, "rent_beds": 2, "rent_rate_talents": 0.22, "mess": true,
 		"budget_m3": 14.0, "budget_kg": 6800.0,
 		"spots": [
-			Vector3(17.1, 11.66, 70.0), Vector3(23.9, 11.66, 70.0),
+			Vector3(17.1, 11.66, 71.5), Vector3(23.9, 11.66, 71.5),
 			Vector3(20.5, 11.54, 78.2), Vector3(13.2, 11.54, 78.2),
 		],
 		"bed_spots": [
@@ -1483,7 +1483,7 @@ func _register_all_places() -> void:
 		"indoor": true, "walkable_interior": true, "beds": 16, "mess": true,
 		"budget_m3": 14.0, "budget_kg": 7200.0,
 		"spots": [
-			Vector3(16.0, 19.26, 58.2), Vector3(24.0, 19.26, 58.2),
+			Vector3(16.0, 19.26, 59.7), Vector3(24.0, 19.26, 59.7),
 			Vector3(20.0, 19.14, 68.2), Vector3(15.5, 19.14, 69.5),
 		],
 		"bed_spots": [
@@ -1554,7 +1554,7 @@ func _register_all_places() -> void:
 		"indoor": true, "walkable_interior": true, "subterranean": true, "store": true,
 		"budget_m3": 118.0, "budget_kg": 56000.0,
 		"spots": [
-			Vector3(16.8, 16.54, -3.0), Vector3(16.8, 16.54, 3.0),
+			Vector3(18.6, 16.54, -3.0), Vector3(18.6, 16.54, 3.0),
 			Vector3(21.5, 16.54, -6.0), Vector3(21.5, 16.54, 6.0),
 		],
 		"activities": ["WORK", "BUY"],
@@ -1573,7 +1573,7 @@ func _register_all_places() -> void:
 	_add_place({
 		"id": "sw_stepwell_kund", "name": "Contact-Spring Stepwell Kund", "kind": "well",
 		"pos": Vector3(38.0, 3.25, 98.5), "door": Vector3(33.4, 3.28, 98.5), "nav_id": "stepwell_kund",
-		"spots": [Vector3(33.2, 3.28, 97.2), Vector3(33.2, 3.28, 99.8), Vector3(34.5, 3.25, 95.8), Vector3(34.5, 3.25, 101.2)],
+		"spots": [Vector3(32.2, 3.28, 97.2), Vector3(32.2, 3.28, 99.8), Vector3(34.5, 3.25, 95.8), Vector3(34.5, 3.25, 101.2)],
 		"activities": ["DRINK", "RELAX", "SOCIALIZE"],
 	})
 	_add_place({
@@ -1629,7 +1629,7 @@ func _register_all_places() -> void:
 		"pos": Vector3(53.0, y0, 234.0), "door": Vector3(15.8, y0, 234.0), "nav_id": "tw_serai_court",
 		"indoor": false, "walkable_interior": true, "beds": 34, "rent_beds": 18, "rent_rate_talents": 0.20, "mess": true, "store": true,
 		"budget_m3": 195.0, "budget_kg": 76000.0,
-		"spots": _make_ring_spots(Vector3(45.5, y0 + 0.05, 234.0), 7.5, 14),
+		"spots": _make_ring_spots(Vector3(36.7, y0 + 0.06, 234.0), 2.4, 14),
 		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "SOCIALIZE", "RELAX", "BUY"],
 		"shop": ["rice", "spiced_chai", "flatbread", "frostoat", "cloth", "fine_tools", "brass_optics", "almanacs", "qiviut_wool", "birch_tar", "ivanchai", "amber"],
 		"posts": [
@@ -1674,8 +1674,8 @@ func _register_all_places() -> void:
 			Vector3(-29.20, 3.43, 213.40),
 			Vector3(-29.20, 3.43, 217.20),
 			Vector3(-25.40, 3.43, 215.20),
-			Vector3(-15.20, y0, 212.50),
-			Vector3(-15.20, y0, 217.50),
+			Vector3(-13.80, y0, 212.50),
+			Vector3(-13.80, y0, 217.50),
 		],
 		"bed_spots": [
 			[Vector3(-31.50, 3.89, 210.80), PI * 0.5],
@@ -1750,7 +1750,7 @@ func _register_all_places() -> void:
 		"id": "sw_optics_smithy", "name": "Birāsu Gilhāsu Kilhnu (Brass & Optics Guild)", "kind": "workshop",
 		"pos": Vector3(23.0, y0, 183.0), "door": Vector3(14.5, y0, 183.0), "nav_id": "tw_m_188",
 		"indoor": false, "walkable_interior": true, "beds": 0, "budget_m3": 20.0, "budget_kg": 11000.0,
-		"spots": [Vector3(21.5, y0 + 0.2, 181.5), Vector3(24.5, y0 + 0.2, 184.8), Vector3(15.8, y0, 182.5), Vector3(15.8, y0, 184.5)],
+		"spots": [Vector3(21.5, y0 + 0.2, 181.5), Vector3(24.5, y0 + 0.2, 183.6), Vector3(15.8, y0, 182.5), Vector3(15.8, y0, 184.5)],
 		"activities": ["WORK", "BUY"],
 		"shop": ["brass_optics", "fine_tools"],
 		"posts": [{"role": "Calamine Lens-Smith", "count": 10, "shift": "day", "tier": "calamine_smith", "people": "jimjam"}],
@@ -1897,11 +1897,14 @@ func _register_all_places() -> void:
 		var n_g: int = int(fp[6])
 		var n_day: int = maxi(1, int(ceil(float(n_g) * 0.65)))
 		var n_ngt: int = maxi(1, n_g - n_day)
+		var fp_spots: Array = [fdoor, fdoor + Vector3(-2.0, 0.0, 1.5), fdoor + Vector3(2.0, 0.0, -1.5)]
+		if str(fp[0]) == "sw_watergate_west":
+			fp_spots = [fdoor, fdoor + Vector3(1.5, 0.0, 1.5), fdoor + Vector3(2.0, 0.0, -1.5)]
 		_add_place({
 			"id": str(fp[0]), "name": str(fp[1]), "kind": "guardpost",
 			"pos": fp[2] as Vector3, "door": fdoor, "nav_id": str(fp[4]),
 			"indoor": false, "beds": 0, "mess": true,
-			"spots": [fdoor, fdoor + Vector3(-2.0, 0.0, 1.5), fdoor + Vector3(2.0, 0.0, -1.5)],
+			"spots": fp_spots,
 			"activities": ["WORK", "EAT", "DRINK"],
 			"posts": [
 				{"role": "Skywatch Wall Guard", "count": n_day, "shift": "day", "tier": "skywatch_guard", "people": "jimjam"},
@@ -1998,10 +2001,15 @@ func _register_all_places() -> void:
 	for wm_v: Variant in windmills:
 		var wm: Array = wm_v as Array
 		var wdoor: Vector3 = wm[3] as Vector3
+		var wm_spots: Array = [wdoor, wdoor + Vector3(-2.0, 0.0, 1.8), wdoor + Vector3(2.0, 0.0, -1.8)]
+		if str(wm[0]) == "sw_town_windmill":
+			wm_spots = [Vector3(-118.0, 2.4, 176.2), Vector3(-120.5, 2.4, 176.2), Vector3(-115.5, 2.4, 176.2)]
+		elif str(wm[0]) == "sw_west_windmill":
+			wm_spots = [Vector3(-164.0, 2.5, 203.5), Vector3(-164.0, 2.5, 205.6), Vector3(-161.5, 2.5, 204.2)]
 		_add_place({
 			"id": str(wm[0]), "name": str(wm[1]), "kind": "windmill",
 			"pos": wm[2] as Vector3, "door": wdoor, "nav_id": str(wm[4]),
-			"spots": [wdoor, wdoor + Vector3(-2.0, 0.0, 1.8), wdoor + Vector3(2.0, 0.0, -1.8)],
+			"spots": wm_spots,
 			"activities": ["WORK"],
 			"posts": [{"role": "Windmill Grain-Miller", "count": 5, "shift": "early", "tier": "tandoor_baker", "people": "jimjam"}],
 			"recipe": {"in": {"frostoat": 0.30, "rice": 0.34}, "out": {"flour": 0.88}, "per_hr": 1.0},

@@ -278,6 +278,8 @@ var _work_places: Array = []
 var _store_ids: Array = []
 var _food_shop_ids: Array = []
 var _holder_ids: Array = []      # places that hold goods (containers laid)
+var _sq_lot_cells := {}
+var _sq_trees_checked := false
 
 
 # ================================================================================================================ setup
@@ -334,6 +336,8 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	if str(town.get("plan_kind")) == "wards":
 		hooks = IsHooks.new()
 		hooks.call("setup", self)
+	if not _sq_trees_checked:
+		set_process(true)
 
 
 ## the systemic venues' lots (isles/is_town.gd VENUES) as places in the page's record shape, of the page's own kinds
@@ -625,9 +629,208 @@ func _lot_local(L: Dictionary, u: float, v: float) -> Vector2:
 	return Vector2(float(L["x"]) + u * cos(ry) + v * sin(ry), float(L["z"]) - u * sin(ry) + v * cos(ry))
 
 
+const SQUARE_SEA_CLEAR := 0.7
+const SQUARE_LOT_PAD := 0.55
+
+
+static func _lot_outer_r(L: Dictionary) -> float:
+	var w: float = float(L.get("w", 8.0))
+	var d: float = float(L.get("d", 8.0))
+	var drop: float = float(L.get("foot_drop", 0.0))
+	var bat: float = minf(1.6, (drop + 0.6) * 0.45) if drop > 0.35 else 0.0
+	return Vector2(maxf(w * 0.5, w * 0.46 + bat), maxf(d * 0.5, d * 0.46 + bat)).length()
+
+
+func _collect_tree_trunks() -> Dictionary:
+	var cells := {}
+	var world_n: Node = get_parent().get_parent() if get_parent() != null else null
+	var fl: Node = world_n.get_node_or_null("FloraRoot") if world_n != null else null
+	if fl == null:
+		return cells
+	var stack: Array = [fl]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		for ch in cur.get_children():
+			if ch is CollisionShape3D:
+				var cs: CollisionShape3D = ch
+				var cyl := cs.shape as CylinderShape3D
+				if cyl != null:
+					var pos: Vector3 = cs.global_position if cs.is_inside_tree() else cs.position
+					var ck := Vector2i(int(floor(pos.x / 40.0)), int(floor(pos.z / 40.0)))
+					if not cells.has(ck):
+						cells[ck] = []
+					(cells[ck] as Array).append(Vector3(pos.x, pos.z, cyl.radius + 0.45))
+			else:
+				stack.append(ch)
+	return cells
+
+
+static func _spot_hits_tree(pt: Vector2, tree_cells: Dictionary) -> bool:
+	var ck := Vector2i(int(floor(pt.x / 40.0)), int(floor(pt.y / 40.0)))
+	for dz_t in range(-1, 2):
+		for dx_t in range(-1, 2):
+			for tr_v: Variant in (tree_cells.get(ck + Vector2i(dx_t, dz_t), []) as Array):
+				var tr: Vector3 = tr_v
+				if Vector2(pt.x - tr.x, pt.y - tr.y).length_squared() < tr.z * tr.z:
+					return true
+	return false
+
+
+func _fill_square_spots(p: Dictionary, tree_cells: Dictionary) -> void:
+	var c: Vector2 = p["centre"]
+	var L: Dictionary = p.get("lot", {})
+	var own_id := str(L.get("id", ""))
+	var sq_spots: Array = p["spots"]
+	sq_spots.clear()
+	# Walk outward along a golden-angle spiral, skipping lots, monuments, footings, tree trunks and the sea
+	for s in range(1200):
+		if sq_spots.size() >= 40:
+			break
+		var r_sp: float = 3.0 + 1.15 * sqrt(float(s))
+		var a_sp: float = float(s) * 2.39996323
+		var cand := c + Vector2(cos(a_sp), sin(a_sp)) * r_sp
+		if not _square_spot_clear(cand, own_id, L, _sq_lot_cells, tree_cells):
+			continue
+		var too_near := false
+		for prev_v: Variant in sq_spots:
+			if (prev_v as Vector2).distance_squared_to(cand) < 1.44:
+				too_near = true
+				break
+		if not too_near:
+			sq_spots.append(cand)
+	if sq_spots.is_empty():
+		sq_spots.append(c)
+
+
+func _process(_dt: float) -> void:
+	if not _sq_trees_checked:
+		_sync_square_trees()
+	if _sq_trees_checked:
+		set_process(false)
+
+
+func _sync_square_trees() -> void:
+	if _sq_trees_checked:
+		return
+	var world_n: Node = get_parent().get_parent() if get_parent() != null else null
+	var fl: Node = world_n.get_node_or_null("FloraRoot") if world_n != null else null
+	var isl_fl: Node = fl.get_node_or_null("IsleFlora") if fl != null else null
+	if isl_fl != null and not bool(isl_fl.get("done")):
+		return
+	_sq_trees_checked = true
+	var tree_cells := _collect_tree_trunks()
+	if tree_cells.is_empty():
+		return
+	var dirty_pids := {}
+	for pid: String in place_ids:
+		var p: Dictionary = places[pid]
+		if str(p["kind"]) != "square":
+			continue
+		var hit := false
+		for sp_v: Variant in (p["spots"] as Array):
+			if _spot_hits_tree(sp_v as Vector2, tree_cells):
+				hit = true
+				break
+		if hit:
+			_fill_square_spots(p, tree_cells)
+			dirty_pids[pid] = true
+	if dirty_pids.is_empty():
+		return
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		var pid := str(c.get("place", ""))
+		if not dirty_pids.has(pid):
+			continue
+		if _spot_hits_tree(c["spot"] as Vector2, tree_cells):
+			var p: Dictionary = places[pid]
+			if (p["spots"] as Array).size() > 0:
+				_stand_release(c)
+				var got: Array = places_reg.take_slot(p, str(c["id"]), true, 4000)
+				var ns: Vector2 = got[1]
+				c["slot"] = int(got[0])
+				c["spot"] = ns
+				c["pos"] = ns
+				c["stand_key"] = places_reg.stand_hold(str(c["id"]), ns)
+
+
+func _square_spot_clear(pt: Vector2, own_id: String, own_L: Dictionary, lot_cells: Dictionary, tree_cells: Dictionary) -> bool:
+	if float(ground.call("height_at", pt.x, pt.y)) < SQUARE_SEA_CLEAR:
+		return false
+	if not own_L.is_empty():
+		var own_key := str(own_L.get("key", ""))
+		var ry: float = float(own_L.get("ry", 0.0))
+		var dx: float = pt.x - float(own_L["x"])
+		var dz: float = pt.y - float(own_L["z"])
+		var u: float = dx * cos(ry) - dz * sin(ry)
+		var v: float = dx * sin(ry) + dz * cos(ry)
+		if own_key == "ie-square":
+			if absf(u) > 20.5 or absf(v) > 16.5:
+				return false
+			if absf(u) <= 6.8 and absf(v) <= 6.8:
+				return false
+			if Vector2(absf(u) - 7.5, absf(v) - 7.5).length() < 1.3:
+				return false
+			if absf(absf(u) - 12.0) <= 2.6 and absf(v + 8.0) <= 2.4:
+				return false
+		elif own_key == "iw-square":
+			if absf(u) > 12.2 or v < -8.0 or v > 13.0:
+				return false
+			if Vector2(u, v - 3.0).length() < 2.2:
+				return false
+			if Vector2(u + 9.6, v - 6.6).length() < 2.2:
+				return false
+			if Vector2(u - 9.8, v - 9.4).length() < 2.8:
+				return false
+	var ck := Vector2i(int(floor(pt.x / 40.0)), int(floor(pt.y / 40.0)))
+	for L_v: Variant in (lot_cells.get(ck, []) as Array):
+		var L: Dictionary = L_v
+		if own_id != "" and str(L["id"]) == own_id:
+			continue
+		var dx: float = pt.x - float(L["x"])
+		var dz: float = pt.y - float(L["z"])
+		var ry: float = float(L.get("ry", 0.0))
+		var u: float = dx * cos(ry) - dz * sin(ry)
+		var v: float = dx * sin(ry) + dz * cos(ry)
+		var w: float = float(L.get("w", 8.0))
+		var d: float = float(L.get("d", 8.0))
+		var drop: float = float(L.get("foot_drop", 0.0))
+		var bat: float = minf(1.6, (drop + 0.6) * 0.45) if drop > 0.35 else 0.0
+		var hw: float = maxf(w * 0.5 + SQUARE_LOT_PAD, w * 0.46 + bat + SQUARE_LOT_PAD)
+		var hd: float = maxf(d * 0.5 + SQUARE_LOT_PAD, d * 0.46 + bat + SQUARE_LOT_PAD)
+		if absf(u) <= hw and absf(v) <= hd:
+			return false
+	for dz_t in range(-1, 2):
+		for dx_t in range(-1, 2):
+			for tr_v: Variant in (tree_cells.get(ck + Vector2i(dx_t, dz_t), []) as Array):
+				var tr: Vector3 = tr_v
+				if Vector2(pt.x - tr.x, pt.y - tr.y).length_squared() < tr.z * tr.z:
+					return false
+	return true
+
+
 func _register_places() -> void:
-	for L_v: Variant in (town.call("_plan_lots") as Array):
-		lots_by_id[str((L_v as Dictionary)["id"])] = L_v
+	var all_lots: Array = town.call("_plan_lots") as Array
+	var lot_cells := {}
+	for L_v: Variant in all_lots:
+		var L_it: Dictionary = L_v
+		lots_by_id[str(L_it["id"])] = L_it
+		var rad: float = _lot_outer_r(L_it) + SQUARE_LOT_PAD + 1.0
+		var x0 := int(floor((float(L_it["x"]) - rad) / 40.0))
+		var x1 := int(floor((float(L_it["x"]) + rad) / 40.0))
+		var z0 := int(floor((float(L_it["z"]) - rad) / 40.0))
+		var z1 := int(floor((float(L_it["z"]) + rad) / 40.0))
+		for cz in range(z0, z1 + 1):
+			for cx in range(x0, x1 + 1):
+				var ck := Vector2i(cx, cz)
+				if not lot_cells.has(ck):
+					lot_cells[ck] = []
+				(lot_cells[ck] as Array).append(L_it)
+	_sq_lot_cells = lot_cells
+	var world_n: Node = get_parent().get_parent() if get_parent() != null else null
+	var fl: Node = world_n.get_node_or_null("FloraRoot") if world_n != null else null
+	var isl_fl: Node = fl.get_node_or_null("IsleFlora") if fl != null else null
+	_sq_trees_checked = (isl_fl == null) or bool(isl_fl.get("done"))
+	var tree_cells := _collect_tree_trunks() if _sq_trees_checked else {}
 	for sp_v: Variant in (simdata.get("places", []) as Array):
 		var sp: Dictionary = sp_v
 		var tags: Dictionary = sp.get("tags", {})
@@ -668,9 +871,7 @@ func _register_places() -> void:
 		# where people stand at work or at leisure: indoors in the lot's interior box, outdoors round the centre
 		var nspots: int = maxi(4, int(p["posts"]) + 4)
 		if str(p["kind"]) == "square":
-			for s in range(40):
-				var a := TAU * float(s) / 40.0 * 3.0
-				(p["spots"] as Array).append(c + Vector2(cos(a), sin(a)) * (3.0 + 1.1 * float(s / 3)))
+			_fill_square_spots(p, tree_cells)
 		elif str(p["kind"]) == "field":
 			for s in range(FIELD_POSTS + 4):
 				(p["spots"] as Array).append(c + Vector2(-16.0 + 4.0 * float(s % 9), -8.0 + 8.0 * float(s / 9)).rotated(-float(p["ry"])))
@@ -2660,6 +2861,8 @@ func _slice(dtm: float) -> void:
 
 
 func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void:
+	if not _sq_trees_checked:
+		_sync_square_trees()
 	var target: float = day * 1440.0 + hour * 60.0
 	var clock_was: float = clock_min
 	var u0 := Time.get_ticks_usec()

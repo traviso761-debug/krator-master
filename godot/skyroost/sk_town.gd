@@ -31,6 +31,10 @@ const LUNCH_WALK_H := 0.25
 const PAIR_NEAR_M := 60.0
 ## How far apart two of the farmers are who talk in the evening on their threshing floor (metres).
 const COMPANY_M := 1.4
+## Kg drawn from a bounded food store (godot/krator/CARGO.md) for each meal served; no store stock -> no drawn food.
+const MEAL_KG := 0.45
+## Minimum shoulder-to-shoulder spacing kept between walkers moving on the same level (metres).
+const WALK_SEP_M := 0.78
 
 ## Roles: count, trade key, clips and props at the two work spots, where they work, the crowd tier.
 const ROLES := [
@@ -66,11 +70,19 @@ var clock_x := 1440.0 / KGP.DAY_REAL_MIN
 ## Leave early for meals and bed (the tests turn it off to show the day falls apart without it).
 var lead := true
 var _diners := 0               # the tree's people, who eat at the hearth
+var _lunch_diners := 0         # those of them who come to the hearth at noon (packed into facing pairs/trio)
 var _grown := 0                # the grown ones of them, who keep company on the council deck
 var _farmers: Array = []       # those of the farm, a couple one after the other
 var _tree_reach := 0.0         # how far the tree's walks reach from its trunk (the platforms on their limbs)
 var _farm_homes: Array = []    # {node, beds, used, at}: the stilt houses the farmers sleep in
 var _obstacles: Array = []     # [Vector2 centre, radius]: houses and the granary, which ground walks go round
+## Real bounded food stores (godot/krator/CARGO.md): "hearth" (deck 1 larder + grain bin) and "granary" (farm floor bin).
+var stores := {}
+var meals_served := 0
+var food_consumed_kg := 0.0
+var _last_harvest_day := -1
+var _sim_day := 0
+var _store_root: Node3D = null
 
 
 func setup(l: SkLayout, g: RefCounted, t: RefCounted, s: RefCounted) -> void:
@@ -83,6 +95,7 @@ func setup(l: SkLayout, g: RefCounted, t: RefCounted, s: RefCounted) -> void:
 func _ready() -> void:
 	_build_graph()
 	_build_hearth()
+	_build_stores()
 	_make_people()
 	_spawn_crowd()
 	_build_lights()
@@ -155,6 +168,190 @@ func _build_hearth() -> void:
 	mi.name = "Hearth"
 	mi.mesh = MyMesh.call("build", [[stone, MyMesh.call("body", "rock.granite.tor", 0.9)], [wood, MyMesh.call("body", "wood.log.carved", 0.88)]])
 	add_child(mi)
+
+
+## Real bounded food stores (godot/krator/CARGO.md): drawn containers with capacities from BASE_CONTAINER_SPECS
+## (`min(cap_kg, cap_m3 * kg_m3)`) and full-size cargo synced via KratorItemCatalog. Meals draw MEAL_KG from their store;
+## an empty store draws no food in the containers and puts no food in diners' hands.
+func _build_stores() -> void:
+	var cat := KratorItemCatalog.shared()
+	_store_root = Node3D.new()
+	_store_root.name = "FoodStores"
+	add_child(_store_root)
+	var base0: Vector3 = tree.get("base")
+	var d1: Dictionary = (tree.get("decks") as Array)[1]
+	var mid1 := (float(d1["r_in"]) + float(d1["r_out"])) * 0.5 + 0.4
+	var ha := atan2(hearth.z - base0.z, hearth.x - base0.x)
+	# Hearth Larder containers placed right beside the hearth on Deck 1 (clear of struts and diners)
+	var spots := _deck_seats([[ha - 0.14, mid1 - 1.15], [ha - 0.14, mid1 + 0.95], [ha - 0.08, mid1 + 0.25]], hearth.y)
+	var hearth_bin_pos: Vector3 = spots[0]
+	var hearth_chest_pos: Vector3 = spots[1]
+	var hearth_cargo_pos: Vector3 = spots[2]
+	var h_yaw := _yaw_to(hearth_bin_pos, hearth)
+	var bin_spec: Dictionary = cat.container_specs.get("grain_bin", {"cap_kg": 480.0, "cap_m3": 0.64})
+	var chest_spec: Dictionary = cat.container_specs.get("larder_chest", {"cap_kg": 220.0, "cap_m3": 0.30})
+	var grain_dens: float = float(cat.good_density("grain"))
+	var meat_dens: float = float(cat.good_density("meat"))
+	var bin_cap: float = minf(float(bin_spec.get("cap_kg", 480.0)), float(bin_spec.get("cap_m3", 0.64)) * grain_dens)
+	var chest_cap: float = minf(float(chest_spec.get("cap_kg", 220.0)), float(chest_spec.get("cap_m3", 0.30)) * meat_dens)
+	var h_bed := {"bed": Vector2(0.95, 0.72), "height": 0.68}
+	var h_bed_cap: float = cat.cargo_bed_kg("grain", h_bed["bed"] as Vector2, 1, float(h_bed["height"]))
+	var h_grain_cap: float = minf(bin_cap, maxf(h_bed_cap, 120.0))
+
+	var h_node := Node3D.new()
+	h_node.name = "HearthLarder"
+	_store_root.add_child(h_node)
+	var c_bin := cat.instantiate_storage_container("grain_bin", {}, false, 1, "beast_riders")
+	c_bin.position = hearth_bin_pos
+	c_bin.rotation.y = h_yaw
+	h_node.add_child(c_bin)
+	var c_chest := cat.instantiate_storage_container("larder_chest", {}, false, 1, "beast_riders")
+	c_chest.position = hearth_chest_pos
+	c_chest.rotation.y = _yaw_to(hearth_chest_pos, hearth)
+	h_node.add_child(c_chest)
+	var h_mount := Node3D.new()
+	h_mount.name = "HearthFoodCargo"
+	h_mount.position = hearth_cargo_pos
+	h_mount.rotation.y = _yaw_to(hearth_cargo_pos, hearth)
+	h_node.add_child(h_mount)
+	var h_init_grain: float = minf(h_grain_cap, 96.0)
+	var h_init_meat: float = minf(chest_cap, 48.0)
+	var h_cargo := cat.instantiate_cargo("grain", minf(h_init_grain, h_bed_cap), "beast_riders", h_bed)
+	h_mount.add_child(h_cargo)
+	stores["hearth"] = {
+		"id": "hearth", "pos": hearth_cargo_pos, "good": "grain",
+		"cap_kg": h_grain_cap + chest_cap, "bed_cap_kg": h_bed_cap,
+		"stock": {"grain": h_init_grain, "meat": h_init_meat},
+		"caps": {"grain": h_grain_cap, "meat": chest_cap},
+		"cargo_node": h_cargo, "bed": h_bed, "overflow_kg": 0.0,
+	}
+
+	# Farm Granary Store on the threshing floor
+	var fl: Vector3 = sites.get("farm_floor")
+	var g_pos := fl + Vector3(4.2, 0.0, 2.4)
+	g_pos.y = float(ground.call("height_at", g_pos.x, g_pos.z))
+	var g_node := Node3D.new()
+	g_node.name = "FarmGranaryStore"
+	_store_root.add_child(g_node)
+	var g_bin := cat.instantiate_storage_container("grain_bin", {}, false, 1, "beast_riders")
+	g_bin.position = g_pos
+	g_node.add_child(g_bin)
+	var g_mount := Node3D.new()
+	g_mount.name = "GranaryFoodCargo"
+	g_mount.position = g_pos + Vector3(1.25, 0.0, 0.0)
+	g_mount.position.y = float(ground.call("height_at", g_mount.position.x, g_mount.position.z))
+	g_node.add_child(g_mount)
+	var g_bed := {"bed": Vector2(1.05, 0.80), "height": 0.72}
+	var g_bed_cap: float = cat.cargo_bed_kg("grain", g_bed["bed"] as Vector2, 1, float(g_bed["height"]))
+	var g_init: float = minf(bin_cap, 96.0)
+	var g_cargo := cat.instantiate_cargo("grain", minf(g_init, g_bed_cap), "beast_riders", g_bed)
+	g_mount.add_child(g_cargo)
+	stores["granary"] = {
+		"id": "granary", "pos": g_pos, "good": "grain",
+		"cap_kg": bin_cap, "bed_cap_kg": g_bed_cap,
+		"stock": {"grain": g_init},
+		"caps": {"grain": bin_cap},
+		"cargo_node": g_cargo, "bed": g_bed, "overflow_kg": 0.0,
+	}
+
+
+func store_stock_kg(store_id: String) -> float:
+	if not stores.has(store_id):
+		return 0.0
+	var st: Dictionary = (stores[store_id] as Dictionary)["stock"]
+	var total := 0.0
+	for k: String in st:
+		total += float(st[k])
+	return total
+
+
+func store_cap_kg(store_id: String) -> float:
+	if not stores.has(store_id):
+		return 0.0
+	return float((stores[store_id] as Dictionary)["cap_kg"])
+
+
+func store_overflow_kg(store_id: String) -> float:
+	if not stores.has(store_id):
+		return 0.0
+	var s: Dictionary = stores[store_id]
+	var cn: Node = s.get("cargo_node") as Node
+	var node_ov: float = float(cn.get_meta("cargo_overflow_kg", 0.0)) if cn != null else 0.0
+	return maxf(float(s.get("overflow_kg", 0.0)), node_ov)
+
+
+func set_store_stock(store_id: String, grain_kg: float, meat_kg: float = 0.0) -> void:
+	if not stores.has(store_id):
+		return
+	var s: Dictionary = stores[store_id]
+	var caps: Dictionary = s["caps"]
+	var st: Dictionary = s["stock"]
+	st["grain"] = clampf(grain_kg, 0.0, float(caps.get("grain", 0.0)))
+	if caps.has("meat"):
+		st["meat"] = clampf(meat_kg, 0.0, float(caps["meat"]))
+	_sync_store_cargo(store_id)
+
+
+func take_food(store_id: String, kg: float) -> float:
+	if not stores.has(store_id) or kg <= 0.0:
+		return 0.0
+	var st: Dictionary = (stores[store_id] as Dictionary)["stock"]
+	var rem := kg
+	var taken := 0.0
+	for g_key: String in ["grain", "meat"]:
+		if rem <= 1e-6 or not st.has(g_key):
+			continue
+		var avail: float = float(st[g_key])
+		var cut: float = minf(avail, rem)
+		if cut > 0.0:
+			st[g_key] = avail - cut
+			taken += cut
+			rem -= cut
+	if taken > 0.0:
+		food_consumed_kg += taken
+		_sync_store_cargo(store_id)
+	return taken
+
+
+func add_food(store_id: String, good: String, kg: float) -> float:
+	if not stores.has(store_id) or kg <= 0.0:
+		return 0.0
+	var s: Dictionary = stores[store_id]
+	var caps: Dictionary = s["caps"]
+	var st: Dictionary = s["stock"]
+	if not caps.has(good):
+		return 0.0
+	var cur: float = float(st.get(good, 0.0))
+	var cap: float = float(caps[good])
+	var put: float = minf(kg, maxf(0.0, cap - cur))
+	if put > 0.0:
+		st[good] = cur + put
+		_sync_store_cargo(store_id)
+	return put
+
+
+func _sync_store_cargo(store_id: String) -> void:
+	if not stores.has(store_id):
+		return
+	var s: Dictionary = stores[store_id]
+	var cn: Node3D = s.get("cargo_node") as Node3D
+	if cn == null:
+		return
+	var shown_kg: float = minf(store_stock_kg(store_id), float(s["bed_cap_kg"]))
+	KratorItemCatalog.shared().sync_cargo(cn, shown_kg)
+	cn.visible = shown_kg > 0.01
+
+
+func _meal_store_for(p: Dictionary) -> String:
+	return "granary" if bool(p["farm"]) else "hearth"
+
+
+func _meal_prop(p: Dictionary, clip: String) -> Dictionary:
+	if store_stock_kg(_meal_store_for(p)) < MEAL_KG - 1e-4:
+		return {}
+	if clip == "sit_floor_drink":
+		return {"R": "scyvoi_kumis_horn_flask", "L": "bread"}
+	return {"R": "bowl", "L": "bread"}
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -473,6 +670,7 @@ func _make_people() -> void:
 		if not bool(p["farm"]):
 			var at_meal := _spread(int(p["seat_k"]), _diners)
 			p["moment"] = {"eat": at_meal, "company": at_meal if bool(p["child"]) else _spread(int(p["chat_k"]), _grown)}
+	_assign_lunch_seats()
 	for p: Dictionary in people:
 		p["slots"] = _schedule(p)
 
@@ -557,13 +755,15 @@ func _work_spots() -> Dictionary:
 		var at2 := c - to_trunk * 3.0 - to_trunk.cross(Vector3.UP) * 3.0
 		ws.append({"node": _plat_nodes[pi], "at": at2, "face": atan2(-to_trunk.x, -to_trunk.z)})
 	out["platforms"] = ws
-	# children play on the first deck, elders sit in council on the third
+	# children play on the first deck in three facing pairs (clear of ramp struts), elders sit in council on the third
 	var cs: Array = []
-	for k in 6:
-		var a := TAU * float(k) / 6.0
-		var d: Dictionary = decks[0]
-		var at := Vector3(base.x + cos(a) * (float(d["r_out"]) - 2.5), float(d["y"]), base.z + sin(a) * (float(d["r_out"]) - 2.5))
-		cs.append({"node": _nearest(at, _deck_rings[0]), "at": at, "face": a})
+	var d0: Dictionary = decks[0]
+	var mid0 := (float(d0["r_in"]) + float(d0["r_out"])) * 0.5 + 0.5
+	for pair_i in 3:
+		var a0 := 0.55 + TAU * float(pair_i) / 3.0
+		var two_c := _deck_seats([[a0 + 0.78 / mid0, mid0], [a0 - 0.78 / mid0, mid0]], float(d0["y"]))
+		for side_i in 2:
+			cs.append({"node": _nearest(two_c[side_i], _deck_rings[0]), "at": two_c[side_i], "face": _yaw_to(two_c[side_i], two_c[1 - side_i])})
 	out["play"] = cs
 	var es: Array = []
 	# (the four of them in one ring, each looking at the one across; between the ramp's arrival and the lift, near their ways)
@@ -595,11 +795,14 @@ func _day(p: Dictionary) -> Array:
 	var lunch := meal
 	# the midday meal where the morning ended when the walk to the meal's seat is long at this clock (a packed meal: far
 	# workers do not walk back at noon; sim-integration section 3): the farmers in the field, the roost keepers at the
-	# perches
+	# perches. Those who DO come to the hearth at noon sit in compact face-to-face pairs/trio (_lunch_seat) so nobody eats
+	# across from an empty place.
 	var wb: Dictionary = w[1]
-	var wb_place := {"at": wb["at"], "node": wb["node"]}
-	if bool(p["farm"]) or _leg_h(p, wb_place, meal) > LUNCH_WALK_H:
-		lunch = {"at": wb["at"], "node": wb["node"], "face": wb["face"], "clip": PACKED_SITS[int(p["i"]) % PACKED_SITS.size()]}
+	if bool(p["farm"]) or int(p.get("lunch_k", -1)) < 0:
+		var pclip: String = str(PACKED_SITS[int(p["i"]) % PACKED_SITS.size()])
+		lunch = {"at": wb["at"], "node": wb["node"], "face": wb["face"], "clip": pclip, "prop": _meal_prop(p, pclip)}
+	else:
+		lunch = _lunch_seat(p)
 	var day: Array = [
 		_slot("eat", wake, m0, meal, true),
 		_slot("work", m0, s1, _work_place(p, 0), false),
@@ -635,15 +838,64 @@ static func _yaw_to(at: Vector3, to: Vector3) -> float:
 func _meal_seat(p: Dictionary) -> Dictionary:
 	if bool(p["farm"]):
 		var fs: Dictionary = p["floor_seat"]
-		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": MEAL_SITS[int(p["i"]) % MEAL_SITS.size()]}
+		var fclip: String = str(MEAL_SITS[int(p["i"]) % MEAL_SITS.size()])
+		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": fclip, "prop": _meal_prop(p, fclip)}
 	var k: int = p["seat_k"]
 	var base0: Vector3 = tree.get("base")
 	var d1: Dictionary = (tree.get("decks") as Array)[1]
 	var mid1 := (float(d1["r_in"]) + float(d1["r_out"])) * 0.5 + 0.6
 	var ha := atan2(hearth.z - base0.z, hearth.x - base0.x)
-	var a := ha + 0.45 + (TAU - 0.9) * (float(k / 2) + 0.5) / float(maxi(1, (_diners + 1) / 2))
+	var a := ha + 0.34 + (TAU - 0.68) * (float(k / 2) + 0.5) / float(maxi(1, (_diners + 1) / 2))
 	var two := _deck_seats([[a, mid1 + 1.1], [a, mid1 - 1.1]], hearth.y)
-	return {"at": two[k % 2], "node": _nearest(two[k % 2], _deck_rings[1]), "face": _yaw_to(two[k % 2], two[1 - k % 2]), "clip": MEAL_SITS[k % MEAL_SITS.size()]}
+	var mclip: String = str(MEAL_SITS[k % MEAL_SITS.size()])
+	return {"at": two[k % 2], "node": _nearest(two[k % 2], _deck_rings[1]), "face": _yaw_to(two[k % 2], two[1 - k % 2]), "clip": mclip, "prop": _meal_prop(p, mclip)}
+
+
+## Determine which tree-folk walk to the hearth at noon (within LUNCH_WALK_H) and pack them into contiguous lunch_k
+## slots so every noon diner sits face-to-face with another diner (pairs, plus a facing trio if odd).
+func _assign_lunch_seats() -> void:
+	var hearth_probe := {"at": hearth, "node": _nearest(hearth, _deck_rings[1])}
+	var goers: Array = []
+	for p: Dictionary in people:
+		p["lunch_k"] = -1
+		if bool(p["farm"]):
+			continue
+		var wb: Dictionary = (p["work"] as Array)[1]
+		var wb_place := {"at": wb["at"], "node": wb["node"]}
+		if _leg_h(p, wb_place, hearth_probe) <= LUNCH_WALK_H:
+			goers.append(p)
+	_lunch_diners = goers.size()
+	for lk in range(_lunch_diners):
+		(goers[lk] as Dictionary)["lunch_k"] = lk
+
+
+## Compact noon seating right around the hearth fire: face-to-face pairs (and a 3-way facing circle for the last 3
+## when the count is odd) so no one sits across from an empty place.
+func _lunch_seat(p: Dictionary) -> Dictionary:
+	var lk: int = int(p.get("lunch_k", 0))
+	var n: int = maxi(1, _lunch_diners)
+	var base0: Vector3 = tree.get("base")
+	var d1: Dictionary = (tree.get("decks") as Array)[1]
+	var mid1 := (float(d1["r_in"]) + float(d1["r_out"])) * 0.5 + 0.6
+	var ha := atan2(hearth.z - base0.z, hearth.x - base0.x)
+	var step_a := 1.85 / mid1
+	var lclip: String = str(MEAL_SITS[lk % MEAL_SITS.size()])
+	if n >= 3 and n % 2 == 1 and lk >= n - 3:
+		var tri_i := lk - (n - 3)
+		var pair_slots := (n - 3) / 2
+		var a_tri := ha + 0.28 + float(pair_slots) * step_a
+		var r_tri := 0.92
+		var tri_spec := []
+		for ti in 3:
+			var ang := a_tri + TAU * float(ti) / 3.0
+			tri_spec.append([a_tri + cos(ang) * r_tri / mid1, mid1 + sin(ang) * r_tri])
+		var tri := _deck_seats(tri_spec, hearth.y)
+		var ctr := (tri[0] + tri[1] + tri[2]) / 3.0
+		return {"at": tri[tri_i], "node": _nearest(tri[tri_i], _deck_rings[1]), "face": _yaw_to(tri[tri_i], ctr), "clip": lclip, "prop": _meal_prop(p, lclip)}
+	var pair_i := lk / 2
+	var a := ha + 0.28 + float(pair_i) * step_a
+	var two := _deck_seats([[a, mid1 + 1.1], [a, mid1 - 1.1]], hearth.y)
+	return {"at": two[lk % 2], "node": _nearest(two[lk % 2], _deck_rings[1]), "face": _yaw_to(two[lk % 2], two[1 - lk % 2]), "clip": lclip, "prop": _meal_prop(p, lclip)}
 
 
 ## Where in a clip the k-th of n in a ring begins, 0 to 1: no two of them at the same moment of it, and whoever sits beside or across from another
@@ -672,6 +924,7 @@ func _company_seat(p: Dictionary) -> Dictionary:
 	if bool(p["child"]):
 		var ms := _meal_seat(p)
 		ms["clip"] = "sit_floor_talk" if int(p["seat_k"]) / 2 % 2 == 0 else "ual_talk"
+		ms["prop"] = {}
 		return ms
 	var k2: int = p["chat_k"]
 	var clip := "sit_floor_talk" if k2 / 2 % 2 == 0 else "ual_talk"      # (on the boards: there are no seats up there)
@@ -733,6 +986,7 @@ func _schedule(p: Dictionary) -> Array:
 ## Re-plan everyone's day for another clock (game seconds a world second).
 func set_clock(x: float) -> void:
 	clock_x = x
+	_assign_lunch_seats()
 	for p: Dictionary in people:
 		p["slots"] = _schedule(p)
 
@@ -794,9 +1048,11 @@ func scheduled(p: Dictionary, hour: float) -> Dictionary:
 
 ## Put everyone straight where the hour says (for a scene that starts mid-day, and for shots).
 func warp(hour: float) -> void:
+	_sim_day = int(floor(hour / 24.0))
 	for p: Dictionary in people:
 		var pl := plan_for(p, hour)
 		p["pos"] = pl["at"]
+		p["nav_pos"] = pl["at"]
 		p["yaw"] = pl["face"]
 		p["face"] = pl["face"]
 		p["path"] = []
@@ -806,7 +1062,8 @@ func warp(hour: float) -> void:
 		p["goal"] = _goal_key(pl)
 		p["act"] = pl["act"]
 		p["clip"] = pl["clip"]
-		p["prop"] = pl["prop"]
+		p["prop"] = _meal_prop(p, String(pl["clip"])) if String(pl["act"]) == "eat" else pl["prop"]
+		p["served_goal"] = p["goal"] if String(pl["act"]) == "eat" else ""
 		p["moving"] = false
 		p["node_at"] = pl["node"]
 		p["seg_ground"] = node_kind[int(pl["node"])] == "ground"
@@ -820,6 +1077,15 @@ static func _goal_key(pl: Dictionary) -> String:
 func step(dt: float, hour: float, cam_pos: Vector3) -> void:
 	if _last_hour < 0.0:
 		warp(hour)
+	var day_n := int(floor(hour / 24.0))
+	if day_n != _sim_day:
+		_sim_day = day_n
+		# Daily harvest from the 10 farmers replenishes granary & hearth stores within container capacity
+		if day_n > _last_harvest_day:
+			_last_harvest_day = day_n
+			add_food("granary", "grain", 20.0)
+			add_food("hearth", "grain", 36.0)
+			add_food("hearth", "meat", 12.0)
 	for p: Dictionary in people:
 		var pl := plan_for(p, hour)
 		var key := _goal_key(pl)
@@ -827,26 +1093,73 @@ func step(dt: float, hour: float, cam_pos: Vector3) -> void:
 			p["goal"] = key
 			p["act"] = pl["act"]
 			p["clip"] = pl["clip"]
-			p["prop"] = pl["prop"]
+			p["prop"] = {} if String(pl["act"]) == "eat" else pl["prop"]
+			p["served_goal"] = ""
 			p["face"] = pl["face"]
 			_route(p, pl)
 		_move(p, dt)
+		if String(p["act"]) == "eat" and not bool(p["moving"]) and String(p.get("served_goal", "")) != "%d|%s" % [_sim_day, key]:
+			p["served_goal"] = "%d|%s" % [_sim_day, key]
+			var store_id := _meal_store_for(p)
+			if take_food(store_id, MEAL_KG) >= MEAL_KG - 1e-4:
+				meals_served += 1
+				var clip_s := String(p["clip"])
+				p["prop"] = {"R": "scyvoi_kumis_horn_flask", "L": "bread"} if clip_s == "sit_floor_drink" else {"R": "bowl", "L": "bread"}
+			else:
+				p["prop"] = {}
+	_separate_walkers(dt)
 	_last_hour = hour
 	_sync_crowd(dt, cam_pos)
 
 
 ## A new walk starts from the last node the person passed (node_at), never from where they were going: a change of
 ## plan on the way turns them back along the edge they are on, not straight across the valley to a place they never
-## reached.
+## reached. Each walker gets a deterministic lateral lane offset along non-lift waypoints so people do not walk
+## through the exact same centerline.
 func _route(p: Dictionary, pl: Dictionary) -> void:
 	var ids := astar.get_id_path(int(p["node_at"]), int(pl["node"]))
+	var lanes: Array[float] = [-0.55, -0.18, 0.18, 0.55]
+	var lane: float = lanes[int(p["i"]) % 4]
+	var base0: Vector3 = tree.get("base")
+	var decks: Array = tree.get("decks")
 	var path: Array = []
 	var pids: Array = []
 	var kinds: Array = []
-	for id in ids:
-		path.append(node_pos[id])
-		pids.append(int(id))
-		kinds.append(node_kind[id])
+	for k in ids.size():
+		var id: int = int(ids[k])
+		var pt: Vector3 = node_pos[id]
+		var kd: String = node_kind[id]
+		# Apply lateral lane offset to intermediate deck/ground walking nodes (never lifts, bridges or endpoints)
+		if (kd == "ground" or kd == "deck") and k > 0 and k < ids.size() - 1:
+			var prev_p: Vector3 = node_pos[int(ids[k - 1])]
+			var next_p: Vector3 = node_pos[int(ids[k + 1])]
+			var prev_kd: String = node_kind[int(ids[k - 1])]
+			var next_kd: String = node_kind[int(ids[k + 1])]
+			if prev_kd != "lift" and next_kd != "lift":
+				var seg := Vector3(next_p.x - prev_p.x, 0.0, next_p.z - prev_p.z)
+				if seg.length_squared() > 0.04:
+					var perp := Vector3(-seg.z, 0.0, seg.x).normalized()
+					var scale_l := 0.85 if kd == "ground" else 0.65
+					var cand := pt + perp * (lane * scale_l)
+					if kd == "ground":
+						cand.y = float(ground.call("height_at", cand.x, cand.z))
+					else:
+						# Keep deck walkers safely inside deck planking bounds
+						for d: Dictionary in decks:
+							if absf(pt.y - float(d["y"])) < 0.35:
+								var rv := Vector2(cand.x - base0.x, cand.z - base0.z)
+								var rlen := rv.length()
+								var r_lo := float(d["r_in"]) + 0.65
+								var r_hi := float(d["r_out"]) - 0.65
+								if rlen > 0.1 and (rlen < r_lo or rlen > r_hi):
+									var r2 := clampf(rlen, r_lo, r_hi)
+									cand.x = base0.x + rv.x / rlen * r2
+									cand.z = base0.z + rv.y / rlen * r2
+								break
+					pt = cand
+		path.append(pt)
+		pids.append(id)
+		kinds.append(kd)
 	path.append(pl["at"])
 	pids.append(-1)
 	kinds.append(node_kind[int(pl["node"])])
@@ -854,6 +1167,70 @@ func _route(p: Dictionary, pl: Dictionary) -> void:
 	p["path_ids"] = pids
 	p["path_kinds"] = kinds
 	p["path_i"] = 0
+
+
+## Keep moving walkers clear of one another on the same level without perturbing their nav_pos progress
+## (so lifts, arrivals and walk durations stay exact while drawn positions never overlap).
+func _separate_walkers(_dt: float) -> void:
+	var n := people.size()
+	var base0: Vector3 = tree.get("base")
+	var decks: Array = tree.get("decks")
+	for _pass in 8:
+		var any_hit := false
+		for i in range(n):
+			var p: Dictionary = people[i]
+			if not bool(p["moving"]):
+				continue
+			var pp: Vector3 = p["pos"]
+			for j in range(i + 1, n):
+				var q: Dictionary = people[j]
+				if not bool(q["moving"]):
+					continue
+				var qp: Vector3 = q["pos"]
+				if absf(pp.y - qp.y) > 1.25:
+					continue
+				var d2 := Vector2(qp.x - pp.x, qp.z - pp.z)
+				var dist := d2.length()
+				if dist >= WALK_SEP_M:
+					continue
+				any_hit = true
+				var push_dir: Vector2
+				if dist > 0.02:
+					push_dir = d2 / dist
+				else:
+					# Coincident walkers: push tangentially around the trunk on decks (never radially into the rail)
+					var rv0 := Vector2(pp.x - base0.x, pp.z - base0.z)
+					if not bool(p.get("seg_ground", false)) and rv0.length() > 1.0:
+						push_dir = Vector2(-rv0.y, rv0.x).normalized() * (1.0 if (i + j) % 2 == 0 else -1.0)
+					else:
+						var h := float(p.get("yaw", 0.0)) + PI * 0.5 + float((i * 7 + j * 13) % 5 - 2) * 0.15
+						push_dir = Vector2(cos(h), sin(h)) * (1.0 if (i + j) % 2 == 0 else -1.0)
+				var step_n := (WALK_SEP_M - dist) * 0.55 + 0.01
+				pp.x -= push_dir.x * step_n
+				pp.z -= push_dir.y * step_n
+				qp.x += push_dir.x * step_n
+				qp.z += push_dir.y * step_n
+				for w_idx in 2:
+					var w: Dictionary = p if w_idx == 0 else q
+					var wp: Vector3 = pp if w_idx == 0 else qp
+					if bool(w.get("seg_ground", false)):
+						wp.y = float(ground.call("height_at", wp.x, wp.z))
+					else:
+						for d: Dictionary in decks:
+							if absf(wp.y - float(d["y"])) < 0.35:
+								var rv := Vector2(wp.x - base0.x, wp.z - base0.z)
+								var rlen := rv.length()
+								var r_lo := float(d["r_in"]) + 0.55
+								var r_hi := float(d["r_out"]) - 0.55
+								if rlen >= float(d["r_in"]) - 1.5 and rlen <= float(d["r_out"]) + 1.5 and (rlen < r_lo or rlen > r_hi):
+									var r2 := clampf(rlen, r_lo, r_hi)
+									wp.x = base0.x + rv.x / rlen * r2
+									wp.z = base0.z + rv.y / rlen * r2
+								break
+					w["pos"] = wp
+				pp = p["pos"]
+		if not any_hit:
+			break
 
 
 ## Reaching path point i: it becomes the node the person is at, and the next edge follows the drawn ground if both its
@@ -878,9 +1255,10 @@ func _move(p: Dictionary, dt: float) -> void:
 	var i: int = p["path_i"]
 	if i >= path.size():
 		p["moving"] = false
+		p["pos"] = p.get("nav_pos", p["pos"])
 		p["yaw"] = lerp_angle(float(p["yaw"]), float(p.get("face", p["yaw"])), clampf(dt * 4.0, 0.0, 1.0))
 		return
-	var pos: Vector3 = p["pos"]
+	var pos: Vector3 = p.get("nav_pos", p["pos"])
 	var spd := _spd(p)
 	var t_left := dt
 	var walking := true
@@ -906,6 +1284,7 @@ func _move(p: Dictionary, dt: float) -> void:
 	# on the way along a ground edge: on the drawn ground; arrived: exactly at the place (a bund's top, a deck)
 	if bool(p["seg_ground"]) and i < path.size():
 		pos.y = ground.call("height_at", pos.x, pos.z)
+	p["nav_pos"] = pos
 	p["pos"] = pos
 	p["moving"] = walking and i < path.size()
 
@@ -991,13 +1370,13 @@ func _sync_crowd(dt: float, cam_pos: Vector3) -> void:
 		_bound[i] = true
 		var prop: Dictionary = p.get("prop", {})
 		if (p["pos"] as Vector3).distance_to(cam_pos) < 30.0 and not bool(p["moving"]):
-			_sync_prop(e, prop)
+			_sync_prop(e, prop, String(p["clip"]))
 		else:
-			_sync_prop(e, {})
+			_sync_prop(e, {}, String(p["clip"]))
 	crowd.call("step_external_pool", dt, cam_pos, _bound)
 
 
-static func _sync_prop(e: Dictionary, spec: Dictionary) -> void:
+static func _sync_prop(e: Dictionary, spec: Dictionary, clip: String = "") -> void:
 	var fig: Variant = e.get("fig")
 	if fig == null:
 		return
@@ -1006,7 +1385,12 @@ static func _sync_prop(e: Dictionary, spec: Dictionary) -> void:
 			e["last_hold_sig"] = ""
 			fig.call("hold", {})
 		return
-	KratorSimCrowd._equip_valid_hold(fig, spec, e)
+	var use_spec: Dictionary = spec
+	if clip != "" and fig.has_method("hold_for"):
+		var lifted: Dictionary = fig.call("hold_for", clip, spec)
+		if not lifted.is_empty():
+			use_spec = lifted
+	KratorSimCrowd._equip_valid_hold(fig, use_spec, e)
 
 
 ## People asleep and not on their bed (more than 0.45 m off it): must be 0.

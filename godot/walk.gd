@@ -1095,7 +1095,7 @@ func _refresh_longsong_lights(force: bool, dt := 0.0) -> void:
 		if mn != null and mn.has_meta("interiors_meta") and mn.has_meta("monastery"):
 			mon = mn
 			break
-	var sun_up := clampf((-sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0) if sun != null else 1.0
+	var sun_up := KInteriorsLight.sun_up(sun)
 	var night_k := 1.0 - sun_up
 	var cr := W.cam_region()
 	var is_compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
@@ -1809,7 +1809,7 @@ func _process(dt: float) -> void:
 		var cr_uw := W.cam_region()
 		var wy_reg := NAN if _in_vault else W.stream.water_height_at(cr_uw.x, cr_uw.z, cr_uw.y)
 		var wy_loc := W.stream.local(cr_uw.x, wy_reg, cr_uw.z).y if is_finite(wy_reg) else NAN
-		var sday := clampf((-sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0) if sun != null else 1.0
+		var sday := KInteriorsLight.sun_up(sun)
 		var org_arr: Array = W.stream.origin
 		_underwater_fx.update_state(W.cam.global_position.y, wy_loc, _uw_time, sday, Vector2(fposmod(float(org_arr[0]), 512.0), fposmod(float(org_arr[2]), 512.0)))
 
@@ -1889,7 +1889,7 @@ func _process(dt: float) -> void:
 				var cr_b := W.cam_region()
 				var wy_b := NAN if _in_vault else W.stream.water_height_at(cr_b.x, cr_b.z, cr_b.y)
 				var wy_lb := W.stream.local(cr_b.x, wy_b, cr_b.z).y if is_finite(wy_b) else NAN
-				var sday_b := clampf((-sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0) if sun != null else 1.0
+				var sday_b := KInteriorsLight.sun_up(sun)
 				var oa_b: Array = W.stream.origin
 				_underwater_fx.update_state(W.cam.global_position.y, wy_lb, _uw_time, sday_b, Vector2(fposmod(float(oa_b[0]), 512.0), fposmod(float(oa_b[2]), 512.0)))
 		_shot_frames += 1

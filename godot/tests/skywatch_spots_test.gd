@@ -4,11 +4,7 @@ extends "res://tests/skywatch_stairs_test.gd"
 ## Nobody is to stand in a table, a bench, a wall or a basin's edge. Those of OPEN still do (read 29 December 2026): the list may only get shorter.
 ## A place that is mended is taken off it, and the test says so when one is on it for nothing. Each fault is printed with what it lies in.
 ## The stand-in stalls (sw_stall_*) are left out: they are drawn only where a building pack is missing.
-const OPEN := {
-	"sw_summit_observatory": [0, 1, 2], "sw_ceremonial_sanctuary": [3], "sw_chief_astronomer_office": [1, 2],
-	"sw_hillside_porter_lodge": [0, 1], "sw_hillside_artisan_ateliers": [1], "sw_east_scribe_terrace": [0, 1],
-	"sw_historian_telegraph_atelier": [0, 1], "sw_mesa_provisions_cellar": [0, 1], "sw_stepwell_kund": [0, 1], "sw_optics_smithy": [1],
-}
+const OPEN := {}
 const TABLE := Vector3(-6.2, 77.16, 1.6)     # the middle of a table in the observatory, on its floor: for the negative
 var body := PhysicsShapeQueryParameters3D.new()
 

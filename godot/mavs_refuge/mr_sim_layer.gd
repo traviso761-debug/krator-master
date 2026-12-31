@@ -2357,17 +2357,23 @@ func _step_porters_sim(dt_m: float) -> void:
 		var leg: Dictionary = pt.get("leg", {})
 		if not leg.is_empty():
 			pt["carry_kg"] = carry_kg
-			# the walk on from the path's end across the Crown to the stall the load is for (beside it, not into it), and back
+			# the walk on from the path's end across the Crown to the stall the load is for (beside it, not into it), and back,
+			# routed along the town's walk graph (_route_step) so porters never fly straight through the air
 			var to_p: Vector3 = _beside(leg["to"], int(pt["idx"])) if str(leg["phase"]) in ["out", "eat", "fetch"] else leg["to"]
 			var spd_l: float = (PORTER_M_SIM_MIN if carry_kg > 0.1 else WALK_M_SIM_MIN) * dt_m
-			var at_p: Vector3 = pt["pos"]
-			var d_l: float = at_p.distance_to(to_p)
-			if d_l > spd_l:
-				var dv: Vector3 = (to_p - at_p) / d_l
-				pt["pos"] = at_p + dv * spd_l
-				pt["yaw"] = atan2(dv.x, dv.z)
-				continue
+			if walk != null:
+				if not _route_step(pt, to_p, spd_l):
+					continue
+			else:
+				var at_p: Vector3 = pt["pos"]
+				var d_l: float = at_p.distance_to(to_p)
+				if d_l > spd_l:
+					var dv: Vector3 = (to_p - at_p) / d_l
+					pt["pos"] = at_p + dv * spd_l
+					pt["yaw"] = atan2(dv.x, dv.z)
+					continue
 			pt["pos"] = to_p
+			_route_drop(pt)
 			if str(leg["phase"]) == "out":
 				_porter_land(pt)
 				pt["leg"] = {"to": leg["back"], "back": leg["back"], "phase": "back"}
@@ -2418,6 +2424,7 @@ func _step_porters_sim(dt_m: float) -> void:
 					# the stall stands off the path's end: walked to with the load
 					pt["s"] = s
 					pt["pos"] = end_p
+					_route_drop(pt)
 					pt["leg"] = {"to": ms["pos"] as Vector3, "back": end_p, "phase": "out"}
 					continue
 				_porter_land(pt)
@@ -2457,6 +2464,7 @@ func _step_porters_sim(dt_m: float) -> void:
 							# the hold stands away from the lift top: walked to, the want held for this porter on the way
 							w2["by"] = str(pt["id"])
 							pt["s"] = s
+							_route_drop(pt)
 							pt["leg"] = {"to": hd_p["pos"] as Vector3, "back": at_lt, "phase": "fetch", "hold": hid, "q": q, "want": w2}
 							continue
 						_porter_take_up(pt, w2, hd_p, q)
@@ -2537,7 +2545,8 @@ func _deal_porter_beds() -> void:
 		var best: int = -1
 		var bd: float = INF
 		for k: int in range(free_i.size()):
-			var d: float = (_bed_list[free_i[k]]["pos"] as Vector3).distance_squared_to(top)
+			var bpos: Vector3 = _bed_list[free_i[k]]["pos"] as Vector3
+			var d: float = route_m(top, bpos) if walk != null else bpos.distance_to(top)
 			if d < bd:
 				bd = d
 				best = k
@@ -2568,6 +2577,7 @@ func _porter_go_sleep(pt: Dictionary, s: float) -> bool:
 	var top: Vector3 = (pt["path"] as PackedVector3Array)[0]
 	pt["s"] = s
 	pt["pos"] = top
+	_route_drop(pt)
 	pt["leg"] = {"to": pt["bed_pos"] as Vector3, "back": top, "phase": "sleep"}
 	pt["wait"] = 0.0
 	return true
@@ -2582,6 +2592,7 @@ func _porter_go_eat(pt: Dictionary, s: float) -> bool:
 		pt["meal_try"] = clock_min
 		return false
 	pt["s"] = s
+	_route_drop(pt)
 	pt["leg"] = {"to": (holds[hid_e] as Dictionary)["pos"] as Vector3, "back": pt["pos"], "phase": "eat", "hold": hid_e}
 	pt["wait"] = 0.0
 	return true
@@ -2597,10 +2608,10 @@ func _porter_meal_due(pt: Dictionary) -> bool:
 	return false
 
 
-## the hold within PORTER_FETCH_M of `at` nearest it with a portion of food to spare (leaving 4 kg of each), or ""
+## the hold within PORTER_FETCH_M of `at` nearest it (by walk route when routed) with a portion of food to spare (leaving 4 kg of each), or ""
 func _porter_food_hold(at: Vector3) -> String:
 	var best := ""
-	var bd: float = PORTER_FETCH_M * PORTER_FETCH_M
+	var bd: float = PORTER_FETCH_M
 	var portion: float = HUMAN_DAILY_FOOD_KG / 3.0
 	for hid_k: Variant in holds.keys():
 		var hd: Dictionary = holds[hid_k]
@@ -2609,7 +2620,11 @@ func _porter_food_hold(at: Vector3) -> String:
 			spare += maxf(0.0, float((hd["stocks"] as Dictionary).get(fg, 0.0)) - 4.0)
 		if spare < portion:
 			continue
-		var d: float = (hd["pos"] as Vector3).distance_squared_to(at)
+		var hpos: Vector3 = hd["pos"] as Vector3
+		var d_euclid: float = hpos.distance_to(at)
+		if d_euclid >= bd:
+			continue
+		var d: float = route_m(at, hpos) if walk != null else d_euclid
 		if d < bd:
 			bd = d
 			best = str(hid_k)
@@ -2644,15 +2659,19 @@ func _porter_eat(pt: Dictionary, hd: Dictionary) -> void:
 	pt["wait"] = float(KGamePace.ACT_MIN.get("EAT", 20.0))
 
 
-## the id of the hold within PORTER_FETCH_M of `at` nearest it that has a porter's order of a good (leaving 2 kg), or ""
+## the id of the hold within PORTER_FETCH_M of `at` nearest it (by walk route when routed) that has a porter's order of a good (leaving 2 kg), or ""
 func _nearest_hold_with(good: String, at: Vector3) -> String:
 	var best := ""
-	var bd: float = PORTER_FETCH_M * PORTER_FETCH_M
+	var bd: float = PORTER_FETCH_M
 	for hid_k: Variant in holds.keys():
 		var hd: Dictionary = holds[hid_k]
 		if float((hd["stocks"] as Dictionary).get(good, 0.0)) < 2.0 + KTownCarry.MIN_ORDER:
 			continue
-		var d: float = (hd["pos"] as Vector3).distance_squared_to(at)
+		var hpos: Vector3 = hd["pos"] as Vector3
+		var d_euclid: float = hpos.distance_to(at)
+		if d_euclid >= bd:
+			continue
+		var d: float = route_m(at, hpos) if walk != null else d_euclid
 		if d < bd:
 			bd = d
 			best = str(hid_k)
@@ -3003,6 +3022,9 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			nd["yaw"] = float(nd["duty_yaw"])
 			nd["outdoor"] = true
 
+	if dt_m <= 0.0:
+		for pt_j: Dictionary in canopy_porters:
+			_route_drop(pt_j)
 	_step_citizens(hr, dt_m)
 	_update_nomad_poses_for_hour(hr, dt_m)
 

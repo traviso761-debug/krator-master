@@ -160,8 +160,8 @@ func fine_cut() -> void:
 
 
 const FINE := {"cell": 1.25, "band": 1.5}
-const DEFAULT_TRIS := 19173  # the stone house's default cut (MAX_EDGE 1.6, cut along the cells' sides), read 2026-12-05
-const DEFAULT_CHUNKS := 73
+const DEFAULT_TRIS := 28462  # the stone house's default cut (MAX_EDGE 1.6, cut along the cells' sides), read 2026-12-30 after 5f83bca2f
+const DEFAULT_CHUNKS := 79
 
 
 ## a fine-cut stone house, a rocket at a ground-floor cell's middle: {blast, above (wall pieces over the hole), above_fell}

@@ -590,6 +590,30 @@ func _town() -> void:
 		ok(worst >= float(floors[act]), "every trade at its place for %s (worst %s %.0f%%, floor %.0f%%)" % [act, worst_r,
 				100.0 * worst, 100.0 * float(floors[act])])
 	ok(int(day["airborne"]) == 0, "nobody walks through the air over the day (%d samples)" % int(day["airborne"]))
+	ok(float(day["min_walk_sep"]) >= 0.55, "walkers do not walk inside one another over the day (min sep %.2f m, %d moving pairs checked)" % [
+		float(day["min_walk_sep"]), int(day["walk_pairs"])])
+	# negative: two walkers placed on the same spot are caught by the walker separation metric
+	ok(_min_walker_sep([{"moving": true, "pos": Vector3(1, 10, 1)}, {"moving": true, "pos": Vector3(1.1, 10, 1)}]) < 0.55,
+		"negative: two walkers 0.10 m apart are caught")
+	# food stores (CARGO.md): meals draw food out of bounded stores with zero overflow, and an empty store draws no food
+	ok(tw.meals_served >= 80 and tw.food_consumed_kg > 30.0,
+		"meals draw real food out of bounded stores (%d meals served, %.1f kg consumed)" % [tw.meals_served, tw.food_consumed_kg])
+	ok(tw.store_overflow_kg("hearth") <= 0.001 and tw.store_overflow_kg("granary") <= 0.001
+		and tw.store_stock_kg("hearth") <= tw.store_cap_kg("hearth") + 0.01
+		and tw.store_stock_kg("granary") <= tw.store_cap_kg("granary") + 0.01,
+		"food stores respect container capacities with zero overflow (hearth %.1f/%.1f kg, granary %.1f/%.1f kg)" % [
+			tw.store_stock_kg("hearth"), tw.store_cap_kg("hearth"), tw.store_stock_kg("granary"), tw.store_cap_kg("granary")])
+	tw.warp(18.5)
+	var fed_props := tw.people.filter(func(p: Dictionary) -> bool: return String(p["act"]) == "eat" and not (p.get("prop", {}) as Dictionary).is_empty()).size()
+	ok(fed_props == 40, "all 40 diners have drawn food props when stores have food (%d/40)" % fed_props)
+	var saved_hg := float((tw.stores["hearth"]["stock"] as Dictionary)["grain"])
+	var saved_hm := float((tw.stores["hearth"]["stock"] as Dictionary)["meat"])
+	tw.set_store_stock("hearth", 0.0, 0.0)
+	tw.warp(18.5)
+	var empty_tree_props := tw.people.filter(func(p: Dictionary) -> bool: return not bool(p["farm"]) and String(p["act"]) == "eat" and not (p.get("prop", {}) as Dictionary).is_empty()).size()
+	ok(empty_tree_props == 0 and not (tw.stores["hearth"]["cargo_node"] as Node3D).visible,
+		"negative: emptying the hearth larder leaves zero tree diners with drawn food (%d) and hides larder cargo" % empty_tree_props)
+	tw.set_store_stock("hearth", saved_hg, saved_hm)
 	# the evening's company as that day walked to it: the farmers and the children are there by seven, the tree's grown-ups
 	# climb to the council deck for most of an hour, and the children are in bed by then
 	var twos: Dictionary = day["twos"]
@@ -748,10 +772,18 @@ func _sitting(tw: SkTown) -> void:
 ## back. The farmers look over their threshing floor. (Yaw 0 looks along +Z: turned as the ring's angle, half of them looked
 ## at the trunk or over the rail.)
 func _facing(tw: SkTown) -> void:
-	for at: Array in [[6.6, "eat"], [18.5, "eat"], [19.2, "company"], [10.0, "council"]]:
+	for at: Array in [[6.6, "eat"], [12.3, "eat"], [18.5, "eat"], [19.2, "company"], [10.0, "council"], [10.0, "play"]]:
 		tw.warp(at[0])
 		var here: Array = tw.people.filter(func(p: Dictionary) -> bool:
-			return not bool(p["farm"]) and (String(p["role"]) == "elder" if at[1] == "council" else String(p["act"]) == at[1]))
+			if bool(p["farm"]):
+				return false
+			if at[1] == "council":
+				return String(p["role"]) == "elder"
+			if at[1] == "play":
+				return String(p["role"]) == "child"
+			if at[1] == "eat" and absf(float(at[0]) - 12.3) < 0.2:
+				return String(p["act"]) == "eat" and int(p.get("lunch_k", -1)) >= 0
+			return String(p["act"]) == at[1])
 		var alone := 0
 		var off := 0.0
 		for p: Dictionary in here:
@@ -765,6 +797,21 @@ func _facing(tw: SkTown) -> void:
 				off = maxf(off, best)
 		ok(here.size() >= 4 and alone == 0, "at %.1f h each of the %d at %s looks at one who looks back (%d do not; at most %.0f degrees off)" % [at[0],
 				here.size(), at[1], alone, off])
+	# negative: a child turned away at play is caught
+	tw.warp(10.0)
+	var kids: Array = tw.people.filter(func(p: Dictionary) -> bool: return String(p["role"]) == "child")
+	var saved_yaw := float(kids[0]["yaw"])
+	kids[0]["yaw"] = saved_yaw + PI
+	var kid_alone := 0
+	for p: Dictionary in kids:
+		var best_k := INF
+		for q: Dictionary in kids:
+			if q != p and (p["pos"] as Vector3).distance_to(q["pos"]) < 2.6 and _off_of(q, p["pos"]) < 50.0:
+				best_k = minf(best_k, _off_of(p, q["pos"]))
+		if best_k > 35.0:
+			kid_alone += 1
+	kids[0]["yaw"] = saved_yaw
+	ok(kid_alone >= 2, "negative: a child turned away at play leaves a pair without facing partners (%d)" % kid_alone)
 	tw.warp(18.5)
 	var floor_at := Vector3.ZERO
 	var farmers: Array = tw.people.filter(func(p: Dictionary) -> bool: return bool(p["farm"]))
@@ -801,10 +848,16 @@ func _day_shares(tw: SkTown, from_h: float, to_h: float) -> Dictionary:
 	var way := {}
 	var airborne := 0
 	var twos := {}
+	var min_walk_sep := INF
+	var walk_pairs := 0
 	while hr < to_h:
 		hr += tw.clock_x * dt / 3600.0
 		tw.step(dt, hr, Vector3(0, 9999, 0))
 		airborne += tw.airborne_walkers()
+		var ws := _min_walker_sep(tw.people)
+		if is_finite(ws):
+			min_walk_sep = minf(min_walk_sep, ws)
+			walk_pairs += 1
 		for h: float in [19.0, 20.0]:
 			if hr >= h and not twos.has(h):
 				twos[h] = _in_twos(tw)
@@ -833,7 +886,25 @@ func _day_shares(tw: SkTown, from_h: float, to_h: float) -> Dictionary:
 			shares[r] = {}
 		var v: Array = tally[key]
 		(shares[r] as Dictionary)[key.get_slice("|", 1)] = float(v[1]) / float(maxi(1, int(v[0])))
-	return {"shares": shares, "airborne": airborne, "way": way_share, "twos": twos}
+	return {"shares": shares, "airborne": airborne, "way": way_share, "twos": twos, "min_walk_sep": min_walk_sep, "walk_pairs": walk_pairs}
+
+
+static func _min_walker_sep(people: Array) -> float:
+	var best := INF
+	for i in range(people.size()):
+		var p: Dictionary = people[i]
+		if not bool(p.get("moving", false)):
+			continue
+		var pp: Vector3 = p["pos"]
+		for j in range(i + 1, people.size()):
+			var q: Dictionary = people[j]
+			if not bool(q.get("moving", false)):
+				continue
+			var qp: Vector3 = q["pos"]
+			if absf(pp.y - qp.y) > 1.25:
+				continue
+			best = minf(best, Vector2(pp.x - qp.x, pp.z - qp.z).length())
+	return best
 
 
 ## Those of the evening's company who have someone within 2.4 m (the children keep their places across the hearth's ring), sitting
