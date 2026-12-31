@@ -19,6 +19,7 @@ var stands := false
 var env_mine: Environment = null
 var _world_sky_env: Environment = null
 var _stood_xf := Transform3D.IDENTITY
+var _pending_gi := false
 
 
 func _ready() -> void:
@@ -56,7 +57,12 @@ func build_mounted(p_world: Node, kept := {}) -> void:
 	mats = Mats.new()
 	SbiMats.materials(mats)
 	delve.call("setup", self)
+	var want_gi := bool(_opt["gi"])
+	if want_gi and not is_inside_tree():
+		_opt["gi"] = false
+		_pending_gi = true
 	_build_zones()
+	_opt["gi"] = want_gi
 
 	flags = (kept.get("flags", {}) as Dictionary).duplicate(true)
 	if kept.has("delve") and delve != null:
@@ -64,43 +70,69 @@ func build_mounted(p_world: Node, kept := {}) -> void:
 	if has(QUEST_GIHON_MESSENGER):
 		set_gihon_messenger(true)
 
-	if world != null:
-		sky = world.get("sky")
-		cam = world.get("cam")
-		walker = world.get("walker")
-		if sky != null and sky.get("day") != null:
-			sim_day = floorf(float(sky.get("day")))
-		if sky != null and sky.get("hour") != null:
-			sim_hour = float(sky.get("hour"))
-		if sky != null and sky.get("env") is Environment:
-			_world_sky_env = sky.get("env") as Environment
-			env_mine = _world_sky_env.duplicate() as Environment
-			env_mine.fog_density = 0.00004
-			env_mine.fog_height_density = 0.0
-			env_mine.fog_sun_scatter = 0.0
-			env_mine.fog_aerial_perspective = 0.0
-			lent = Lent.new()
-			lent.set("of", _world_sky_env)
-			lent.set("mine", env_mine)
-			add_child(lent)
 	if kept.has("sim") and is_instance_valid(kept["sim"]):
 		sim = kept["sim"]
 	_build_sim()
-	if world != null:
-		hud = world.get("hud") if world.get("hud") != null else PROMPT.new()
-		if hud != null and hud.get_parent() == null:
-			add_child(hud)
-		touch = _hand if _hand != null else its_touch.new()
-		if touch != null and touch.get_parent() == null:
-			add_child(touch)
-			touch.call("setup", self)
-			picker.add("strongbow_inside", func(c: Dictionary) -> Array: return touch.call("offers", c))
 	_setup_hand_lamp()
+	if world != null:
+		_wire_world(world)
 	stands = true
 	active = ""
 	for id: String in zones:
 		(zones[id] as Node3D).visible = true
 	_stood_xf = global_transform if is_inside_tree() else Transform3D.IDENTITY
+
+
+func _wire_world(p_world: Node) -> void:
+	world = p_world
+	if world == null:
+		return
+	sky = world.get("sky")
+	cam = world.get("cam")
+	walker = world.get("walker")
+	if sky != null and sky.get("day") != null:
+		sim_day = floorf(float(sky.get("day")))
+	if sky != null and sky.get("hour") != null:
+		sim_hour = float(sky.get("hour"))
+	if lent == null and sky != null and sky.get("env") is Environment:
+		_world_sky_env = sky.get("env") as Environment
+		env_mine = _world_sky_env.duplicate() as Environment
+		env_mine.fog_density = 0.00004
+		env_mine.fog_height_density = 0.0
+		env_mine.fog_sun_scatter = 0.0
+		env_mine.fog_aerial_perspective = 0.0
+		lent = Lent.new()
+		lent.set("of", _world_sky_env)
+		lent.set("mine", env_mine)
+		add_child(lent)
+	if hud == null:
+		hud = world.get("hud") if world.get("hud") != null else PROMPT.new()
+		if hud != null and hud.get_parent() == null:
+			add_child(hud)
+	if touch == null:
+		touch = _hand if _hand != null else its_touch.new()
+		if touch != null and touch.get_parent() == null:
+			add_child(touch)
+			touch.call("setup", self)
+			picker.add("strongbow_inside", func(c: Dictionary) -> Array: return touch.call("offers", c))
+
+
+## Called on the main thread once Strongbow's mount node enters the SceneTree.
+func attach_to_world(p_world: Node) -> void:
+	if p_world != null:
+		_wire_world(p_world)
+	if is_inside_tree():
+		_stood_xf = global_transform
+
+
+func _ensure_gi_ready() -> void:
+	if not _pending_gi or not is_inside_tree() or RenderingServer.get_rendering_device() == null:
+		return
+	_pending_gi = false
+	for id: String in zones:
+		var z: Node3D = zones[id]
+		Light.choose(z)
+		Light.bake(z, bool(_opt["rebake"]))
 
 
 ## Full rigid-transform conversion between world space and Strongbow mount-local space (turned + origin-shift invariant!).
@@ -198,6 +230,8 @@ func _process(dt: float) -> void:
 	# Visibility distance gating (keep open-world perf >= 50 FPS when flying outside!)
 	var local_eye := eye_at()
 	var dist_local := local_eye.length()
+	if _pending_gi and (z_now != "" or dist_local < 420.0):
+		_ensure_gi_ready()
 	for id: String in zones:
 		var zn: Node3D = zones[id]
 		if z_now == id:

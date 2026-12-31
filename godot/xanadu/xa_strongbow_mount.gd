@@ -374,6 +374,8 @@ func mount_now() -> void:
 		_task = -1
 		if _holder != null and not is_inside_tree():
 			_holder.add_child(self)
+		if inside != null and inside.has_method("attach_to_world"):
+			inside.call("attach_to_world", _world_scene())
 		_open_hill()
 	if not built:
 		build_now()
@@ -460,6 +462,8 @@ func build_now() -> void:
 	report["metrics"] = {"items": d.get_node("Items").get_child_count(), "buckets": d.get_node("Buckets").get_child_count(), "scale": snappedf(k, 0.001)}
 	(report["metrics"] as Dictionary).merge(refit.get("metrics") as Dictionary, true)
 	if is_inside_tree():
+		if inside != null and inside.has_method("attach_to_world"):
+			inside.call("attach_to_world", _world_scene())
 		_open_hill()
 		if with_sim:
 			if people == null:
@@ -578,11 +582,16 @@ func step_caravan_trains(dt: float) -> void:
 		refit.call("step_caravan_trains", dt)
 
 
+var _world_ref: Node = null
+
+
 func _world_scene() -> Node:
 	var n: Node = get_parent()
 	while n != null and not n.has_method("jump_to"):
 		n = n.get_parent()
-	return n
+	if n != null:
+		_world_ref = n
+	return _world_ref
 
 
 func drop() -> void:
@@ -628,6 +637,8 @@ func update(cam_global: Vector3) -> void:
 		KWorkers.join(_task)
 		_task = -1
 		_holder.add_child(self)
+		if inside != null and inside.has_method("attach_to_world"):
+			inside.call("attach_to_world", _world_scene())
 		_open_hill()
 		if with_sim:
 			if people == null:
@@ -650,6 +661,7 @@ func update(cam_global: Vector3) -> void:
 	if not built and d < mount_r:
 		if not prefetch_ground(HG_BUDGET_MS):
 			return
+		_world_ref = _world_scene()
 		_holder = get_parent()
 		_holder.remove_child(self)
 		KratorWorld.hold_parts()
