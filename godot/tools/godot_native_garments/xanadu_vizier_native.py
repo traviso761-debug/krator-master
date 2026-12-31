@@ -1515,7 +1515,7 @@ def _build_vizier_back(s: str, torso_ent: Dict[str, Any]) -> Dict[str, Any]:
     # NEVER pokes through the dorsal cloak!
     # Read actual rear (`+Y`) vertex envelope of `torso_ent['glb']` (`xnv_{s}_vizier_chancery_kaftan.glb`) from shoulder
     # all the way down to `z = 0.082` so `shadow_cloak` (`layer=2`) sits `+38 mm` clear behind `court_skirt` EVERYWHERE!
-    cloak_parts = lib.dorsal_cloth_cape(gid, torso_ent, p_cloak, z_hem=0.080)
+    cloak_parts = lib.dorsal_cloth_cape(gid, torso_ent, p_cloak, z_hem=0.080, natural_drape=True)
     cp = cloak_parts[0]
     R_c, C_c = cp.P.shape[:2]
     u_lat = np.linspace(-1.0, 1.0, C_c)

@@ -1379,8 +1379,26 @@ def _tucked_trousers(gid: str, paint: Any, ease: float = 0.013, ease_end: float 
 
 
 def _robed_salvar_legs(gid: str, inner_paint: Any, skirt_paint: Any, z_bot: float, flare: float = 0.125) -> List[Part]:
-    """Zero-clipping robed legs (`slot='legs'`): slim inner şalvar + proud cloth-sim outer robe/kaftan skirt (`WAIST+0.012..z_bot`)."""
-    inner = _tucked_trousers(gid + "_inner", inner_paint, ease=0.009, ease_end=0.0065, bag=0.003)
+    """Zero-clipping robed legs (`slot='legs'`): slim lower şalvar cuffs tucked inside proud cloth-sim outer robe/kaftan skirt (`WAIST+0.012..z_bot`)."""
+    inner_raw = _tucked_trousers(gid + "_inner", inner_paint, ease=0.009, ease_end=0.0065, bag=0.003)
+    # Omit the hidden pelvis seat (`inner_raw[0]`) and upper-thigh rows covered by the closed `sk` tube: otherwise the
+    # thigh-skinned breeches poke out through the front of the hip-hung cloth skirt in idle and walk (`almua_port_factor`).
+    inner: List[Part] = []
+    for leg_pt in inner_raw[1:]:
+        if getattr(leg_pt, "P", None) is not None and leg_pt.P.ndim == 3 and leg_pt.P.shape[0] >= 4:
+            z_rows = leg_pt.P[:, :, 2].mean(axis=1)
+            below = np.where(z_rows <= float(z_bot) + 0.060)[0]
+            r0 = int(below[0]) if len(below) else (leg_pt.P.shape[0] - 3)
+            r0 = min(max(0, r0), leg_pt.P.shape[0] - 3)
+            leg_pt.P = leg_pt.P[r0:].copy()
+            if isinstance(getattr(leg_pt, "groups", None), list) and len(leg_pt.groups) > r0:
+                leg_pt.groups = leg_pt.groups[r0:]
+            # Tuck the top hidden rim 6 mm inward toward the leg axis so it stays well inside the skirt hem
+            c_top = leg_pt.P[0, :, :2].mean(axis=0)
+            d_top = leg_pt.P[0, :, :2] - c_top[None, :]
+            r_top = np.maximum(np.hypot(d_top[:, 0], d_top[:, 1]), 1e-6)
+            leg_pt.P[0, :, :2] = c_top[None, :] + d_top * (np.maximum(r_top - 0.006, r_top * 0.75) / r_top)[:, None]
+        inner.append(leg_pt)
     sk = torso_tube(gid + "_skirt", core.WAIST + 0.012, z_bot, 0.028, skirt_paint, ease_bottom=0.062, hang_from=core.WAIST, flare=flare, n=52, rows=20)
     R_sk, C_sk = sk.P.shape[:2]
     angs = np.linspace(0.0, 2.0 * math.pi, C_sk, endpoint=False)
