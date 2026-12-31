@@ -128,10 +128,15 @@ static func amble_ms(rec: Dictionary) -> float:
 	return clampf(walk_clip_ms(str(rec.get("species", "")), listed), 0.3, listed)
 
 
-## a species' body, nose to tail, metres (the rigs' own measure, KCombatBestiary.FAUNA)
+## a species' body, nose to tail, metres (the rigs' own measure, KCombatBestiary.BODY)
 static func length_of(species: String) -> float:
+	var b: Variant = Bestiary.BODY.get(species)
+	if b is Array and (b as Array).size() >= 2:
+		return float((b as Array)[0]) + float((b as Array)[1])
 	var f: Array = Bestiary.FAUNA.get(species, [])
-	return float((f[1] as Array)[2]) if f.size() > 1 else 2.4
+	if f.size() > 1 and f[1] is Array and (f[1] as Array).size() >= 3:
+		return float((f[1] as Array)[2])
+	return 2.4
 
 
 ## its lie on the ground under its four corners. `ground` anything with terrain_h(x, z)
