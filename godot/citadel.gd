@@ -443,15 +443,57 @@ func _make_zone(z: Node3D) -> void:
 ## and has the light its lamps and windows throw back, baked or out of the store (it must be in the scene for that). Its name for the log
 func _light_zone(id: String, z: Node3D) -> String:
 	var how := ""
-	if _opt["gi"]:
+	if _opt["gi"] and RenderingServer.get_rendering_device() != null:
 		z.call("choose")
-		z.call("plain", true)
-		how = Light.bake(z, _opt["rebake"])
-		z.call("plain", false)
-		z.set_meta("gis", z.find_children("*", "VoxelGI", false, false))
-		if KFxSwitch.on("cd_trim"):
-			for v: VoxelGI in z.get_meta("gis"):
-				_trim(v)
+		var gs: Array = []
+		if not (z.get("gi_spec") as Dictionary).is_empty():
+			gs.append(z.get("gi_spec"))
+		gs.append_array(z.get("gi_more") as Array)
+		if not gs.is_empty():
+			var pool := KFxSwitch.on("cd_gi_pool")
+			var all_ready := not bool(_opt["rebake"])
+			var paths: Array = []
+			for i in gs.size():
+				var p := Light.DIR + Light.key_of(z, gs[i], i) + ".res"
+				paths.append(p)
+				if not FileAccess.file_exists(p) or FileAccess.get_size(p) < 256:
+					all_ready = false
+			if pool and all_ready:
+				how = "kept"
+				for i in gs.size():
+					var g: Dictionary = gs[i]
+					var nm := "GI" if i == 0 else "GI%d" % (i + 1)
+					var v: VoxelGI = z.get_node_or_null(nm)
+					if v == null:
+						v = VoxelGI.new()
+						v.name = nm
+						v.transform = Transform3D(Basis(Vector3.UP, float(g.get("yaw", 0.0))), g["c"])
+						v.size = g["s"]
+						v.subdiv = g["sub"]
+						v.visible = false
+						z.add_child(v)
+						if i == 0:
+							z.set("gi", v)
+					v.set_meta("gi_path", paths[i])
+					v.set_meta("gi_cfg", g)
+					v.set_meta("gi_zone", z)
+				z.set_meta("gis", z.find_children("*", "VoxelGI", false, false))
+			else:
+				z.call("plain", true)
+				how = Light.bake(z, _opt["rebake"])
+				z.call("plain", false)
+				var gis := z.find_children("*", "VoxelGI", false, false)
+				z.set_meta("gis", gis)
+				for i in mini(gis.size(), gs.size()):
+					var v := gis[i] as VoxelGI
+					v.set_meta("gi_path", Light.DIR + Light.key_of(z, gs[i], i) + ".res")
+					v.set_meta("gi_cfg", gs[i])
+					v.set_meta("gi_zone", z)
+					if pool:
+						v.visible = false
+						v.data = null
+					elif KFxSwitch.on("cd_trim"):
+						_trim(v)
 	zones[id] = z
 	for p: ReflectionProbe in (z.get("probes") as Array):
 		p.visible = false
@@ -820,8 +862,58 @@ func _on_a_stair(eye: Vector3) -> Array:
 	return out
 
 
-## the engine takes eight boxes of bounced light into a picture and drops the rest as it likes: here the rooms one stands in come first, then what is nearest
+## the engine takes eight boxes of bounced light into a picture and drops the rest as it likes: here the rooms one stands in come first, then what is nearest.
+## Only GI_KEEP boxes keep their 3D voxel textures mounted on the card at once (all ~100 boxes together were 11.4 GB of VRAM and lost the device on 8 GB cards).
 const BOXES := 8
+const GI_KEEP := 10
+var _gi_live: Array = []
+var _gi_mul := 1.0
+
+
+func _mount_gi(v: VoxelGI) -> void:
+	if v == null or not is_instance_valid(v):
+		return
+	var idx := _gi_live.find(v)
+	if idx >= 0:
+		_gi_live.remove_at(idx)
+	if v.data != null:
+		_gi_live.append(v)
+		return
+	var p: String = str(v.get_meta("gi_path", ""))
+	var g: Dictionary = v.get_meta("gi_cfg", {})
+	if p == "" or g.is_empty():
+		return
+	var d: VoxelGIData = null
+	if FileAccess.file_exists(p):
+		d = ResourceLoader.load(p, "VoxelGIData", ResourceLoader.CACHE_MODE_IGNORE)
+		if d != null and d.get_octree_cells().is_empty():
+			d = null
+	if d == null:
+		var z := v.get_meta("gi_zone", null) as Node3D
+		if z != null and is_instance_valid(z):
+			z.call("plain", true)
+			Light.bake(z, false)
+			z.call("plain", false)
+			for o: VoxelGI in z.get_meta("gis", []):
+				if o != v and KFxSwitch.on("cd_gi_pool"):
+					o.visible = false
+					o.data = null
+			d = v.data
+	if d == null:
+		return
+	d.interior = bool(g.get("interior", true))
+	d.energy = float(g.get("energy", 1.0)) * _gi_mul
+	d.propagation = float(g.get("prop", 0.7))
+	d.bias = float(g.get("bias", 1.5))
+	d.normal_bias = float(g.get("nbias", 1.0))
+	d.dynamic_range = float(g.get("range", 2.0))
+	d.use_two_bounces = true
+	v.data = d
+	if KFxSwitch.on("cd_trim"):
+		_trim(v)
+	_gi_live.append(v)
+
+
 func _nearest_light(eye: Vector3) -> void:
 	var at := there(eye)
 	var l: Array = []
@@ -833,9 +925,27 @@ func _nearest_light(eye: Vector3) -> void:
 				l.append([d - (1e4 if id == active else 0.0), v])
 	if l.size() > BOXES:
 		l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var pool := KFxSwitch.on("cd_gi_pool")
 	for i in l.size():
-		if (l[i][1] as VoxelGI).visible != (i < BOXES):
-			(l[i][1] as VoxelGI).visible = i < BOXES
+		var want_on := i < BOXES
+		var v := l[i][1] as VoxelGI
+		if want_on and pool:
+			_mount_gi(v)
+		if v.visible != want_on:
+			v.visible = want_on
+	if pool and _gi_live.size() > GI_KEEP:
+		var i := 0
+		while i < _gi_live.size() and _gi_live.size() > GI_KEEP:
+			var v := _gi_live[i] as VoxelGI
+			if not is_instance_valid(v):
+				_gi_live.remove_at(i)
+			elif not v.is_visible_in_tree():
+				v.visible = false
+				v.data = null
+				v.set_meta("first", false)
+				_gi_live.remove_at(i)
+			else:
+				i += 1
 	if KFxSwitch.on("cd_first"):
 		_own_light_first()
 
@@ -1438,12 +1548,13 @@ func _on_batch_hook(j: Dictionary) -> void:
 	_enter(_fixed_zone if _fixed_zone != "" else _zone_at(eye_at()), true)
 	_tick_day(0.0, true)
 	_sim_to(sim_day, sim_hour)
+	_gi_mul = float(j.get("gi", 1.0))
 	for id: String in zones:
 		var how: Array = [(zones[id] as Node3D).get("gi_spec")] + ((zones[id] as Node3D).get("gi_more") as Array)
 		for i in how.size():
 			var v := (zones[id] as Node3D).get_node_or_null("GI" if i == 0 else "GI%d" % (i + 1)) as VoxelGI
-			if v != null and v.data != null:
-				v.data.energy = float(how[i]["energy"]) * float(j.get("gi", 1.0))
+			if v != null and v.data != null and not (how[i] as Dictionary).is_empty():
+				v.data.energy = float(how[i]["energy"]) * _gi_mul
 	if j.has("do"):
 		for d: String in (j["do"] as Array):
 			var q := d.split("=")

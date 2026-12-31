@@ -1750,7 +1750,13 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, f
 	var from := parent.get_child_count()
 	var lean := KFxSwitch.on("cd_lod")
 	var herds := _in_herds() if lean else []
+	var prev_coarse := coarse_from
+	coarse_from = FINE if lean else 0
+	var t0 := Time.get_ticks_msec()
 	var st := _build_cut(parent, mats, body, layers, folded)
+	coarse_from = prev_coarse
+	if lean:
+		spent[1] += Time.get_ticks_msec() - t0
 	mats.set("outside", false)
 	for nm: String in herds:
 		part_far.erase(nm)
@@ -1782,32 +1788,26 @@ func _in_herds() -> Array:
 
 
 static func _simpler(parent: Node3D, from: int, herds: Array) -> void:
-	var t0 := Time.get_ticks_msec()
+	# Part LODs are now generated on CPU arrays inside sn_kit.gd:_mesh() via coarse_from = FINE
+	# before any ArrayMesh is uploaded to Vulkan — avoiding synchronous ImporterMesh.from_mesh()
+	# GPU readbacks across the separate render thread (which caused VK_ERROR_DEVICE_LOST on load).
 	var own := herds.map(func(nm: String) -> String: return ("P_" + nm).validate_node_name())
+	var seen := {}
 	for i in range(from, parent.get_child_count()):
 		var c := parent.get_child(i)
 		var mm: MultiMesh = (c as MultiMeshInstance3D).multimesh if c is MultiMeshInstance3D else null
-		var m: Mesh = mm.mesh if mm != null else ((c as MeshInstance3D).mesh if c is MeshInstance3D else null)
-		if not m is ArrayMesh:
+		if mm == null or not (mm.mesh is ArrayMesh):
 			continue
-		if mm != null and own.any(func(q: String) -> bool: return str(c.name) == q or str(c.name).begins_with(q + "_h") or str(c.name).begins_with(q + "_lit") or str(c.name).begins_with(q + "_r")):
+		if own.any(func(q: String) -> bool: return str(c.name) == q or str(c.name).begins_with(q + "_h") or str(c.name).begins_with(q + "_lit") or str(c.name).begins_with(q + "_r")):
 			(c as GeometryInstance3D).visibility_range_end = 0.0      # (in groups, but seen from as far as ever)
-		var t := 0
-		for s in (m as ArrayMesh).get_surface_count():
-			t += (m as ArrayMesh).surface_get_array_index_len(s) / 3
-		if t < FINE or mm == null and m.get_aabb().size.length() > 12.0:      # (a wall as wide as its house is never far off)
-			continue
-		if not _simple.has(m):
-			var im := ImporterMesh.from_mesh(m)
-			im.generate_lods(25.0, 60.0, [])
-			_simple[m] = im.get_mesh()
-			spent[0] += 1
-		if mm != null:
-			mm.mesh = _simple[m]
-		else:
-			(c as MeshInstance3D).mesh = _simple[m]
-	_simple.clear()
-	spent[1] += Time.get_ticks_msec() - t0
+		var am := mm.mesh as ArrayMesh
+		if not seen.has(am):
+			seen[am] = true
+			var t := 0
+			for s in am.get_surface_count():
+				t += am.surface_get_array_index_len(s) / 3
+			if t >= FINE:
+				spent[0] += 1
 
 
 func _build_cut(parent: Node3D, mats: Object, body: CollisionObject3D, layers: int, folded: Array) -> Dictionary:
