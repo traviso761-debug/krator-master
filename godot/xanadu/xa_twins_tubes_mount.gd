@@ -293,15 +293,15 @@ func _ensure_assets() -> void:
 			im.generate_mipmaps()
 			_basalt_tex = ImageTexture.create_from_image(im)
 	if _fern_tex == null and FileAccess.file_exists(FERN_TEX_RES):
-		var im2 := Image.load_from_file(ProjectSettings.globalize_path(FERN_TEX_RES))
-		if im2 != null and not im2.is_empty():
-			im2.generate_mipmaps()
-			_fern_tex = ImageTexture.create_from_image(im2)
+		_fern_tex = KratorCook.texture_file(FERN_TEX_RES, "albedo")
 	if not _compounds_loaded and FileAccess.file_exists(COMPOUNDS_GLB):
 		_compounds_loaded = true
 		var gd := GLTFDocument.new()
 		var gs := GLTFState.new()
-		if gd.append_from_file(ProjectSettings.globalize_path(COMPOUNDS_GLB), gs) == OK:
+		var comp_abs := ProjectSettings.globalize_path(COMPOUNDS_GLB)
+		preload("res://krator/glb_mips.gd").want(gs)
+		if gd.append_from_file(comp_abs, gs) == OK:
+			preload("res://krator/glb_tex_share.gd").share_file(gs, comp_abs)
 			var sc := gd.generate_scene(gs) as Node3D
 			if sc != null:
 				var tmpl_holder := Node3D.new()
@@ -1151,7 +1151,9 @@ func _load_glb_direct(res_path: String) -> Node3D:
 		return null
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(abs_p, st) == OK:
+		preload("res://krator/glb_tex_share.gd").share_file(st, abs_p)
 		return doc.generate_scene(st) as Node3D
 	return null
 

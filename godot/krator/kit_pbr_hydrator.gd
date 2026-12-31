@@ -38,6 +38,7 @@ static func load_runtime_glb_cached(rel_res: String, cache: Dictionary) -> Node3
 	if doc.append_from_file(eff_p, st) != OK:
 		cache[rel_res] = null
 		return null
+	preload("res://krator/glb_tex_share.gd").share_file(st, eff_p)
 	var sc := doc.generate_scene(st) as Node3D
 	if sc != null:
 		var stk: Array[Node] = [sc]
@@ -59,7 +60,7 @@ static func load_runtime_glb_cached(rel_res: String, cache: Dictionary) -> Node3
 	return sc.duplicate() if sc != null else null
 
 
-static func load_tex_cached(abs_path: String, cache: Dictionary) -> Texture2D:
+static func load_tex_cached(abs_path: String, cache: Dictionary, role := "") -> Texture2D:
 	if cache.has(abs_path):
 		return cache[abs_path]
 	if not FileAccess.file_exists(abs_path):
@@ -69,15 +70,16 @@ static func load_tex_cached(abs_path: String, cache: Dictionary) -> Texture2D:
 	if FileAccess.get_size(eff_path) < 512:
 		cache[abs_path] = null
 		return null
-	var ext := abs_path.get_extension().to_lower()
-	var img := Image.new()
-	var bytes := FileAccess.get_file_as_bytes(eff_path)
-	var err := img.load_webp_from_buffer(bytes) if ext == "webp" else (img.load_png_from_buffer(bytes) if ext == "png" else img.load_jpg_from_buffer(bytes))
-	if err != OK or img.is_empty():
-		cache[abs_path] = null
-		return null
-	img.generate_mipmaps()
-	var tex := ImageTexture.create_from_image(img)
+	var eff_role := role
+	if eff_role == "":
+		var fn := abs_path.get_file().to_lower()
+		if fn.contains("normal") or fn.contains("_nrm") or fn.contains(".nrm") or fn.ends_with("_n.png") or fn.ends_with("_n.jpg") or fn.ends_with("_n.webp"):
+			eff_role = "normal"
+		elif fn.contains("rough") or fn.contains("orm") or fn.contains("metal") or fn.contains("ao.") or fn.contains("_ao"):
+			eff_role = "data"
+		else:
+			eff_role = "albedo"
+	var tex := KratorCook.texture_file(eff_path, eff_role)
 	cache[abs_path] = tex
 	return tex
 
@@ -371,8 +373,10 @@ static func load_hydrated_kit(kit_name: String, repo: String, tex_fn: Callable, 
 
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(kit_abs, st) != OK:
 		return out_protos
+	preload("res://krator/glb_tex_share.gd").share_file(st, kit_abs)
 
 	var swap: Dictionary = {}
 	var gmats: Array = st.json.get("materials", [])
@@ -484,6 +488,7 @@ static func load_embedded_pbr_glb(res_path: String, repo: String, tex_fn: Callab
 	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(glb_abs, st) != OK:
 		return out_protos
+	preload("res://krator/glb_tex_share.gd").share_file(st, glb_abs)
 	var scene_root := doc.generate_scene(st)
 	if scene_root == null:
 		return out_protos

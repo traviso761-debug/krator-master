@@ -51,9 +51,9 @@ static func own() -> bool:
 	var D := data()
 	if (D.get("sets", {}) as Dictionary).has(OWN):
 		return _own_mat != null
-	var c := Image.load_from_file(OWN_SCAN + "c.webp") if FileAccess.file_exists(OWN_SCAN + "c.webp") else null
-	var n := Image.load_from_file(OWN_SCAN + "n.webp") if c != null else null
-	var b := HeroGround.blob(OWN_FILE) if n != null else {}
+	var c_tex := KratorCook.texture_file(OWN_SCAN + "c.webp", "albedo") if FileAccess.file_exists(OWN_SCAN + "c.webp") else null
+	var n_tex := KratorCook.texture_file(OWN_SCAN + "n.webp", "data") if c_tex != null and FileAccess.file_exists(OWN_SCAN + "n.webp") else null
+	var b := HeroGround.blob(OWN_FILE) if n_tex != null else {}
 	if D.is_empty() or b.is_empty():
 		push_warning("krock_catalog: none of the repo's own stones (%s, %s*.webp: git lfs pull)" % [OWN_FILE, OWN_SCAN])
 		return false
@@ -69,12 +69,10 @@ static func own() -> bool:
 		(D["meta"] as Dictionary)[key] = RockMeta.measure(M[i])
 		var cs := M[i].create_convex_shape(true, true)
 		_variants[key] = {"mesh": M[i], "hull": cs.points if cs != null else PackedVector3Array(), "arrays": [], "lods": ((S[i] as Dictionary).get("lods", []) as Array).size()}
-	c.generate_mipmaps()
-	n.generate_mipmaps()
 	_own_mat = ShaderMaterial.new()
 	_own_mat.shader = OWN_LOOK
-	_own_mat.set_shader_parameter("scan_c", ImageTexture.create_from_image(c))
-	_own_mat.set_shader_parameter("scan_n", ImageTexture.create_from_image(n))
+	_own_mat.set_shader_parameter("scan_c", c_tex)
+	_own_mat.set_shader_parameter("scan_n", n_tex)
 	return true
 
 

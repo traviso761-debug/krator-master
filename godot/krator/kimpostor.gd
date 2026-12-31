@@ -486,13 +486,33 @@ static func _grain_bytes() -> PackedByteArray:
 	return out
 
 
+static var _imp_pack_mx := Mutex.new()
+static var _imp_first_packed := false
+
+
+static func _pack_for_gpu(img: Image, role: String) -> Image:
+	if img == null or img.is_compressed() or OS.get_environment("KRATOR_IMPOSTOR_PACK") == "0" or KratorKmat.vram_mode() == "none":
+		return img
+	var gpu := img.duplicate() as Image
+	if not _imp_first_packed:
+		_imp_pack_mx.lock()
+		if not _imp_first_packed:
+			KratorKmat.vram(gpu, role)
+			_imp_first_packed = true
+			_imp_pack_mx.unlock()
+			return gpu
+		_imp_pack_mx.unlock()
+	KratorKmat.vram(gpu, role)
+	return gpu
+
+
 static func _assemble_impostor_resources(alb_img: Image, nd_img: Image, n_grid: int, t_px: int, b_center: Vector3, b_radius: float, occupied_views: int, trees := false) -> Dictionary:
-	if not alb_img.has_mipmaps():
+	if not alb_img.is_compressed() and not alb_img.has_mipmaps():
 		alb_img.generate_mipmaps()
-	if not nd_img.has_mipmaps():
+	if not nd_img.is_compressed() and not nd_img.has_mipmaps():
 		nd_img.generate_mipmaps()
-	var alb_tex := ImageTexture.create_from_image(alb_img)
-	var nd_tex := ImageTexture.create_from_image(nd_img)
+	var alb_tex := ImageTexture.create_from_image(_pack_for_gpu(alb_img, "data" if trees else "albedo"))
+	var nd_tex := ImageTexture.create_from_image(_pack_for_gpu(nd_img, "data"))
 
 	var mat := ShaderMaterial.new()
 	mat.shader = TREE_SHADER if trees else IMPOSTOR_SHADER
@@ -631,10 +651,14 @@ static func _try_load_cooked(ckey: String) -> Dictionary:
 	var meta = JSON.parse_string(FileAccess.get_file_as_string(bp + ".json"))
 	if not (meta is Dictionary) or int(meta.get("v", 0)) != CACHE_VER:
 		return {}
-	var alb_img := Image.new()
-	var nd_img := Image.new()
-	if alb_img.load(bp + ".alb.png") != OK or nd_img.load(bp + ".nd.png") != OK:
-		return {}
+	var want_cook := OS.get_environment("KRATOR_IMPOSTOR_PACK") != "0" and KratorKmat.vram_mode() != "none"
+	var alb_img: Image = KratorCook.image_file(ProjectSettings.globalize_path(bp + ".alb.png"), "albedo") if want_cook else null
+	var nd_img: Image = KratorCook.image_file(ProjectSettings.globalize_path(bp + ".nd.png"), "data") if want_cook else null
+	if alb_img == null or nd_img == null:
+		alb_img = Image.new()
+		nd_img = Image.new()
+		if alb_img.load(bp + ".alb.png") != OK or nd_img.load(bp + ".nd.png") != OK:
+			return {}
 	var bc_a: Array = meta.get("bound_center", [0.0, 3.0, 0.0])
 	var bc := Vector3(float(bc_a[0]), float(bc_a[1]), float(bc_a[2]))
 	var out := _assemble_impostor_resources(

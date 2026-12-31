@@ -290,9 +290,11 @@ func _load_glb_template(res_path: String) -> Node3D:
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
 	st.base_path = abs_p.get_base_dir()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(abs_p, st) != OK:
 		_glb_cache[res_path] = null
 		return null
+	preload("res://krator/glb_tex_share.gd").share_file(st, abs_p)
 	var root := doc.generate_scene(st) as Node3D
 	if root != null:
 		RsFaunaSites._upgrade_glossy_eyes_recursive(root)

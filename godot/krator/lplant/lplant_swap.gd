@@ -737,8 +737,11 @@ static func _card_read(cp: String, trees: bool, out: Dictionary) -> bool:
 	if cp == "" or not FileAccess.file_exists(cp + ".json"):
 		return false
 	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(cp + ".json"))
-	var ai := Image.load_from_file(ProjectSettings.globalize_path(cp + ".alb.png"))
-	var ni := Image.load_from_file(ProjectSettings.globalize_path(cp + ".nd.png"))
+	var want_cook := OS.get_environment("KRATOR_IMPOSTOR_PACK") != "0" and KratorKmat.vram_mode() != "none"
+	var alb_p := ProjectSettings.globalize_path(cp + ".alb.png")
+	var nd_p := ProjectSettings.globalize_path(cp + ".nd.png")
+	var ai := KratorCook.image_file(alb_p, "data" if trees else "albedo") if want_cook else Image.load_from_file(alb_p)
+	var ni := KratorCook.image_file(nd_p, "data") if want_cook else Image.load_from_file(nd_p)
 	if not (meta is Dictionary) or ai == null or ni == null:
 		return false
 	var m: Dictionary = meta
@@ -746,6 +749,8 @@ static func _card_read(cp: String, trees: bool, out: Dictionary) -> bool:
 	out.merge(KImpostor._assemble_impostor_resources(ai, ni, IMP_GRID, IMP_TILE, Vector3(bc[0], bc[1], bc[2]), float(m["r"]), int(m["occ"]), trees))
 	if trees:
 		_paint_told(out, float(m["k"]), Vector3(m["l"][0], m["l"][1], m["l"][2]))
+	out.erase("albedo_image")
+	out.erase("normal_depth_image")
 	out["cached"] = true
 	return true
 
@@ -759,6 +764,8 @@ static func _card_keep(out: Dictionary, cp: String, told: Dictionary, trees: boo
 	if trees:
 		_paint_told(out, gain, leaf_c)
 	if cp == "":
+		out.erase("albedo_image")
+		out.erase("normal_depth_image")
 		return
 	var ai: Image = (out["albedo_image"] as Image).duplicate()
 	var ni: Image = (out["normal_depth_image"] as Image).duplicate()
@@ -771,6 +778,8 @@ static func _card_keep(out: Dictionary, cp: String, told: Dictionary, trees: boo
 	var f := FileAccess.open(cp + ".json", FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify({"c": [c.x, c.y, c.z], "r": out["bound_radius"], "occ": out["occupied_views"], "k": gain, "l": [leaf_c.x, leaf_c.y, leaf_c.z]}))
+	out.erase("albedo_image")
+	out.erase("normal_depth_image")
 
 
 static func _paint_told(imp: Dictionary, gain: float, leaf_c: Vector3) -> void:
