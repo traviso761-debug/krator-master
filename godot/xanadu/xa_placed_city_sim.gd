@@ -2699,6 +2699,22 @@ func _want_pos(c: Dictionary) -> Dictionary:
 	return {"pos": c["spot"], "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": not indoor}
 
 
+func _is_not_floor(hit: Dictionary) -> bool:
+	var rid: RID = hit["rid"]
+	if not_floor.has(rid):
+		return true
+	var col: Object = hit.get("collider")
+	if col is CharacterBody3D or col is RigidBody3D:
+		not_floor[rid] = true
+		return true
+	if col is Node:
+		var nd := col as Node
+		if nd.name == "TalkHitbox" or nd.has_meta("krator_talk_npc") or is_ancestor_of(nd) or (crowd != null and crowd.is_ancestor_of(nd)):
+			not_floor[rid] = true
+			return true
+	return false
+
+
 func _stand_y(p: Vector2, gy: float) -> float:
 	if not is_inside_tree():
 		return gy
@@ -2707,7 +2723,7 @@ func _stand_y(p: Vector2, gy: float) -> float:
 	var space := get_world_3d().direct_space_state
 	var hit := space.intersect_ray(q)
 	var past: Array[RID] = []
-	while not hit.is_empty() and not_floor.has(hit["rid"]):
+	while not hit.is_empty() and _is_not_floor(hit):
 		past.append(hit["rid"])
 		q.exclude = past
 		hit = space.intersect_ray(q)

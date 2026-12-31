@@ -361,6 +361,13 @@ func _extra_furnish_records() -> Array:
 	return _bench_recs
 
 
+func _stand_y(_p: Vector2, gy: float) -> float:
+	# All Guari streets, plaza strips, compound doorways, and puna roads sit directly on the terrain
+	# (`town_root` buildings are non-walkable KBuild boxes); returning `gy` prevents snapping onto
+	# streamed puna boulders, apacheta cairns, or crowd colliders while saving 60 raycasts/frame.
+	return gy
+
+
 func _draw_laid_containers() -> void:
 	if not draw_containers_in_scene:
 		return
