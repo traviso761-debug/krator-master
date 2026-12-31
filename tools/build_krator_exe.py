@@ -356,7 +356,12 @@ def find_godot_gui_exe() -> Path:
 def link_or_copy_official_binary(src: Path, dst: Path) -> str:
     dst.parent.mkdir(parents=True, exist_ok=True)
     if dst.exists():
-        dst.unlink()
+        try:
+            dst.unlink()
+        except PermissionError:
+            if dst.stat().st_size == src.stat().st_size:
+                return "kept-running"
+            raise
     try:
         os.link(src, dst)
         return "hardlinked"
