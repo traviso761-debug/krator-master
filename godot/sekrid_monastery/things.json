@@ -1,0 +1,47 @@
+{
+"wadi_pilgrim_gate": {
+	"wadi_chorten": [[-14.2, -0.1, 36.8, -9.6, 6.8, 40.2]],
+	"askari_post": [[-21.4, -0.1, 21.8, -18.6, 1.3, 23.2]],
+	"badgir_hospice": [[15.4, -0.1, 20.6, 17.0, 1.0, 21.9]]
+},
+"open_kora_court": {
+	"great_victory_wheel": [[-9.4, 1.7, -15.4, -6.6, 5.4, -12.6]],
+	"ablution_fountain": [[-2.3, 1.7, -2.3, 2.3, 3.3, 2.3]],
+	"kora_prayer_wheels": [[-11.0, 1.7, 16.8, -6.0, 3.7, 17.8]],
+	"rayed_eye_mandala": [[-8.2, 1.75, -8.2, 8.2, 2.0, 8.2]]
+},
+"victory_dukhang": {
+	"oath_stone": [[-2.7, 2.3, -24.7, 2.7, 5.7, -19.3]],
+	"flashing_eye_statue": [[-3.4, 2.3, -37.2, 3.4, 9.2, -31.8]],
+	"wall_of_the_fallen": [[-13.9, 2.3, -31.0, -12.8, 8.3, -24.2]]
+},
+"trophy_reliquary": {
+	"shang_bronze_case": [[-30.8, 2.3, -23.3, -28.2, 5.3, -20.7]],
+	"lacquer_nephrite_case": [[-27.6, 2.3, -26.7, -24.4, 5.3, -24.9]],
+	"deviser_acoustic_horn": [[-22.8, 2.3, -23.2, -20.2, 4.9, -20.8]],
+	"rishtowar_stele": [[-23.9, 2.3, 2.5, -22.1, 5.4, 3.9]],
+	"acoustic_archive_grille": [[-25.6, 2.3, -28.4, -22.4, 5.7, -27.6]]
+},
+"scriptorium_monastery": {
+	"mirror_bench": [[20.1, 2.3, -22.7, 22.9, 3.7, -21.3]],
+	"abbot_dispatch_chest": [[16.5, 2.3, -26.7, 17.9, 3.3, -25.7]],
+	"abbot_tea_table": [[23.4, 2.3, -5.9, 26.6, 3.7, -4.1]],
+	"butter_tea_kitchen": [[24.6, 2.3, -37.4, 28.4, 5.8, -35.6]],
+	"pilgrim_dormitory": [[19.4, 7.1, -14.7, 21.0, 8.0, -12.3]]
+},
+"heliograph_belfry": {
+	"heliograph_volcano": [[27.4, 14.7, 6.7, 29.6, 17.4, 8.9]],
+	"heliograph_beacon": [[21.9, 14.7, 14.1, 24.1, 17.4, 16.3]],
+	"crimson_spyglass": [[28.0, 14.7, 14.7, 29.6, 16.8, 16.3]]
+},
+"rift_bearing_vault": {
+	"scout_bearing_table": [[-2.3, -3.5, -1.7, 2.3, -1.9, 1.7]],
+	"tally_cord_wall": [[-13.8, -3.5, -5.0, -12.8, -0.9, 0.0]],
+	"beacon_dispatch_box": [[15.5, -3.5, -5.0, 19.6, -2.2, -3.1]]
+},
+"wadi_memorial_crypt": {
+	"chime_cistern": [[-2.8, -3.5, -24.8, 2.8, 0.2, -19.2]],
+	"ossuary_wall": [[11.0, -3.5, -28.0, 13.9, 0.8, -16.0]],
+	"deviser_compact_chest": [[-22.5, -3.5, -22.8, -20.5, -2.0, -21.2]]
+}
+}
