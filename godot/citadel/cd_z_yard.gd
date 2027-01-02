@@ -43,8 +43,10 @@ static func ground(x: float, w: float) -> float:
 		if x > -3.6 and x < 5.6 and w < 60.0:
 			return gate_y(w)
 		return 0.0 if w < 54.0 and x > -10.6 and x < 14.6 else -100.0
-	if w > -44.9:
+	if w > -40.4:
 		return 0.0 if x > -29.8 and x < 30.8 else -100.0
+	if w > -44.9:
+		return 0.0 if x > -11.0 and x < 30.8 else -100.0
 	return 0.0 if w > -47.4 and x > -10.4 and x < 4.7 else -100.0
 
 

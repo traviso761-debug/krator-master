@@ -256,7 +256,9 @@ static func _alph(k: Cd) -> void:
 		var q: PackedVector3Array = rows[j + 1]
 		var l := r[3].distance_to(q[3])
 		for i in 6:
-			k.piece_of("wa.brook", r[i], r[i + 1], q[i + 1], q[i], Rect2(i * 1.1 - 3.3, L, 1.1, l))
+			# piece_of assigns uv.end.y to upstream row r and uv.position.y to downstream row q;
+			# using (L + l, -l) makes UV.y increase continuously downstream (L -> L + l) so wa.brook flows downhill!
+			k.piece_of("wa.brook", r[i], r[i + 1], q[i + 1], q[i], Rect2(i * 1.1 - 3.3, L + l, 1.1, -l))
 		L += l
 
 
@@ -286,7 +288,7 @@ static func _trees(z: Node3D) -> void:
 			if Place.taken(p.x, p.y, 10.0, 10.0, 0.0) or absf(p.x) < 23.0 and p.y < 0.0:
 				continue
 			var y := Ground.town(p.x, p.y)
-			if y < Ground.LAKE + 2.0 or float(steep.call(p.x, p.y)) > 1.0 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y) or Quarters.over(p.x, p.y, 2.0):
+			if y < Ground.LAKE + 2.0 or float(steep.call(p.x, p.y)) > 1.0 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y) or Town.on_alph(p.x, p.y, 2.8) or Quarters.over(p.x, p.y, 2.0):
 				continue
 			z.grow().put(str(keys[0 if i < 3 else rng.randi() % 3]), Vector3(p.x, y - 0.3, p.y), INF, rng.randf_range(0.7, 1.2))
 			n += 1
@@ -297,14 +299,14 @@ static func _trees(z: Node3D) -> void:
 		var a := rng.randf() * TAU
 		var r := lerpf(150.0, 640.0, sqrt(rng.randf()))
 		var p := v2(cos(a) * r, 122.0 + sin(a) * r)
-		if p.y > 330.0 or White.near(p.x, p.y) or Quarters.over(p.x, p.y, 2.0) or _sown(p.x, p.y) < 0.6 or Place.taken(p.x, p.y, 7.0, 7.0, 0.0) or Town.on_way(p.x, p.y) or Town.lived(cov, p.x, p.y) > 0.3:
+		if p.y > 330.0 or White.near(p.x, p.y) or Quarters.over(p.x, p.y, 2.0) or Town.on_alph(p.x, p.y, 2.8) or _sown(p.x, p.y) < 0.6 or Place.taken(p.x, p.y, 7.0, 7.0, 0.0) or Town.on_way(p.x, p.y) or Town.lived(cov, p.x, p.y) > 0.3:
 			continue
 		var trees := Town.blossom(p.x, p.y)
 		z.grow().put(str(trees[rng.randi() % trees.size()]), Vector3(p.x, Ground.town(p.x, p.y) - 0.2, p.y), INF, rng.randf_range(0.7, 1.15))
 		n += 1
 	for i in 900:      # on the bluff
 		var p := v2(rng.randf_range(-232.0, 232.0), rng.randf_range(-128.0, -4.0))
-		if absf(p.x) < 42.0 and p.y > -56.0 or absf(p.x) < 19.5 or Andenes.held(p.x, p.y) or Town.lived(cov, p.x, p.y) > 0.2 or Town.on_way(p.x, p.y):
+		if absf(p.x) < 42.0 and p.y > -56.0 or absf(p.x) < 19.5 or Andenes.held(p.x, p.y) or Town.lived(cov, p.x, p.y) > 0.2 or Town.on_way(p.x, p.y) or Town.on_alph(p.x, p.y, 2.8):
 			continue
 		var at := _cliff(p.x, p.y)
 		var s: float = steep.call(p.x, p.y)
@@ -457,12 +459,85 @@ static func _fields(z: Node3D) -> void:
 			if float(crop[1]) < 0.7 and rng.randf() < 0.5 and _may(cov, p + v2(0.12, 0.0)):      # (what is tall has leaves about its feet)
 				g.put("greens", Vector3(p.x + 0.12, y - 0.05, p.y), INF, rng.randf_range(0.55, 0.9))
 	n += _banks(g, rng)
+	var bed_n := _parterres(g, cov, rng)
 	var got: Dictionary = g.build(z, z.call("layers"), null, 1.9, 260.0)
-	print("  the fields at the foot of the steps: %d plants in %d meshes" % [got["plants"], got["nodes"]])
+	print("  the fields at the foot of the steps: %d plants (%d in town flowerbeds) in %d meshes" % [got["plants"], bed_n, got["nodes"]])
+
+
+## 3D flowers & clipped borders on the outer public gardens (matching cd_land.gdshader's 24 m 4-quarter BED[0..11] parterres)
+const PARTERRE_BEDS := [
+	["cup.cr", "poppy", "cup.cr", "bl.cr", "quin.cr"],
+	["cup.go", "saffron", "cup.go", "bl.go", "quin.go"],
+	["cup.wh", "daisy", "cup.wh", "bl.wh", "snow"],
+	["cup.mg", "fireweed", "cup.mg", "bl.mg", "penst"],
+	["cup.wh", "daisy", "edel", "bl.wh", "cup.wh"],
+	["cup.vi", "lupin", "salvia", "bl.vi", "cup.vi"],
+	["cup.or", "firelily", "poppy", "bl.or", "cup.or"],
+	["cup.go", "eve", "saffron", "bl.go", "quin.go"],
+	["cup.bl", "flag", "lupin", "bl.bl", "cup.bl"],
+	["cup.pk", "penst", "cushion", "bl.pk", "cup.pk"],
+	["cup.wh", "daisy", "snow", "bl.wh", "cup.wh"],
+	["cup.vi", "aster", "salvia", "bl.vi", "cup.vi"],
+]
+static func _parterres(g: Plants, cov: Dictionary, rng: RandomNumberGenerator) -> int:
+	Town.cover()
+	var n := 0
+	for cell_v: Variant in Town._green.keys():
+		var cell: Vector2i = cell_v
+		var cx := (float(cell.x) + 0.5) * Town.CELL
+		var cz := (float(cell.y) + 0.5) * Town.CELL
+		var dist_c := v2(cx, cz - 122.0).length()
+		if dist_c > 520.0:
+			continue
+		var sub := 15 if dist_c < 390.0 else 9
+		var step := Town.CELL / float(sub)
+		var jit := step * 0.34
+		var x0 := float(cell.x) * Town.CELL
+		var z0 := float(cell.y) * Town.CELL
+		for ix in sub:
+			for iz in sub:
+				var px := x0 + (float(ix) + 0.5) * step + rng.randf_range(-jit, jit)
+				var pz := z0 + (float(iz) + 0.5) * step + rng.randf_range(-jit, jit)
+				# cd_land.gdshader paints 24m parterres where `not ours` and `Town.green > 0.5`
+				if absf(px) <= 175.0 and pz >= -430.0 and pz <= -96.0:
+					continue
+				if Town.green(px, pz) < 0.46:
+					continue
+				if Quarters.over(px, pz, 1.5) or White.over(px, pz) or Town.on_alph(px, pz, 3.8) or Place.taken(px, pz, 1.4, 1.4, 0.0):
+					continue
+				if Town.lived(cov, px, pz) > 0.42 or Town.on_way(px, pz) or Town.on_path(px, pz, 0.65):
+					continue
+				var y := Ground.town(px, pz)
+				if y < Ground.LAKE + 0.9:
+					continue
+				var gx := fposmod(px, 24.0) - 12.0
+				var gz := fposmod(pz, 24.0) - 12.0
+				var ax := absf(gx)
+				var az := absf(gz)
+				var xw := minf(ax, az)
+				var ew := minf(12.0 - ax, 12.0 - az)
+				var pool := v2(ax, az).length()
+				if xw <= 1.94 or ew <= 0.99 or pool < 5.05:
+					continue
+				if xw < 3.53 or ew < 2.48:
+					var set_i := clampi(int(_h3(floori(px / 118.0), 3, floori(pz / 92.0)) * 3.99), 0, 3) * 3
+					var wi := 0 if xw < 3.53 else (1 if fposmod(ax / 6.0, 1.0) > 0.5 else 2)
+					var pal: Array = PARTERRE_BEDS[set_i + wi]
+					var f0 := _vn(Vector3(px * 0.9, y * 0.2, pz * 0.9)) * 0.65 + _vn(Vector3(px * 2.6, 4.0, pz * 2.6)) * 0.35
+					var pick_r := rng.randf()
+					var key: String = str(pal[0 if pick_r < 0.38 else (1 if pick_r < 0.72 else (2 if pick_r < 0.90 else (3 if f0 > 0.52 and pick_r < 0.96 else 4)))])
+					var sc := rng.randf_range(0.54, 0.78) if key.begins_with("bl.") else (rng.randf_range(0.58, 0.84) if key.begins_with("quin.") else rng.randf_range(0.96, 1.42))
+					g.put(key, Vector3(px, y - (0.06 if key.begins_with("bl.") else 0.02), pz), INF, sc)
+					n += 1
+				elif (xw >= 3.55 and xw < 3.95) or (ew >= 2.50 and ew < 2.90):
+					if rng.randf() < 0.88:
+						g.put("box" if ((ix + iz) % 2 == 0) else "sprig", Vector3(px, y - 0.02, pz), INF, rng.randf_range(0.92, 1.24))
+						n += 1
+	return n
 
 
 static func _may(cov: Dictionary, p: Vector2) -> bool:
-	if absf(p.x) < 19.0 and p.y > -108.2 or White.over(p.x, p.y) or Quarters.over(p.x, p.y, 0.9) or Town.on_path(p.x, p.y, 0.85) or _sown(p.x, p.y) < 0.5 or Town.lived(cov, p.x, p.y) > 0.25 or Place.taken(p.x, p.y, 1.0, 1.0, 0.0):
+	if absf(p.x) < 19.0 and p.y > -108.2 or White.over(p.x, p.y) or Quarters.over(p.x, p.y, 0.9) or Town.on_alph(p.x, p.y, 2.4) or Town.on_path(p.x, p.y, 0.85) or _sown(p.x, p.y) < 0.5 or Town.lived(cov, p.x, p.y) > 0.25 or Place.taken(p.x, p.y, 1.0, 1.0, 0.0):
 		return false
 	for d: Vector2 in [Vector2.ZERO, v2(0.70, 0.0), v2(-0.70, 0.0), v2(0.0, 0.70), v2(0.0, -0.70)]:
 		if Town.on_way(p.x + d.x, p.y + d.y):
@@ -496,7 +571,7 @@ static func _kerbs(k: Cd) -> int:
 				continue
 			var a: Vector2 = cut[0]
 			var b: Vector2 = cut[1]
-			if a.distance_to(b) < 0.02 or Town.on_way(a.x, a.y) or Town.on_way(b.x, b.y) or White.over(a.x * 0.9, a.y) or White.over(b.x * 0.9, b.y):
+			if a.distance_to(b) < 0.02 or Town.on_way(a.x, a.y) or Town.on_way(b.x, b.y) or Town.on_alph(a.x, a.y, 2.4) or Town.on_alph(b.x, b.y, 2.4) or White.over(a.x * 0.9, a.y) or White.over(b.x * 0.9, b.y):
 				continue
 			var s := (b - a).orthogonal().normalized() * W
 			for e: float in [-1.0, 1.0]:
@@ -556,7 +631,7 @@ static func _balks(k: Cd) -> int:
 			var p0: Vector2 = cut[0]
 			var p1: Vector2 = cut[1]
 			var m := (p0 + p1) * 0.5
-			if Town.lived(lived, m.x, m.y) < 0.06 and m.y > -171.0 and m.y < -97.0 or Town.green(m.x, m.y) > 0.2 or Place.taken(m.x, m.y, 1.0, 1.0, 0.0) or Town.on_way(p0.x, p0.y) or Town.on_way(p1.x, p1.y):
+			if Town.lived(lived, m.x, m.y) < 0.06 and m.y > -171.0 and m.y < -97.0 or Town.green(m.x, m.y) > 0.2 or Place.taken(m.x, m.y, 1.0, 1.0, 0.0) or Town.on_way(p0.x, p0.y) or Town.on_way(p1.x, p1.y) or Town.on_alph(m.x, m.y, 2.4):
 				continue
 			var long := p0.distance_to(p1)
 			var way := (p1 - p0).normalized()
@@ -582,7 +657,7 @@ static func _banks(g: Plants, rng: RandomNumberGenerator) -> int:
 		while zz < -232.0:
 			zz += 0.60
 			var p := v2(x + rng.randf_range(-0.26, 0.26), zz + rng.randf_range(-0.26, 0.26))
-			if White.over(p.x, p.y) or absf(p.x) < 5.9 or Andenes.held(p.x, p.y) or Andenes.in_house(p.x, p.y, 0.75) or Quarters.over(p.x, p.y, 0.6) or Town.on_path(p.x, p.y, 0.3):
+			if White.over(p.x, p.y) or absf(p.x) < 5.9 or Andenes.held(p.x, p.y) or Andenes.in_house(p.x, p.y, 0.75) or Quarters.over(p.x, p.y, 0.6) or Town.on_path(p.x, p.y, 0.3) or Town.on_alph(p.x, p.y, 2.4):
 				continue
 			var steep := v2(Ground.town(p.x + 1.5, p.y) - Ground.town(p.x - 1.5, p.y), Ground.town(p.x, p.y + 1.5) - Ground.town(p.x, p.y - 1.5)).length() / 3.0
 			if steep < 0.34:

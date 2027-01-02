@@ -145,20 +145,19 @@ static func _build_sprinkled_pocket_gardens(z: Node3D, k: Cd, garden_lots: Array
 		var L: Dictionary = garden_lots[idx]
 		var x := float(L.get("x", 0.0))
 		var zz := float(L.get("z", 0.0)) - 404.0
-		# Skip garden tiles that lie inside one of the 6 Great Char-Baghs or White Water (already richly drawn!)
-		if Quarters.over(x, zz, 2.0) or White.over(x, zz) or Town.on_avenue(x, zz, 1.2):
+		var gw := clampf(float(L.get("w", 8.0)), 5.0, 18.0)
+		var gd := clampf(float(L.get("d", 8.0)), 5.0, 18.0)
+		var gkey := str(L.get("key", "xa_parterre"))
+		var hw := gw * 0.47
+		var hd := gd * 0.47
+		# Skip garden tiles that lie inside one of the 6 Great Char-Baghs, White Water, or the River Alph stream!
+		if Quarters.over(x, zz, 2.0) or White.over(x, zz) or Town.on_avenue(x, zz, 1.2) or Town.on_alph(x, zz, maxf(hw, hd) + 1.5):
 			continue
 		if v2(x, zz - 122.0).length() > 1150.0:
 			continue
 		var y := Ground.town(x, zz)
 		if y < Ground.LAKE + 0.8:
 			continue
-
-		var gw := clampf(float(L.get("w", 8.0)), 5.0, 18.0)
-		var gd := clampf(float(L.get("d", 8.0)), 5.0, 18.0)
-		var gkey := str(L.get("key", "xa_parterre"))
-		var hw := gw * 0.47
-		var hd := gd * 0.47
 
 		# Sample corners so raised stone garden terrace skirt sits flush with zero floating edges!
 		var y_hi := y
@@ -236,11 +235,15 @@ static func _build_sprinkled_pocket_gardens(z: Node3D, k: Cd, garden_lots: Array
 					k.put(h_part, Transform3D(Basis.from_scale(Vector3(in_w * 1.6, 1.0, 1.0)), Vector3(x, y_top + 0.02, zz + s_e * in_d)))
 
 			var fp: Array = flower_palettes[idx % flower_palettes.size()]
-			var n_fl := 5 if v2(x, zz - 122.0).length() < 650.0 else 2
+			var n_fl := 14 if v2(x, zz - 122.0).length() < 650.0 else 4
 			for fi in range(n_fl):
-				var fa := TAU * float(fi) / float(n_fl) + rng.randf_range(-0.25, 0.25)
-				var fr_r := rng.randf_range(0.32, 0.82) * minf(in_w, in_d)
-				gr.put(fp[fi % fp.size()], Vector3(x + cos(fa) * fr_r, y_top - 0.02, zz + sin(fa) * fr_r), INF, rng.randf_range(0.52, 0.84))
+				var side_i := fi % 4
+				var t_fl := (float(fi / 4) + 0.5) / maxf(1.0, ceilf(float(n_fl) / 4.0))
+				var bx_f := lerpf(-in_w * 0.82, in_w * 0.82, t_fl) if (side_i % 2 == 0) else ((-1.0 if side_i == 1 else 1.0) * in_w * 0.76)
+				var bz_f := ((-1.0 if side_i == 0 else 1.0) * in_d * 0.76) if (side_i % 2 == 0) else lerpf(-in_d * 0.82, in_d * 0.82, t_fl)
+				bx_f += rng.randf_range(-0.22, 0.22)
+				bz_f += rng.randf_range(-0.22, 0.22)
+				gr.put(fp[fi % fp.size()], Vector3(x + bx_f, y_top - 0.02, zz + bz_f), INF, rng.randf_range(0.58, 0.92))
 				flowers_n += 1
 
 			if rng.randf() < 0.76:
@@ -262,6 +265,8 @@ static func _build_sprinkled_pocket_gardens(z: Node3D, k: Cd, garden_lots: Array
 			for ci in range(cols):
 				var tx := ox + (float(ri) - float(rows - 1) * 0.5) * 4.4
 				var tz := ozz + (float(ci) - float(cols - 1) * 0.5) * 4.4
+				if Town.on_alph(tx, tz, 2.8):
+					continue
 				var ty := Ground.town(tx, tz)
 				var sp_t: String = ["cherry", "shangri", "orange", "parrotia"][(ri + ci) % 4]
 				gr.put(sp_t, Vector3(tx, ty - 0.1, tz), INF, rng.randf_range(0.72, 0.98))

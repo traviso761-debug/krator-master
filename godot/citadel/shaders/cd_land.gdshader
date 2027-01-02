@@ -286,11 +286,15 @@ void fragment() {
 		vec3 leafy = vec3(0.036, 0.080, 0.018);
 		vec3 lawn = mix(texture(grass_a, wp.xz / 1.65).rgb, texture(grass_a, wp.zx / 7.0).rgb, 0.4) * vec3(0.76, 0.60, 1.20) * mix(0.80, 1.10, m2);
 		vec3 stone_ = texture(yard_a, wp.xz / 2.3).rgb * vec3(1.45, 1.05, 0.98);
+		float grown = smoothstep(45.0, 165.0, d);
+		vec3 soil = mix(vec3(0.060, 0.040, 0.024), vec3(0.030, 0.066, 0.018), smoothstep(0.35, 0.60, vn(wp * 2.7 + 5.0))) * mix(0.75, 1.2, m3);
+		vec3 b0 = mix(soil, mix(leafy, BED[set], petal * 0.86), grown);
+		vec3 b12 = mix(soil, mix(leafy, fract(a.x / 6.0) > 0.5 ? BED[set + 1] : BED[set + 2], petal * 0.86), grown);
 		vec3 c = lawn;
 		c = mix(leafy * 0.7, c, smoothstep(3.95 - fw, 3.95 + fw, x));
-		c = mix(mix(leafy, BED[set], petal * 0.86), c, smoothstep(3.55 - fw, 3.55 + fw, x));
+		c = mix(b0, c, smoothstep(3.55 - fw, 3.55 + fw, x));
 		c = mix(leafy * 0.7, c, smoothstep(2.90 - fw, 2.90 + fw, e));
-		c = mix(mix(leafy, fract(a.x / 6.0) > 0.5 ? BED[set + 1] : BED[set + 2], petal * 0.86), c, smoothstep(2.50 - fw, 2.50 + fw, e));
+		c = mix(b12, c, smoothstep(2.50 - fw, 2.50 + fw, e));
 		c = mix(stone_, c, smoothstep(1.90 - fw, 1.90 + fw, x) * smoothstep(0.95 - fw, 0.95 + fw, e));
 		float pool = length(a);
 		c = mix(stone_, c, smoothstep(5.0 - fw, 5.0 + fw, pool));

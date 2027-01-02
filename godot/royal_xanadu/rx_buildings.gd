@@ -1148,6 +1148,13 @@ static func _open_box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, 
 		Shell.course(p, _r(BODY), L, 1.1 if whole else 0.0, H - 1.15, holes, 0.0, lean, lean)
 		Shell.course(p, _r(BAND), L, H - 1.15, H - 0.25, [], 0.04, lean, lean)
 		Shell.course(p, _r(EAVE), L, H - 0.25, H, [], 0.14, lean, lean)
+		# Close inner parapet return down to roof deck & miter outer eave corners so zero sky slits ever show
+		var y_dk_b := maxf(0.0, H - 0.42)
+		p.quad(_r(EAVE), Vector3(lean * y_dk_b, y_dk_b, -0.02), Vector3(L - lean * y_dk_b, y_dk_b, -0.02), Vector3(L - lean * H, H, -0.02), Vector3(lean * H, H, -0.02), Vector3.FORWARD)
+		for s_c: float in [-1.0, 1.0]:
+			var xc0 := lean * (H - 0.25) if s_c < 0.0 else L - lean * (H - 0.25)
+			var xc1 := lean * H if s_c < 0.0 else L - lean * H
+			p.bx(_r(EAVE), minf(xc0, xc0 + s_c * 0.14), H - 0.25, -0.02, maxf(xc1, xc1 + s_c * 0.14), H, 0.14, 0.0, "")
 
 		# Dress the open portals with 3D jambs, lintels, valances, open door leaves & shop awnings!
 		if has_portal:
@@ -1353,7 +1360,14 @@ static func _open_great_block(p: Cd, c: PackedVector2Array, y0: float, y1: float
 		Shell.course(p, _r(BODY, body), L, 0.0, H - frz - 0.5, holes, 0.0, lean, lean)
 		Shell.course(p, _r(TILES, int(o["tile"])), L, H - frz - 0.5, H - 0.5, [], 0.05, lean, lean)
 		Shell.course(p, _r(BAND, int(o["band"])), L, H - frz - 0.95, H - frz - 0.5, [], 0.09, lean, lean)
-		Shell.course(p, _r(EAVE, int(o.get("cope", SLATE))), L, H - 0.5, H, [], 0.30, lean, lean)
+		var cope_k := _r(EAVE, int(o.get("cope", SLATE)))
+		Shell.course(p, cope_k, L, H - 0.5, H, [], 0.30, lean, lean)
+		var y_dk_g := maxf(0.0, H - 0.56)
+		p.quad(cope_k, Vector3(lean * y_dk_g, y_dk_g, -0.03), Vector3(L - lean * y_dk_g, y_dk_g, -0.03), Vector3(L - lean * H, H, -0.03), Vector3(lean * H, H, -0.03), Vector3.FORWARD)
+		for s_cg: float in [-1.0, 1.0]:
+			var xg0 := lean * (H - 0.5) if s_cg < 0.0 else L - lean * (H - 0.5)
+			var xg1 := lean * H if s_cg < 0.0 else L - lean * H
+			p.bx(cope_k, minf(xg0, xg0 + s_cg * 0.30), H - 0.5, -0.03, maxf(xg1, xg1 + s_cg * 0.30), H, 0.30, 0.0, "")
 		var storey: float = float(o.get("storey", 5.0))
 		var rows := maxi(1, int((H - frz - 1.4) / storey))
 		var m := maxi(1, int((L - 3.0) / float(o.get("bay", 5.0))))

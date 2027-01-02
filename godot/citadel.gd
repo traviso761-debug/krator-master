@@ -31,6 +31,7 @@ const Audio := preload("res://citadel/cd_audio.gd")
 const Contact := preload("res://citadel/cd_contact.gd")
 const Guide := preload("res://citadel/cd_guide.gd")
 const Perf := preload("res://citadel/cd_perf.gd")
+const WeatherControl := preload("res://krator/weather_control.gd")
 
 const B := "res://citadel/cd_z_"
 ## the builders, in the order one is likely to come to them. What is not a zone of the plan ("land", "shell_...") is drawn always
@@ -92,6 +93,9 @@ var audio: Node3D = null
 var sim_day := Plan.DAY          # the residents' clock, the sky's and the lamps'
 var sim_hour := Plan.HOUR
 var clock_on := true
+var _sim_jump_pending := false
+var weather_ctl: Node = null
+var _cli_weather := "off"
 var daylight := {"day": 1.0, "dark": 0.0, "to": Vector3.UP, "sun": Vector3.ONE, "exp": 1.0}
 var _opt := {"zones": "", "gi": true, "rebake": false, "try": {}, "people": true}
 var env: Environment = null      # what the eye sees by: the sky's own; in the open world one of the citadel's, lent to the sky while one is within (cd_mounted.gd)
@@ -199,6 +203,7 @@ func _load_step(id: String) -> void:
 			cam.cull_mask = 0xFFFFF
 			cam.fov = 70.0
 			_setup_standard_hud([])
+			_setup_clock_and_weather_ui()
 			if KFxSwitch.on("cd_guide") and _batch_jobs.is_empty() and DisplayServer.get_name() != "headless":      # the map, and every room by its name
 				var guide := Guide.new()
 				add_child(guide)
@@ -220,6 +225,8 @@ func _load_sky() -> void:
 		sim_hour = _cli_hour
 	_fine(true)
 	_setup_sky_and_roots(Plan.SITE_PX, 1.0, sim_hour, 260.0)
+	clock_rate = 1.0 if (clock_on and _batch_jobs.is_empty() and _shot_path == "") else 0.0
+	clock_on = clock_rate > 0.0
 	sky.cover = 0.56      # real high-valley clouds in the sky (the shared base starts at 0.18, which is bare blue)
 	if KFxSwitch.on("cd_haze") and sky.preset is Dictionary and (sky.preset as Dictionary).get("air") is Dictionary:      # a high valley over a lake: at a mile the air is something one sees (in a room it is nothing)
 		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.00072
@@ -263,6 +270,8 @@ func _options() -> void:
 			_opt["people"] = false
 		elif a.begins_with("--load-shot="):
 			_load_shot = a.get_slice("=", 1)
+		elif a.begins_with("--weather="):
+			_cli_weather = a.get_slice("=", 1)
 		elif a.begins_with("--try="):
 			_opt["try"][a.get_slice("=", 1)] = a.get_slice("=", 2)
 
@@ -284,6 +293,80 @@ func _reckon() -> void:
 	dress = Dress.new(mats)
 	Things.data = "res://citadel/things.json"
 	Things.thin = PackedStringArray(["wa.", "cau.", "worn", "shade", "blind", "void", "stain", "soot"])
+
+
+func _setup_clock_and_weather_ui() -> void:
+	if ui != null:
+		ui.hour_changed.connect(_on_ui_hour_changed)
+		ui.clock_rate_selected.connect(_on_ui_clock_rate_selected)
+	var wx_row: HBoxContainer = null
+	if ui != null and ui.left_body != null:
+		wx_row = HBoxContainer.new()
+		wx_row.name = "WeatherRow"
+		wx_row.add_theme_constant_override("separation", 6)
+		ui.left_body.add_child(wx_row)
+		if ui.left_body.get_child_count() >= 2:
+			ui.left_body.move_child(wx_row, ui.left_body.get_child_count() - 2)
+	weather_ctl = WeatherControl.make({
+		"sky": sky,
+		"cam": cam,
+		"env": env,
+		"ui_parent": ui,
+		"ui_row": wx_row,
+		"biome": "xanadu",
+		"station": {"name": "The Citadel of Erehwon", "summary": "1.71 atm, Cfb"},
+		"seed": 404,
+		"mode": _cli_weather,
+		"ground_fn": _weather_ground_at,
+	})
+	add_child(weather_ctl)
+	var pick := weather_ctl.get("_ui_pick") as OptionButton
+	if pick != null:
+		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		KratorHostUI._style_btn(pick)
+	var box := weather_ctl.get("_ui_box") as HBoxContainer
+	if box != null:
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		box.add_theme_constant_override("separation", 6)
+		if box.get_child_count() > 0 and box.get_child(0) is Label:
+			var lb := box.get_child(0) as Label
+			lb.text = "Weather (N):"
+			lb.add_theme_font_size_override("font_size", 11)
+			lb.add_theme_color_override("font_color", Color(0.76, 0.68, 0.53))
+	if ui != null:
+		ui.register_shortcut("weather_cycle", "World, Layers & UI", "Cycle Weather Mode (Shift+N: all)", "N", KEY_N, _cycle_weather_ui, false, false)
+
+
+func _cycle_weather_ui() -> void:
+	if weather_ctl != null:
+		weather_ctl.call("cycle", 1, false)
+
+
+func _weather_ground_at(gx: float, gz: float) -> float:
+	var ref_y := (eye_at().y if cam != null else 20.0) + 40.0
+	var fy := floor_under(Vector3(gx, ref_y, gz), 220.0)
+	return fy if fy < 99999.0 else 0.0
+
+
+func _on_ui_hour_changed(h: float) -> void:
+	sim_hour = fposmod(h, 24.0)
+	if sky != null:
+		sky.hour = sim_hour
+	_sim_jump_pending = true
+	_tick_day(0.0, true)
+
+
+func _on_ui_clock_rate_selected(rv: float) -> void:
+	clock_rate = maxf(0.0, rv)
+	clock_on = clock_rate > 0.0
+
+
+func _game_sec_per_s() -> float:
+	if not clock_on or clock_rate <= 0.0:
+		return 0.0
+	if is_equal_approx(clock_rate, 1.0):
+		return KGamePace.game_min_per_s() * 60.0
+	return clock_rate
 
 
 ## the line that says what [E] would do, the names of the places, and the hand itself
@@ -627,20 +710,27 @@ static func _bounds(n: Node3D) -> AABB:
 var _day_t := 0.0
 var _day_h := -99.0
 func _tick_day(dt: float, now := false) -> void:
-	if clock_on and not now:
-		sim_hour += dt * KGamePace.game_min_per_s() / 60.0
+	var gsec := _game_sec_per_s()
+	if gsec > 0.0 and not now:
+		sim_hour += dt * gsec / 3600.0
 		while sim_hour >= 24.0:
 			sim_hour -= 24.0
 			sim_day += 1.0
+		if sky != null:
+			sky.hour = sim_hour
+			sky.day = sim_day
+			sky._update()
 	_day_t -= dt
 	var h := sim_day * 24.0 + sim_hour
-	if not now and (_day_t > 0.0 or absf(h - _day_h) < 0.008):
+	var fast_step := gsec >= 59.0 and absf(h - _day_h) >= 0.03
+	if not now and not fast_step and (_day_t > 0.0 or absf(h - _day_h) < 0.008):
 		return
 	_day_t = 0.2
 	_day_h = h
-	sky.hour = sim_hour
-	sky.day = sim_day
-	sky._update()
+	if sky != null:
+		sky.hour = sim_hour
+		sky.day = sim_day
+		sky._update()
 	_by_the_sky()
 
 
@@ -1110,6 +1200,16 @@ func _set_air(sp: Dictionary, k: float) -> void:
 	env.volumetric_fog_gi_inject = _env["gif"]
 	env.volumetric_fog_length = float(sp.get("foglen", 90.0))
 	Perf.tune_air_and_sun(active, sp, env, sky, zones, not _cut.is_empty())
+	if weather_ctl != null:
+		var wx_mode := str(weather_ctl.get("mode"))
+		var vols := weather_ctl.get("volumes") as Node3D
+		if vols != null:
+			vols.visible = wx_mode != "off" and not (active in Perf.NO_SHELLS)
+		if out and wx_mode not in ["off", "clear"] and _cut.is_empty():
+			if KFxSwitch.on("fog") and RenderingServer.get_current_rendering_method() == "forward_plus":
+				env.volumetric_fog_enabled = true
+				env.volumetric_fog_density = 0.0
+				env.volumetric_fog_length = 160.0
 	_stop_down(sp)
 
 
@@ -1185,7 +1285,16 @@ func _process(dt: float) -> void:
 		if Engine.get_frames_drawn() % 6 == 0:
 			_under = floor_under(eye_at())
 		_told = _under
+	var eff_rate := clock_rate if clock_on else 0.0
+	var saved_rate := clock_rate
+	clock_rate = 0.0
 	_tick_shots_and_cam(dt, "THE CITADEL · Erehwon", "%s\n%s" % [str(_spec(active).get("title", "")), str(_spec(active).get("sub", ""))])
+	clock_rate = saved_rate
+	if ui != null:
+		ui._current_rate = eff_rate
+		if eff_rate > 0.0:
+			ui._saved_clock_rate = eff_rate
+		ui._select_rate_btn(eff_rate)
 	_told = -400.0
 	if not _cut.is_empty():
 		cam.global_transform = _cut["xf"]
@@ -1285,6 +1394,11 @@ func _new_sim() -> Node:
 func _tick_sim(dt: float) -> void:
 	if sim == null:
 		return
+	if _sim_jump_pending:
+		_sim_jump_pending = false
+		sim.call("jump_to", sim_day, sim_hour)
+		if folk != null and folk.has_method("still"):
+			folk.call("still")
 	sim.call("set_viewer", eye_feet() if walk_mode else Vector3.INF)
 	sim.tick_frame(dt, sim_day, sim_hour, eye_at())
 	if folk != null:
@@ -1424,7 +1538,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if touch != null and bool(touch.call("input", ev, walk_mode)):
 		get_viewport().set_input_as_handled()
 		return
+	if weather_ctl != null and bool(weather_ctl.call("handle_input", ev)):
+		get_viewport().set_input_as_handled()
+		return
 	super._unhandled_input(ev)
+	clock_on = clock_rate > 0.0
 
 
 func _setup_title() -> void:
@@ -1526,6 +1644,9 @@ var _full := 1.0
 func _on_batch_hook(j: Dictionary) -> void:
 	_fixed_zone = str(j.get("zone", ""))
 	clock_on = false
+	clock_rate = 0.0
+	if weather_ctl != null and j.has("weather"):
+		weather_ctl.call("set_mode", str(j["weather"]))
 	_rest = int(j.get("rest", REST))
 	_shot_t = [Time.get_ticks_msec(), Time.get_ticks_msec()]
 	_take_n = 0      # (the reflections of the room one is in, before anything else)

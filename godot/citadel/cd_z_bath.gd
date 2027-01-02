@@ -245,13 +245,13 @@ static func _gallery(z: Node3D, r: Dictionary) -> void:
 	var k: Cd = z.k
 	const Y := 3.4
 	const Z0 := 5.6
-	var hole := Cd.rect2(-26.75, 6.86, -21.6, 8.0)
+	var hole := Cd.rect2(-25.95, 6.86, -21.05, 8.0)
 	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-28.0, Z0, -14.0, 8.0), [hole]):
 		k.flat("scrub", q, Y)
 		k.flat(WOOD, q, Y - 0.16, false)
 		k.sol_floor(q, Y, 0.16)
 	k.bx(WOOD, -28.0, Y - 0.30, Z0 - 0.06, -14.0, Y + 0.004, Z0 + 0.10, 0.012)
-	k.bx(WOOD, -26.75, Y - 0.18, 6.80, -21.6, Y + 0.004, 6.86, 0.0)
+	k.bx(WOOD, -25.95, Y - 0.18, 6.80, -21.05, Y + 0.004, 6.86, 0.0)
 	for x: float in [-27.7, -23.7, -19.75, -14.3]:      # its posts: a stone foot, an arm to either side
 		k.bx("slab", x - 0.13, 0.0, Z0 - 0.09, x + 0.13, 0.16, Z0 + 0.17, 0.016, "b")
 		k.bx(WOOD, x - 0.085, 0.16, Z0 - 0.045, x + 0.085, Y - 0.30, Z0 + 0.125, 0.026, "tb")
@@ -259,15 +259,15 @@ static func _gallery(z: Node3D, r: Dictionary) -> void:
 			if absf(x + s * 0.5 + 21.0) < 7.0:
 				k.tube(WOOD, PackedVector3Array([Vector3(x + s * 0.06, Y - 0.86, Z0 + 0.04), Vector3(x + s * 0.50, Y - 0.32, Z0 + 0.04)]), 0.042, 4)
 		k.sol_box(x - 0.1, 0.0, Z0 - 0.06, x + 0.1, Y, Z0 + 0.14)
-	Sets.flight(z, Vector3(-21.6, Y, 7.42), v2(-1, 0), 1.04, Y, 5.8, {"key": "scrub", "nose": WOOD, "open": true, "soffit": WOOD, "rail": "bron", "sides": [1.0]})
+	Sets.flight(z, Vector3(-21.05, Y, 7.42), v2(-1, 0), 1.04, Y, 4.55, {"key": "scrub", "nose": WOOD, "open": true, "soffit": WOOD, "rail": "bron", "sides": [1.0]})
 	_rail(k, -27.96, -14.04, Y, Z0 + 0.06)
-	_rail(k, -26.7, -21.7, Y, 6.80)
+	_rail(k, -25.90, -21.15, Y, 6.80)
 	# the places: three below, three above
 	for up in 2:
 		var y := Y * up
 		var zf := 5.86 if up == 0 else 6.92
 		var h := 2.75 if up == 0 else 2.45
-		var x0 := -21.2 if up == 0 else -20.4
+		var x0 := -21.2 if up == 0 else -19.8
 		var w := (-14.02 - x0) / 3.0
 		for j in 4:
 			var x := x0 + w * j
@@ -293,7 +293,7 @@ static func _gallery(z: Node3D, r: Dictionary) -> void:
 				k.bx("slab", x - 0.12, y + 1.16, 7.84, x + 0.12, y + 1.19, 7.99, 0.004)
 				k.put(Old.flame(k), Transform3D(Basis.IDENTITY, Vector3(x, y + 1.19, 7.91)))
 	# under the stair a cupboard, with the brooms
-	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(-22.4, 0, 6.88)))
+	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(-21.85, 0, 6.88)))
 	k.bx(WOOD, -0.85, 0.0, 0.0, 0.55, 2.2, 0.03, 0.006)
 	k.bx(WOOD, -0.55, 0.06, 0.03, 0.15, 1.95, 0.05, 0.006)
 	k.ball("bron", Vector3(0.06, 1.0, 0.07), 0.025, 10)

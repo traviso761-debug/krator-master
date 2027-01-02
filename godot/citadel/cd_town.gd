@@ -90,6 +90,46 @@ static var doors: Array = []
 static var stand: Array = []
 static var silks: Array = []      # where the standards stand beside the road to the steps: the crimson ones first, west and east (cd_z_land.gd)
 ## trodden through the fields from that road to the two squares beside it: [the line, half its width]
+const ALPH_PTS := [[315, 476], [292, 276], [268, 86], [252, -39], [232, -199], [208, -319], [195, -428]]
+static var _alph_poly := PackedVector2Array()
+static var _alph_hw := PackedFloat32Array()
+
+
+static func _ensure_alph() -> void:
+	if not _alph_poly.is_empty():
+		return
+	for j in ALPH_PTS.size() - 1:
+		var a := v2(ALPH_PTS[j][0], ALPH_PTS[j][1])
+		var b := v2(ALPH_PTS[j + 1][0], ALPH_PTS[j + 1][1])
+		var n := int(a.distance_to(b) / 2.0)
+		for i in n:
+			var p := a.lerp(b, float(i) / n)
+			var idx := _alph_poly.size()
+			_alph_poly.append(p + (b - a).orthogonal().normalized() * (sin(idx * 0.06) * 1.6 + sin(idx * 0.17 + 1.0) * 0.5))
+			_alph_hw.append(3.3 + 0.9 * sin(idx * 0.11) + 0.5 * sin(idx * 0.31 + 2.0))
+
+
+## distance beyond the River Alph's wet bank (< 0 means inside the stream)
+static func alph_margin(x: float, z: float) -> float:
+	if x < 176.0 or x > 334.0 or z < -442.0 or z > 490.0:
+		return 999.0
+	_ensure_alph()
+	var p := v2(x, z)
+	var best := 999.0
+	for j in _alph_poly.size() - 1:
+		var a := _alph_poly[j]
+		if absf(a.y - z) > 28.0 and absf(_alph_poly[j + 1].y - z) > 28.0:
+			continue
+		var cp := Geometry2D.get_closest_point_to_segment(p, a, _alph_poly[j + 1])
+		var hw := maxf(_alph_hw[j], _alph_hw[j + 1])
+		best = minf(best, cp.distance_to(p) - hw)
+	return best
+
+
+static func on_alph(x: float, z: float, pad := 2.0) -> bool:
+	return alph_margin(x, z) < pad
+
+
 const PATHS := [[[4.2, -146.6, 9.4, -146.9, 15.6, -146.4], 1.15], [[-4.2, -146.6, -9.0, -146.3, -14.4, -146.8], 1.15],
 	[[29.0, -98.2, 22.5, -102.5, 16.5, -107.6, 8.5, -111.0, 4.2, -111.7], 1.10], [[-29.0, -98.2, -22.5, -102.5, -16.5, -107.6, -8.5, -111.0, -4.2, -111.7], 1.10],      # from the lowest lanes to the road
 	[[23.7, -163.4, 23.8, -166.0, 24.0, -169.2], 1.10],      # from the tea down to the road along the brink of the shelf
@@ -197,8 +237,13 @@ static func build(z: Node3D) -> Dictionary:
 		if bool(l.get("garden", false)):
 			if rng.randf() < 0.62 and v2(x, zz - 122.0).length() < 620.0 and not Quarters.over(x, zz, 2.5):
 				var trees := blossom(x, zz)
-				z.grow().put(trees[rng.randi() % trees.size()], Vector3(x + rng.randf_range(-3, 3), y - 0.1, zz + rng.randf_range(-3, 3)), INF, rng.randf_range(0.6, 0.95))
-				g += 1
+				for _try_t in 4:
+					var tx := x + rng.randf_range(-3.0, 3.0)
+					var tzz := zz + rng.randf_range(-3.0, 3.0)
+					if not on_alph(tx, tzz, 2.8) and not on_way(tx, tzz) and not on_path(tx, tzz, 0.8):
+						z.grow().put(trees[rng.randi() % trees.size()], Vector3(tx, Ground.town(tx, tzz) - 0.1, tzz), INF, rng.randf_range(0.6, 0.95))
+						g += 1
+						break
 			continue
 		var w: float = l["w"]
 		var dd: float = l["d"]
@@ -279,6 +324,8 @@ static func build(z: Node3D) -> Dictionary:
 						if absf(gx - ox) < 2.2:
 							continue
 						var pl := at + turn * Vector3(gx, -down - 0.05, dd * 0.5 + LEAN * down + 0.45)
+						if on_alph(pl.x, pl.z, 2.6):
+							continue
 						var sh: String = ["sh.fig", "sh.gloss", "sh.cloud"][rng.randi() % 3]
 						z.grow().pressed(sh, pl, v2((turn * Vector3.BACK).x, (turn * Vector3.BACK).z), rng.randf_range(0.7, 1.15), 0.62, 0.02)
 						if rng.randf() < 0.5:
@@ -511,10 +558,16 @@ static func lived(c: Dictionary, x: float, z: float) -> float:
 	return lerpf(a, b, v - j)
 
 
-## the public gardens, planted in beds (0 to 1)
+## the public gardens, planted in beds (0 to 1), kept clear of the River Alph's channel
 static func green(x: float, z: float) -> float:
 	cover()
-	return lived(_green, x, z)
+	var g := lived(_green, x, z)
+	if g <= 0.001:
+		return 0.0
+	var am := alph_margin(x, z)
+	if am < 7.5:
+		g *= clampf((am - 3.5) / 4.0, 0.0, 1.0)
+	return g
 
 
 ## how far it is to the next house, in metres, as the crow hops from cell to cell (up to 400)
@@ -759,13 +812,26 @@ static func _box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: f
 		var H := h - y0
 		var fr := Shell.frame(a, b, (a + b) * 0.5 + (b - a).orthogonal() * 9.0, y0, lean)
 		p.push(fr)
-		var row := func(key: String, ya: float, yb: float, zz: float) -> void:
-			p.plate(key, PackedVector2Array([v2(lean * ya, ya), v2(L - lean * ya, ya), v2(L - lean * yb, yb), v2(lean * yb, yb)]), zz)
+		var row := func(key: String, ya: float, yb: float, zz: float, cap_top := false) -> void:
+			var ext := zz if zz > 0.002 else 0.0
+			var xa0 := lean * ya - ext
+			var xa1 := L - lean * ya + ext
+			var xb0 := lean * yb - ext
+			var xb1 := L - lean * yb + ext
+			p.plate(key, PackedVector2Array([v2(xa0, ya), v2(xa1, ya), v2(xb1, yb), v2(xb0, yb)]), zz)
+			if zz > 0.002:
+				var z_in := -0.04
+				if ya > 0.01:
+					p.quad(key, Vector3(xa0, ya, zz), Vector3(xa1, ya, zz), Vector3(L - lean * ya, ya, z_in), Vector3(lean * ya, ya, z_in), Vector3.DOWN)
+				p.quad(key, Vector3(xb0, yb, zz), Vector3(xb1, yb, zz), Vector3(L - lean * yb, yb, z_in), Vector3(lean * yb, yb, z_in), Vector3.UP)
+				if cap_top:
+					var y_dk := maxf(0.0, yb - 0.42)
+					p.quad(key, Vector3(lean * y_dk, y_dk, z_in), Vector3(L - lean * y_dk, y_dk, z_in), Vector3(L - lean * yb, yb, z_in), Vector3(lean * yb, yb, z_in), Vector3.FORWARD)
 		if whole:
 			row.call(_r(FOOT), 0.0, 1.1, 0.05)
 		row.call(_r(BODY), 1.1 if whole else 0.0, H - 1.15, 0.0)
 		row.call(_r(BAND), H - 1.15, H - 0.25, 0.04)
-		row.call(_r(EAVE), H - 0.25, H, 0.14)
+		row.call(_r(EAVE), H - 0.25, H, 0.14, true)
 		var storeys := maxi(1, int((H - 1.4) / 2.95))
 		for s in storeys:
 			var y := (1.75 if whole else 0.7) + 2.95 * s
@@ -886,12 +952,25 @@ static func _block(p: Cd, c: PackedVector2Array, y0: float, y1: float, lean: flo
 		var b := c[(e + 1) % 4]
 		var L := a.distance_to(b)
 		p.push(Shell.frame(a, b, (a + b) * 0.5 + (b - a).orthogonal() * 9.0, y0, lean))
-		var row := func(key: String, ya: float, yb: float, zz: float) -> void:
-			p.plate(key, PackedVector2Array([v2(lean * ya, ya), v2(L - lean * ya, ya), v2(L - lean * yb, yb), v2(lean * yb, yb)]), zz)
+		var row := func(key: String, ya: float, yb: float, zz: float, cap_top := false) -> void:
+			var ext := zz if zz > 0.002 else 0.0
+			var xa0 := lean * ya - ext
+			var xa1 := L - lean * ya + ext
+			var xb0 := lean * yb - ext
+			var xb1 := L - lean * yb + ext
+			p.plate(key, PackedVector2Array([v2(xa0, ya), v2(xa1, ya), v2(xb1, yb), v2(xb0, yb)]), zz)
+			if zz > 0.002:
+				var z_in := -0.05
+				if ya > 0.01:
+					p.quad(key, Vector3(xa0, ya, zz), Vector3(xa1, ya, zz), Vector3(L - lean * ya, ya, z_in), Vector3(lean * ya, ya, z_in), Vector3.DOWN)
+				p.quad(key, Vector3(xb0, yb, zz), Vector3(xb1, yb, zz), Vector3(L - lean * yb, yb, z_in), Vector3(lean * yb, yb, z_in), Vector3.UP)
+				if cap_top:
+					var y_dk := maxf(0.0, yb - 0.56)
+					p.quad(key, Vector3(lean * y_dk, y_dk, z_in), Vector3(L - lean * y_dk, y_dk, z_in), Vector3(L - lean * yb, yb, z_in), Vector3(lean * yb, yb, z_in), Vector3.FORWARD)
 		row.call(_r(BODY, body), 0.0, H - fr - 0.5, 0.0)
 		row.call(_r(TILES, o["tile"]), H - fr - 0.5, H - 0.5, 0.05)
 		row.call(_r(BAND, o["band"]), H - fr - 0.95, H - fr - 0.5, 0.09)
-		row.call(_r(EAVE, o.get("cope", SLATE)), H - 0.5, H, 0.30)
+		row.call(_r(EAVE, o.get("cope", SLATE)), H - 0.5, H, 0.30, true)
 		var storey: float = o.get("storey", 5.0)
 		var rows := maxi(1, int((H - fr - 1.4) / storey))
 		var m := maxi(1, int((L - 3.0) / float(o.get("bay", 5.0))))
