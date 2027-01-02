@@ -1,0 +1,53 @@
+[
+  {
+    "gate_id": "golden_tears_hq.cipher_chancellery_access",
+    "site": "golden-tears-hq",
+    "target_npc_or_prop": "npc:senior_cipher_clerk",
+    "category": "dialogue_and_activity",
+    "requires_any": ["standing.golden_tears_factor", "quest.strongbow_messenger", "event.two_horns_vouched"],
+    "forbids": ["event.gihon_mint_fugitive"],
+    "when_active": {
+      "dialogue_key": "clerk_cipher_chancellery_briefing",
+      "unlocks_activities": ["goldclaw_gorget_wheel", "red_cord_convoy_board"],
+      "unlocks_doors": ["cipher_hall_iron_screen"]
+    },
+    "fallback": {
+      "dialogue_key": "clerk_generic_public_grates",
+      "behavior": "Crisp, polite mercantile dismissal directing strangers to the public bullion grates and recruitment board."
+    }
+  },
+  {
+    "gate_id": "golden_tears_hq.three_key_vault_audit",
+    "site": "golden-tears-hq",
+    "target_npc_or_prop": "npc:vault_keyholder_assessor",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.gihon_mint_auditor", "event.gihon_mint_seal_verified", "standing.golden_tears_factor"],
+    "forbids": ["event.gihon_mint_fugitive"],
+    "when_active": {
+      "dialogue_key": "assessor_three_key_strongroom",
+      "unlocks_activities": ["three_key_gold_chest_audit", "padlock_three_tooth_recovery"],
+      "unlocks_doors": ["gold_room_cellar_grate"]
+    },
+    "fallback": {
+      "dialogue_key": "assessor_generic_exchange_quote",
+      "behavior": "Armed escort politely bars the cellar grate and quotes public qud-to-Talent exchange rates."
+    }
+  },
+  {
+    "gate_id": "golden_tears_hq.masters_rift_briefing",
+    "site": "golden-tears-hq",
+    "target_npc_or_prop": "npc:chief_factor_tears",
+    "category": "dialogue_and_activity",
+    "requires_any": ["standing.golden_tears_factor", "quest.gihon_heir_summons", "origin.xanadu_noble"],
+    "forbids": ["event.gihon_mint_fugitive"],
+    "when_active": {
+      "dialogue_key": "factor_war_map_diwan",
+      "unlocks_activities": ["rift_gold_war_map", "blakhed_counterfeit_wafer_review"],
+      "unlocks_doors": ["masters_diwan_doors"]
+    },
+    "fallback": {
+      "dialogue_key": "factor_generic_vestibule_welcome",
+      "behavior": "Guarded aristocratic hospitality in the public vestibule without touching the war-map room."
+    }
+  }
+]

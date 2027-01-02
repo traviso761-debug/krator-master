@@ -1,0 +1,52 @@
+[
+  {
+    "gate_id": "iziz_embassy.legate_salon_audience",
+    "site": "erewhon-iziz-embassy",
+    "target_npc_or_prop": "npc:imperial_legate",
+    "category": "dialogue_and_activity",
+    "requires_any": ["origin.xanadu_noble", "quest.gihon_heir_summons", "event.iziz_pouch_accredited", "event.orchard_laureate"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "legate_crater_map_audience",
+      "unlocks_activities": ["crater_map_war_briefing", "rare_earth_licence_audience"],
+      "unlocks_doors": ["chancery_salon_doors"]
+    },
+    "fallback": {
+      "dialogue_key": "legate_watch_generic_courtesy",
+      "behavior": "Formal copper-sallet Watch courtesy directing visitors to the ground-floor public Factors' Bourse."
+    }
+  },
+  {
+    "gate_id": "iziz_embassy.strongbow_caravan_pouch",
+    "site": "erewhon-iziz-embassy",
+    "target_npc_or_prop": "npc:getmastarz_chief_factor",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.strongbow_messenger", "quest.two_horns_factor", "event.two_horns_vouched"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "factor_pouch_weigh_access",
+      "unlocks_activities": ["diplomatic_pouch_weigh_cage", "twins_split_tally_parley"],
+      "unlocks_doors": ["pouch_vault_grate"]
+    },
+    "fallback": {
+      "dialogue_key": "factor_generic_bourse_trade",
+      "behavior": "Routine cargo-schedule inquiry and standard public qud-to-Talent currency exchange."
+    }
+  },
+  {
+    "gate_id": "iziz_embassy.deviser_salvage_parley",
+    "site": "erewhon-iziz-embassy",
+    "target_npc_or_prop": "npc:watch_quiet_copy_agent",
+    "category": "dialogue_and_activity",
+    "requires_any": ["event.devisers_proven_ally"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "watch_deviser_rivalry_parley",
+      "unlocks_activities": ["catulus_gantry_inspection", "quiet_copy_tech_exchange"]
+    },
+    "fallback": {
+      "dialogue_key": "watch_generic_workshop_politeness",
+      "behavior": "Polite generic admiration of Erehwon's craftsmen while keeping the Catulus gantry corded off."
+    }
+  }
+]

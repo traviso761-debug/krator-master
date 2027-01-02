@@ -1,0 +1,52 @@
+[
+  {
+    "gate_id": "blakhed_meeting.double_hall_floor_voice",
+    "site": "blakhed-meeting-grounds",
+    "target_npc_or_prop": "npc:blakhed_town_head",
+    "category": "dialogue_and_activity",
+    "requires_any": ["origin.fellgang_rimfolk", "event.blakhed_double_hall_voiced", "quest.blakhed_truce_sworn"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "town_head_floor_voice_summons",
+      "unlocks_activities": ["double_hall_tiebreak_vote", "empty_peg_19_inquiry"],
+      "unlocks_doors": ["double_hall_floor_bar"]
+    },
+    "fallback": {
+      "dialogue_key": "town_head_generic_gallery_guest",
+      "behavior": "Hospitable rim-folk greeting; strangers watch the Double Meeting from the timber gallery rail."
+    }
+  },
+  {
+    "gate_id": "blakhed_meeting.glazier_tungang_kinship",
+    "site": "blakhed-meeting-grounds",
+    "target_npc_or_prop": "npc:kradz_deep_lamp_warden",
+    "category": "dialogue_and_activity",
+    "requires_any": ["origin.glazier_apprentice", "quest.lightwall_kiln_envoy"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "kradz_tungang_loj_kinship",
+      "unlocks_activities": ["subterranean_rim_adit_lore", "tungang_fixer_exchange"]
+    },
+    "fallback": {
+      "dialogue_key": "kradz_generic_caver_chat",
+      "behavior": "Guarded caver small talk about fungus-lamps and wet boots."
+    }
+  },
+  {
+    "gate_id": "blakhed_meeting.fairfell_caravan_arbitration",
+    "site": "blakhed-meeting-grounds",
+    "target_npc_or_prop": "npc:fairfell_head_judge",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.pher_caravan_champion", "quest.two_horns_factor", "event.two_horns_vouched"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "judge_high_stakes_arbitration",
+      "unlocks_activities": ["fairfell_cob_heat_judge", "great_caravan_terms_broker"],
+      "unlocks_doors": ["judges_dais_rail"]
+    },
+    "fallback": {
+      "dialogue_key": "judge_generic_fair_banter",
+      "behavior": "Boisterous public horse-fair banter from outside the judges' hurdle rail."
+    }
+  }
+]

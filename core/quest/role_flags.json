@@ -7,7 +7,7 @@
     "source": {"origin": "fulcrum_sibling"},
     "sites": ["fulcrum-sanctum"],
     "default": false,
-    "mutually_exclusive_with": ["origin.xanadu_noble", "origin.lake_boatman", "origin.glazier_apprentice", "origin.wibhar_weaver", "origin.qori_mason"],
+    "mutually_exclusive_with": ["origin.xanadu_noble", "origin.lake_boatman", "origin.glazier_apprentice", "origin.wibhar_weaver", "origin.qori_mason", "origin.fellgang_rimfolk", "origin.yuni_ranger_scout"],
     "refs": ["docs/xanadu-landmark-plans/spec_core_quest_role_flags.md"]
   },
   {
@@ -16,7 +16,7 @@
     "title": "Strongbow's Sworn Messenger",
     "summary": "Conferred when carrying a sealed dispatch from Strongbow's garrison or banner-office.",
     "source": {"quest_id": "q-strongbow-dispatch", "status": ["active", "done"], "min_step": 0},
-    "sites": ["strongbow", "gihon-forbidden-mint", "lightwall-glazier-temple", "sekrid-crimson-monastery"],
+    "sites": ["strongbow", "gihon-forbidden-mint", "lightwall-glazier-temple", "sekrid-crimson-monastery", "erewhon-iziz-embassy", "golden-tears-hq"],
     "default": false,
     "refs": ["godot/xanadu/xa_strongbow_mount.gd", "docs/xanadu-landmark-plans/spec_core_quest_role_flags.md"]
   },
@@ -26,9 +26,9 @@
     "title": "House of the Sultanate",
     "summary": "PC backstory origin: recognized member of a noble Xanadui house entitled to aristocratic salons and court audiences.",
     "source": {"origin": "xanadu_noble"},
-    "sites": ["gihon-forbidden-mint", "maiti-phauntan-bathhouse", "gardans-brait-megalith", "wibhar-silk-guildhall", "pher-fairground", "qoqo-confectionery", "orchard-ciderhouse"],
+    "sites": ["gihon-forbidden-mint", "maiti-phauntan-bathhouse", "gardans-brait-megalith", "wibhar-silk-guildhall", "pher-fairground", "qoqo-confectionery", "orchard-ciderhouse", "mt-abora-summit-shrine", "erewhon-iziz-embassy", "golden-tears-hq"],
     "default": false,
-    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.lake_boatman", "origin.glazier_apprentice", "origin.wibhar_weaver", "origin.qori_mason"],
+    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.lake_boatman", "origin.glazier_apprentice", "origin.wibhar_weaver", "origin.qori_mason", "origin.fellgang_rimfolk", "origin.yuni_ranger_scout"],
     "refs": ["docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md", "docs/xanadu-landmark-plans/plan_maiti_phauntan_bathhouse.md"]
   },
   {
@@ -37,9 +37,9 @@
     "title": "Glazier Kiln-Initiate",
     "summary": "PC backstory origin: trained in Tungang-Xanadu optical glassmaking and prism-sighting.",
     "source": {"origin": "glazier_apprentice"},
-    "sites": ["lightwall-glazier-temple", "gardans-brait-megalith"],
+    "sites": ["lightwall-glazier-temple", "gardans-brait-megalith", "mt-abora-summit-shrine", "blakhed-meeting-grounds"],
     "default": false,
-    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.lake_boatman", "origin.wibhar_weaver", "origin.qori_mason"],
+    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.lake_boatman", "origin.wibhar_weaver", "origin.qori_mason", "origin.fellgang_rimfolk", "origin.yuni_ranger_scout"],
     "refs": ["docs/xanadu-landmark-plans/plan_lightwall_glazier_temple.md", "docs/xanadu-landmark-plans/plan_gardans_brait_megalith_shrine.md"]
   },
   {
@@ -48,9 +48,9 @@
     "title": "Lake Erehwon Oarsman",
     "summary": "PC backstory origin: seasoned launch crew from the Ring-and-Lake ferries.",
     "source": {"origin": "lake_boatman"},
-    "sites": ["landing-dockyards", "sinyuas-rilz-reed-shrine"],
+    "sites": ["landing-dockyards", "sinyuas-rilz-reed-shrine", "mt-abora-summit-shrine"],
     "default": false,
-    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.glazier_apprentice", "origin.wibhar_weaver", "origin.qori_mason"],
+    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.glazier_apprentice", "origin.wibhar_weaver", "origin.qori_mason", "origin.fellgang_rimfolk", "origin.yuni_ranger_scout"],
     "refs": ["docs/xanadu-landmark-plans/plan_landing_dockyards.md"]
   },
   {
@@ -61,7 +61,7 @@
     "source": {"origin": "wibhar_weaver"},
     "sites": ["wibhar-silk-guildhall"],
     "default": false,
-    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.glazier_apprentice", "origin.lake_boatman", "origin.qori_mason"],
+    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.glazier_apprentice", "origin.lake_boatman", "origin.qori_mason", "origin.fellgang_rimfolk", "origin.yuni_ranger_scout"],
     "refs": ["docs/xanadu-landmark-plans/plan_wibhar_silk_guildhall.md"]
   },
   {
@@ -72,7 +72,7 @@
     "source": {"origin": "qori_mason"},
     "sites": ["qori-quarry-colony"],
     "default": false,
-    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.glazier_apprentice", "origin.lake_boatman", "origin.wibhar_weaver"],
+    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.glazier_apprentice", "origin.lake_boatman", "origin.wibhar_weaver", "origin.fellgang_rimfolk", "origin.yuni_ranger_scout"],
     "refs": ["docs/xanadu-landmark-plans/plan_qori_quarry_colony.md"]
   },
   {
@@ -81,7 +81,7 @@
     "title": "Heir's Palace Summons",
     "summary": "Conferred by receiving a sealed audience warrant from the Sultan's Heir at Gihon.",
     "source": {"quest_id": "q-gihon-heir-summons", "status": ["active", "done"], "min_step": 0},
-    "sites": ["gihon-forbidden-mint", "maiti-phauntan-bathhouse", "gardans-brait-megalith", "wibhar-silk-guildhall", "landing-dockyards"],
+    "sites": ["gihon-forbidden-mint", "maiti-phauntan-bathhouse", "gardans-brait-megalith", "wibhar-silk-guildhall", "landing-dockyards", "erewhon-iziz-embassy", "golden-tears-hq"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md"]
   },
@@ -91,7 +91,7 @@
     "title": "Imperial Mint Assay Warrant",
     "summary": "Conferred when commissioned to audit silver bullion purity and die tallies inside the Gihon Mint.",
     "source": {"quest_id": "q-gihon-mint-audit", "status": ["active", "done"], "min_step": 0},
-    "sites": ["gihon-forbidden-mint"],
+    "sites": ["gihon-forbidden-mint", "golden-tears-hq"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md"]
   },
@@ -101,7 +101,7 @@
     "title": "Assayer's Countermark Verified",
     "summary": "Earned in-world by balancing the Assay Hall bullion scales and striking a verified test planchet.",
     "source": {"event": "gihon_mint_seal_verified"},
-    "sites": ["gihon-forbidden-mint"],
+    "sites": ["gihon-forbidden-mint", "golden-tears-hq"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md"]
   },
@@ -111,7 +111,7 @@
     "title": "Mint Precinct Violator",
     "summary": "Conferred if caught tampering with bullion dies or unsealed coin chests inside Gihon's Forbidden City.",
     "source": {"event": "gihon_mint_fugitive"},
-    "sites": ["gihon-forbidden-mint"],
+    "sites": ["gihon-forbidden-mint", "golden-tears-hq"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md"]
   },
@@ -141,7 +141,7 @@
     "title": "Orchard Pomegranate Laureate",
     "summary": "Earned in-world by winning a 3-round -sin/-se Xanadui poetry duel at Orchard Ciderhouse.",
     "source": {"event": "orchard_won_poetry_duel"},
-    "sites": ["orchard-ciderhouse", "maiti-phauntan-bathhouse", "gihon-forbidden-mint", "wibhar-silk-guildhall"],
+    "sites": ["orchard-ciderhouse", "maiti-phauntan-bathhouse", "gihon-forbidden-mint", "wibhar-silk-guildhall", "mt-abora-summit-shrine", "erewhon-iziz-embassy"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_orchard_ciderhouse.md"]
   },
@@ -151,7 +151,7 @@
     "title": "Shrine Ephemeris Watcher",
     "summary": "Conferred by accepting the Senior Keeper's request to log a live overhead Station transit across the Triplets.",
     "source": {"quest_id": "q-gardans-station-log", "status": ["active", "done"], "min_step": 0},
-    "sites": ["gardans-brait-megalith"],
+    "sites": ["gardans-brait-megalith", "mt-abora-summit-shrine"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_gardans_brait_megalith_shrine.md"]
   },
@@ -171,7 +171,7 @@
     "title": "Rare Devisers Proven Ally",
     "summary": "Earned in-world by proving loyalty to the Rare Devisers guild in Erewhon.",
     "source": {"event": "devisers_proven_ally"},
-    "sites": ["rare-devisers-quarter", "sekrid-crimson-monastery"],
+    "sites": ["rare-devisers-quarter", "sekrid-crimson-monastery", "erewhon-iziz-embassy", "ranger-hq"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_sekrid_crimson_monastery.md"]
   },
@@ -181,7 +181,7 @@
     "title": "Pher Caravan-Master's Patronage",
     "summary": "Conferred by accepting a caravan-master's high-stakes fairground patronage wager at Pher.",
     "source": {"quest_id": "q-pher-caravan-wager", "status": ["active", "done"], "min_step": 0},
-    "sites": ["pher-fairground", "landing-dockyards"],
+    "sites": ["pher-fairground", "landing-dockyards", "blakhed-meeting-grounds"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_pher_fairground.md"]
   },
@@ -191,7 +191,7 @@
     "title": "Two Horns Guild Factor",
     "summary": "Conferred when carrying a Two Horns Caravan Guild assay commission to Pher's livestock yards.",
     "source": {"quest_id": "q-two-horns-pher-tally", "status": ["active", "done"], "min_step": 0},
-    "sites": ["pher-fairground", "two-horns-hq"],
+    "sites": ["pher-fairground", "two-horns-hq", "erewhon-iziz-embassy", "blakhed-meeting-grounds"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_pher_fairground.md"]
   },
@@ -201,7 +201,7 @@
     "title": "Vouched by the Two Horns",
     "summary": "Earned in-world by vouching or settling a verified caravan tally with the Two Horns Guild.",
     "source": {"event": "two_horns_vouched"},
-    "sites": ["pher-fairground", "two-horns-hq"],
+    "sites": ["pher-fairground", "two-horns-hq", "erewhon-iziz-embassy", "blakhed-meeting-grounds", "golden-tears-hq"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_pher_fairground.md"]
   },
@@ -251,7 +251,7 @@
     "title": "Tungang-Xanadu Kiln Envoy",
     "summary": "Conferred by carrying diplomatic credentials or kiln-treaty dispatches to the Lightwall Glazier Council.",
     "source": {"quest_id": "q-lightwall-kiln-envoy", "status": ["active", "done"], "min_step": 0},
-    "sites": ["lightwall-glazier-temple"],
+    "sites": ["lightwall-glazier-temple", "blakhed-meeting-grounds"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_lightwall_glazier_temple.md"]
   },
@@ -324,6 +324,128 @@
     "sites": ["sekrid-crimson-monastery"],
     "default": false,
     "refs": ["docs/xanadu-landmark-plans/plan_sekrid_crimson_monastery.md"]
+  },
+  {
+    "id": "event.abora_rim_witness",
+    "kind": "event",
+    "title": "Mount Abora Caldera Kora Witness",
+    "summary": "Earned in-world by completing a full clockwise eight-spoke kora circuit around Mount Abora's summit caldera shrine.",
+    "source": {"event": "abora_rim_witness"},
+    "sites": ["mt-abora-summit-shrine"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_mt_abora_summit_shrine.md"]
+  },
+  {
+    "id": "event.iziz_pouch_accredited",
+    "kind": "event",
+    "title": "Accredited to the Iziz Embassy",
+    "summary": "Earned in-world by presenting verified rare-earth or diplomatic credentials at the Erewhon Iziz Embassy.",
+    "source": {"event": "iziz_pouch_accredited"},
+    "sites": ["erewhon-iziz-embassy"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_erewhon_iziz_embassy.md"]
+  },
+  {
+    "id": "origin.fellgang_rimfolk",
+    "kind": "origin",
+    "title": "West Rift Fellgang Rimfolk",
+    "summary": "PC backstory origin: raised among the Fowlers, Ice-Cutters, or Drovers of Blakhed and the West Rift Rim.",
+    "source": {"origin": "fellgang_rimfolk"},
+    "sites": ["blakhed-meeting-grounds"],
+    "default": false,
+    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.lake_boatman", "origin.glazier_apprentice", "origin.wibhar_weaver", "origin.qori_mason", "origin.yuni_ranger_scout"],
+    "refs": ["docs/xanadu-landmark-plans/plan_blakhed_meeting_grounds.md"]
+  },
+  {
+    "id": "quest.blakhed_truce_sworn",
+    "kind": "quest",
+    "title": "Sworn to the Blakhed Market Peace",
+    "summary": "Conferred by binding one's weapon at the Truce Monoliths and swearing the hospitality compact at Blakhed's Peace Stone.",
+    "source": {"quest_id": "q-blakhed-market-peace", "status": ["active", "done"], "min_step": 0},
+    "sites": ["blakhed-meeting-grounds"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_blakhed_meeting_grounds.md"]
+  },
+  {
+    "id": "event.blakhed_double_hall_voiced",
+    "kind": "event",
+    "title": "Voiced on the Double Hall Floor",
+    "summary": "Earned in-world by earning floor-voice standing between the Fowlers' Rope Wall and Ice-Cutters' Tally Board in Blakhed.",
+    "source": {"event": "blakhed_double_hall_voiced"},
+    "sites": ["blakhed-meeting-grounds"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_blakhed_meeting_grounds.md"]
+  },
+  {
+    "id": "standing.golden_tears_factor",
+    "kind": "standing",
+    "title": "Sworn Factor of the Golden Tears",
+    "summary": "Conferred upon earning trusted factor standing (>= 1.0) with the House of the Golden Tears.",
+    "source": {"faction": "golden_tears", "min_standing": 1.0},
+    "sites": ["golden-tears-hq", "blakhed-golden-tears"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_golden_tears_hq.md", "docs/xanadu-landmark-plans/plan_blakhed_golden_tears_mission.md"]
+  },
+  {
+    "id": "standing.yuni_rangers_trusted",
+    "kind": "standing",
+    "title": "Trusted by the Yuni Stalker-Watch",
+    "summary": "Conferred upon reaching trusted standing (>= 1.0) with the Yuni Emirate's Lake Vapora Rangers.",
+    "source": {"faction": "yuni_rangers", "min_standing": 1.0},
+    "sites": ["ranger-hq"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_ranger_hq.md"]
+  },
+  {
+    "id": "quest.ranger_stalker_bounty",
+    "kind": "quest",
+    "title": "Lake Vapora Stalker Bounty Holder",
+    "summary": "Conferred by turning in a verified Stalker pneumatic gun or hooked blade bounty at Ranger HQ.",
+    "source": {"quest_id": "q-ranger-stalker-bounty", "status": ["active", "done"], "min_step": 0},
+    "sites": ["ranger-hq"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_ranger_hq.md"]
+  },
+  {
+    "id": "origin.yuni_ranger_scout",
+    "kind": "origin",
+    "title": "Yuni Stalker-Gate Outback Scout",
+    "summary": "PC backstory origin: served along the Yuni Emirate's West Trunk wayhouses and Lake Vapora Stalker-Watch.",
+    "source": {"origin": "yuni_ranger_scout"},
+    "sites": ["ranger-hq"],
+    "default": false,
+    "mutually_exclusive_with": ["origin.fulcrum_sibling", "origin.xanadu_noble", "origin.lake_boatman", "origin.glazier_apprentice", "origin.wibhar_weaver", "origin.qori_mason", "origin.fellgang_rimfolk"],
+    "refs": ["docs/xanadu-landmark-plans/plan_ranger_hq.md"]
+  },
+  {
+    "id": "event.ranger_forensic_matched",
+    "kind": "event",
+    "title": "Stalker Relay-Fin Forensic Witness",
+    "summary": "Earned in-world by comparing the Tin-Skull hoax mask, Waita-Kopa cranium, and gantry cyan relay ping at Ranger HQ.",
+    "source": {"event": "ranger_forensic_matched"},
+    "sites": ["ranger-hq"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_ranger_hq.md"]
+  },
+  {
+    "id": "quest.ranger_cracked_davo_warrant",
+    "kind": "quest",
+    "title": "Cracked Davo Bounty Warrant",
+    "summary": "Conferred when taking up the Emirate's 900-credit warrant on Cracked Davo of the BF-06 Glass-Eaters.",
+    "source": {"quest_id": "q-ranger-cracked-davo", "status": ["active", "done"], "min_step": 0},
+    "sites": ["ranger-hq"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_ranger_hq.md"]
+  },
+  {
+    "id": "quest.yuni_catch_scout",
+    "kind": "quest",
+    "title": "Yuni Catch-Road Dispatch Scout",
+    "summary": "Conferred when carrying waystation or salvage dispatches along the Yuni–Catch corridor.",
+    "source": {"quest_id": "q-yuni-catch-scout", "status": ["active", "done"], "min_step": 0},
+    "sites": ["ranger-hq"],
+    "default": false,
+    "refs": ["docs/xanadu-landmark-plans/plan_ranger_hq.md"]
   }
 ]
 

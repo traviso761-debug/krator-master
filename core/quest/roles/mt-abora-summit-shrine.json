@@ -1,0 +1,51 @@
+[
+  {
+    "gate_id": "abora_shrine.station_ephemeris_sync",
+    "site": "mt-abora-summit-shrine",
+    "target_npc_or_prop": "npc:ephemeris_keeper",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.gardans_station_watcher", "origin.glazier_apprentice"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "keeper_ephemeris_calibration",
+      "unlocks_activities": ["armillary_eighth_vane", "gardans_cross_lake_notes"],
+      "unlocks_doors": ["ephemeris_desk_case"]
+    },
+    "fallback": {
+      "dialogue_key": "keeper_generic_pilgrim",
+      "behavior": "Calm educational explanation of the Station's 2.4689 h orbital cycle given to ordinary pilgrims."
+    }
+  },
+  {
+    "gate_id": "abora_shrine.cantor_verse_circle",
+    "site": "mt-abora-summit-shrine",
+    "target_npc_or_prop": "npc:lead_damsel_cantor",
+    "category": "dialogue_and_activity",
+    "requires_any": ["event.orchard_laureate", "event.abora_rim_witness"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "cantor_antiphonal_circle",
+      "unlocks_activities": ["dulcimer_eighth_harmonic", "git_antiphonal_recital"]
+    },
+    "fallback": {
+      "dialogue_key": "cantor_generic_welcome",
+      "behavior": "Serene hospitable welcome inviting the traveler to rest and listen from the rotunda steps."
+    }
+  },
+  {
+    "gate_id": "abora_shrine.patron_libation_rite",
+    "site": "mt-abora-summit-shrine",
+    "target_npc_or_prop": "npc:azure_dream_steward",
+    "category": "dialogue_and_activity",
+    "requires_any": ["origin.xanadu_noble", "origin.lake_boatman"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "steward_patron_or_boatman_rite",
+      "unlocks_activities": ["ceremonial_libation_vessel", "south_shore_storm_lore"]
+    },
+    "fallback": {
+      "dialogue_key": "steward_generic_hospitality",
+      "behavior": "Gentle universal pilgrimage blessing and hot butter-tea from the public refuge kettle."
+    }
+  }
+]

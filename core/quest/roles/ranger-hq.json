@@ -1,0 +1,52 @@
+[
+  {
+    "gate_id": "ranger_hq.white_blade_armoury",
+    "site": "ranger-hq",
+    "target_npc_or_prop": "npc:white_blade_captain",
+    "category": "dialogue_and_activity",
+    "requires_any": ["standing.yuni_rangers_trusted", "quest.ranger_stalker_bounty", "origin.yuni_ranger_scout"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "captain_white_blade_armoury",
+      "unlocks_activities": ["white_blade_inner_racks", "salvage_gantry_telemetry_log"],
+      "unlocks_doors": ["white_blade_armoury_gate"]
+    },
+    "fallback": {
+      "dialogue_key": "captain_generic_mess_banter",
+      "behavior": "Friendly laconic Yuni banter pointing visitors to the Mess Hall stewpot and public Bounty Board."
+    }
+  },
+  {
+    "gate_id": "ranger_hq.last_cairn_rumour_briefing",
+    "site": "ranger-hq",
+    "target_npc_or_prop": "npc:fort_commander",
+    "category": "dialogue_and_activity",
+    "requires_any": ["event.ranger_forensic_matched", "quest.ranger_cracked_davo_warrant"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "commander_last_cairn_locker",
+      "unlocks_activities": ["snapped_relay_fin_inspection", "last_cairn_sketch_review"],
+      "unlocks_doors": ["commander_map_locker"]
+    },
+    "fallback": {
+      "dialogue_key": "commander_generic_pass_warning",
+      "behavior": "Gruff frontier officer cautioning travelers never to stray east of the Last Cairn without a kept wayhouse pass."
+    }
+  },
+  {
+    "gate_id": "ranger_hq.geomancer_salvage_broker",
+    "site": "ranger-hq",
+    "target_npc_or_prop": "npc:salvage_quartermaster",
+    "category": "dialogue_and_activity",
+    "requires_any": ["quest.yuni_catch_scout", "event.devisers_proven_ally"],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "quartermaster_cell_provenance_auction",
+      "unlocks_activities": ["ancient_cell_provenance_ledger", "harpooner_valve_auction"]
+    },
+    "fallback": {
+      "dialogue_key": "quartermaster_generic_gantry_safety",
+      "behavior": "Standard public salvage-yard safety warning keeping bystanders clear of the gantry chain hoist."
+    }
+  }
+]
