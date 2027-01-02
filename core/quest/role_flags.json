@@ -82,7 +82,7 @@
       "erewhon-iziz-embassy",
       "golden-tears-hq",
       "blakhed-golden-tears",
-      "eidolon-the-rose"
+      "jabal-the-rose"
     ],
     "default": false,
     "mutually_exclusive_with": [
@@ -104,7 +104,7 @@
     "refs": [
       "docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md",
       "docs/xanadu-landmark-plans/plan_maiti_phauntan_bathhouse.md",
-      "docs/xanadu-landmark-plans/plan_eidolon_the_rose.md"
+      "docs/xanadu-landmark-plans/plan_jabal_the_rose.md"
     ]
   },
   {
@@ -887,14 +887,14 @@
       "golden-tears-hq",
       "blakhed-golden-tears",
       "gihon-cobra-lounge",
-      "eidolon-the-rose"
+      "jabal-the-rose"
     ],
     "default": false,
     "refs": [
       "docs/xanadu-landmark-plans/plan_golden_tears_hq.md",
       "docs/xanadu-landmark-plans/plan_blakhed_golden_tears_mission.md",
       "docs/xanadu-landmark-plans/plan_gihon_cobra_lounge.md",
-      "docs/xanadu-landmark-plans/plan_eidolon_the_rose.md"
+      "docs/xanadu-landmark-plans/plan_jabal_the_rose.md"
     ]
   },
   {
@@ -1263,13 +1263,15 @@
     "sites": [
       "mantis-central-bazaar",
       "jabal-sheikhs-palace",
-      "mantis-reggis-lounge"
+      "mantis-reggis-lounge",
+      "jabal-the-rose"
     ],
     "default": false,
     "refs": [
       "docs/xanadu-landmark-plans/plan_jabal_sheikhs_palace.md",
       "docs/xanadu-landmark-plans/plan_mantis_central_bazaar.md",
-      "docs/xanadu-landmark-plans/plan_mantis_reggis_lounge.md"
+      "docs/xanadu-landmark-plans/plan_mantis_reggis_lounge.md",
+      "docs/xanadu-landmark-plans/plan_jabal_the_rose.md"
     ]
   },
   {
@@ -1321,11 +1323,13 @@
       "event": "jabal_grass_silver_seen"
     },
     "sites": [
-      "jabal-sheikhs-palace"
+      "jabal-sheikhs-palace",
+      "jabal-the-rose"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_jabal_sheikhs_palace.md"
+      "docs/xanadu-landmark-plans/plan_jabal_sheikhs_palace.md",
+      "docs/xanadu-landmark-plans/plan_jabal_the_rose.md"
     ]
   },
   {
@@ -2094,39 +2098,20 @@
       "min_step": 0
     },
     "sites": [
-      "eidolon-delilahs-lounge",
-      "eidolon-the-rose"
+      "eidolon-delilahs-lounge"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_eidolon_delilahs_lounge.md",
-      "docs/xanadu-landmark-plans/plan_eidolon_the_rose.md"
+      "docs/xanadu-landmark-plans/plan_eidolon_delilahs_lounge.md"
     ]
   },
   {
-    "id": "standing.eidolon_bourse_trusted",
-    "kind": "standing",
-    "title": "Trusted by the Eidolon Bourse",
-    "summary": "Conferred by recognized commercial standing with Eidolon's Talia Bourse and Serai merchant factors.",
-    "source": {
-      "faction": "eidolon_bourse",
-      "min": 35
-    },
-    "sites": [
-      "eidolon-the-rose"
-    ],
-    "default": false,
-    "refs": [
-      "docs/xanadu-landmark-plans/plan_eidolon_the_rose.md"
-    ]
-  },
-  {
-    "id": "quest.eidolon_customs_audit",
+    "id": "quest.jabal_salt_toll_audit",
     "kind": "quest",
-    "title": "Eidolon Customs House Audit",
-    "summary": "Conferred when auditing uninspected highway manifests at Eidolon's Talia Customs House.",
+    "title": "Jabal Salt-Toll Audit Commission",
+    "summary": "Conferred when investigating salt-toll skimming along Jabal's Bab al-Jabal and Postern Avenue trading houses.",
     "source": {
-      "quest_id": "q-eidolon-customs-audit",
+      "quest_id": "q-jabal-salt-toll-audit",
       "status": [
         "active",
         "done"
@@ -2134,27 +2119,29 @@
       "min_step": 0
     },
     "sites": [
-      "eidolon-the-rose"
+      "jabal-the-rose",
+      "jabal-sheikhs-palace"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_eidolon_the_rose.md"
+      "docs/xanadu-landmark-plans/plan_jabal_the_rose.md"
     ]
   },
   {
-    "id": "event.rose_suite3_signet_found",
+    "id": "event.jabal_rose_suite3_seal_found",
     "kind": "event",
-    "title": "Recovered Suite III Customs Signet",
-    "summary": "Earned in-world by discovering the dropped Iziz Customs-Tribune signet inside Suite III at The Rose.",
+    "title": "Recovered Suite III Train Salt-Seal",
+    "summary": "Earned in-world by discovering the dropped Train-of-Jabal silver-niello salt seal & red horsehair inside Suite III at The Rose.",
     "source": {
-      "event": "rose_suite3_signet_found"
+      "event": "jabal_rose_suite3_seal_found"
     },
     "sites": [
-      "eidolon-the-rose"
+      "jabal-the-rose",
+      "jabal-sheikhs-palace"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_eidolon_the_rose.md"
+      "docs/xanadu-landmark-plans/plan_jabal_the_rose.md"
     ]
   }
 ]
