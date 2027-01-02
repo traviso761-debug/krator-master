@@ -1,17 +1,19 @@
 # Xanadu Interactive AAA Landmark Plans (`docs/xanadu-landmark-plans/`)
 
-This folder collects the Fulcrum Sanctum / Black Monastery–grade architectural, simulation, and open-world drop-in plans for **18 Xanadu & West-Rift landmarks**, plus the canonical `core/quest/` opt-in role-flag registry specification and the completed hub plans.
+This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`godot/black_ninth.tscn`)** gold-standard architectural, simulation, and open-world drop-in plans for **23 Xanadu, West-Rift & Catch-Bowl landmarks**, plus the canonical `core/quest/` opt-in role-flag registry specification and the completed hub plans.
 
 ---
 
 ## Global Owner Build Mandates (Mandatory for Every Future Landmark)
 
-1. **Real Character Models (`KratorSimCrowd` MakeHuman MPFB2) & `KMover` Sim Stack:**
+1. **Citadel & Black Ninth Craft Gold Standard:**
+   - Every landmark is polished to the bar of `godot/citadel.tscn` and `godot/black_ninth.tscn`: true load-bearing masonry/joinery (cut-stone arches, piers going to floor/water, collared beams, recessed reveals), rich lived-in clutter & storytelling (zero sterile empty halls), zero dark voids `> 3 m` without light/gloss/gilt contrast, intentional room lighting, solid section-cut poché, zero accidental crosses/letters/English in 3D, and Fresh Blind Critic **`VERDICT: PASS`** (`>= 8.5`, `0` P0s).
+2. **Real Character Models (`KratorSimCrowd` MakeHuman MPFB2) & `KMover` Sim Stack:**
    - Every NPC across every landmark MUST render as a full animated **MakeHuman MPFB2 skeletal figure** via `KratorSimCrowd` (`res://krator/sim_crowd.gd`, `KCharFigure`, `godot/data/characters/pieces/`, `godot_native_peoples.json`, `KCharNativeKits`) — zero static or box mannequins — driven strictly by **`KMover` + `KTownWalk` at `KGamePace` speeds (`0` catchups)**, `KSimNames`, `KMoney`, `KInventory`, and standard `[E]`/`[Alt]`/`[Ctrl]`/`[I]` interaction.
-2. **Opt-In Role-Flag & Generic-Fallback Dialogue Registry ([`spec_core_quest_role_flags.md`](spec_core_quest_role_flags.md)):**
+3. **Opt-In Role-Flag & Generic-Fallback Dialogue Registry ([`spec_core_quest_role_flags.md`](spec_core_quest_role_flags.md)):**
    - Role-specific dialogue, titles, private audiences, and faction/story activities (e.g., *Sibling of Fulcrum*, *Messenger of Strongbow*, noble court access, laureate recognition) **MUST** be gated by an explicit opt-in flag registered in `core/quest/role_flags.json` & `core/quest/roles/<site>.json` (conferred by PC origin, `KQuestRun` stage, in-world event, or standing).
    - Default exploration (`flags = {}`) ALWAYS displays natural generic stranger dialogue and public activities; automated `*_sim_test.gd` suites must pass paired negative (`flags = {}`) and positive (`--role-flag=...` / live trigger) tests.
-3. **Meshy Textures & Hero Props Authorized:**
+4. **Meshy Textures & Hero Props Authorized:**
    - Owner permission is explicitly granted (2026-12-30) to generate and use **Meshy PBR textures and sculpted hero props** (`tools/textures/gen_meshy.py`, `godot/data/props/`) wherever they elevate focal craftsmanship (e.g., ceremonial statues, carved reliefs, organic fauna/mounts, botanicals, woven banners, bespoke architectural tiles/silks, and signature workshop props).
 
 ---
@@ -22,7 +24,7 @@ This folder collects the Fulcrum Sanctum / Black Monastery–grade architectural
 
 ---
 
-## 18 Planned Interactive AAA Landmarks
+## 23 Planned Interactive AAA Landmarks
 
 | # | Landmark | Location | Highlights | Plan |
 |---:|---|---|---|---|
@@ -44,6 +46,11 @@ This folder collects the Fulcrum Sanctum / Black Monastery–grade architectural
 | 16 | **Lake Island Lighthouse (`Lāiṭ-Hāus` / `east_isle`)** | Lake Erehwon (East Channel) | Off-grid `36 m` oil-and-clockwork moonglass Fresnel lighthouse seconded by Order of the Beacon keepers, Sultan's Lake Customs House, wave-lapping Tidal Smuggler's Arch & watch over Lake Erehwon's solitary `lake_plesiosaur` | [`plan_lake_island_lighthouse.md`](plan_lake_island_lighthouse.md) |
 | 17 | **Custom Iziz Embassy & Trade Mission** | Erewhon (District D7 East) | Verdigris-copper domed & Iziz-orange Tier-A embassy across Fondaco Ave from Rare Devisers: Vinzenda IX Audience Dome, rival Getmastarz/Goldanda Rare-Earth Vault (`82%` war lifeline), `iz_catulus` drone bay, `iz_six_wheeler` Courier, Watch "Quiet-Copy" cipher attic & `0.5 t` diplomatic pouch vault | [`plan_erewhon_iziz_embassy.md`](plan_erewhon_iziz_embassy.md) |
 | 18 | **Summit of Mt. Abora Pilgrimage Shrine** | Grēṭ-Āil (Mt. Abora Caldera Rim) | Pan-Prismarchy Damsel & Dulcimer Sanctuary perched on `xd.trail.abora`'s `1.174 atm` volcanic caldera rim overlooking the `640 m` reed-ringed Crater Lake ("Mirror of the Dome in Air"), 8-spoke *kora*, rock-cut prayer-wheel tunnel & Station-watch armillary | [`plan_mt_abora_summit_shrine.md`](plan_mt_abora_summit_shrine.md) |
+| 19 | **Nulab Central Ceremonial Mound** | Nulab (West Rift / South Dalab) | Dual-axis turfed-earth & cyclopean-stone sanctuary (East Harbour Ave + `7.7° E of N` Lab-facing Summit Sanctum), Dual-Order human + `3.8 m` 2A/4A Giant clearances, hollowed Thracian *dromos*/*tholos* Seed Bank & Cryo-Vault, Daughter Halls of Reformation & Giant Hormone Dispensary | [`plan_nulab_ceremonial_mound.md`](plan_nulab_ceremonial_mound.md) |
+| 20 | **Mantis Central Bazaar Square (The Souq)** | Mantis (Catch-Bowl) | Three-culture stepped monsoon-oasis bazaar (`1.81 atm`, `4.6%` downhill spring water): giant `mantis_fig` court, `qamariya`-lit Resin Khan (`mantis_resin_steelyard_winnow_rig`), Train of Jabal Salt *Wakala* rivalry, Izani Three-House Loggia & Yuni Caravan Hall, `24.8 m` Call Tower & BF-05 Salt-Thirster mystery | [`plan_mantis_central_bazaar.md`](plan_mantis_central_bazaar.md) |
+| 21 | **House of the Golden Tears HQ (Revamp)** | Gihon Forbidden City (w/ Erewhon D7 adapter) | Full 8-zone dark-slate fortress-chancellery expanding `tears.gihon` (`160` pop): blind-shuttered cedar *mashrabiya* Cipher Hall, Three-Key Gold Room strongbox, zero-mercury Rift placer assay, Escort Armoury (Samyu!), Dovecote Heliograph Bastion & Erewhon D7 `addKeepRect` companion fix | [`plan_golden_tears_hq.md`](plan_golden_tears_hq.md) |
+| 22 | **Ranger HQ — Lake Vapora Geothermal Shore (Revamp)** | Lake Vapora Shore (Stalker Range, `+1,904 m`) | Relocated onto Lake Vapora's steaming shore (`sz85a8i5js`): geothermal hypocaust heating, thermal bath quay & winter cold-frames, continuous ramparts & playable `stalker_pneumatic_gategun_turret` towers, Gaudí Rangers' Hall, dissected `stalker_rigs.glb` Salvage Yard, `-3.6 m` Geothermal Manifold/Magazine & strict `Hub 01` ambiguity | [`plan_ranger_hq.md`](plan_ranger_hq.md) |
+| 23 | **The Mother's Ruin (Hero Tavern, Inn & Caravanserai)** | Stair Oasis (The Catch, `+1,379 m`) | Four-culture (Xanadu/Yuni/Dasri/Iziz) scrap-built Mos Eisley cantina grafted into the dead Hill Arcology & half-buried `anc_tram` railcar: "One-Eye" Ahmad's 4-storey verdigris-capped tower (card-game & honor-duel relic parlor), courtyard sand duel-pit, Divers' Assay Cage, `-3.6 m` bootleg gin still & BF-05/06/07/11/12 underworld hooks | [`plan_mothers_ruin_tavern.md`](plan_mothers_ruin_tavern.md) |
 
 ---
 
