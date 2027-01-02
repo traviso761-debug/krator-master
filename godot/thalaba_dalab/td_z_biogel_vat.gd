@@ -80,9 +80,11 @@ static func build(z: Node3D) -> void:
 	for gi in 18:
 		var gz := -11.0 - float(gi) * 0.92
 		k.call("bx", "td.iron", Vector3(6.8, 0.050, gz), Vector3(1.10, 0.014, 0.14), false)
+	var lmask := int(z.call("layers"))
 	for tz: float in [-12.5, -17.0, -21.5, -26.0]:
-		Parts.biogel_tun(k, Vector3(2.2, 0.02, tz), true)
-		Parts.biogel_tun(k, Vector3(11.4, 0.02, tz), true)
+		var use_meshy := (tz > -20.0) # Front 4 hero vats in main gallery; back 4 keep celadon stoneware variety & fast LookAudit!
+		Parts.biogel_tun(k, Vector3(2.2, 0.02, tz), true, z if use_meshy else null, lmask)
+		Parts.biogel_tun(k, Vector3(11.4, 0.02, tz), true, z if use_meshy else null, lmask)
 
 	# ---- 5. Sulfur-Dosing & Thermal Flue Valve Manifold (x = 9.4, z = -28.6) [E] CROSS-ZONE LINK #1!
 	var vx := 9.4; var vz := -28.6
@@ -98,7 +100,8 @@ static func build(z: Node3D) -> void:
 	k.call("bx", "td.ember",      Vector3(7.0, 1.05, -32.95), Vector3(2.80, 1.25, 0.24), false)
 	k.call("bx", "td.iron",       Vector3(7.0, 1.05, -32.82), Vector3(2.96, 0.12, 0.12), false)
 	k.call("bx", "td.sulfur",     Vector3(1.5, 0.58, -33.2), Vector3(2.40, 1.16, 2.00), true)
-	k.call("bx", "td.copper",     Vector3(12.2, 1.40, -33.4), Vector3(1.60, 2.80, 1.40), true)
+	if Parts.KMeshyProps.place(z, "meshy_xanadu_copper_alembic", Vector3(12.6, 0.02, -33.4), 0.0, 2.25, true, true, lmask) == null:
+		k.call("bx", "td.copper", Vector3(12.2, 1.40, -33.4), Vector3(1.60, 2.80, 1.40), true)
 
 	# ---- 7. Cold-Chain Packing Room (x in [16, 21], z in [-36, -8], y = 0.0..3.7)
 	# Architectural trim: basalt baseboards, cedar ceiling cornices & copper cold-line conduit!
@@ -113,7 +116,6 @@ static func build(z: Node3D) -> void:
 	Parts.coldchain_chest(k, Vector3(19.4, 0.02, -23.0), false)
 	Parts.coldchain_chest(k, Vector3(19.4, 0.02, -26.0), false)
 	# Crisp brass "09" batch plaques linking Cold-Chain packing room directly to Giant Hormone Dispensary!
-	var lmask := int(z.call("layers"))
 	Parts.num_plaque(z, Vector3(18.78, 0.46, -20.50), Vector3(0.0, -90.0, 0.0), "09", lmask, Color(0.54, 0.96, 1.00), 0.92)
 	Parts.num_plaque(z, Vector3(20.58, 1.48, -20.50), Vector3(0.0, -90.0, 0.0), "09", lmask, Color(0.98, 0.88, 0.44), 1.15)
 	for cz: float in [-29.0, -30.4, -31.8]:

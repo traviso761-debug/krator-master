@@ -115,7 +115,7 @@ static func build(z: Node3D) -> void:
 	k.call("bx", "mb.cedar",     Vector3(21.0, 5.06, 16.1), Vector3(12.6, 0.16, 14.4), false)
 	k.call("bx", "mb.canvas",    Vector3(21.0, 5.22, 16.1), Vector3(13.0, 0.14, 14.8), false)
 	k.call("bx", "mb.silk.gold", Vector3(21.0, 4.70, 23.02), Vector3(12.2, 0.24, 0.08), false)
-	Parts.samovar_station(k, Vector3(21.0, 1.20, 10.6))
+	Parts.samovar_station(k, Vector3(21.0, 1.20, 10.6), z, lmask)
 	k.call("bx", "mb.cedar",  Vector3(20.9, 1.56, 16.0), Vector3(2.10, 0.72, 3.60), true)
 	k.call("bx", "mb.marble", Vector3(20.9, 1.94, 16.0), Vector3(2.22, 0.06, 3.72), false)
 	k.call("cyl", "mb.brass",   Vector3(20.9, 1.99, 16.0), 0.42, 0.04, 14, false)

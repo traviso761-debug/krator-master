@@ -125,6 +125,8 @@ static func build(z: Node3D) -> void:
 		k.call("bx",  "gb.parch",    msp + Vector3(-0.04, 1.07, 0), Vector3(0.03, 0.28, 0.42), false)
 		k.call("bx",  "gb.brass",    msp + Vector3(-0.05, 0.89, 0), Vector3(0.06, 0.04, 0.54), false)
 	k.call("bx", "gb.rug", Vector3(-23.5, 2.416, -4.5), Vector3(4.8, 0.020, 6.4), false)
+	# Ceremonial carved-cedar & mother-of-pearl Xanadui hammered dulcimer accompanying the Singers!
+	Parts.KMeshyProps.place(z, "meshy_xanadu_grand_dulcimer", Vector3(-25.0, 2.40, 0.45), PI * 0.5, 0.94, true, true, lmask)
 
 	# ---- 5. Covert Singers' Song-Scroll Vestry (X[-36..-18], Z[-20..-14], h = 3.90 m)
 	k.call("wall", "gb.trav", Vector3(-36.0, 2.4, -20.0), Vector3(-36.0, 2.4, -14.0), 3.9, 0.60, [])
@@ -147,7 +149,7 @@ static func build(z: Node3D) -> void:
 		k.call("bx", "gb.gilt",      Vector3(bx, 5.62, -19.60), Vector3(1.42, 0.08, 0.10), false)
 	# Covert Brass-Bound Singers' Song-Scroll Locker elevated prominently on a low stone plinth!
 	k.call("bx", "gb.trav.d", Vector3(-31.5, 2.52, -18.4), Vector3(1.56, 0.24, 1.04), true)
-	Parts.archival_chest(k, Vector3(-31.5, 2.64, -18.4), "gb.cedar", "gb.gilt")
+	Parts.archival_chest(k, Vector3(-31.5, 2.64, -18.4), "gb.cedar", "gb.gilt", z, lmask, 0.0, false)
 	Parts.writing_desk(k, Vector3(-23.0, 2.4, -18.6), 2.4)
 	k.call("cyl", "gb.brass", Vector3(-23.7, 3.30, -18.5), 0.09, 0.16, 10, false)
 	k.call("cyl", "gb.glow.fire", Vector3(-23.7, 3.44, -18.5), 0.035, 0.10, 8, false)

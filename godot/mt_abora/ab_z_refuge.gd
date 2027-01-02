@@ -149,33 +149,36 @@ static func build(z: Node3D) -> void:
 	k.call("cyl", "ab.tuff",     hp + Vector3(0.0, 0.52, 0.0), 1.62, 0.10, 12, false)
 	k.call("cyl", "ab.ash",      hp + Vector3(0.0, 0.42, 0.0), 1.22, 0.10, 12, false)
 	k.call("cyl", "ab.ember",    hp + Vector3(0.0, 0.48, 0.0), 0.96, 0.08, 12, false)
-	# TRUE CONVERGING Forged-Iron Hearth Tripod: 3 legs anchored on hearth rim meeting cleanly at apex ring (0, 2.32, 0)!
-	var apex := hp + Vector3(0.0, 2.32, 0.0)
-	for ti in 3:
-		var ta := float(ti) * TAU / 3.0 + 0.35
-		var foot := hp + Vector3(cos(ta) * 1.18, 0.44, sin(ta) * 1.18)
-		var dv := apex - foot
-		var leg := MeshInstance3D.new()
-		var lcm := CylinderMesh.new(); lcm.top_radius = 0.032; lcm.bottom_radius = 0.042; lcm.height = dv.length() + 0.08; lcm.radial_segments = 8
-		leg.mesh = lcm; leg.material_override = mats_ref.call("mat", "ab.iron") as Material
-		var up_v := dv.normalized()
-		var side_v := up_v.cross(Vector3.UP)
-		if side_v.length() < 0.001:
-			side_v = Vector3.RIGHT
-		side_v = side_v.normalized()
-		var fwd_v := side_v.cross(up_v).normalized()
-		leg.transform = Transform3D(Basis(side_v, up_v, fwd_v), (foot + apex) * 0.5)
-		leg.layers = lmask
-		z.add_child(leg)
-	k.call("cyl", "ab.iron",  apex, 0.12, 0.10, 10, false)
-	k.call("cyl", "ab.iron",  hp + Vector3(0.0, 1.96, 0.0), 0.038, 0.72, 8, false)
-	k.call("bx",  "ab.brass", hp + Vector3(0.0, 1.66, 0.0), Vector3(0.56, 0.06, 0.06), false)
-	var ket_p: Array[Vector2] = [
-		Vector2(0.36, 0.00), Vector2(0.56, 0.18), Vector2(0.58, 0.44),
-		Vector2(0.42, 0.62), Vector2(0.46, 0.70), Vector2(0.30, 0.76),
-	]
-	k.call("lathe_at", "ab.copper", Vector2(hp.x, hp.z), ket_p, 16, hp.y + 0.88)
-	k.call("cyl", "ab.gilt", hp + Vector3(0.0, 1.66, 0.0), 0.14, 0.10, 10, false)
+	# Suspended hammered-copper butter-tea cauldron over live hearth (Meshy hero PBR + procedural fallback)
+	var KMeshy := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
+	var m_caul := KMeshy.place(z, "meshy_xanadu_copper_cauldron", hp + Vector3(0.0, 0.50, 0.0), 0.35, 1.48, true, false, lmask)
+	if m_caul == null:
+		var apex := hp + Vector3(0.0, 2.32, 0.0)
+		for ti in 3:
+			var ta := float(ti) * TAU / 3.0 + 0.35
+			var foot := hp + Vector3(cos(ta) * 1.18, 0.44, sin(ta) * 1.18)
+			var dv := apex - foot
+			var leg := MeshInstance3D.new()
+			var lcm := CylinderMesh.new(); lcm.top_radius = 0.032; lcm.bottom_radius = 0.042; lcm.height = dv.length() + 0.08; lcm.radial_segments = 8
+			leg.mesh = lcm; leg.material_override = mats_ref.call("mat", "ab.iron") as Material
+			var up_v := dv.normalized()
+			var side_v := up_v.cross(Vector3.UP)
+			if side_v.length() < 0.001:
+				side_v = Vector3.RIGHT
+			side_v = side_v.normalized()
+			var fwd_v := side_v.cross(up_v).normalized()
+			leg.transform = Transform3D(Basis(side_v, up_v, fwd_v), (foot + apex) * 0.5)
+			leg.layers = lmask
+			z.add_child(leg)
+		k.call("cyl", "ab.iron",  apex, 0.12, 0.10, 10, false)
+		k.call("cyl", "ab.iron",  hp + Vector3(0.0, 1.96, 0.0), 0.038, 0.72, 8, false)
+		k.call("bx",  "ab.brass", hp + Vector3(0.0, 1.66, 0.0), Vector3(0.56, 0.06, 0.06), false)
+		var ket_p: Array[Vector2] = [
+			Vector2(0.36, 0.00), Vector2(0.56, 0.18), Vector2(0.58, 0.44),
+			Vector2(0.42, 0.62), Vector2(0.46, 0.70), Vector2(0.30, 0.76),
+		]
+		k.call("lathe_at", "ab.copper", Vector2(hp.x, hp.z), ket_p, 16, hp.y + 0.88)
+		k.call("cyl", "ab.gilt", hp + Vector3(0.0, 1.66, 0.0), 0.14, 0.10, 10, false)
 	var hood_p: Array[Vector2] = [
 		Vector2(1.42, 0.00), Vector2(1.18, 0.42), Vector2(0.70, 0.88), Vector2(0.46, 1.24),
 	]

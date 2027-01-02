@@ -14,6 +14,7 @@ extends RefCounted
 ## INVARIANT: kit.cyl() is ALWAYS vertical Y-axis; horizontal axles/drums/boats use oriented MeshInstance3D!
 
 const KScript := preload("res://krator/kscript_plaques.gd")
+const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
 
 
 ## Calligraphic Xanadui seal-script hanging/mounted sign (ZERO English text in 3D; dark walnut back & iron brackets!).
@@ -1109,8 +1110,11 @@ static func bolstered_divan(k: RefCounted, parent: Node3D, pos: Vector3, width :
 
 
 ## Sculpted Hammered-Bronze Tripod Pedestal Incense Brazier with Fluted Bowl & Glowing Charcoal Bed!
-static func brass_brazier(k: RefCounted, pos: Vector3) -> void:
+static func brass_brazier(k: RefCounted, pos: Vector3, z: Node3D = null, lmask := -1) -> void:
 	k.call("cyl", "pf.basalt.d", pos + Vector3(0.0, 0.05, 0.0), 0.38, 0.10, 12, true)
+	if z != null:
+		if KMeshyProps.place(z, "meshy_xanadu_incense_brazier", pos + Vector3(0.0, 0.10, 0.0), 0.0, 1.00, true, false, lmask) != null:
+			return
 	for li in 3:
 		var a := float(li) * TAU / 3.0
 		k.call("cyl", "pf.bronze.d", pos + Vector3(cos(a) * 0.24, 0.36, sin(a) * 0.24), 0.036, 0.56, 8, false)
@@ -1151,7 +1155,10 @@ static func customs_duty_booth(k: RefCounted, pos: Vector3, yaw_sign := 1.0) -> 
 	k.call("cyl", "pf.wax.red", pos + Vector3( 0.10, 1.18, 0.68 * yaw_sign), 0.08, 0.09, 10, false)
 
 
-static func archival_chest(k: RefCounted, pos: Vector3, wood_m := "pf.oak", trim_m := "pf.bronze") -> void:
+static func archival_chest(k: RefCounted, pos: Vector3, wood_m := "pf.oak", trim_m := "pf.bronze", z: Node3D = null, lmask := -1, yaw := 0.0) -> void:
+	if z != null:
+		if KMeshyProps.place(z, "meshy_xanadu_bullion_coffer", pos, yaw, 0.78, true, true, lmask) != null:
+			return
 	k.call("bx", wood_m, pos + Vector3(0, 0.34, 0), Vector3(1.16, 0.68, 0.68), true)
 	k.call("bx", wood_m, pos + Vector3(0, 0.72, 0), Vector3(1.22, 0.10, 0.74), false)
 	for sx: float in [-0.42, 0.0, 0.42]:
@@ -1160,18 +1167,22 @@ static func archival_chest(k: RefCounted, pos: Vector3, wood_m := "pf.oak", trim
 
 
 ## Realistic 0.44 m Hammered Copper-Brass Xanadui Tea Samovar on Ornate Tray + Celadon Tea Cups & Ceramic Platter!
-static func tea_samovar(k: RefCounted, pos: Vector3) -> void:
-	# Chased brass serving tray resting cleanly on tabletop
-	k.call("cyl", "pf.bronze", pos + Vector3(0.0, 0.016, 0.0), 0.32, 0.024, 16, false)
-	# Slender waisted copper-and-brass samovar urn (0.44 m tall — realistic tabletop scale!)
-	var prof: Array[Vector2] = [
-		Vector2(0.105, 0.024), Vector2(0.072, 0.085), Vector2(0.128, 0.190),
-		Vector2(0.118, 0.290), Vector2(0.068, 0.355), Vector2(0.092, 0.405), Vector2(0.024, 0.445),
-	]
-	k.call("lathe_at", "pf.copper", Vector2(pos.x, pos.z), prof, 16, pos.y)
-	k.call("cyl", "pf.brass", pos + Vector3(0.0, 0.355, 0.0), 0.082, 0.036, 12, false)   # crown collar
-	k.call("bx",  "pf.brass", pos + Vector3(0.0, 0.245, 0.0), Vector3(0.30, 0.028, 0.032), false) # twin loop handles
-	k.call("bx",  "pf.brass", pos + Vector3(0.0, 0.165, 0.145), Vector3(0.028, 0.032, 0.10), false) # front pouring tap
+static func tea_samovar(k: RefCounted, pos: Vector3, z: Node3D = null, lmask := -1) -> void:
+	var _meshy_sam: Node3D = null
+	if z != null:
+		_meshy_sam = KMeshyProps.place(z, "meshy_xanadu_copper_samovar", pos, 0.0, 0.54, true, false, lmask)
+	if _meshy_sam == null:
+		# Chased brass serving tray resting cleanly on tabletop
+		k.call("cyl", "pf.bronze", pos + Vector3(0.0, 0.016, 0.0), 0.32, 0.024, 16, false)
+		# Slender waisted copper-and-brass samovar urn (0.44 m tall — realistic tabletop scale!)
+		var prof: Array[Vector2] = [
+			Vector2(0.105, 0.024), Vector2(0.072, 0.085), Vector2(0.128, 0.190),
+			Vector2(0.118, 0.290), Vector2(0.068, 0.355), Vector2(0.092, 0.405), Vector2(0.024, 0.445),
+		]
+		k.call("lathe_at", "pf.copper", Vector2(pos.x, pos.z), prof, 16, pos.y)
+		k.call("cyl", "pf.brass", pos + Vector3(0.0, 0.355, 0.0), 0.082, 0.036, 12, false)   # crown collar
+		k.call("bx",  "pf.brass", pos + Vector3(0.0, 0.245, 0.0), Vector3(0.30, 0.028, 0.032), false) # twin loop handles
+		k.call("bx",  "pf.brass", pos + Vector3(0.0, 0.165, 0.145), Vector3(0.028, 0.032, 0.10), false) # front pouring tap
 	# Four delicate celadon tea cups & glazed ceramic flatbread/roast sharing platter
 	for c_off: Vector3 in [Vector3(-0.36, 0.045, 0.16), Vector3(0.36, 0.045, 0.16), Vector3(-0.24, 0.045, -0.18), Vector3(0.28, 0.045, -0.16)]:
 		k.call("cyl", "pf.celadon", pos + c_off, 0.048, 0.075, 10, false)

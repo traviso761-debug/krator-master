@@ -1,0 +1,731 @@
+{
+  "version": 1,
+  "count": 36,
+  "total_credits_est": 1080,
+  "props": [
+    {
+      "id": "meshy_xanadu_brass_armillary",
+      "group": "shared",
+      "glb": "res://data/props/xanadu_landmarks/meshy_xanadu_brass_armillary.glb",
+      "file": "meshy_xanadu_brass_armillary.glb",
+      "height_m": 1.85,
+      "footprint_xz": [
+        1.206,
+        1.051
+      ],
+      "tris": 14000,
+      "kb": 1022.4,
+      "sites": [
+        "mt_abora",
+        "gardans_brait",
+        "lightwall_temple",
+        "sekrid_monastery",
+        "golden_tears_hq"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5b9-2a66-75f0-b176-d8d38796c9d5",
+      "meshy_refine_id": "01a2d5b9-d1cd-73b4-827b-59975cd5b8cd"
+    },
+    {
+      "id": "meshy_xanadu_grand_dulcimer",
+      "group": "shared",
+      "glb": "res://data/props/xanadu_landmarks/meshy_xanadu_grand_dulcimer.glb",
+      "file": "meshy_xanadu_grand_dulcimer.glb",
+      "height_m": 0.92,
+      "footprint_xz": [
+        1.352,
+        0.564
+      ],
+      "tris": 14000,
+      "kb": 1090.1,
+      "sites": [
+        "gardans_brait",
+        "maiti_bathhouse",
+        "mt_abora",
+        "gihon_mint",
+        "jabal"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5ba-b84d-7439-a183-41c041832a9a",
+      "meshy_refine_id": "01a2d5bb-5f16-77cf-83d3-d3c55ab0af62"
+    },
+    {
+      "id": "meshy_xanadu_copper_samovar",
+      "group": "shared",
+      "glb": "res://data/props/xanadu_landmarks/meshy_xanadu_copper_samovar.glb",
+      "file": "meshy_xanadu_copper_samovar.glb",
+      "height_m": 0.68,
+      "footprint_xz": [
+        0.472,
+        0.597
+      ],
+      "tris": 14000,
+      "kb": 839.4,
+      "sites": [
+        "lightwall_temple",
+        "maiti_bathhouse",
+        "gihon_mint",
+        "gardans_brait",
+        "pher_fairground"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5ba-b855-762c-8ecb-cf4f76d3b1c8",
+      "meshy_refine_id": "01a2d5bb-5fb7-738f-b07f-2e45ec1ee4fe"
+    },
+    {
+      "id": "meshy_xanadu_fifth_assay_scale",
+      "group": "shared",
+      "glb": "res://data/props/xanadu_landmarks/meshy_xanadu_fifth_assay_scale.glb",
+      "file": "meshy_xanadu_fifth_assay_scale.glb",
+      "height_m": 0.82,
+      "footprint_xz": [
+        0.832,
+        0.263
+      ],
+      "tris": 14000,
+      "kb": 1097.5,
+      "sites": [
+        "gihon_mint",
+        "landing_dockyards",
+        "pher_fairground",
+        "erewhon_iziz",
+        "golden_tears_hq"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5ba-b85d-75a1-8b4c-047670e25cbe",
+      "meshy_refine_id": "01a2d5bb-5eba-708a-9869-77ae1b48525b"
+    },
+    {
+      "id": "meshy_xanadu_copper_cauldron",
+      "group": "shared",
+      "glb": "res://data/props/xanadu_landmarks/meshy_xanadu_copper_cauldron.glb",
+      "file": "meshy_xanadu_copper_cauldron.glb",
+      "height_m": 0.95,
+      "footprint_xz": [
+        0.831,
+        0.527
+      ],
+      "tris": 14000,
+      "kb": 785.6,
+      "sites": [
+        "sekrid_monastery",
+        "mt_abora",
+        "blakhed_meeting",
+        "pher_fairground",
+        "lightwall_temple"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5ba-b85c-7290-a39a-86eda68ea110",
+      "meshy_refine_id": "01a2d5bb-60a7-7248-9225-d5150bf70ce0"
+    },
+    {
+      "id": "meshy_xanadu_prayer_wheel",
+      "group": "shared",
+      "glb": "res://data/props/xanadu_landmarks/meshy_xanadu_prayer_wheel.glb",
+      "file": "meshy_xanadu_prayer_wheel.glb",
+      "height_m": 1.75,
+      "footprint_xz": [
+        1.224,
+        0.657
+      ],
+      "tris": 14000,
+      "kb": 1006.2,
+      "sites": [
+        "sekrid_monastery",
+        "mt_abora",
+        "sinyuas_shrine",
+        "lightwall_temple",
+        "gardans_brait"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5ba-b85e-7257-8f67-fd780f67e131",
+      "meshy_refine_id": "01a2d5bb-6025-71b1-8424-1210af45804f"
+    },
+    {
+      "id": "meshy_xanadu_bullion_coffer",
+      "group": "shared",
+      "glb": "res://data/props/xanadu_landmarks/meshy_xanadu_bullion_coffer.glb",
+      "file": "meshy_xanadu_bullion_coffer.glb",
+      "height_m": 0.78,
+      "footprint_xz": [
+        1.26,
+        0.863
+      ],
+      "tris": 14000,
+      "kb": 878.7,
+      "sites": [
+        "gihon_mint",
+        "landing_dockyards",
+        "pher_fairground",
+        "golden_tears_hq",
+        "erewhon_iziz"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5ba-b863-7691-b254-727b4039d56f",
+      "meshy_refine_id": "01a2d5bb-5feb-76ff-8be8-628e678dd2e7"
+    },
+    {
+      "id": "meshy_xanadu_incense_brazier",
+      "group": "shared",
+      "glb": "res://data/props/xanadu_landmarks/meshy_xanadu_incense_brazier.glb",
+      "file": "meshy_xanadu_incense_brazier.glb",
+      "height_m": 1.05,
+      "footprint_xz": [
+        0.803,
+        0.791
+      ],
+      "tris": 14000,
+      "kb": 1121.4,
+      "sites": [
+        "maiti_bathhouse",
+        "sekrid_monastery",
+        "sinyuas_shrine",
+        "gihon_mint",
+        "mt_abora"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bc-0d78-73a1-a6f8-2f1e37e4a61c",
+      "meshy_refine_id": "01a2d5bc-dbf3-7041-a3ca-c2b83b9a06fc"
+    },
+    {
+      "id": "meshy_xanadu_copper_alembic",
+      "group": "shared",
+      "glb": "res://data/props/xanadu_landmarks/meshy_xanadu_copper_alembic.glb",
+      "file": "meshy_xanadu_copper_alembic.glb",
+      "height_m": 1.65,
+      "footprint_xz": [
+        1.776,
+        1.037
+      ],
+      "tris": 14000,
+      "kb": 1007.7,
+      "sites": [
+        "thalaba_dalab",
+        "maiti_bathhouse",
+        "lightwall_temple",
+        "pher_fairground",
+        "orchard"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bc-1203-74b5-ad96-bc0bacae6e83",
+      "meshy_refine_id": "01a2d5bc-b960-7100-86d7-b5a4a24ba0d7"
+    },
+    {
+      "id": "meshy_xanadu_lotus_fountain_bowl",
+      "group": "shared",
+      "glb": "res://data/props/xanadu_landmarks/meshy_xanadu_lotus_fountain_bowl.glb",
+      "file": "meshy_xanadu_lotus_fountain_bowl.glb",
+      "height_m": 1.35,
+      "footprint_xz": [
+        0.971,
+        0.964
+      ],
+      "tris": 14000,
+      "kb": 919.9,
+      "sites": [
+        "maiti_bathhouse",
+        "sinyuas_shrine",
+        "gardans_brait",
+        "gihon_mint",
+        "jabal"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bc-131b-7118-8048-08586df32741",
+      "meshy_refine_id": "01a2d5bc-bbae-7506-9551-fef0ec2970ed"
+    },
+    {
+      "id": "meshy_sekrid_four_arm_statue",
+      "group": "committed",
+      "glb": "res://data/props/xanadu_landmarks/meshy_sekrid_four_arm_statue.glb",
+      "file": "meshy_sekrid_four_arm_statue.glb",
+      "height_m": 3.4,
+      "footprint_xz": [
+        2.47,
+        1.888
+      ],
+      "tris": 14000,
+      "kb": 836.2,
+      "sites": [
+        "sekrid_monastery"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bc-360c-7753-9624-b6fa824f279a",
+      "meshy_refine_id": "01a2d5bc-dd0f-719f-9f8a-290f267b3772"
+    },
+    {
+      "id": "meshy_sinyuas_damsel_statue",
+      "group": "committed",
+      "glb": "res://data/props/xanadu_landmarks/meshy_sinyuas_damsel_statue.glb",
+      "file": "meshy_sinyuas_damsel_statue.glb",
+      "height_m": 2.45,
+      "footprint_xz": [
+        0.986,
+        0.991
+      ],
+      "tris": 14000,
+      "kb": 958.9,
+      "sites": [
+        "sinyuas_shrine"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bc-374e-7102-bcf3-855d96751fbb",
+      "meshy_refine_id": "01a2d5bc-de47-7592-9580-4bf63d15766d"
+    },
+    {
+      "id": "meshy_gihon_qud_screw_press",
+      "group": "committed",
+      "glb": "res://data/props/xanadu_landmarks/meshy_gihon_qud_screw_press.glb",
+      "file": "meshy_gihon_qud_screw_press.glb",
+      "height_m": 2.35,
+      "footprint_xz": [
+        2.417,
+        0.873
+      ],
+      "tris": 14000,
+      "kb": 958.4,
+      "sites": [
+        "gihon_mint"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bc-39d5-7692-b487-5759076ccba5",
+      "meshy_refine_id": "01a2d5bc-e5cc-701d-a371-04e965bb746d"
+    },
+    {
+      "id": "meshy_gihon_heir_throne",
+      "group": "committed",
+      "glb": "res://data/props/xanadu_landmarks/meshy_gihon_heir_throne.glb",
+      "file": "meshy_gihon_heir_throne.glb",
+      "height_m": 2.15,
+      "footprint_xz": [
+        2.436,
+        0.968
+      ],
+      "tris": 14000,
+      "kb": 918.2,
+      "sites": [
+        "gihon_mint"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bd-3fcd-77a4-980a-df97969c3f6b",
+      "meshy_refine_id": "01a2d5bd-e7b6-75d4-91c4-bd5c380df8d9"
+    },
+    {
+      "id": "meshy_maiti_copper_soaking_tub",
+      "group": "committed",
+      "glb": "res://data/props/xanadu_landmarks/meshy_maiti_copper_soaking_tub.glb",
+      "file": "meshy_maiti_copper_soaking_tub.glb",
+      "height_m": 0.92,
+      "footprint_xz": [
+        1.506,
+        0.733
+      ],
+      "tris": 14000,
+      "kb": 856.6,
+      "sites": [
+        "maiti_bathhouse"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bd-637b-7205-8bb0-f465bcd12d5a",
+      "meshy_refine_id": "01a2d5be-1160-7119-b02c-6a84e4c37716"
+    },
+    {
+      "id": "meshy_landing_fresnel_beacon",
+      "group": "committed",
+      "glb": "res://data/props/xanadu_landmarks/meshy_landing_fresnel_beacon.glb",
+      "file": "meshy_landing_fresnel_beacon.glb",
+      "height_m": 2.1,
+      "footprint_xz": [
+        0.928,
+        0.899
+      ],
+      "tris": 14000,
+      "kb": 1049.9,
+      "sites": [
+        "landing_dockyards"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bd-67a2-7090-9ec6-8a9be7c33d57",
+      "meshy_refine_id": "01a2d5be-107c-74b4-9e80-1fa7a76951c1"
+    },
+    {
+      "id": "meshy_lightwall_prism_orrery",
+      "group": "committed",
+      "glb": "res://data/props/xanadu_landmarks/meshy_lightwall_prism_orrery.glb",
+      "file": "meshy_lightwall_prism_orrery.glb",
+      "height_m": 1.95,
+      "footprint_xz": [
+        1.27,
+        0.852
+      ],
+      "tris": 14000,
+      "kb": 836.6,
+      "sites": [
+        "lightwall_temple"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bd-68df-7074-ad9b-3c423bfb4338",
+      "meshy_refine_id": "01a2d5bd-e784-7486-a7b3-64c54446dc58"
+    },
+    {
+      "id": "meshy_thalaba_biogel_vat",
+      "group": "committed",
+      "glb": "res://data/props/xanadu_landmarks/meshy_thalaba_biogel_vat.glb",
+      "file": "meshy_thalaba_biogel_vat.glb",
+      "height_m": 2.4,
+      "footprint_xz": [
+        1.753,
+        1.136
+      ],
+      "tris": 14000,
+      "kb": 965.6,
+      "sites": [
+        "thalaba_dalab"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bd-7a36-7705-9fd8-73dad201b196",
+      "meshy_refine_id": "01a2d5be-2102-70bb-8c86-6b80cafd398c"
+    },
+    {
+      "id": "meshy_pher_ringmaster_podium",
+      "group": "committed",
+      "glb": "res://data/props/xanadu_landmarks/meshy_pher_ringmaster_podium.glb",
+      "file": "meshy_pher_ringmaster_podium.glb",
+      "height_m": 1.65,
+      "footprint_xz": [
+        0.847,
+        0.75
+      ],
+      "tris": 14000,
+      "kb": 999.8,
+      "sites": [
+        "pher_fairground"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bd-89e6-70da-a4a6-0c8586df1d50",
+      "meshy_refine_id": "01a2d5be-3220-7169-a36e-77f0652254b3"
+    },
+    {
+      "id": "meshy_abora_broken_wheel_relief",
+      "group": "committed",
+      "glb": "res://data/props/xanadu_landmarks/meshy_abora_broken_wheel_relief.glb",
+      "file": "meshy_abora_broken_wheel_relief.glb",
+      "height_m": 2.2,
+      "footprint_xz": [
+        1.628,
+        0.524
+      ],
+      "tris": 14000,
+      "kb": 945.5,
+      "sites": [
+        "mt_abora"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5be-6aac-7509-9d81-e23673ec8731",
+      "meshy_refine_id": "01a2d5bf-5f45-76dc-8094-9c4bdd7e3b8e"
+    },
+    {
+      "id": "meshy_iziz_gear_sun_emblem",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_iziz_gear_sun_emblem.glb",
+      "file": "meshy_iziz_gear_sun_emblem.glb",
+      "height_m": 2.1,
+      "footprint_xz": [
+        0.998,
+        0.674
+      ],
+      "tris": 14000,
+      "kb": 1042.9,
+      "sites": [
+        "erewhon_iziz"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5be-6ac8-7626-af13-af3f280a259b",
+      "meshy_refine_id": "01a2d5bf-3f85-7619-9bbf-2689fb74d797"
+    },
+    {
+      "id": "meshy_blakhed_peace_stone",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_blakhed_peace_stone.glb",
+      "file": "meshy_blakhed_peace_stone.glb",
+      "height_m": 2.3,
+      "footprint_xz": [
+        0.643,
+        0.49
+      ],
+      "tris": 14000,
+      "kb": 980.2,
+      "sites": [
+        "blakhed_meeting"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5be-95fa-75f7-9200-f4f7b4cc72c2",
+      "meshy_refine_id": "01a2d5bf-6613-754f-a919-57b8b434d5fc"
+    },
+    {
+      "id": "meshy_golden_tears_cipher_wheel",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_golden_tears_cipher_wheel.glb",
+      "file": "meshy_golden_tears_cipher_wheel.glb",
+      "height_m": 1.45,
+      "footprint_xz": [
+        1.085,
+        0.559
+      ],
+      "tris": 14000,
+      "kb": 994.4,
+      "sites": [
+        "golden_tears_hq"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5be-9c2d-72c0-82a1-eb5bce072376",
+      "meshy_refine_id": "01a2d5bf-6bdb-7457-bfa6-3fc971560067"
+    },
+    {
+      "id": "meshy_ranger_pneumatic_gategun",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_ranger_pneumatic_gategun.glb",
+      "file": "meshy_ranger_pneumatic_gategun.glb",
+      "height_m": 1.65,
+      "footprint_xz": [
+        2.227,
+        1.022
+      ],
+      "tris": 14000,
+      "kb": 918.4,
+      "sites": [
+        "ranger_outpost"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5be-a65e-74cf-80e6-6082df95e405",
+      "meshy_refine_id": "01a2d5bf-764c-7593-bfc6-f7b99be60891"
+    },
+    {
+      "id": "meshy_ranger_geothermal_manifold",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_ranger_geothermal_manifold.glb",
+      "file": "meshy_ranger_geothermal_manifold.glb",
+      "height_m": 1.85,
+      "footprint_xz": [
+        2.404,
+        0.563
+      ],
+      "tris": 14000,
+      "kb": 1159.2,
+      "sites": [
+        "ranger_outpost"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5be-b5a0-714b-8246-4b609425403e",
+      "meshy_refine_id": "01a2d5bf-8c05-7116-a265-2bdf590645c2"
+    },
+    {
+      "id": "meshy_mothers_ruin_bar_taps",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_mothers_ruin_bar_taps.glb",
+      "file": "meshy_mothers_ruin_bar_taps.glb",
+      "height_m": 1.55,
+      "footprint_xz": [
+        1.318,
+        0.725
+      ],
+      "tris": 14000,
+      "kb": 930.1,
+      "sites": [
+        "mothers_ruin"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bf-9e21-75fe-a555-b092258cd681",
+      "meshy_refine_id": "01a2d5c0-43b1-76e4-915a-e244c664f565"
+    },
+    {
+      "id": "meshy_mothers_ruin_card_table",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_mothers_ruin_card_table.glb",
+      "file": "meshy_mothers_ruin_card_table.glb",
+      "height_m": 0.88,
+      "footprint_xz": [
+        1.214,
+        1.214
+      ],
+      "tris": 14000,
+      "kb": 814.4,
+      "sites": [
+        "mothers_ruin"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bf-e300-7119-94d1-a21588d11827",
+      "meshy_refine_id": "01a2d5c0-8a84-77b2-a7b3-3db6c472d134"
+    },
+    {
+      "id": "meshy_mothers_ruin_salvage_chandelier",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_mothers_ruin_salvage_chandelier.glb",
+      "file": "meshy_mothers_ruin_salvage_chandelier.glb",
+      "height_m": 1.35,
+      "footprint_xz": [
+        1.22,
+        1.099
+      ],
+      "tris": 14000,
+      "kb": 1094.1,
+      "sites": [
+        "mothers_ruin"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bf-ec22-7680-b70f-cc3308ef8dfa",
+      "meshy_refine_id": "01a2d5c0-977d-7414-a7c2-8301493a81a7"
+    },
+    {
+      "id": "meshy_nulab_gene_altar",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_nulab_gene_altar.glb",
+      "file": "meshy_nulab_gene_altar.glb",
+      "height_m": 1.25,
+      "footprint_xz": [
+        3.051,
+        1.607
+      ],
+      "tris": 14000,
+      "kb": 1002.9,
+      "sites": [
+        "nulab_dalab"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5bf-f9e8-7476-906e-14773fcef593",
+      "meshy_refine_id": "01a2d5c0-b012-722f-9ad0-9d839a5fa8aa"
+    },
+    {
+      "id": "meshy_mantis_resin_steelyard",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_mantis_resin_steelyard.glb",
+      "file": "meshy_mantis_resin_steelyard.glb",
+      "height_m": 2.3,
+      "footprint_xz": [
+        2.621,
+        0.886
+      ],
+      "tris": 14000,
+      "kb": 1108.8,
+      "sites": [
+        "mantis_market"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5c0-103a-763e-a90c-478ffa64dbb7",
+      "meshy_refine_id": "01a2d5c0-b7e7-76c8-951c-f12d0dd86e3f"
+    },
+    {
+      "id": "meshy_jabal_sheikh_majlis_divan",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_jabal_sheikh_majlis_divan.glb",
+      "file": "meshy_jabal_sheikh_majlis_divan.glb",
+      "height_m": 2.25,
+      "footprint_xz": [
+        2.31,
+        1.363
+      ],
+      "tris": 13640,
+      "kb": 1165.1,
+      "sites": [
+        "jabal_citadel"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5c0-16d4-76fb-b3b5-70d5e46d01b5",
+      "meshy_refine_id": "01a2d5c1-3610-70c3-9ceb-1ba1a7b996a7"
+    },
+    {
+      "id": "meshy_jabal_qanat_water_basin",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_jabal_qanat_water_basin.glb",
+      "file": "meshy_jabal_qanat_water_basin.glb",
+      "height_m": 0.95,
+      "footprint_xz": [
+        2.24,
+        2.161
+      ],
+      "tris": 14000,
+      "kb": 867.3,
+      "sites": [
+        "jabal_citadel"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5c0-c6f0-7562-9848-0e0e32366353",
+      "meshy_refine_id": "01a2d5c1-76db-7719-b4d2-e1711a98fd8f"
+    },
+    {
+      "id": "meshy_orchard_cider_press",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_orchard_cider_press.glb",
+      "file": "meshy_orchard_cider_press.glb",
+      "height_m": 1.9,
+      "footprint_xz": [
+        1.56,
+        1.183
+      ],
+      "tris": 14000,
+      "kb": 971.1,
+      "sites": [
+        "orchard_estate"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5c1-0d24-76b9-b51a-0c4ebc842781",
+      "meshy_refine_id": "01a2d5c1-dd15-7327-85f4-2870186b9bcc"
+    },
+    {
+      "id": "meshy_wibhar_jacquard_loom",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_wibhar_jacquard_loom.glb",
+      "file": "meshy_wibhar_jacquard_loom.glb",
+      "height_m": 2.15,
+      "footprint_xz": [
+        2.093,
+        1.741
+      ],
+      "tris": 14000,
+      "kb": 1089.5,
+      "sites": [
+        "wibhar_looms"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5c1-1ebf-7687-bd8f-6411b0d29d54",
+      "meshy_refine_id": "01a2d5c2-3c71-7422-b5d0-d57e64849c25"
+    },
+    {
+      "id": "meshy_qori_basalt_colossus_bust",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_qori_basalt_colossus_bust.glb",
+      "file": "meshy_qori_basalt_colossus_bust.glb",
+      "height_m": 2.6,
+      "footprint_xz": [
+        2.095,
+        1.587
+      ],
+      "tris": 14000,
+      "kb": 751.6,
+      "sites": [
+        "qori_quarry"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5c1-33a3-7557-a56f-71312005b554",
+      "meshy_refine_id": "01a2d5c2-0327-7003-aad4-c252e95eebf1"
+    },
+    {
+      "id": "meshy_qoqo_royal_sugar_tower",
+      "group": "active_queued",
+      "glb": "res://data/props/xanadu_landmarks/meshy_qoqo_royal_sugar_tower.glb",
+      "file": "meshy_qoqo_royal_sugar_tower.glb",
+      "height_m": 1.4,
+      "footprint_xz": [
+        1.434,
+        1.434
+      ],
+      "tris": 14000,
+      "kb": 1047.9,
+      "sites": [
+        "qoqo_confectionery"
+      ],
+      "credits": 30,
+      "meshy_preview_id": "01a2d5c1-3cda-73d7-920c-41a7d859f1cc",
+      "meshy_refine_id": "01a2d5c2-6248-77a6-9d34-ac67ec50ef6c"
+    }
+  ]
+}

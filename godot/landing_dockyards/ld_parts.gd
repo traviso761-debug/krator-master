@@ -15,6 +15,7 @@ extends RefCounted
 
 const KScript := preload("res://krator/kscript_plaques.gd")
 const WATER_SHADER := preload("res://shaders/water_still.gdshader")
+const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
 
 
 ## Pure embossed Arabic-numeral brass plaque (ONLY numerals / +/- depth marks — ZERO English/Latin letters!).
@@ -267,6 +268,9 @@ static func bullion_coffer(parent: Node3D, mats: RefCounted, pos: Vector3, lmask
 	root.position = pos
 	root.rotation.y = rot_y
 	parent.add_child(root)
+	if not smashed:
+		if KMeshyProps.place(root, "meshy_xanadu_bullion_coffer", Vector3.ZERO, 0.0, 0.72, true, false, lmask) != null:
+			return root
 	var m_wood: Material = mats.call("mat", "ld.tarwood")
 	var m_iron: Material = mats.call("mat", "ld.iron")
 	var m_gilt: Material = mats.call("mat", "ld.gilt")
@@ -565,19 +569,6 @@ static func fresnel_beacon_rig(z: Node3D, pos: Vector3, lmask: int) -> Dictionar
 	base.name = "FresnelBeaconRig"
 	base.position = pos
 	z.add_child(base)
-	# Molded cast-bronze pedestal, geared brass clockwork drive ring & twin copper Qiblai-oil feed pipes!
-	_mi_cyl(base, m_brz,   Vector3(0, 0.60, 0), 0.96, 1.18, 1.20, lmask, Vector3.ZERO, 16)
-	_mi_cyl(base, m_brass, Vector3(0, 1.24, 0), 1.08, 1.08, 0.12, lmask, Vector3.ZERO, 20)
-	# Geared clockwork tooth collar around pedestal top
-	for gi in 16:
-		var ga := float(gi) * TAU / 16.0
-		_mi_box(base, m_gilt, Vector3(cos(ga) * 1.10, 1.24, sin(ga) * 1.10), Vector3(0.08, 0.10, 0.08), lmask, Vector3(0, -ga, 0), false)
-	_mi_cyl(base, m_cop,   Vector3(0, 1.62, 0), 0.66, 0.72, 0.60, lmask, Vector3.ZERO, 16)
-	for sx: float in [-0.88, 0.88]:
-		_mi_cyl(base, m_cop,   Vector3(sx, 0.88, 0.0), 0.045, 0.045, 1.56, lmask, Vector3.ZERO, 10, false)
-		_mi_cyl(base, m_brass, Vector3(sx, 1.64, 0.0), 0.075, 0.075, 0.10, lmask, Vector3.ZERO, 10, false)
-
-	# Rotating clockwork Fresnel lens carriage!
 	var rotor := Node3D.new()
 	rotor.name = "FresnelLensRotor"
 	rotor.position = Vector3(0, 2.40, 0)
@@ -588,26 +579,42 @@ static func fresnel_beacon_rig(z: Node3D, pos: Vector3, lmask: int) -> Dictionar
 	lens_mat.emission_enabled = true
 	lens_mat.emission = Color(1.00, 0.78, 0.34)
 	lens_mat.emission_energy_multiplier = 4.60
-	# Concentric stepped Tungang glass Fresnel drum + twin brass bullseye optics rings!
-	_mi_cyl(rotor, lens_mat, Vector3(0, 0.0, 0), 0.54, 0.54, 1.14, lmask, Vector3.ZERO, 20, false)
-	for ry: float in [-0.46, -0.22, 0.0, 0.22, 0.46]:
-		var tm := TorusMesh.new(); tm.inner_radius = 0.56; tm.outer_radius = 0.64; tm.rings = 24
-		var tmi := MeshInstance3D.new()
-		tmi.mesh = tm; tmi.material_override = m_gilt; tmi.position = Vector3(0, ry, 0); tmi.layers = lmask
-		tmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		rotor.add_child(tmi)
-	# Twin opposite brass bullseye lens frames facing along +/-X beam axes!
-	for bsgn: float in [-1.0, 1.0]:
-		var bm_t := TorusMesh.new(); bm_t.inner_radius = 0.28; bm_t.outer_radius = 0.36; bm_t.rings = 20
-		var bmi := MeshInstance3D.new()
-		bmi.mesh = bm_t; bmi.material_override = m_gilt; bmi.position = Vector3(bsgn * 0.61, 0.0, 0.0)
-		bmi.rotation = Vector3(0.0, 0.0, PI * 0.5); bmi.layers = lmask
-		bmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		rotor.add_child(bmi)
-	for ri in 6:
-		var ra := float(ri) * TAU / 6.0
-		_mi_box(rotor, m_brass, Vector3(cos(ra) * 0.62, 0, sin(ra) * 0.62), Vector3(0.06, 1.24, 0.06), lmask, Vector3(0, -ra, 0), false)
-	_mi_cyl(rotor, m_brz, Vector3(0, 0.74, 0), 0.34, 0.68, 0.36, lmask, Vector3.ZERO, 16, false)
+	var _meshy_beacon := KMeshyProps.place(base, "meshy_landing_fresnel_beacon", Vector3.ZERO, 0.0, 3.10, true, false, lmask)
+	if _meshy_beacon != null:
+		# Subtle luminous oil-flame core glowing inside the Fresnel optics housing so night/day emission toggle stays vivid!
+		_mi_cyl(rotor, lens_mat, Vector3(0, -0.35, 0), 0.22, 0.22, 0.64, lmask, Vector3.ZERO, 14, false)
+	else:
+		# Molded cast-bronze pedestal, geared brass clockwork drive ring & twin copper Qiblai-oil feed pipes!
+		_mi_cyl(base, m_brz,   Vector3(0, 0.60, 0), 0.96, 1.18, 1.20, lmask, Vector3.ZERO, 16)
+		_mi_cyl(base, m_brass, Vector3(0, 1.24, 0), 1.08, 1.08, 0.12, lmask, Vector3.ZERO, 20)
+		# Geared clockwork tooth collar around pedestal top
+		for gi in 16:
+			var ga := float(gi) * TAU / 16.0
+			_mi_box(base, m_gilt, Vector3(cos(ga) * 1.10, 1.24, sin(ga) * 1.10), Vector3(0.08, 0.10, 0.08), lmask, Vector3(0, -ga, 0), false)
+		_mi_cyl(base, m_cop,   Vector3(0, 1.62, 0), 0.66, 0.72, 0.60, lmask, Vector3.ZERO, 16)
+		for sx: float in [-0.88, 0.88]:
+			_mi_cyl(base, m_cop,   Vector3(sx, 0.88, 0.0), 0.045, 0.045, 1.56, lmask, Vector3.ZERO, 10, false)
+			_mi_cyl(base, m_brass, Vector3(sx, 1.64, 0.0), 0.075, 0.075, 0.10, lmask, Vector3.ZERO, 10, false)
+		# Concentric stepped Tungang glass Fresnel drum + twin brass bullseye optics rings!
+		_mi_cyl(rotor, lens_mat, Vector3(0, 0.0, 0), 0.54, 0.54, 1.14, lmask, Vector3.ZERO, 20, false)
+		for ry: float in [-0.46, -0.22, 0.0, 0.22, 0.46]:
+			var tm := TorusMesh.new(); tm.inner_radius = 0.56; tm.outer_radius = 0.64; tm.rings = 24
+			var tmi := MeshInstance3D.new()
+			tmi.mesh = tm; tmi.material_override = m_gilt; tmi.position = Vector3(0, ry, 0); tmi.layers = lmask
+			tmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rotor.add_child(tmi)
+		# Twin opposite brass bullseye lens frames facing along +/-X beam axes!
+		for bsgn: float in [-1.0, 1.0]:
+			var bm_t := TorusMesh.new(); bm_t.inner_radius = 0.28; bm_t.outer_radius = 0.36; bm_t.rings = 20
+			var bmi := MeshInstance3D.new()
+			bmi.mesh = bm_t; bmi.material_override = m_gilt; bmi.position = Vector3(bsgn * 0.61, 0.0, 0.0)
+			bmi.rotation = Vector3(0.0, 0.0, PI * 0.5); bmi.layers = lmask
+			bmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rotor.add_child(bmi)
+		for ri in 6:
+			var ra := float(ri) * TAU / 6.0
+			_mi_box(rotor, m_brass, Vector3(cos(ra) * 0.62, 0, sin(ra) * 0.62), Vector3(0.06, 1.24, 0.06), lmask, Vector3(0, -ra, 0), false)
+		_mi_cyl(rotor, m_brz, Vector3(0, 0.74, 0), 0.34, 0.68, 0.36, lmask, Vector3.ZERO, 16, false)
 
 	# Dual SOFT FRESNEL-ATTENUATED VOLUMETRIC ADDITIVE LIGHTHOUSE BEAMS (strictly outside cage, tilted -3.5 deg down, night-only!)
 	if _beacon_beam_shader == null:
@@ -816,16 +823,17 @@ static func assay_balance(k: RefCounted, z: Node3D, pos: Vector3, lmask: int) ->
 	var rig := Node3D.new()
 	rig.position = pos
 	z.add_child(rig)
-	# Central vertical brass pillar & balance beam
-	_mi_cyl(rig, mats.call("mat", "ld.bronze.d"), Vector3(0, 1.06, 0), 0.22, 0.24, 0.12, lmask, Vector3.ZERO, 12, false)
-	_mi_cyl(rig, m_brass, Vector3(0, 1.54, 0), 0.045, 0.052, 0.94, lmask, Vector3.ZERO, 10, false)
-	_mi_box(rig, m_brass, Vector3(0, 1.94, 0), Vector3(1.22, 0.055, 0.055), lmask)
-	for sx: float in [-0.54, 0.54]:
-		_mi_cyl(rig, m_brass, Vector3(sx, 1.62, 0), 0.012, 0.012, 0.62, lmask, Vector3.ZERO, 6, false)
-		_mi_cyl(rig, m_gilt,  Vector3(sx, 1.29, 0), 0.24, 0.15, 0.07, lmask, Vector3.ZERO, 12, false)
-	# Gold qud bars on left pan, glowing Lightwall opals on right pan!
-	_mi_box(rig, m_gilt, Vector3(-0.54, 1.36, 0), Vector3(0.22, 0.08, 0.12), lmask, Vector3.ZERO, false)
-	_mi_box(rig, m_opal, Vector3( 0.54, 1.36, 0), Vector3(0.15, 0.13, 0.15), lmask, Vector3(0, 0.4, 0), false)
+	if KMeshyProps.place(rig, "meshy_xanadu_fifth_assay_scale", Vector3(0, 1.02, 0), 0.0, 1.02, true, false, lmask) == null:
+		# Central vertical brass pillar & balance beam
+		_mi_cyl(rig, mats.call("mat", "ld.bronze.d"), Vector3(0, 1.06, 0), 0.22, 0.24, 0.12, lmask, Vector3.ZERO, 12, false)
+		_mi_cyl(rig, m_brass, Vector3(0, 1.54, 0), 0.045, 0.052, 0.94, lmask, Vector3.ZERO, 10, false)
+		_mi_box(rig, m_brass, Vector3(0, 1.94, 0), Vector3(1.22, 0.055, 0.055), lmask)
+		for sx: float in [-0.54, 0.54]:
+			_mi_cyl(rig, m_brass, Vector3(sx, 1.62, 0), 0.012, 0.012, 0.62, lmask, Vector3.ZERO, 6, false)
+			_mi_cyl(rig, m_gilt,  Vector3(sx, 1.29, 0), 0.24, 0.15, 0.07, lmask, Vector3.ZERO, 12, false)
+		# Gold qud bars on left pan, glowing Lightwall opals on right pan!
+		_mi_box(rig, m_gilt, Vector3(-0.54, 1.36, 0), Vector3(0.22, 0.08, 0.12), lmask, Vector3.ZERO, false)
+		_mi_box(rig, m_opal, Vector3( 0.54, 1.36, 0), Vector3(0.15, 0.13, 0.15), lmask, Vector3(0, 0.4, 0), false)
 	return rig
 
 

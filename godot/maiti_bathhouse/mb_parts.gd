@@ -8,6 +8,8 @@ extends RefCounted
 ##   - ZERO horizontal cyl(): horizontal pipes use k.pipe_h() / k.bx() only!
 ##   - STRICT ZERO ENGLISH IN 3D!
 
+const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
+
 ## Canonical carved brass pressure/temperature dial bezel with iron indicator needle (ZERO modern English/sans-serif!).
 static func num_medallion(parent: Node3D, pos: Vector3, rot_deg: Vector3, _txt: String, layer_mask: int, _fg := Color(0.98, 0.88, 0.48), scale_k := 1.0) -> Node3D:
 	var root := Node3D.new()
@@ -99,7 +101,11 @@ static func hanging_lantern(k: RefCounted, pos: Vector3, ceil_y: float, glow_key
 
 
 ## Sculpted Pierced-Brass Pedestal Incense & Charcoal Brazier with Glowing Coals (replaces plain drum stumps!).
-static func incense_brazier(k: RefCounted, pos: Vector3, glow_key := "mb.glow.amber", scale_k := 1.0) -> void:
+static func incense_brazier(k: RefCounted, pos: Vector3, glow_key := "mb.glow.amber", scale_k := 1.0, z: Node3D = null, lmask := -1) -> void:
+	k.call("sol_cyl", pos + Vector3(0.0, 0.62 * scale_k, 0.0), 0.42 * scale_k, 1.24 * scale_k)
+	if z != null:
+		if KMeshyProps.place(z, "meshy_xanadu_incense_brazier", pos, 0.0, 1.12 * scale_k, true, false, lmask) != null:
+			return
 	var prof: Array[Vector2] = [
 		Vector2(0.30 * scale_k, 0.00),
 		Vector2(0.26 * scale_k, 0.12 * scale_k),
@@ -110,7 +116,6 @@ static func incense_brazier(k: RefCounted, pos: Vector3, glow_key := "mb.glow.am
 		Vector2(0.30 * scale_k, 1.04 * scale_k),
 	]
 	k.call("lathe_at", "mb.bronze.d", Vector2(pos.x, pos.z), prof, 14, pos.y)
-	k.call("sol_cyl", pos + Vector3(0.0, 0.62 * scale_k, 0.0), 0.42 * scale_k, 1.24 * scale_k)
 	k.call("cyl", "mb.gilt", pos + Vector3(0, 1.03 * scale_k, 0), 0.37 * scale_k, 0.06 * scale_k, 14, false)
 	k.call("cyl", glow_key,  pos + Vector3(0, 1.06 * scale_k, 0), 0.26 * scale_k, 0.10 * scale_k, 12, false)
 	for i in 6:
@@ -283,18 +288,18 @@ static func mighty_fountain(k: RefCounted, z: Node3D, pos: Vector3, lmask: int) 
 	k.call("lathe_at", "mb.trav",  Vector2(pos.x, pos.z), tier1_prof, 24, pos.y)
 	k.call("cyl", "mb.kashi",      pos + Vector3(0, 1.02, 0), 1.32, 0.24, 18, false)
 	k.call("cyl", "mb.water.pool", pos + Vector3(0, 2.02, 0), 1.62, 0.05, 20, false)
-	# Tier 2: Burnished brass stem & scalloped upper lotus catch-bowl
-	var tier2_prof: Array[Vector2] = [
-		Vector2(0.42, 2.04), Vector2(0.28, 2.58), Vector2(0.36, 3.06),
-		Vector2(1.06, 3.38), Vector2(1.18, 3.54), Vector2(0.96, 3.58), Vector2(0.80, 3.40),
-	]
-	k.call("lathe_at", "mb.brass", Vector2(pos.x, pos.z), tier2_prof, 20, pos.y)
-	k.call("cyl", "mb.water.pool", pos + Vector3(0, 3.50, 0), 0.94, 0.05, 18, false)
-	# Tier 3: Gilded bronze lotus nozzle
-	var nozzle_prof: Array[Vector2] = [
-		Vector2(0.26, 3.52), Vector2(0.16, 3.92), Vector2(0.24, 4.18), Vector2(0.10, 4.40),
-	]
-	k.call("lathe_at", "mb.gilt", Vector2(pos.x, pos.z), nozzle_prof, 14, pos.y)
+	# Tier 2 & 3: Sculpted fluted travertine lotus fountain bowl & bronze water-bird spout (with procedural fallback!)
+	if KMeshyProps.place(z, "meshy_xanadu_lotus_fountain_bowl", pos + Vector3(0, 2.02, 0), 0.0, 2.36, true, false, lmask) == null:
+		var tier2_prof: Array[Vector2] = [
+			Vector2(0.42, 2.04), Vector2(0.28, 2.58), Vector2(0.36, 3.06),
+			Vector2(1.06, 3.38), Vector2(1.18, 3.54), Vector2(0.96, 3.58), Vector2(0.80, 3.40),
+		]
+		k.call("lathe_at", "mb.brass", Vector2(pos.x, pos.z), tier2_prof, 20, pos.y)
+		k.call("cyl", "mb.water.pool", pos + Vector3(0, 3.50, 0), 0.94, 0.05, 18, false)
+		var nozzle_prof: Array[Vector2] = [
+			Vector2(0.26, 3.52), Vector2(0.16, 3.92), Vector2(0.24, 4.18), Vector2(0.10, 4.40),
+		]
+		k.call("lathe_at", "mb.gilt", Vector2(pos.x, pos.z), nozzle_prof, 14, pos.y)
 	# Organic 12-Jet Parabolic Arching Water Rivulets & Translucent Mist Rings revealing sculpted travertine & brass bowls!
 	for ji in 12:
 		var a := TAU * float(ji) / 12.0
@@ -326,15 +331,19 @@ static func mighty_fountain(k: RefCounted, z: Node3D, pos: Vector3, lmask: int) 
 
 
 ## Hammered Copper Samovar & Porcelain Tea Counter (Public Tea Arbor).
-static func samovar_station(k: RefCounted, pos: Vector3) -> void:
+static func samovar_station(k: RefCounted, pos: Vector3, z: Node3D = null, lmask := -1) -> void:
 	k.call("bx", "mb.cedar",  pos + Vector3(0, 0.48, 0), Vector3(3.20, 0.96, 1.05), true)
 	k.call("bx", "mb.marble", pos + Vector3(0, 0.99, 0), Vector3(3.32, 0.08, 1.14), false)
-	var sam_prof: Array[Vector2] = [
-		Vector2(0.28, 1.03), Vector2(0.18, 1.22), Vector2(0.34, 1.54),
-		Vector2(0.36, 1.88), Vector2(0.24, 2.12), Vector2(0.14, 2.38), Vector2(0.19, 2.48),
-	]
-	k.call("lathe_at", "mb.copper", Vector2(pos.x, pos.z), sam_prof, 16, pos.y)
-	k.call("cyl", "mb.brass", pos + Vector3(0.0, 1.38, 0.36), 0.05, 0.12, 8, false)
+	var _meshy_sam: Node3D = null
+	if z != null:
+		_meshy_sam = KMeshyProps.place(z, "meshy_xanadu_copper_samovar", pos + Vector3(0, 1.03, 0), 0.0, 1.10, true, false, lmask)
+	if _meshy_sam == null:
+		var sam_prof: Array[Vector2] = [
+			Vector2(0.28, 1.03), Vector2(0.18, 1.22), Vector2(0.34, 1.54),
+			Vector2(0.36, 1.88), Vector2(0.24, 2.12), Vector2(0.14, 2.38), Vector2(0.19, 2.48),
+		]
+		k.call("lathe_at", "mb.copper", Vector2(pos.x, pos.z), sam_prof, 16, pos.y)
+		k.call("cyl", "mb.brass", pos + Vector3(0.0, 1.38, 0.36), 0.05, 0.12, 8, false)
 	for sx: float in [-1.05, -0.68, 0.72, 1.08]:
 		k.call("cyl", "mb.brass",   pos + Vector3(sx, 1.05, 0.08), 0.22, 0.04, 12, false)
 		k.call("cyl", "mb.celadon", pos + Vector3(sx, 1.14, 0.08), 0.09, 0.14, 10, false)
@@ -377,7 +386,12 @@ static func kurna_basin(k: RefCounted, pos: Vector3, face_axis := "x", face_sign
 
 
 ## White Lily Copper Herbal Infusion Alembic (brick hearth, lathed copper boiler, condenser receiver).
-static func herbal_alembic(k: RefCounted, pos: Vector3) -> void:
+static func herbal_alembic(k: RefCounted, pos: Vector3, z: Node3D = null, lmask := -1) -> void:
+	if z != null:
+		if KMeshyProps.place(z, "meshy_xanadu_copper_alembic", pos + Vector3(0.0, 0.0, 0.45), -PI * 0.5, 2.15, true, false, lmask) != null:
+			k.k.call("sol_box", pos.x - 0.68, pos.y, pos.z - 0.68, pos.x + 0.68, pos.y + 0.88, pos.z + 0.68)
+			k.call("sol_cyl", pos + Vector3(0.0, 0.72, 1.35), 0.44, 1.08)
+			return
 	k.call("bx",  "mb.brick",      pos + Vector3(0, 0.44, 0), Vector3(1.36, 0.88, 1.36), true)
 	k.call("bx",  "mb.glow.amber", pos + Vector3(-0.69, 0.34, 0), Vector3(0.06, 0.34, 0.48), false)
 	var boil_prof: Array[Vector2] = [
@@ -434,24 +448,30 @@ static func salsabil_chute(k: RefCounted, pos: Vector3, face_axis := "z", face_s
 
 
 ## Deep Hammered Burnished-Copper Aristocratic Soaking Tub (`xanadu_bath_copper_tub`) with steps & gooseneck spigots!
-static func copper_bath_tub(k: RefCounted, pos: Vector3) -> void:
+static func copper_bath_tub(k: RefCounted, pos: Vector3, z: Node3D = null, lmask := -1) -> void:
 	k.call("cyl", "mb.marble.d",  pos + Vector3(0, 0.16, 0), 1.68, 0.32, 16, true)
-	var tub_prof: Array[Vector2] = [
-		Vector2(1.12, 0.30), Vector2(1.36, 0.65), Vector2(1.48, 1.06),
-		Vector2(1.56, 1.16), Vector2(1.42, 1.18), Vector2(1.28, 0.74),
-	]
-	k.call("lathe_at", "mb.copper", Vector2(pos.x, pos.z), tub_prof, 20, pos.y)
-	k.call("cyl", "mb.copper",     pos + Vector3(0, 0.78, 0), 1.08, 0.80, 12, true)
-	k.call("cyl", "mb.jade",       pos + Vector3(0, 0.90, 0), 1.24, 0.08, 16, false)
-	k.call("cyl", "mb.water.rose", pos + Vector3(0, 1.06, 0), 1.38, 0.08, 20, false)
-	k.call("cyl", "mb.gilt",       pos + Vector3(0, 1.18, 0), 1.54, 0.06, 20, false)
 	k.call("bx", "mb.trav", pos + Vector3(0, 0.14, 1.88), Vector3(1.15, 0.28, 0.56), true)
 	k.call("bx", "mb.trav", pos + Vector3(0, 0.42, 1.58), Vector3(0.98, 0.28, 0.42), true)
-	for sx: float in [-0.34, 0.34]:
-		k.call("cyl", "mb.brass", pos + Vector3(sx, 0.82, -1.68), 0.055, 1.58, 10, false)
-		k.call("bx",  "mb.gilt",  pos + Vector3(sx, 1.58, -1.46), Vector3(0.08, 0.08, 0.46), false)
-		k.call("cyl", "mb.gilt",  pos + Vector3(sx, 1.46, -1.24), 0.045, 0.22, 8, false)
-		k.call("cyl", "mb.brass", pos + Vector3(sx, 1.22, -1.68), 0.11, 0.05, 10, false)
+	var _meshy_tub: Node3D = null
+	if z != null:
+		_meshy_tub = KMeshyProps.place(z, "meshy_maiti_copper_soaking_tub", pos + Vector3(0, 0.32, 0), 0.0, 1.32, true, false, lmask)
+	if _meshy_tub != null:
+		k.call("sol_cyl", pos + Vector3(0, 0.78, 0), 1.08, 0.80)
+	else:
+		var tub_prof: Array[Vector2] = [
+			Vector2(1.12, 0.30), Vector2(1.36, 0.65), Vector2(1.48, 1.06),
+			Vector2(1.56, 1.16), Vector2(1.42, 1.18), Vector2(1.28, 0.74),
+		]
+		k.call("lathe_at", "mb.copper", Vector2(pos.x, pos.z), tub_prof, 20, pos.y)
+		k.call("cyl", "mb.copper",     pos + Vector3(0, 0.78, 0), 1.08, 0.80, 12, true)
+		k.call("cyl", "mb.jade",       pos + Vector3(0, 0.90, 0), 1.24, 0.08, 16, false)
+		k.call("cyl", "mb.water.rose", pos + Vector3(0, 1.06, 0), 1.38, 0.08, 20, false)
+		k.call("cyl", "mb.gilt",       pos + Vector3(0, 1.18, 0), 1.54, 0.06, 20, false)
+		for sx: float in [-0.34, 0.34]:
+			k.call("cyl", "mb.brass", pos + Vector3(sx, 0.82, -1.68), 0.055, 1.58, 10, false)
+			k.call("bx",  "mb.gilt",  pos + Vector3(sx, 1.58, -1.46), Vector3(0.08, 0.08, 0.46), false)
+			k.call("cyl", "mb.gilt",  pos + Vector3(sx, 1.46, -1.24), 0.045, 0.22, 8, false)
+			k.call("cyl", "mb.brass", pos + Vector3(sx, 1.22, -1.68), 0.11, 0.05, 10, false)
 
 
 ## Intricate Fine Xanadui *Jali* / *Mashrabiya* Rosewood Lattice Screen (dense delicate diamond fretwork + gilt medallions!).
@@ -488,7 +508,11 @@ static func harem_lattice_screen(k: RefCounted, pos: Vector3, length: float, h: 
 
 
 ## Ornate Carved Rosewood Hammered Dulcimer (`xanadu_court_dulcimer`) on Arched Palace Stand!
-static func hammered_dulcimer(k: RefCounted, pos: Vector3) -> void:
+static func hammered_dulcimer(k: RefCounted, pos: Vector3, z: Node3D = null, lmask := -1) -> void:
+	if z != null:
+		if KMeshyProps.place(z, "meshy_xanadu_grand_dulcimer", pos, 0.0, 0.98, true, false, lmask) != null:
+			k.k.call("sol_box", pos.x - 0.78, pos.y + 0.70, pos.z - 0.43, pos.x + 0.78, pos.y + 0.86, pos.z + 0.43)
+			return
 	for sx: float in [-0.64, 0.64]:
 		k.call("bx", "mb.rosewood", pos + Vector3(sx, 0.38, 0.0), Vector3(0.10, 0.76, 0.68), false)
 		k.call("bx", "mb.gilt",     pos + Vector3(sx, 0.14, 0.0), Vector3(0.13, 0.08, 0.74), false)
@@ -657,7 +681,10 @@ static func wall_sconce(k: RefCounted, pos: Vector3, normal_dir: Vector3, glow_k
 
 
 ## True Smooth Open-Ring Gilded Brass Armillary Astrolabe (3 intersecting machined brass hoops — ZERO cubes!).
-static func armillary_astrolabe(k: RefCounted, pos: Vector3) -> void:
+static func armillary_astrolabe(k: RefCounted, pos: Vector3, z: Node3D = null, lmask := -1) -> void:
+	if z != null:
+		if KMeshyProps.place(z, "meshy_xanadu_brass_armillary", pos, 0.0, 2.45, true, false, lmask) != null:
+			return
 	var ped_p: Array[Vector2] = [Vector2(0.42, 0.0), Vector2(0.22, 0.36), Vector2(0.16, 0.78), Vector2(0.28, 0.94), Vector2(0.10, 1.06)]
 	k.call("lathe_at", "mb.brass", Vector2(pos.x, pos.z), ped_p, 14, pos.y)
 	var ctr := pos + Vector3(0.0, 1.82, 0.0)

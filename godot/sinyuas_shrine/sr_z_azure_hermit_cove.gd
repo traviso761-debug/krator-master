@@ -140,7 +140,7 @@ static func build(z: Node3D) -> void:
 		k.call("bx", "sr.curt.ind",   Vector3(bx_d, py + 0.502, -34.3), Vector3(0.50, 0.055, 1.94), false)
 		k.k.call("sol_box", bx_d - 0.32, py, -35.40, bx_d + 0.32, py + 0.52, -33.20)
 	# Perimeter Scholar & Monastery Storytelling Clutter along Right & Near Floor Margins (Shot 16 parity with Loom Hall & Nave!)
-	Parts.brazier_tripod(k, Vector3(-40.1, py, -36.8), true)
+	Parts.brazier_tripod(k, Vector3(-40.1, py, -36.8), true, z, lmask)
 	# Low 4-legged carved scholar's manuscript reading stand with open sutra scroll & brass oil lamp near North window!
 	k.call("bx", "sr.cedar.carv", Vector3(-42.5, py + 0.56, -38.8), Vector3(0.92, 0.06, 0.58), false)
 	for rlx: float in [-42.88, -42.12]:

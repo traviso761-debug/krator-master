@@ -142,7 +142,7 @@ static func build(z: Node3D) -> void:
 		k.call("bx", "ab.basalt.d", Vector3(sx * 3.55, -1.00, 43.0), Vector3(0.90, 4.40, 6.20), true)
 		k.call("bx", "ab.tuff",     Vector3(sx * 3.55, -1.45, 43.0), Vector3(0.98, 0.16, 6.28), false)
 		k.call("bx", "ab.tuff",     Vector3(sx * 3.55,  1.26, 43.0), Vector3(0.98, 0.14, 6.28), false)
-		Parts.bronze_brazier(k, z, Vector3(sx * 4.65, -3.20, 47.4), 1.10, lmask)
+		Parts.bronze_brazier(k, z, Vector3(sx * 4.65, -3.20, 47.4), 1.10, lmask, true)
 		# Dressed basalt & tuff retaining walls spanning FULL width x = +-4.0..+-24.0 (kills black flank recesses!)
 		k.call("bx", "ab.andesite", Vector3(sx * 8.00, -1.60, 40.0), Vector3( 8.00, 3.20, 0.80), true)
 		k.call("bx", "ab.tuff",     Vector3(sx * 8.00, -1.55, 40.44), Vector3( 7.90, 0.18, 0.12), false)
@@ -307,7 +307,13 @@ static func build(z: Node3D) -> void:
 	Parts.wall_sconce(k, z, Vector3(-5.9, 2.35, 24.38), Vector3(0.0, 0.0, 1.0), lmask)
 	Parts.legged_bench(k, Vector3( 6.4, 0.0, 29.6), 3.6, false)
 	Parts.legged_bench(k, Vector3( 6.4, 0.0, 26.2), 3.2, false)
-	Parts.bronze_brazier(k, z, Vector3( 6.8, 0.0, 32.0), 1.05, lmask)
+	Parts.bronze_brazier(k, z, Vector3( 6.8, 0.0, 32.0), 1.05, lmask, true)
+	# Monumental Freestanding Broken Eight-Spoked Wheel Andesite Stele (Meshy PBR Hero Centerpiece!)
+	var KMeshyG := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
+	if KMeshyG.has_prop("meshy_abora_broken_wheel_relief"):
+		k.call("bx", "ab.basalt.d", Vector3(8.6, 0.16, 35.6), Vector3(2.20, 0.32, 1.24), true)
+		k.call("bx", "ab.tuff",     Vector3(8.6, 0.36, 35.6), Vector3(2.04, 0.08, 1.10), false)
+		KMeshyG.place(z, "meshy_abora_broken_wheel_relief", Vector3(8.6, 0.40, 35.6), -0.35, 2.20, true, true, lmask)
 
 	# ---- 8. Active Lamps (2 lamps within 26-lamp total budget!)
 	Parts.hanging_lamp(z, Vector3(  0.0, 4.30, 34.5), 4.86, "ab.glow.fire", "ab.azure")

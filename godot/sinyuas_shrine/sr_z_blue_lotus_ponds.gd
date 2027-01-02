@@ -101,6 +101,9 @@ static func build(z: Node3D) -> void:
 		k.call("cyl", "sr.bronze",     glp + Vector3(0.0, 0.74, 0.0), 0.12, 0.16, 10, false)
 		k.call("cyl", "sr.glow.lantern", glp + Vector3(0.0, 0.92, 0.0), 0.10, 0.18, 10, false)
 		k.call("cyl", "sr.lacq.teal",  glp + Vector3(0.0, 1.06, 0.0), 0.16, 0.08, 10, false)
+	# Carved travertine Lotus Fountain Bowl centerpiece at cross-dike center of the 4 Blue Lotus Ponds (Meshy PBR!)
+	var KMeshySR := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
+	KMeshySR.place(z, "meshy_xanadu_lotus_fountain_bowl", Vector3(-45.0, py, -2.0), 0.0, 1.38, true, true, lmask)
 	# Woven blue-lotus harvest baskets brimming with individual sculpted blossoms + watering bucket along cross-dike!
 	for bx_h: float in [-46.1, -43.9]:
 		Parts.lotus_bouquet_basket(k, Vector3(bx_h, py, -0.75))

@@ -4,6 +4,8 @@ extends RefCounted
 ## caldera canopies, Sveshtari 4-arm Telamon reliefs, dark-bezel God-Terminal stele,
 ## non-English numeric brass plaques ("09", "11", "217"), and readable cultural boots.
 
+const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
+
 
 ## Crisp non-English numeric brass/slate plaque (ONLY numerals "09", "11", "217" — zero English prose!).
 static func num_plaque(parent: Node3D, pos: Vector3, rot_deg: Vector3, txt: String, layer_mask: int, fg := Color(0.98, 0.88, 0.46), scale_k := 1.0) -> Node3D:
@@ -142,26 +144,30 @@ static func telamon_pier(k: RefCounted, pos: Vector3, face_dir: float = 1.0, h: 
 
 
 ## Ribbed Glazed Celadon Stoneware Biogel Fermentation Tun (h = 4.9 m, 24-seg smooth glaze, copper hoops, graduated sight-glass).
-static func biogel_tun(k: RefCounted, pos: Vector3, glowing := true) -> void:
+static func biogel_tun(k: RefCounted, pos: Vector3, glowing := true, z: Node3D = null, lmask := -1, yaw := 0.0) -> void:
 	k.call("cyl", "td.andesite.d", pos + Vector3(0, 0.28, 0), 1.82, 0.56, 24, true)
-	var prof: Array[Vector2] = [
-		Vector2(1.42, 0.54), Vector2(1.68, 1.15), Vector2(1.74, 2.35),
-		Vector2(1.62, 3.65), Vector2(1.30, 4.28), Vector2(0.82, 4.65), Vector2(0.42, 4.88),
-	]
-	k.call("lathe_at", "td.celadon", Vector2(pos.x, pos.z), prof, 24, pos.y)
-	# Strictly interior collision cylinder (r=1.32 < min lathe r=1.42 -> zero dark sawtooth bleed through glaze!)
-	k.call("cyl", "td.celadon.d", pos + Vector3(0, 2.40, 0), 1.32, 3.50, 12, true)
-	for hy: float in [1.15, 2.05, 2.95, 3.80]:
-		var hr := 1.76 if hy < 3.5 else 1.56
-		k.call("cyl", "td.copper", pos + Vector3(0, hy, 0), hr, 0.14, 24, false)
-	for i in 6:
-		var a := TAU * float(i) / 6.0
-		k.call("cyl", "td.celadon.d", pos + Vector3(cos(a) * 1.76, 2.38, sin(a) * 1.76), 0.085, 2.36, 8, false)
-	for sz: float in [-1.0, 1.0]:
-		k.call("bx", "td.bronze.d", pos + Vector3(0, 2.45, sz * 1.75), Vector3(0.48, 2.25, 0.12), false)
-		k.call("bx", "td.glow.biogel" if glowing else "td.celadon.d", pos + Vector3(0, 2.45, sz * 1.80), Vector3(0.32, 2.00, 0.05), false)
-		for gy: float in [1.75, 2.20, 2.65, 3.10]:
-			k.call("bx", "td.bronze.d", pos + Vector3(0, gy, sz * 1.835), Vector3(0.36, 0.045, 0.03), false)
+	var _meshy_vat: Node3D = null
+	if z != null:
+		_meshy_vat = KMeshyProps.place(z, "meshy_thalaba_biogel_vat", pos + Vector3(0, 0.56, 0), yaw, 4.30, true, true, lmask)
+	if _meshy_vat == null:
+		var prof: Array[Vector2] = [
+			Vector2(1.42, 0.54), Vector2(1.68, 1.15), Vector2(1.74, 2.35),
+			Vector2(1.62, 3.65), Vector2(1.30, 4.28), Vector2(0.82, 4.65), Vector2(0.42, 4.88),
+		]
+		k.call("lathe_at", "td.celadon", Vector2(pos.x, pos.z), prof, 24, pos.y)
+		# Strictly interior collision cylinder (r=1.32 < min lathe r=1.42 -> zero dark sawtooth bleed through glaze!)
+		k.call("cyl", "td.celadon.d", pos + Vector3(0, 2.40, 0), 1.32, 3.50, 12, true)
+		for hy: float in [1.15, 2.05, 2.95, 3.80]:
+			var hr := 1.76 if hy < 3.5 else 1.56
+			k.call("cyl", "td.copper", pos + Vector3(0, hy, 0), hr, 0.14, 24, false)
+		for i in 6:
+			var a := TAU * float(i) / 6.0
+			k.call("cyl", "td.celadon.d", pos + Vector3(cos(a) * 1.76, 2.38, sin(a) * 1.76), 0.085, 2.36, 8, false)
+		for sz: float in [-1.0, 1.0]:
+			k.call("bx", "td.bronze.d", pos + Vector3(0, 2.45, sz * 1.75), Vector3(0.48, 2.25, 0.12), false)
+			k.call("bx", "td.glow.biogel" if glowing else "td.celadon.d", pos + Vector3(0, 2.45, sz * 1.80), Vector3(0.32, 2.00, 0.05), false)
+			for gy: float in [1.75, 2.20, 2.65, 3.10]:
+				k.call("bx", "td.bronze.d", pos + Vector3(0, gy, sz * 1.835), Vector3(0.36, 0.045, 0.03), false)
 	k.call("cyl", "td.copper", pos + Vector3(0, 5.10, 0), 0.36, 0.56, 16, false)
 	k.call("cyl", "td.copper.w", pos + Vector3(0, 6.85, 0), 0.16, 3.10, 12, false)
 

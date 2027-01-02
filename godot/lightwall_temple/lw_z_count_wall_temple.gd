@@ -399,8 +399,10 @@ static func build(z: Node3D) -> void:
 		k.call("bx",  "lw.walnut",     Vector3(6.65, 0.24, sz_d), Vector3(0.54, 0.46, 1.10), true)
 		k.call("bx",  "lw.rug.teal",   Vector3(6.65, 0.50, sz_d), Vector3(0.48, 0.07, 1.02), false)
 	# Low woven reed floor mats, beeswax taper supply chest & SCULPTED celadon amphora urn in South-East foreground (06/07!)
-	Parts.archival_chest(k, Vector3(3.4, 0.0, -4.6), "lw.oak", "lw.brass")
+	Parts.archival_chest(k, Vector3(3.4, 0.0, -4.6), "lw.oak", "lw.brass", z, lmask, 0.0)
 	Parts.sculpted_jar(k, Vector3(4.5, 0.0, -4.5), 0.72, 0.24, "lw.celadon", "lw.gilt", true)
+	# Signature Moonglass Crystal Prism Condenser Orrery on carved obsidian plinth (East Sanctuary Teal Carpet!)
+	Parts.KMeshyProps.place(z, "meshy_lightwall_prism_orrery", Vector3(6.35, 0.024, -16.8), -PI * 0.5, 2.05, true, true, lmask)
 	for bz_d: float in [-8.8, -16.8]:
 		k.call("bx", "lw.stone.d", Vector3(8.72, 0.24, bz_d), Vector3(0.86, 0.48, 3.40), true)
 		k.call("bx", "lw.cedar",   Vector3(8.72, 0.50, bz_d), Vector3(0.92, 0.08, 3.48), false)

@@ -151,10 +151,10 @@ static func build(z: Node3D) -> void:
 	k.call("bx", "gm.rug",      Vector3(31.2, 2.416, 0.0), Vector3(13.2, 0.024, 4.40), false)
 	k.call("bx", "gm.silk.saff",Vector3(31.2, 2.432, 0.0), Vector3(12.6, 0.014, 0.55), false)
 	# HERO: Sultan's Heir's Turquoise-and-Gilt Sovereign Throne Diwan at (39.0, 2.4, 0.0) (includes flanking Persian braziers!)
-	Parts.heir_throne_diwan(k, Vector3(39.0, 2.40, 0.0))
+	Parts.heir_throne_diwan(k, Vector3(39.0, 2.40, 0.0), z, lmask)
 	# Pair of ornate Persian tripod gilt incense braziers framing the nave entrance carpet!
-	Parts.persian_brazier(k, Vector3(29.8, 2.40, -4.8), 1.05)
-	Parts.persian_brazier(k, Vector3(29.8, 2.40,  4.8), 1.05)
+	Parts.persian_brazier(k, Vector3(29.8, 2.40, -4.8), 1.05, z, lmask)
+	Parts.persian_brazier(k, Vector3(29.8, 2.40,  4.8), 1.05, z, lmask)
 	# Continuous carved cedar & gilded wainscot dado across ENTIRE East wall + regal crimson/gold throne tapestry backdrop!
 	k.call("bx", "gm.cedar",     Vector3(43.52, 3.12, 0.0), Vector3(0.16, 1.44, 27.0), false)
 	k.call("bx", "gm.gold.m",    Vector3(43.46, 3.88, 0.0), Vector3(0.20, 0.12, 27.0), false)

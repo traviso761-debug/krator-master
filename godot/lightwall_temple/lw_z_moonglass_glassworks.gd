@@ -168,7 +168,7 @@ static func build(z: Node3D) -> void:
 	k.call("bx", "lw.walnut", Vector3(-24.0, 0.010, 0.40), Vector3(2.68, 0.020, 1.72), false)
 	k.call("bx", "lw.reed",   Vector3(-24.0, 0.016, 0.40), Vector3(2.44, 0.018, 1.48), false)
 	Parts.goggles_pegboard(k, z, Vector3(-27.2, 2.02, 1.56), lmask, -1.0)
-	Parts.archival_chest(k, Vector3(-27.2, 0.00, 0.85), "lw.birch", "lw.brass")
+	Parts.archival_chest(k, Vector3(-27.2, 0.00, 0.85), "lw.birch", "lw.brass", z, lmask, PI)
 	# Artisan craft bench along West Vestibule wall packed with grinding-paste jars, prism blanks, brass calipers & optical tools!
 	Parts.desk(k, Vector3(-32.4, 0.00, -3.8), 3.60, 0.96, true)
 	for vi_b in 7:

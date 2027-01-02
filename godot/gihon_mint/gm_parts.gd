@@ -4,6 +4,8 @@ extends RefCounted
 ## (strictly numeric brass plaques "20%", "4.00", "08%", "13" & geometric Solar-Fifth seals!).
 ## Every animated Mint station returns a Node3D pivot handle driven live in gihon_forbidden_mint.gd.
 
+const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
+
 
 ## Sculpted Diegetic Xanadui Bronze/Gold/Turquoise Geometric Relief Metrology Cartouche (ZERO digital ASCII text or % in 3D!).
 static func num_plaque(parent: Node3D, pos: Vector3, rot_deg: Vector3, txt: String, layer_mask: int, fg := Color(0.98, 0.86, 0.42), scale_k := 1.0) -> Node3D:
@@ -172,7 +174,10 @@ static func prismatic_window(k: RefCounted, pos: Vector3, normal_axis := "x", w 
 
 
 ## Ornate Sculpted Persian Hammered-Bronze Tripod Brazier with Ring-Brace, Iron Coal Grate & Glowing Crimson-Orange Charcoals!
-static func persian_brazier(k: RefCounted, pos: Vector3, scale_k := 1.0) -> void:
+static func persian_brazier(k: RefCounted, pos: Vector3, scale_k := 1.0, z: Node3D = null, lmask := -1) -> void:
+	if z != null:
+		if KMeshyProps.place(z, "meshy_xanadu_incense_brazier", pos, 0.0, 1.15 * scale_k, true, true, lmask) != null:
+			return
 	var s := scale_k
 	# Stepped octagonal dark-slate & bronze plinth base
 	k.call("cyl", "gm.slate.d",  pos + Vector3(0, 0.055 * s, 0), 0.38 * s, 0.09 * s, 8, true)
@@ -343,36 +348,38 @@ static func fifth_bullion_scale(k: RefCounted, parent: Node3D, pos: Vector3, lma
 	for wi in 4:
 		var r := 0.095 - float(wi) * 0.015
 		k.call("cyl", "gm.brass", pos + Vector3(-0.78 + float(wi) * 0.22, 1.02 + r * 0.9, 0.36), r, r * 1.8, 10, false)
-	# Turned bronze-and-brass fluted column standard + graduated semicircular scale arc!
-	var col_p: Array[Vector2] = [
-		Vector2(0.36, 1.00), Vector2(0.32, 1.16), Vector2(0.16, 1.28),
-		Vector2(0.10, 2.52), Vector2(0.18, 2.66), Vector2(0.12, 2.86), Vector2(0.03, 3.06),
-	]
-	k.call("lathe_at", "gm.brass", Vector2(pos.x, pos.z), col_p, 16, pos.y)
-	k.call("bx", "gm.bronze.d", pos + Vector3(0, 2.34, 0.08), Vector3(0.62, 0.08, 0.04), false) # graduated reference arc!
-	for ti in 5:
-		k.call("bx", "gm.gold.m", pos + Vector3(-0.24 + float(ti) * 0.12, 2.40, 0.09), Vector3(0.02, 0.08, 0.03), false)
-	# Animated rocking brass balance beam + pointer needle + 3-chain suspended twin pans!
 	var beam_piv := Node3D.new()
 	beam_piv.position = pos + Vector3(0, 2.68, 0)
 	parent.add_child(beam_piv)
-	var bm_bar := BoxMesh.new(); bm_bar.size = Vector3(2.22, 0.08, 0.08)
-	_dyn(beam_piv, bm_bar, Color(0.88, 0.70, 0.28), 0.24, 0.90, Vector3.ZERO, Vector3.ZERO, lmask)
-	var bm_ndl := BoxMesh.new(); bm_ndl.size = Vector3(0.03, 0.42, 0.03)
-	_dyn(beam_piv, bm_ndl, Color(0.98, 0.82, 0.34), 0.20, 0.94, Vector3(0, -0.22, 0.06), Vector3.ZERO, lmask) # pointer needle!
-	var cm_ch := CylinderMesh.new(); cm_ch.top_radius = 0.011; cm_ch.bottom_radius = 0.011; cm_ch.height = 0.98; cm_ch.radial_segments = 6
-	var cm_pan := CylinderMesh.new(); cm_pan.top_radius = 0.35; cm_pan.bottom_radius = 0.24; cm_pan.height = 0.06; cm_pan.radial_segments = 16
-	for sx: float in [-0.98, 0.98]:
-		for ci in 3:
-			var ca := TAU * float(ci) / 3.0
-			var ox := cos(ca) * 0.14; var oz := sin(ca) * 0.14
-			_dyn(beam_piv, cm_ch, Color(0.78, 0.60, 0.24), 0.30, 0.88, Vector3(sx + ox, -0.49, oz), Vector3(oz * 0.26, 0, -ox * 0.26), lmask)
-		_dyn(beam_piv, cm_pan, Color(0.88, 0.70, 0.28), 0.24, 0.90, Vector3(sx, -0.96, 0), Vector3.ZERO, lmask)
-	# Gleaming gold bullion bar on West pan; faceted fire-opal + calibrated brass weights on East pan!
-	var bm_au := BoxMesh.new(); bm_au.size = Vector3(0.34, 0.14, 0.18)
-	_dyn(beam_piv, bm_au, Color(1.00, 0.84, 0.26), 0.18, 0.96, Vector3(-0.98, -0.86, 0), Vector3.ZERO, lmask)
-	var pm_op := PrismMesh.new(); pm_op.size = Vector3(0.20, 0.18, 0.18)
-	_dyn(beam_piv, pm_op, Color(0.32, 0.86, 0.96), 0.16, 0.20, Vector3( 0.98, -0.85, 0), Vector3(0.2, 0.6, 0), lmask, Color(0.26, 0.82, 0.94), 1.35)
+	var _meshy_scale := KMeshyProps.place(parent, "meshy_xanadu_fifth_assay_scale", pos + Vector3(0, 1.02, 0), 0.0, 1.48, true, false, lmask)
+	if _meshy_scale == null:
+		# Turned bronze-and-brass fluted column standard + graduated semicircular scale arc!
+		var col_p: Array[Vector2] = [
+			Vector2(0.36, 1.00), Vector2(0.32, 1.16), Vector2(0.16, 1.28),
+			Vector2(0.10, 2.52), Vector2(0.18, 2.66), Vector2(0.12, 2.86), Vector2(0.03, 3.06),
+		]
+		k.call("lathe_at", "gm.brass", Vector2(pos.x, pos.z), col_p, 16, pos.y)
+		k.call("bx", "gm.bronze.d", pos + Vector3(0, 2.34, 0.08), Vector3(0.62, 0.08, 0.04), false) # graduated reference arc!
+		for ti in 5:
+			k.call("bx", "gm.gold.m", pos + Vector3(-0.24 + float(ti) * 0.12, 2.40, 0.09), Vector3(0.02, 0.08, 0.03), false)
+		# Animated rocking brass balance beam + pointer needle + 3-chain suspended twin pans!
+		var bm_bar := BoxMesh.new(); bm_bar.size = Vector3(2.22, 0.08, 0.08)
+		_dyn(beam_piv, bm_bar, Color(0.88, 0.70, 0.28), 0.24, 0.90, Vector3.ZERO, Vector3.ZERO, lmask)
+		var bm_ndl := BoxMesh.new(); bm_ndl.size = Vector3(0.03, 0.42, 0.03)
+		_dyn(beam_piv, bm_ndl, Color(0.98, 0.82, 0.34), 0.20, 0.94, Vector3(0, -0.22, 0.06), Vector3.ZERO, lmask) # pointer needle!
+		var cm_ch := CylinderMesh.new(); cm_ch.top_radius = 0.011; cm_ch.bottom_radius = 0.011; cm_ch.height = 0.98; cm_ch.radial_segments = 6
+		var cm_pan := CylinderMesh.new(); cm_pan.top_radius = 0.35; cm_pan.bottom_radius = 0.24; cm_pan.height = 0.06; cm_pan.radial_segments = 16
+		for sx: float in [-0.98, 0.98]:
+			for ci in 3:
+				var ca := TAU * float(ci) / 3.0
+				var ox := cos(ca) * 0.14; var oz := sin(ca) * 0.14
+				_dyn(beam_piv, cm_ch, Color(0.78, 0.60, 0.24), 0.30, 0.88, Vector3(sx + ox, -0.49, oz), Vector3(oz * 0.26, 0, -ox * 0.26), lmask)
+			_dyn(beam_piv, cm_pan, Color(0.88, 0.70, 0.28), 0.24, 0.90, Vector3(sx, -0.96, 0), Vector3.ZERO, lmask)
+		# Gleaming gold bullion bar on West pan; faceted fire-opal + calibrated brass weights on East pan!
+		var bm_au := BoxMesh.new(); bm_au.size = Vector3(0.34, 0.14, 0.18)
+		_dyn(beam_piv, bm_au, Color(1.00, 0.84, 0.26), 0.18, 0.96, Vector3(-0.98, -0.86, 0), Vector3.ZERO, lmask)
+		var pm_op := PrismMesh.new(); pm_op.size = Vector3(0.20, 0.18, 0.18)
+		_dyn(beam_piv, pm_op, Color(0.32, 0.86, 0.96), 0.16, 0.20, Vector3( 0.98, -0.85, 0), Vector3(0.2, 0.6, 0), lmask, Color(0.26, 0.82, 0.94), 1.35)
 	num_plaque(parent, pos + Vector3(0, 0.92, 0.80), Vector3(0, 0, 0), "20%", lmask, Color(0.98, 0.86, 0.38), 1.05)
 	num_plaque(parent, pos + Vector3(0, 0.92, -0.80), Vector3(0, 180, 0), "4.00", lmask, Color(0.46, 0.94, 0.96), 0.95)
 	return {"beam": beam_piv}
@@ -479,29 +486,31 @@ static func mint_blanching_vats(k: RefCounted, parent: Node3D, pos: Vector3, lma
 static func mint_qud_screw_press(k: RefCounted, parent: Node3D, pos: Vector3, lmask: int) -> Dictionary:
 	k.call("bx",  "gm.slate.d",  pos + Vector3(0, 0.22, 0), Vector3(4.20, 0.44, 4.20), true)
 	k.call("bx",  "gm.slate.p",  pos + Vector3(0, 0.56, 0), Vector3(3.10, 0.24, 3.10), true)
-	for sx: float in [-1.05, 1.05]:
-		k.call("bx", "gm.bronze.d", pos + Vector3(sx, 1.88, 0), Vector3(0.46, 2.45, 0.78), true)
-		k.call("bx", "gm.brass",    pos + Vector3(sx, 2.95, 0), Vector3(0.56, 0.22, 0.88), false)
-	k.call("bx", "gm.bronze.d", pos + Vector3(0, 3.22, 0), Vector3(2.80, 0.48, 0.92), true)
-	k.call("cyl","gm.brass",    pos + Vector3(0, 3.55, 0), 0.36, 0.24, 14, false)
-	k.call("cyl","gm.steel.oil",pos + Vector3(0, 1.08, 0), 0.48, 0.82, 16, true)
-	k.call("cyl","gm.gold",     pos + Vector3(0, 1.52, 0), 0.18, 0.08, 12, false)
 	k.call("bx", "gm.iron",     pos + Vector3(1.48, 0.72, 1.20), Vector3(0.95, 0.56, 0.95), true)
 	k.call("bx", "gm.gold",     pos + Vector3(1.48, 1.04, 1.20), Vector3(0.58, 0.08, 0.58), false)
-	# Animated dark oiled threaded bronze/steel screw shaft + helical thread rings + twin weighted fly-bars!
 	var fly_piv := Node3D.new()
 	fly_piv.position = pos + Vector3(0, 3.85, 0)
 	parent.add_child(fly_piv)
-	var cm_scr := CylinderMesh.new(); cm_scr.top_radius = 0.13; cm_scr.bottom_radius = 0.13; cm_scr.height = 2.05; cm_scr.radial_segments = 14
-	_dyn(fly_piv, cm_scr, Color(0.24, 0.21, 0.17), 0.32, 0.90, Vector3(0, -1.05, 0), Vector3.ZERO, lmask)
-	var tm_th := TorusMesh.new(); tm_th.inner_radius = 0.11; tm_th.outer_radius = 0.165; tm_th.rings = 14; tm_th.ring_segments = 6
-	for ti in 8:
-		_dyn(fly_piv, tm_th, Color(0.46, 0.38, 0.22), 0.30, 0.90, Vector3(0, -0.35 - float(ti) * 0.20, 0), Vector3(0.10, 0, 0), lmask)
-	var bm_arm := BoxMesh.new(); bm_arm.size = Vector3(3.60, 0.14, 0.16)
-	_dyn(fly_piv, bm_arm, Color(0.86, 0.66, 0.26), 0.28, 0.88, Vector3.ZERO, Vector3.ZERO, lmask)
-	var sm_wt := SphereMesh.new(); sm_wt.radius = 0.28; sm_wt.height = 0.56; sm_wt.radial_segments = 14
-	_dyn(fly_piv, sm_wt, Color(0.22, 0.24, 0.28), 0.40, 0.86, Vector3(-1.85, 0, 0), Vector3.ZERO, lmask)
-	_dyn(fly_piv, sm_wt, Color(0.22, 0.24, 0.28), 0.40, 0.86, Vector3( 1.85, 0, 0), Vector3.ZERO, lmask)
+	var _meshy_press := KMeshyProps.place(parent, "meshy_gihon_qud_screw_press", pos + Vector3(0, 0.68, 0), 0.0, 3.10, true, true, lmask)
+	if _meshy_press == null:
+		for sx: float in [-1.05, 1.05]:
+			k.call("bx", "gm.bronze.d", pos + Vector3(sx, 1.88, 0), Vector3(0.46, 2.45, 0.78), true)
+			k.call("bx", "gm.brass",    pos + Vector3(sx, 2.95, 0), Vector3(0.56, 0.22, 0.88), false)
+		k.call("bx", "gm.bronze.d", pos + Vector3(0, 3.22, 0), Vector3(2.80, 0.48, 0.92), true)
+		k.call("cyl","gm.brass",    pos + Vector3(0, 3.55, 0), 0.36, 0.24, 14, false)
+		k.call("cyl","gm.steel.oil",pos + Vector3(0, 1.08, 0), 0.48, 0.82, 16, true)
+		k.call("cyl","gm.gold",     pos + Vector3(0, 1.52, 0), 0.18, 0.08, 12, false)
+		# Animated dark oiled threaded bronze/steel screw shaft + helical thread rings + twin weighted fly-bars!
+		var cm_scr := CylinderMesh.new(); cm_scr.top_radius = 0.13; cm_scr.bottom_radius = 0.13; cm_scr.height = 2.05; cm_scr.radial_segments = 14
+		_dyn(fly_piv, cm_scr, Color(0.24, 0.21, 0.17), 0.32, 0.90, Vector3(0, -1.05, 0), Vector3.ZERO, lmask)
+		var tm_th := TorusMesh.new(); tm_th.inner_radius = 0.11; tm_th.outer_radius = 0.165; tm_th.rings = 14; tm_th.ring_segments = 6
+		for ti in 8:
+			_dyn(fly_piv, tm_th, Color(0.46, 0.38, 0.22), 0.30, 0.90, Vector3(0, -0.35 - float(ti) * 0.20, 0), Vector3(0.10, 0, 0), lmask)
+		var bm_arm := BoxMesh.new(); bm_arm.size = Vector3(3.60, 0.14, 0.16)
+		_dyn(fly_piv, bm_arm, Color(0.86, 0.66, 0.26), 0.28, 0.88, Vector3.ZERO, Vector3.ZERO, lmask)
+		var sm_wt := SphereMesh.new(); sm_wt.radius = 0.28; sm_wt.height = 0.56; sm_wt.radial_segments = 14
+		_dyn(fly_piv, sm_wt, Color(0.22, 0.24, 0.28), 0.40, 0.86, Vector3(-1.85, 0, 0), Vector3.ZERO, lmask)
+		_dyn(fly_piv, sm_wt, Color(0.22, 0.24, 0.28), 0.40, 0.86, Vector3( 1.85, 0, 0), Vector3.ZERO, lmask)
 	num_plaque(parent, pos + Vector3(0, 3.22, 0.56), Vector3(0, 0, 0), "4.00", lmask, Color(1.0, 0.88, 0.40), 1.15)
 	return {"fly": fly_piv, "base_y": pos.y + 3.85}
 
@@ -545,19 +554,23 @@ static func oil_dynamo_rig(k: RefCounted, parent: Node3D, pos: Vector3, lmask: i
 
 
 ## Sultan's Heir's Sovereign Turquoise-and-Gilt Diwan Throne on 3-Step Marble Dais with Draped Baldachin Curtains!
-static func heir_throne_diwan(k: RefCounted, pos: Vector3) -> void:
+static func heir_throne_diwan(k: RefCounted, pos: Vector3, z: Node3D = null, lmask := -1) -> void:
 	k.call("bx", "gm.marble",   pos + Vector3(0, 0.08, 0), Vector3(5.40, 0.16, 7.60), true)
 	k.call("bx", "gm.marble",   pos + Vector3(0.35, 0.24, 0), Vector3(4.50, 0.16, 6.40), true)
 	k.call("bx", "gm.marble",   pos + Vector3(0.70, 0.40, 0), Vector3(3.60, 0.16, 5.20), true)
 	k.call("bx", "gm.silk.crim",pos + Vector3(0.70, 0.495, 0), Vector3(3.10, 0.025, 4.60), false)
 	var tx := pos.x + 1.05; var ty := pos.y + 0.48; var tz := pos.z
-	k.call("bx", "gm.lacquer.r",Vector3(tx, ty + 0.22, tz), Vector3(1.15, 0.44, 1.65), true)
-	k.call("bx", "gm.silk.saff",Vector3(tx - 0.04, ty + 0.47, tz), Vector3(1.02, 0.10, 1.48), false)
-	k.call("bx", "gm.lacquer.r",Vector3(tx + 0.56, ty + 1.38, tz), Vector3(0.24, 2.75, 1.78), true)
-	k.call("bx", "gm.gold.m",   Vector3(tx + 0.42, ty + 1.52, tz), Vector3(0.08, 2.20, 1.42), false)
-	k.call("bx", "gm.kashi",    Vector3(tx + 0.36, ty + 1.65, tz), Vector3(0.06, 1.55, 0.96), false)
-	for sz: float in [-0.78, 0.78]:
-		k.call("bx", "gm.gold.m", Vector3(tx - 0.02, ty + 0.68, tz + sz), Vector3(1.05, 0.24, 0.18), false)
+	var _meshy_throne: Node3D = null
+	if z != null:
+		_meshy_throne = KMeshyProps.place(z, "meshy_gihon_heir_throne", Vector3(tx, ty, tz), -PI * 0.5, 2.30, true, true, lmask)
+	if _meshy_throne == null:
+		k.call("bx", "gm.lacquer.r",Vector3(tx, ty + 0.22, tz), Vector3(1.15, 0.44, 1.65), true)
+		k.call("bx", "gm.silk.saff",Vector3(tx - 0.04, ty + 0.47, tz), Vector3(1.02, 0.10, 1.48), false)
+		k.call("bx", "gm.lacquer.r",Vector3(tx + 0.56, ty + 1.38, tz), Vector3(0.24, 2.75, 1.78), true)
+		k.call("bx", "gm.gold.m",   Vector3(tx + 0.42, ty + 1.52, tz), Vector3(0.08, 2.20, 1.42), false)
+		k.call("bx", "gm.kashi",    Vector3(tx + 0.36, ty + 1.65, tz), Vector3(0.06, 1.55, 0.96), false)
+		for sz: float in [-0.78, 0.78]:
+			k.call("bx", "gm.gold.m", Vector3(tx - 0.02, ty + 0.68, tz + sz), Vector3(1.05, 0.24, 0.18), false)
 	# Towering four-column turquoise muqarnas baldachin canopy + draped silk tie-back curtains!
 	for cx: float in [-0.85, 1.95]:
 		for cz: float in [-2.05, 2.05]:
@@ -575,8 +588,8 @@ static func heir_throne_diwan(k: RefCounted, pos: Vector3) -> void:
 	k.call("bx", "gm.silk.crim", Vector3(pos.x - 0.85, ty + 4.58, tz),        Vector3(0.08, 0.56, 3.80), false)
 	k.call("bx", "gm.gold.m",    Vector3(pos.x - 0.87, ty + 4.28, tz),        Vector3(0.10, 0.08, 3.82), false)
 	# Ornate Persian tripod gilt incense braziers flanking dais!
-	persian_brazier(k, Vector3(pos.x - 1.35, pos.y, tz - 2.85), 1.05)
-	persian_brazier(k, Vector3(pos.x - 1.35, pos.y, tz + 2.85), 1.05)
+	persian_brazier(k, Vector3(pos.x - 1.35, pos.y, tz - 2.85), 1.05, z, lmask)
+	persian_brazier(k, Vector3(pos.x - 1.35, pos.y, tz + 2.85), 1.05, z, lmask)
 
 
 ## Pierced Carved-Cedar Mashrabiya Inner Screen (`heir_inner_screen`) Screened Over REAL Open Archways!
@@ -810,7 +823,10 @@ static func palace_bench(k: RefCounted, pos: Vector3, length := 3.2, along_x := 
 
 
 ## Vaulted Chest with Brass Bands & Hinged Lid.
-static func treasury_chest(k: RefCounted, pos: Vector3, key := "gm.oak", band_key := "gm.brass") -> void:
+static func treasury_chest(k: RefCounted, pos: Vector3, key := "gm.oak", band_key := "gm.brass", z: Node3D = null, lmask := -1, yaw := 0.0) -> void:
+	if z != null:
+		if KMeshyProps.place(z, "meshy_xanadu_bullion_coffer", pos, yaw, 0.78, true, true, lmask) != null:
+			return
 	k.call("bx", key,      pos + Vector3(0, 0.34, 0), Vector3(1.24, 0.66, 0.78), true)
 	k.call("bx", band_key, pos + Vector3(0, 0.69, 0), Vector3(1.28, 0.08, 0.82), false)
 	for sx: float in [-0.46, 0.0, 0.46]:

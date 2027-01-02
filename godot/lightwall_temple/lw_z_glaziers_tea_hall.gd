@@ -138,7 +138,7 @@ static func build(z: Node3D) -> void:
 	k.call("bx", "lw.gilt", Vector3(23.5, 1.48, -7.54), Vector3(1.96, 0.08, 0.08), false)
 
 	# ---- 5. HERO SYNTHESIS CENTERPIECE: Steaming Xanadui Brass Samovar Hearth + Carpets, Tea Trays & Rich Clutter!
-	Parts.samovar_tea_hearth(k, Vector3(19.0, 0.00, -2.4))
+	Parts.samovar_tea_hearth(k, Vector3(19.0, 0.00, -2.4), z, lmask)
 	# Grounded low carved walnut tea trays with brass teapots & celadon cups beside the seating bolsters (clear of SEATS!)
 	for tr_p: Vector3 in [Vector3(17.75, 0.00, -1.05), Vector3(20.25, 0.00, -1.05), Vector3(17.75, 0.00, -3.75), Vector3(20.25, 0.00, -3.75)]:
 		k.call("bx",  "lw.walnut",  tr_p + Vector3(0, 0.12, 0), Vector3(0.76, 0.20, 0.56), false)

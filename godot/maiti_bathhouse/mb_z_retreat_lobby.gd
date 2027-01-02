@@ -128,8 +128,8 @@ static func build(z: Node3D) -> void:
 		k.call("cyl", "mb.jade", Vector3(-17.7 + float(ji) * 0.36, 4.95, -4.34), 0.09, 0.24, 10, false)
 	# Aristocratic waiting divan flanked with clean spacing by sculpted pierced-brass incense braziers!
 	Parts.cushioned_bench(k, Vector3(-13.45, 3.20, 3.2), 2.8, "z", "mb.silk.gold", 1.0)
-	Parts.incense_brazier(k, Vector3(-13.45, 3.20, 0.95), "mb.glow.amber", 1.0)
-	Parts.incense_brazier(k, Vector3(-13.45, 3.20, 5.45), "mb.glow.amber", 1.0)
+	Parts.incense_brazier(k, Vector3(-13.45, 3.20, 0.95), "mb.glow.amber", 1.0, z)
+	Parts.incense_brazier(k, Vector3(-13.45, 3.20, 5.45), "mb.glow.amber", 1.0, z)
 	Parts.harem_lattice_screen(k, Vector3(-28.0, 3.20, -7.45), 6.2, 3.5, "x")
 	k.call("bx", "mb.cedar",     Vector3(-32.8, 4.75, 9.0), Vector3(1.15, 3.10, 5.60), true)
 	for ri in 4:

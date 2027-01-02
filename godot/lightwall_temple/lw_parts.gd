@@ -9,6 +9,7 @@ extends RefCounted
 ## INVARIANT: kit.cyl() is ALWAYS vertical Y-axis (horizontal axles/bars use kit.bx or oriented MeshInstance3D).
 
 const KScript := preload("res://krator/kscript_plaques.gd")
+const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
 
 static var _plaque_cache := {}
 
@@ -834,33 +835,32 @@ static func rig_fifth_assay_balance(k: RefCounted, z: Node3D, pos: Vector3, yaw:
 		var wcm := CylinderMesh.new(); wcm.top_radius = wr * 0.85; wcm.bottom_radius = wr; wcm.height = wh; wcm.radial_segments = 10
 		_add_m(root, wcm, m_brass if wi % 2 == 0 else m_gilt, Vector3(0.46 + float(wi) * 0.095, 0.97 + wh * 0.5, 0.24), Vector3.ZERO, lmask, false)
 	_add_m(root, _bm(0.24, 0.028, 0.09), m_brass, Vector3(0.56, 0.99, -0.24), Vector3(0, -0.32, 0), lmask, false)
-	# Central balance pillar & outer gilt assay arch
-	_add_m(root, _bm(0.12, 0.88, 0.12), m_brass, Vector3(0, 1.38, -0.02), Vector3.ZERO, lmask)
-	for sx: float in [-0.82, 0.82]:
-		_add_m(root, _bm(0.12, 1.06, 0.12), m_birch, Vector3(sx, 1.48, -0.02), Vector3.ZERO, lmask)
-	_add_m(root, _bm(1.78, 0.10, 0.14), m_gilt, Vector3(0, 2.02, -0.02), Vector3.ZERO, lmask)
-
-	# Animated pivoting balance beam + left/right celadon assay pans!
 	var beam := Node3D.new(); beam.position = Vector3(0, 1.80, -0.02); root.add_child(beam)
-	_add_m(beam, _bm(1.18, 0.055, 0.045), m_gilt, Vector3.ZERO, Vector3.ZERO, lmask)
-	var ptr := CylinderMesh.new(); ptr.top_radius = 0.005; ptr.bottom_radius = 0.020; ptr.height = 0.22; ptr.radial_segments = 8
-	_add_m(beam, ptr, m_brass, Vector3(0, 0.12, 0), Vector3.ZERO, lmask, false)
-
-	var make_pan := func(x_off: float, is_opal: bool) -> Node3D:
-		var pn := Node3D.new(); pn.position = Vector3(x_off, 1.42, -0.02); root.add_child(pn)
-		var rod := CylinderMesh.new(); rod.top_radius = 0.014; rod.bottom_radius = 0.014; rod.height = 0.44; rod.radial_segments = 8
-		_add_m(pn, rod, m_brass, Vector3(0, 0.16, 0), Vector3.ZERO, lmask, false)
-		var dish := CylinderMesh.new(); dish.top_radius = 0.18; dish.bottom_radius = 0.13; dish.height = 0.05; dish.radial_segments = 14
-		_add_m(pn, dish, m_cel, Vector3(0, -0.06, 0), Vector3.ZERO, lmask)
-		if is_opal:
-			var op := SphereMesh.new(); op.radius = 0.072; op.height = 0.10; op.radial_segments = 10; op.rings = 5
-			_add_m(pn, op, m_opal, Vector3(0, 0.01, 0), Vector3.ZERO, lmask, false)
-		else:
-			var wt := CylinderMesh.new(); wt.top_radius = 0.052; wt.bottom_radius = 0.048; wt.height = 0.09; wt.radial_segments = 12
-			_add_m(pn, wt, m_gilt, Vector3(0, 0.01, 0), Vector3.ZERO, lmask)
-		return pn
-	var pan_l: Node3D = make_pan.call(-0.56, true)
-	var pan_r: Node3D = make_pan.call( 0.56, false)
+	var pan_l := Node3D.new(); pan_l.position = Vector3(-0.56, 1.42, -0.02); root.add_child(pan_l)
+	var pan_r := Node3D.new(); pan_r.position = Vector3( 0.56, 1.42, -0.02); root.add_child(pan_r)
+	if KMeshyProps.place(root, "meshy_xanadu_fifth_assay_scale", Vector3(0, 0.97, -0.02), 0.0, 1.05, true, false, lmask) == null:
+		# Central balance pillar & outer gilt assay arch
+		_add_m(root, _bm(0.12, 0.88, 0.12), m_brass, Vector3(0, 1.38, -0.02), Vector3.ZERO, lmask)
+		for sx: float in [-0.82, 0.82]:
+			_add_m(root, _bm(0.12, 1.06, 0.12), m_birch, Vector3(sx, 1.48, -0.02), Vector3.ZERO, lmask)
+		_add_m(root, _bm(1.78, 0.10, 0.14), m_gilt, Vector3(0, 2.02, -0.02), Vector3.ZERO, lmask)
+		# Animated pivoting balance beam + left/right celadon assay pans!
+		_add_m(beam, _bm(1.18, 0.055, 0.045), m_gilt, Vector3.ZERO, Vector3.ZERO, lmask)
+		var ptr := CylinderMesh.new(); ptr.top_radius = 0.005; ptr.bottom_radius = 0.020; ptr.height = 0.22; ptr.radial_segments = 8
+		_add_m(beam, ptr, m_brass, Vector3(0, 0.12, 0), Vector3.ZERO, lmask, false)
+		for pi_p in 2:
+			var pn := pan_l if pi_p == 0 else pan_r
+			var is_opal := (pi_p == 0)
+			var rod := CylinderMesh.new(); rod.top_radius = 0.014; rod.bottom_radius = 0.014; rod.height = 0.44; rod.radial_segments = 8
+			_add_m(pn, rod, m_brass, Vector3(0, 0.16, 0), Vector3.ZERO, lmask, false)
+			var dish := CylinderMesh.new(); dish.top_radius = 0.18; dish.bottom_radius = 0.13; dish.height = 0.05; dish.radial_segments = 14
+			_add_m(pn, dish, m_cel, Vector3(0, -0.06, 0), Vector3.ZERO, lmask)
+			if is_opal:
+				var op := SphereMesh.new(); op.radius = 0.072; op.height = 0.10; op.radial_segments = 10; op.rings = 5
+				_add_m(pn, op, m_opal, Vector3(0, 0.01, 0), Vector3.ZERO, lmask, false)
+			else:
+				var wt := CylinderMesh.new(); wt.top_radius = 0.052; wt.bottom_radius = 0.048; wt.height = 0.09; wt.radial_segments = 12
+				_add_m(pn, wt, m_gilt, Vector3(0, 0.01, 0), Vector3.ZERO, lmask)
 	return {"root": root, "beam": beam, "pan_l": pan_l, "pan_r": pan_r}
 
 
@@ -1427,7 +1427,7 @@ static func wax_count_lamp_row(k: RefCounted, z: Node3D, x_pos: float, z_coords:
 
 
 ## Steaming Xanadui Brass Samovar, Recessed Basalt Charcoal Hearth, Suspended Copper Flue Hood & Crackle-Celadon Tea Service!
-static func samovar_tea_hearth(k: RefCounted, pos: Vector3) -> void:
+static func samovar_tea_hearth(k: RefCounted, pos: Vector3, z: Node3D = null, lmask := -1) -> void:
 	# Low carved cedar tea dais + crimson Xanadui carpet + recessed basalt charcoal firepit + brass samovar urn + overhead copper flue hood!
 	k.call("bx", "lw.rug",     pos + Vector3(0, 0.014, 0), Vector3(6.40, 0.020, 6.20), false)
 	k.call("bx", "lw.carv.w",  pos + Vector3(0, 0.26, 0),  Vector3(2.40, 0.52, 4.40), true)
@@ -1440,13 +1440,17 @@ static func samovar_tea_hearth(k: RefCounted, pos: Vector3) -> void:
 		var ea := float(ei_s) * TAU / 6.0 + 0.25
 		k.call("cyl", "lw.molten", pos + Vector3(cos(ea) * 0.26, 0.68, sin(ea) * 0.26), 0.045, 0.035, 6, false)
 	k.call("cyl", "lw.brass",        pos + Vector3(0, 0.67, 0), 0.48, 0.03, 16, false)
-	# Lathed brass Samovar urn centered over coals + warm glowing steam-crown finial!
-	var sam_prof: Array[Vector2] = [
-		Vector2(0.28, 0.00), Vector2(0.18, 0.16), Vector2(0.36, 0.46),
-		Vector2(0.38, 0.74), Vector2(0.22, 0.96), Vector2(0.13, 1.12), Vector2(0.20, 1.22),
-	]
-	k.call("lathe_at", "lw.brass", Vector2(pos.x, pos.z), sam_prof, 16, pos.y + 0.68)
-	k.call("cyl", "lw.molten", pos + Vector3(0, 1.88, 0), 0.075, 0.07, 8, false)
+	# Hammered copper-and-brass Samovar urn centered over coals (with procedural lathe fallback!)
+	var _meshy_sam: Node3D = null
+	if z != null:
+		_meshy_sam = KMeshyProps.place(z, "meshy_xanadu_copper_samovar", pos + Vector3(0, 0.68, 0), 0.0, 1.22, true, false, lmask)
+	if _meshy_sam == null:
+		var sam_prof: Array[Vector2] = [
+			Vector2(0.28, 0.00), Vector2(0.18, 0.16), Vector2(0.36, 0.46),
+			Vector2(0.38, 0.74), Vector2(0.22, 0.96), Vector2(0.13, 1.12), Vector2(0.20, 1.22),
+		]
+		k.call("lathe_at", "lw.brass", Vector2(pos.x, pos.z), sam_prof, 16, pos.y + 0.68)
+		k.call("cyl", "lw.molten", pos + Vector3(0, 1.88, 0), 0.075, 0.07, 8, false)
 	# Solid closed tiered Tibetan hammered-copper chimney flue canopy hood with dark recessed soot-lined flue mouth (y = 3.25..6.20 m, 0% hollow insides, ZERO flat tan underside disk in Shot 05!)
 	k.call("cyl", "lw.gilt",     pos + Vector3(0, 3.29, 0), 0.78, 0.06, 16, false)
 	k.call("cyl", "lw.bronze.d", pos + Vector3(0, 3.255, 0), 0.68, 0.02, 16, false)
@@ -2114,7 +2118,11 @@ static func desk(k: RefCounted, pos: Vector3, w := 2.40, d := 0.96, along_z := f
 			k.call("bx", "lw.walnut", pos + Vector3(lx, 0.37, lz), Vector3(0.11, 0.74, 0.11), false)
 
 
-static func archival_chest(k: RefCounted, pos: Vector3, body_mat := "lw.walnut", trim_mat := "lw.brass") -> void:
+static func archival_chest(k: RefCounted, pos: Vector3, body_mat := "lw.walnut", trim_mat := "lw.brass", z: Node3D = null, lmask := -1, yaw := 0.0) -> void:
+	if z != null:
+		if KMeshyProps.place(z, "meshy_xanadu_bullion_coffer", pos, yaw, 0.76, true, false, lmask) != null:
+			k.k.call("sol_box", pos.x - 0.59, pos.y + 0.02, pos.z - 0.36, pos.x + 0.59, pos.y + 0.70, pos.z + 0.36)
+			return
 	k.call("bx", body_mat, pos + Vector3(0, 0.36, 0), Vector3(1.18, 0.68, 0.72), true)
 	k.call("bx", trim_mat, pos + Vector3(0, 0.72, 0), Vector3(1.22, 0.06, 0.76), false)
 	for bx: float in [-0.40, 0.40]:

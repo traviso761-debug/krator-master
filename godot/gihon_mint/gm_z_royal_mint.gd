@@ -168,7 +168,7 @@ static func build(z: Node3D) -> void:
 
 	# Foundry Die Strongbox (blue store), Planchet Tray (orange pickup) & Metallurgy Ledger Lectern (green read)!
 	Parts.treasury_chest(k, Vector3(-27.2, 0.40, 5.2), "gm.iron", "gm.brass")
-	Parts.treasury_chest(k, Vector3(-21.2, 0.40, 11.2), "gm.iron", "gm.brass")
+	Parts.treasury_chest(k, Vector3(-21.2, 0.40, 11.2), "gm.iron", "gm.brass", z, lmask, PI)
 	var bm_ch := BoxMesh.new(); bm_ch.size = Vector3(1.26, 0.12, 0.80)
 	var hi_chest := Parts._dyn(z, bm_ch, Color(0.22, 0.24, 0.28), 0.42, 0.78, Vector3(-27.2, 1.14, 5.2), Vector3.ZERO, lmask)
 	k.call("bx", "gm.cedar",   Vector3(-34.2, 0.96, 3.6), Vector3(0.72, 1.12, 0.62), true)

@@ -1,0 +1,1732 @@
+{
+  "props": {
+    "meshy_abora_broken_wheel_relief": {
+      "audit": {
+        "bytes": 968220,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.628,
+          0.524
+        ],
+        "height_m": 2.2,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 945.5,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 11586
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 968220,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bf-5f45-76dc-8094-9c4bdd7e3b8e/output/model.glb?Expires=1799141649&Signature=Cfp~n3uHcPKMVXOr41mmq60PFL9ug8sqqXTVEISvZpBT6vru3ZbfF34M1S~2wi3Voc8dQqPwpKpjPOhU1gILIsbXuFgfzTRvwR8BQ3k6C4JcRMGKRf~GR0i4~nnFvgZ3wyYDWmLSyilKhDQ6XpXzYmbgJ18fBPiLWkttatbpi~O91so4LgMcln4M0ID3MVKx3b-SmegN4yTFMzp~H4AcvGk~xiV4WP9mPZaGU9hY~oSMKnyBSCW05MlAseVRNYL9rPHHnKmErRdpdB-RQB94AYB3JzAJEN4KTxAjMSXu4mkZzd-X~4HU-f5MCIHb8v7T5rpuCv-pOEcZ~rHOouYZsA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "committed",
+      "h_m": 2.2,
+      "id": "meshy_abora_broken_wheel_relief",
+      "normalized": true,
+      "preview": "01a2d5be-6aac-7509-9d81-e23673ec8731",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Deeply carved dark volcanic andesite eight-spoked dharma wheel stone medallion stele standing upright on a stone plinth with one distinctly fractured broken spoke and inlaid gilded bronze lotus hub. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 11064372,
+      "refine": "01a2d5bf-5f45-76dc-8094-9c4bdd7e3b8e",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "chiseled dark volcanic andesite stone, weathered lichen edges, inlaid gilded bronze lotus center. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_blakhed_peace_stone": {
+      "audit": {
+        "bytes": 1003724,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          0.643,
+          0.49
+        ],
+        "height_m": 2.3,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 980.2,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 9612
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1003724,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bf-6613-754f-a919-57b8b434d5fc/output/model.glb?Expires=1799141650&Signature=F3Vv7cbWPLIoaJAtcuEBBAa0ainH8MRPdT77dDaG6GrMK-0Ff~FDfXJPCS-F09vuPfiSLizJsBBOYpllkL5RwnZSqS7~Uksl-PuIBXthUkXg03-FBLO-XwLwMp4XM2BNQ5mPoEBeLjyta0Lp61LL7e-QnrEnrZyc8jYRsLUixK1pduNaBU6vqr5bg-Gd6CUztCtfUlMa4pCqUR~r97RaOkCgXtljHK-wyCEvgzg2tOc832SfSbJJJ14F5QoyeDqkddsdhjPcwJd4qyDQ~1f08EAeNNc7lOO2hSDBpqAZlVwP6T~vckckN2CHSVwSm9pnN9b9swqSPoZ99C21RQ3NLQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 2.3,
+      "id": "meshy_blakhed_peace_stone",
+      "normalized": true,
+      "preview": "01a2d5be-95fa-75f7-9200-f4f7b4cc72c2",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Weather-worn alpine gray granite monolithic standing stone obelisk carved with sixteen deep horizontal tally notches along its face and bound around the waist with thick braided hemp truce-rope. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 12034628,
+      "refine": "01a2d5bf-6613-754f-a919-57b8b434d5fc",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "rough moss-flecked alpine gray granite, weathered coarse braided hemp rope, zero writing. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_gihon_heir_throne": {
+      "audit": {
+        "bytes": 940224,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          2.436,
+          0.968
+        ],
+        "height_m": 2.15,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 918.2,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 11404
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 940224,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bd-e7b6-75d4-91c4-bd5c380df8d9/output/model.glb?Expires=1799141553&Signature=l-P7F~PUhQuYklxrB62LEG18eDpcXmK~Dysx0Njt3zax3tkMpLIBK-l8HQcxGDrxILdh4~HWoQkmqPgC7HWTBpYR8I9iIWw4MwvrJ6OsElmPVez4B9Xa1IK2D0zZJr9IoyQ9E0Qg3O2SAyV3a3bR3fBIx0fc9qro2yc9tmanJXhVeqreD65zoFv307wN~j2gTvvtcsxy7UaEMRqLSbYhF33XM~aOHFGz69iKljBxnWQnFT8RTB7I~fUXULaQWb36h-w8Q8lV-FUnFr0uXSYAoOI3adINRJLvixKbYMQwBvoV6UPSvRunSbbUPOdqqQT8r8DmSVlOXV3tevWrgPSdpA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "committed",
+      "h_m": 2.15,
+      "id": "meshy_gihon_heir_throne",
+      "normalized": true,
+      "preview": "01a2d5bd-3fcd-77a4-980a-df97969c3f6b",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Royal Persian-Tibetan carved dark cedar sovereign throne diwan with scalloped arch backrest inlaid with turquoise cabochons, gold filigree trim and draped crimson silk cushions. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 9413592,
+      "refine": "01a2d5bd-e7b6-75d4-91c4-bd5c380df8d9",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "carved dark cedar, gold filigree inlay, turquoise accents, rich woven crimson silk upholstery. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_gihon_qud_screw_press": {
+      "audit": {
+        "bytes": 981372,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          2.417,
+          0.873
+        ],
+        "height_m": 2.35,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 958.4,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 11934
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 981372,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bc-e5cc-701d-a371-04e965bb746d/output/model.glb?Expires=1799141487&Signature=HzKMcBJHaFuDwrai0AnDouNxlDlJ6MIY9t-CCT9TSCtEW0e1bFGtNPdLBkZv~l7qNjNDQqJmVAQoYJ6vkSwVnEhfsrb4Xh7iMVYuy79l2KWdYV-FdyynqtyF0o-zK-XDD~5KFPzR7joJAz0l-7LSUBuxts~Se2K6Ib89ZfjvO9Sl4tLrdGBuFTibjTdtjyLYcGtfOeCpNyLp2G-cwvyIujttoqACuyWpr2Pnwqk0GN14dWK6sB1XuyuACbkKaV~INBUyXObguRJbMgwRNLL~C04POzTeci4SQCt-PXp0-ZvuoeQGHWRTrPf~8Mu7UI2GW0oRqj3D6vZN7QwcF4Bbcw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "committed",
+      "h_m": 2.35,
+      "id": "meshy_gihon_qud_screw_press",
+      "normalized": true,
+      "preview": "01a2d5bc-39d5-7692-b487-5759076ccba5",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Heavy ornate cast-bronze imperial coin screw-press machine with thick central threaded bronze screw shaft, arched cast-bronze yoke frame, horizontal flywheel bar and twin heavy brass counterweight spheres. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 11896824,
+      "refine": "01a2d5bc-e5cc-701d-a371-04e965bb746d",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "heavy oiled cast bronze, gleaming machined brass screw threads and counterweight spheres, carved stone plinth. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_golden_tears_cipher_wheel": {
+      "audit": {
+        "bytes": 1018236,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.085,
+          0.559
+        ],
+        "height_m": 1.45,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 994.4,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 11629
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1018236,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bf-6bdb-7457-bfa6-3fc971560067/output/model.glb?Expires=1799141654&Signature=TerNBmHR1YFZE6yF6pNunZAM9h2VxcTWMsVuKK21q6J~SzJ5PrUPO9xu6Cs3pMyQhhqnfnCZwaR9AoK2hKaIT3miJoGrHaUZfA7fs7eIm83fi4Z0v5~p-XcIkgUDtZjoJszClREDHyEQ8PSfTPWY9D7-hwWW34U5p44M6~9h1nBMsN3-E6lQKZvYRvba9qabMbpCDdTrqKrL6xz5RqqqvAv~XB44KrTtsC7q4YQtWChu-c7zzqyCvCW9vhfkHGZO0G17ooyoy6dKnaLBgb9x25v3cmj7Gl695tTYW7Wg9srOhxWGqYctUN9DH0e58UO7a1GbHpiddIAHSEW5Ey1d3w__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 1.45,
+      "id": "meshy_golden_tears_cipher_wheel",
+      "normalized": true,
+      "preview": "01a2d5be-9c2d-72c0-82a1-eb5bce072376",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Intricate nested concentric brass and dark slate mechanical cipher-disk instrument with radial geometric notches and pointer arms mounted on a carved dark-cedar chancellery cabinet. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 11372960,
+      "refine": "01a2d5bf-6bdb-7457-bfa6-3fc971560067",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "machined antique brass disks, dark slate rings, carved dark cedar cabinet, geometric notches only, no letters. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_iziz_gear_sun_emblem": {
+      "audit": {
+        "bytes": 1067888,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          0.998,
+          0.674
+        ],
+        "height_m": 2.1,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1042.9,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 12524
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1067888,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bf-3f85-7619-9bbf-2689fb74d797/output/model.glb?Expires=1799141632&Signature=FFNVFwe2DAQ2g4DpFrOYLfghUZ2qJlVXqJQH8a-UIH9Fwe06Zv82qf6EYbE226x7twz~u3BK7aA8wl218nTt9Xs9wvufTAro3h4gW-FZBLGvSBkHwq8-2tpdK3dSig5i47V4z2AUgb533c1vTjsYvC~mymiug6OYpDQDMkevDWwkDD2ZEviEakzIrNpsU~ki1FGNlDxRLeMjb5UJPgeHo-OirHgvcRwwEQwToSe3Gy4JX-70q0XN0PjUyRyqJy9O2dnP2LyY7cpjV2n2cxQQb~dSEAk4ZHh78uRMm5iz1kVRL2sHi0KKvzGGjQlFDe6aKzyYn1Ld0wAEfnfN3uwpmA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 2.1,
+      "id": "meshy_iziz_gear_sun_emblem",
+      "normalized": true,
+      "preview": "01a2d5be-6ac8-7626-af13-af3f280a259b",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Verdigris-patinated bronze and polished brass imperial sun-gear diplomatic lectern standard with interlocking spoked gear sunburst emblem and riveted copper rings on stepped stone base. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 12552336,
+      "refine": "01a2d5bf-3f85-7619-9bbf-2689fb74d797",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "verdigris patinated bronze, gleaming brass gear teeth, riveted aged copper. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_jabal_qanat_water_basin": {
+      "audit": {
+        "bytes": 888136,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          2.24,
+          2.161
+        ],
+        "height_m": 0.95,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 867.3,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 12612
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 888136,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5c1-76db-7719-b4d2-e1711a98fd8f/output/model.glb?Expires=1799141783&Signature=XAdfwT3R-syiBmJ~j1pelWxBfO0RYiGH9t~1ROO~oqijDHlleWSkC1Qqa-SjRHzmShe-njJ3yJ-sJqSpcDw13rMaqvlAi~UbyEdjwsiOWyaV8N9lSzW4JPeKOrYz4Jcj1Mb-uKJWIAMIkQBjkGSCxLGbU4zgGLAYJqQEvhwFuIYBQrrPIWjQlFo4xezQYncvK-w83z8hAG~jkX4g8VLTFgx2Blw~ZRf~-UHMzQkvRZtQ93gfJFRp~PZJxR6iLvplJqp90lVWidGef3Pt5V0hmdfnAMwIaWexFVtkoU3YOQhG2kNdeEXpJIG3l4g3~4IUkAMHAUng5Y9ChpV6hE8xXw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 0.95,
+      "id": "meshy_jabal_qanat_water_basin",
+      "normalized": true,
+      "preview": "01a2d5c0-c6f0-7562-9848-0e0e32366353",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Octagonal carved warm sandstone indoor courtyard cooling water basin with geometric relief panels, dark cedar trim accents and scalloped brass overflow spouts, carved dark cedar wood, brass, sandstone, rich textiles. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 10531680,
+      "refine": "01a2d5c1-76db-7719-b4d2-e1711a98fd8f",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "chiseled warm ochre sandstone, damp limestone interior, scalloped antique brass spouts. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_jabal_sheikh_majlis_divan": {
+      "audit": {
+        "bytes": 1193016,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          2.31,
+          1.363
+        ],
+        "height_m": 2.25,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1165.1,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 13640,
+        "verts": 18191
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1193016,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5c1-3610-70c3-9ceb-1ba1a7b996a7/output/model.glb?Expires=1799141764&Signature=RlYvtEMuCUUmFigeMPEbqetXstQOVg-i41XPWqvgbFV~~3rbZKYo-TuginGXXO7BMctDPGr3-~06VxRX4W1S~E2EJrBGKPwhzIq6LzX~j1JDO8fFvZ7Oh0Wj3NztkALANfI9w-HwoXwuIyC0o0MYGK9rOJhcvDlIkVoZ89BqjKbCFcccB811G1ncYHL7Q2WCHa6qRUJGnyLPFrvJ31g2MZaHi-4L3rD~rVfc~f~inMIScornd0eSzo-SP7xlwttD1Elbi7-PNhv-v-5Q38TniLAN~eLi7KGeuot9yb9iKUgLBvtUKoY2YPbP8w9wJewGNZBkKY3-3GM5Cd6txgkbag__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 2.25,
+      "id": "meshy_jabal_sheikh_majlis_divan",
+      "normalized": true,
+      "preview": "01a2d5c0-16d4-76fb-b3b5-70d5e46d01b5",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Ornate Yemeni carved dark cedar hardwood and deep crimson-gold brocade Sheikh ceremonial canopy throne divan flanked by hammered brass Arabian coffee dallah pots on low tables, carved dark cedar wood, brass, sandstone, rich textiles. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 10527884,
+      "refine": "01a2d5c1-3610-70c3-9ceb-1ba1a7b996a7",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "carved dark cedar wood, deep crimson and gold woven brocade textiles, gleaming hammered brass coffee pots. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_landing_fresnel_beacon": {
+      "audit": {
+        "bytes": 1075068,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          0.928,
+          0.899
+        ],
+        "height_m": 2.1,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1049.9,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 14990
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1075068,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5be-107c-74b4-9e80-1fa7a76951c1/output/model.glb?Expires=1799141558&Signature=jEV614X1I7AoAoQe6WtKQhOPgYPXXcHoBcmeLG-kg5eiqbK~vtxjjUAlX8n5S~LZL9b4E7vqy1gmhlnctvdvK7ChF-McYA82fEjRBWhdFMfioBPJKx3V3G--hVG0LFwPHk7Vuozk01tUulpZfRo9iq9osa4OBs-WW7arB7Ncuu3HachqNPOF8rL~ddIlUeGkqhVplXAFKHmKHFp-jr01ETPwkmduRK6gMI37thBvROonyK2YZJXrmxoDwEKnUUv8lnpuGj6B420qWPu2gyAWoAyombiWEQ8tEg1vkOeTuhO60b7z5b8UYlzZfjrIdtYsgBP2dZWWv26Abg4oSB3ePQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "committed",
+      "h_m": 2.1,
+      "id": "meshy_landing_fresnel_beacon",
+      "normalized": true,
+      "preview": "01a2d5bd-67a2-7090-9ec6-8a9be7c33d57",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Rotating brass and concentric faceted blue-glass Fresnel lighthouse beacon lens drum mounted in a heavy bolted marine-bronze gear housing and iron pedestal. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 11593660,
+      "refine": "01a2d5be-107c-74b4-9e80-1fa7a76951c1",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "salt-patinated marine bronze, polished brass frame, faceted deep-blue optical glass prisms. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_lightwall_prism_orrery": {
+      "audit": {
+        "bytes": 856700,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.27,
+          0.852
+        ],
+        "height_m": 1.95,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 836.6,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 10839
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 856700,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bd-e784-7486-a7b3-64c54446dc58/output/model.glb?Expires=1799141546&Signature=B-Gr1tkuQWwNJsT43NcnnnasD8lepnWF40g55hx4vTBcAxF3DHWOnb9~YKbsO4dbho2Tk-loqbZmZwYGiVSrvTdfEHWImocwHXEklZ1UjCeSoCz1S1QOCxLXwTlAIlbeVJZcSOitx6Ba~fWuwFhxDs3XHlpM5Ki6SnVcQnx2AVJiQcJ9zKKRFMTGb0CSd5fgvweLQJOGKpvECUEiPL~-fk2XUhrFdVCWFwl1lu419iZj-3ce2cni0SmOCURBOJgkiwemm8qJhXY2ydU~NPmgbGLOSSyuXBGGH7-7eWwx09X1BVkJtFtrZ1jMIcHCd38bzsU9Gs3Zv20cm0RzJkIdLA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "committed",
+      "h_m": 1.95,
+      "id": "meshy_lightwall_prism_orrery",
+      "normalized": true,
+      "preview": "01a2d5bd-68df-7074-ad9b-3c423bfb4338",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Faceted iridescent leaded moonglass crystal prism condenser mounted inside nested gilded brass gimbal rings on a carved dark obsidian stone pedestal plinth. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 9413492,
+      "refine": "01a2d5bd-e784-7486-a7b3-64c54446dc58",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "iridescent opalescent faceted crystal glass, gilded brass gimbals, honed dark obsidian stone. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_maiti_copper_soaking_tub": {
+      "audit": {
+        "bytes": 877192,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.506,
+          0.733
+        ],
+        "height_m": 0.92,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 856.6,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 10886
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 877192,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5be-1160-7119-b02c-6a84e4c37716/output/model.glb?Expires=1799141558&Signature=ENkvE5zaLBaWDTfmSO7XCAsGFnmJAl2ygKK3Urg~K6HRX40S1pR5Hgr5vQQn9lrnB~3ZrsyrPES1wVqOXiRybJyHsDj2nTAMTsQXBVKfFdb3CLOsd0xQ03bfVAMDlASkpOVWkUBEwjXAFoQmX72gGePMRp~5EWznXdsRj8InSAyyTXlFUDIvr3rhwSn619KborwrxhmbjakUyM7omJzzWHE9T0rIgo~v68Ixn0DbJ~cZh2B9NPhctUyrzjN3FhJOQrkwsAXcPT4QKnMoGtpROHtIlHtFTHn9rsSQiFwjfT7lUnh9wUkehrRrCltHvrwNlm~4R8f-pNHtqWY3FhVjEQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "committed",
+      "h_m": 0.92,
+      "id": "meshy_maiti_copper_soaking_tub",
+      "normalized": true,
+      "preview": "01a2d5bd-637b-7205-8bb0-f465bcd12d5a",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Ornate repousse hammered burnished-copper aristocratic soaking bathtub with rolled rim, fluted exterior skirt, lion-paw feet and curled dragon-neck brass water spigots. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 11174144,
+      "refine": "01a2d5be-1160-7119-b02c-6a84e4c37716",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "warm burnished hammered copper with subtle patina, cast antique brass spigots and feet. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_mantis_resin_steelyard": {
+      "audit": {
+        "bytes": 1135416,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          768,
+          82
+        ],
+        "footprint_xz": [
+          2.621,
+          0.886
+        ],
+        "height_m": 2.3,
+        "images": [
+          "1024x1024:image/jpeg",
+          "768x768:image/jpeg",
+          "768x768:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1108.8,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 19662
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1135416,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5c0-b7e7-76c8-951c-f12d0dd86e3f/output/model.glb?Expires=1799141731&Signature=EbAEaT7aI3nmoCqzFi1yOBzVdmdwOhzXgBM3AfqACWs~L~-GW-HIRSOlcJO0Gp2EGz9MHf2y~MYixVcgObUvdeNklRUTQ4Ri0oLUKf~0yjX3OxpR11xV5Z4ampLUhu77P0sZ9VIL6OhGrrznaogboaGTdqyzTH8u2YP5Jb-8ZJVkICWspumzCeKD0eebx-SoTjW4egx3govEZm9Stku-SOI~Zq~FLfIqAjRkSB6aCatxOVGF6PkZ6Sr8k3ZpSwB4ZmaxdA~5BnFpEfKjDU6eLlvVVjF9K~wuhz2ySE-HB5WzsdN9hbjUgnQqdF2ABz8vaDVTd5YBBNagwuXVYi0xqg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 2.3,
+      "id": "meshy_mantis_resin_steelyard",
+      "normalized": true,
+      "preview": "01a2d5c0-103a-763e-a90c-478ffa64dbb7",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Tall carved dark cedar and teak merchant steelyard balance crane with hammered-brass beam and counterweights suspending woven reed baskets overflowing with raw golden amber resin lumps, carved dark cedar wood, brass, sandstone, rich textiles. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 11730024,
+      "refine": "01a2d5c0-b7e7-76c8-951c-f12d0dd86e3f",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "carved dark cedar wood, hammered brass balance beam, woven reed baskets, translucent golden amber resin. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_mothers_ruin_bar_taps": {
+      "audit": {
+        "bytes": 952404,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.318,
+          0.725
+        ],
+        "height_m": 1.55,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 930.1,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 14561
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 952404,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5c0-43b1-76e4-915a-e244c664f565/output/model.glb?Expires=1799141708&Signature=pnHuQLAq4HyRbqvb4ChY1R-tE5WMSY4KzYYbqw5qD0J3ShbS9ehfSOcFS7scP0CJIMfftninMG59u7ElcpL7oJXPXtMwVfTiC2K0kzayw5vhY90Ja5OqCztilreayINX1UR9FSVrLGLcZPtHrilUtnuTrQuaV0uC0-B9sWiQq-x6WhSGciO5~7DCCqnd3YkT06A8CeZkl56kaPg8C5lDa-n6srJeKaLvCSYUgCGY~rIlohtI5sc2wJcDqibRQ5-qPhaOenWBVZ7Rjl9Vc0XYB3S9LURpRjhchgREdBYBmz6vAUg-gZz3MijJXyi0OIS7ydiZ~zcTMAeDqc6~mIANVQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 1.55,
+      "id": "meshy_mothers_ruin_bar_taps",
+      "normalized": true,
+      "preview": "01a2d5bf-9e21-75fe-a555-b092258cd681",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Ramshackle scrap-built desert cantina bar tap dispenser crafted from salvaged brass valves, tangled verdigris copper tubing, strapped desert gourd flagons and weathered blown-glass bottles, lived-in desert frontier cantina aesthetic. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 10947648,
+      "refine": "01a2d5c0-43b1-76e4-915a-e244c664f565",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "salvaged tarnished brass, verdigris copper pipes, sun-dried gourds, dusty amber glass, battered timber counter. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_mothers_ruin_card_table": {
+      "audit": {
+        "bytes": 833968,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.214,
+          1.214
+        ],
+        "height_m": 0.88,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 814.4,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 10361
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 833968,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5c0-8a84-77b2-a7b3-3db6c472d134/output/model.glb?Expires=1799141725&Signature=ly-SKk68rx2cFVHm3vG5xkaVDcsN~UoL2689Ji722ZdTkR9NU5YgT7mpNtEBQD2il7f6ECMmzcYN2oTUqdyEAOmuwKUQ~f6wKe7vBJnfA-JjsN1NlDRPgygOb0X8UgL-~2NDvnmyompG7sQ6fIbaWtA43IaR8xAoKGpii6wjB7RLbbQfrUmw3XJciZJL7SbyrZv3ReKFIJ2jLqvtVG8zATdikrprAZklr1t~bZbmts6OuoyXjEEdZkh64Dq8D6ztP2BwOl-NxU2rANSc2KZ95RwPmokFT-lQifGUuldRBdZmKVwZ5oOfSJRhpcZy3u3xJH9cJgCStQaj85-wtPasxg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 0.88,
+      "id": "meshy_mothers_ruin_card_table",
+      "normalized": true,
+      "preview": "01a2d5bf-e300-7119-94d1-a21588d11827",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Scarred octagonal weathered desert oak gambling table with recessed brass coin wells, knife-carved tally grooves, ceramic dice cup and worn stitched leather card deck box. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 10712028,
+      "refine": "01a2d5c0-8a84-77b2-a7b3-3db6c472d134",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "sun-bleached scarred oak wood, battered brass wells, terracotta cup, worn brown leather. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_mothers_ruin_salvage_chandelier": {
+      "audit": {
+        "bytes": 1120400,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          768,
+          82
+        ],
+        "footprint_xz": [
+          1.22,
+          1.099
+        ],
+        "height_m": 1.35,
+        "images": [
+          "1024x1024:image/jpeg",
+          "768x768:image/jpeg",
+          "768x768:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1094.1,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 20008
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1120400,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5c0-977d-7414-a7c2-8301493a81a7/output/model.glb?Expires=1799141729&Signature=Qr3Llo9BpBZNQvdbMvqNDXAr193uPE98Q-JY9JqJuuAS1plLQ~2TjUjwrPWNB4MPiN2-lq6G1C7u7lf1SuUsyMOZrx7HKs5MfQC2ajHKBBIeG-qLam2ekmERQFmF5uIkpZ0WdbGBw9KW8B~oWZiu0Yb-80PUXeo9Su2yx7iqZHdFVVWpNqNAAS6wX~RYZGDVHm1XTbRvL3sJIUWJ8h9e73ZbQhs5bw0JN-EulAWWXlF~3PUJOAFf~nhrf4DVh~N87Y31-IpR00DL445hKXZS46ishTSRahnHVAE43IwknrrTZmenFtJb2G1WGs8W11qza-u7gqvB1UfWtm4kSSxSnA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 1.35,
+      "id": "meshy_mothers_ruin_salvage_chandelier",
+      "normalized": true,
+      "preview": "01a2d5bf-ec22-7680-b70f-cc3308ef8dfa",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Ramshackle wrought-iron wagon-wheel cantina chandelier hung with mismatched brass oil lanterns, verdigris iron chains, salvaged blown-glass globes and top suspension ring. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 13329244,
+      "refine": "01a2d5c0-977d-7414-a7c2-8301493a81a7",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "rusted forged iron rim and chains, tarnished mismatched brass lanterns, smoky amber blown glass. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_nulab_gene_altar": {
+      "audit": {
+        "bytes": 1026968,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          3.051,
+          1.607
+        ],
+        "height_m": 1.25,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1002.9,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 11324
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1026968,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5c0-b012-722f-9ad0-9d839a5fa8aa/output/model.glb?Expires=1799141730&Signature=VdAMx28BFZEQTM0rHUmqMsSwM4xYiL~68mLK~NGq7QJ8k~ryzSZQ5sOv42tuocqxd81zECwzYtZ5Zp2TaXhV3ltAhD3lFFMPJk-~U~KFvCW56Za6ugwDFhikwK88P36z0T7YgYxajCq9N8aXt2F9Uw~VPMsu~J1RnkssVP39AKFmWAZ4xMl6mwg7vssr8yz-P4errstkKQT9ZxWyoJGiFeFtRob9CWFkDHYXqleidLhlPXUxsBzCrfjtX3HIJ46XFmeYMEzkW6eN3RDu0Kkmo~PFagnyhJax9nhGyqHe-BMXesUL6n9Kc2fJR3PFmm-dnyY-WwEmntnDRZ-4gVmylw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 1.25,
+      "id": "meshy_nulab_gene_altar",
+      "normalized": true,
+      "preview": "01a2d5bf-f9e8-7476-906e-14773fcef593",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Cyclopean stepped dark volcanic basalt ceremonial dissection slab table with inlaid hammered-copper drainage channels and heavy riveted bronze clamp rings, dark weathered basalt stone and riveted bronze, NO white plastic, NO sleek white sci-fi, zero white surfaces. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 12708060,
+      "refine": "01a2d5c0-b012-722f-9ad0-9d839a5fa8aa",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "dark volcanic basalt stone, oxidized hammered copper channels, heavy dark bronze clamps, zero white surfaces. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_orchard_cider_press": {
+      "audit": {
+        "bytes": 994416,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.56,
+          1.183
+        ],
+        "height_m": 1.9,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 971.1,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 13817
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 994416,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5c1-dd15-7327-85f4-2870186b9bcc/output/model.glb?Expires=1799141812&Signature=TyOmrgsPm6mVIp5EPVFzTgZU4Y4qg5xEAEfTrDwX-52XUXGw5slz~vyUDcPNKn5d7DN21gXfPte0ByrE1Ay6BcGn3S2yIBxOmQuOhWVyGDuJYIFfpVfpKGJmnr3ijbBTQPozXdaALoy4u0PYG7c9Hm83RhKMsoRwhluxVTkTEJ3QYlmtzJxvCtB13g5XqwW3Fl3ZbNeDjZQ0c~5xcw2PGgJUD~TKSoAqEnNm30hZFz6UKTdDzfwXyPmH2xHLcIW2MZKnR64ac00gvAQbLYKMnEuoEdK6jJQT7ZQY0wOe-XDJN6AlmPbecvsHnoQ967p~2PYfTflgtwqC38KsuPnoCw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 1.9,
+      "id": "meshy_orchard_cider_press",
+      "normalized": true,
+      "preview": "01a2d5c1-0d24-76b9-b51a-0c4ebc842781",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Heavy weathered oak timber and forged-iron twin-screw orchard cider press frame with coopered slatted wooden fruit pressing basket and stone catch tray. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 9798284,
+      "refine": "01a2d5c1-dd15-7327-85f4-2870186b9bcc",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "juice-stained weathered oak timber, blackened forged iron screws, hooped wooden basket. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_pher_ringmaster_podium": {
+      "audit": {
+        "bytes": 1023780,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          0.847,
+          0.75
+        ],
+        "height_m": 1.65,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 999.8,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 12671
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1023780,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5be-3220-7169-a36e-77f0652254b3/output/model.glb?Expires=1799141565&Signature=WIXDn-YTR6PClMewwugeR6VQsqKWaeT878KTuNAY9fpaN5Pm6F6VD0n4DFT0zvgv-u9UhF6voBFFBhVCcsMOj73aR~NH1LfelXqq1vHXchaMt34IHj67HN1A8HSnpQNTHO-tQbIbY4DCxRVVEYqS9NgCmaFI3D7tVH51TKypuiemcjyOtPqSvYivSAZ96X1LTFPi49-WbX9nim7TqfhrrnmPtc22IYuHzKlaFO1Ezmdmla5leAju5RRUGUYdW4nSm3OkN3Tl0Z1nkhnO8McIpqZxunqFfxMIVih12LHFUCa0vcSQ46eHoCF3tXj-HqyBDEDlyF2UBvWeD4-ecffcZQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "committed",
+      "h_m": 1.65,
+      "id": "meshy_pher_ringmaster_podium",
+      "normalized": true,
+      "preview": "01a2d5bd-89e6-70da-a4a6-0c8586df1d50",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Carved scarlet-lacquered and gilt timber fairground herald podium lectern with stepped platform, arched canopy brackets and hanging hammered-brass bell chimes. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 10585880,
+      "refine": "01a2d5be-3220-7169-a36e-77f0652254b3",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "weathered scarlet lacquer wood, gold leaf carved trim, hammered warm brass bells. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_qoqo_royal_sugar_tower": {
+      "audit": {
+        "bytes": 1073060,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.434,
+          1.434
+        ],
+        "height_m": 1.4,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1047.9,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 16929
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1073060,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5c2-6248-77a6-9d34-ac67ec50ef6c/output/model.glb?Expires=1799141845&Signature=Sad9Kgeoq~SZKqPjR5hAhpTWiM~Mf6wj-IP-A~~SecNw2ElcbUmmE7xWFdkI2DEKF9P-i7soTarziDXhJD~ZzVQ1jJUKsVfaUwPZwGCplzNHw6LlLK5e~8jppFR6rnILyC7bBbt6LVtp7MNRL1sqnTWIs1E8g16U2NN-O2B2zi3pYN4O3r7z4U7oIsvdWvX8L91LqbDNjxzzQYMFaGEzMfXSxsgV2J3BE5vGuOmyQXIL5VywzZg05oTDw-v8nYwWzX9QLStcdShuDzyNFlKJzREyzWbxc9IVqZnTlH~frLIQFbPcL2nkeKQqMx-WOc4zjUTuj-TVr67pUXa62WXcEQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 1.4,
+      "id": "meshy_qoqo_royal_sugar_tower",
+      "normalized": true,
+      "preview": "01a2d5c1-3cda-73d7-920c-41a7d859f1cc",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Ornate tiered crystalline amber-and-ivory sugar-art banquet centerpiece sculpted like a miniature gilded dome pavilion with filigree arches resting on a wide hammered brass salver platter. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 10249740,
+      "refine": "01a2d5c2-6248-77a6-9d34-ac67ec50ef6c",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "translucent crystalline amber spun sugar, glossy ivory fondant, edible gold leaf trim, hammered brass platter. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_qori_basalt_colossus_bust": {
+      "audit": {
+        "bytes": 769612,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          2.095,
+          1.587
+        ],
+        "height_m": 2.6,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 751.6,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 10220
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 769612,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5c2-0327-7003-aad4-c252e95eebf1/output/model.glb?Expires=1799141818&Signature=hGS2uqDeRMguByvNsNnk2cvJWZ609y3sTqo0m9k-I9UWaoCg-2cWdef373y0f1qiwf5kpR65JdZABNSl-CvciUyhT81GohswaIsAQUdCDrcm2VO8j0~MIReUOMMbkSdCkLSX8TbAbNxPo~lUjsQ1issh04nDoQ0wgLtxniP6r~Fn57kXG0f-iHpnImeDNAhk0xEFHH9Epm6nvnTxOf-NcwEEJ9-COXS5r8HesXjp8f7A6SYrBCEV1flwkUWHnvsy0luU7mlN0cZ6eF5K4cL~CafEzlWgOiiRae7T0ydw0bksAkyH-m7Qpp3-DFPQJP5k05KEVusKSUFGi9lhcwE1GQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 2.6,
+      "id": "meshy_qori_basalt_colossus_bust",
+      "normalized": true,
+      "preview": "01a2d5c1-33a3-7557-a56f-71312005b554",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Monumental half-carved serene dark basalt stone deity head and broad shoulders emerging organically from a rough chisel-marked dark basalt quarry rock block. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 10318660,
+      "refine": "01a2d5c2-0327-7003-aad4-c252e95eebf1",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "dark charcoal volcanic basalt, smooth honed sculpted face contrasting with rough quarried stone block. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_ranger_geothermal_manifold": {
+      "audit": {
+        "bytes": 1186984,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          2.404,
+          0.563
+        ],
+        "height_m": 1.85,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1159.2,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 14641
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1186984,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bf-8c05-7116-a265-2bdf590645c2/output/model.glb?Expires=1799141657&Signature=lEvT0MW5~XOMtV5zeUkG1DWmvZwOc-QHWX1rSGSFxPtYvcW8DV6APk3q-jpwE9YXi-nF6f9KN2I0-GIzBliJaXRbQndjVIDtaTuFb71IwIqC4hECxGbwrawUvKN~XbVSB~lKXjg6jki-4BTccCNjdYmqVbup7hpp4a3vusUHf9ntKIgDpekykIkxYRDoLEDdmtLH8VWf~g2lqilYcHejpUAhVv4uZPOTYsD-9-jIigc9EegiPkDhUvvPAp7wMdOhZuB8K~QjMBH8Z5kPD2DuU-zD-JYMp37xbS7lT5WmBeAk9zgAloQp89LO-gdpNr3D41-fq8SN8HDWdXtOuyWfig__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 1.85,
+      "id": "meshy_ranger_geothermal_manifold",
+      "normalized": true,
+      "preview": "01a2d5be-b5a0-714b-8246-4b609425403e",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Heavy riveted copper and cast-iron geothermal steam pipe manifold header with spoked brass handwheels, bolted flange elbows and blank round brass pressure dial housings. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 13705772,
+      "refine": "01a2d5bf-8c05-7116-a265-2bdf590645c2",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "mineral-crusted cast iron, oxidized riveted copper pipes, brass valve wheels, blank dials with no numbers. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_ranger_pneumatic_gategun": {
+      "audit": {
+        "bytes": 940400,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          2.227,
+          1.022
+        ],
+        "height_m": 1.65,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 918.4,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 12875
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 940400,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bf-764c-7593-bfc6-f7b99be60891/output/model.glb?Expires=1799141654&Signature=e0BLmLNMbCmxqIcCoqgF~BP8VGH1i3IWXIyhpWeO13n3JriY-xReo8oNi72V~cLIMT0sRXlOUIxX2a5mQOFjRt8Wwn-eyNegeXzknuXuofdG5At6Ga6FPO57J0y9WGJIAgtsAXJkg1b08MLpMQKdSPaHLAk53teQFXQpi8FsI8DA8cXY4c3HcoJnrZXDQpllkWtWgCTX7A1BfyBTqH8OGhJwGi8wvPRjoUdSCsVbI2VInmIuKw6O72eboBs0FJMWxOTvvDHXXDuoLyTSRyzjKJrodeJ~bHaoN2OKFfkH5BiKJHw2p5CsWTE7qEzFWiRSY2f8l2zf-wwA7bvasDZdOA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 1.65,
+      "id": "meshy_ranger_pneumatic_gategun",
+      "normalized": true,
+      "preview": "01a2d5be-a65e-74cf-80e6-6082df95e405",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Heavy brass-and-iron pressurized pneumatic repeating harpoon gate-gun turret with twin riveted copper compressed-air tanks and pressure valves on a riveted steel swivel yoke mount. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 11252528,
+      "refine": "01a2d5bf-764c-7593-bfc6-f7b99be60891",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "gunmetal forged iron, riveted weathered copper air cylinders, oiled brass breech and valves. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_sekrid_four_arm_statue": {
+      "audit": {
+        "bytes": 856292,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          2.47,
+          1.888
+        ],
+        "height_m": 3.4,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 836.2,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 13339
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 856292,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bc-dd0f-719f-9f8a-290f267b3772/output/model.glb?Expires=1799141487&Signature=deF2zpGHO1mVXcVBo~EjvpjqSeTN2gnQgErlg~aL3pjwaulrVEFIc3A102S73TlQWKYpr7TdPWbBtcjVwrseqr8JMz-wBzyH1Qw14fklyZ9hDXOjtNQtygpBCbOnyU8njNYNJ1baRVsAyaxVQMV~K9sW0E-z7xplVjrAAa3S75-Zv8y7RxGPaZH1AG2IF4YK~eI214xX768gRa0fi3e2B1jScTsrj9gcFNDcHktpehMT2denHYQj7uIFinKG63pY2L8WHEcw86XJ61nn3Z~AC~PBjfm2qx34Wa3-eJqQCoGXTGclcBG1uDySQvDmj1ibJhRnpyj4rTEMR9-qQQmVuQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "committed",
+      "h_m": 3.4,
+      "id": "meshy_sekrid_four_arm_statue",
+      "normalized": true,
+      "preview": "01a2d5bc-360c-7753-9624-b6fa824f279a",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Serene seated four-armed gilded bronze Himalayan temple statue holding two round polished bronze signal mirrors in upper hands and open calm palms in lower hands, seated cross-legged on a double lotus pedestal, unarmed, no weapons, no swords, no spears, bronze and gold only, no iron. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 9745308,
+      "refine": "01a2d5bc-dd0f-719f-9f8a-290f267b3772",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "gilded antique bronze and warm gold leaf only, no iron, serene polished mirror discs. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_sinyuas_damsel_statue": {
+      "audit": {
+        "bytes": 981964,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          0.986,
+          0.991
+        ],
+        "height_m": 2.45,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 958.9,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 12179
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 981964,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bc-de47-7592-9580-4bf63d15766d/output/model.glb?Expires=1799141484&Signature=miXwHiTsh9s~CqwpJnpRaFXRQsl1jUibTwn1RHsXh8GfvcEqTBjdKI~Xy7EckcQqy6ik3-J796PEXUH1-xjmT8Li~QHHx5JS19Gar0rU1RrN-z8u6QzOnH0daoqyslwhlojj0viKYMJ4Q3rcdCe9BWNPyLotiQR1GQAFQKfXBL1O4OEEdMWOYoImx03KUPAk~xz7jDeS9WK9B3ZjvjY6Qq5XOD0GFMnSXrANgGJIdrA4ortls2DjqVvZby4V7Xrx1RfEGnINNQLlicqe1EEb6h1g2uHe~yr~vOF3to8NsIa6-rMndRV8i5rC-5WYS6Gn6miK0LmjmFbGcUyjxX4XOg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "committed",
+      "h_m": 2.45,
+      "id": "meshy_sinyuas_damsel_statue",
+      "normalized": true,
+      "preview": "01a2d5bc-374e-7102-bcf3-855d96751fbb",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Flowing celadon-glazed ceramic and gold-leaf river goddess statue wearing draped robes and cradling an ornate pouring water-urn on a carved blue-lotus stone pedestal. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 10474016,
+      "refine": "01a2d5bc-de47-7592-9580-4bf63d15766d",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "lustrous jade-celadon crackle ceramic glaze, warm gold leaf trim, blue-tinted carved stone lotus base. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_thalaba_biogel_vat": {
+      "audit": {
+        "bytes": 988796,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.753,
+          1.136
+        ],
+        "height_m": 2.4,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 965.6,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 13010
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 988796,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5be-2102-70bb-8c86-6b80cafd398c/output/model.glb?Expires=1799141560&Signature=ZPRbrwOc0oJBFECsTPLNTK93jTl~T6~rEo3mfGbwLqpu83AymMu4DVq6eIpUS4nw~15gaLQ2RlGaPEran4K3YgiBXzGrcG~oGxD5olEMUUK93ZiNsZdrmc0TucYaYYL5Un8CvOz2wub2zGoQ~OAazL7gRShzuPo16hiy8mgDrNfSpEEGvoSzl6ehylF2ik2-7zzy9NfwHZKGR2SQk-yQQJVYnWMOYq95ljn~hFQNU6VoP4KxYSJ~BwW04RwhgvfjflAOGFFCqypzEeN-nyCVSBat6iJ6wI7FKuqbeb2zOxy0oQUmHdSB80ISyM6LokA6nraerMY8dUHZua71aN1kVQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "committed",
+      "h_m": 2.4,
+      "id": "meshy_thalaba_biogel_vat",
+      "normalized": true,
+      "preview": "01a2d5bd-7a36-7705-9fd8-73dad201b196",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Industrial dark weathered volcanic basalt stone and riveted bronze cylindrical thick-glass specimen vat with tarnished brass valve pipes, copper manifold tubes and bolted bronze pressure dome, dark weathered basalt stone and riveted bronze, NO white plastic, NO sleek white sci-fi. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 11548952,
+      "refine": "01a2d5be-2102-70bb-8c86-6b80cafd398c",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "dark volcanic basalt stone, dark oiled riveted bronze, amber-green thick glass, earthy dark tones, zero white plastic. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_wibhar_jacquard_loom": {
+      "audit": {
+        "bytes": 1115668,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          2.093,
+          1.741
+        ],
+        "height_m": 2.15,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1089.5,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 16052
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1115668,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5c2-3c71-7422-b5d0-d57e64849c25/output/model.glb?Expires=1799141835&Signature=LqRbCBUsmd~~0nxgI-k7~LbOA3TDur-QiwhTc1Zb6wQcw~bHfHaQ71iNGozbN1wga8n3HpWiJvxZ4dH0Zm3XpAFvbi0MgAOLRB173ahubqzVyGdTjTUX2Dq9tErj0HvcnNY8KX4eDey5g~yGcrJQ9wCALXe1ZQjna2IW1d6hm07hg7-LG8yqmitf95uvOzJym3-BpkzDUBiGKDBgb8F8YiIv49H1tqEoiw4l0S9YYn5eAWXqGEHLj-i9GoXqPl425ZRyLnMPt67P86FHwoZamEoPmcKQa6pXMy4EV1I71LAFW4eNz0OInoPI~5ysgd3xuNZgTdEkYV2~LgpJg0vuWQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "active_queued",
+      "h_m": 2.15,
+      "id": "meshy_wibhar_jacquard_loom",
+      "normalized": true,
+      "preview": "01a2d5c1-1ebf-7687-bd8f-6411b0d29d54",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Intricate carved hardwood Asian-Persian silk draw-loom timber frame with wooden heddles, hanging bobbin weights and draped shimmering saffron, crimson and indigo woven silk cloth. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 10522676,
+      "refine": "01a2d5c2-3c71-7422-b5d0-d57e64849c25",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "polished carved dark hardwood, shimmering saffron crimson and indigo brocade silk, linen warp threads. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_xanadu_brass_armillary": {
+      "audit": {
+        "bytes": 1046960,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.206,
+          1.051
+        ],
+        "height_m": 1.85,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1022.4,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 11832
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1046960,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5b9-d1cd-73b4-827b-59975cd5b8cd/output/model.glb?Expires=1799141279&Signature=LHH7FbRtCG8eW8xXJ39ZF~YYd6CV3C70HG0rkgxMxZkH3-KvEcgyWeUZGDDUqTdpHPOUzq-FB4WLW-EzLGdDiAT1GoR6y51Xe0D6qKY5Al3diMDE-7Y0ygZTlx6pK7hKpbo~uRQIfynVC5nCd-EbMU-zFcIXj~UNswIeiWIBBf4RD2DWZp5bOxxALJ1-7p6Yh~hm-5zu3NWwIjQQ8ShvM6mH90uM~lQiP8AwUoewbMByajHaWp3-FMNVTWzKJIAxjngT1-iSS1cqHKDu8cy57ZfgHWjRr9wpD1nIa7E-0ongHlT~ZPeNL9Kx3h2ngwFGdJtig4U1-wwadDjqeeiF6Q__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "shared",
+      "h_m": 1.85,
+      "id": "meshy_xanadu_brass_armillary",
+      "normalized": true,
+      "preview": "01a2d5b9-2a66-75f0-b176-d8d38796c9d5",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Ornate engraved Himalayan-Persian brass armillary astrolabe with nested geometric bronze rings and central globe finial on a scrolled brass tripod cradle. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 12026764,
+      "refine": "01a2d5b9-d1cd-73b4-827b-59975cd5b8cd",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "aged burnished brass, verdigris bronze crevices, engraved geometric bands without writing. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_xanadu_bullion_coffer": {
+      "audit": {
+        "bytes": 899772,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.26,
+          0.863
+        ],
+        "height_m": 0.78,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 878.7,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 11954
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 899772,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bb-5feb-76ff-8be8-628e678dd2e7/output/model.glb?Expires=1799141405&Signature=EU8jfLp9dcOqLEGhresYSh3GVnywxhyVscgVaTswqDjrVzQSjcgYeySo~HstoGQN6-OQm-QuKkUiaAFTxmTm9kT~NwJ9r9uCI4yt3Sr06UWntjn577ao~n~2CP8A0ux-Su62kpObWFXyh5Q0VkUddm2EW1ZZokAy0AEhwF2HZLCxF7VjLU0vKFGvXTg~LZko7JzOCVH1xevTLFPYV9rLCa8x~jkJBT-AM4TrCJwXoC~PIkQdxoDUtrowqW8l0CiFHShT-XeCYgMjiURBzfgiHlqmiE9AnhgVL7iS8OmL1zTw~zUSlqaWYVtZG8fgMIjIpticZazoHgB2eotFII4uoQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "shared",
+      "h_m": 0.78,
+      "id": "meshy_xanadu_bullion_coffer",
+      "normalized": true,
+      "preview": "01a2d5ba-b863-7691-b254-727b4039d56f",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Heavy dark-cedar and wrought-iron strapped treasure bullion strongbox chest with hammered brass corner bosses, side lifting rings and triple heavy iron padlocks. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 9754484,
+      "refine": "01a2d5bb-5feb-76ff-8be8-628e678dd2e7",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "dark seasoned cedar planks, blackened wrought iron straps, hammered antique brass studs. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_xanadu_copper_alembic": {
+      "audit": {
+        "bytes": 1031848,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.776,
+          1.037
+        ],
+        "height_m": 1.65,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1007.7,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 12405
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1031848,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bc-b960-7100-86d7-b5a4a24ba0d7/output/model.glb?Expires=1799141479&Signature=P8EfwIzudK0N9DUkMHIfAe7-TuPjhynbIkO6irouY1S5hnjPoEwEv-fPFkrKMHGZxCzPMafXsjonGUInDQzbBkk0rVIaAPTR~G4BzVh6IXIB3WboP704JSSMqeX1~-fFUii~469jA28yqT9Dphq3789rVrw~xgR2L-U9MmVx0TM~O~Hd1MvOCnt8tYu2ZeGj9BtnMA5zC6iIV5lD0usUYSlcP8IfCDohRmnaY2Dx~knaF0s28l97DesjTRCKilVyKHYt8iGLMk0SHC~xfHWDhi-Y3lfms6G0IugPv8bcyn12zSVWQQJNN6b~awHyVdev4C5CokVSX5iTYZztrUC0FQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "shared",
+      "h_m": 1.65,
+      "id": "meshy_xanadu_copper_alembic",
+      "normalized": true,
+      "preview": "01a2d5bc-1203-74b5-ad96-bc0bacae6e83",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Riveted swan-neck hammered copper distillation alembic still pot with coiled copper condenser worm in wooden cooling barrel on a weathered stone firebox base. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 11647692,
+      "refine": "01a2d5bc-b960-7100-86d7-b5a4a24ba0d7",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "riveted hammered copper with verdigris joints, weathered stone furnace, banded oak barrel. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_xanadu_copper_cauldron": {
+      "audit": {
+        "bytes": 804404,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          0.831,
+          0.527
+        ],
+        "height_m": 0.95,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 785.6,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 11570
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 804404,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bb-60a7-7248-9225-d5150bf70ce0/output/model.glb?Expires=1799141392&Signature=UgQ~xQnb-~~Q~d2WCri~wYKspMG9aiV1qhOY75R9B~Eyxj3zBBBtApgUE4Ci3qwvMJr~Nb-mF6~XuMAcazEsVt8rOWjRmyVDTF8Hz7efQxzB-KHaeul00~qkHKgQbbfVHSuqU2DAnbGddcx-mocUnspgAWVDXXSlDVQsakmjnhnJJCwpiXGSuDQhl1snsfIYAg4gFWYu9JNRDMRil-JvzkTPHCaQChv95d0vrLvJQDFEuLZewdWXTWZOxTYvmtKY3T1EjpYXNerIuQ2yL9E3eYFfBMbApJtUrCz~MB19qozdcE9JiWc1DjkDtf8i6xLE9oXcKn-rzjrF~zXl~MDhjA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "shared",
+      "h_m": 0.95,
+      "id": "meshy_xanadu_copper_cauldron",
+      "normalized": true,
+      "preview": "01a2d5ba-b85c-7290-a39a-86eda68ea110",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Hammered dimpled copper butter-tea cauldron suspended by wrought-iron chain from a forged dark-iron tripod frame over a shallow ring of charred stones. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 8830004,
+      "refine": "01a2d5bb-60a7-7248-9225-d5150bf70ce0",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "soot-darkened hammered copper, forged black iron tripod, weathered hearth stone. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_xanadu_copper_samovar": {
+      "audit": {
+        "bytes": 859516,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          0.472,
+          0.597
+        ],
+        "height_m": 0.68,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 839.4,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 11611
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 859516,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bb-5fb7-738f-b07f-2e45ec1ee4fe/output/model.glb?Expires=1799141399&Signature=Q5RGQaZ8vFtde-YYfHmJ8rR0nY9xpDwSVVWBw6Zig-TgfBM0Fht6VOhoxh5Kr8xU96g8cHDiWQarCyXeg8rKBFDl2gftCCXMqekAsLBsjBbhMr1iR7QKfLhFomshar-9f5e7fPsb-aMpQY847uhX6wcw6aX6x47FlXjbU5i9OdDOpmIOjlNcPNEkWpD6iikJXtDSdzx~pxzpMt~zsymhiQ6qSqj6~P2JvsePvn4~aVzU5UPkGyKUQnbanr9JPgXqJiMgGFaNtLY~MWUKfngvT0j8K2jhbqr3-p5kxqqHfWBxlLrIEiU4tLzY5nLwLZNsPrUcfYxr-3G2-Rlz4bgxmQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "shared",
+      "h_m": 0.68,
+      "id": "meshy_xanadu_copper_samovar",
+      "normalized": true,
+      "preview": "01a2d5ba-b855-762c-8ecb-cf4f76d3b1c8",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Repousse chased copper Persian-Tibetan tea samovar urn with curved brass tap, fluted chimney crown, hammered drip tray and small celadon porcelain teacups. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 10539416,
+      "refine": "01a2d5bb-5fb7-738f-b07f-2e45ec1ee4fe",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "hammered burnished copper, aged brass spout, celadon glazed ceramic cups. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_xanadu_fifth_assay_scale": {
+      "audit": {
+        "bytes": 1123804,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          768,
+          82
+        ],
+        "footprint_xz": [
+          0.832,
+          0.263
+        ],
+        "height_m": 0.82,
+        "images": [
+          "1024x1024:image/jpeg",
+          "768x768:image/jpeg",
+          "768x768:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1097.5,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 17814
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1123804,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bb-5eba-708a-9869-77ae1b48525b/output/model.glb?Expires=1799141402&Signature=dToM4E4x0rUycPdZkw5tSZPdly0uRF7JGfC6oh8NNnZm04zSS1yz-hD8ifuLm9u3HTWZy3K-DZzFx9j4GqnLrd3MKwWK8Oj92O9hF~1wiZl9kcH~oxY9r8V38Kit8OvAFnE30K9hVldN7jEez~Rz-zeXQmst4eInkyxXEYB416f6QQ9jJlfr-ugG7lRZTgftyag6OU1PkrAjirZOMkRlgobmkFkU4rQq5SlUOZQyouk6eqNIUJ0b8~CGNRRMwF0y6B1K223ZtqaHbE5O1xt-2UD3BxWNpKNIBmNp9P3L4mGrT8cPz~YpujoFqhY1~bhYRW3Hlrzux0sjAAm7iNLPug__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "shared",
+      "h_m": 0.82,
+      "id": "meshy_xanadu_fifth_assay_scale",
+      "normalized": true,
+      "preview": "01a2d5ba-b85d-75a1-8b4c-047670e25cbe",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Filigreed brass double-beam bullion and gemstone assay balance scale with suspended lotus-shaped brass weigh-pans, scrolled pillar and nested brass weights. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 13989988,
+      "refine": "01a2d5bb-5eba-708a-9869-77ae1b48525b",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "polished antique brass, dark bronze patina in filigree recesses, carved walnut base. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_xanadu_grand_dulcimer": {
+      "audit": {
+        "bytes": 1116240,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          768,
+          82
+        ],
+        "footprint_xz": [
+          1.352,
+          0.564
+        ],
+        "height_m": 0.92,
+        "images": [
+          "1024x1024:image/jpeg",
+          "768x768:image/jpeg",
+          "768x768:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1090.1,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 16377
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1116240,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bb-5f16-77cf-83d3-d3c55ab0af62/output/model.glb?Expires=1799141395&Signature=gFL0fYHn2mRnfzYu9FJamBg7RTFNI8pzZhJ3QjSpBBNiIRCNNarsEX8sBeQYQCKoon4SfHCo13P0E1PIHwn8pQpgP12mEA2~7Zd9czvk39bk-i~12H0LaVV-jJ7YlbQxRwI~FMLrLgegAxizBU00iLNxuMEYA5o6zNgMvylJRHgb1BnP-vw42xQ5OBTtVXu9tgGlFSY9IsAm9zEH1fMYwsaFdcTN7EIU-JxVbG-M7uH-cHVwTH3p-uXYNsYZ6ouU0VG3tmp-TQm7i4ojbRHyOLGT0Bx9J4z8P9xJA-g4XH5voqXyzaqbLqk7CDI4Ea3mgU2ZTsHjZ4AzLgz2IrtHew__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "shared",
+      "h_m": 0.92,
+      "id": "meshy_xanadu_grand_dulcimer",
+      "normalized": true,
+      "preview": "01a2d5ba-b84d-7439-a183-41c041832a9a",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Hand-carved dark cedar wood 7-bridge trapezoidal hammered dulcimer santur inlaid with mother-of-pearl rosettes and bronze strings resting on a carved wooden trestle stand. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 13019944,
+      "refine": "01a2d5bb-5f16-77cf-83d3-d3c55ab0af62",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "warm oiled dark cedar wood, mother-of-pearl inlay, brass tuning pins and bronze strings. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_xanadu_incense_brazier": {
+      "audit": {
+        "bytes": 1148332,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          0.803,
+          0.791
+        ],
+        "height_m": 1.05,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1121.4,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 14705
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1148332,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bc-dbf3-7041-a3ca-c2b83b9a06fc/output/model.glb?Expires=1799141492&Signature=LToBT898GE5xynWTKu2eYF3SaSyWBxB1cCqLZVMh-dilkjI6QwiMOEYXsWPDkDVhQ~9hoWp3FejSgs~szEodabzfjcsEgYVSQKe6G6ppiUfEyXxlipsPlSC1CqEz~JqwM6V8dJfmrmhfLMkIghaxFriXvc8LNctqgA82Ni0kZiIEoEjVjtVHGIq3cT7V0VJNSi1T560bInSircv9YUUo~rU3OFFprrlxNzhuzAgkWCxuDeas8D7LJyn6y-diG~vevxDvgrweH7~mplNfjIyyX9MH7prrrYO-bAVmgLNHpQW-NVni60JYjENr6HLz4SYyqISfrP8E-YJ9Q1-HSD4KMw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "shared",
+      "h_m": 1.05,
+      "id": "meshy_xanadu_incense_brazier",
+      "normalized": true,
+      "preview": "01a2d5bc-0d78-73a1-a6f8-2f1e37e4a61c",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Pierced brass lion-paw tripod Persian incense brazier bowl with scalloped rim, fluted body and ornate pierced dome finial lid. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 11767804,
+      "refine": "01a2d5bc-dbf3-7041-a3ca-c2b83b9a06fc",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "warm aged brass with bronze patina, dark soot inside bowl, intricate pierced latticework. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_xanadu_lotus_fountain_bowl": {
+      "audit": {
+        "bytes": 941980,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          0.971,
+          0.964
+        ],
+        "height_m": 1.35,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 919.9,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 11610
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 941980,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bc-bbae-7506-9551-fef0ec2970ed/output/model.glb?Expires=1799141472&Signature=Ojoy41O7k0643dT55K-9cdKkRfd4~NbVQvSGwTWz9QIFG9YGN6zXry8jGJBNwV5CiKWyAofUAAh6P-HuyJMNSTjFDAjH26p49kZ8P0FM5E3k676BbaA2zDHPtKjchRJkQ85-9xYuuExbboEI4DS77~q~81SnjPXTVDcSERjtrlHS97QjaKRN~I19muIVgE5VXWVn40ATttUC4EnnZ6PXUOfoSNKHzMdxf3YbiDDmbFYCRWBKBOKxI2Vzfb0nNRd60EPaxGZJg3IOOvd~OZiWdANgOTtUThs8zcywWcVs4xtla6S05qcv0d6LHnfxkyQfFGxiwoaqOVxiaQZuvZ8FIg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "shared",
+      "h_m": 1.35,
+      "id": "meshy_xanadu_lotus_fountain_bowl",
+      "normalized": true,
+      "preview": "01a2d5bc-131b-7118-8048-08586df32741",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Fluted lotus-petal carved warm travertine stone tiered fountain basin bowl on an octagonal pedestal with a sculpted bronze water-bird spout finial. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 10473240,
+      "refine": "01a2d5bc-bbae-7506-9551-fef0ec2970ed",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "carved warm travertine limestone with damp moss patina, verdigris cast bronze spout. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    },
+    "meshy_xanadu_prayer_wheel": {
+      "audit": {
+        "bytes": 1030324,
+        "center_xz": [
+          0.0,
+          0.0
+        ],
+        "compact_preset": [
+          1024,
+          1024,
+          86
+        ],
+        "footprint_xz": [
+          1.224,
+          0.657
+        ],
+        "height_m": 1.75,
+        "images": [
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg",
+          "1024x1024:image/jpeg"
+        ],
+        "inf_count": 0,
+        "kb": 1006.2,
+        "materials": 1,
+        "min_y": 0.0,
+        "nan_count": 0,
+        "ok": true,
+        "tris": 14000,
+        "verts": 12483
+      },
+      "credits_est": 30,
+      "downloaded": true,
+      "final_bytes": 1030324,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5bb-6025-71b1-8424-1210af45804f/output/model.glb?Expires=1799141396&Signature=aA3GeAMSlbbK5jDxqjpSzdRrYZ~33aArmjgkV8OnAKYMB9RuhI6OPdd6f-rLBE9UZr3JYIPFsR1pmlXcFNPFuKjuC~OHdTzl3OVxMP3NOywgMu1vxnnICzJSJVtVaBJe4w097L9~EQaPBeqmk51IYix-4AGVtkliJ0yVFLVVvarAF5p0igJl8SYopIw2~MMkJyhTZC-enBhp3ZrUt--khese3msJwNauru7u9ENnkaMI4t4lOZ34niV~hwMLHfk2t86UYhT5A8S7V0yRuyEvdWIJC6NaF1PX4TvS4InTj7tfKbzI6VtciFr~tiR9fbOBey756cSU6KczfehlsvQTWQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "group": "shared",
+      "h_m": 1.75,
+      "id": "meshy_xanadu_prayer_wheel",
+      "normalized": true,
+      "preview": "01a2d5ba-b85e-7257-8f67-fd780f67e131",
+      "preview_status": "SUCCEEDED",
+      "prompt": "Embossed hammered-copper and gilt cylindrical Tibetan prayer wheel drum with abstract lotus petal relief bands mounted vertically in a carved dark-cedar timber yoke frame. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 11098028,
+      "refine": "01a2d5bb-6025-71b1-8424-1210af45804f",
+      "refine_status": "SUCCEEDED",
+      "texture_prompt": "gilded hammered copper, dark carved cedar wood, abstract lotus relief only, zero writing. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_resolution_used": "2k"
+    }
+  }
+}

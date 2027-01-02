@@ -8,6 +8,8 @@ extends RefCounted
 ## INVARIANT: kit.cyl() is ALWAYS vertical Y-axis; horizontal/curved bundles use kit.tube() or oriented meshes!
 
 
+const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
+
 static func _make_mat(col: Color, rough := 0.55, metal := 0.0, emit := Color.BLACK, emit_e := 0.0, alpha := 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(col.r, col.g, col.b, alpha)
@@ -563,69 +565,65 @@ static func damsel_rills_niche(k: RefCounted, z: Node3D, pos: Vector3, lmask := 
 	k.call("lathe_at", "sr.lotus.blue", Vector2(pos.x + 1.18, pos.z + 0.52), [Vector2(0.03, 0.0), Vector2(0.10, 0.06), Vector2(0.06, 0.11)], 8, pos.y + 1.10)
 	# Curved parabolic gilt-and-teal shrine halo arch behind the figure
 	k.call("parabolic_rib", "sr.lacq.teal", "sr.gilt", pos.z - 0.34, pos.y + 0.96, 1.26, 2.90, 0.15, 0.10, 16)
-	# Sculpted celadon & gilt Damsel of the Rills cradling a chased gilt water-ewer pouring into a lotus catch-basin!
-	var m_cel   := _make_mat(Color(0.46, 0.74, 0.70), 0.32, 0.18)
-	var m_jade  := _make_mat(Color(0.20, 0.52, 0.54), 0.38, 0.20)
 	var m_gilt  := _make_mat(Color(0.92, 0.74, 0.26), 0.26, 0.88)
 	var m_brz   := _make_mat(Color(0.72, 0.52, 0.22), 0.34, 0.82)
-	var m_water := StandardMaterial3D.new()
-	m_water.albedo_color = Color(0.22, 0.84, 0.96, 0.72)
-	m_water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m_water.roughness = 0.06; m_water.metallic = 0.14
-	m_water.emission_enabled = true; m_water.emission = Color(0.14, 0.74, 0.90); m_water.emission_energy_multiplier = 0.95
-	var m_rip   := _make_mat(Color(0.76, 0.96, 1.0), 0.10, 0.10, Color(0.50, 0.90, 0.98), 1.4)
 	var m_flame := _make_mat(Color(1.0, 0.58, 0.10), 0.20, 0.0, Color(1.0, 0.46, 0.06), 2.2)
 	var m_halo  := _make_mat(Color(1.0, 0.70, 0.18), 0.25, 0.0, Color(1.0, 0.58, 0.12), 1.2, 0.34)
-	# Two-tier sculpted lotus dais
-	var lotus_b := CylinderMesh.new(); lotus_b.top_radius = 0.52; lotus_b.bottom_radius = 0.64; lotus_b.height = 0.14; lotus_b.radial_segments = 16
-	_add_mesh(root, lotus_b, m_brz, Vector3(0.0, 1.07, 0.0), Vector3.ZERO, lmask)
-	var lotus_t := CylinderMesh.new(); lotus_t.top_radius = 0.44; lotus_t.bottom_radius = 0.50; lotus_t.height = 0.10; lotus_t.radial_segments = 16
-	_add_mesh(root, lotus_t, m_gilt, Vector3(0.0, 1.19, 0.0), Vector3.ZERO, lmask)
-	# Pleated draped celadon gown with flared hem, indigo-jade overskirt & sculpted waist girdle!
-	var skirt := CylinderMesh.new(); skirt.top_radius = 0.19; skirt.bottom_radius = 0.44; skirt.height = 0.88; skirt.radial_segments = 18
-	_add_mesh(root, skirt, m_cel, Vector3(0.0, 1.66, 0.0), Vector3.ZERO, lmask)
-	for pi in 6:
-		var pa := float(pi) * TAU / 6.0
-		var pleat := CylinderMesh.new(); pleat.top_radius = 0.04; pleat.bottom_radius = 0.08; pleat.height = 0.82; pleat.radial_segments = 8
-		_add_mesh(root, pleat, m_jade, Vector3(sin(pa) * 0.24, 1.64, cos(pa) * 0.24), Vector3(cos(pa) * 0.14, 0.0, -sin(pa) * 0.14), lmask)
-	var girdle := CylinderMesh.new(); girdle.top_radius = 0.21; girdle.bottom_radius = 0.23; girdle.height = 0.12; girdle.radial_segments = 16
-	_add_mesh(root, girdle, m_gilt, Vector3(0.0, 2.06, 0.0), Vector3.ZERO, lmask)
-	var bodice := CylinderMesh.new(); bodice.top_radius = 0.20; bodice.bottom_radius = 0.17; bodice.height = 0.36; bodice.radial_segments = 14
-	_add_mesh(root, bodice, m_cel, Vector3(0.0, 2.28, 0.0), Vector3.ZERO, lmask)
-	# Flowing gilt shoulder-stole draping over graceful arms
-	var stole := TorusMesh.new(); stole.inner_radius = 0.17; stole.outer_radius = 0.26; stole.rings = 16; stole.ring_segments = 8
-	_add_mesh(root, stole, m_gilt, Vector3(0.0, 2.40, 0.0), Vector3(0.24, 0.0, 0.0), lmask)
-	for sx: float in [-1.0, 1.0]:
-		var arm := CylinderMesh.new(); arm.top_radius = 0.056; arm.bottom_radius = 0.046; arm.height = 0.50; arm.radial_segments = 10
-		_add_mesh(root, arm, m_cel, Vector3(sx * 0.21, 2.18, 0.15), Vector3(0.82, 0.0, sx * 0.32), lmask)
-	# Refined neck, serene oval gilt visage & delicate tiered lotus diadem (ZERO traffic-cone silhouette!)
-	var neck := CylinderMesh.new(); neck.top_radius = 0.060; neck.bottom_radius = 0.072; neck.height = 0.14; neck.radial_segments = 10
-	_add_mesh(root, neck, m_gilt, Vector3(0.0, 2.52, 0.0), Vector3.ZERO, lmask)
-	var head := CapsuleMesh.new(); head.radius = 0.115; head.height = 0.27; head.radial_segments = 14; head.rings = 6
-	_add_mesh(root, head, m_gilt, Vector3(0.0, 2.68, 0.01), Vector3.ZERO, lmask)
-	var diadem := TorusMesh.new(); diadem.inner_radius = 0.095; diadem.outer_radius = 0.145; diadem.rings = 14; diadem.ring_segments = 8
-	_add_mesh(root, diadem, m_gilt, Vector3(0.0, 2.78, 0.0), Vector3.ZERO, lmask)
-	var crest := SphereMesh.new(); crest.radius = 0.085; crest.height = 0.18; crest.radial_segments = 12
-	_add_mesh(root, crest, m_jade, Vector3(0.0, 2.88, 0.0), Vector3.ZERO, lmask)
-	# Openwork 8-spoke Wave-Wheel sunburst mandorla halo behind head & shoulders!
-	var halo := TorusMesh.new(); halo.inner_radius = 0.42; halo.outer_radius = 0.48; halo.rings = 20; halo.ring_segments = 8
-	_add_mesh(root, halo, m_gilt, Vector3(0.0, 2.68, -0.16), Vector3(PI * 0.5, 0.0, 0.0), lmask)
-	for sp_i in 8:
-		var sa := float(sp_i) * TAU / 8.0
-		var spoke := CylinderMesh.new(); spoke.top_radius = 0.014; spoke.bottom_radius = 0.014; spoke.height = 0.44; spoke.radial_segments = 6
-		_add_mesh(root, spoke, m_gilt, Vector3(cos(sa) * 0.24, 2.68 + sin(sa) * 0.24, -0.16), Vector3(0.0, 0.0, sa - PI * 0.5), lmask)
-	# Chased gilt ewer cradled in front pouring slender translucent specular rill stream + splash ripples into lotus basin!
-	var urn := SphereMesh.new(); urn.radius = 0.17; urn.height = 0.24; urn.radial_segments = 12
-	_add_mesh(root, urn, m_gilt, Vector3(0.0, 2.02, 0.28), Vector3.ZERO, lmask)
-	var stream := CylinderMesh.new(); stream.top_radius = 0.032; stream.bottom_radius = 0.072; stream.height = 0.88; stream.radial_segments = 12
-	_add_mesh(root, stream, m_water, Vector3(0.0, 1.56, 0.36), Vector3(0.14, 0.0, 0.0), lmask, false)
-	var basin := CylinderMesh.new(); basin.top_radius = 0.30; basin.bottom_radius = 0.18; basin.height = 0.16; basin.radial_segments = 14
-	_add_mesh(root, basin, m_brz, Vector3(0.0, 1.08, 0.44), Vector3.ZERO, lmask)
-	var bwat := CylinderMesh.new(); bwat.top_radius = 0.25; bwat.bottom_radius = 0.25; bwat.height = 0.04; bwat.radial_segments = 14
-	_add_mesh(root, bwat, m_water, Vector3(0.0, 1.15, 0.44), Vector3.ZERO, lmask, false)
-	for rr_s: float in [0.09, 0.17]:
-		var rip_t := TorusMesh.new(); rip_t.inner_radius = rr_s; rip_t.outer_radius = rr_s + 0.015; rip_t.rings = 14; rip_t.ring_segments = 6
-		_add_mesh(root, rip_t, m_rip, Vector3(0.0, 1.175, 0.44), Vector3.ZERO, lmask, false)
+	# Meshy PBR Celadon & Gold River Goddess Statue (with full procedural fallback if GLB absent!)
+	var m_damsel := KMeshyProps.place(root, "meshy_sinyuas_damsel_statue", Vector3(0.0, 1.00, 0.0), 0.0, 2.15, true, false, lmask)
+	if m_damsel == null:
+		var m_cel   := _make_mat(Color(0.46, 0.74, 0.70), 0.32, 0.18)
+		var m_jade  := _make_mat(Color(0.20, 0.52, 0.54), 0.38, 0.20)
+		var m_water := StandardMaterial3D.new()
+		m_water.albedo_color = Color(0.22, 0.84, 0.96, 0.72)
+		m_water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m_water.roughness = 0.06; m_water.metallic = 0.14
+		m_water.emission_enabled = true; m_water.emission = Color(0.14, 0.74, 0.90); m_water.emission_energy_multiplier = 0.95
+		var m_rip   := _make_mat(Color(0.76, 0.96, 1.0), 0.10, 0.10, Color(0.50, 0.90, 0.98), 1.4)
+		var lotus_b := CylinderMesh.new(); lotus_b.top_radius = 0.52; lotus_b.bottom_radius = 0.64; lotus_b.height = 0.14; lotus_b.radial_segments = 16
+		_add_mesh(root, lotus_b, m_brz, Vector3(0.0, 1.07, 0.0), Vector3.ZERO, lmask)
+		var lotus_t := CylinderMesh.new(); lotus_t.top_radius = 0.44; lotus_t.bottom_radius = 0.50; lotus_t.height = 0.10; lotus_t.radial_segments = 16
+		_add_mesh(root, lotus_t, m_gilt, Vector3(0.0, 1.19, 0.0), Vector3.ZERO, lmask)
+		var skirt := CylinderMesh.new(); skirt.top_radius = 0.19; skirt.bottom_radius = 0.44; skirt.height = 0.88; skirt.radial_segments = 18
+		_add_mesh(root, skirt, m_cel, Vector3(0.0, 1.66, 0.0), Vector3.ZERO, lmask)
+		for pi in 6:
+			var pa := float(pi) * TAU / 6.0
+			var pleat := CylinderMesh.new(); pleat.top_radius = 0.04; pleat.bottom_radius = 0.08; pleat.height = 0.82; pleat.radial_segments = 8
+			_add_mesh(root, pleat, m_jade, Vector3(sin(pa) * 0.24, 1.64, cos(pa) * 0.24), Vector3(cos(pa) * 0.14, 0.0, -sin(pa) * 0.14), lmask)
+		var girdle := CylinderMesh.new(); girdle.top_radius = 0.21; girdle.bottom_radius = 0.23; girdle.height = 0.12; girdle.radial_segments = 16
+		_add_mesh(root, girdle, m_gilt, Vector3(0.0, 2.06, 0.0), Vector3.ZERO, lmask)
+		var bodice := CylinderMesh.new(); bodice.top_radius = 0.20; bodice.bottom_radius = 0.17; bodice.height = 0.36; bodice.radial_segments = 14
+		_add_mesh(root, bodice, m_cel, Vector3(0.0, 2.28, 0.0), Vector3.ZERO, lmask)
+		var stole := TorusMesh.new(); stole.inner_radius = 0.17; stole.outer_radius = 0.26; stole.rings = 16; stole.ring_segments = 8
+		_add_mesh(root, stole, m_gilt, Vector3(0.0, 2.40, 0.0), Vector3(0.24, 0.0, 0.0), lmask)
+		for sx: float in [-1.0, 1.0]:
+			var arm := CylinderMesh.new(); arm.top_radius = 0.056; arm.bottom_radius = 0.046; arm.height = 0.50; arm.radial_segments = 10
+			_add_mesh(root, arm, m_cel, Vector3(sx * 0.21, 2.18, 0.15), Vector3(0.82, 0.0, sx * 0.32), lmask)
+		var neck := CylinderMesh.new(); neck.top_radius = 0.060; neck.bottom_radius = 0.072; neck.height = 0.14; neck.radial_segments = 10
+		_add_mesh(root, neck, m_gilt, Vector3(0.0, 2.52, 0.0), Vector3.ZERO, lmask)
+		var head := CapsuleMesh.new(); head.radius = 0.115; head.height = 0.27; head.radial_segments = 14; head.rings = 6
+		_add_mesh(root, head, m_gilt, Vector3(0.0, 2.68, 0.01), Vector3.ZERO, lmask)
+		var diadem := TorusMesh.new(); diadem.inner_radius = 0.095; diadem.outer_radius = 0.145; diadem.rings = 14; diadem.ring_segments = 8
+		_add_mesh(root, diadem, m_gilt, Vector3(0.0, 2.78, 0.0), Vector3.ZERO, lmask)
+		var crest := SphereMesh.new(); crest.radius = 0.085; crest.height = 0.18; crest.radial_segments = 12
+		_add_mesh(root, crest, m_jade, Vector3(0.0, 2.88, 0.0), Vector3.ZERO, lmask)
+		var halo := TorusMesh.new(); halo.inner_radius = 0.42; halo.outer_radius = 0.48; halo.rings = 20; halo.ring_segments = 8
+		_add_mesh(root, halo, m_gilt, Vector3(0.0, 2.68, -0.16), Vector3(PI * 0.5, 0.0, 0.0), lmask)
+		for sp_i in 8:
+			var sa := float(sp_i) * TAU / 8.0
+			var spoke := CylinderMesh.new(); spoke.top_radius = 0.014; spoke.bottom_radius = 0.014; spoke.height = 0.44; spoke.radial_segments = 6
+			_add_mesh(root, spoke, m_gilt, Vector3(cos(sa) * 0.24, 2.68 + sin(sa) * 0.24, -0.16), Vector3(0.0, 0.0, sa - PI * 0.5), lmask)
+		var urn := SphereMesh.new(); urn.radius = 0.17; urn.height = 0.24; urn.radial_segments = 12
+		_add_mesh(root, urn, m_gilt, Vector3(0.0, 2.02, 0.28), Vector3.ZERO, lmask)
+		var stream := CylinderMesh.new(); stream.top_radius = 0.032; stream.bottom_radius = 0.072; stream.height = 0.88; stream.radial_segments = 12
+		_add_mesh(root, stream, m_water, Vector3(0.0, 1.56, 0.36), Vector3(0.14, 0.0, 0.0), lmask, false)
+		var basin := CylinderMesh.new(); basin.top_radius = 0.30; basin.bottom_radius = 0.18; basin.height = 0.16; basin.radial_segments = 14
+		_add_mesh(root, basin, m_brz, Vector3(0.0, 1.08, 0.44), Vector3.ZERO, lmask)
+		var bwat := CylinderMesh.new(); bwat.top_radius = 0.25; bwat.bottom_radius = 0.25; bwat.height = 0.04; bwat.radial_segments = 14
+		_add_mesh(root, bwat, m_water, Vector3(0.0, 1.15, 0.44), Vector3.ZERO, lmask, false)
+		for rr_s: float in [0.09, 0.17]:
+			var rip_t := TorusMesh.new(); rip_t.inner_radius = rr_s; rip_t.outer_radius = rr_s + 0.015; rip_t.rings = 14; rip_t.ring_segments = 6
+			_add_mesh(root, rip_t, m_rip, Vector3(0.0, 1.175, 0.44), Vector3.ZERO, lmask, false)
 	# Twin tall chased-brass sanctuary oil-lamps with SLENDER TAPERED GOLDEN TEARDROP FLAMES + soft amber halo!
 	for sx: float in [-0.94, 0.94]:
 		var lbase := CylinderMesh.new(); lbase.top_radius = 0.09; lbase.bottom_radius = 0.15; lbase.height = 0.08; lbase.radial_segments = 12
@@ -805,52 +803,49 @@ static func triple_gold_scales(k: RefCounted, z: Node3D, pos: Vector3, lmask := 
 		k.call("bx", "sr.band", pos + Vector3(pan_x, 0.54,  0.585), Vector3(0.86, 0.48, 0.03), false)
 		k.call("bx", "sr.band", pos + Vector3(pan_x, 0.54, -0.585), Vector3(0.86, 0.48, 0.03), false)
 		k.call("bx", "sr.gilt", pos + Vector3(pan_x, 0.54,  0.605), Vector3(0.30, 0.22, 0.02), false)
-	var m_gilt := _make_mat(Color(0.94, 0.76, 0.26), 0.24, 0.88)
-	var m_brz  := _make_mat(Color(0.76, 0.56, 0.24), 0.34, 0.82)
-	var m_silv := _make_mat(Color(0.90, 0.93, 0.97), 0.20, 0.92)
-	var m_lot  := _make_mat(Color(0.14, 0.36, 0.98), 0.38, 0.0, Color(0.12, 0.34, 0.94), 0.55)
-	var m_amb  := _make_mat(Color(0.92, 0.62, 0.18), 0.28, 0.12)
 	var m_parch := _make_mat(Color(0.84, 0.75, 0.56), 0.84)
 	var m_wax  := _make_mat(Color(0.78, 0.14, 0.14), 0.38)
-	# Ornate stepped lotus pedestal + triple-collared balance standard!
-	var ped := CylinderMesh.new(); ped.top_radius = 0.22; ped.bottom_radius = 0.30; ped.height = 0.14; ped.radial_segments = 14
-	_add_mesh(root, ped, m_brz, Vector3(0.0, 1.10, 0.0), Vector3.ZERO, lmask)
-	var stem := CylinderMesh.new(); stem.top_radius = 0.044; stem.bottom_radius = 0.098; stem.height = 1.32; stem.radial_segments = 12
-	_add_mesh(root, stem, m_gilt, Vector3(0.0, 1.74, 0.0), Vector3.ZERO, lmask)
-	for cy_c: float in [1.32, 1.74, 2.16]:
-		var col := TorusMesh.new(); col.inner_radius = 0.05; col.outer_radius = 0.11; col.rings = 14; col.ring_segments = 8
-		_add_mesh(root, col, m_gilt, Vector3(0.0, cy_c, 0.0), Vector3.ZERO, lmask)
-	var finial := SphereMesh.new(); finial.radius = 0.095; finial.height = 0.22
-	_add_mesh(root, finial, m_gilt, Vector3(0.0, 2.44, 0.0), Vector3.ZERO, lmask)
-	# TRUE THREE-ARM IMPERIAL TRIBUTE BALANCE (3 pans: Silver Qud, Blue-Lotus Blossom, Golden Reed Scroll!)
-	var crown_r := TorusMesh.new(); crown_r.inner_radius = 0.16; crown_r.outer_radius = 0.21; crown_r.rings = 16; crown_r.ring_segments = 8
-	_add_mesh(root, crown_r, m_gilt, Vector3(0.0, 2.24, 0.0), Vector3.ZERO, lmask)
-	var pan_specs: Array = [
-		[Vector3(-0.74, 2.22,  0.42), 1.66, m_silv],   # Far-left pan: Silver qud bullion
-		[Vector3( 0.00, 2.28, -0.84), 1.74, m_lot],    # Far-right pan: Cobalt blue-lotus tribute
-		[Vector3( 0.78, 2.16,  0.24), 1.46, m_amb],    # Front-center third pan: Amber beeswax & reed seal
-	]
-	for pspec: Array in pan_specs:
-		var tip: Vector3 = pspec[0] as Vector3
-		var py_p := float(pspec[1])
-		# Tapered gilt balance arm radiating from crown hub to pan hook
-		var hub := Vector3(0.0, 2.24, 0.0)
-		var adv := tip - hub
-		var arm := CylinderMesh.new(); arm.top_radius = 0.024; arm.bottom_radius = 0.036; arm.height = adv.length(); arm.radial_segments = 8
-		var arm_mi := _add_mesh(root, arm, m_gilt, (hub + tip) * 0.5, Vector3.ZERO, lmask)
-		arm_mi.basis = Basis(Quaternion(Vector3.UP, adv.normalized()))
-		# Three brass suspension chains joining arm tip down to dished weighing pan rim
-		for ci in 3:
-			var a := float(ci) * TAU / 3.0
-			var p1 := Vector3(tip.x + cos(a) * 0.21, py_p + 0.04, tip.z + sin(a) * 0.21)
-			var dv := p1 - tip
-			var ch := CylinderMesh.new(); ch.top_radius = 0.009; ch.bottom_radius = 0.009; ch.height = dv.length(); ch.radial_segments = 6
-			var ch_mi := _add_mesh(root, ch, m_brz, (tip + p1) * 0.5, Vector3.ZERO, lmask)
-			ch_mi.basis = Basis(Quaternion(Vector3.UP, dv.normalized()))
-		var pan := CylinderMesh.new(); pan.top_radius = 0.24; pan.bottom_radius = 0.15; pan.height = 0.085; pan.radial_segments = 16
-		_add_mesh(root, pan, m_gilt, Vector3(tip.x, py_p, tip.z), Vector3.ZERO, lmask)
-		var load_m := SphereMesh.new(); load_m.radius = 0.135; load_m.height = 0.17
-		_add_mesh(root, load_m, pspec[2] as Material, Vector3(tip.x, py_p + 0.11, tip.z), Vector3.ZERO, lmask)
+	var m_silv := _make_mat(Color(0.90, 0.93, 0.97), 0.20, 0.92)
+	if KMeshyProps.place(root, "meshy_xanadu_fifth_assay_scale", Vector3(0.0, 1.03, 0.0), 0.0, 1.10, true, false, lmask) == null:
+		var m_gilt := _make_mat(Color(0.94, 0.76, 0.26), 0.24, 0.88)
+		var m_brz  := _make_mat(Color(0.76, 0.56, 0.24), 0.34, 0.82)
+		var m_lot  := _make_mat(Color(0.14, 0.36, 0.98), 0.38, 0.0, Color(0.12, 0.34, 0.94), 0.55)
+		var m_amb  := _make_mat(Color(0.92, 0.62, 0.18), 0.28, 0.12)
+		var ped := CylinderMesh.new(); ped.top_radius = 0.22; ped.bottom_radius = 0.30; ped.height = 0.14; ped.radial_segments = 14
+		_add_mesh(root, ped, m_brz, Vector3(0.0, 1.10, 0.0), Vector3.ZERO, lmask)
+		var stem := CylinderMesh.new(); stem.top_radius = 0.044; stem.bottom_radius = 0.098; stem.height = 1.32; stem.radial_segments = 12
+		_add_mesh(root, stem, m_gilt, Vector3(0.0, 1.74, 0.0), Vector3.ZERO, lmask)
+		for cy_c: float in [1.32, 1.74, 2.16]:
+			var col := TorusMesh.new(); col.inner_radius = 0.05; col.outer_radius = 0.11; col.rings = 14; col.ring_segments = 8
+			_add_mesh(root, col, m_gilt, Vector3(0.0, cy_c, 0.0), Vector3.ZERO, lmask)
+		var finial := SphereMesh.new(); finial.radius = 0.095; finial.height = 0.22
+		_add_mesh(root, finial, m_gilt, Vector3(0.0, 2.44, 0.0), Vector3.ZERO, lmask)
+		var crown_r := TorusMesh.new(); crown_r.inner_radius = 0.16; crown_r.outer_radius = 0.21; crown_r.rings = 16; crown_r.ring_segments = 8
+		_add_mesh(root, crown_r, m_gilt, Vector3(0.0, 2.24, 0.0), Vector3.ZERO, lmask)
+		var pan_specs: Array = [
+			[Vector3(-0.74, 2.22,  0.42), 1.66, m_silv],
+			[Vector3( 0.00, 2.28, -0.84), 1.74, m_lot],
+			[Vector3( 0.78, 2.16,  0.24), 1.46, m_amb],
+		]
+		for pspec: Array in pan_specs:
+			var tip: Vector3 = pspec[0] as Vector3
+			var py_p := float(pspec[1])
+			var hub := Vector3(0.0, 2.24, 0.0)
+			var adv := tip - hub
+			var arm := CylinderMesh.new(); arm.top_radius = 0.024; arm.bottom_radius = 0.036; arm.height = adv.length(); arm.radial_segments = 8
+			var arm_mi := _add_mesh(root, arm, m_gilt, (hub + tip) * 0.5, Vector3.ZERO, lmask)
+			arm_mi.basis = Basis(Quaternion(Vector3.UP, adv.normalized()))
+			for ci in 3:
+				var a := float(ci) * TAU / 3.0
+				var p1 := Vector3(tip.x + cos(a) * 0.21, py_p + 0.04, tip.z + sin(a) * 0.21)
+				var dv := p1 - tip
+				var ch := CylinderMesh.new(); ch.top_radius = 0.009; ch.bottom_radius = 0.009; ch.height = dv.length(); ch.radial_segments = 6
+				var ch_mi := _add_mesh(root, ch, m_brz, (tip + p1) * 0.5, Vector3.ZERO, lmask)
+				ch_mi.basis = Basis(Quaternion(Vector3.UP, dv.normalized()))
+			var pan := CylinderMesh.new(); pan.top_radius = 0.24; pan.bottom_radius = 0.15; pan.height = 0.085; pan.radial_segments = 16
+			_add_mesh(root, pan, m_gilt, Vector3(tip.x, py_p, tip.z), Vector3.ZERO, lmask)
+			var load_m := SphereMesh.new(); load_m.radius = 0.135; load_m.height = 0.17
+			_add_mesh(root, load_m, pspec[2] as Material, Vector3(tip.x, py_p + 0.11, tip.z), Vector3.ZERO, lmask)
 	# Stacked silver qud ingots on left + open tribute contract ledger & crimson wax seal on right!
 	for bi in 4:
 		var bar := BoxMesh.new(); bar.size = Vector3(0.24, 0.075, 0.13)
@@ -1194,7 +1189,10 @@ static func mat_roll_stack(k: RefCounted, pos: Vector3, yaw := 0.0) -> void:
 
 
 ## Chased Bronze/Brass Tripod Incense Brazier with Recessed Dark Ash Bed & Glowing Charcoal Lumps (ZERO black cylinder / flat white top!)
-static func brazier_tripod(k: RefCounted, pos: Vector3, brass := false) -> void:
+static func brazier_tripod(k: RefCounted, pos: Vector3, brass := false, z: Node3D = null, lmask := -1) -> void:
+	if z != null and KMeshyProps.place(z, "meshy_xanadu_incense_brazier", pos, 0.0, 0.92, true, false, lmask) != null:
+		k.k.call("sol_cyl", pos + Vector3(0.0, 0.46, 0.0), 0.36, 0.92)
+		return
 	var mkey := "sr.brass" if brass else "sr.bronze"
 	# Carved warm cedar octagonal plinth + 3 curved bronze tripod legs + flared chased incense bowl!
 	k.call("cyl", "sr.cedar.carv", pos + Vector3(0.0, 0.05, 0.0), 0.30, 0.12, 8, true)

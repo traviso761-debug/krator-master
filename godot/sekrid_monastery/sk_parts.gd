@@ -12,6 +12,8 @@ extends RefCounted
 
 ## Soft Additive Fresnel Volumetric Sun-Shaft / Light-Chute / Heliograph Beam Shader
 ## Includes smooth camera-proximity fade so cameras near a shaft NEVER wash out into milky fog!
+const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
+
 static var _vol_beam_shader: Shader = null
 static var _smoke_shader: Shader = null
 
@@ -264,12 +266,16 @@ static func palm_urn(k: RefCounted, z: Node3D, pos: Vector3, lmask: int) -> void
 
 
 ## Slender Three-Legged Cast-Bronze Tripod Fire Brazier with Exact Vector-Aligned Legs, Paw Feet & Ash Tray!
-static func bronze_tripod_brazier(k: RefCounted, z: Node3D, pos: Vector3, lmask: int) -> void:
+static func bronze_tripod_brazier(k: RefCounted, z: Node3D, pos: Vector3, lmask: int, use_meshy := false) -> void:
 	var mats_ref: RefCounted = z.get("mats")
 	var m_bd: Material = mats_ref.call("mat", "sk.bronze.d") as Material
 	var m_bc: Material = mats_ref.call("mat", "sk.bronze.c") as Material
 	var m_wax: Material = mats_ref.call("mat", "sk.wax") as Material
 	var m_flm: Material = mats_ref.call("mat", "sk.glow.candle") as Material
+	if use_meshy and KMeshyProps.place(z, "meshy_xanadu_incense_brazier", pos, 0.0, 1.05, true, false, lmask) != null:
+		tapered_flame(z, pos + Vector3(0.0, 0.96, 0.0), 1.45, m_wax, m_flm, lmask, false)
+		k.k.call("sol_cyl", pos, 0.44, 1.02)
+		return
 	# Grounded circular cast-bronze ash-catch tray (embedded 2 cm into floor -> ZERO coplanar!) + grey hearth ash layer
 	k.call("cyl", "sk.bronze.d", pos + Vector3(0.0, 0.008, 0.0), 0.44, 0.056, 16, false)
 	k.call("cyl", "sk.ash",      pos + Vector3(0.0, 0.036, 0.0), 0.36, 0.022, 14, false)
@@ -613,6 +619,18 @@ static func great_victory_wheel(k: RefCounted, z: Node3D, pos: Vector3, lmask: i
 	k.call("cyl", "sk.sand.d", pos + Vector3(0.0, 0.14, 0.0), 1.68, 0.28, 12, true)
 	k.call("cyl", "sk.sand",   pos + Vector3(0.0, 0.32, 0.0), 1.54, 0.16, 12, true)
 	k.call("cyl", "sk.brass",  pos + Vector3(0.0, 0.41, 0.0), 1.48, 0.03, 12, false)
+	var spin := Node3D.new()
+	spin.name = "GreatVictoryWheel"
+	spin.position = pos + Vector3(0.0, 1.76, 0.0)
+	z.add_child(spin)
+	if KMeshyProps.place(z, "meshy_xanadu_prayer_wheel", pos + Vector3(0.0, 0.42, 0.0), 0.0, 2.75, true, false, lmask) != null:
+		k.k.call("sol_cyl", pos + Vector3(0.0, 0.40, 0.0), 1.08, 2.30)
+		var fin_m := MeshInstance3D.new()
+		var fcm := CylinderMesh.new(); fcm.top_radius = 0.05; fcm.bottom_radius = 0.14; fcm.height = 0.32; fcm.radial_segments = 12
+		fin_m.mesh = fcm; fin_m.material_override = mats_ref.call("mat", "sk.gilt") as Material
+		fin_m.position = Vector3(0.0, 1.55, 0.0); fin_m.layers = lmask
+		spin.add_child(fin_m)
+		return spin
 	for sx: float in [-1.0, 1.0]:
 		# Cast-bronze shoe-bases anchoring the uprights solidly well inside the plinth coping!
 		k.call("bx", "sk.bronze.d", pos + Vector3(sx * 1.18, 0.48, 0.0), Vector3(0.36, 0.22, 0.40), false)
@@ -648,10 +666,6 @@ static func great_victory_wheel(k: RefCounted, z: Node3D, pos: Vector3, lmask: i
 	k.call("bx",  "sk.brass",    pos + Vector3(0.98, 2.74, 0.14), Vector3(0.32, 0.06, 0.06), false)
 	k.call("cyl", "sk.bronze.c", pos + Vector3(0.88, 2.54, 0.14), 0.10, 0.24, 10, false)
 	# Animated rotating bronze & crimson-lacquer prayer cylinder with crisp chased gilt & bronze relief bands!
-	var spin := Node3D.new()
-	spin.name = "GreatVictoryWheel"
-	spin.position = pos + Vector3(0.0, 1.76, 0.0)
-	z.add_child(spin)
 	var add_c := func(mkey: String, off: Vector3, r: float, h: float, segs := 20) -> void:
 		var mi := MeshInstance3D.new()
 		var cm := CylinderMesh.new(); cm.top_radius = r; cm.bottom_radius = r; cm.height = h; cm.radial_segments = segs
@@ -879,159 +893,143 @@ static func flashing_eye_statue(k: RefCounted, z: Node3D, pos: Vector3, lmask: i
 		root.add_child(mi)
 		return mi
 
-	# Continuous double-tier carved lotus-petal frieze wrapping the upper rim of the bronze pedestal (replaces spaced spheres!)
-	var rim_l := TorusMesh.new(); rim_l.inner_radius = 1.50; rim_l.outer_radius = 1.62; rim_l.rings = 32
-	add_m.call(rim_l, m_gilt, Vector3(0.0, -0.02, 0.0))
-	for pi in 18:
-		var pa := float(pi) * TAU / 18.0
-		var pet := CylinderMesh.new(); pet.top_radius = 0.05; pet.bottom_radius = 0.24; pet.height = 0.44; pet.radial_segments = 8
-		add_m.call(pet, m_gilt, Vector3(cos(pa) * 1.64, -0.08, sin(pa) * 1.64), Vector3(0.0, -pa, 0.34), Vector3(0.28, 1.0, 1.18))
-		var rib_a := pa + TAU / 36.0
-		var pet2 := CylinderMesh.new(); pet2.top_radius = 0.04; pet2.bottom_radius = 0.19; pet2.height = 0.36; pet2.radial_segments = 6
-		add_m.call(pet2, m_brc, Vector3(cos(rib_a) * 1.58, -0.14, sin(rib_a) * 1.58), Vector3(0.0, -rib_a, 0.28), Vector3(0.26, 1.0, 1.05))
-
-	# Crossed meditative seated base wrapped in pleated deep-crimson monastic sanghati & gilt hem!
-	var seat_c := CylinderMesh.new(); seat_c.top_radius = 0.96; seat_c.bottom_radius = 1.44; seat_c.height = 0.86; seat_c.radial_segments = 18
-	add_m.call(seat_c, m_crim, Vector3(0.0, 0.43, 0.0))
-	var hem_t := TorusMesh.new(); hem_t.inner_radius = 1.38; hem_t.outer_radius = 1.46; hem_t.rings = 24
-	add_m.call(hem_t, m_gilt, Vector3(0.0, 0.06, 0.0))
-	for sx_k: float in [-1.0, 1.0]:
-		var thigh := CapsuleMesh.new(); thigh.radius = 0.34; thigh.height = 1.24; thigh.radial_segments = 12
-		add_m.call(thigh, m_crim, Vector3(sx_k * 0.64, 0.36, 0.38), Vector3(0.18, sx_k * 0.48, PI * 0.5))
-		var fold := TorusMesh.new(); fold.inner_radius = 0.30; fold.outer_radius = 0.36; fold.rings = 14
-		add_m.call(fold, m_gilt, Vector3(sx_k * 0.86, 0.34, 0.34), Vector3(0.0, sx_k * 0.5, PI * 0.5))
-
-	# Sculpted layered classical torso: carved lotus waist girdle, tapered bronze-gilt bust, layered sanghati drapery & fluted pauldrons!
-	var girdle := TorusMesh.new(); girdle.inner_radius = 0.56; girdle.outer_radius = 0.68; girdle.rings = 24
-	add_m.call(girdle, m_brc, Vector3(0.0, 0.92, 0.04), Vector3(0.08, 0.0, 0.0), Vector3(1.12, 1.0, 0.84))
-	var waist := SphereMesh.new(); waist.radius = 0.62; waist.height = 1.06; waist.radial_segments = 20; waist.rings = 12
-	add_m.call(waist, m_gilt, Vector3(0.0, 1.24, 0.0), Vector3.ZERO, Vector3(1.06, 1.0, 0.72))
-	var chest := SphereMesh.new(); chest.radius = 0.72; chest.height = 1.22; chest.radial_segments = 20; chest.rings = 12
-	add_m.call(chest, m_gilt, Vector3(0.0, 1.94, 0.02), Vector3.ZERO, Vector3(1.14, 1.0, 0.74))
-	# Sculpted chest relief lotus medallion & layered hanging sacred cord
-	var pect_m := CylinderMesh.new(); pect_m.top_radius = 0.24; pect_m.bottom_radius = 0.24; pect_m.height = 0.05; pect_m.radial_segments = 16
-	add_m.call(pect_m, m_brc, Vector3(0.0, 1.92, 0.52), Vector3(PI * 0.5, 0.0, 0.0))
-	var pect_j := SphereMesh.new(); pect_j.radius = 0.08; pect_j.height = 0.14; pect_j.radial_segments = 10
-	add_m.call(pect_j, m_amber, Vector3(0.0, 1.92, 0.55), Vector3.ZERO, Vector3(0.75, 1.15, 0.50))
-	# Draped pleated crimson diagonal sanghati stole crossing from left shoulder to right hip (multi-fold!)
-	for df in 3:
-		var df_off := (float(df) - 1.0) * 0.14
-		var stole_f := CapsuleMesh.new(); stole_f.radius = 0.14; stole_f.height = 1.56; stole_f.radial_segments = 10
-		add_m.call(stole_f, m_crim if df != 1 else m_ox, Vector3(-0.08 + df_off, 1.68, 0.24 + absf(df_off) * 0.1), Vector3(0.06, 0.0, -0.52), Vector3(0.85, 1.0, 0.55))
-	var stole_trim := CapsuleMesh.new(); stole_trim.radius = 0.045; stole_trim.height = 1.60; stole_trim.radial_segments = 8
-	add_m.call(stole_trim, m_br, Vector3(0.16, 1.68, 0.28), Vector3(0.06, 0.0, -0.52))
-	# Double chased bronze-gilt pectoral collar & flared two-tier fluted lotus shoulder pauldrons draping cleanly over shoulder caps!
-	var collar := TorusMesh.new(); collar.inner_radius = 0.42; collar.outer_radius = 0.56; collar.rings = 24
-	add_m.call(collar, m_brc, Vector3(0.0, 2.34, 0.06), Vector3(0.28, 0.0, 0.0))
-	var collar2 := TorusMesh.new(); collar2.inner_radius = 0.52; collar2.outer_radius = 0.60; collar2.rings = 24
-	add_m.call(collar2, m_gilt, Vector3(0.0, 2.26, 0.08), Vector3(0.32, 0.0, 0.0))
-	for sx_p: float in [-1.0, 1.0]:
-		var pauld_top := CylinderMesh.new(); pauld_top.top_radius = 0.16; pauld_top.bottom_radius = 0.34; pauld_top.height = 0.24; pauld_top.radial_segments = 12
-		add_m.call(pauld_top, m_brc, Vector3(sx_p * 0.78, 2.34, 0.05), Vector3(0.0, 0.0, -sx_p * 0.52), Vector3(1.08, 1.0, 0.92))
-		var pauld_rim := TorusMesh.new(); pauld_rim.inner_radius = 0.26; pauld_rim.outer_radius = 0.35; pauld_rim.rings = 16
-		add_m.call(pauld_rim, m_gilt, Vector3(sx_p * 0.84, 2.25, 0.06), Vector3(0.0, 0.0, -sx_p * 0.52), Vector3(1.05, 1.0, 0.92))
-		var pauld_drape := CylinderMesh.new(); pauld_drape.top_radius = 0.22; pauld_drape.bottom_radius = 0.29; pauld_drape.height = 0.26; pauld_drape.radial_segments = 12
-		add_m.call(pauld_drape, m_crim, Vector3(sx_p * 0.86, 2.15, 0.07), Vector3(0.08, 0.0, -sx_p * 0.62), Vector3(1.0, 1.0, 0.88))
-
-	# Serene Classical Sculpted Gilded Head (smooth face, brow arches, nose ridge, elongated earlobes, vertical ruby-amber Third-Eye jewel!)
-	var neck := CylinderMesh.new(); neck.top_radius = 0.19; neck.bottom_radius = 0.25; neck.height = 0.34; neck.radial_segments = 14
-	add_m.call(neck, m_gilt, Vector3(0.0, 2.54, 0.02))
-	var head := SphereMesh.new(); head.radius = 0.36; head.height = 0.86; head.radial_segments = 18; head.rings = 10
-	add_m.call(head, m_gilt, Vector3(0.0, 3.04, 0.05), Vector3.ZERO, Vector3(0.92, 1.0, 0.96))
-	# Subtle sculpted nose bridge & serene half-closed gilt eyelids (ZERO bulging cartoon eyeballs!)
-	var nose := BoxMesh.new(); nose.size = Vector3(0.06, 0.18, 0.10)
-	add_m.call(nose, m_gilt, Vector3(0.0, 3.02, 0.36), Vector3(-0.18, 0.0, 0.0))
-	for sx_f: float in [-1.0, 1.0]:
-		var brow := BoxMesh.new(); brow.size = Vector3(0.15, 0.028, 0.05)
-		add_m.call(brow, m_brc, Vector3(sx_f * 0.12, 3.12, 0.36), Vector3(0.0, -sx_f * 0.24, -sx_f * 0.14))
-		var lid := BoxMesh.new(); lid.size = Vector3(0.13, 0.022, 0.04)
-		add_m.call(lid, m_brd, Vector3(sx_f * 0.12, 3.06, 0.365), Vector3(0.0, -sx_f * 0.24, sx_f * 0.08))
-		# Elongated monastic earlobes with gold earring discs
-		var ear := CapsuleMesh.new(); ear.radius = 0.045; ear.height = 0.34; ear.radial_segments = 8
-		add_m.call(ear, m_gilt, Vector3(sx_f * 0.34, 2.94, 0.04))
-	# Sacred Vertical Gold-Bezeled Amber-Ruby Almond Third-Eye Urna Jewel flush on brow!
-	var bezel := CylinderMesh.new(); bezel.top_radius = 0.058; bezel.bottom_radius = 0.058; bezel.height = 0.04; bezel.radial_segments = 12
-	add_m.call(bezel, m_brc, Vector3(0.0, 3.20, 0.36), Vector3(PI * 0.5 - 0.18, 0.0, 0.0), Vector3(0.75, 1.0, 1.45))
-	var urna := SphereMesh.new(); urna.radius = 0.040; urna.height = 0.11; urna.radial_segments = 10
-	add_m.call(urna, m_amber, Vector3(0.0, 3.20, 0.385), Vector3.ZERO, Vector3(0.68, 1.0, 0.50))
-
-	# Five-Leaf Chased Gilded Qiblai Lotus-Diadem Crown & Topknot Ushnisha (ZERO red-striped party cone!)
-	var band_c := TorusMesh.new(); band_c.inner_radius = 0.30; band_c.outer_radius = 0.37; band_c.rings = 20
-	add_m.call(band_c, m_brc, Vector3(0.0, 3.36, 0.04))
-	for li in 5:
-		var la := (float(li) - 2.0) * 0.54
-		var lh := 0.44 if li == 2 else (0.34 if (li == 1 or li == 3) else 0.26)
-		var leaf := BoxMesh.new(); leaf.size = Vector3(0.16, lh, 0.045)
-		add_m.call(leaf, m_gilt if li % 2 == 0 else m_br, Vector3(sin(la) * 0.34, 3.42 + lh * 0.44, 0.04 + cos(la) * 0.34), Vector3(-0.16, la, 0.0))
-	var ush := SphereMesh.new(); ush.radius = 0.24; ush.height = 0.44; ush.radial_segments = 14
-	add_m.call(ush, m_brc, Vector3(0.0, 3.62, 0.02))
-	var c_fin := CylinderMesh.new(); c_fin.top_radius = 0.018; c_fin.bottom_radius = 0.075; c_fin.height = 0.42; c_fin.radial_segments = 10
-	add_m.call(c_fin, m_gilt, Vector3(0.0, 4.02, 0.02))
-
-	# CHASED GILDED MANDORLA FLAME-RAY HALO (deep oxblood lacquer inner aureole + double bronze-gilt rim + 12 embossed almond eye motifs + 16 slender flame rays!)
-	var backing := CylinderMesh.new(); backing.top_radius = 1.62; backing.bottom_radius = 1.62; backing.height = 0.05; backing.radial_segments = 32
-	add_m.call(backing, m_ox, Vector3(0.0, 2.74, -0.44), Vector3(PI * 0.5, 0.0, 0.0), Vector3(1.0, 1.0, 1.18))
-	var halo_out := TorusMesh.new(); halo_out.inner_radius = 1.62; halo_out.outer_radius = 1.80; halo_out.rings = 32
-	add_m.call(halo_out, m_gilt, Vector3(0.0, 2.74, -0.38), Vector3(PI * 0.5, 0.0, 0.0), Vector3(1.0, 1.0, 1.18))
-	var halo_in := TorusMesh.new(); halo_in.inner_radius = 1.26; halo_in.outer_radius = 1.34; halo_in.rings = 28
-	add_m.call(halo_in, m_brc, Vector3(0.0, 2.74, -0.36), Vector3(PI * 0.5, 0.0, 0.0), Vector3(1.0, 1.0, 1.18))
-	for ei in 12:
-		var a := float(ei) * TAU / 12.0
-		var rx := cos(a) * 1.71
-		var ry := 2.74 + sin(a) * 1.71 * 1.18
-		# Embossed gilded almond solar-eye medallion on the halo rim (chased bronze + warm amber jewel core — ZERO cartoon eyeballs!)
-		var med := SphereMesh.new(); med.radius = 0.11; med.height = 0.16; med.radial_segments = 10
-		add_m.call(med, m_brc, Vector3(rx, ry, -0.32), Vector3(0.0, 0.0, a), Vector3(0.75, 1.35, 0.45))
-		var core := SphereMesh.new(); core.radius = 0.048; core.height = 0.08; core.radial_segments = 8
-		add_m.call(core, m_amber, Vector3(rx, ry, -0.27), Vector3(0.0, 0.0, a), Vector3(0.65, 1.25, 0.40))
-	for ri in 16:
-		var ra := float(ri) * TAU / 16.0
-		var rlen := 0.46 if ri % 2 == 0 else 0.28
-		var ray := CylinderMesh.new(); ray.top_radius = 0.012; ray.bottom_radius = 0.042; ray.height = rlen; ray.radial_segments = 6
-		add_m.call(ray, m_gilt, Vector3(cos(ra) * (1.84 + rlen * 0.42), 2.74 + sin(ra) * (1.84 + rlen * 0.42) * 1.15, -0.40), Vector3(0.0, 0.0, ra - PI * 0.5))
-
-	# FOUR GRACEFUL ARTICULATED ARMS WITH CHASED BRONZE LOTUS CUFFS & ARMLETS (ZERO exposed doll-like spheres!)
 	var mirrors: Array[MeshInstance3D] = []
-	for sx: float in [-1.0, 1.0]:
-		# Smoothly overlapping upper arm emerging from beneath the fluted lotus shoulder pauldron
-		var ua := CapsuleMesh.new(); ua.radius = 0.125; ua.height = 0.96; ua.radial_segments = 12
-		add_m.call(ua, m_gilt, Vector3(sx * 1.12, 2.38, 0.08), Vector3(0.0, 0.0, -sx * 1.14))
-		var armlet := TorusMesh.new(); armlet.inner_radius = 0.115; armlet.outer_radius = 0.165; armlet.rings = 16
-		add_m.call(armlet, m_brc, Vector3(sx * 1.14, 2.40, 0.08), Vector3(0.0, 0.0, -sx * 1.14))
-		# Chased cast-bronze & gilt lotus elbow cuff sheathing the elbow bend cleanly!
-		var elb_c := CylinderMesh.new(); elb_c.top_radius = 0.145; elb_c.bottom_radius = 0.130; elb_c.height = 0.24; elb_c.radial_segments = 12
-		add_m.call(elb_c, m_brc, Vector3(sx * 1.49, 2.58, 0.15), Vector3(0.0, 0.0, -sx * 0.68))
-		var elb_r := TorusMesh.new(); elb_r.inner_radius = 0.115; elb_r.outer_radius = 0.160; elb_r.rings = 16
-		add_m.call(elb_r, m_gilt, Vector3(sx * 1.52, 2.66, 0.16), Vector3(0.0, 0.0, -sx * 0.42))
-		var fa := CapsuleMesh.new(); fa.radius = 0.105; fa.height = 0.92; fa.radial_segments = 12
-		add_m.call(fa, m_gilt, Vector3(sx * 1.63, 3.00, 0.20), Vector3(0.0, 0.0, -sx * 0.28))
-		var cuff := TorusMesh.new(); cuff.inner_radius = 0.088; cuff.outer_radius = 0.132; cuff.rings = 16
-		add_m.call(cuff, m_brc, Vector3(sx * 1.70, 3.26, 0.22), Vector3(0.0, 0.0, -sx * 0.28))
-		# Chased Gilded-Bronze Speculum Mirror Handle + Ornate Octagonal Frame + Warm Polished Speculum Face!
-		var hdl := CylinderMesh.new(); hdl.top_radius = 0.032; hdl.bottom_radius = 0.040; hdl.height = 0.36; hdl.radial_segments = 8
-		add_m.call(hdl, m_brc, Vector3(sx * 1.74, 3.44, 0.24), Vector3(0.0, 0.0, -sx * 0.18))
-		var rim_m := CylinderMesh.new(); rim_m.top_radius = 0.44; rim_m.bottom_radius = 0.44; rim_m.height = 0.075; rim_m.radial_segments = 8
-		add_m.call(rim_m, m_gilt, Vector3(sx * 1.78, 3.86, 0.26), Vector3(PI * 0.46, sx * 0.28, 0.0))
-		var collar_m := CylinderMesh.new(); collar_m.top_radius = 0.38; collar_m.bottom_radius = 0.38; collar_m.height = 0.082; collar_m.radial_segments = 16
-		add_m.call(collar_m, m_brc, Vector3(sx * 1.78, 3.86, 0.265), Vector3(PI * 0.46, sx * 0.28, 0.0))
-		var disc_m := CylinderMesh.new(); disc_m.top_radius = 0.33; disc_m.bottom_radius = 0.33; disc_m.height = 0.088; disc_m.radial_segments = 20
-		var mir_mi: MeshInstance3D = add_m.call(disc_m, m_spec, Vector3(sx * 1.78, 3.86, 0.27), Vector3(PI * 0.46, sx * 0.28, 0.0))
-		mirrors.append(mir_mi)
-		# Lower arm resting gracefully in meditative blessing gesture (seamless capsule emerging from crimson drape!)
-		var la := CapsuleMesh.new(); la.radius = 0.115; la.height = 1.04; la.radial_segments = 12
-		add_m.call(la, m_gilt, Vector3(sx * 0.96, 1.66, 0.28), Vector3(0.54, 0.0, -sx * 0.36))
-		var l_cuff := TorusMesh.new(); l_cuff.inner_radius = 0.088; l_cuff.outer_radius = 0.132; l_cuff.rings = 16
-		add_m.call(l_cuff, m_brc, Vector3(sx * 1.04, 1.32, 0.56), Vector3(0.60, 0.0, 0.0))
-		var hand := CapsuleMesh.new(); hand.radius = 0.088; hand.height = 0.24; hand.radial_segments = 10
-		add_m.call(hand, m_gilt, Vector3(sx * 1.04, 1.24, 0.68), Vector3(PI * 0.5, 0.0, 0.0), Vector3(1.0, 1.0, 0.72))
-		if sx < 0.0:
-			# Left lower hand holds a small chased bronze ritual hand-bell (ghanta)
-			var ghan := CylinderMesh.new(); ghan.top_radius = 0.04; ghan.bottom_radius = 0.11; ghan.height = 0.22; ghan.radial_segments = 12
-			add_m.call(ghan, m_brc, Vector3(sx * 1.04, 1.36, 0.72))
-		else:
-			# Right lower hand holds a gilded solar eye-seal medallion
-			var seal := CylinderMesh.new(); seal.top_radius = 0.12; seal.bottom_radius = 0.12; seal.height = 0.04; seal.radial_segments = 14
-			add_m.call(seal, m_br, Vector3(sx * 1.04, 1.34, 0.74), Vector3(PI * 0.45, 0.0, 0.0))
+	# Meshy PBR Seated Four-Armed Gilded Bronze Statue (unarmed, bronze & gold only, resting cleanly on +0.68 m dais top!)
+	var m_statue := KMeshyProps.place(root, "meshy_sekrid_four_arm_statue", Vector3(0.0, -1.10, 0.0), 0.0, 3.65, true, false, lmask)
+	if m_statue != null:
+		# Twin subtle speculum reflection discs aligned with upper signal-mirror palms for live heliograph glint!
+		for sx_m: float in [-1.0, 1.0]:
+			var disc_m2 := CylinderMesh.new(); disc_m2.top_radius = 0.24; disc_m2.bottom_radius = 0.24; disc_m2.height = 0.04; disc_m2.radial_segments = 16
+			var mir_mi2: MeshInstance3D = add_m.call(disc_m2, m_spec, Vector3(sx_m * 0.96, 1.72, 0.34), Vector3(PI * 0.46, sx_m * 0.22, 0.0))
+			mirrors.append(mir_mi2)
+	else:
+		# Continuous double-tier carved lotus-petal frieze wrapping the upper rim of the bronze pedestal (replaces spaced spheres!)
+		var rim_l := TorusMesh.new(); rim_l.inner_radius = 1.50; rim_l.outer_radius = 1.62; rim_l.rings = 32
+		add_m.call(rim_l, m_gilt, Vector3(0.0, -0.02, 0.0))
+		for pi in 18:
+			var pa := float(pi) * TAU / 18.0
+			var pet := CylinderMesh.new(); pet.top_radius = 0.05; pet.bottom_radius = 0.24; pet.height = 0.44; pet.radial_segments = 8
+			add_m.call(pet, m_gilt, Vector3(cos(pa) * 1.64, -0.08, sin(pa) * 1.64), Vector3(0.0, -pa, 0.34), Vector3(0.28, 1.0, 1.18))
+			var rib_a := pa + TAU / 36.0
+			var pet2 := CylinderMesh.new(); pet2.top_radius = 0.04; pet2.bottom_radius = 0.19; pet2.height = 0.36; pet2.radial_segments = 6
+			add_m.call(pet2, m_brc, Vector3(cos(rib_a) * 1.58, -0.14, sin(rib_a) * 1.58), Vector3(0.0, -rib_a, 0.28), Vector3(0.26, 1.0, 1.05))
+		var seat_c := CylinderMesh.new(); seat_c.top_radius = 0.96; seat_c.bottom_radius = 1.44; seat_c.height = 0.86; seat_c.radial_segments = 18
+		add_m.call(seat_c, m_crim, Vector3(0.0, 0.43, 0.0))
+		var hem_t := TorusMesh.new(); hem_t.inner_radius = 1.38; hem_t.outer_radius = 1.46; hem_t.rings = 24
+		add_m.call(hem_t, m_gilt, Vector3(0.0, 0.06, 0.0))
+		for sx_k: float in [-1.0, 1.0]:
+			var thigh := CapsuleMesh.new(); thigh.radius = 0.34; thigh.height = 1.24; thigh.radial_segments = 12
+			add_m.call(thigh, m_crim, Vector3(sx_k * 0.64, 0.36, 0.38), Vector3(0.18, sx_k * 0.48, PI * 0.5))
+			var fold := TorusMesh.new(); fold.inner_radius = 0.30; fold.outer_radius = 0.36; fold.rings = 14
+			add_m.call(fold, m_gilt, Vector3(sx_k * 0.86, 0.34, 0.34), Vector3(0.0, sx_k * 0.5, PI * 0.5))
+		var girdle := TorusMesh.new(); girdle.inner_radius = 0.56; girdle.outer_radius = 0.68; girdle.rings = 24
+		add_m.call(girdle, m_brc, Vector3(0.0, 0.92, 0.04), Vector3(0.08, 0.0, 0.0), Vector3(1.12, 1.0, 0.84))
+		var waist := SphereMesh.new(); waist.radius = 0.62; waist.height = 1.06; waist.radial_segments = 20; waist.rings = 12
+		add_m.call(waist, m_gilt, Vector3(0.0, 1.24, 0.0), Vector3.ZERO, Vector3(1.06, 1.0, 0.72))
+		var chest := SphereMesh.new(); chest.radius = 0.72; chest.height = 1.22; chest.radial_segments = 20; chest.rings = 12
+		add_m.call(chest, m_gilt, Vector3(0.0, 1.94, 0.02), Vector3.ZERO, Vector3(1.14, 1.0, 0.74))
+		var pect_m := CylinderMesh.new(); pect_m.top_radius = 0.24; pect_m.bottom_radius = 0.24; pect_m.height = 0.05; pect_m.radial_segments = 16
+		add_m.call(pect_m, m_brc, Vector3(0.0, 1.92, 0.52), Vector3(PI * 0.5, 0.0, 0.0))
+		var pect_j := SphereMesh.new(); pect_j.radius = 0.08; pect_j.height = 0.14; pect_j.radial_segments = 10
+		add_m.call(pect_j, m_amber, Vector3(0.0, 1.92, 0.55), Vector3.ZERO, Vector3(0.75, 1.15, 0.50))
+		for df in 3:
+			var df_off := (float(df) - 1.0) * 0.14
+			var stole_f := CapsuleMesh.new(); stole_f.radius = 0.14; stole_f.height = 1.56; stole_f.radial_segments = 10
+			add_m.call(stole_f, m_crim if df != 1 else m_ox, Vector3(-0.08 + df_off, 1.68, 0.24 + absf(df_off) * 0.1), Vector3(0.06, 0.0, -0.52), Vector3(0.85, 1.0, 0.55))
+		var stole_trim := CapsuleMesh.new(); stole_trim.radius = 0.045; stole_trim.height = 1.60; stole_trim.radial_segments = 8
+		add_m.call(stole_trim, m_br, Vector3(0.16, 1.68, 0.28), Vector3(0.06, 0.0, -0.52))
+		var collar := TorusMesh.new(); collar.inner_radius = 0.42; collar.outer_radius = 0.56; collar.rings = 24
+		add_m.call(collar, m_brc, Vector3(0.0, 2.34, 0.06), Vector3(0.28, 0.0, 0.0))
+		var collar2 := TorusMesh.new(); collar2.inner_radius = 0.52; collar2.outer_radius = 0.60; collar2.rings = 24
+		add_m.call(collar2, m_gilt, Vector3(0.0, 2.26, 0.08), Vector3(0.32, 0.0, 0.0))
+		for sx_p: float in [-1.0, 1.0]:
+			var pauld_top := CylinderMesh.new(); pauld_top.top_radius = 0.16; pauld_top.bottom_radius = 0.34; pauld_top.height = 0.24; pauld_top.radial_segments = 12
+			add_m.call(pauld_top, m_brc, Vector3(sx_p * 0.78, 2.34, 0.05), Vector3(0.0, 0.0, -sx_p * 0.52), Vector3(1.08, 1.0, 0.92))
+			var pauld_rim := TorusMesh.new(); pauld_rim.inner_radius = 0.26; pauld_rim.outer_radius = 0.35; pauld_rim.rings = 16
+			add_m.call(pauld_rim, m_gilt, Vector3(sx_p * 0.84, 2.25, 0.06), Vector3(0.0, 0.0, -sx_p * 0.52), Vector3(1.05, 1.0, 0.92))
+			var pauld_drape := CylinderMesh.new(); pauld_drape.top_radius = 0.22; pauld_drape.bottom_radius = 0.29; pauld_drape.height = 0.26; pauld_drape.radial_segments = 12
+			add_m.call(pauld_drape, m_crim, Vector3(sx_p * 0.86, 2.15, 0.07), Vector3(0.08, 0.0, -sx_p * 0.62), Vector3(1.0, 1.0, 0.88))
+		var neck := CylinderMesh.new(); neck.top_radius = 0.19; neck.bottom_radius = 0.25; neck.height = 0.34; neck.radial_segments = 14
+		add_m.call(neck, m_gilt, Vector3(0.0, 2.54, 0.02))
+		var head := SphereMesh.new(); head.radius = 0.36; head.height = 0.86; head.radial_segments = 18; head.rings = 10
+		add_m.call(head, m_gilt, Vector3(0.0, 3.04, 0.05), Vector3.ZERO, Vector3(0.92, 1.0, 0.96))
+		var nose := BoxMesh.new(); nose.size = Vector3(0.06, 0.18, 0.10)
+		add_m.call(nose, m_gilt, Vector3(0.0, 3.02, 0.36), Vector3(-0.18, 0.0, 0.0))
+		for sx_f: float in [-1.0, 1.0]:
+			var brow := BoxMesh.new(); brow.size = Vector3(0.15, 0.028, 0.05)
+			add_m.call(brow, m_brc, Vector3(sx_f * 0.12, 3.12, 0.36), Vector3(0.0, -sx_f * 0.24, -sx_f * 0.14))
+			var lid := BoxMesh.new(); lid.size = Vector3(0.13, 0.022, 0.04)
+			add_m.call(lid, m_brd, Vector3(sx_f * 0.12, 3.06, 0.365), Vector3(0.0, -sx_f * 0.24, sx_f * 0.08))
+			var ear := CapsuleMesh.new(); ear.radius = 0.045; ear.height = 0.34; ear.radial_segments = 8
+			add_m.call(ear, m_gilt, Vector3(sx_f * 0.34, 2.94, 0.04))
+		var bezel := CylinderMesh.new(); bezel.top_radius = 0.058; bezel.bottom_radius = 0.058; bezel.height = 0.04; bezel.radial_segments = 12
+		add_m.call(bezel, m_brc, Vector3(0.0, 3.20, 0.36), Vector3(PI * 0.5 - 0.18, 0.0, 0.0), Vector3(0.75, 1.0, 1.45))
+		var urna := SphereMesh.new(); urna.radius = 0.040; urna.height = 0.11; urna.radial_segments = 10
+		add_m.call(urna, m_amber, Vector3(0.0, 3.20, 0.385), Vector3.ZERO, Vector3(0.68, 1.0, 0.50))
+		var band_c := TorusMesh.new(); band_c.inner_radius = 0.30; band_c.outer_radius = 0.37; band_c.rings = 20
+		add_m.call(band_c, m_brc, Vector3(0.0, 3.36, 0.04))
+		for li in 5:
+			var la := (float(li) - 2.0) * 0.54
+			var lh := 0.44 if li == 2 else (0.34 if (li == 1 or li == 3) else 0.26)
+			var leaf := BoxMesh.new(); leaf.size = Vector3(0.16, lh, 0.045)
+			add_m.call(leaf, m_gilt if li % 2 == 0 else m_br, Vector3(sin(la) * 0.34, 3.42 + lh * 0.44, 0.04 + cos(la) * 0.34), Vector3(-0.16, la, 0.0))
+		var ush := SphereMesh.new(); ush.radius = 0.24; ush.height = 0.44; ush.radial_segments = 14
+		add_m.call(ush, m_brc, Vector3(0.0, 3.62, 0.02))
+		var c_fin := CylinderMesh.new(); c_fin.top_radius = 0.018; c_fin.bottom_radius = 0.075; c_fin.height = 0.42; c_fin.radial_segments = 10
+		add_m.call(c_fin, m_gilt, Vector3(0.0, 4.02, 0.02))
+		var backing := CylinderMesh.new(); backing.top_radius = 1.62; backing.bottom_radius = 1.62; backing.height = 0.05; backing.radial_segments = 32
+		add_m.call(backing, m_ox, Vector3(0.0, 2.74, -0.44), Vector3(PI * 0.5, 0.0, 0.0), Vector3(1.0, 1.0, 1.18))
+		var halo_out := TorusMesh.new(); halo_out.inner_radius = 1.62; halo_out.outer_radius = 1.80; halo_out.rings = 32
+		add_m.call(halo_out, m_gilt, Vector3(0.0, 2.74, -0.38), Vector3(PI * 0.5, 0.0, 0.0), Vector3(1.0, 1.0, 1.18))
+		var halo_in := TorusMesh.new(); halo_in.inner_radius = 1.26; halo_in.outer_radius = 1.34; halo_in.rings = 28
+		add_m.call(halo_in, m_brc, Vector3(0.0, 2.74, -0.36), Vector3(PI * 0.5, 0.0, 0.0), Vector3(1.0, 1.0, 1.18))
+		for ei in 12:
+			var a := float(ei) * TAU / 12.0
+			var rx := cos(a) * 1.71
+			var ry := 2.74 + sin(a) * 1.71 * 1.18
+			var med := SphereMesh.new(); med.radius = 0.11; med.height = 0.16; med.radial_segments = 10
+			add_m.call(med, m_brc, Vector3(rx, ry, -0.32), Vector3(0.0, 0.0, a), Vector3(0.75, 1.35, 0.45))
+			var core := SphereMesh.new(); core.radius = 0.048; core.height = 0.08; core.radial_segments = 8
+			add_m.call(core, m_amber, Vector3(rx, ry, -0.27), Vector3(0.0, 0.0, a), Vector3(0.65, 1.25, 0.40))
+		for ri in 16:
+			var ra := float(ri) * TAU / 16.0
+			var rlen := 0.46 if ri % 2 == 0 else 0.28
+			var ray := CylinderMesh.new(); ray.top_radius = 0.012; ray.bottom_radius = 0.042; ray.height = rlen; ray.radial_segments = 6
+			add_m.call(ray, m_gilt, Vector3(cos(ra) * (1.84 + rlen * 0.42), 2.74 + sin(ra) * (1.84 + rlen * 0.42) * 1.15, -0.40), Vector3(0.0, 0.0, ra - PI * 0.5))
+		for sx: float in [-1.0, 1.0]:
+			var ua := CapsuleMesh.new(); ua.radius = 0.125; ua.height = 0.96; ua.radial_segments = 12
+			add_m.call(ua, m_gilt, Vector3(sx * 1.12, 2.38, 0.08), Vector3(0.0, 0.0, -sx * 1.14))
+			var armlet := TorusMesh.new(); armlet.inner_radius = 0.115; armlet.outer_radius = 0.165; armlet.rings = 16
+			add_m.call(armlet, m_brc, Vector3(sx * 1.14, 2.40, 0.08), Vector3(0.0, 0.0, -sx * 1.14))
+			var elb_c := CylinderMesh.new(); elb_c.top_radius = 0.145; elb_c.bottom_radius = 0.130; elb_c.height = 0.24; elb_c.radial_segments = 12
+			add_m.call(elb_c, m_brc, Vector3(sx * 1.49, 2.58, 0.15), Vector3(0.0, 0.0, -sx * 0.68))
+			var elb_r := TorusMesh.new(); elb_r.inner_radius = 0.115; elb_r.outer_radius = 0.160; elb_r.rings = 16
+			add_m.call(elb_r, m_gilt, Vector3(sx * 1.52, 2.66, 0.16), Vector3(0.0, 0.0, -sx * 0.42))
+			var fa := CapsuleMesh.new(); fa.radius = 0.105; fa.height = 0.92; fa.radial_segments = 12
+			add_m.call(fa, m_gilt, Vector3(sx * 1.63, 3.00, 0.20), Vector3(0.0, 0.0, -sx * 0.28))
+			var cuff := TorusMesh.new(); cuff.inner_radius = 0.088; cuff.outer_radius = 0.132; cuff.rings = 16
+			add_m.call(cuff, m_brc, Vector3(sx * 1.70, 3.26, 0.22), Vector3(0.0, 0.0, -sx * 0.28))
+			var hdl := CylinderMesh.new(); hdl.top_radius = 0.032; hdl.bottom_radius = 0.040; hdl.height = 0.36; hdl.radial_segments = 8
+			add_m.call(hdl, m_brc, Vector3(sx * 1.74, 3.44, 0.24), Vector3(0.0, 0.0, -sx * 0.18))
+			var rim_m := CylinderMesh.new(); rim_m.top_radius = 0.44; rim_m.bottom_radius = 0.44; rim_m.height = 0.075; rim_m.radial_segments = 8
+			add_m.call(rim_m, m_gilt, Vector3(sx * 1.78, 3.86, 0.26), Vector3(PI * 0.46, sx * 0.28, 0.0))
+			var collar_m := CylinderMesh.new(); collar_m.top_radius = 0.38; collar_m.bottom_radius = 0.38; collar_m.height = 0.082; collar_m.radial_segments = 16
+			add_m.call(collar_m, m_brc, Vector3(sx * 1.78, 3.86, 0.265), Vector3(PI * 0.46, sx * 0.28, 0.0))
+			var disc_m := CylinderMesh.new(); disc_m.top_radius = 0.33; disc_m.bottom_radius = 0.33; disc_m.height = 0.088; disc_m.radial_segments = 20
+			var mir_mi: MeshInstance3D = add_m.call(disc_m, m_spec, Vector3(sx * 1.78, 3.86, 0.27), Vector3(PI * 0.46, sx * 0.28, 0.0))
+			mirrors.append(mir_mi)
+			var la := CapsuleMesh.new(); la.radius = 0.115; la.height = 1.04; la.radial_segments = 12
+			add_m.call(la, m_gilt, Vector3(sx * 0.96, 1.66, 0.28), Vector3(0.54, 0.0, -sx * 0.36))
+			var l_cuff := TorusMesh.new(); l_cuff.inner_radius = 0.088; l_cuff.outer_radius = 0.132; l_cuff.rings = 16
+			add_m.call(l_cuff, m_brc, Vector3(sx * 1.04, 1.32, 0.56), Vector3(0.60, 0.0, 0.0))
+			var hand := CapsuleMesh.new(); hand.radius = 0.088; hand.height = 0.24; hand.radial_segments = 10
+			add_m.call(hand, m_gilt, Vector3(sx * 1.04, 1.24, 0.68), Vector3(PI * 0.5, 0.0, 0.0), Vector3(1.0, 1.0, 0.72))
+			if sx < 0.0:
+				var ghan := CylinderMesh.new(); ghan.top_radius = 0.04; ghan.bottom_radius = 0.11; ghan.height = 0.22; ghan.radial_segments = 12
+				add_m.call(ghan, m_brc, Vector3(sx * 1.04, 1.36, 0.72))
+			else:
+				var seal := CylinderMesh.new(); seal.top_radius = 0.12; seal.bottom_radius = 0.12; seal.height = 0.04; seal.radial_segments = 14
+				add_m.call(seal, m_br, Vector3(sx * 1.04, 1.34, 0.74), Vector3(PI * 0.45, 0.0, 0.0))
 
 	# Front Copper Eye-Disc Offering Dish (with gleaming stacked copper discs!) + Twin Altar Incense Censers & Butter-Lamps!
 	var op := pos + Vector3(0.0, 0.0, 2.65)
@@ -1637,11 +1635,16 @@ static func butter_tea_hearth(k: RefCounted, pos: Vector3, z: Node3D = null, lma
 	k.call("bx", "sk.ash",     pos + Vector3( 0.00, 1.03,  0.04), Vector3(1.86, 0.06, 0.96), false)
 	k.call("bx", "sk.ember",   pos + Vector3( 0.00, 1.06,  0.04), Vector3(1.48, 0.10, 0.72), false)
 	# Suspended hammered-copper butter-tea cauldron over live hearth fire + copper kettle & ladles on apron!
-	var caul_p: Array[Vector2] = [
-		Vector2(0.24, 0.00), Vector2(0.52, 0.18), Vector2(0.56, 0.46),
-		Vector2(0.46, 0.62), Vector2(0.52, 0.68),
-	]
-	k.call("lathe_at", "sk.copper", Vector2(pos.x, pos.z + 0.06), caul_p, 16, pos.y + 1.18)
+	var _caul_meshy: Node3D = null
+	if z != null:
+		var _clmask := lmask if lmask > 0 else -1
+		_caul_meshy = KMeshyProps.place(z, "meshy_xanadu_copper_cauldron", pos + Vector3(0.0, 1.04, 0.06), 0.0, 0.96, true, false, _clmask)
+	if _caul_meshy == null:
+		var caul_p: Array[Vector2] = [
+			Vector2(0.24, 0.00), Vector2(0.52, 0.18), Vector2(0.56, 0.46),
+			Vector2(0.46, 0.62), Vector2(0.52, 0.68),
+		]
+		k.call("lathe_at", "sk.copper", Vector2(pos.x, pos.z + 0.06), caul_p, 16, pos.y + 1.18)
 	k.call("cyl", "sk.brass", pos + Vector3(0.0, 2.14, 0.06), 0.032, 0.72, 8, false)
 	# Hanging brass utensil rail with copper ladles on right brick cheek
 	k.call("bx",  "sk.brass",  pos + Vector3( 1.38, 1.88, 0.56), Vector3(0.48, 0.04, 0.06), false)

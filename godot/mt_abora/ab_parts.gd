@@ -9,6 +9,8 @@ extends RefCounted
 ##   4. Every translucent prism housing uses 4 separate thin vertical panes -> ZERO Forward+ self-sorting!
 ##   5. ZERO hypoxia/oxygen props and ZERO glaciers (1.174 atm dense air, +7.4 C mean / -7.0 C rime wind!).
 
+const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
+
 static var _vol_beam_shader: Shader = null
 static var _smoke_shader: Shader = null
 static var _lake_shader: Shader = null
@@ -277,10 +279,14 @@ static func wood_cask(k: RefCounted, pos: Vector3, scale_k := 1.0, add_col := tr
 
 ## Sculpted Fluted Basalt & Hammered-Bronze Temple Brazier w/ Glowing Ember Mound & Tapered Flames!
 ## (Replaces ALL flat white "butter-pat" brazier cylinders!)
-static func bronze_brazier(k: RefCounted, z: Node3D, pos: Vector3, scale_k := 1.0, lmask := 1) -> void:
+static func bronze_brazier(k: RefCounted, z: Node3D, pos: Vector3, scale_k := 1.0, lmask := 1, use_meshy := false) -> void:
 	var mats_ref: RefCounted = z.get("mats")
 	var m_wax: Material = mats_ref.call("mat", "ab.wax") as Material
 	var m_flm: Material = mats_ref.call("mat", "ab.glow.fire") as Material
+	if use_meshy and KMeshyProps.place(z, "meshy_xanadu_incense_brazier", pos, 0.0, 1.05 * scale_k, true, false, lmask) != null:
+		k.k.call("sol_cyl", pos + Vector3(0.0, 0.52 * scale_k, 0.0), 0.44 * scale_k, 1.05 * scale_k)
+		tapered_flame(z, pos + Vector3(0.0, 0.96 * scale_k, 0.0), 1.35 * scale_k, m_wax, m_flm, lmask, false)
+		return
 	# Stepped octagonal basalt plinth + hammered bronze flared bowl!
 	k.call("cyl", "ab.basalt.d", pos + Vector3(0.0, 0.10 * scale_k, 0.0), 0.44 * scale_k, 0.20 * scale_k, 10, true)
 	k.call("cyl", "ab.andesite", pos + Vector3(0.0, 0.38 * scale_k, 0.0), 0.32 * scale_k, 0.38 * scale_k, 10, true)
@@ -791,11 +797,18 @@ static func great_prayer_wheel(k: RefCounted, z: Node3D, pos: Vector3, lmask: in
 	k.call("cyl", "ab.basalt.d", pos + Vector3(0.0, 0.16, 0.0), 1.38, 0.32, 16, true)
 	k.call("cyl", "ab.tuff",     pos + Vector3(0.0, 0.38, 0.0), 1.18, 0.14, 16, true)
 	k.k.call("sol_cyl", pos + Vector3(0.0, 1.30, 0.0), 0.96, 2.40)
+	var piv := Node3D.new(); piv.position = pos + Vector3(0.0, 1.44, 0.0); z.add_child(piv)
+	if KMeshyProps.place(z, "meshy_xanadu_prayer_wheel", pos + Vector3(0.0, 0.45, 0.0), 0.0, 2.35, true, false, lmask) != null:
+		var fin := MeshInstance3D.new()
+		var fcm := CylinderMesh.new(); fcm.top_radius = 0.06; fcm.bottom_radius = 0.14; fcm.height = 0.28; fcm.radial_segments = 12
+		fin.mesh = fcm; fin.material_override = mats_ref.call("mat", "ab.gilt") as Material
+		fin.position = Vector3(0.0, 1.42, 0.0); fin.layers = lmask
+		piv.add_child(fin)
+		return piv
 	# Heavy carved cedar yoke frame bolted to ceiling vault
 	for sx: float in [-1.18, 1.18]:
 		k.call("bx", "ab.walnut", pos + Vector3(sx, 1.50, 0.0), Vector3(0.24, 2.50, 0.28), true)
 	k.call("bx", "ab.cedar", pos + Vector3(0.0, 2.74, 0.0), Vector3(2.64, 0.24, 0.34), false)
-	var piv := Node3D.new(); piv.position = pos + Vector3(0.0, 1.44, 0.0); z.add_child(piv)
 	var ax := MeshInstance3D.new()
 	var acm := CylinderMesh.new(); acm.top_radius = 0.07; acm.bottom_radius = 0.07; acm.height = 2.40; acm.radial_segments = 12
 	ax.mesh = acm; ax.material_override = mats_ref.call("mat", "ab.iron") as Material; ax.layers = lmask
@@ -822,6 +835,19 @@ static func grand_summit_dulcimer(k: RefCounted, z: Node3D, pos: Vector3, lmask:
 	# Sculpted low octagonal cedar & cobalt acoustic dais + turned walnut trestle legs
 	k.call("bx", "ab.basalt.d", pos + Vector3(0.0, 0.10, 0.0), Vector3(3.40, 0.20, 2.30), true)
 	k.call("bx", "ab.azure",    pos + Vector3(0.0, 0.23, 0.0), Vector3(3.16, 0.06, 2.08), false)
+	var m_str := StandardMaterial3D.new()
+	m_str.albedo_color = Color(0.95, 0.80, 0.36); m_str.metallic = 0.88; m_str.roughness = 0.24
+	m_str.emission_enabled = true; m_str.emission = Color(0.24, 0.94, 0.98); m_str.emission_energy_multiplier = 0.15
+	var string_meshes: Array[MeshInstance3D] = []
+	if KMeshyProps.place(z, "meshy_xanadu_grand_dulcimer", pos + Vector3(0.0, 0.26, 0.0), 0.0, 1.06, true, true, lmask) != null:
+		# Subtle resonant string shimmer accent bar above soundboard for live Station-chime glow!
+		var st_m := MeshInstance3D.new()
+		var sbm_m := BoxMesh.new(); sbm_m.size = Vector3(1.12, 0.012, 0.016)
+		st_m.mesh = sbm_m; st_m.material_override = m_str
+		st_m.position = pos + Vector3(0.0, 1.24, 0.0); st_m.layers = lmask
+		z.add_child(st_m)
+		string_meshes.append(st_m)
+		return {"string_mat": m_str, "strings": string_meshes}
 	for sx: float in [-1.05, 1.05]:
 		for sz: float in [-0.54, 0.54]:
 			k.call("cyl", "ab.walnut", pos + Vector3(sx, 0.58, sz), 0.09, 0.72, 10, false)
@@ -836,12 +862,8 @@ static func grand_summit_dulcimer(k: RefCounted, z: Node3D, pos: Vector3, lmask:
 		k.call("cyl", "ab.basalt.d", pos + Vector3(rx, 1.182, 0.08), 0.18, 0.02, 16, false)
 		k.call("cyl", "ab.gilt",     pos + Vector3(rx, 1.188, 0.08), 0.20, 0.015, 16, false)
 	# SEVEN tuned hammered-brass bridges + taut gleaming strings (bridges 0..6 strung; 8th peg #7 BARE!)
-	var m_str := StandardMaterial3D.new()
-	m_str.albedo_color = Color(0.95, 0.80, 0.36); m_str.metallic = 0.88; m_str.roughness = 0.24
-	m_str.emission_enabled = true; m_str.emission = Color(0.24, 0.94, 0.98); m_str.emission_energy_multiplier = 0.15
 	var m_br := mats_ref.call("mat", "ab.brass") as Material
 	var m_wl := mats_ref.call("mat", "ab.walnut") as Material
-	var string_meshes: Array[MeshInstance3D] = []
 	for bi in 8:
 		var bz := -0.40 + float(bi) * 0.135
 		var span_x := 2.18 - absf(float(bi) - 3.5) * 0.08
@@ -893,8 +915,26 @@ static func station_watch_armillary(k: RefCounted, z: Node3D, pos: Vector3, lmas
 	k.call("cyl", "ab.andesite", pos + Vector3(0.0, 1.16, 0.0), 0.74, 0.80, 16, true)
 	k.call("cyl", "ab.brass",    pos + Vector3(0.0, 1.60, 0.0), 0.88, 0.10, 18, false)
 	k.k.call("sol_cyl", pos + Vector3(0.0, 1.50, 0.0), 1.45, 3.00)
-	# Fixed horizontal brass horizon ring (r = 1.62 m) braced by 4 curved bronze struts
 	var center_p := pos + Vector3(0.0, 2.86, 0.0)
+	var az_piv := Node3D.new(); az_piv.position = center_p; z.add_child(az_piv)
+	var el_piv := Node3D.new(); az_piv.add_child(el_piv)
+	var m_vane := StandardMaterial3D.new()
+	m_vane.albedo_color = Color(0.24, 0.94, 0.98, 0.82)
+	m_vane.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m_vane.roughness = 0.14; m_vane.metallic = 0.15
+	m_vane.emission_enabled = true; m_vane.emission = Color(0.24, 0.94, 0.98); m_vane.emission_energy_multiplier = 0.35
+	if KMeshyProps.place(az_piv, "meshy_xanadu_brass_armillary", Vector3(0.0, -1.21, 0.0), 0.0, 2.35, true, false, lmask) != null:
+		# Glowing moonglass sighting core & alidade pointer inside the Meshy armillary sphere!
+		var orb_m := MeshInstance3D.new()
+		var osm_m := SphereMesh.new(); osm_m.radius = 0.18; osm_m.height = 0.36; osm_m.radial_segments = 14; osm_m.rings = 8
+		orb_m.mesh = osm_m; orb_m.material_override = m_vane; orb_m.position = Vector3(0.0, 0.28, 0.0); orb_m.layers = lmask
+		el_piv.add_child(orb_m)
+		var ptr_m := MeshInstance3D.new()
+		var pcm_m := CylinderMesh.new(); pcm_m.top_radius = 0.020; pcm_m.bottom_radius = 0.036; pcm_m.height = 2.10; pcm_m.radial_segments = 10
+		ptr_m.mesh = pcm_m; ptr_m.material_override = m_gl; ptr_m.position = Vector3(0.0, 0.28, 0.0); ptr_m.rotation.x = PI * 0.5; ptr_m.layers = lmask
+		el_piv.add_child(ptr_m)
+		return {"az": az_piv, "el": el_piv, "vane_mat": m_vane}
+	# Fixed horizontal brass horizon ring (r = 1.62 m) braced by 4 curved bronze struts
 	var h_ring := MeshInstance3D.new()
 	var htm := TorusMesh.new(); htm.inner_radius = 1.52; htm.outer_radius = 1.68; htm.rings = 32
 	h_ring.mesh = htm; h_ring.material_override = m_br; h_ring.position = center_p; h_ring.scale = Vector3(1.0, 0.42, 1.0); h_ring.layers = lmask
@@ -907,14 +947,10 @@ static func station_watch_armillary(k: RefCounted, z: Node3D, pos: Vector3, lmas
 		strut.position = pos + Vector3(cos(sa) * 1.14, 2.22, sin(sa) * 1.14)
 		strut.rotation = Vector3(0.0, -sa, -0.44); strut.layers = lmask
 		z.add_child(strut)
-	# Live Azimuth Gimbal Pivot tracking sky.state["station"]["dir"]!
-	var az_piv := Node3D.new(); az_piv.position = center_p; z.add_child(az_piv)
 	var m_ring := MeshInstance3D.new()
 	var mtm := TorusMesh.new(); mtm.inner_radius = 1.34; mtm.outer_radius = 1.46; mtm.rings = 32
 	m_ring.mesh = mtm; m_ring.material_override = m_gl; m_ring.rotation.x = PI * 0.5; m_ring.layers = lmask
 	az_piv.add_child(m_ring)
-	# Live Elevation Sighting Ring + Glazier Moonglass Prism Vanes (4 thin separate glass facets!)
-	var el_piv := Node3D.new(); az_piv.add_child(el_piv)
 	var e_ring := MeshInstance3D.new()
 	var etm := TorusMesh.new(); etm.inner_radius = 1.06; etm.outer_radius = 1.16; etm.rings = 28
 	e_ring.mesh = etm; e_ring.material_override = m_br; e_ring.rotation.z = PI * 0.5; e_ring.layers = lmask
@@ -925,11 +961,6 @@ static func station_watch_armillary(k: RefCounted, z: Node3D, pos: Vector3, lmas
 	ptr.mesh = pcm; ptr.material_override = m_gl; ptr.rotation.x = PI * 0.5; ptr.layers = lmask
 	el_piv.add_child(ptr)
 	# Dynamic Glowing Glazier Moonglass Core & 4 Sighting Vane Blades (shifts Cyan vs Amber live!)
-	var m_vane := StandardMaterial3D.new()
-	m_vane.albedo_color = Color(0.24, 0.94, 0.98, 0.82)
-	m_vane.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m_vane.roughness = 0.14; m_vane.metallic = 0.15
-	m_vane.emission_enabled = true; m_vane.emission = Color(0.24, 0.94, 0.98); m_vane.emission_energy_multiplier = 0.35
 	var orb := MeshInstance3D.new()
 	var osm := SphereMesh.new(); osm.radius = 0.24; osm.height = 0.48; osm.radial_segments = 14; osm.rings = 8
 	orb.mesh = osm; orb.material_override = m_vane; orb.layers = lmask

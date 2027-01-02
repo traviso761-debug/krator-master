@@ -150,11 +150,12 @@ static func build(z: Node3D) -> void:
 	add_sb.call("pf.velvet",    Vector3( 1.02, 5.76, -2.25), Vector3(0.86, 0.30, 0.56))   # prized crimson & saffron silk bolts
 	add_sb.call("pf.saffron.c", Vector3( 1.02, 6.02, -2.25), Vector3(0.76, 0.24, 0.48))
 	add_sb.call("pf.azure.c",   Vector3( 0.98, 5.76, -2.88), Vector3(0.82, 0.28, 0.52))
-	add_sc.call("pf.brass",     Vector3( 0.00, 6.24, -2.50), 0.05, 0.08, 1.28)            # tall brass merchant auction balance
-	add_sb.call("pf.brass",     Vector3( 0.00, 6.82, -2.50), Vector3(1.18, 0.06, 0.06))
-	for pan_s: float in [-0.52, 0.52]:
-		add_sc.call("pf.gilt",  Vector3(pan_s, 6.38, -2.50), 0.24, 0.14, 0.10)
-		add_sb.call("pf.brass", Vector3(pan_s, 6.60, -2.50), Vector3(0.03, 0.44, 0.03))
+	if Parts.KMeshyProps.place(show_node, "meshy_xanadu_fifth_assay_scale", Vector3(0.0, 5.60, -2.50), 0.0, 1.15, true, false, lmask) == null:
+		add_sc.call("pf.brass",     Vector3( 0.00, 6.24, -2.50), 0.05, 0.08, 1.28)            # tall brass merchant auction balance
+		add_sb.call("pf.brass",     Vector3( 0.00, 6.82, -2.50), Vector3(1.18, 0.06, 0.06))
+		for pan_s: float in [-0.52, 0.52]:
+			add_sc.call("pf.gilt",  Vector3(pan_s, 6.38, -2.50), 0.24, 0.14, 0.10)
+			add_sb.call("pf.brass", Vector3(pan_s, 6.60, -2.50), Vector3(0.03, 0.44, 0.03))
 	# Two Caparisoned Prize Pack-Glyptodonts & Highland Show Mule parading inside the ring on Fair Days!
 	Parts.sculpted_glyptodont(show_node, Vector3(-4.2, 5.23, -2.6),  72.0, lmask, mats_ref, 1.04)
 	Parts.sculpted_glyptodont(show_node, Vector3( 4.2, 5.23, -2.4), -72.0, lmask, mats_ref, 1.02)
@@ -166,8 +167,9 @@ static func build(z: Node3D) -> void:
 	# Ringmaster's Carved Ceremonial Podium on the North edge of the Exhibition Ring (0, 5.20, -10.8)!
 	k.call("bx", "pf.trav.d", Vector3(0.0, 5.42, -10.8), Vector3(3.40, 0.44, 2.10), true)
 	k.call("bx", "pf.rug",    Vector3(0.0, 5.66, -10.8), Vector3(3.00, 0.04, 1.76), false)
-	k.call("bx", "pf.carv.w", Vector3(0.0, 6.12, -9.96), Vector3(1.10, 0.96, 0.50), true)
-	k.call("bx", "pf.gilt",   Vector3(0.0, 6.62, -9.96), Vector3(1.18, 0.08, 0.56), false)
+	if Parts.KMeshyProps.place(z, "meshy_pher_ringmaster_podium", Vector3(0.0, 5.64, -10.12), 0.0, 1.65, true, true, lmask) == null:
+		k.call("bx", "pf.carv.w", Vector3(0.0, 6.12, -9.96), Vector3(1.10, 0.96, 0.50), true)
+		k.call("bx", "pf.gilt",   Vector3(0.0, 6.62, -9.96), Vector3(1.18, 0.08, 0.56), false)
 	Parts.xanadu_sign(z, Vector3(0.0, 6.16, -9.68), Vector3(0, 0, 0), "EXHIBITION", "RINGMASTER", lmask, Color(0.46, 0.10, 0.12), 1.00, 0.46)
 
 	# TIERED TIMBER-AND-STONE SPECTATOR BLEACHERS flanking West (x = -12.7..-15.2) & East (x = +12.7..+15.2)!
@@ -332,7 +334,7 @@ static func build(z: Node3D) -> void:
 	Parts.hanging_lamp(z, Vector3(-22.0, 8.25, 15.2), 9.25, "pf.glow.fire", "iron")
 	# Carved Tavern Trestle Table with wide leg clearance & benches matching SEATS tavern_1..4 (ZERO clipping!)
 	Parts.writing_desk(k, Vector3(-24.0, 5.20, 15.30), 3.40)
-	Parts.tea_samovar(k, Vector3(-24.0, 6.04, 15.30))
+	Parts.tea_samovar(k, Vector3(-24.0, 6.04, 15.30), z, lmask)
 	Parts.low_stool(k, Vector3(-24.0, 5.20, 13.68), 2.90, "pf.saffron.c")
 	Parts.low_stool(k, Vector3(-24.0, 5.20, 16.92), 2.90, "pf.saffron.c")
 	Parts.xanadu_sign(z, Vector3(-22.0, 8.85, 12.40), Vector3(0, 180, 0), "ROAST_COURT", "CACAO_TEA", lmask, Color(0.40, 0.14, 0.10), 2.20, 0.66)

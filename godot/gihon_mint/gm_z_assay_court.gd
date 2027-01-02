@@ -144,8 +144,8 @@ static func build(z: Node3D) -> void:
 		k.call("bx", "gm.cedar", Vector3(rx_s, 1.65, -32.6), Vector3(1.90, 2.50, 0.65), true)
 		for sh_i in 3:
 			k.call("bx", "gm.gold" if sh_i == 1 else "gm.parch", Vector3(rx_s, 0.98 + float(sh_i) * 0.66, -32.35), Vector3(1.45, 0.22, 0.28), false)
-	Parts.treasury_chest(k, Vector3(-26.8, 0.40, -32.2), "gm.oak", "gm.brass")
-	Parts.treasury_chest(k, Vector3(-26.8, 0.40, -22.2), "gm.oak", "gm.brass")
+	Parts.treasury_chest(k, Vector3(-26.8, 0.40, -32.2), "gm.oak", "gm.brass", z, lmask, 0.0)
+	Parts.treasury_chest(k, Vector3(-26.8, 0.40, -22.2), "gm.oak", "gm.brass", z, lmask, PI)
 	Parts.persian_brazier(k, Vector3(-37.6, 0.40, -24.0), 0.95)
 	Parts.persian_brazier(k, Vector3(-30.4, 0.40, -24.0), 0.95)
 	Parts.solar_fifth_seal(k, Vector3(-43.42, 5.20, -27.0), "x", 0.78, 1.0)
