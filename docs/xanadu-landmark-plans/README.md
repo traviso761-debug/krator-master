@@ -1,6 +1,6 @@
 # Xanadu Interactive AAA Landmark Plans (`docs/xanadu-landmark-plans/`)
 
-This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`godot/black_ninth.tscn`)** gold-standard architectural, simulation, and open-world drop-in plans for **30 Xanadu, West-Rift & Catch-Bowl landmarks**, plus the canonical `core/quest/` opt-in role-flag registry specification and the completed hub plans.
+This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`godot/black_ninth.tscn`)** gold-standard architectural, simulation, and open-world drop-in plans for **33 Xanadu, West-Rift & Catch-Bowl landmarks**, plus the canonical `core/quest/` opt-in role-flag registry specification and the completed hub plans.
 
 ---
 
@@ -24,7 +24,7 @@ This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`go
 
 ---
 
-## 30 Planned Interactive AAA Landmarks
+## 33 Planned Interactive AAA Landmarks
 
 | # | Landmark | Location | Highlights | Plan |
 |---:|---|---|---|---|
@@ -58,6 +58,9 @@ This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`go
 | 28 | **The Rainbow Club (*Charkh-e Rang*)** | Qiblai (Ring-2 South Gate Ave, `(+42, +314)`, `38 × 40 m`) | Sacred-city octagonal cultural club crowned by an eight-color Prismarchy leaded-moonglass skylight dome matching all 8 Orders clockwise, sunken chamber-music & philosophical `-sin`/`-se` verse-disputation pit, 8 chromatic Order alcoves & tea/honey-milk flights, illuminated manuscript gallery & `-3.2 m` Inter-Order Truce Parlour | [`plan_qiblai_rainbow_club.md`](plan_qiblai_rainbow_club.md) |
 | 29 | **The Revel Room (*Jashn-gāh-e Istirāngbō*)** | Strongbow (Scarp Crest Road, `(-352, +145)`, `40 × 38 m`) | Cliff-edge arcology-steel & cedar revelry hall cantilevered over the `3,100 m` Xanadu–Oidong cataract scarp: roaring twin iron-hooded hearths, pressurized copper cider/brandy bar, salvage-curio & delver-map gallery, heroic `-sin` witness boast stage w/ bronze applause gong, mist-wrapped cliff balcony & `-3.4 m` Delvers' Contract Vault | [`plan_strongbow_revel_room.md`](plan_strongbow_revel_room.md) |
 | 30 | **The Musical Inn (*Sarāy-e Gīt*)** | Theodiga (Bazaar Street, `(+334, +244)`, `38 × 42 m`) | Scrap-Xanadu & Qiblai-domed acoustic concert-inn & hostelry near Theodiga's Ancient dam & Stair-tunnel mouth: gravity-fed hydraulic water-chime pipe organ, parabolic cedar ballad-contest stage, luthier's master-instrument & valley art gallery, fine dining hall, **8 walkable rentable guest chambers** & `-3.4 m` tone-wood kiln / Stair-tunnel caravaneers' parlor | [`plan_theodiga_musical_inn.md`](plan_theodiga_musical_inn.md) |
+| 31 | **Reggi's (Mantis Tavern & Hookah Lounge)** | Mantis (SW Bazaar Seam, `(56, 108)`, `30 × 26 m`) | Monsoon-oasis hero tavern & hookah sanctuary consolidating architecture & zero-`kershef` materials directly with `#20` Mantis Central Bazaar (`0` overlaps, `0` road clashes): Bowl-Mantis mandible bar arch, downhill East→West `qadad` rill, sunken turquoise *birka* & 6 frankincense-hookah alcoves, `+4.2 m` *qamariya* broker *mafraj*, `+7.6 m` sunset garden terrace & `-2.8 m` spring-cooled cellar (`BF-05` cistern-map hook) | [`plan_mantis_reggis_lounge.md`](plan_mantis_reggis_lounge.md) |
+| 32 | **Delilah's (Eidolon Iziz Tavern & Hookah Lounge)** | Eidolon (South Glacis Ring, `(-95, 282)`, `34 × 24 m`) | Iziz-influenced garrison tavern & hookah lounge upgrading Glacis-Ring `vern_tavern` (`eid.lot.48`, `0` road clashes) directly facing `120 m` Refurbished Arckibuz: riveted verdigris-copper & Iziz-orange portico, bolted Legion helm-check rack, travertine *thermopolium* bar & salvaged mech-optic trophies, octagonal electric-ringed brass hookah dome, Forgemasters *latrunculi* pit, `+4.4 m` Citadel-Watch balcony & `-3.2 m` Quiet Quartermaster's Locker | [`plan_eidolon_delilahs_lounge.md`](plan_eidolon_delilahs_lounge.md) |
+| 33 | **The Rose (Eidolon Hookah, Dance & Massage Parlor)** | Eidolon (Q4 Serai, `(281, -94)`, `24 × 32 m`) | Opulent rose-terracotta, pierced-alabaster & burgundy-velvet sanctuary upgrading single Serai lot `eid.lot.18` (`0` road clashes) with Glacis-Ring lantern portal & discreet east-alley postern (`eid.way.337`): double-height silk-draped exotic-dance & *oud*/*qanun* rotunda, pierced-*jali* hookah & rose-cordial cloister, 4 heated-travertine rosewater massage alcoves, `+4.4 m` *mashrabiya* gallery & 5 discreet silk-curtained private suites (`I–V`), and `-3.2 m` hypocaust boiler / ciphered patron-ledger cellar | [`plan_eidolon_the_rose.md`](plan_eidolon_the_rose.md) |
 
 ---
 

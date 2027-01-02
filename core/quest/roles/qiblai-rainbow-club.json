@@ -1,0 +1,50 @@
+[
+  {
+    "gate_id": "rainbow.truce_parlour",
+    "site": "qiblai-rainbow-club",
+    "target_npc_or_prop": "npc:rainbow_club_host",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "standing.prismarchy_respected",
+      "quest.qiblai_oil_concession",
+      "event.rainbow_debate_victor"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "rang_sutri_truce_parlour_access",
+      "unlocks_activities": [
+        "inter_order_dispatch_table",
+        "eight_order_mediation"
+      ],
+      "unlocks_doors": [
+        "rainbow_cellar_truce_door"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "rang_sutri_generic_tea_welcome",
+      "behavior": "Courteous welcome into the octagonal club recommending the eight-color chromatic tea flight and evening verse disputation."
+    }
+  },
+  {
+    "gate_id": "rainbow.prismarch_box",
+    "site": "qiblai-rainbow-club",
+    "target_npc_or_prop": "npc:rainbow_mezzanine_steward",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "standing.prismarchy_respected",
+      "origin.oidong_history_monk"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "steward_prismarch_guest_box",
+      "unlocks_activities": [
+        "arch_prismarch_scroll_reading",
+        "prism_louver_private_seat"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "steward_generic_gallery_seat",
+      "behavior": "Serene Viridian steward gestures politely toward the public mezzanine rails overlooking the sunken chamber-music pit."
+    }
+  }
+]

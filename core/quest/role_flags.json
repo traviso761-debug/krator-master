@@ -20,7 +20,12 @@
       "origin.fellgang_rimfolk",
       "origin.yuni_ranger_scout",
       "origin.dalab_citizen",
-      "origin.mantis_factor"
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
     ],
     "refs": [
       "docs/xanadu-landmark-plans/spec_core_quest_role_flags.md"
@@ -76,7 +81,8 @@
       "mt-abora-summit-shrine",
       "erewhon-iziz-embassy",
       "golden-tears-hq",
-      "blakhed-golden-tears"
+      "blakhed-golden-tears",
+      "eidolon-the-rose"
     ],
     "default": false,
     "mutually_exclusive_with": [
@@ -88,11 +94,17 @@
       "origin.fellgang_rimfolk",
       "origin.yuni_ranger_scout",
       "origin.dalab_citizen",
-      "origin.mantis_factor"
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
     ],
     "refs": [
       "docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md",
-      "docs/xanadu-landmark-plans/plan_maiti_phauntan_bathhouse.md"
+      "docs/xanadu-landmark-plans/plan_maiti_phauntan_bathhouse.md",
+      "docs/xanadu-landmark-plans/plan_eidolon_the_rose.md"
     ]
   },
   {
@@ -121,7 +133,12 @@
       "origin.fellgang_rimfolk",
       "origin.yuni_ranger_scout",
       "origin.dalab_citizen",
-      "origin.mantis_factor"
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
     ],
     "refs": [
       "docs/xanadu-landmark-plans/plan_lightwall_glazier_temple.md",
@@ -152,7 +169,12 @@
       "origin.fellgang_rimfolk",
       "origin.yuni_ranger_scout",
       "origin.dalab_citizen",
-      "origin.mantis_factor"
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
     ],
     "refs": [
       "docs/xanadu-landmark-plans/plan_landing_dockyards.md"
@@ -179,7 +201,12 @@
       "origin.fellgang_rimfolk",
       "origin.yuni_ranger_scout",
       "origin.dalab_citizen",
-      "origin.mantis_factor"
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
     ],
     "refs": [
       "docs/xanadu-landmark-plans/plan_wibhar_silk_guildhall.md"
@@ -206,7 +233,12 @@
       "origin.fellgang_rimfolk",
       "origin.yuni_ranger_scout",
       "origin.dalab_citizen",
-      "origin.mantis_factor"
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
     ],
     "refs": [
       "docs/xanadu-landmark-plans/plan_qori_quarry_colony.md"
@@ -256,11 +288,13 @@
     "sites": [
       "gihon-forbidden-mint",
       "golden-tears-hq",
-      "blakhed-golden-tears"
+      "blakhed-golden-tears",
+      "gihon-cobra-lounge"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md"
+      "docs/xanadu-landmark-plans/plan_gihon_forbidden_mint_heir.md",
+      "docs/xanadu-landmark-plans/plan_gihon_cobra_lounge.md"
     ]
   },
   {
@@ -358,11 +392,13 @@
       "wibhar-silk-guildhall",
       "mt-abora-summit-shrine",
       "erewhon-iziz-embassy",
-      "blakhed-golden-tears"
+      "blakhed-golden-tears",
+      "erewhon-gallery-cabaret"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_orchard_ciderhouse.md"
+      "docs/xanadu-landmark-plans/plan_orchard_ciderhouse.md",
+      "docs/xanadu-landmark-plans/plan_erewhon_gallery_cabaret.md"
     ]
   },
   {
@@ -418,11 +454,15 @@
       "ranger-hq",
       "mothers-ruin-stair",
       "blakhed-golden-tears",
-      "blakhed-dalab-mission"
+      "blakhed-dalab-mission",
+      "strongbow-revel-room",
+      "theodiga-musical-inn"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_sekrid_crimson_monastery.md"
+      "docs/xanadu-landmark-plans/plan_sekrid_crimson_monastery.md",
+      "docs/xanadu-landmark-plans/plan_strongbow_revel_room.md",
+      "docs/xanadu-landmark-plans/plan_theodiga_musical_inn.md"
     ]
   },
   {
@@ -492,11 +532,13 @@
       "mothers-ruin-stair",
       "nulab-ceremonial-mound",
       "jabal-sheikhs-palace",
-      "blakhed-golden-tears"
+      "blakhed-golden-tears",
+      "theodiga-musical-inn"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_pher_fairground.md"
+      "docs/xanadu-landmark-plans/plan_pher_fairground.md",
+      "docs/xanadu-landmark-plans/plan_theodiga_musical_inn.md"
     ]
   },
   {
@@ -751,11 +793,13 @@
     "sites": [
       "erewhon-iziz-embassy",
       "mantis-central-bazaar",
-      "jabal-sheikhs-palace"
+      "jabal-sheikhs-palace",
+      "eidolon-delilahs-lounge"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_erewhon_iziz_embassy.md"
+      "docs/xanadu-landmark-plans/plan_erewhon_iziz_embassy.md",
+      "docs/xanadu-landmark-plans/plan_eidolon_delilahs_lounge.md"
     ]
   },
   {
@@ -780,7 +824,12 @@
       "origin.qori_mason",
       "origin.yuni_ranger_scout",
       "origin.dalab_citizen",
-      "origin.mantis_factor"
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
     ],
     "refs": [
       "docs/xanadu-landmark-plans/plan_blakhed_meeting_grounds.md"
@@ -836,12 +885,16 @@
     },
     "sites": [
       "golden-tears-hq",
-      "blakhed-golden-tears"
+      "blakhed-golden-tears",
+      "gihon-cobra-lounge",
+      "eidolon-the-rose"
     ],
     "default": false,
     "refs": [
       "docs/xanadu-landmark-plans/plan_golden_tears_hq.md",
-      "docs/xanadu-landmark-plans/plan_blakhed_golden_tears_mission.md"
+      "docs/xanadu-landmark-plans/plan_blakhed_golden_tears_mission.md",
+      "docs/xanadu-landmark-plans/plan_gihon_cobra_lounge.md",
+      "docs/xanadu-landmark-plans/plan_eidolon_the_rose.md"
     ]
   },
   {
@@ -903,7 +956,12 @@
       "origin.qori_mason",
       "origin.fellgang_rimfolk",
       "origin.dalab_citizen",
-      "origin.mantis_factor"
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
     ],
     "refs": [
       "docs/xanadu-landmark-plans/plan_ranger_hq.md"
@@ -951,7 +1009,7 @@
     "id": "quest.yuni_catch_scout",
     "kind": "quest",
     "title": "Yuni Catch-Road Dispatch Scout",
-    "summary": "Conferred when carrying waystation or salvage dispatches along the Yuni\u2013Catch corridor.",
+    "summary": "Conferred when carrying waystation or salvage dispatches along the Yuni–Catch corridor.",
     "source": {
       "quest_id": "q-yuni-catch-scout",
       "status": [
@@ -963,11 +1021,13 @@
     "sites": [
       "ranger-hq",
       "mothers-ruin-stair",
-      "mantis-central-bazaar"
+      "mantis-central-bazaar",
+      "mantis-reggis-lounge"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_ranger_hq.md"
+      "docs/xanadu-landmark-plans/plan_ranger_hq.md",
+      "docs/xanadu-landmark-plans/plan_mantis_reggis_lounge.md"
     ]
   },
   {
@@ -979,11 +1039,13 @@
       "event": "mothers_ruin_card_clue_matched"
     },
     "sites": [
-      "mothers-ruin-stair"
+      "mothers-ruin-stair",
+      "theodiga-musical-inn"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_mothers_ruin_tavern.md"
+      "docs/xanadu-landmark-plans/plan_mothers_ruin_tavern.md",
+      "docs/xanadu-landmark-plans/plan_theodiga_musical_inn.md"
     ]
   },
   {
@@ -1062,7 +1124,12 @@
       "origin.qori_mason",
       "origin.fellgang_rimfolk",
       "origin.yuni_ranger_scout",
-      "origin.mantis_factor"
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
     ],
     "refs": [
       "docs/xanadu-landmark-plans/plan_nulab_ceremonial_mound.md",
@@ -1134,7 +1201,8 @@
     },
     "sites": [
       "mantis-central-bazaar",
-      "jabal-sheikhs-palace"
+      "jabal-sheikhs-palace",
+      "mantis-reggis-lounge"
     ],
     "default": false,
     "mutually_exclusive_with": [
@@ -1146,11 +1214,17 @@
       "origin.qori_mason",
       "origin.fellgang_rimfolk",
       "origin.yuni_ranger_scout",
-      "origin.dalab_citizen"
+      "origin.dalab_citizen",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
     ],
     "refs": [
       "docs/xanadu-landmark-plans/plan_mantis_central_bazaar.md",
-      "docs/xanadu-landmark-plans/plan_jabal_sheikhs_palace.md"
+      "docs/xanadu-landmark-plans/plan_jabal_sheikhs_palace.md",
+      "docs/xanadu-landmark-plans/plan_mantis_reggis_lounge.md"
     ]
   },
   {
@@ -1168,11 +1242,13 @@
     },
     "sites": [
       "mantis-central-bazaar",
-      "jabal-sheikhs-palace"
+      "jabal-sheikhs-palace",
+      "mantis-reggis-lounge"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_mantis_central_bazaar.md"
+      "docs/xanadu-landmark-plans/plan_mantis_central_bazaar.md",
+      "docs/xanadu-landmark-plans/plan_mantis_reggis_lounge.md"
     ]
   },
   {
@@ -1186,12 +1262,14 @@
     },
     "sites": [
       "mantis-central-bazaar",
-      "jabal-sheikhs-palace"
+      "jabal-sheikhs-palace",
+      "mantis-reggis-lounge"
     ],
     "default": false,
     "refs": [
       "docs/xanadu-landmark-plans/plan_jabal_sheikhs_palace.md",
-      "docs/xanadu-landmark-plans/plan_mantis_central_bazaar.md"
+      "docs/xanadu-landmark-plans/plan_mantis_central_bazaar.md",
+      "docs/xanadu-landmark-plans/plan_mantis_reggis_lounge.md"
     ]
   },
   {
@@ -1225,11 +1303,13 @@
       "event": "mantis_cracked_tally_found"
     },
     "sites": [
-      "mantis-central-bazaar"
+      "mantis-central-bazaar",
+      "mantis-reggis-lounge"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_mantis_central_bazaar.md"
+      "docs/xanadu-landmark-plans/plan_mantis_central_bazaar.md",
+      "docs/xanadu-landmark-plans/plan_mantis_reggis_lounge.md"
     ]
   },
   {
@@ -1357,11 +1437,15 @@
       "min_step": 0
     },
     "sites": [
-      "qori-quarry-colony"
+      "qori-quarry-colony",
+      "erewhon-gallery-cabaret",
+      "sultanas-unfinished-tomb"
     ],
     "default": false,
     "refs": [
-      "docs/xanadu-landmark-plans/plan_qori_quarry_colony.md"
+      "docs/xanadu-landmark-plans/plan_qori_quarry_colony.md",
+      "docs/xanadu-landmark-plans/plan_erewhon_gallery_cabaret.md",
+      "docs/xanadu-landmark-plans/plan_sultanas_unfinished_tomb.md"
     ]
   },
   {
@@ -1436,6 +1520,641 @@
     "default": false,
     "refs": [
       "docs/xanadu-landmark-plans/plan_qoqo_confectionery.md"
+    ]
+  },
+  {
+    "id": "origin.xanadu_court_poet",
+    "kind": "origin",
+    "title": "Xanadui Court Poet",
+    "summary": "PC backstory origin: trained in Erewhon's rhetorical academies in -sin and -se court verse.",
+    "source": {
+      "origin": "xanadu_court_poet"
+    },
+    "sites": [
+      "erewhon-gallery-cabaret",
+      "orchard-ciderhouse"
+    ],
+    "default": false,
+    "mutually_exclusive_with": [
+      "origin.fulcrum_sibling",
+      "origin.xanadu_noble",
+      "origin.glazier_apprentice",
+      "origin.lake_boatman",
+      "origin.wibhar_weaver",
+      "origin.qori_mason",
+      "origin.fellgang_rimfolk",
+      "origin.yuni_ranger_scout",
+      "origin.dalab_citizen",
+      "origin.mantis_factor",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
+    ],
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_erewhon_gallery_cabaret.md"
+    ]
+  },
+  {
+    "id": "origin.xanadu_master_builder",
+    "kind": "origin",
+    "title": "Imperial Master Builder",
+    "summary": "PC backstory origin: apprenticed to Erewhon's dome-vault and masonry guilds.",
+    "source": {
+      "origin": "xanadu_master_builder"
+    },
+    "sites": [
+      "sultanas-unfinished-tomb",
+      "qori-quarry-colony"
+    ],
+    "default": false,
+    "mutually_exclusive_with": [
+      "origin.fulcrum_sibling",
+      "origin.xanadu_noble",
+      "origin.glazier_apprentice",
+      "origin.lake_boatman",
+      "origin.wibhar_weaver",
+      "origin.qori_mason",
+      "origin.fellgang_rimfolk",
+      "origin.yuni_ranger_scout",
+      "origin.dalab_citizen",
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
+    ],
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_sultanas_unfinished_tomb.md"
+    ]
+  },
+  {
+    "id": "origin.xanadu_goldsmith",
+    "kind": "origin",
+    "title": "Gihon Goldsmith & Assayer",
+    "summary": "PC backstory origin: guild-trained in fire-opal setting and qud bullion assaying.",
+    "source": {
+      "origin": "xanadu_goldsmith"
+    },
+    "sites": [
+      "gihon-cobra-lounge",
+      "gihon-forbidden-mint"
+    ],
+    "default": false,
+    "mutually_exclusive_with": [
+      "origin.fulcrum_sibling",
+      "origin.xanadu_noble",
+      "origin.glazier_apprentice",
+      "origin.lake_boatman",
+      "origin.wibhar_weaver",
+      "origin.qori_mason",
+      "origin.fellgang_rimfolk",
+      "origin.yuni_ranger_scout",
+      "origin.dalab_citizen",
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.oidong_history_monk",
+      "origin.iziz_legion_veteran"
+    ],
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_gihon_cobra_lounge.md"
+    ]
+  },
+  {
+    "id": "origin.oidong_history_monk",
+    "kind": "origin",
+    "title": "Oidong History-Monk Initiate",
+    "summary": "PC backstory origin: lettered scholar trained in Oidong's Prismarchy chronicle halls.",
+    "source": {
+      "origin": "oidong_history_monk"
+    },
+    "sites": [
+      "qiblai-rainbow-club"
+    ],
+    "default": false,
+    "mutually_exclusive_with": [
+      "origin.fulcrum_sibling",
+      "origin.xanadu_noble",
+      "origin.glazier_apprentice",
+      "origin.lake_boatman",
+      "origin.wibhar_weaver",
+      "origin.qori_mason",
+      "origin.fellgang_rimfolk",
+      "origin.yuni_ranger_scout",
+      "origin.dalab_citizen",
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.iziz_legion_veteran"
+    ],
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_qiblai_rainbow_club.md"
+    ]
+  },
+  {
+    "id": "origin.iziz_legion_veteran",
+    "kind": "origin",
+    "title": "Iziz Legion Veteran",
+    "summary": "PC backstory origin: former cohort soldier or convoy quartermaster of the Empire of Iziz.",
+    "source": {
+      "origin": "iziz_legion_veteran"
+    },
+    "sites": [
+      "eidolon-delilahs-lounge",
+      "erewhon-iziz-embassy"
+    ],
+    "default": false,
+    "mutually_exclusive_with": [
+      "origin.fulcrum_sibling",
+      "origin.xanadu_noble",
+      "origin.glazier_apprentice",
+      "origin.lake_boatman",
+      "origin.wibhar_weaver",
+      "origin.qori_mason",
+      "origin.fellgang_rimfolk",
+      "origin.yuni_ranger_scout",
+      "origin.dalab_citizen",
+      "origin.mantis_factor",
+      "origin.xanadu_court_poet",
+      "origin.xanadu_master_builder",
+      "origin.xanadu_goldsmith",
+      "origin.oidong_history_monk"
+    ],
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_eidolon_delilahs_lounge.md"
+    ]
+  },
+  {
+    "id": "event.cabaret_fifth_painting_traced",
+    "kind": "event",
+    "title": "Traced 'The Weight of the Fifth'",
+    "summary": "Earned in-world by tracing the missing Fifth-coin painting from the Gallery Cabaret's empty frame to the atelier sketch.",
+    "source": {
+      "event": "cabaret_fifth_painting_traced"
+    },
+    "sites": [
+      "erewhon-gallery-cabaret",
+      "sultanas-unfinished-tomb"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_erewhon_gallery_cabaret.md",
+      "docs/xanadu-landmark-plans/plan_sultanas_unfinished_tomb.md"
+    ]
+  },
+  {
+    "id": "quest.vizier_treasury_audit",
+    "kind": "quest",
+    "title": "Grand Vizier's Treasury Audit",
+    "summary": "Conferred when commissioned by the Grand Vizier to trace diverted imperial coin and iron chains.",
+    "source": {
+      "quest_id": "q-vizier-treasury-audit",
+      "status": [
+        "active",
+        "done"
+      ],
+      "min_step": 0
+    },
+    "sites": [
+      "erewhon-gallery-cabaret",
+      "sultanas-unfinished-tomb"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_erewhon_gallery_cabaret.md",
+      "docs/xanadu-landmark-plans/plan_sultanas_unfinished_tomb.md"
+    ]
+  },
+  {
+    "id": "standing.citadel_court_trusted",
+    "kind": "standing",
+    "title": "Trusted by the Citadel Court",
+    "summary": "Conferred by high standing with the Sultan's Citadel household and senior ministers in Erewhon.",
+    "source": {
+      "faction": "citadel_court",
+      "min": 40
+    },
+    "sites": [
+      "erewhon-gallery-cabaret",
+      "sultanas-unfinished-tomb"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_erewhon_gallery_cabaret.md"
+    ]
+  },
+  {
+    "id": "event.cabaret_poetry_victor",
+    "kind": "event",
+    "title": "Gallery Cabaret Verse Champion",
+    "summary": "Earned in-world by winning a three-round -sin/-se poetry duel on the Gallery Cabaret stage.",
+    "source": {
+      "event": "cabaret_poetry_victor"
+    },
+    "sites": [
+      "erewhon-gallery-cabaret"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_erewhon_gallery_cabaret.md"
+    ]
+  },
+  {
+    "id": "standing.xanadu_guilds_patron",
+    "kind": "standing",
+    "title": "Xanadu Guilds Arts Patron",
+    "summary": "Conferred by recognized patronage of Erewhon's crafts, ateliers, and civic merchant guilds.",
+    "source": {
+      "faction": "xanadu_guilds",
+      "min": 35
+    },
+    "sites": [
+      "erewhon-gallery-cabaret"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_erewhon_gallery_cabaret.md"
+    ]
+  },
+  {
+    "id": "event.cabaret_auction_winner",
+    "kind": "event",
+    "title": "Sculpture Atrium Winning Bidder",
+    "summary": "Earned in-world by winning a patron auction bid inside the Gallery Cabaret's Sculpture Atrium.",
+    "source": {
+      "event": "cabaret_auction_winner"
+    },
+    "sites": [
+      "erewhon-gallery-cabaret"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_erewhon_gallery_cabaret.md"
+    ]
+  },
+  {
+    "id": "event.tomb_vizier_audit_complete",
+    "kind": "event",
+    "title": "Mausoleum Deficit Audit Complete",
+    "summary": "Earned in-world by reconciling the 184,000 qud deficit ledger and Iziz iron-chain invoices at the Unfinished Mausoleum.",
+    "source": {
+      "event": "tomb_vizier_audit_complete"
+    },
+    "sites": [
+      "sultanas-unfinished-tomb"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_sultanas_unfinished_tomb.md"
+    ]
+  },
+  {
+    "id": "standing.qori_sculptors_ally",
+    "kind": "standing",
+    "title": "Ally of the Qori Sculptors' Guild",
+    "summary": "Conferred by trusted standing with Qori's basalt carvers and marble masons.",
+    "source": {
+      "faction": "qori_sculptors",
+      "min": 35
+    },
+    "sites": [
+      "sultanas-unfinished-tomb",
+      "qori-quarry-colony"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_sultanas_unfinished_tomb.md"
+    ]
+  },
+  {
+    "id": "event.tomb_crane_hoist_cleared",
+    "kind": "event",
+    "title": "Crown Jib-Crane Hoist Cleared",
+    "summary": "Earned in-world by freeing the stalled +32.5 m dome jib-crane hoist at the Unfinished Mausoleum.",
+    "source": {
+      "event": "tomb_crane_hoist_cleared"
+    },
+    "sites": [
+      "sultanas-unfinished-tomb"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_sultanas_unfinished_tomb.md"
+    ]
+  },
+  {
+    "id": "event.cobra_assay_slip_matched",
+    "kind": "event",
+    "title": "Matched Cobra Cellar Assay Slip",
+    "summary": "Earned in-world by matching the unstamped qud-assay slip in the Cobra Lounge cellar.",
+    "source": {
+      "event": "cobra_assay_slip_matched"
+    },
+    "sites": [
+      "gihon-cobra-lounge"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_gihon_cobra_lounge.md"
+    ]
+  },
+  {
+    "id": "standing.gihon_merchants_ally",
+    "kind": "standing",
+    "title": "Ally of Gihon Bullion Merchants",
+    "summary": "Conferred by trusted standing with Gihon's Lower Lake bullion and fire-opal merchant houses.",
+    "source": {
+      "faction": "gihon_merchants",
+      "min": 35
+    },
+    "sites": [
+      "gihon-cobra-lounge"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_gihon_cobra_lounge.md"
+    ]
+  },
+  {
+    "id": "standing.prismarchy_respected",
+    "kind": "standing",
+    "title": "Respected by the Eight Orders",
+    "summary": "Conferred by respected standing across Qiblai's Prismarchy monastic Orders.",
+    "source": {
+      "faction": "prismarchy",
+      "min": 40
+    },
+    "sites": [
+      "qiblai-rainbow-club"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_qiblai_rainbow_club.md"
+    ]
+  },
+  {
+    "id": "quest.qiblai_oil_concession",
+    "kind": "quest",
+    "title": "Qiblai Oil Concession Envoy",
+    "summary": "Conferred when mediating Geomancer and Yuni concession affairs inside Qiblai.",
+    "source": {
+      "quest_id": "q-qiblai-oil-concession",
+      "status": [
+        "active",
+        "done"
+      ],
+      "min_step": 0
+    },
+    "sites": [
+      "qiblai-rainbow-club"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_qiblai_rainbow_club.md"
+    ]
+  },
+  {
+    "id": "event.rainbow_debate_victor",
+    "kind": "event",
+    "title": "Rainbow Club Disputation Victor",
+    "summary": "Earned in-world by prevailing in an eight-spoke -sin/-se philosophical verse disputation at the Rainbow Club.",
+    "source": {
+      "event": "rainbow_debate_victor"
+    },
+    "sites": [
+      "qiblai-rainbow-club"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_qiblai_rainbow_club.md"
+    ]
+  },
+  {
+    "id": "quest.strongbow_deep_delve",
+    "kind": "quest",
+    "title": "Strongbow Deep-Delve Charter",
+    "summary": "Conferred when licensed for a deep arcology salvage descent below Strongbow.",
+    "source": {
+      "quest_id": "q-strongbow-deep-delve",
+      "status": [
+        "active",
+        "done"
+      ],
+      "min_step": 0
+    },
+    "sites": [
+      "strongbow-revel-room"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_strongbow_revel_room.md"
+    ]
+  },
+  {
+    "id": "event.revel_boast_champion",
+    "kind": "event",
+    "title": "Revel Room Witness-Boast Champion",
+    "summary": "Earned in-world by winning the bronze applause gong in a -sin heroic witness-boast bout at the Revel Room.",
+    "source": {
+      "event": "revel_boast_champion"
+    },
+    "sites": [
+      "strongbow-revel-room"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_strongbow_revel_room.md"
+    ]
+  },
+  {
+    "id": "quest.gihon_messenger",
+    "kind": "quest",
+    "title": "Sworn Messenger from Gihon",
+    "summary": "Conferred when bearing a sealed dispatch from Gihon to Strongbow's garrison and halls.",
+    "source": {
+      "quest_id": "q-gihon-messenger",
+      "status": [
+        "active",
+        "done"
+      ],
+      "min_step": 0
+    },
+    "sites": [
+      "strongbow-revel-room"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_strongbow_revel_room.md"
+    ]
+  },
+  {
+    "id": "quest.stair_theodiga_tunnel",
+    "kind": "quest",
+    "title": "Stair–Theodiga Tunnel Manifest",
+    "summary": "Conferred when carrying a royally licensed caravan pass for the Stair–Theodiga mountain tunnel.",
+    "source": {
+      "quest_id": "q-stair-theodiga-tunnel",
+      "status": [
+        "active",
+        "done"
+      ],
+      "min_step": 0
+    },
+    "sites": [
+      "theodiga-musical-inn",
+      "mothers-ruin-stair"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_theodiga_musical_inn.md"
+    ]
+  },
+  {
+    "id": "event.musical_inn_ballad_victor",
+    "kind": "event",
+    "title": "Musical Inn Ballad Victor",
+    "summary": "Earned in-world by winning a sung -sin/-se ballad contest beside Theodiga's hydraulic water-organ.",
+    "source": {
+      "event": "musical_inn_ballad_victor"
+    },
+    "sites": [
+      "theodiga-musical-inn"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_theodiga_musical_inn.md"
+    ]
+  },
+  {
+    "id": "event.reggis_dry_gourd_tin_found",
+    "kind": "event",
+    "title": "Found Reggi's Dry-Gourd Coal Tin",
+    "summary": "Earned in-world by matching the BF-05 notched cedar coal tin in Hookah Alcove #4 to Reggi's bar canister.",
+    "source": {
+      "event": "reggis_dry_gourd_tin_found"
+    },
+    "sites": [
+      "mantis-reggis-lounge"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_mantis_reggis_lounge.md"
+    ]
+  },
+  {
+    "id": "quest.eidolon_convoy_escort",
+    "kind": "quest",
+    "title": "Eidolon Highway Convoy Escort",
+    "summary": "Conferred when contracted to escort an Iziz–Yuni convoy through Eidolon's Godsgate Highway Trench.",
+    "source": {
+      "quest_id": "q-eidolon-convoy-escort",
+      "status": [
+        "active",
+        "done"
+      ],
+      "min_step": 0
+    },
+    "sites": [
+      "eidolon-delilahs-lounge"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_eidolon_delilahs_lounge.md"
+    ]
+  },
+  {
+    "id": "event.delilahs_sector_e4_tag_found",
+    "kind": "event",
+    "title": "Found Arckibuz Sector E-4 Seal Tag",
+    "summary": "Earned in-world by tracing the cracked Sector E-4 bulkhead tag at Delilah's to the Pylon Salvagers' sketch.",
+    "source": {
+      "event": "delilahs_sector_e4_tag_found"
+    },
+    "sites": [
+      "eidolon-delilahs-lounge"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_eidolon_delilahs_lounge.md"
+    ]
+  },
+  {
+    "id": "quest.arckibuz_sealed_wing",
+    "kind": "quest",
+    "title": "Arckibuz Sealed-Wing Inquiry",
+    "summary": "Conferred when investigating contraband salvage leaving Eidolon Citadel's newly unsealed eastern wing.",
+    "source": {
+      "quest_id": "q-arckibuz-sealed-wing",
+      "status": [
+        "active",
+        "done"
+      ],
+      "min_step": 0
+    },
+    "sites": [
+      "eidolon-delilahs-lounge",
+      "eidolon-the-rose"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_eidolon_delilahs_lounge.md",
+      "docs/xanadu-landmark-plans/plan_eidolon_the_rose.md"
+    ]
+  },
+  {
+    "id": "standing.eidolon_bourse_trusted",
+    "kind": "standing",
+    "title": "Trusted by the Eidolon Bourse",
+    "summary": "Conferred by recognized commercial standing with Eidolon's Talia Bourse and Serai merchant factors.",
+    "source": {
+      "faction": "eidolon_bourse",
+      "min": 35
+    },
+    "sites": [
+      "eidolon-the-rose"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_eidolon_the_rose.md"
+    ]
+  },
+  {
+    "id": "quest.eidolon_customs_audit",
+    "kind": "quest",
+    "title": "Eidolon Customs House Audit",
+    "summary": "Conferred when auditing uninspected highway manifests at Eidolon's Talia Customs House.",
+    "source": {
+      "quest_id": "q-eidolon-customs-audit",
+      "status": [
+        "active",
+        "done"
+      ],
+      "min_step": 0
+    },
+    "sites": [
+      "eidolon-the-rose"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_eidolon_the_rose.md"
+    ]
+  },
+  {
+    "id": "event.rose_suite3_signet_found",
+    "kind": "event",
+    "title": "Recovered Suite III Customs Signet",
+    "summary": "Earned in-world by discovering the dropped Iziz Customs-Tribune signet inside Suite III at The Rose.",
+    "source": {
+      "event": "rose_suite3_signet_found"
+    },
+    "sites": [
+      "eidolon-the-rose"
+    ],
+    "default": false,
+    "refs": [
+      "docs/xanadu-landmark-plans/plan_eidolon_the_rose.md"
     ]
   }
 ]

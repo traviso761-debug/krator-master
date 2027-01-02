@@ -1,0 +1,53 @@
+[
+  {
+    "gate_id": "delilahs.officers_loggia_parley",
+    "site": "eidolon-delilahs-lounge",
+    "target_npc_or_prop": "npc:eidolon_cohort_optio",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.iziz_legion_veteran",
+      "event.iziz_pouch_accredited",
+      "quest.eidolon_convoy_escort"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "optio_citadel_watch_loggia_briefing",
+      "unlocks_activities": [
+        "convoy_escort_intelligence",
+        "officers_loggia_mulsum"
+      ],
+      "unlocks_doors": [
+        "delilahs_officers_loggia_box"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "optio_generic_helm_rack_banter",
+      "behavior": "Off-duty Legion optio points toward the bolted helm rack and jokes about cold plateau wind and hot black lager."
+    }
+  },
+  {
+    "gate_id": "delilahs.sealed_wing_salvage",
+    "site": "eidolon-delilahs-lounge",
+    "target_npc_or_prop": "npc:delilah_hostess",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "event.delilahs_sector_e4_tag_found",
+      "quest.arckibuz_sealed_wing"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "delilah_quartermaster_locker_confession",
+      "unlocks_activities": [
+        "sector_e4_salvage_locker",
+        "forgemasters_valve_trace"
+      ],
+      "unlocks_doors": [
+        "delilahs_quartermaster_hatch"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "delilah_generic_cellar_shoo",
+      "behavior": "Delilah taps her silver peace-whistle and firmly shoos uninvited patrons away from her cellar keg stairs."
+    }
+  }
+]

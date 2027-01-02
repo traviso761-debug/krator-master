@@ -1,0 +1,50 @@
+[
+  {
+    "gate_id": "cobra.whisper_box_parley",
+    "site": "gihon-cobra-lounge",
+    "target_npc_or_prop": "npc:cobra_proprietress",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "standing.golden_tears_factor",
+      "quest.gihon_mint_auditor",
+      "event.cobra_assay_slip_matched"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "nagin_whisper_box_invitation",
+      "unlocks_activities": [
+        "mezzanine_whisper_box_parley",
+        "factor_corner_assay_briefing"
+      ],
+      "unlocks_doors": [
+        "cobra_factor_whisper_box"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "nagin_generic_cabaret_greeting",
+      "behavior": "Gracious emerald-salon greeting recommending tonight's kamancheh trio and a chilled glass of Gihon Mint Bitter."
+    }
+  },
+  {
+    "gate_id": "cobra.cellar_opal_broker",
+    "site": "gihon-cobra-lounge",
+    "target_npc_or_prop": "npc:cobra_cellar_assayer",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "standing.gihon_merchants_ally",
+      "origin.xanadu_goldsmith"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "assayer_cellar_fire_opal_appraisal",
+      "unlocks_activities": [
+        "fire_opal_loupe_brokerage",
+        "bullion_margin_whisper"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "assayer_generic_vintage_pour",
+      "behavior": "Polite cellar sommelier offering a standard tasting flight of spiced cacao liqueur and pomegranate wine."
+    }
+  }
+]

@@ -1,0 +1,73 @@
+[
+  {
+    "gate_id": "sultanas_tomb.vizier_audit_mandate",
+    "site": "sultanas-unfinished-tomb",
+    "target_npc_or_prop": "npc:tomb_paymaster_clerk",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "quest.vizier_treasury_audit",
+      "event.cabaret_fifth_painting_traced",
+      "standing.citadel_court_trusted"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "paymaster_strongroom_audit",
+      "unlocks_activities": [
+        "iziz_chain_invoice_review",
+        "sultan_blotted_letter_inspection"
+      ],
+      "unlocks_doors": [
+        "tomb_jewel_strongroom_grille"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "guard_generic_strongroom_refusal",
+      "behavior": "Guard politely bars the locked strongroom grille for crown tally-clerks only while welcoming mourners to the finished cenotaph above."
+    }
+  },
+  {
+    "gate_id": "sultanas_tomb.masons_strike_mediation",
+    "site": "sultanas-unfinished-tomb",
+    "target_npc_or_prop": "npc:tomb_striking_foreman",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "event.tomb_vizier_audit_complete",
+      "standing.qori_sculptors_ally",
+      "quest.qori_quarry_patron"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "foreman_wage_compromise_parley",
+      "unlocks_activities": [
+        "masons_phased_slowdown_deal",
+        "release_diverted_iziz_chains"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "foreman_generic_marble_grumble",
+      "behavior": "Dusty quarry foreman grumbles darkly at passersby about unpaid marble masons and rattles a chisel by the pay-tent."
+    }
+  },
+  {
+    "gate_id": "sultanas_tomb.royal_architect_sanctum",
+    "site": "sultanas-unfinished-tomb",
+    "target_npc_or_prop": "npc:tomb_imperial_architect",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.xanadu_master_builder",
+      "event.tomb_crane_hoist_cleared"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "architect_double_shell_confession",
+      "unlocks_activities": [
+        "nw_pit_seepage_briefing",
+        "sign_capstone_masons_mark"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "architect_generic_model_warning",
+      "behavior": "Harried architect waves sightseers back from the 1:20 cedar dome model so nobody nudges his cornice ratios."
+    }
+  }
+]

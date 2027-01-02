@@ -1,0 +1,54 @@
+[
+  {
+    "gate_id": "reggis.broker_mafraj_parley",
+    "site": "mantis-reggis-lounge",
+    "target_npc_or_prop": "npc:mantis_broker_delegate",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "quest.mantis_resin_commission",
+      "origin.mantis_factor",
+      "standing.train_jabal_trusted"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "broker_mafraj_off_ledger_parley",
+      "unlocks_activities": [
+        "resin_vs_salt_private_brokerage",
+        "mafraj_hookah_truce"
+      ],
+      "unlocks_doors": [
+        "reggis_upper_broker_booth"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "broker_generic_oasis_hospitality",
+      "behavior": "Relaxed bazaar trader puffs sweet fig tobacco beneath the qamariya glass and praises Mantis's midday shade."
+    }
+  },
+  {
+    "gate_id": "reggis.cellar_cistern_map",
+    "site": "mantis-reggis-lounge",
+    "target_npc_or_prop": "npc:reggi_tavernkeep",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "event.reggis_dry_gourd_tin_found",
+      "event.mantis_cracked_tally_found",
+      "quest.yuni_catch_scout"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "reggi_bf05_cistern_map_reveal",
+      "unlocks_activities": [
+        "cellar_cistern_map_inspection",
+        "bf05_middleman_naming"
+      ],
+      "unlocks_doors": [
+        "reggis_cellar_map_room"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "reggi_generic_hojari_recommendation",
+      "behavior": "Reggi laughs about his old camel-driving days, pours spiced qishr, and recommends the Silver Hojari-Mint hookah blend."
+    }
+  }
+]

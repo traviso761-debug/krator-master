@@ -1,0 +1,77 @@
+[
+  {
+    "gate_id": "cabaret.vizier_private_loggia",
+    "site": "erewhon-gallery-cabaret",
+    "target_npc_or_prop": "npc:grand_vizier_of_xanadu",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "event.cabaret_fifth_painting_traced",
+      "quest.vizier_treasury_audit",
+      "standing.citadel_court_trusted"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "vizier_incognito_loggia_parley",
+      "unlocks_activities": [
+        "vizier_loggia_wine_audience",
+        "vizier_gold_applause_token"
+      ],
+      "unlocks_doors": [
+        "cabaret_se_postern_stair"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "doorman_generic_loggia_deflect",
+      "behavior": "Polite velvet-livery doorman deflects curious guests: the south-east box is retained for an old friend of the house; the mezzanine rail has a finer view of the stage."
+    }
+  },
+  {
+    "gate_id": "cabaret.poet_laureate_championship",
+    "site": "erewhon-gallery-cabaret",
+    "target_npc_or_prop": "npc:cabaret_impresaria",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "event.cabaret_poetry_victor",
+      "event.orchard_laureate",
+      "origin.xanadu_court_poet"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "impresaria_laureate_welcome",
+      "unlocks_activities": [
+        "cabaret_200qud_championship_duel",
+        "cabaret_green_room_access"
+      ],
+      "unlocks_doors": [
+        "cabaret_backstage_green_room"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "impresaria_generic_open_mic",
+      "behavior": "Warm salon welcome inviting any literate traveler to try their luck at the open challenger's dais for a 15 qud stake."
+    }
+  },
+  {
+    "gate_id": "cabaret.backroom_patron_commission",
+    "site": "erewhon-gallery-cabaret",
+    "target_npc_or_prop": "npc:cabaret_gallery_curator",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "standing.xanadu_guilds_patron",
+      "quest.qori_quarry_patron",
+      "event.cabaret_auction_winner"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "curator_atelier_reserve_vault",
+      "unlocks_activities": [
+        "atelier_provenance_notes",
+        "iziz_yuni_collector_commissions"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "curator_generic_docent_tour",
+      "behavior": "Standard gallery docent tour praising the carving technique and pointing to the public bidding lectern."
+    }
+  }
+]

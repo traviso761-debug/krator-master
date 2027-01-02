@@ -1,0 +1,49 @@
+[
+  {
+    "gate_id": "revel.delver_contract_booth",
+    "site": "strongbow-revel-room",
+    "target_npc_or_prop": "npc:revel_room_host",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "quest.strongbow_deep_delve",
+      "event.revel_boast_champion",
+      "event.devisers_proven_ally"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "kargo_shah_delver_contract_vault",
+      "unlocks_activities": [
+        "deep_scarp_salvage_contracts",
+        "sealed_elevator_charts"
+      ],
+      "unlocks_doors": [
+        "revel_cellar_contract_booth"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "kargo_shah_generic_cider_toast",
+      "behavior": "Booming host slaps the bar, pours hot spiced cider, and challenges any newcomer to try the witness-boast stage."
+    }
+  },
+  {
+    "gate_id": "revel.gihon_courier_toast",
+    "site": "strongbow-revel-room",
+    "target_npc_or_prop": "npc:strongbow_garrison_scout",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "quest.gihon_messenger"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "scout_gihon_messenger_recognition",
+      "unlocks_activities": [
+        "sealed_gihon_dispatch_handoff",
+        "storm_patrol_escort_note"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "scout_generic_scarp_weather",
+      "behavior": "Weathered Strongbow scout chats casually about cataract mist, warm mutton roast, and the evening music."
+    }
+  }
+]
