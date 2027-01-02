@@ -81,10 +81,16 @@ def main():
         ok(any('export error' in m for m in iss), 'catches export errors in world.json')
         _make_world(os.path.join(tmp, 'world-err'))
 
-        # 6. Negative: broken png texture (missing data URL) and missing library webp
+        # 6. Negative: broken png texture (missing data URL), inline base64 rejection, missing library/file webp
         _make_world(os.path.join(tmp, 'world-tex'), textures=[{'id': 't0', 'from': 'png', 'png': ''}])
         _, iss = CGE.check_data_root(tmp)
         ok(any('broken png texture' in m for m in iss), 'catches broken from=png texture')
+        _make_world(os.path.join(tmp, 'world-tex'), textures=[{'id': 't0', 'from': 'png', 'png': 'data:image/png;base64,AAAA'}])
+        _, iss = CGE.check_data_root(tmp)
+        ok(any('inline base64 png texture' in m for m in iss), 'catches forbidden inline base64 png texture')
+        _make_world(os.path.join(tmp, 'world-tex'), textures=[{'id': 't0', 'from': 'file', 'file': 'tex/img.deadbeef.webp'}])
+        _, iss = CGE.check_data_root(tmp)
+        ok(any('missing texture file tex/img.deadbeef.webp' in m for m in iss), 'catches missing from=file sidecar webp')
         _make_world(os.path.join(tmp, 'world-tex'),
                     textures=[{'id': 't1', 'from': 'library', 'pack': 'xa', 'family': 'stone', 'slot': 'map'}])
         _write_json(os.path.join(tmp, 'world-tex', 'tex', 'xa.pack.json'),

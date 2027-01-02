@@ -158,6 +158,23 @@ machine (the owner's priced yes); when a cloud lane ran a job its report says to
 to open a page; `GIT_LFS_SKIP_SMUDGE=1` plus `git lfs pull --include='*/*/tex/*'` is enough to build. LFS stores a
 file once by content, so the same packed set in twenty builds costs one copy.
 
+**Disk use** (owner, 2026-12-31). A full checkout was about 29 GB (5.6 GB of Git files, 23.7 GB of LFS files), and
+the LFS store under `.git/lfs` held another 22 GB for the current files, up to 43 GB for every version ever pushed.
+- **`.lfsconfig` keeps the retired side as pointers**: every built page and bundle (`dist/*.html`, `dist/*.js`, the
+  Voth lineage's pages, `*.tex.*.js`) and `kits/fauna/rig/sources/**` (the raw Meshy meshes) are left out of checkout
+  and `git lfs pull`, about 9 GB a worktree. A build rebuilds its own pages. To fetch some anyway, name them and clear
+  the exclusion: `git lfs pull -I "biomes/sedesert/dist/*" -X ""` (`tools/lfs_needs.py --pull` does this for what a
+  build reads). `git config lfs.fetchexclude ""` turns it off in one clone.
+- **Worktrees go outside the repo folder**, for example `git worktree add ../krator-wt/<branch> -b <branch>`, never
+  under `.claude/worktrees/` or another folder inside the checkout. Worktrees share `.git` and its LFS store, but
+  each one has its own copy of every LFS file. Remove one when its branch is merged: `git worktree remove <path>`,
+  then `git worktree prune`. On Windows, a Dev Drive (ReFS) shares identical file blocks between worktrees.
+- **Prune the LFS store** now and then: `git lfs prune` deletes the LFS versions no recent commit and no unpushed
+  branch needs (`git lfs prune --dry-run --verbose` shows what it would delete first). Every clone should point
+  at one store (`git config lfs.storage <shared path>`) rather than download its own.
+- **Images are not inlined in JSON**: a `world.json` stores its textures and its ground map as WebP files in `tex/`
+  next to it (`"from": "file"`), not as `data:image/png;base64` strings.
+
 There is an included skill file, painting-to-3d-world. Read before starting a new settlement or building kit, or when making large change or expansion to existing ones. When pushing changes to the main branch, reread the skill file, and update with any useful lessons from the build, including known pitfalls, ways to overcome them, and ways to better organize and implement builds. If you run into a particularly aggravating or repeat problem and solve it, note it in the file readme so future sessions without context can pick up the trick and note it in the skill file.
 
 **Skills.** Two skills are kept with the repo, each in two copies: a folder Claude Code loads by itself and a zip

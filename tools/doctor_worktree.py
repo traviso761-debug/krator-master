@@ -37,7 +37,7 @@ import json, os, re, shutil, struct, subprocess, sys, time
 
 MIN_FREE_GB = 20
 LFS_HEAD = b'version https://git-lfs'
-SCOPE_DEFAULT = re.compile(r'(^|/)(tex|dist)/|^core/materials/')
+SCOPE_DEFAULT = re.compile(r'(^|/)tex/|^core/materials/|^godot/')
 BODY_SKIP = {'pieces', 'heroes', 'clip-packs'}
 
 
@@ -199,10 +199,10 @@ def check_crlf(root, ents, sizes, R):
 def build_scope(root, target):
     """(predicate over repo paths, label) for the LFS check."""
     if not target:
-        return (lambda p: bool(SCOPE_DEFAULT.search(p))), 'tex/, core/materials/, dist/'
+        return (lambda p: bool(SCOPE_DEFAULT.search(p))), 'godot/, tex/, core/materials/ (dist/ stays pointers per .lfsconfig)'
     rel = os.path.relpath(os.path.abspath(target), root).replace(os.sep, '/')
     if rel == '.':
-        return (lambda p: bool(SCOPE_DEFAULT.search(p))), 'tex/, core/materials/, dist/'
+        return (lambda p: bool(SCOPE_DEFAULT.search(p))), 'godot/, tex/, core/materials/ (dist/ stays pointers per .lfsconfig)'
     if rel.startswith('godot/') or rel == 'godot' or rel.endswith(('.tscn', '.gd')):
         return (lambda p: p.startswith('godot/') or p.startswith('core/materials/')), 'godot/ (a Godot scene), core/materials/'
     d = rel if os.path.isdir(os.path.join(root, rel)) else os.path.dirname(rel)
@@ -245,7 +245,7 @@ def check_lfs(root, ents, sizes, scope, label, R):
         pats = sorted({('/'.join(d.split('/')[:2]) + '/**/' + d.rsplit('/', 1)[-1] + '/*') if d.count('/') > 1 else d + '/*'
                        for d in by_dir})
     R.note('scope: %s' % label)
-    R.note('fix: git lfs pull --include="%s"' % ','.join(pats))
+    R.note('fix: git lfs pull --include="%s" --exclude=""' % ','.join(pats))
     return len(stubs)
 
 

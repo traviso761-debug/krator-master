@@ -85,7 +85,7 @@ def test_lfs_needs():   # item 23
               ptr == ['kits/a/tex/bark.jpg', 'kits/b/tex/stone.webp', 'kits/c/dist/core.js'], ptr)
         check('lfs_needs: a file already pulled is not listed (the negative: a real image)', 'kits/a/tex/leaf.png' in reads and 'kits/a/tex/leaf.png' not in ptr)
         cmd = lfs_needs.pull_command(ptr)
-        check('lfs_needs: one pull, a tex/ folder whole', cmd == 'git lfs pull --include="kits/a/tex/**,kits/b/tex/**,kits/c/dist/core.js"', cmd)
+        check('lfs_needs: one pull, a tex/ folder whole, past .lfsconfig\'s exclusions', cmd == 'git lfs pull --include="kits/a/tex/**,kits/b/tex/**,kits/c/dist/core.js" --exclude=""', cmd)
         write(os.path.join(root, 'settlements/s/tests/test-x.js'),
               "const P=path.join(HERE,'dist','plan.js'); const I=require(path.join(__dirname,'..','..','..','kits','i','dist','core.js'));\n")
         write(os.path.join(root, 'settlements/s/dist/plan.js'), POINTER % ('4' * 64))

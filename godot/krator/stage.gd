@@ -34,14 +34,15 @@ static func apply(st: Dictionary, env: Environment, sun: DirectionalLight3D, par
 		env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED   # no envMap on the page's materials: no sky in their specular
 	env.glow_enabled = false   # three's pages draw no bloom (none uses a composer): glow blurs and whitens the panorama
 	var sky = st.get("sky")
-	if sky is Dictionary and sky.has("png"):
-		var tex := KData.texture_from_data_url(sky["png"])
-		var pm := ShaderMaterial.new()   # shaders/panorama.gdshader: full resolution (PanoramaSkyMaterial blurred it)
-		pm.shader = load("res://shaders/panorama.gdshader")
-		pm.set_shader_parameter("pano", tex)
-		env.sky.sky_material = pm
-		env.background_mode = Environment.BG_SKY
-		out["report"]["sky"] = "the page's sky panorama, from %s (nearer than %s m left out)" % [str(sky.get("at")), str(sky.get("near"))]
+	if sky is Dictionary and (sky.has("png") or sky.has("file")):
+		var tex: Texture2D = KData.texture_from_data_url(sky["png"]) if sky.has("png") else KData.texture_from_file(str(st.get("_dir", "")).path_join(str(sky["file"])), "albedo", false)
+		if tex != null:
+			var pm := ShaderMaterial.new()   # shaders/panorama.gdshader: full resolution (PanoramaSkyMaterial blurred it)
+			pm.shader = load("res://shaders/panorama.gdshader")
+			pm.set_shader_parameter("pano", tex)
+			env.sky.sky_material = pm
+			env.background_mode = Environment.BG_SKY
+			out["report"]["sky"] = "the page's sky panorama, from %s (nearer than %s m left out)" % [str(sky.get("at")), str(sky.get("near"))]
 	var L: Dictionary = st.get("lights", {})
 	var amb := Color(0, 0, 0)
 	var amb_e := 0.0

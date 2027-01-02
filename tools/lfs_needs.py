@@ -192,7 +192,9 @@ def include(paths):
 
 
 def pull_command(paths):
-    return 'git lfs pull --include="%s"' % ','.join(include(paths))
+    # --exclude="" clears .lfsconfig's lfs.fetchexclude (built pages and bundles stay pointers by default) for the
+    # files named here, which this build does read
+    return 'git lfs pull --include="%s" --exclude=""' % ','.join(include(paths))
 
 
 def main(argv):
@@ -217,7 +219,7 @@ def main(argv):
     cmd = pull_command(ptr)
     print(cmd)
     if '--pull' in argv:
-        r = subprocess.run(['git', 'lfs', 'pull', '--include=' + ','.join(include(ptr))], cwd=ROOT)
+        r = subprocess.run(['git', 'lfs', 'pull', '--include=' + ','.join(include(ptr)), '--exclude='], cwd=ROOT)
         left = pointers(reads)
         print('lfs_needs: pulled; %d still a pointer' % len(left))
         return 1 if r.returncode or left else 0

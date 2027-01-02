@@ -121,6 +121,13 @@ async def export_flora_lib_async(page_rel, out_rel):
         )
 
     files = {}
+    _copy_library_packs(H, w, page_abs, out_dir)
+    import world_images
+    world_images.extract_world_images(w, out_dir)
+    tdir = os.path.join(out_dir, 'tex')
+    if os.path.isdir(tdir):
+        files['tex/'] = sum(os.path.getsize(os.path.join(tdir, fn)) for fn in os.listdir(tdir) if os.path.isfile(os.path.join(tdir, fn)))
+
     with open(os.path.join(out_dir, 'world.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(w, f, separators=(',', ':'))
     files['world.json'] = os.path.getsize(os.path.join(out_dir, 'world.json'))
@@ -132,10 +139,6 @@ async def export_flora_lib_async(page_rel, out_rel):
     with open(os.path.join(out_dir, 'protos.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(protos_doc, f, separators=(',', ':'))
     files['protos.json'] = os.path.getsize(os.path.join(out_dir, 'protos.json'))
-
-    tex_sz = _copy_library_packs(H, w, page_abs, out_dir)
-    if tex_sz:
-        files['tex/'] = tex_sz
 
     meta = {
         'case': protos_doc.get('region', 'flora'),

@@ -40,11 +40,20 @@ static func build(path: String) -> Node3D:
 	cell = policy_cell(d.get("convention"))
 	root.set_meta("krator", {"kits": d["kits"], "box": d["box"], "core": d["core"], "convention": d["convention"]})
 
-	# textures: PNG data URLs (sRGB images)
+	# textures: external sidecar files ("from": "file") or PNG data URLs
+	var bdir := path.get_base_dir()
+	if d.get("stage") is Dictionary:
+		(d["stage"] as Dictionary)["_dir"] = bdir
+		if (d["stage"] as Dictionary).get("ground") is Dictionary:
+			((d["stage"] as Dictionary)["ground"] as Dictionary)["_dir"] = bdir
 	var tex := {}
 	var wraps := {}
 	for t in d["textures"]:
-		if t.has("png"):
+		if t.get("from") == "file" or t.has("file"):
+			var rel := str(t.get("file", ""))
+			if rel != "" and not ("\\" in rel) and not rel.begins_with("/") and not (".." in rel.split("/")):
+				tex[t["id"]] = KData.texture_from_file(bdir.path_join(rel))
+		elif t.has("png"):
 			tex[t["id"]] = KData.texture_from_data_url(t["png"])
 		wraps[str(t["wrap"])] = true
 	if wraps.has("[1001, 1001]") or wraps.has("[1002, 1002]"):

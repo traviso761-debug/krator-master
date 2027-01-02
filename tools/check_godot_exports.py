@@ -117,8 +117,17 @@ def _check_world_dir(case_dir, label, forbid_lv0=False):
     for t in texs:
         if not isinstance(t, dict):
             continue
-        if t.get('from') == 'png' and not str(t.get('png') or '').startswith('data:image/'):
-            issues.append('%s: broken png texture %s (missing data:image/ payload)' % (label, t.get('id')))
+        if t.get('from') == 'png':
+            if not str(t.get('png') or '').startswith('data:image/'):
+                issues.append('%s: broken png texture %s (missing data:image/ payload)' % (label, t.get('id')))
+            else:
+                issues.append('%s: inline base64 png texture %s in world.json (use from="file" tex/*.webp sidecar)' % (label, t.get('id')))
+        elif t.get('from') == 'file':
+            rel = str(t.get('file') or '')
+            if not rel or '\\' in rel or rel.startswith('/') or '..' in rel.split('/'):
+                issues.append('%s: invalid sidecar texture path %r on %s' % (label, rel, t.get('id')))
+            elif not os.path.isfile(os.path.join(case_dir, rel)):
+                issues.append('%s: missing texture file %s for %s' % (label, rel, t.get('id')))
         elif t.get('from') == 'library':
             pk = str(t.get('pack') or '')
             pj = os.path.join(case_dir, 'tex', '%s.pack.json' % pk)
@@ -134,6 +143,28 @@ def _check_world_dir(case_dir, label, forbid_lv0=False):
                 issues.append('%s: backslash in texture file %r' % (label, slot_file))
             elif not os.path.isfile(os.path.join(case_dir, 'tex', str(slot_file))):
                 issues.append('%s: missing texture file tex/%s' % (label, slot_file))
+
+    stage = d.get('stage')
+    if isinstance(stage, dict):
+        gmat = ((stage.get('ground') or {}).get('material') or {}) if isinstance(stage.get('ground'), dict) else {}
+        gmap = gmat.get('map') if isinstance(gmat, dict) else None
+        if isinstance(gmap, str) and gmap:
+            if gmap.startswith('data:image/'):
+                issues.append('%s: inline base64 stage.ground.material.map in world.json (use tex/*.webp sidecar)' % label)
+            elif '\\' in gmap or gmap.startswith('/') or '..' in gmap.split('/'):
+                issues.append('%s: invalid stage.ground.material.map path %r' % (label, gmap))
+            elif not os.path.isfile(os.path.join(case_dir, gmap)):
+                issues.append('%s: missing stage.ground.material.map file %s' % (label, gmap))
+        sky = stage.get('sky')
+        if isinstance(sky, dict):
+            if isinstance(sky.get('png'), str) and sky['png'].startswith('data:image/'):
+                issues.append('%s: inline base64 stage.sky.png in world.json (use tex/*.webp sidecar)' % label)
+            sfile = sky.get('file')
+            if isinstance(sfile, str) and sfile:
+                if '\\' in sfile or sfile.startswith('/') or '..' in sfile.split('/'):
+                    issues.append('%s: invalid stage.sky.file path %r' % (label, sfile))
+                elif not os.path.isfile(os.path.join(case_dir, sfile)):
+                    issues.append('%s: missing stage.sky.file %s' % (label, sfile))
     return issues
 
 
