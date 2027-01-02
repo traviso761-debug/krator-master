@@ -31,9 +31,24 @@ const RockCat := preload("res://krator/rocks/krock_catalog.gd")
 const CONTROL := "res://data/se-basins/terrain_control"      # which biome's ground is where (openworld/xanadu-sphere/tools/bake_terrain_control.py --land=se-basins)
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const KRockStream := preload("res://krator/rocks/krock_stream.gd")
+const LoadScreen := preload("res://krator/load_screen.gd")
+const KWarmup := preload("res://krator/kwarmup.gd")
+const KWorkers := preload("res://krator/kworkers.gd")
 const SE_PX := Vector2(1560.0, 1400.0)   # the sky's site: the basins' middle (scale-model px)
 const SUN_W_EPS := 0.99999
 const TREE_REAL := 4300.0                # the region's tree line, real metres
+
+const LOAD_STEPS := [
+	["sky", "The sky and volcanic haze over the Basins", 0.5],
+	["world", "Reading the Loom Chasms, Siphon Pits, Slabfields and Ricochet Peaks", 1.2],
+	["stations", "Shaping the maars, fault scarps and starting station", 1.4],
+	["kyrene", "Laying Kyrene's fallen hull and Darling's sun tube", 2.0],
+	["towns", "Placing the Yuni settlements and highways", 1.8],
+	["life", "Sowing the maar microclimates, sward and rock fields", 1.6],
+	["settle", "Raising the ground round the start", 3.5],
+	["host", "Opening the maps, views and host controls", 0.8],
+	["warm", "Warming the shaders", 0.8],
+]
 
 var region: RefCounted = null
 var anchor: Node3D = null
@@ -58,6 +73,11 @@ var _sun_w := Vector3.ZERO
 var _gate_tick := 0
 var gate_stats := {}
 var _settle_ms := 0
+var loading := false
+signal loaded()
+var _load_shot := ""
+var _quit_after_load := false
+var _quitting := false
 
 
 func site_title() -> String:
@@ -78,10 +98,16 @@ func _site_pressure() -> float:
 
 func _ready() -> void:
 	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
-	var steps: Array = []
+	var t0 := Time.get_ticks_msec()
+	_parse_cli_args()
+	var args_ms := Time.get_ticks_msec() - t0
+	if _wants_load_screen():
+		_load_staged(args_ms)
+		return
+	var steps: Array = [["args", args_ms]]
 	var t := Time.get_ticks_msec()
-	var t_all := t
-	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world", _setup_world], ["walker and camera", _setup_walker_and_camera],
+	var t_all := t0
+	for st: Array in [["sky", _setup_sky], ["world", _setup_world], ["walker and camera", _setup_walker_and_camera],
 			["stations", _setup_sites], ["kyrene", _setup_kyrene], ["towns", _setup_towns], ["plants and rocks", _setup_flora], ["near ground", lay_near_ground], ["grass", _setup_grass], ["air", _setup_air], ["host", _setup_hud], ["first view", _apply_initial_view]]:
 		(st[1] as Callable).call()
 		var now := Time.get_ticks_msec()
@@ -95,6 +121,121 @@ func _ready() -> void:
 	print("[se_basins_open load] %d ms: %s" % [int(metrics["load_ms"]), line])
 
 
+func _wants_load_screen() -> bool:
+	if DisplayServer.get_name() == "headless" or _shot_path != "" or not _batch_jobs.is_empty():
+		return false
+	if OS.get_cmdline_user_args().has("--no-load-screen"):
+		return false
+	if OS.get_cmdline_args().has("--script") or OS.get_cmdline_args().has("-s"):
+		return false
+	return get_tree().current_scene == self or bool(get_meta("krator_staged_load", false))
+
+
+func defer_stations() -> bool:
+	var a := OS.get_cmdline_user_args()
+	if a.has("--no-defer-stations") or not _cli_only.is_empty():
+		return false
+	return a.has("--defer-stations") or DisplayServer.get_name() != "headless"
+
+
+func _load_step(id: String) -> void:
+	match id:
+		"sky":
+			_setup_sky()
+		"world":
+			_setup_world()
+			_setup_walker_and_camera()
+		"stations":
+			_setup_sites()
+		"kyrene":
+			_setup_kyrene()
+		"towns":
+			_setup_towns()
+		"life":
+			_setup_flora()
+			lay_near_ground()
+			_setup_grass()
+			_setup_air()
+		"settle":
+			_apply_initial_view()
+		"host":
+			_setup_hud()
+
+
+func _load_staged(args_ms: int = 0) -> void:
+	loading = true
+	var t_all := Time.get_ticks_msec() - args_ms
+	set_process(false)
+	set_physics_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	var ls := LoadScreen.new()
+	ls.title = site_title()
+	add_child(ls)
+	ls.setup(LOAD_STEPS)
+	await get_tree().process_frame
+	var steps: Array = [["args", args_ms]]
+	var warm_on := not OS.get_cmdline_user_args().has("--no-warmup")
+	for i in LOAD_STEPS.size():
+		var sid := str((LOAD_STEPS[i] as Array)[0])
+		if sid == "warm" and not warm_on:
+			ls.begin(i)
+			ls.done(i, 0)
+			continue
+		ls.begin(i)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var t0 := Time.get_ticks_msec()
+		if sid == "warm":
+			var w: Node = KWarmup.warm(self, self, {"screen": ls, "step": i})
+			await w.finished
+		else:
+			_load_step(sid)
+			if sid == "settle" and _load_shot != "":
+				await get_tree().process_frame
+				get_viewport().get_texture().get_image().save_png(_load_shot)
+				print("[load] pictured: ", _load_shot)
+		var dt_ms := Time.get_ticks_msec() - t0
+		steps.append([sid, dt_ms])
+		ls.done(i, dt_ms)
+	metrics["load_steps"] = steps
+	metrics["load_ms"] = Time.get_ticks_msec() - t_all
+	var line := ""
+	for s_v: Variant in steps:
+		line += "%s %d ms; " % [(s_v as Array)[0], int((s_v as Array)[1])]
+	print("[se_basins_open load] %d ms: %s" % [int(metrics["load_ms"]), line])
+	await get_tree().process_frame
+	ls.finish()
+	loading = false
+	set_process(true)
+	set_physics_process(true)
+	set_process_input(true)
+	set_process_unhandled_input(true)
+	loaded.emit()
+	if _load_shot != "" or _quit_after_load:
+		if _load_shot != "":
+			for q in 16:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(_load_shot + ".first.png")
+			print("[load] first look pictured: %s (total %d ms)" % [_load_shot + ".first.png", Time.get_ticks_msec() - t_all])
+		_quitting = true
+		set_process(false)
+		set_physics_process(false)
+		get_tree().quit(0)
+
+
+func _exit_tree() -> void:
+	_quitting = true
+	KWorkers.request_cancel()
+	if region != null:
+		region.set("settling_blocking", false)
+		for _w in 250:
+			if int(region.get("_tasks")) <= 0:
+				break
+			OS.delay_msec(4)
+	KWorkers.drain()
+
+
 func _parse_cli_args() -> void:
 	super._parse_cli_args()
 	for a: String in OS.get_cmdline_user_args():
@@ -102,6 +243,10 @@ func _parse_cli_args() -> void:
 			_cli_start = a.get_slice("=", 1)
 		elif a.begins_with("--se-only="):
 			_cli_only = Array(a.get_slice("=", 1).split(",", false))
+		elif a.begins_with("--load-shot="):
+			_load_shot = a.substr(12)
+		elif a == "--quit-after-load":
+			_quit_after_load = true
 
 
 func _setup_sky() -> void:
@@ -259,6 +404,10 @@ func _setup_sites() -> void:
 	var t0 := Time.get_ticks_msec()
 	sites = SbSites.new()
 	sites.name = "SeStations"
+	sites.set("defer", defer_stations())
+	sites.connect("station_built", func(_sid: String, lk: Node3D) -> void:
+		if sampler != null and lk != null and is_instance_valid(lk):
+			sampler.call("_stamp_footprints", lk))
 	anchor.add_child(sites)
 	# the hazard world on the floating origin: its set under the anchor, the walker's feet taken into it (se_basins/
 	# sb_hazard_world.gd); Ricochet's builder writes its records in that frame (rp_region_look.gd _register_hazards)
@@ -266,6 +415,9 @@ func _setup_sites() -> void:
 		hazard_world.queue_free()
 	hazard_world = SbHazardWorld.attach_framed(self, anchor)
 	sites.call("place", region, _cli_only, cam, hazard_world)
+	if defer_stations():
+		var s0 := _start_point()
+		SiteGate.update(sites, Vector3(s0.x, 0.0, s0.y))
 	metrics["lakes_dug_dry"] = _dry_dug_lakes()
 	metrics["hazards"] = hazard_world.count()
 	metrics["sites"] = (sites.call("report") as Dictionary).duplicate(true)
@@ -368,8 +520,12 @@ func _setup_kyrene() -> void:
 			only = Array(a.get_slice("=", 1).split(","))
 	kyrene = SbKyrene.new()
 	kyrene.name = "Kyrene"
+	kyrene.set("defer", defer_stations())
 	anchor.add_child(kyrene)
 	kyrene.call("setup", region, sites.call("keep_rects", 12.0) if sites != null else [], only)
+	if defer_stations():
+		var s0 := _start_point()
+		kyrene.call("follow", Vector3(s0.x, 0.0, s0.y), true)
 	metrics["kyrene"] = {"pieces": (kyrene.get("report") as Dictionary).duplicate(true), "notes": (kyrene.get("notes") as Array).duplicate(),
 		"ms": Time.get_ticks_msec() - t0}
 	print("se_basins_open: Kyrene's %d pieces in %d ms; %s" % [(kyrene.get("hosts") as Dictionary).size(), int(metrics["kyrene"]["ms"]),
@@ -424,11 +580,15 @@ func _setup_flora() -> void:
 		tb_l.name = "TbProtos"
 		anchor.add_child(tb_l)
 		tb_l.call("_ensure_shared_assets")
+		if sites != null:
+			(sites.get("_first") as Dictionary)["tb"] = tb_l
 	if rp_l == null:
 		rp_l = preload("res://ricochetpeaks/rp_region_look.gd").new()
 		rp_l.name = "RpProtos"
 		anchor.add_child(rp_l)
 		rp_l.call("_ensure_assets")
+		if sites != null:
+			(sites.get("_first") as Dictionary)["rp"] = rp_l
 	flora = SbFlora.new()
 	flora.name = "SeFlora"
 	flora.set("lie", biome_lie())
@@ -627,6 +787,10 @@ func _apply_initial_view() -> void:
 	var o: Vector2 = region.get("origin")
 	_cli_walk = Vector2(st.x - o.x, st.y - o.y)
 	_settle_ground(Vector3(st.x, float(region.call("height_at", st.x, st.y)) + 2.0, st.y))
+	if sites != null:
+		SiteGate.update(sites, Vector3(st.x, 0.0, st.y))
+	if kyrene != null:
+		kyrene.call("follow", Vector3(st.x, 0.0, st.y), true)
 	if flora != null:
 		flora.call("settle", Vector3(st.x, 0.0, st.y))
 	region.call("collide_now", Vector3(st.x, float(region.call("height_at", st.x, st.y)), st.y))
@@ -642,16 +806,18 @@ func _settle_ground(at_scene: Vector3) -> void:
 		and DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--full-settle")
 	var cap_ms := 900000 if not _batch_jobs.is_empty() else 120000
 	region.call("cache_begin", "se_basins")
+	region.set("settle_max_tile_lv", 0 if fast_settle else -1)
 	region.set("settling_blocking", true)
 	while true:
 		region.call("update_local", at_local)
-		if bool(region.call("is_near_settled", 1) if fast_settle else region.call("is_settled")):
+		if bool(region.call("is_near_settled", 0) if fast_settle else region.call("is_settled")):
 			break
 		if Time.get_ticks_msec() - t0 > cap_ms:
 			push_warning("se_basins_open: the ground did not settle in %d s" % (cap_ms / 1000))
 			break
 		OS.delay_msec(2)
 	region.set("settling_blocking", false)
+	region.set("settle_max_tile_lv", -1)
 	if fast_settle and not bool(region.call("is_settled")):
 		region.set("_close_cache_when_settled", true)
 	else:
@@ -704,6 +870,8 @@ func jump_to(scene_x: float, scene_z: float, rise: float = 150.0) -> Vector3:
 	var gy: float = region.call("height_at", scene_x, scene_z)
 	cam.global_position = Vector3(scene_x - o.x, gy + rise, scene_z - o.y)
 	_settle_ground(Vector3(scene_x, gy + rise, scene_z))
+	if sites != null:
+		SiteGate.update(sites, Vector3(scene_x, gy + rise, scene_z))
 	if flora != null:
 		flora.call("settle", Vector3(scene_x, gy, scene_z))
 	if highways != null:
@@ -925,6 +1093,8 @@ func go_view(pd: Dictionary) -> void:
 
 
 func _process(dt: float) -> void:
+	if _quitting:
+		return
 	super._process(dt)
 	if region == null or cam == null or not metrics.get("ground_loaded", false):
 		return

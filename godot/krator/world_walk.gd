@@ -16,6 +16,7 @@ extends Node3D
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const LOAD_R := 20000.0
 const KEEP_R := 28000.0
+const START_SYNC_R := 1800.0    # immediate ground & starting 1:1 place built synchronously; outer ring streams off-thread
 const UPDATE_EVERY := 0.5       # seconds between stream updates
 const RADIUS := 0.4
 const HEIGHT := 1.8
@@ -277,13 +278,28 @@ func _surface_y_at(x: float, z: float) -> float:
 	return base_y
 
 
+static func _wants_fast_start(was_threaded: bool) -> bool:
+	if not was_threaded or DisplayServer.get_name() == "headless":
+		return false
+	var sys_args := OS.get_cmdline_args()
+	if sys_args.has("--script") or sys_args.has("-s"):
+		return false
+	for a: String in OS.get_cmdline_user_args():
+		if a == "--full-settle" or a.begins_with("--shot=") or a.begins_with("--shot-batch="):
+			return false
+	return true
+
+
 func start_at(x: float, z: float) -> void:
 	walk_mode = true
 	stream.rebase(x, z)
-	var was := stream.threaded   # the first load round the walker in full, before it stands anywhere
+	var was := stream.threaded   # the first load round the walker before standing; outer ring streams off-thread when interactive
+	var fast := _wants_fast_start(was)
 	stream.threaded = false
-	stream.update(Vector2(x, z), LOAD_R, KEEP_R)
+	stream.update(Vector2(x, z), minf(LOAD_R, START_SYNC_R) if fast else LOAD_R, KEEP_R)
 	stream.threaded = was
+	if fast:
+		stream.update(Vector2(x, z), LOAD_R, KEEP_R)
 	var sy := _surface_y_at(x, z)
 	walker.position = stream.local(x, (sy if is_finite(sy) else 0.0) + HEIGHT * 0.5 + 0.08, z)
 	walker.velocity = Vector3.ZERO

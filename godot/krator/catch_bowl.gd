@@ -22,6 +22,17 @@ const KratorCatchBowlGrass := preload("res://krator/catch_bowl_grass.gd")
 const WATER_SHADER := preload("res://shaders/catch_bowl_water.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const BandsScript := preload("res://krator/catch_bowl_bands.gd")   # the Dasri bands on the move (openworld/catch-bowl/PLAN-BANDS.md)
+const LoadScreen := preload("res://krator/load_screen.gd")
+const KWarmup := preload("res://krator/kwarmup.gd")
+
+const LOAD_STEPS := [
+	["maps", "Reading Catch, Bowl and Stalker Range elevation & climate maps", 1.2],
+	["terrain", "Raising the regional terrain, salt lake and cirque tarns", 2.0],
+	["routes", "Laying the atmosphere, caravan highways and tube network", 0.8],
+	["world", "Placing flora, landforms, arcologies and Dasri bands", 2.8],
+	["ui", "Opening the host controls and first view", 0.6],
+	["warm", "Warming the shaders", 0.8],
+]
 
 var meta := {}
 var sky_node: Node3D
@@ -108,6 +119,8 @@ var _shot := ""
 var _shot_frames := 0
 var _shot_batch: Array[Dictionary] = []
 var _shot_batch_idx := 0
+var loading := false
+signal loaded()
 
 
 func _ready() -> void:
@@ -121,98 +134,159 @@ func _ready() -> void:
 	_lo = float(meta["height"]["lo"])
 	_hi = float(meta["height"]["hi"])
 	minute = float(_arg("hour", "15.6")) * 60.0
-
-	_load_heights_and_maps()
-	_build_sky()
-	_build_terrain()
-	_build_water()
-	_build_pins()
-
-	fx = KratorAtmosFx.new()
-	fx.name = "AtmosFx"
-	fx.region_id = "catchbowl"   # res://luts/catchbowl_<band>.png, when one is made (KratorLook.lut_for)
-	add_child(fx)
-	if _arg("nofog", "") != "":
-		fx.fog_scale = 0.0
-	fx.bind(env, sun, sky_node, self)
-
-	_place_camera(_arg("at", "jabal"))
-	_build_overlays()
-	_walker_holder = Node3D.new()
-	_walker_holder.name = "CatchBowlWalker"
-	add_child(_walker_holder)
-	avatar_rig = PlayerAvatar.attach_to_walker(_walker_holder, 0.0, null)
-
-	shimmer = KratorShimmerFx.new()
-	add_child(shimmer)
-	shimmer.bind(cam, fx, sun, self)
-	if cb_climate_tex != null:
-		shimmer.set_climate_mask(cb_climate_tex, Vector4(0.0, 0.0, float(_nx - 1) * _m, float(_nz - 1) * _m), Vector2(float(_nx), float(_nz)))
-	if _arg("noshimmer", "") != "":
-		shimmer.enabled = false
-
-	network = KratorCatchBowlNetwork.new()
-	network.name = "Network"
-	add_child(network)
-	network.bind(self, cam, fx)
-
-	grit = KratorGritFx.new()
-	grit.name = "Grit"
-	add_child(grit)
-	grit.bind(cam, fx, self)
-
-	if _arg("plain", "") == "":
-		rocks = KratorCatchBowlRocks.new()
-		rocks.name = "Rocks"
-		add_child(rocks)
-		rocks.bind(self, cam)
-		if layer_albedo_arr != null and layer_nr_arr != null:
-			rocks.bind_layers(layer_albedo_arr, layer_nr_arr)
-		flora = KratorCatchBowlFlora.new()
-		flora.name = "Flora"
-		add_child(flora)
-		flora.bind(self, cam)
-		grass = KratorCatchBowlGrass.new()
-		grass.name = "Grass"
-		add_child(grass)
-		grass.call("bind", self, cam, coast, flora._springs, flora._thermal_sites)
-		landforms = KratorCatchBowlLandforms.new()
-		landforms.name = "Landforms"
-		add_child(landforms)
-		landforms.bind(self, cam)
-		if layer_albedo_arr != null and layer_nr_arr != null:
-			landforms.bind_layers(layer_albedo_arr, layer_nr_arr)
-		landforms._rebuild(cam.global_position)
-		landforms._rebuild_gills_pipes(cam.global_position)
-		rocks._rebuild(cam.global_position)
-		arcologies = KratorCatchBowlArcologies.new()
-		arcologies.name = "Arcologies"
-		add_child(arcologies)
-		arcologies.bind(self, cam)
-		# the four Dasri bands, their camps, caravans and herds (--nobands leaves them out)
-		if _arg("nobands", "") == "":
-			bands = BandsScript.new()
-			bands.name = "Bands"
-			add_child(bands)
-			bands.call("bind", self, cam)
-
-	var w := _arg("weather", "")
-	if w != "":
-		fx.set_kind(w)
 	_shot = _arg("shot", "")
 	var batch_cli := _arg("shot_batch", "")
 	if batch_cli != "":
 		_parse_shot_batch(batch_cli)
-		if not _shot_batch.is_empty():
-			_shot_batch_idx = 0
-			_apply_batch_item(_shot_batch[0])
+	if _wants_load_screen():
+		_load_staged()
+		return
+	for st: Array in LOAD_STEPS:
+		_load_step(str(st[0]))
 
-	_build_ui()
-	_apply_pending_gallery_bookmark()
-	_update_sky_clock(0.0)
-	print("catch-bowl: %d x %d samples at %.0f m (%s km), heights %.0f..%.0f m, %d sites, %d weather kinds, %d routes"
-		% [_nx, _nz, _m, str(meta.get("km", [])), _lo, _hi, (meta.get("sites", []) as Array).size(),
-		   (meta.get("weather", []) as Array).size(), (meta.get("routes", []) as Array).size()])
+
+func _wants_load_screen() -> bool:
+	if DisplayServer.get_name() == "headless" or _shot != "" or not _shot_batch.is_empty():
+		return false
+	if OS.get_cmdline_user_args().has("--no-load-screen"):
+		return false
+	if OS.get_cmdline_args().has("--script") or OS.get_cmdline_args().has("-s"):
+		return false
+	return get_tree().current_scene == self or bool(get_meta("krator_staged_load", false))
+
+
+func _load_step(id: String) -> void:
+	match id:
+		"maps":
+			_load_heights_and_maps()
+			_build_sky()
+		"terrain":
+			_build_terrain()
+			_build_water()
+			_build_pins()
+		"routes":
+			fx = KratorAtmosFx.new()
+			fx.name = "AtmosFx"
+			fx.region_id = "catchbowl"
+			add_child(fx)
+			if _arg("nofog", "") != "":
+				fx.fog_scale = 0.0
+			fx.bind(env, sun, sky_node, self)
+			_place_camera(_arg("at", "jabal"))
+			_build_overlays()
+			_walker_holder = Node3D.new()
+			_walker_holder.name = "CatchBowlWalker"
+			add_child(_walker_holder)
+			avatar_rig = PlayerAvatar.attach_to_walker(_walker_holder, 0.0, null)
+			shimmer = KratorShimmerFx.new()
+			add_child(shimmer)
+			shimmer.bind(cam, fx, sun, self)
+			if cb_climate_tex != null:
+				shimmer.set_climate_mask(cb_climate_tex, Vector4(0.0, 0.0, float(_nx - 1) * _m, float(_nz - 1) * _m), Vector2(float(_nx), float(_nz)))
+			if _arg("noshimmer", "") != "":
+				shimmer.enabled = false
+			network = KratorCatchBowlNetwork.new()
+			network.name = "Network"
+			add_child(network)
+			network.bind(self, cam, fx)
+			grit = KratorGritFx.new()
+			grit.name = "Grit"
+			add_child(grit)
+			grit.bind(cam, fx, self)
+		"world":
+			if _arg("plain", "") == "":
+				rocks = KratorCatchBowlRocks.new()
+				rocks.name = "Rocks"
+				add_child(rocks)
+				rocks.bind(self, cam)
+				if layer_albedo_arr != null and layer_nr_arr != null:
+					rocks.bind_layers(layer_albedo_arr, layer_nr_arr)
+				flora = KratorCatchBowlFlora.new()
+				flora.name = "Flora"
+				add_child(flora)
+				flora.bind(self, cam)
+				grass = KratorCatchBowlGrass.new()
+				grass.name = "Grass"
+				add_child(grass)
+				grass.call("bind", self, cam, coast, flora._springs, flora._thermal_sites)
+				landforms = KratorCatchBowlLandforms.new()
+				landforms.name = "Landforms"
+				add_child(landforms)
+				landforms.bind(self, cam)
+				if layer_albedo_arr != null and layer_nr_arr != null:
+					landforms.bind_layers(layer_albedo_arr, layer_nr_arr)
+				landforms._rebuild(cam.global_position)
+				landforms._rebuild_gills_pipes(cam.global_position)
+				rocks._rebuild(cam.global_position)
+				arcologies = KratorCatchBowlArcologies.new()
+				arcologies.name = "Arcologies"
+				add_child(arcologies)
+				arcologies.bind(self, cam)
+				if _arg("nobands", "") == "":
+					bands = BandsScript.new()
+					bands.name = "Bands"
+					add_child(bands)
+					bands.call("bind", self, cam)
+		"ui":
+			var w := _arg("weather", "")
+			if w != "":
+				fx.set_kind(w)
+			if not _shot_batch.is_empty():
+				_shot_batch_idx = 0
+				_apply_batch_item(_shot_batch[0])
+			_build_ui()
+			_apply_pending_gallery_bookmark()
+			_update_sky_clock(0.0)
+			print("catch-bowl: %d x %d samples at %.0f m (%s km), heights %.0f..%.0f m, %d sites, %d weather kinds, %d routes"
+				% [_nx, _nz, _m, str(meta.get("km", [])), _lo, _hi, (meta.get("sites", []) as Array).size(),
+				   (meta.get("weather", []) as Array).size(), (meta.get("routes", []) as Array).size()])
+
+
+func _load_staged() -> void:
+	loading = true
+	var t_all := Time.get_ticks_msec()
+	set_process(false)
+	set_physics_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	var ls := LoadScreen.new()
+	ls.title = "The Catch, the Bowl & Stalker Range"
+	add_child(ls)
+	ls.setup(LOAD_STEPS)
+	await get_tree().process_frame
+	var warm_on := not OS.get_cmdline_user_args().has("--no-warmup")
+	for i in LOAD_STEPS.size():
+		var sid := str((LOAD_STEPS[i] as Array)[0])
+		if sid == "warm" and not warm_on:
+			ls.begin(i)
+			ls.done(i, 0)
+			continue
+		ls.begin(i)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var t0 := Time.get_ticks_msec()
+		if sid == "warm":
+			var wu: Node = KWarmup.warm(self, self, {"screen": ls, "step": i})
+			await wu.finished
+		else:
+			_load_step(sid)
+		ls.done(i, Time.get_ticks_msec() - t0)
+	print("[catch_bowl load] %d ms" % (Time.get_ticks_msec() - t_all))
+	await get_tree().process_frame
+	ls.finish()
+	loading = false
+	set_process(true)
+	set_physics_process(true)
+	set_process_input(true)
+	set_process_unhandled_input(true)
+	loaded.emit()
+	var load_shot := _arg("load-shot", "")
+	if load_shot != "" or OS.get_cmdline_user_args().has("--quit-after-load"):
+		if load_shot != "":
+			for q in 16:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(load_shot + ".first.png")
+		get_tree().quit(0)
 
 
 func _apply_pending_gallery_bookmark() -> void:

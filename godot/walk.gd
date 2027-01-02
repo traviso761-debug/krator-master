@@ -22,6 +22,14 @@ const KratorNpcTalk := preload("res://krator/npc_talk.gd")
 const KratorTrailsideSetpiecesScript := preload("res://krator/trailside_setpieces.gd")
 const KratorHeroStationRigScript := preload("res://krator/hero_station_rig.gd")
 const WHAZ := preload("res://tests/world_plan/whaz.gd")
+const LoadScreen := preload("res://krator/load_screen.gd")
+const KWarmup := preload("res://krator/kwarmup.gd")
+
+const LOAD_STEPS := [
+	["sky", "The sky, mountain haze and host controls", 0.6],
+	["case", "Streaming the 1:1 world tiles, valley traffic and stations", 3.5],
+	["warm", "Warming the shaders", 0.8],
+]
 var case_index := DEFAULT_CASE
 var W: KratorWorldWalk
 var ui: KratorHostUI
@@ -108,6 +116,10 @@ var _hazard_tick_accum := 0.0
 var hazard_world: KHazardWorld = null     # the plan's hazards live for the walker (krator/hazard/khazard_world.gd)
 var _hazard_frame: Node3D = null          # (the plan's region space, under the stream's floating origin)
 var _user_speed := 1.0
+var loading := false
+signal loaded()
+var _load_shot := ""
+var _quit_after_load := false
 
 
 func _parse_args() -> void:
@@ -147,10 +159,90 @@ func _parse_args() -> void:
 			_flora_vis = false
 		elif a == "--no-crowd":
 			enable_placeholder_crowd = false
+		elif a.begins_with("--load-shot="):
+			_load_shot = a.substr(12)
+		elif a == "--quit-after-load":
+			_quit_after_load = true
 
 
 func _ready() -> void:
 	_parse_args()
+	var pend := KratorGalleryNav.pending_entry
+	if not pend.is_empty() and str(pend.get("case_path", "")) != "":
+		case_index = str(pend["case_path"])
+	if _wants_load_screen():
+		_load_staged()
+		return
+	for st: Array in LOAD_STEPS:
+		_load_step(str(st[0]))
+
+
+func _wants_load_screen() -> bool:
+	if DisplayServer.get_name() == "headless" or _shot_path != "" or not _shot_batch.is_empty():
+		return false
+	if OS.get_cmdline_user_args().has("--no-load-screen"):
+		return false
+	if OS.get_cmdline_args().has("--script") or OS.get_cmdline_args().has("-s"):
+		return false
+	return get_tree().current_scene == self or bool(get_meta("krator_staged_load", false))
+
+
+func _load_step(id: String) -> void:
+	match id:
+		"sky":
+			_setup_sky_and_ui()
+		"case":
+			_load_case(case_index, true)
+			_update_sun_and_ambience(0.0, true)
+
+
+func _load_staged() -> void:
+	loading = true
+	var t_all := Time.get_ticks_msec()
+	set_process(false)
+	set_physics_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	var ls := LoadScreen.new()
+	ls.title = "Xanadu, Oidong & the High Rift" if case_index.contains("oidong") else case_index.get_base_dir().get_file().trim_prefix("world-").capitalize()
+	add_child(ls)
+	ls.setup(LOAD_STEPS)
+	await get_tree().process_frame
+	var warm_on := not OS.get_cmdline_user_args().has("--no-warmup")
+	for i in LOAD_STEPS.size():
+		var sid := str((LOAD_STEPS[i] as Array)[0])
+		if sid == "warm" and not warm_on:
+			ls.begin(i)
+			ls.done(i, 0)
+			continue
+		ls.begin(i)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var t0 := Time.get_ticks_msec()
+		if sid == "warm":
+			var wu: Node = KWarmup.warm(self, self, {"screen": ls, "step": i})
+			await wu.finished
+		else:
+			_load_step(sid)
+		ls.done(i, Time.get_ticks_msec() - t0)
+	print("[walk load] %d ms" % (Time.get_ticks_msec() - t_all))
+	await get_tree().process_frame
+	ls.finish()
+	loading = false
+	set_process(true)
+	set_physics_process(true)
+	set_process_input(true)
+	set_process_unhandled_input(true)
+	loaded.emit()
+	if _load_shot != "" or _quit_after_load:
+		if _load_shot != "":
+			for q in 16:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(_load_shot + ".first.png")
+		get_tree().quit(0)
+
+
+func _setup_sky_and_ui() -> void:
 	sky_node = KratorSky.new()
 	sky_node.name = "KratorSky"
 	sky_node.site_px = _origin_px
@@ -169,9 +261,9 @@ func _ready() -> void:
 	KratorLook.apply(look, env_res, sun, get_viewport())
 	KratorLook.apply_sky(look, sky_node)
 	print(KratorLook.describe(look))
-	air = KratorAir.make(look)   # the air's layers (GODOT-LOOK-PLAN.md section 7): updated after the sky each frame
+	air = KratorAir.make(look)
 	add_child(air)
-	decals = KratorDecals.make(look)   # ruts, puddles and worn patches from the road records (M11)
+	decals = KratorDecals.make(look)
 	add_child(decals)
 	if float(look.get("shimmer", 0.0)) > 0.0:
 		var shim := KratorShimmerFx.new()
@@ -186,7 +278,7 @@ func _ready() -> void:
 	if _no_ui:
 		ui.set_chrome_visible(false)
 
-	KInput.ensure()   # the action map (k_interact: E, or X on a pad)
+	KInput.ensure()
 	_interact_hud = KratorInteractPrompt.new()
 	_interact_hud.suppressed = _no_ui
 	add_child(_interact_hud)
@@ -195,12 +287,6 @@ func _ready() -> void:
 		_npc_talk = KratorNpcTalk.new()
 		_npc_talk.suppressed = _no_ui
 		add_child(_npc_talk)
-
-	var pend := KratorGalleryNav.pending_entry
-	if not pend.is_empty() and str(pend.get("case_path", "")) != "":
-		case_index = str(pend["case_path"])
-	_load_case(case_index, true)
-	_update_sun_and_ambience(0.0, true)
 
 
 func _wire_ui() -> void:

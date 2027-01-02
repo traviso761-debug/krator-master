@@ -40,15 +40,14 @@ static func load_threaded(tree: SceneTree, path: String, type_hint: String = "",
 	var sync := wants_sync()
 	var why := ""
 	var has_win := DisplayServer.get_name() != "headless"
-	var prev_vsync := DisplayServer.window_get_vsync_mode() if has_win else DisplayServer.VSYNC_ENABLED
 	if not sync:
-		if has_win:
-			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		var pushed_vsync := LoadScreen.uncap_vsync_push()
 		var err := ResourceLoader.load_threaded_request(path, type_hint, false)
 		if err != OK:
 			why = "the threaded request was refused (%s)" % error_string(err)
 		else:
 			var prog: Array = []
+			var last_sync_ms := Time.get_ticks_msec()
 			while true:
 				var st := ResourceLoader.load_threaded_get_status(path, prog)
 				if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
@@ -56,7 +55,11 @@ static func load_threaded(tree: SceneTree, path: String, type_hint: String = "",
 					if on_progress.is_valid():
 						on_progress.call(float(out["progress"]))
 					if has_win:
-						RenderingServer.force_sync()
+						var now_ms := Time.get_ticks_msec()
+						if now_ms - last_sync_ms >= 33:
+							last_sync_ms = now_ms
+							RenderingServer.force_sync()
+						OS.delay_msec(6)
 					await tree.process_frame
 					continue
 				if st == ResourceLoader.THREAD_LOAD_LOADED:
@@ -67,8 +70,8 @@ static func load_threaded(tree: SceneTree, path: String, type_hint: String = "",
 				else:
 					why = "the threaded read failed (status %d)" % int(st)
 				break
-		if has_win:
-			DisplayServer.window_set_vsync_mode(prev_vsync)
+		if pushed_vsync:
+			LoadScreen.uncap_vsync_pop()
 	if out["res"] == null:
 		# the blocking read: asked for, or what is left
 		out["fallback"] = not sync
@@ -174,4 +177,12 @@ func _load() -> void:
 	await tree.process_frame
 	ls.done(i_first, Time.get_ticks_msec() - t2)
 	ls.finish()
+	if shot != "" or OS.get_cmdline_user_args().has("--quit-after-load"):
+		if shot != "":
+			for _q in 12:
+				await tree.process_frame
+			get_viewport().get_texture().get_image().save_png(shot + ".first.png")
+			print("[load] first look pictured: %s (total %d ms)" % [shot + ".first.png", Time.get_ticks_msec() - t0])
+		tree.quit(0)
+		return
 	queue_free()

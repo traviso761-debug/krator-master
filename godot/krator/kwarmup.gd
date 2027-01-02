@@ -51,20 +51,24 @@ const V_TWO_SIDED_SHADOW := 32
 const V_PROCESS := 64
 
 
+const LoadScreen := preload("res://krator/load_screen.gd")
+
+
 static func defaults() -> Dictionary:
+	var gpu := not is_headless()
 	return {
-		"per_frame": 8,                   # new draws a frame
-		"hold_frames": 3,                 # frames each stays drawn
-		"node_budget": 4000,              # nodes walked a frame
-		"settle_max": 30,                 # frames at most waited for the counters to stand still
+		"per_frame": 32 if gpu else 8,    # new draws a frame
+		"hold_frames": 2 if gpu else 3,   # frames each stays drawn
+		"node_budget": 16000 if gpu else 4000, # nodes walked a frame
+		"settle_max": 10 if gpu else 30,  # frames at most waited for the counters to stand still
 		"items": [],                      # Material, Mesh, MultiMesh, PackedScene (instanced, walked, freed), Node; or Arrays of them
 		"lights": [],                     # "omni_cube", "omni_dp", "spot": shadow kinds to meet even if the root has none
 		"cover": false,                   # its own plain cover and bar (a host with no loading screen up)
 		"screen": null, "step": -1,       # a LoadScreen and the step whose share of the bar this fills
 		"on_progress": Callable(),        # called (fraction 0..1, label)
 		"force": false,                   # draw even what the registry holds
-		"dedup_base_materials": false,    # group StandardMaterial3D / ORMMaterial3D by shader pipeline features instead of instance ID
-		"fast_proxy": false,              # draw 1-triangle format-matched proxies and skip synchronous mesh.get_aabb() flushes
+		"dedup_base_materials": gpu,      # group StandardMaterial3D / ORMMaterial3D by shader pipeline features instead of instance ID
+		"fast_proxy": gpu,                # draw 16-quad format-matched proxies and skip synchronous mesh.get_aabb() flushes
 	}
 
 
@@ -97,6 +101,7 @@ var _quiet := 0
 var _last_pipes := -1
 var _pipes0 := {}
 var _t0 := 0
+var _holds_vsync := false
 
 
 ## the walk: every material once, every pipeline key once, and the draws that cover them
@@ -521,6 +526,8 @@ func setup(root: Node, opts: Dictionary = {}) -> void:
 func _ready() -> void:
 	if _col == null:
 		setup(null)
+	if _draw_on and not _holds_vsync:
+		_holds_vsync = LoadScreen.uncap_vsync_push()
 	if bool(_o["cover"]) and _draw_on:
 		_make_cover()
 
@@ -571,6 +578,9 @@ func _process(_dt: float) -> void:
 
 
 func _exit_tree() -> void:
+	if _holds_vsync:
+		_holds_vsync = false
+		LoadScreen.uncap_vsync_pop()
 	_retire(true)
 	_drop_rig()
 

@@ -277,6 +277,7 @@ func update(at: Vector2, load_r: float, keep_r: float) -> Dictionary:
 
 
 func _exit_tree() -> void:
+	preload("res://krator/kworkers.gd").request_cancel()
 	if _task >= 0:
 		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1

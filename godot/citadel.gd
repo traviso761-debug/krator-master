@@ -42,6 +42,7 @@ const ORDER := ["land", "walls", "shells", "gate", "court", "talar", "decree", "
 ## zone is drawn, then the stuffs they ask for are read, then every zone is made, in the order of ORDER both times (tests/citadel_plan_test.gd sees to it that none is left out).
 ## Whoever comes by a test or for a picture gets all of it at once, in `_ready`
 const LoadScreen := preload("res://krator/load_screen.gd")
+const KWarmup := preload("res://krator/kwarmup.gd")
 const LOAD_STEPS := [
 	["sky", "The sky over the lake, and the giant in it", 2.0],
 	["draw land walls shells", "Setting out the hill, the town and the walls", 21.0],
@@ -63,11 +64,13 @@ const LOAD_STEPS := [
 	["you", "You, and what a hand can do here", 0.8],
 	["people", "The residents, and what they are at today", 3.0],
 	["view", "The first look", 0.4],
+	["warm", "Warming the shaders", 1.2],
 ]
 var loading := false             # the place is still being built, behind the loading screen
 signal loaded()
 var _load_t := 0
 var _load_shot := ""             # --load-shot=<png>: the loading screen pictured part way, the first look beside it (<png>.first.png), and then the end
+var _quit_after_load := false
 var _made := {}                  # id -> [a zone, how long it took to draw]: drawn, and not yet in the scene
 var _keys := {}                  # the stuffs they ask for
 var _asked := {}                 # and the furniture
@@ -140,21 +143,31 @@ func _load_staged() -> void:
 	add_child(ls)
 	ls.setup(LOAD_STEPS)
 	await get_tree().process_frame
+	var warm_on := not OS.get_cmdline_user_args().has("--no-warmup")
 	for i in LOAD_STEPS.size():
+		var w := str((LOAD_STEPS[i] as Array)[0]).split(" ")
+		if w[0] == "warm" and not warm_on:
+			ls.begin(i)
+			ls.done(i, 0)
+			continue
 		ls.begin(i)
-		await get_tree().process_frame      # (two: the screen is drawn with the step's name on it before the step's work holds the frame)
 		await get_tree().process_frame
 		var t := Time.get_ticks_msec()
-		var w := str((LOAD_STEPS[i] as Array)[0]).split(" ")
-		if w.size() == 1:
+		if w[0] == "warm":
+			var wu: Node = KWarmup.warm(self, self, {"screen": ls, "step": i})
+			await wu.finished
+		elif w.size() == 1:
 			_load_step(w[0])
-		for j in range(1, w.size()):      # (a zone a frame, and the bar goes on with each)
-			_load_step(w[0] + " " + w[j])
-			ls.progress(i, float(j) / (w.size() - 1))
-			await get_tree().process_frame
+		else:
+			var frame_t := Time.get_ticks_msec()
+			for j in range(1, w.size()):      # batch quick sub-24ms zones together, updating the bar smoothly
+				_load_step(w[0] + " " + w[j])
+				ls.progress(i, float(j) / (w.size() - 1))
+				if Time.get_ticks_msec() - frame_t >= 24 or j == w.size() - 1:
+					await get_tree().process_frame
+					frame_t = Time.get_ticks_msec()
 		ls.done(i, Time.get_ticks_msec() - t)
 		if _load_shot != "" and i == LOAD_STEPS.size() / 2:
-			await get_tree().process_frame
 			await get_tree().process_frame
 			get_viewport().get_texture().get_image().save_png(_load_shot)
 	await get_tree().process_frame
@@ -167,10 +180,17 @@ func _load_staged() -> void:
 	set_process_input(true)
 	set_process_unhandled_input(true)
 	loaded.emit()
-	if _load_shot != "":
-		for q in 40:
-			await get_tree().process_frame
-		get_viewport().get_texture().get_image().save_png(_load_shot + ".first.png")
+	if _load_shot != "" or _quit_after_load or OS.get_cmdline_user_args().has("--quit-after-load"):
+		if _load_shot != "":
+			for q in 16:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(_load_shot + ".first.png")
+			print("[load] first look pictured: %s (total %d ms)" % [_load_shot + ".first.png", Time.get_ticks_msec() - _load_t])
+		preload("res://krator/kworkers.gd").request_cancel()
+		if mats != null:
+			mats.call("stop_cooking")
+		set_process(false)
+		set_physics_process(false)
 		get_tree().quit(0)
 
 
@@ -214,6 +234,8 @@ func _load_step(id: String) -> void:
 			_setup_sound()
 			if loading and audio != null:      # (one is nowhere yet; it begins with the first look)
 				audio.call("hush", true)
+		"warm":
+			pass
 		"view":
 			_load_view()
 
@@ -253,7 +275,7 @@ func _load_view() -> void:
 	safe = walker.global_position
 	_enter(_zone_at(eye_at() if not walk_mode else here(walker.global_position) + Vector3(0, 1.0, 0)), true)
 	print("CITADEL ready in %d ms: %s" % [Time.get_ticks_msec() - _load_t, str(stats.get("citadel", {}))])
-	if _batch_jobs.is_empty() and _shot_path == "" and DisplayServer.get_name() != "headless":
+	if _batch_jobs.is_empty() and _shot_path == "" and _load_shot == "" and not _quit_after_load and DisplayServer.get_name() != "headless":
 		mats.call("cook_rest")
 
 
@@ -270,6 +292,8 @@ func _options() -> void:
 			_opt["people"] = false
 		elif a.begins_with("--load-shot="):
 			_load_shot = a.get_slice("=", 1)
+		elif a == "--quit-after-load":
+			_quit_after_load = true
 		elif a.begins_with("--weather="):
 			_cli_weather = a.get_slice("=", 1)
 		elif a.begins_with("--try="):
@@ -1775,9 +1799,41 @@ func _fine(on: bool) -> void:      # (sanctum.gd `_deep`: finer shadow maps, cal
 	Perf.apply_render_quality(get_viewport(), on)
 
 
+static func _clear_zone_callables(z: Node) -> void:
+	if z == null or not is_instance_valid(z):
+		return
+	for prop_nm: String in ["uses", "things", "ticks", "pticks"]:
+		var arr_v: Variant = z.get(prop_nm)
+		if arr_v is Array:
+			(arr_v as Array).clear()
+
+
+func _release_citadel_statics() -> void:
+	if interiors_root != null and is_instance_valid(interiors_root):
+		for ch: Node in interiors_root.get_children():
+			_clear_zone_callables(ch)
+	for z_v: Variant in zones.values():
+		if z_v is Node:
+			_clear_zone_callables(z_v as Node)
+	for rec_v: Variant in _made.values():
+		if rec_v is Array and (rec_v as Array).size() > 0 and (rec_v as Array)[0] is Node:
+			_clear_zone_callables((rec_v as Array)[0] as Node)
+	Touch.forget_statics()
+	People.forget()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		preload("res://krator/kworkers.gd").request_cancel()
+		if mats != null:
+			mats.call("stop_cooking")
+
+
 func _exit_tree() -> void:
+	preload("res://krator/kworkers.gd").request_cancel()
 	_fine(false)
 	RenderingServer.environment_set_ssr_half_size(bool(ProjectSettings.get_setting("rendering/environment/screen_space_reflection/half_size", true)))
 	RenderingServer.gi_set_use_half_resolution(bool(ProjectSettings.get_setting("rendering/global_illumination/gi/use_half_resolution", false)))
 	if mats != null:
 		mats.call("stop_cooking")
+	_release_citadel_statics()

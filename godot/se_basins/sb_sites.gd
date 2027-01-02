@@ -20,6 +20,7 @@ const RpFauna := preload("res://ricochetpeaks/rp_fauna.gd")
 const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const SbFog := preload("res://se_basins/sb_inversion_fog.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const TESTBED := "res://data/biome-testbed/"
 const KITS := ["loom-chasms", "siphon-pits", "slabfields", "ricochetpeaks", "greatchasm"]
 const STATIONS := {
@@ -107,7 +108,11 @@ class RegionSampler extends "res://krator/biome_testbed_sampler.gd":
 		return rad_to_deg(atan(sqrt(gx * gx + gz * gz)))
 
 
+signal station_built(sid: String, look: Node3D)
+
 var region: RefCounted = null
+var defer := false                     # build distant stations lazily via SiteGate when eye comes within BUILD
+var _first := {}                       # builder ("tb", "rp", "gc") -> first built look for asset sharing
 var looks := {}                        # station -> its look
 var frames := {}                       # station -> {kit, origin (scene), drawn_point (scene), box (Vector4, page frame), dy, px}
 var records: Array = []                # [G data] {station, kit, at (scene), dy, px, stats}
@@ -147,6 +152,21 @@ static func all_stations() -> Array:
 
 ## every station's frame in the scene: its drawn point, its page box, its look's origin and lift. [G data]
 func frames_for(p_region: RefCounted) -> Dictionary:
+	var cache_p := ""
+	if KBuildCache.enabled():
+		var meta: Variant = p_region.get("meta")
+		var ck := KBuildCache.scoped_key([str(p_region.get("dir")), str(meta), KBuildCache.file_hash(PLACES)], ["res://se_basins/sb_sites.gd"])
+		cache_p = KBuildCache.root().path_join("se_basins_frames-%s.bin" % ck)
+		if FileAccess.file_exists(cache_p):
+			var fr := FileAccess.open_compressed(cache_p, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+			if fr != null:
+				var cached: Variant = fr.get_var()
+				fr.close()
+				if cached is Dictionary and (cached as Dictionary).get("frames") is Dictionary:
+					for n_s: Variant in (cached as Dictionary).get("notes", []):
+						notes.append(str(n_s))
+					return ((cached as Dictionary)["frames"] as Dictionary).duplicate(true)
+	var notes_before := notes.size()
 	var out := {}
 	for ks: Array in all_stations():
 		var kit: String = ks[0]
@@ -167,19 +187,37 @@ func frames_for(p_region: RefCounted) -> Dictionary:
 		var st: Dictionary = ((p_region.call("se") as Dictionary).get("stations", {}) as Dictionary).get(sid, {})
 		out[sid] = {"kit": kit, "origin": o, "drawn_point": dp, "box": bx, "dy": _dy_for(p_region, kit, sid, bx, o),
 			"px": st.get("px", [])}
+	if cache_p != "":
+		DirAccess.make_dir_recursive_absolute(KBuildCache.root())
+		var tmp := "%s.tmp-%d" % [cache_p, OS.get_process_id()]
+		var fw := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+		if fw != null:
+			fw.store_var({"frames": out, "notes": notes.slice(notes_before)})
+			fw.close()
+			DirAccess.remove_absolute(cache_p)
+			DirAccess.rename_absolute(tmp, cache_p)
 	return out
 
 
-## dy: the drawn ground less the page's own, on a ring round the box's centre (0 where the page has no ground)
-func _dy_for(p_region: RefCounted, kit: String, sid: String, bx: Vector4, o: Vector2) -> float:
+func _ensure_page_smp(kit: String, sid: String, bx: Vector4) -> RefCounted:
+	if _page_smp.has(sid):
+		return _page_smp[sid]
 	var wj := TESTBED + kit + "/" + sid + "/world.json"
 	if not FileAccess.file_exists(wj):
-		notes.append("%s: no page ground (world.json); dy 0" % sid)
-		return 0.0
+		return null
 	var smp: RefCounted = load("res://krator/biome_testbed_sampler.gd").new()
 	smp.call("setup", {"id": kit}, {"id": sid, "box": [bx.x, bx.y, bx.z, bx.w]}, null, wj,
 		TESTBED + kit + "/" + sid + "/far_terrain.json")
 	_page_smp[sid] = smp
+	return smp
+
+
+## dy: the drawn ground less the page's own, on a ring round the box's centre (0 where the page has no ground)
+func _dy_for(p_region: RefCounted, kit: String, sid: String, bx: Vector4, o: Vector2) -> float:
+	var smp := _ensure_page_smp(kit, sid, bx)
+	if smp == null:
+		notes.append("%s: no page ground (world.json); dy 0" % sid)
+		return 0.0
 	var bc := Vector2(0.5 * (bx.x + bx.z), 0.5 * (bx.y + bx.w))
 	var acc := 0.0
 	var n := 0
@@ -205,7 +243,6 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 		frames = frames_for(region)
 	for k: String in WANT:
 		placed[k] = 0
-	var first := {}                    # builder ("tb" or "rp") -> the first look built
 	for ks: Array in all_stations():
 		var kit: String = ks[0]
 		var sid: String = ks[1]
@@ -224,8 +261,6 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 		look.name = "%s_%s" % [kit.replace("-", "_"), sid.replace("-", "_")]
 		look.position = Vector3(o.x, dy, o.y)
 		add_child(look)
-		if first.has(bk):
-			_share_assets(bk, first[bk], look)
 		var smp := RegionSampler.new()
 		smp.region = region
 		smp.off = o
@@ -249,46 +284,61 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 					pits.append([sid, Vector4(pc.x, pc.y, float(P["floor"]), float(P["rim"]))])
 			notes.append("%s: %s (lift %.0f m, cut %.0f m)" % [sid, LANDFORMS[sid]["name"], float(lf["summary"]["highest_lift"]),
 				float(lf["summary"]["deepest_cut"])])
-		var empty := Node3D.new()
-		empty.name = "EmptyPage"
-		look.add_child(empty)
-		var t0 := Time.get_ticks_msec()
-		var stats: Dictionary
-		if is_rp:
-			stats = look.call("apply_station", kit, sid, empty, smp, cam, hazard_world)
-		else:
-			stats = look.call("apply_station", kit, sid, empty, smp)
-		empty.queue_free()
-		stats["rigs_framed"] = _frame_rigs(sid, look)
-		stats["reseated"] = _reseat(sid, look, o, dy)
-		if laid.has(sid) and LANDFORMS.has(sid):
-			_fit_deck(sid, look, o, F["box"])
-		else:
-			_clip_deck(sid, look, F["box"])
-		placed["reseated"] = int(placed.get("reseated", 0)) + int(stats["reseated"])
-		if not first.has(bk):
-			first[bk] = look
 		looks[sid] = look
-		SiteGate.register(look, smp.core_box)
 		var dp: Vector2 = F["drawn_point"]
-		records.append({"station": sid, "kit": kit, "at": [dp.x, float(region.call("height_at", dp.x, dp.y)), dp.y], "dy": dy,
-			"px": F["px"], "ms": Time.get_ticks_msec() - t0, "stats": stats})
+		var rec := {"station": sid, "kit": kit, "at": [dp.x, float(region.call("height_at", dp.x, dp.y)), dp.y], "dy": dy,
+			"px": F["px"], "ms": 0, "stats": {}}
+		records.append(rec)
 		placed["stations"] += 1
-		census.merge(stats.get("census", {}) as Dictionary, true)
-		if is_rp:
-			placed["flora"] += int(stats.get("total_flora", 0))
-			placed["fauna"] += int(stats.get("fauna_total", 0))
-			placed["buildings"] += int(stats.get("buildings_placed", 0))
-			placed["cargo"] += int(stats.get("trade_cargo_placed", 0))
-			placed["landforms"] += int(stats.get("cistern_built", 0)) + int(stats.get("qanat_shafts", 0)) + int(stats.get("boundary_stones", 0)) + \
-				int(stats.get("dike_fins", 0)) + int(stats.get("shatter_tors", 0)) + int(stats.get("fumarole_pools", 0)) + \
-				int(stats.get("erebus_chimneys", 0)) + int(stats.get("feni_veins", 0))
+		if defer:
+			SiteGate.register_deferred(look, smp.core_box, _build_station.bind(sid, kit, bk, is_rp, look, smp, F, rec, cam, hazard_world))
 		else:
-			placed["flora"] += int(stats.get("alien_flora", 0)) + int(stats.get("yuni_flora", 0))
-			placed["fauna"] += _sum_counts(stats.get("fauna", {}))
-			placed["buildings"] += int(stats.get("homestead_pieces", 0)) + int(stats.get("hydrated_sites", 0))
-			placed["landforms"] += int(stats.get("cables_built", 0))
+			SiteGate.register(look, smp.core_box)
+			_build_station(sid, kit, bk, is_rp, look, smp, F, rec, cam, hazard_world)
 	set_process(true)
+
+
+func _build_station(sid: String, kit: String, bk: String, is_rp: bool, look: Node3D, smp: RegionSampler, F: Dictionary, rec: Dictionary, cam: Camera3D, hazard_world: Variant) -> void:
+	if _first.has(bk) and _first[bk] != look and is_instance_valid(_first[bk]):
+		_share_assets(bk, _first[bk], look)
+	var o: Vector2 = F["origin"]
+	var dy: float = F["dy"]
+	var empty := Node3D.new()
+	empty.name = "EmptyPage"
+	look.add_child(empty)
+	var t0 := Time.get_ticks_msec()
+	var stats: Dictionary
+	if is_rp:
+		stats = look.call("apply_station", kit, sid, empty, smp, cam, hazard_world)
+	else:
+		stats = look.call("apply_station", kit, sid, empty, smp)
+	empty.queue_free()
+	stats["rigs_framed"] = _frame_rigs(sid, look)
+	stats["reseated"] = _reseat(sid, look, o, dy)
+	if laid.has(sid) and LANDFORMS.has(sid):
+		_fit_deck(sid, look, o, F["box"])
+	else:
+		_clip_deck(sid, look, F["box"])
+	placed["reseated"] = int(placed.get("reseated", 0)) + int(stats["reseated"])
+	if not _first.has(bk) or not is_instance_valid(_first[bk]):
+		_first[bk] = look
+	rec["ms"] = Time.get_ticks_msec() - t0
+	rec["stats"] = stats
+	census.merge(stats.get("census", {}) as Dictionary, true)
+	if is_rp:
+		placed["flora"] += int(stats.get("total_flora", 0))
+		placed["fauna"] += int(stats.get("fauna_total", 0))
+		placed["buildings"] += int(stats.get("buildings_placed", 0))
+		placed["cargo"] += int(stats.get("trade_cargo_placed", 0))
+		placed["landforms"] += int(stats.get("cistern_built", 0)) + int(stats.get("qanat_shafts", 0)) + int(stats.get("boundary_stones", 0)) + \
+			int(stats.get("dike_fins", 0)) + int(stats.get("shatter_tors", 0)) + int(stats.get("fumarole_pools", 0)) + \
+			int(stats.get("erebus_chimneys", 0)) + int(stats.get("feni_veins", 0))
+	else:
+		placed["flora"] += int(stats.get("alien_flora", 0)) + int(stats.get("yuni_flora", 0))
+		placed["fauna"] += _sum_counts(stats.get("fauna", {}))
+		placed["buildings"] += int(stats.get("homestead_pieces", 0)) + int(stats.get("hydrated_sites", 0))
+		placed["landforms"] += int(stats.get("cables_built", 0))
+	station_built.emit(sid, look)
 
 
 static func _sum_counts(d: Variant) -> int:
@@ -430,7 +480,7 @@ func keep_rects(pad: float = 12.0) -> Array:
 ## moved by the station's dy, weight 1 inside and eased to 0 over `ease` metres to the box's edge. Cut and fill: the canyon is
 ## cut, the mesa meets the drawn mesa (dy is their mean difference). Then the builder seats on it through the sampler
 func _lay_ground(sid: String, o: Vector2, dy: float, bx: Vector4) -> void:
-	var pg: RefCounted = _page_smp.get(sid)
+	var pg: RefCounted = _ensure_page_smp(str((frames.get(sid, {}) as Dictionary).get("kit", "")), sid, bx)
 	if pg == null or not region.has_method("add_shape"):
 		notes.append("%s: no page ground or no add_shape: its ground is not laid" % sid)
 		return
@@ -550,7 +600,8 @@ func _frame_rigs(sid: String, look: Node3D) -> int:
 ## the ground (a glider stays aloft, an anchor goes back to the rock). Pieces the drawn ground placed are left alone.
 ## Returns how many moved
 func _reseat(sid: String, look: Node3D, o: Vector2, dy: float) -> int:
-	var pg: RefCounted = _page_smp.get(sid)
+	var f_rec: Dictionary = frames.get(sid, {})
+	var pg: RefCounted = _ensure_page_smp(str(f_rec.get("kit", "")), sid, f_rec.get("box", Vector4.ZERO))
 	if pg == null:
 		return 0
 	var moved := 0

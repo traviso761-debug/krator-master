@@ -379,20 +379,24 @@ static func _cooked(p: String, role: String, mode: String) -> bool:      # (wher
 ## the maps the cook has not met, for the next visit: one thread, one map at a time and a rest after each, because the compressor takes
 ## every core while it is at it
 func cook_rest() -> void:
-	if _owed.is_empty() or _cook != null:
+	if _owed.is_empty() or _cook != null or OS.get_cmdline_user_args().has("--quit-after-load"):
 		return
 	_cook = Thread.new()
 	_cook.start(func() -> void:
-		for j in 100:      # (not while the first rooms' shaders are being made)
-			if _cook_stop:
+		for j in 150:      # (not while the first rooms' shaders are being made)
+			if _cook_stop or KWorkers.cancelled():
 				return
 			OS.delay_msec(200)
 		for q: Array in _owed:
-			if _cook_stop:
+			if _cook_stop or KWorkers.cancelled():
 				break
 			KratorCook.image_file(q[0], q[1])
-			OS.delay_msec(600)
-		KratorCook.flush(), Thread.PRIORITY_LOW)
+			for _r in 6:
+				if _cook_stop or KWorkers.cancelled():
+					break
+				OS.delay_msec(100)
+		if not _cook_stop and not KWorkers.cancelled():
+			KratorCook.flush(), Thread.PRIORITY_LOW)
 
 
 func stop_cooking() -> void:

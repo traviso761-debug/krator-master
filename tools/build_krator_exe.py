@@ -94,11 +94,11 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--hub": ("res://demo_launcher.tscn", [], "Vertical Slice Playable Demo Hub"),
     "--skywatch": ("res://skywatch.tscn", [], "Skywatch Priory & Karavan-Pet"),
     "--oidong": ("res://walk.tscn", [], "Oidong Valley & Longsong Open World"),
-    "--greater-xanadu": ("res://loading.tscn", ["--load=res://xanadu_open.tscn", "--drawn", "--soils"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
-    "--greater-xanadu-k12": ("res://loading.tscn", ["--load=res://xanadu_open.tscn", "--drawn", "--soils", "--drawn-dir=res://data/xanadu-drawn-k12/"], "Greater Xanadu (1:12 Scale) — Expanded Lower Lake, Preserved Abora, Theodiga & Strongbow"),
-    "--xanadu": ("res://loading.tscn", ["--load=res://xanadu_open.tscn", "--drawn", "--soils"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
-    "--xanadu-k12": ("res://loading.tscn", ["--load=res://xanadu_open.tscn", "--drawn", "--soils", "--drawn-dir=res://data/xanadu-drawn-k12/"], "Greater Xanadu (1:12 Scale) — Expanded Lower Lake, Preserved Abora, Theodiga & Strongbow"),
-    "--xanadu-01": ("res://loading.tscn", ["--load=res://xanadu_open.tscn", "--drawn", "--soils"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
+    "--greater-xanadu": ("res://xanadu_open.tscn", ["--drawn", "--soils"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
+    "--greater-xanadu-k12": ("res://xanadu_open.tscn", ["--drawn", "--soils", "--drawn-dir=res://data/xanadu-drawn-k12/"], "Greater Xanadu (1:12 Scale) — Expanded Lower Lake, Preserved Abora, Theodiga & Strongbow"),
+    "--xanadu": ("res://xanadu_open.tscn", ["--drawn", "--soils"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
+    "--xanadu-k12": ("res://xanadu_open.tscn", ["--drawn", "--soils", "--drawn-dir=res://data/xanadu-drawn-k12/"], "Greater Xanadu (1:12 Scale) — Expanded Lower Lake, Preserved Abora, Theodiga & Strongbow"),
+    "--xanadu-01": ("res://xanadu_open.tscn", ["--drawn", "--soils"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
     "--citadel": ("res://citadel.tscn", [], "The Citadel of Erehwon — Sultan's Palace, Throne Complex, Harem & City"),
     "--ehighlands": ("res://ehighlands.tscn", [], "Eastern Highlands Plateau (`e highlands` Open World)"),
     "--guari": ("res://guari.tscn", [], "Guari — Silver-Assay Plateau Capital"),
@@ -299,6 +299,22 @@ func _ready() -> void:
 			scene = "res://character_lab.tscn"
 			explicit_scene = true
 		user_args.append(a)
+
+	const DIRECT_UI_SCENES := [
+		"res://home.tscn", "res://gallery.tscn", "res://demo_launcher.tscn",
+		"res://loading.tscn", "res://boot.tscn",
+	]
+	var wants_direct := engine_args.has("--headless") or (scene in DIRECT_UI_SCENES)
+	for ua in user_args:
+		if ua == "--no-load-screen" or ua == "--sync-load" or ua.begins_with("--shot=") or ua.begins_with("--shot-batch=") or ua.begins_with("--load="):
+			wants_direct = true
+			break
+	if scene != "" and not wants_direct and FileAccess.file_exists(proj_dir.path_join("loading.tscn")):
+		var wrapped := PackedStringArray(["--load=" + scene])
+		for ua in user_args:
+			wrapped.append(ua)
+		user_args = wrapped
+		scene = "res://loading.tscn"
 
 	var launch_args := PackedStringArray(["--path", proj_dir])
 	for ega in engine_args:

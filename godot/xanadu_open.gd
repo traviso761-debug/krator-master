@@ -313,10 +313,6 @@ func _load_staged(args_ms: int = 0) -> void:
 	ls.title = site_title()
 	add_child(ls)
 	ls.setup(LOAD_STEPS)
-	var has_win := DisplayServer.get_name() != "headless"
-	var want_vsync := DisplayServer.window_get_vsync_mode() if has_win else DisplayServer.VSYNC_ENABLED
-	if has_win:
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await get_tree().process_frame
 	var step_times: Array = [["args", args_ms]]
 	for i in LOAD_STEPS.size():
@@ -344,9 +340,6 @@ func _load_staged(args_ms: int = 0) -> void:
 			await w.finished
 		else:
 			_load_step(sid)
-			if sid == "sky" and has_win:
-				want_vsync = DisplayServer.window_get_vsync_mode()
-				DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		_pump_spawn_mounts()
 		var dt_ms := Time.get_ticks_msec() - t0
 		step_times.append([sid, dt_ms])
@@ -358,8 +351,6 @@ func _load_staged(args_ms: int = 0) -> void:
 		line += "%s %d ms; " % [(s_v as Array)[0], int((s_v as Array)[1])]
 	print("[xanadu_open load] %d ms: %s" % [int(metrics["load_ms"]), line])
 	await get_tree().process_frame
-	if has_win:
-		DisplayServer.window_set_vsync_mode(want_vsync)
 	ls.finish()
 	loading = false
 	set_process(true)

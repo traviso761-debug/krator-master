@@ -15,6 +15,7 @@ const Host := preload("res://se_basins/sb_kyrene_host.gd")
 const PLACES := "res://se_basins/places.json"
 const IDS := ["kf-wreck", "kf-north-cap", "kf-suntube-2", "kf-dock", "kf-valley", "kf-darling", "kf-lattice-3", "kf-lattice-2", "kf-lattice-1"]
 const FIELD_NEAR := 14000.0                 # metres: a piece's own field is put up within this of its middle (plus its size)
+const BUILD_NEAR := 16000.0                 # metres: when defer is on, a far landmark builds once the eye comes within this (wreck: 28 km)
 const RECENTRE := 4000.0                    # the trail host moves its origin once the eye is this far from it
 const CLEAR_PAD := 60.0
 const WALL_RISE := 160.0                    # the wreck's nose may stand at most this far over its seat
@@ -22,6 +23,7 @@ const SLIDE_STEP := 250.0
 const SLIDE_MAX := 9000.0
 
 var region: RefCounted = null
+var defer := false
 var places: Dictionary = {}
 var hosts := {}                             # id -> its host
 var trail: Node3D = null
@@ -53,9 +55,10 @@ func setup(p_region: RefCounted, keep_rects: Array, only: Array = []) -> void:
 		h.origin = o
 		h.position = Vector3(o.x, 0.0, o.y)
 		add_child(h)
-		h.call("build", id)
 		hosts[id] = h
-		report[id] = {"at": [o.x, o.y], "size_m": size, "built_ms": h.get("built_ms"), "moved": moved.get(id, {})}
+		report[id] = {"at": [o.x, o.y], "size_m": size, "built_ms": 0, "moved": moved.get(id, {})}
+		if not defer:
+			ensure_built(id)
 	if only.is_empty() or not only.has("no-trail"):
 		var t := Host.new()
 		t.name = "trail-open"
@@ -150,13 +153,29 @@ func _slide(o: Vector2) -> Vector2:
 	return start
 
 
+func ensure_built(id: String) -> void:
+	if not hosts.has(id):
+		return
+	var h: Node3D = hosts[id]
+	if bool(h.get("shown")):
+		return
+	h.call("build", id)
+	if report.has(id):
+		(report[id] as Dictionary)["built_ms"] = h.get("built_ms")
+	_haze_t = -INF
+
+
 ## keep up with the eye (scene frame): the trail round it, each piece's own field near enough
 func follow(eye: Vector3, now := false) -> void:
 	var e := Vector2(eye.x, eye.z)
 	for id: String in hosts:
 		var h: Node3D = hosts[id]
 		var o: Vector2 = h.get("origin")
-		if e.distance_to(o) < FIELD_NEAR + float(places.kyrene[id].size_m):
+		var sz := float(places.kyrene[id].size_m)
+		var d := e.distance_to(o)
+		if not bool(h.get("shown")) and d < (28000.0 if id == "kf-wreck" else BUILD_NEAR) + sz:
+			ensure_built(id)
+		if bool(h.get("shown")) and d < FIELD_NEAR + sz:
 			h.call("keep_up", e - o, now)
 	if trail == null:
 		return
@@ -189,6 +208,7 @@ func _process(_dt: float) -> void:
 
 
 func ensure_sim_ready(id: String, cam_global: Vector3 = Vector3.ZERO) -> void:
+	ensure_built(id)
 	if hosts.has(id) and (hosts[id] as Node3D).has_method("ensure_sim_ready"):
 		(hosts[id] as Node3D).call("ensure_sim_ready", cam_global)
 

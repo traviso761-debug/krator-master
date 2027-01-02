@@ -18,11 +18,54 @@ var _rows: Array = []                    # Label per step
 var _note: Label
 var _cur := -1
 var _cur_t0 := 0
+var _holds_vsync := false
+
+static var _vsync_locks := 0
+static var _saved_vsync := DisplayServer.VSYNC_ENABLED
+
+
+static func uncap_vsync_push() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return false
+	if _vsync_locks == 0:
+		_saved_vsync = DisplayServer.window_get_vsync_mode()
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	_vsync_locks += 1
+	return true
+
+
+static func uncap_vsync_pop() -> void:
+	if _vsync_locks <= 0:
+		return
+	_vsync_locks -= 1
+	if _vsync_locks == 0 and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(_saved_vsync)
+
+
+## if a load step (e.g. KratorLook.apply in _setup_sky) turned VSync back on while loading is active, capture that intended
+## gameplay VSync mode into _saved_vsync and keep VSync disabled until loading finishes
+static func reassert_uncap() -> void:
+	if _vsync_locks > 0 and DisplayServer.get_name() != "headless":
+		var cur := DisplayServer.window_get_vsync_mode()
+		if cur != DisplayServer.VSYNC_DISABLED:
+			_saved_vsync = cur
+			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 
 
 func _init() -> void:
 	layer = 100
 	name = "LoadScreen"
+
+
+func _enter_tree() -> void:
+	if not _holds_vsync:
+		_holds_vsync = uncap_vsync_push()
+
+
+func _exit_tree() -> void:
+	if _holds_vsync:
+		_holds_vsync = false
+		uncap_vsync_pop()
 
 
 func setup(p_steps: Array) -> void:
@@ -105,6 +148,7 @@ func progress(i: int, f: float) -> void:
 
 
 func done(i: int, ms: int) -> void:
+	reassert_uncap()
 	done_w += float((steps[i] as Array)[2])
 	var p := done_w / total_w * 100.0
 	_bar.value = p
@@ -117,4 +161,7 @@ func done(i: int, ms: int) -> void:
 
 func finish() -> void:
 	print("[load] 100 %%  ready in %.1f s" % (float(Time.get_ticks_msec() - t_start) / 1000.0))
+	if _holds_vsync:
+		_holds_vsync = false
+		uncap_vsync_pop()
 	queue_free()

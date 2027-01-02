@@ -18,7 +18,18 @@ const RegionGround := preload("res://krator/eh_region_ground.gd")
 const EhTrails := preload("res://krator/ehighlands_trails.gd")
 const EhSampler := preload("res://krator/eh_sampler.gd")
 const LoadScreen := preload("res://krator/load_screen.gd")
+const KWarmup := preload("res://krator/kwarmup.gd")
+const KWorkers := preload("res://krator/kworkers.gd")
 const KRockStream := preload("res://krator/rocks/krock_stream.gd")
+
+const LOAD_STEPS := [
+	["sky", "The sky and high cloud sea over the puna", 0.5],
+	["world", "Raising the Eastern Highlands plateau and Guari", 4.0],
+	["puna", "Sowing the puna sward, crags, trails and apachetas", 2.0],
+	["people", "Waking the silver-assay capital and its caravans", 1.2],
+	["host", "Opening the maps, polities and first view", 0.8],
+	["warm", "Warming the shaders", 0.8],
+]
 
 ## the towns the open world mounts: each settlement's own builders and laid records (godot/data/<site>/), as its own scene does
 const TOWNS := {
@@ -45,6 +56,11 @@ var rocks: Node3D = null             # the rock packs on the puna (krator/rocks/
 var _cli_start := ""
 var _no_towns := false
 var _settle_ms := 0
+var loading := false
+signal loaded()
+var _load_shot := ""
+var _quit_after_load := false
+var _quitting := false
 
 
 func site_title() -> String:
@@ -54,10 +70,16 @@ func site_title() -> String:
 ## esper.gd's start, each step timed (metrics["load_steps"], and printed: where the load's seconds go)
 func _ready() -> void:
 	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
-	var steps: Array = []
+	var t0 := Time.get_ticks_msec()
+	_parse_cli_args()
+	var args_ms := Time.get_ticks_msec() - t0
+	if _wants_load_screen():
+		_load_staged(args_ms)
+		return
+	var steps: Array = [["args", args_ms]]
 	var t := Time.get_ticks_msec()
-	var t_all := t
-	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world (ground, town, clouds)", _setup_world],
+	var t_all := t0
+	for st: Array in [["sky", _setup_sky], ["world (ground, town, clouds)", _setup_world],
 			["walker and camera", _setup_walker_and_camera], ["puna, sward, crags, fauna, trails", _setup_desert], ["host", _setup_hud],
 			["people", _setup_sim], ["talk", _setup_talk], ["polities", _setup_polity_governance], ["first view", _apply_initial_view]]:
 		(st[1] as Callable).call()
@@ -70,6 +92,111 @@ func _ready() -> void:
 	for s_v: Variant in steps:
 		line += "%s %d ms; " % [(s_v as Array)[0], int((s_v as Array)[1])]
 	print("[ehighlands load] %d ms: %s" % [int(metrics["load_ms"]), line])
+
+
+func _wants_load_screen() -> bool:
+	if DisplayServer.get_name() == "headless" or _shot_path != "" or not _batch_jobs.is_empty():
+		return false
+	if OS.get_cmdline_user_args().has("--no-load-screen"):
+		return false
+	if OS.get_cmdline_args().has("--script") or OS.get_cmdline_args().has("-s"):
+		return false
+	return get_tree().current_scene == self or bool(get_meta("krator_staged_load", false))
+
+
+func _load_step(id: String) -> void:
+	match id:
+		"sky":
+			_setup_sky()
+		"world":
+			_setup_world()
+			_setup_walker_and_camera()
+		"puna":
+			_setup_desert()
+		"people":
+			_setup_sim()
+			_setup_talk()
+		"host":
+			_setup_hud()
+			_setup_polity_governance()
+			_apply_initial_view()
+
+
+func _load_staged(args_ms: int = 0) -> void:
+	loading = true
+	var t_all := Time.get_ticks_msec() - args_ms
+	set_process(false)
+	set_physics_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	var ls := LoadScreen.new()
+	ls.title = site_title()
+	add_child(ls)
+	ls.setup(LOAD_STEPS)
+	await get_tree().process_frame
+	var steps: Array = [["args", args_ms]]
+	var warm_on := not OS.get_cmdline_user_args().has("--no-warmup")
+	for i in LOAD_STEPS.size():
+		var sid := str((LOAD_STEPS[i] as Array)[0])
+		if sid == "warm" and not warm_on:
+			ls.begin(i)
+			ls.done(i, 0)
+			continue
+		ls.begin(i)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var t0 := Time.get_ticks_msec()
+		if sid == "warm":
+			var w: Node = KWarmup.warm(self, self, {"screen": ls, "step": i})
+			await w.finished
+		else:
+			_load_step(sid)
+			if sid == "world" and _load_shot != "":
+				await get_tree().process_frame
+				get_viewport().get_texture().get_image().save_png(_load_shot)
+				print("[load] pictured: ", _load_shot)
+		var dt_ms := Time.get_ticks_msec() - t0
+		steps.append([sid, dt_ms])
+		ls.done(i, dt_ms)
+	metrics["load_steps"] = steps
+	metrics["load_ms"] = Time.get_ticks_msec() - t_all
+	var line := ""
+	for s_v: Variant in steps:
+		line += "%s %d ms; " % [(s_v as Array)[0], int((s_v as Array)[1])]
+	print("[ehighlands load] %d ms: %s" % [int(metrics["load_ms"]), line])
+	await get_tree().process_frame
+	ls.finish()
+	loading = false
+	set_process(true)
+	set_physics_process(true)
+	set_process_input(true)
+	set_process_unhandled_input(true)
+	loaded.emit()
+	if _load_shot != "" or _quit_after_load:
+		if _load_shot != "":
+			for q in 16:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(_load_shot + ".first.png")
+			print("[load] first look pictured: %s (total %d ms)" % [_load_shot + ".first.png", Time.get_ticks_msec() - t_all])
+		_quitting = true
+		set_process(false)
+		set_physics_process(false)
+		get_tree().quit(0)
+
+
+func _exit_tree() -> void:
+	_quitting = true
+	KWorkers.request_cancel()
+	if _town_task >= 0:
+		KWorkers.join(_town_task, "eh town")
+		_town_task = -1
+	if region != null:
+		region.set("settling_blocking", false)
+		for _w in 250:
+			if int(region.get("_tasks")) <= 0:
+				break
+			OS.delay_msec(4)
+	KWorkers.drain()
 
 
 ## the whole region on M (krator/region_map.gd finds this)
@@ -93,6 +220,10 @@ func _parse_cli_args() -> void:
 			_cli_start = a.get_slice("=", 1)
 		elif a == "--no-towns":
 			_no_towns = true
+		elif a.begins_with("--load-shot="):
+			_load_shot = a.substr(12)
+		elif a == "--quit-after-load":
+			_quit_after_load = true
 
 
 ## the world: the region's streamed ground in the place of Guari's rings; Guari's town on it as guari.gd builds it
@@ -189,16 +320,23 @@ func _settle_ground(at: Vector3) -> void:
 	var sys_args := OS.get_cmdline_args()
 	var fast_settle := _batch_jobs.is_empty() and _shot_path == "" and not sys_args.has("--script") and not sys_args.has("-s") \
 		and DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--full-settle")
+	region.call("cache_begin", "ehighlands")
+	region.set("settle_max_tile_lv", 0 if fast_settle else -1)
 	region.set("settling_blocking", true)
 	while true:
 		region.call("update", at)
-		if bool(region.call("is_near_settled", 1) if fast_settle else region.call("is_settled")):
+		if bool(region.call("is_near_settled", 0) if fast_settle else region.call("is_settled")):
 			break
 		if Time.get_ticks_msec() - t0 > 120000:
 			push_warning("ehighlands: the ground did not settle in 120 s")
 			break
 		OS.delay_msec(2)
 	region.set("settling_blocking", false)
+	region.set("settle_max_tile_lv", -1)
+	if fast_settle and not bool(region.call("is_settled")):
+		region.set("_close_cache_when_settled", true)
+	else:
+		region.call("cache_end")
 	_settle_ms = Time.get_ticks_msec() - t0
 
 
@@ -241,7 +379,7 @@ func _update_towns(cp: Vector3) -> void:
 	if _town_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_town_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_town_task)
+		KWorkers.join(_town_task, "eh town")
 		_town_task = -1
 		_finish_town(_town_job)
 		_town_job = {}
@@ -262,7 +400,7 @@ func _update_towns(cp: Vector3) -> void:
 		var pick: Array = mount_cands[0]
 		_town_job = _start_town(str(pick[1]), pick[2] as Dictionary)
 		if not _town_job.is_empty():
-			_town_task = WorkerThreadPool.add_task(_build_town_job.bind(_town_job), false, "eh town " + str(pick[1]))
+			_town_task = KWorkers.track(WorkerThreadPool.add_task(_build_town_job.bind(_town_job), false, "eh town " + str(pick[1])), "eh town " + str(pick[1]))
 
 
 func _start_town(site: String, s: Dictionary) -> Dictionary:
@@ -469,6 +607,8 @@ func _exclude_town(tw: RefCounted, sx: float, sz: float) -> void:
 
 
 func _process(dt: float) -> void:
+	if _quitting:
+		return
 	super._process(dt)
 	if region == null or cam == null:
 		return
