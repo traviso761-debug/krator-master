@@ -1,26 +1,27 @@
 # Xanadu Landmarks Meshy PBR Hero Props Index (`xanadu-landmarks-wave1`)
 
-Curated library of **36 watertight PBR hero props** generated via Meshy Text-to-3D v2 (`preview` + `refine` PBR), vertex-baked to exact real-world floor-grounded metrics (`min_y == 0.0000`, XZ centered at `(0, 0)`, exact target `height_m`), compacted to `<= 1024px` PBR textures (`751.6 KB – 1,165.1 KB` each), audited (`0` NaN/Inf, `0` empty primitives), and visually inspected across 72 turntable studio renders (front-3/4 + rear-3/4).
+Curated library of **36 watertight PBR hero props** generated via Meshy Text-to-3D v2 (`preview` + `refine` PBR), vertex-baked to exact real-world floor-grounded metrics (`min_y == 0.0000`, XZ centered at `(0, 0)` or pedestal-centered for articulated swivel turrets, exact target `height_m`), compacted to `<= 1024px` PBR textures (`751.6 KB – 1,165.1 KB` each), audited (`0` NaN/Inf, `0` empty primitives), and visually inspected across 72 turntable studio renders plus a 6-panel articulation & firing audit for Prop #24.
 
 ## 1. Credit Ledger & Pipeline Verification
 
 | Metric | Value |
 |---|---|
 | Starting Meshy Balance | `5,126` (`3,000` monthly + `2,126` permanent) |
-| Credits Spent | `1,080` (`36` props × `30` credits = `20` preview + `10` refine; `0` regens) |
-| **Remaining Meshy Balance** | **`4,046`** (`1,920` monthly + `2,126` permanent — **0 permanent credits touched**) |
+| Credits Spent | `1,110` (`36` initial props × `30` credits + `1` regen of Prop #30 × `30` credits; Prop #24 articulation spent `0` credits) |
+| **Remaining Meshy Balance** | **`4,016`** (`1,890` monthly + `2,126` permanent — **0 permanent credits touched**) |
 | Resumable Job Log | `godot/data/props/xanadu_landmarks/_jobs.json` |
 | Machine Manifest | `godot/data/props/xanadu_landmarks/manifest.json` |
 | Generator / Normalizer / Auditor | `tools/meshy_landmark_props.py` |
+| Gate-Gun Articulation Builder | `tools/articulate_pneumatic_gategun.py` |
 | Reusable Godot Runtime Loader | `godot/data/props/xanadu_landmarks/kmeshy_props.gd` |
-| Visual QA Contact Sheets | 6 sheets (72 turntable views) inspected — 36/36 passed, zero accidental English text, 100% cultural taboo compliance |
+| Visual QA Contact Sheets | 6 turntable sheets (72 views) + 6-panel Gate-Gun articulation/firing sheet inspected — 36/36 passed, zero accidental English text, 100% cultural taboo compliance |
 
 ### Cultural Taboo & Hygiene Audit
 - **Zero English text / letters / watermarks / baseplates** across all 36 props.
 - **Sekriḍ (`meshy_sekrid_four_arm_statue`)**: Unarmed serene four-armed gilded bronze temple statue holding two polished bronze signal mirrors in upper hands and open palms below on a lotus pedestal — zero weapons, zero iron.
 - **Dalab / Nulab / Thalaba (`meshy_thalaba_biogel_vat`, `meshy_nulab_gene_altar`)**: Dark weathered volcanic basalt stone and riveted bronze/copper only — zero white plastic, zero sleek sci-fi.
 - **Mount Abora (`meshy_abora_broken_wheel_relief`)**: Dark volcanic andesite eight-spoked wheel medallion with a clearly fractured broken spoke and inlaid gilded bronze lotus hub.
-- **Jabal & Mantis (`meshy_jabal_*`, `meshy_mantis_*`)**: Carved dark hardwood/teak, hammered brass, sandstone, and crimson-gold textiles.
+- **Jabal & Mantis (`meshy_jabal_*`, `meshy_mantis_*`)**: Carved dark hardwood/teak, hammered brass, sandstone, and crimson-gold textiles. Prop #30 (`meshy_mantis_resin_steelyard`) was regenerated with a cross-braced teak pillar, arched top yoke, single cast-brass bell counterweight, and four-chain woven rattan amber basket (zero floating pots or dangling strings).
 
 ---
 
@@ -29,7 +30,7 @@ Curated library of **36 watertight PBR hero props** generated via Meshy Text-to-
 ```gdscript
 const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd")
 
-# Signature:
+# Static grounded placement:
 # static func place(
 #     parent: Node3D,
 #     prop_id: String,
@@ -40,19 +41,34 @@ const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd"
 #     add_collider: bool = false,
 #     layer_mask: int = -1,
 # ) -> Node3D
+
+# Articulated Pneumatic Gate-Gun (Prop #24 — 5-node hierarchy + AnimationPlayer + steam/cyan-flask VFX):
+# static func place_articulated_gategun(
+#     parent: Node3D,
+#     pos: Vector3,
+#     yaw: float = 0.0,
+#     target_h: float = 1.65,
+#     indoor_layers: bool = false,
+#     add_collider: bool = false,
+#     layer_mask: int = -1,
+# ) -> Dictionary
+# static func set_gategun_aim(rig: Dictionary, yaw_rad: float, pitch_rad: float) -> void  # pitch clamped to [-18°, +32°]
+# static func fire_gategun(rig: Dictionary, seek_sec: float = -1.0) -> void              # plays fire_shot + live VFX
+# static func update_gategun_vfx(rig: Dictionary, fire_t: float) -> void
 ```
 
-- **GLB loading**: Uses `GLTFDocument.new()` + `GLTFState.new()` via `append_from_buffer` (never `load()`), LFS-pointer safe (`> 512 bytes` + `"glTF"` binary magic). Returns `null` cleanly if a GLB is absent so callers fall back seamlessly to procedural geometry.
-- **Template caching**: Caches sanitized templates as `RefCounted` `PackedScene` objects (0 leaked nodes at shutdown) and instantiates per placement.
+- **GLB loading**: Uses `GLTFDocument.new()` + `GLTFState.new()` via `append_from_buffer` (never `load()`), LFS-pointer safe (`> 512 bytes` + `"glTF"` binary magic). Returns `null` (or `{}` for `place_articulated_gategun`) cleanly if a GLB is absent so callers fall back seamlessly to procedural geometry.
+- **Template caching**: Caches sanitized templates as `RefCounted` `PackedScene` objects (preserving full node hierarchy & `AnimationPlayer`, 0 leaked nodes at shutdown) and instantiates per placement.
 - **Zone lighting layers**: When `layer_mask >= 0`, applies `layer_mask`. When `layer_mask < 0` and `parent` is a Sanctum zone (`parent.has_method("layers")`), automatically applies `int(parent.call("layers"))`; otherwise applies `3` when `indoor_layers == true` or `1` when `false`.
 - **Material safety**: Strips accidental `emission_enabled` on opaque non-luminous imported PBR materials so dark interiors stay grounded at night.
+- **Articulated Gate-Gun Rig (`meshy_ranger_pneumatic_gategun.glb`)**: Built by `tools/articulate_pneumatic_gategun.py` into 5 watertight articulated nodes (`Base_Pedestal -> Pivot_Yaw -> Pivot_Pitch -> Pivot_RecoilBarrel -> Pivot_Harpoon` plus `Muzzle_Socket`) with embedded glTF 2.0 clips `idle_loop` (`2.4 s`), `aim_sweep` (`4.0 s`), and `fire_shot` (`1.65 s`: charge tremor -> `+1.75 m` harpoon launch + `-0.14 m` barrel recoil + `+5°` muzzle climb -> hydraulic recovery -> smooth winch reload). `place_articulated_gategun` attaches `Muzzle_Steam` compressed-air burst rings and `Cyan_Flask_Glow` flush pressure-gauge ports + pulsing `OmniLight3D`, plus an inline `GateGunController` preserving held aim across shots.
 - **LookAudit discipline**: When replacing procedural geometry inside a Sanctum site, preserve the exact original `sol_box`/`sol_cyl` collider (or use `add_collider = true` on new standalone placements) and wire Meshy props onto focal centerpieces (1–8 per site) rather than mass filler.
 
 ---
 
 ## 3. Complete 36-Prop Roster
 
-*All props are normalized to `min_y = 0.0000` (floor-grounded) and centered in XZ. Unless noted otherwise, the primary front face faces `+Z` (`yaw = 0.0`).*
+*All props are normalized to `min_y = 0.0000` (floor-grounded) and centered in XZ (or centered on the pedestal swivel axis for articulated turrets). Unless noted otherwise, the primary front face faces `+Z` (`yaw = 0.0`).*
 
 ### Group A — Shared Cross-Landmark Masterworks (10 props)
 
@@ -91,13 +107,13 @@ const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd"
 | 21 | `meshy_iziz_gear_sun_emblem` | 2.10 m | 0.998 × 0.674 | 14,000 | 1,042.9 | Sun-gear diplomatic lectern faces `+Z` | `erewhon_iziz` |
 | 22 | `meshy_blakhed_peace_stone` | 2.30 m | 0.643 × 0.490 | 14,000 | 980.2 | Granite tally stele; 16 notches face `±Z` | `blakhed_meeting` |
 | 23 | `meshy_golden_tears_cipher_wheel` | 1.45 m | 1.085 × 0.559 | 14,000 | 994.4 | Concentric cipher cabinet faces `+Z` | `golden_tears_hq` |
-| 24 | `meshy_ranger_pneumatic_gategun` | 1.65 m | 2.227 × 1.022 | 14,000 | 918.4 | Barrel spans X (aims `+X`; rotate `yaw = -PI*0.5` to aim `+Z` South, `+PI*0.5` to aim `-Z` North) | `ranger_outpost` |
+| 24 | `meshy_ranger_pneumatic_gategun` | 1.65 m | 0.969 × 2.134 | 18,424 | 1,013.3 | **Articulated 5-node rig** (`Base_Pedestal`->`Pivot_Yaw`->`Pivot_Pitch`->`Pivot_RecoilBarrel`->`Pivot_Harpoon`); muzzle aims **`+Z`** at `yaw = 0.0`; embedded `idle_loop`/`aim_sweep`/`fire_shot` clips; pitch `[-18°, +32°]` | `ranger_outpost` |
 | 25 | `meshy_ranger_geothermal_manifold` | 1.85 m | 2.404 × 0.563 | 14,000 | 1,159.2 | Pipe wall bank spans X; handwheels & dial gauges face `+Z` | `ranger_outpost` |
 | 26 | `meshy_mothers_ruin_bar_taps` | 1.55 m | 1.318 × 0.725 | 14,000 | 930.1 | Bar tap manifold spans X; taps face `+Z` | `mothers_ruin` |
 | 27 | `meshy_mothers_ruin_card_table` | 0.88 m | 1.214 × 1.214 | 14,000 | 814.4 | Octagonal gambling table; radial | `mothers_ruin` |
 | 28 | `meshy_mothers_ruin_salvage_chandelier` | 1.35 m | 1.220 × 1.099 | 14,000 | 1,094.1 | **Ceiling-hung**: place at `pos.y = ceil_y - target_h` so top chain meets ceiling! | `mothers_ruin` |
 | 29 | `meshy_nulab_gene_altar` | 1.25 m | 3.051 × 1.607 | 14,000 | 1,002.9 | Cyclopean stepped dark basalt slab; long axis X | `nulab_dalab` |
-| 30 | `meshy_mantis_resin_steelyard` | 2.30 m | 2.621 × 0.886 | 14,000 | 1,108.8 | Crane beam & amber baskets span X; front `+Z` | `mantis_market` |
+| 30 | `meshy_mantis_resin_steelyard` | 2.30 m | 2.647 × 1.505 | 14,000 | 1,042.8 | Regenerated cross-braced teak steelyard crane; brass bell left, rattan amber basket right; front `+Z` | `mantis_market` |
 | 31 | `meshy_jabal_sheikh_majlis_divan` | 2.25 m | 2.310 × 1.363 | 13,640 | 1,165.1 | Canopy throne & coffee dallahs span X; seat faces `+Z` | `jabal_citadel` |
 | 32 | `meshy_jabal_qanat_water_basin` | 0.95 m | 2.240 × 2.161 | 14,000 | 867.3 | Octagonal sandstone cooling basin; radial | `jabal_citadel` |
 | 33 | `meshy_orchard_cider_press` | 1.90 m | 1.560 × 1.183 | 14,000 | 971.1 | Twin-screw press frame spans X; spout faces `+Z` | `orchard_estate` |
@@ -177,8 +193,13 @@ KMeshyProps.place(z, "meshy_xanadu_brass_armillary", study_pos, 0.0, 1.85, true,
 
 #### 4. Ranger Outpost (`ranger_outpost`)
 ```gdscript
-# Pneumatic Repeating Harpoon Gate-Gun Turret (barrel aims +X at yaw=0; use yaw=-PI*0.5 to aim South +Z):
-KMeshyProps.place(z, "meshy_ranger_pneumatic_gategun", turret_pos, -PI * 0.5, 1.65, true, true, lmask)
+# Articulated Pneumatic Repeating Harpoon Gate-Gun Turret (muzzle aims +Z at yaw=0.0; pedestal at pos):
+var gun_rig := KMeshyProps.place_articulated_gategun(z, turret_pos, 0.0, 1.65, false, true, lmask)
+# Aim barrel smoothly (yaw left/right, pitch_deg in [-18°, +32°]):
+KMeshyProps.set_gategun_aim(gun_rig, deg_to_rad(15.0), deg_to_rad(12.0))
+# Trigger full firing animation (harpoon launch + barrel recoil + muzzle climb + steam burst + cyan flask surge):
+KMeshyProps.fire_gategun(gun_rig)
+
 # Geothermal Steam Pipe Manifold along boiler wall (handwheels & dials face +Z):
 KMeshyProps.place(z, "meshy_ranger_geothermal_manifold", manifold_pos, 0.0, 1.85, true, true, lmask)
 ```

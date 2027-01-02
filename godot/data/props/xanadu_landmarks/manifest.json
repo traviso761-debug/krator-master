@@ -487,17 +487,31 @@
       "file": "meshy_ranger_pneumatic_gategun.glb",
       "height_m": 1.65,
       "footprint_xz": [
-        2.227,
-        1.022
+        0.969,
+        2.134
       ],
-      "tris": 14000,
-      "kb": 918.4,
+      "tris": 18424,
+      "kb": 1013.3,
       "sites": [
         "ranger_outpost"
       ],
       "credits": 30,
       "meshy_preview_id": "01a2d5be-a65e-74cf-80e6-6082df95e405",
-      "meshy_refine_id": "01a2d5bf-764c-7593-bfc6-f7b99be60891"
+      "meshy_refine_id": "01a2d5bf-764c-7593-bfc6-f7b99be60891",
+      "articulated": true,
+      "animations": [
+        "idle_loop",
+        "aim_sweep",
+        "fire_shot"
+      ],
+      "pivot_nodes": [
+        "Base_Pedestal",
+        "Pivot_Yaw",
+        "Pivot_Pitch",
+        "Pivot_RecoilBarrel",
+        "Pivot_Harpoon",
+        "Muzzle_Socket"
+      ]
     },
     {
       "id": "meshy_ranger_geothermal_manifold",
@@ -601,17 +615,17 @@
       "file": "meshy_mantis_resin_steelyard.glb",
       "height_m": 2.3,
       "footprint_xz": [
-        2.621,
-        0.886
+        2.647,
+        1.505
       ],
       "tris": 14000,
-      "kb": 1108.8,
+      "kb": 1042.8,
       "sites": [
         "mantis_market"
       ],
       "credits": 30,
-      "meshy_preview_id": "01a2d5c0-103a-763e-a90c-478ffa64dbb7",
-      "meshy_refine_id": "01a2d5c0-b7e7-76c8-951c-f12d0dd86e3f"
+      "meshy_preview_id": "01a2d5e3-ce1e-77a2-a786-b66d834f5da2",
+      "meshy_refine_id": "01a2d5e4-a003-71c0-a0e4-7ecdab4a749d"
     },
     {
       "id": "meshy_jabal_sheikh_majlis_divan",

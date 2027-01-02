@@ -389,11 +389,16 @@ PROPS: list[dict[str, Any]] = [
         "group": "active_queued",
         "h_m": 2.30,
         "desc": (
-            "Tall carved dark cedar and teak merchant steelyard balance crane with hammered-brass beam "
-            "and counterweights suspending woven reed baskets overflowing with raw golden amber resin lumps, "
-            "carved dark cedar wood, brass, sandstone, rich textiles"
+            "Carved dark-teak merchant steelyard crane with cross-braced timber pillar, arched top yoke "
+            "on solid timber cross-base, thick iron-banded balance beam pivoted centrally, one heavy "
+            "cast-brass bell counterweight on short forged chain on left arm, one large woven rattan "
+            "basket overflowing with glossy golden-amber resin lumps on four taut iron chains on right arm, "
+            "no floating pots"
         ),
-        "tex": "carved dark cedar wood, hammered brass balance beam, woven reed baskets, translucent golden amber resin",
+        "tex": (
+            "carved dark teak wood, blackened forged iron bands and taut chains, cast antique brass bell "
+            "counterweight, woven rattan basket, glossy translucent golden-amber resin lumps"
+        ),
         "sites": ["mantis_market"],
     },
     {
@@ -1023,6 +1028,10 @@ def audit_glb(path: str, expected_h_m: float | None = None, preset: tuple[int, i
     d = float(mx[2] - mn[2])
     min_y = float(mn[1])
 
+    anims = [a.get("name", "") for a in j.get("animations", [])]
+    node_names = [n.get("name", "") for n in j.get("nodes", [])]
+    is_articulated = len(anims) > 0
+
     img_sizes = []
     for im in j.get("images", []):
         if "bufferView" in im:
@@ -1031,13 +1040,18 @@ def audit_glb(path: str, expected_h_m: float | None = None, preset: tuple[int, i
             pil = Image.open(io.BytesIO(b[o:o + bv["byteLength"]]))
             img_sizes.append(f"{pil.size[0]}x{pil.size[1]}:{im.get('mimeType', '?')}")
 
+    if is_articulated:
+        # Articulated swivel rigs center Base_Pedestal on (0, y, 0) rather than full-length AABB midpoint
+        center_ok = abs(cx) < 0.05 and abs(cz) < 0.25
+    else:
+        center_ok = abs(cx) < 1e-3 and abs(cz) < 1e-3
+
     ok = (
         st["nan_count"] == 0
         and st["inf_count"] == 0
         and st["tris"] > 0
         and abs(min_y) < 1e-3
-        and abs(cx) < 1e-3
-        and abs(cz) < 1e-3
+        and center_ok
         and (expected_h_m is None or abs(h - expected_h_m) < 1e-3)
     )
     res = {
@@ -1055,6 +1069,10 @@ def audit_glb(path: str, expected_h_m: float | None = None, preset: tuple[int, i
         "nan_count": st["nan_count"],
         "inf_count": st["inf_count"],
     }
+    if is_articulated:
+        res["articulated"] = True
+        res["animations"] = anims
+        res["pivot_nodes"] = node_names
     if preset is not None:
         res["compact_preset"] = list(preset)
     if not ok:
@@ -1168,7 +1186,7 @@ def write_manifest() -> None:
         rec = jobs.get(pid, {})
         cred = int(rec.get("credits_est", 30))
         total_credits += cred
-        entries.append({
+        entry = {
             "id": pid,
             "group": spec["group"],
             "glb": f"res://data/props/xanadu_landmarks/{pid}.glb",
@@ -1181,7 +1199,12 @@ def write_manifest() -> None:
             "credits": cred,
             "meshy_preview_id": rec.get("preview", ""),
             "meshy_refine_id": rec.get("refine", ""),
-        })
+        }
+        if aud.get("articulated"):
+            entry["articulated"] = True
+            entry["animations"] = aud["animations"]
+            entry["pivot_nodes"] = aud["pivot_nodes"]
+        entries.append(entry)
     manifest = {
         "version": 1,
         "count": len(entries),

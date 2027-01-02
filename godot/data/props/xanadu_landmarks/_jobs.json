@@ -530,7 +530,7 @@
     },
     "meshy_mantis_resin_steelyard": {
       "audit": {
-        "bytes": 1135416,
+        "bytes": 1067800,
         "center_xz": [
           0.0,
           0.0
@@ -541,8 +541,8 @@
           82
         ],
         "footprint_xz": [
-          2.621,
-          0.886
+          2.647,
+          1.505
         ],
         "height_m": 2.3,
         "images": [
@@ -551,29 +551,29 @@
           "768x768:image/jpeg"
         ],
         "inf_count": 0,
-        "kb": 1108.8,
+        "kb": 1042.8,
         "materials": 1,
         "min_y": 0.0,
         "nan_count": 0,
         "ok": true,
         "tris": 14000,
-        "verts": 19662
+        "verts": 16443
       },
       "credits_est": 30,
       "downloaded": true,
-      "final_bytes": 1135416,
-      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5c0-b7e7-76c8-951c-f12d0dd86e3f/output/model.glb?Expires=1799141731&Signature=EbAEaT7aI3nmoCqzFi1yOBzVdmdwOhzXgBM3AfqACWs~L~-GW-HIRSOlcJO0Gp2EGz9MHf2y~MYixVcgObUvdeNklRUTQ4Ri0oLUKf~0yjX3OxpR11xV5Z4ampLUhu77P0sZ9VIL6OhGrrznaogboaGTdqyzTH8u2YP5Jb-8ZJVkICWspumzCeKD0eebx-SoTjW4egx3govEZm9Stku-SOI~Zq~FLfIqAjRkSB6aCatxOVGF6PkZ6Sr8k3ZpSwB4ZmaxdA~5BnFpEfKjDU6eLlvVVjF9K~wuhz2ySE-HB5WzsdN9hbjUgnQqdF2ABz8vaDVTd5YBBNagwuXVYi0xqg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "final_bytes": 1067800,
+      "glb_url": "https://assets.meshy.ai/1d06910b-385f-457f-aa20-7d3ff2a1b262/tasks/01a2d5e4-a003-71c0-a0e4-7ecdab4a749d/output/model.glb?Expires=1799144092&Signature=lqP2r4Zhhix-amn8qV6UvTU7jeovwkwccdSmz0hKGQ87U9TBnu~P04VusdhjaQDZI-hDu1V4ekTgmPjsWwq~rInLWbFBZddZRpCLmP3BML852zXQbaqJr18BM2J5rFDLNgkinu8LUKCNaRNv4JIF0fx3Z7-lvi81yhpK-8llsvnwaf3~gKBCdeU4aP4tgOrtTK7CUbS9ZZVc1xwqlvtQM7YtPJEiHPh9U7xm6mPGF9FOTvfXIfeFG8tcAC~6Lpw6BpzAIIL5Vp2XCqhu-jN8PTQImxmhz9GU~2wt8kwC1nJ9~UzCFrTAD8ewHLHeolNetGMTXd38IHK9O2feOrLyVQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
       "group": "active_queued",
       "h_m": 2.3,
       "id": "meshy_mantis_resin_steelyard",
       "normalized": true,
-      "preview": "01a2d5c0-103a-763e-a90c-478ffa64dbb7",
+      "preview": "01a2d5e3-ce1e-77a2-a786-b66d834f5da2",
       "preview_status": "SUCCEEDED",
-      "prompt": "Tall carved dark cedar and teak merchant steelyard balance crane with hammered-brass beam and counterweights suspending woven reed baskets overflowing with raw golden amber resin lumps, carved dark cedar wood, brass, sandstone, rich textiles. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
-      "raw_bytes": 11730024,
-      "refine": "01a2d5c0-b7e7-76c8-951c-f12d0dd86e3f",
+      "prompt": "Carved dark-teak merchant steelyard crane with cross-braced timber pillar, arched top yoke on solid timber cross-base, thick iron-banded balance beam pivoted centrally, one heavy cast-brass bell counterweight on short forged chain on left arm, one large woven rattan basket overflowing with glossy golden-amber resin lumps on four taut iron chains on right arm, no floating pots. standalone game prop, watertight solid mesh, resting flat on ground plane, stylized realistic PBR materials, no text, no letters, no words, no numbers, no watermark, no baseplate, no people, no hands.",
+      "raw_bytes": 12586584,
+      "refine": "01a2d5e4-a003-71c0-a0e4-7ecdab4a749d",
       "refine_status": "SUCCEEDED",
-      "texture_prompt": "carved dark cedar wood, hammered brass balance beam, woven reed baskets, translucent golden amber resin. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
+      "texture_prompt": "carved dark teak wood, blackened forged iron bands and taut chains, cast antique brass bell counterweight, woven rattan basket, glossy translucent golden-amber resin lumps. stylized realistic PBR materials, crisp hand-crafted surface wear and patina, no text, no letters, no words, no numbers, no writing, no watermark.",
       "texture_resolution_used": "2k"
     },
     "meshy_mothers_ruin_bar_taps": {
