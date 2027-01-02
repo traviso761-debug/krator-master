@@ -72,11 +72,30 @@ static func build(path: String, to_scene := true) -> Node3D:
 			by_id[r["id"]] = r
 		root.set_meta("tags", by_id)
 
-	# textures: a PNG data URL, or a library map by reference (the build's pack in tex/: pack.json names its files)
+	# textures: a sidecar file in tex/ ("from": "file"), a library map by reference (tex/pack.json), or a legacy PNG data URL
+	var mats := {}
+	var ground_rec = null
+	var tex_role := {}
+	for m in d["materials"]:
+		mats[m["id"]] = m
+		if m.get("role") == "ground" and ground_rec == null:
+			ground_rec = m
+		if m.get("normalMap") != null:
+			tex_role[m["normalMap"]] = "normal"
+		if m.get("roughnessMap") != null and not tex_role.has(m["roughnessMap"]):
+			tex_role[m["roughnessMap"]] = "data"
+		if m.get("layers") is Dictionary:
+			for lt in (m["layers"] as Dictionary).get("terms", []):
+				for q in (lt as Dictionary).get("maps", []):
+					var sl := str((q as Dictionary).get("slot", "map"))
+					if sl == "normalMap":
+						tex_role[q["map"]] = "normal"
+					elif sl == "roughnessMap" and not tex_role.has(q["map"]):
+						tex_role[q["map"]] = "data"
 	var tex := {}
 	var texrec := {}
 	var packs := {}
-	var tc := {"png": 0, "library": 0, "missing": 0}
+	var tc := {"png": 0, "file": 0, "library": 0, "missing": 0}
 	for t in d["textures"]:
 		texrec[t["id"]] = t
 		var img: Texture2D = null
@@ -84,6 +103,10 @@ static func build(path: String, to_scene := true) -> Node3D:
 			img = _library(dir, t, packs)
 			if img:
 				tc["library"] += 1
+		elif t.get("from") == "file" or t.has("file"):
+			img = _file_tex(dir, t, str(tex_role.get(t["id"], "albedo")))
+			if img:
+				tc["file"] += 1
 		elif t.has("png"):
 			img = KData.texture_from_data_url(t["png"])
 			if img:
@@ -91,12 +114,6 @@ static func build(path: String, to_scene := true) -> Node3D:
 		if img == null:
 			tc["missing"] += 1
 		tex[t["id"]] = img
-	var mats := {}
-	var ground_rec = null
-	for m in d["materials"]:
-		mats[m["id"]] = m
-		if m.get("role") == "ground" and ground_rec == null:
-			ground_rec = m
 	var hk := KHooks.survey(d["materials"])
 	report["hooks"] = hk["hooks"]
 	if not (hk["unknown"] as Array).is_empty():
@@ -244,6 +261,10 @@ static func build(path: String, to_scene := true) -> Node3D:
 		report["gaps"]["bucket records"] = "%d of %d buckets name no record (pieces in no registered volume)" % [ids["buckets"] - ids["buckets_with_records"], ids["buckets"]]
 
 	# the terrain: the page's field where it has one (a mesh on its own grid and a HeightMapShape3D), else the sampled grid
+	if d.get("stage") is Dictionary:
+		(d["stage"] as Dictionary)["_dir"] = dir
+		if (d["stage"] as Dictionary).get("ground") is Dictionary:
+			((d["stage"] as Dictionary)["ground"] as Dictionary)["_dir"] = dir
 	var look = d["stage"].get("ground") if d.get("stage") is Dictionary else null
 	var t = d.get("terrain")
 	if t is Dictionary:
@@ -952,6 +973,14 @@ static func _library(dir: String, t: Dictionary, packs: Dictionary) -> Texture2D
 		return null
 	var role := "normal" if t.get("slot") == "normalMap" else ("data" if t.get("slot") == "roughnessMap" else "albedo")
 	return KratorCook.texture_file(dir + "/tex/" + str(file), role)   # decoded, mipmapped and compressed once (krator/cook.gd)
+
+
+# an externalized sidecar image (tools/world_images.py: <dir>/tex/img.<sha16>.webp, "from": "file")
+static func _file_tex(dir: String, t: Dictionary, role := "albedo") -> Texture2D:
+	var rel := str(t.get("file", ""))
+	if rel == "" or "\\" in rel or rel.begins_with("/") or ".." in rel.split("/"):
+		return null
+	return KData.texture_from_file(dir + "/" + rel, role)
 
 
 # a LOD-chunked mesh: visibility measured from the chunk's centre, as KratorBiome places it (the node moves to the

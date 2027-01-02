@@ -83,6 +83,25 @@ static func texture_from_data_url(url: String) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
+static func texture_from_file(path: String, role := "albedo", cooked := true) -> ImageTexture:
+	if path == "" or not FileAccess.file_exists(path):
+		return null
+	if cooked:
+		return KratorCook.texture_file(path, role)
+	var eff := KratorCook.resolve_lfs_path(path)
+	var bytes := FileAccess.get_file_as_bytes(eff)
+	if bytes.is_empty() or (bytes.size() < 256 and bytes.size() >= 8 and bytes[0] == 0x76 and bytes[1] == 0x65 and bytes[2] == 0x72 and bytes[3] == 0x73):
+		return null
+	var img := Image.new()
+	var ext := path.get_extension().to_lower()
+	var err := img.load_webp_from_buffer(bytes) if ext == "webp" else (img.load_jpg_from_buffer(bytes) if ext in ["jpg", "jpeg"] else img.load_png_from_buffer(bytes))
+	if err != OK:
+		return null
+	_fill_clear(img)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
 # BIO.alphaTex fills a cut-out's clear texels with a grey (fillRGB) so its mipmaps do not pull black into the leaf edges
 # and twig strokes; a PNG from the browser's canvas loses that fill (alpha 0 is stored black). Put back the mean colour
 # of the solid texels where alpha < 48 (alphaTex's own test), else Godot's mipmaps outline every leaf and twig in black
@@ -301,8 +320,11 @@ static func ground_material(lk: Dictionary, has_colours: bool) -> ShaderMaterial
 		var m: Dictionary = lk["material"]
 		mat.shader = load(GROUND_SHADERS[0])
 		if m.get("map") != null:
-			mat.set_shader_parameter("map_tex", texture_from_data_url(m["map"]))
-			mat.set_shader_parameter("has_map", true)
+			var mp := str(m["map"])
+			var mtex: Texture2D = texture_from_data_url(mp) if mp.begins_with("data:") else texture_from_file(str(lk.get("_dir", "")).path_join(mp))
+			if mtex != null:
+				mat.set_shader_parameter("map_tex", mtex)
+				mat.set_shader_parameter("has_map", true)
 		mat.set_shader_parameter("colour", colour(m.get("colour", "#ffffff"), false))
 		var rp: Array = m.get("repeat", [1, 1])
 		var of: Array = m.get("offset", [0, 0])

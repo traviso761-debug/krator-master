@@ -317,7 +317,7 @@ def pointer_note(text, test=None, cwd=ROOT):
     """One line for a failure that comes from a pointer, or '' when nothing in it points at one."""
     ptr = pointers_in_output(text, cwd)
     if ptr:
-        return 'an LFS pointer, not the file: %s. Run: git lfs pull --include="%s"' % (', '.join(ptr), ','.join(ptr))
+        return 'an LFS pointer, not the file: %s. Run: git lfs pull --include="%s" --exclude=""' % (', '.join(ptr), ','.join(ptr))
     if POINTER_SIGN.search(text or ''):
         return ("a SyntaxError on 'https' is a Git LFS pointer read as code%s" %
                 (': python3 tools/lfs_needs.py --test %s names what the test reads' % test if test else ''))

@@ -1,0 +1,13 @@
+# Git LFS settings every clone and worktree reads (owner, 2026-12-31; README.md "Disk use").
+#
+# The files below stay as small LFS pointers on checkout and are not downloaded by `git lfs pull`: the built HTML pages
+# and JS bundles of the retired three.js side (about 7.9 GB; every build.py rebuilds its own, and CI rebuilds them all
+# from pointers) and the raw Meshy source meshes of the fauna rigs (about 1 GB). Together they were about 9 GB of every
+# 29 GB worktree. Nothing in godot/ loads them at run time.
+#
+# To get some of them anyway, name them and clear the exclusion for that one command:
+#   git lfs pull -I "biomes/sedesert/dist/*" -X ""
+# To get all of them in one clone or worktree:
+#   git config lfs.fetchexclude ""  &&  git lfs pull
+[lfs]
+	fetchexclude = "settlements/*/dist/*.html,kits/*/dist/*.html,biomes/*/dist/*.html,openworld/*/dist/*.html,core/charactermodels/dist/*.html,core/atmos/*/dist/*.html,core/cavelight/demo/dist/*.html,settlements/*/dist/*.js,settlements/*/dist/kchar/*.js,kits/*/dist/*.js,biomes/*/dist/*.js,openworld/*/dist/*.js,settlements/voth/*.html,settlements/yuni/*.html,settlements/locus/*.html,settlements/girder/*.html,settlements/mavs-refuge/*.html,settlements/*/*.tex.*.js,kits/fauna/rig/sources/**"

@@ -172,37 +172,40 @@ def export(out, box, before, sections=None, micro=None, alpine=None, page_rel=PA
 
 
 def _copy_library_packs(H, w, page_abs, out_dir):
-    packs = sorted({t['pack'] for t in w.get('textures', []) if t.get('from') == 'library'})
-    if not packs:
-        return 0
     dst = os.path.join(out_dir, 'tex')
     shutil.rmtree(dst, ignore_errors=True)
-    os.makedirs(dst, exist_ok=True)
-    copied = {}
-    for name in packs:
-        fams = {t['family'] for t in w['textures'] if t.get('pack') == name}
-        src = H._pack_dir(name, page_abs, fams)
-        if not src:
-            sys.exit('godot_case: no tex/pack.json for library pack %s' % name)
-        with open(os.path.join(src, 'pack.json'), encoding='utf-8') as f:
-            pj = json.load(f)
-        rename = {}
-        for fam in sorted(fams):
-            for fn in sorted(set(pj['families'].get(fam, {}).get('files', {}).values())):
-                to = fn
-                if fn in copied and copied[fn] != name:
-                    to = rename[fn] = name + '.' + fn
-                copied[to] = name
-                shutil.copyfile(os.path.join(src, fn), os.path.join(dst, to))
-        pjo = os.path.join(dst, 'pack.json' if len(packs) == 1 else name + '.pack.json')
-        if rename:
-            for e in pj['families'].values():
-                e['files'] = {k: rename.get(v, v) for k, v in e.get('files', {}).items()}
-            with open(pjo, 'w', encoding='utf-8', newline='\n') as f:
-                json.dump(pj, f, indent=1, sort_keys=True)
-        else:
-            shutil.copyfile(os.path.join(src, 'pack.json'), pjo)
-    return sum(os.path.getsize(os.path.join(dst, f)) for f in os.listdir(dst))
+    packs = sorted({t['pack'] for t in w.get('textures', []) if t.get('from') == 'library'})
+    if packs:
+        os.makedirs(dst, exist_ok=True)
+        copied = {}
+        for name in packs:
+            fams = {t['family'] for t in w['textures'] if t.get('pack') == name}
+            src = H._pack_dir(name, page_abs, fams)
+            if not src:
+                sys.exit('godot_case: no tex/pack.json for library pack %s' % name)
+            with open(os.path.join(src, 'pack.json'), encoding='utf-8') as f:
+                pj = json.load(f)
+            rename = {}
+            for fam in sorted(fams):
+                for fn in sorted(set(pj['families'].get(fam, {}).get('files', {}).values())):
+                    to = fn
+                    if fn in copied and copied[fn] != name:
+                        to = rename[fn] = name + '.' + fn
+                    copied[to] = name
+                    shutil.copyfile(os.path.join(src, fn), os.path.join(dst, to))
+            pjo = os.path.join(dst, 'pack.json' if len(packs) == 1 else name + '.pack.json')
+            if rename:
+                for e in pj['families'].values():
+                    e['files'] = {k: rename.get(v, v) for k, v in e.get('files', {}).items()}
+                with open(pjo, 'w', encoding='utf-8', newline='\n') as f:
+                    json.dump(pj, f, indent=1, sort_keys=True)
+            else:
+                shutil.copyfile(os.path.join(src, 'pack.json'), pjo)
+    import world_images
+    world_images.extract_world_images(w, out_dir)
+    if not os.path.isdir(dst):
+        return 0
+    return sum(os.path.getsize(os.path.join(dst, f)) for f in os.listdir(dst) if os.path.isfile(os.path.join(dst, f)))
 
 
 FLORA_LIB_JS = """([opt]) => {
@@ -249,6 +252,9 @@ async def _export_flora_lib_async(out_dir, micro=None, alpine=None, page=None):
         sys.exit('godot_case: flora library export failed: items=%d errs=%r world_errors=%r problems=%r'
                  % (len(w.get('items', [])), errs[:3], w.get('errors'), res['check']['problems'][:5]))
     files = {}
+    tex_sz = _copy_library_packs(H, w, page_abs, out_dir)
+    if tex_sz:
+        files['tex/'] = tex_sz
     with open(os.path.join(out_dir, 'world.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(w, f, separators=(',', ':'))
     files['world.json'] = os.path.getsize(os.path.join(out_dir, 'world.json'))
@@ -258,9 +264,6 @@ async def _export_flora_lib_async(out_dir, micro=None, alpine=None, page=None):
     with open(os.path.join(out_dir, 'protos.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(protos_doc, f, separators=(',', ':'))
     files['protos.json'] = os.path.getsize(os.path.join(out_dir, 'protos.json'))
-    tex_sz = _copy_library_packs(H, w, page_abs, out_dir)
-    if tex_sz:
-        files['tex/'] = tex_sz
     meta = {'case': 'flora', 'page': page, 'kind': 'flora-lib', 'route': 'WORLD_EXPORT.prepareFloraLib (core/export)',
             'box': [-16, -16, 16, 16], 'sections': w['sections'], 'files': files, 'injected': injected,
             'stats': w['stats'], 'glb': res.get('glbStats'), 'check': res['check']['joins'],
@@ -303,15 +306,15 @@ async def _export_places_batch_async(pl, out_root, micro=None, alpine=None):
                 shutil.rmtree(d, ignore_errors=True)
                 os.makedirs(d, exist_ok=True)
                 files = {}
+                tex_sz = _copy_library_packs(H, w, page_abs, d)
+                if tex_sz:
+                    files['tex/'] = tex_sz
                 with open(os.path.join(d, 'world.json'), 'w', encoding='utf-8', newline='\n') as f:
                     json.dump(w, f, separators=(',', ':'))
                 files['world.json'] = os.path.getsize(os.path.join(d, 'world.json'))
                 with open(os.path.join(d, 'world.glb'), 'wb') as f:
                     f.write(base64.b64decode(res['glb']))
                 files['world.glb'] = os.path.getsize(os.path.join(d, 'world.glb'))
-                tex_sz = _copy_library_packs(H, w, page_abs, d)
-                if tex_sz:
-                    files['tex/'] = tex_sz
                 if p_info['id'] == ARCOLOGY['site'] and cut:
                     with open(os.path.join(d, 'cut.json'), 'w', encoding='utf-8', newline='\n') as f:
                         json.dump(cut, f, separators=(',', ':'))
@@ -617,6 +620,9 @@ async def _export_monastery_async(M, out_root):
         sys.exit('godot_case: monastery export failed: errs=%r world_errors=%r problems=%r'
                  % (errs[:3], w.get('errors'), chk['problems'][:5]))
     files = {}
+    tex_sz = _copy_library_packs(H, w, page_abs, d)
+    if tex_sz:
+        files['tex/'] = tex_sz
     with open(os.path.join(d, 'world.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(w, f, separators=(',', ':'))
     files['world.json'] = os.path.getsize(os.path.join(d, 'world.json'))
@@ -627,9 +633,6 @@ async def _export_monastery_async(M, out_root):
     with open(os.path.join(d, 'interiors.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(imeta, f, separators=(',', ':'), ensure_ascii=False)
     files['interiors.json'] = os.path.getsize(os.path.join(d, 'interiors.json'))
-    tex_sz = _copy_library_packs(H, w, page_abs, d)
-    if tex_sz:
-        files['tex/'] = tex_sz
     meta = {'case': os.path.basename(M['case']), 'page': M['page'], 'kind': 'world',
             'route': 'godot_case.py monastery with full interiors (core/export)',
             'box': list(M['box']), 'sections': w['sections'], 'files': files, 'injected': injected,

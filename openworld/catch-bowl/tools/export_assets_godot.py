@@ -584,13 +584,17 @@ async def export_flora_pack(H, browser, port, page_rel, js_code, out_dir):
     await pg.close()
     w = res["world"]
     protos_doc = res["protos"]
+    copy_library_packs(H, w, page_abs, out_dir)
+    import world_images
+    world_images.extract_world_images(w, out_dir)
+    tdir = os.path.join(out_dir, "tex")
+    tex_sz = sum(os.path.getsize(os.path.join(tdir, fn)) for fn in os.listdir(tdir) if os.path.isfile(os.path.join(tdir, fn))) if os.path.isdir(tdir) else 0
     with open(os.path.join(out_dir, "world.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(w, f, separators=(",", ":"))
     with open(os.path.join(out_dir, "world.glb"), "wb") as f:
         f.write(base64.b64decode(res["glb"]))
     with open(os.path.join(out_dir, "protos.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(protos_doc, f, indent=1)
-    tex_sz = copy_library_packs(H, w, page_abs, out_dir)
     glb_sz = os.path.getsize(os.path.join(out_dir, "world.glb"))
     print(
         f"  {os.path.relpath(out_dir, REPO).replace(os.sep, '/')}: "

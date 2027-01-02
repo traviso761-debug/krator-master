@@ -15064,19 +15064,17 @@ async def _export_page_group(
             )
 
             w = res["world"]
-            with open(os.path.join(out_dir, "world.json"), "w", encoding="utf-8", newline="\n") as fh:
-                json.dump(w, fh, separators=(",", ":"))
             if res.get("glb"):
                 with open(os.path.join(out_dir, "world.glb"), "wb") as fh:
                     fh.write(base64.b64decode(res["glb"]))
             with open(os.path.join(out_dir, "far_terrain.json"), "w", encoding="utf-8", newline="\n") as fh:
                 json.dump(far_doc, fh, separators=(",", ":"))
 
-            # Link/copy library texture packs into <out_dir>/tex/
+            # Link/copy library texture packs into <out_dir>/tex/, then externalize inline images
+            dst_tex = os.path.join(out_dir, "tex")
+            shutil.rmtree(dst_tex, ignore_errors=True)
             packs = sorted({t["pack"] for t in w.get("textures", []) if t.get("from") == "library"})
             if packs:
-                dst_tex = os.path.join(out_dir, "tex")
-                shutil.rmtree(dst_tex, ignore_errors=True)
                 os.makedirs(dst_tex, exist_ok=True)
                 copied: dict[str, str] = {}
                 for pname in packs:
@@ -15102,6 +15100,12 @@ async def _export_page_group(
                             json.dump(pj, fh, indent=1, sort_keys=True)
                     else:
                         _link_or_copy(os.path.join(src_tex, "pack.json"), pjo)
+
+            sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
+            import world_images
+            world_images.extract_world_images(w, out_dir)
+            with open(os.path.join(out_dir, "world.json"), "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(w, fh, separators=(",", ":"))
 
             smeta = {
                 "biome": biome["id"],

@@ -2244,7 +2244,7 @@ async def verify_page(html, here=None, size="1280x800", query="", root=None, ini
         if os.path.isfile(f):
             _touched(f)
     if is_lfs_pointer(html):
-        V.universal.append(("lfs-pointer", False, "%s is a Git LFS pointer, not a page: git lfs pull --include=\"%s\"" % (V.key, V.key)))
+        V.universal.append(("lfs-pointer", False, "%s is a Git LFS pointer, not a page: git lfs pull --include=\"%s\" --exclude=\"\"" % (V.key, V.key)))
         raise SystemExit(V.exit())
     from playwright.async_api import async_playwright
     lk = gpu_lock(what=V.key) if (lock and is_gpu()) else contextlib.nullcontext()
@@ -2629,22 +2629,11 @@ async def export_main(argv):
         await b.close()
     w = res['world']
     files = {}
-
-    def dump(name, obj):
-        with open(os.path.join(out, name), 'w', encoding='utf-8', newline='\n') as f:
-            json.dump(obj, f, separators=(',', ':'))
-        files[name] = os.path.getsize(os.path.join(out, name))
-    dump('world.json', w)
-    if not a.json:
-        import base64
-        with open(os.path.join(out, 'world.glb'), 'wb') as f:
-            f.write(base64.b64decode(res['glb']))
-        files['world.glb'] = os.path.getsize(os.path.join(out, 'world.glb'))
+    dst = os.path.join(out, 'tex')
+    shutil.rmtree(dst, ignore_errors=True)
     packs = sorted({t['pack'] for t in w.get('textures', []) if t.get('from') == 'library'})
     if packs:
-        dst = os.path.join(out, 'tex')
-        shutil.rmtree(dst, ignore_errors=True)
-        os.makedirs(dst)
+        os.makedirs(dst, exist_ok=True)
         copied = {}
         for name in packs:
             src = _pack_dir(name, a.html, {t['family'] for t in w['textures'] if t.get('pack') == name})
@@ -2672,7 +2661,21 @@ async def export_main(argv):
                     json.dump(pj, f, indent=1, sort_keys=True)
             else:
                 shutil.copyfile(os.path.join(src, 'pack.json'), pjo)
-        files['tex/'] = sum(os.path.getsize(os.path.join(dst, f)) for f in os.listdir(dst))
+    import world_images
+    world_images.extract_world_images(w, out)
+    if os.path.isdir(dst):
+        files['tex/'] = sum(os.path.getsize(os.path.join(dst, f)) for f in os.listdir(dst) if os.path.isfile(os.path.join(dst, f)))
+
+    def dump(name, obj):
+        with open(os.path.join(out, name), 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(obj, f, separators=(',', ':'))
+        files[name] = os.path.getsize(os.path.join(out, name))
+    dump('world.json', w)
+    if not a.json:
+        import base64
+        with open(os.path.join(out, 'world.glb'), 'wb') as f:
+            f.write(base64.b64decode(res['glb']))
+        files['world.glb'] = os.path.getsize(os.path.join(out, 'world.glb'))
     chk = res['check']
     meta = {'case': os.path.basename(out.rstrip('/\\')), 'page': os.path.relpath(os.path.abspath(a.html), ROOT).replace(os.sep, '/'),
             'kind': 'world', 'route': 'tools/harness.py export (core/export)', 'box': opt.get('box'), 'sections': w['sections'],

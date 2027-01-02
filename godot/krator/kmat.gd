@@ -690,6 +690,8 @@ static func apply(scene: Node, state: GLTFState, tex_dir: String, bevel_m := 0.0
 # through Image.load_*_from_buffer), never imported as resources, so a preset would not reach them. A renderer that reports
 # no such format (the headless dummy) keeps RGBA8. role: albedo (sRGB), normal (two channels) or data (roughness, linear)
 static func vram(img: Image, role := "albedo") -> void:
+	if img.get_width() < 4 or img.get_height() < 4 or (img.get_width() % 4) != 0 or (img.get_height() % 4) != 0:
+		return
 	var m := vram_mode()
 	if m == "none":
 		return
