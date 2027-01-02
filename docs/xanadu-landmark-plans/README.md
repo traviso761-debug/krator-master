@@ -1,6 +1,6 @@
 # Xanadu Interactive AAA Landmark Plans (`docs/xanadu-landmark-plans/`)
 
-This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`godot/black_ninth.tscn`)** gold-standard architectural, simulation, and open-world drop-in plans for **24 Xanadu, West-Rift & Catch-Bowl landmarks**, plus the canonical `core/quest/` opt-in role-flag registry specification and the completed hub plans.
+This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`godot/black_ninth.tscn`)** gold-standard architectural, simulation, and open-world drop-in plans for **25 Xanadu, West-Rift & Catch-Bowl landmarks**, plus the canonical `core/quest/` opt-in role-flag registry specification and the completed hub plans.
 
 ---
 
@@ -24,7 +24,7 @@ This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`go
 
 ---
 
-## 24 Planned Interactive AAA Landmarks
+## 25 Planned Interactive AAA Landmarks
 
 | # | Landmark | Location | Highlights | Plan |
 |---:|---|---|---|---|
@@ -52,6 +52,7 @@ This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`go
 | 22 | **Ranger HQ — Lake Vapora Geothermal Shore (Revamp)** | Lake Vapora Shore (Stalker Range, `+1,904 m`) | Relocated onto Lake Vapora's steaming shore (`sz85a8i5js`): geothermal hypocaust heating, thermal bath quay & winter cold-frames, continuous ramparts & playable `stalker_pneumatic_gategun_turret` towers, Gaudí Rangers' Hall, dissected `stalker_rigs.glb` Salvage Yard, `-3.6 m` Geothermal Manifold/Magazine & strict `Hub 01` ambiguity | [`plan_ranger_hq.md`](plan_ranger_hq.md) |
 | 23 | **The Mother's Ruin (Hero Tavern, Inn & Caravanserai)** | Stair Oasis (The Catch, `+1,379 m`) | Four-culture (Xanadu/Yuni/Dasri/Iziz) scrap-built Mos Eisley cantina grafted into the dead Hill Arcology & half-buried `anc_tram` railcar: "One-Eye" Ahmad's 4-storey verdigris-capped tower (card-game & honor-duel relic parlor), courtyard sand duel-pit, Divers' Assay Cage, `-3.6 m` bootleg gin still & BF-05/06/07/11/12 underworld hooks | [`plan_mothers_ruin_tavern.md`](plan_mothers_ruin_tavern.md) |
 | 24 | **The Sheikh's Palace in Jabal** | Jabal Citadel (Catch-Bowl, `-1,139 m`) | 7-storey *Dar al-Hajar* Yemeni rock-pinnacle tower-palace (`1.86 atm`, `+47 °C` `deadheat`, flame-only lighting & zero `kershef`): `-4.2 m` *malqaf*-cooled *qanat* *sardab*, walkable `jb_barracks`, Grand Majlis, Salt-Monopoly Treasury & `BF-12` grass-silver intrigue, Royal Mezcal Alembic & `+21.0 m` triple-`qamariya` Crowning *Mafraj* | [`plan_jabal_sheikhs_palace.md`](plan_jabal_sheikhs_palace.md) |
+| 25 | **The Gallery Cabaret of Erewhon (*Nigāristān-e Charkh*)** | Erewhon City (Mid-Terrace Golden Way West, `(-36, 267)`) | Citadel-level salon `25 m` from the Citadel Grand Stair foot overlooking Lake Erehwon & the Pleasure Dome: Double-Height Sculpture Atrium (6 Meshy PBR sculptures), 14-canvas Masterworks Painting Gallery, Domed Cabaret Theater & live `-sin`/`-se` Poetry-Duel Daises, Fine Dining & Seven-Tap Copper Bar, Rooftop Starlight Terrace & the **Grand Vizier's incognito `+5.4 m` velvet loggia** (`xanadu:grand_vizier_of_xanadu`) | [`plan_erewhon_gallery_cabaret.md`](plan_erewhon_gallery_cabaret.md) |
 
 ---
 
