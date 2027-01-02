@@ -21,15 +21,20 @@ Coordinate & Rig Contract (1.0 unit = 1.00 m, +Y Up, +Z Forward, y = 0.000 m Gro
      - Hunched predatory hunter-killer rig with swelling white-enamel shoulder cowls, exposed dark-titanium
        machine core w/ teal & crimson hydraulic hoses, glowing crimson cyclops sensor eye, secondary chest
        grippers, digitigrade legs, and twin swept 0.92 m white-enamel & cyan-conduit hooked forearm scything blades.
-  3. 5 AnimationPlayer Clips driving both rigs:
-     - `idle`        (2.00 s loop: menacing sensor-head scan & hydraulic breathing)
-     - `walk`        (1.00 s loop: crisp predatory digitigrade stalk @ 1.80 m/s)
-     - `buried_idle` (2.00 s loop: torso & limbs folded flat below y <= 0.02 m so ONLY the dorsal sensor-fin /
-                      harpoon tip sits +0.08 m proud of y = 0.000 m!)
-     - `ambush_rise` (1.10 s one-shot: explosive hydraulic unfolding from `buried_idle` at t=0.0 up into full
-                      ~1.90 m combat stance at t=1.10 s!)
-     - `attack`      (1.20 s: `harpoon_fire_reel` launching barb + 4-segment tether extension & winch-back on
-                      `st_harpooner`; twin cross-slash lunge on `st_blade`!)
+  3. 7 AnimationPlayer Clips driving both rigs:
+     - `idle`          (2.00 s loop: menacing sensor-head scan & hydraulic breathing)
+     - `walk`          (1.00 s loop: crisp predatory digitigrade stalk @ 1.80 m/s)
+     - `buried_idle`   (2.00 s loop: torso & limbs folded flat below y <= 0.02 m so ONLY the dorsal sensor-fin /
+                        harpoon tip sits +0.08 m proud of y = 0.000 m!)
+     - `ambush_rise`   (1.10 s one-shot, 56 kf @ 50 fps: 5-beat sand-breakout — seismic underground coil,
+                        leg-driven vault & weapon sand-parting burst, mid-air flare, FK-grounded impact crouch,
+                        combat-stance lock!)
+     - `ambush_bury`   (1.30 s one-shot: tactical re-burrow with claw-dig shuffle from combat stance to `buried_idle`)
+     - `attack`        (1.20 s: `harpoon_fire_reel` launching barb + 4-segment tether extension & winch-back on
+                        `st_harpooner`; twin cross-slash lunge on `st_blade`!)
+     - `blade_tornado` (1.80 s one-shot, 109 kf @ 60 fps: special `st_blade` attack — braced wide low stance while
+                        `Torso` spins rapidly 4 full revolutions around the hip hinge with hooked scythes flung
+                        horizontally edge-first!)
 """
 
 from __future__ import annotations
@@ -1431,56 +1436,395 @@ def make_buried_idle_clip(rigs: List[Dict], buried_dy_map: Dict[str, float]):
 
 
 def make_ambush_rise_clip(rigs: List[Dict], buried_dy_map: Dict[str, float]):
-    """4. `ambush_rise` (1.10 s one-shot: explosive hydraulic unfolding from buried_idle -> 1.90 m combat stance!)."""
+    """4. `ambush_rise` (1.10 s one-shot, 56 kf @ 50 fps): 5-beat biomechanical sand-breakout choreography.
+       Beat 1 (0.00..0.14 s): Underground seismic coil & servo shudder; cyclops lens locks onto prey.
+       Beat 2 (0.14..0.44 s): Digitigrade legs thrust downward to vault the hull upward out of the sand;
+                              arms/scythes tear outward to part the sand, whip aerials trail behind.
+       Beat 3 (0.44..0.66 s): Mid-air vault apex & predatory sand-shake flare (wide scythe spread /
+                              harpoon pneumatic lock-check + damped aerial whip).
+       Beat 4 (0.66..0.88 s): Staggered heavy digitigrade foot-plant & impact compression crouch
+                              (FK-grounded so claws kiss exact y = 0.000 m on landing).
+       Beat 5 (0.88..1.10 s): Damped hydraulic recovery into exact upright combat stance."""
     dur = 1.10
-    n_f = 37
+    n_f = 56
     times = np.linspace(0.0, dur, n_f, dtype=np.float32)
     tracks = {}
     for rig in rigs:
         rname = rig["name"]
         is_hp = rname == "st_harpooner"
         bnames = [b[0] for b in rig["bones"]]
+        bmap = {b[0]: np.array(b[2], dtype=np.float64) for b in rig["bones"]}
         rots = {nm: [] for nm in bnames}
-        trs = {"Body": []}
-        body_rest = np.array(rig["bones"][0][2], dtype=np.float64)
+        trs: Dict[str, List[np.ndarray]] = {"Body": []}
+        if is_hp:
+            barb_l_rest = bmap["BarbBone_L"] - bmap["Muzzle_L"]
+            barb_r_rest = bmap["BarbBone_R"] - bmap["Muzzle_R"]
+            trs["BarbBone_L"] = []
+            trs["BarbBone_R"] = []
+
+        body_rest = bmap["Body"].copy()
         dy_buried = buried_dy_map[rname]
 
         R_start = _buried_base_rots(is_hp, 0.0)
         q_start = {nm: mat_quat(R_start.get(nm, np.eye(3))) for nm in bnames}
         q_ident = np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float64)
 
-        for t in times:
+        for idx, t in enumerate(times):
             tf = float(t)
-            # Explosive hydraulic curve: twitch 0..0.10 s, violent upward surge 0.10..0.68 s, combat lock 0.68..1.10 s
-            rise_u = float(smoothstep(0.06, 0.72, tf))
-            surge_arc = math.sin(math.pi * float(smoothstep(0.12, 0.92, tf)))  # hydraulic leap overshoot!
-            settle = math.exp(-5.0 * max(0.0, tf - 0.68)) * math.sin(16.0 * max(0.0, tf - 0.68))
 
-            dy = dy_buried * (1.0 - rise_u) + 0.065 * surge_arc - 0.018 * settle
-            dz = -0.08 * (1.0 - rise_u) + 0.04 * surge_arc
-            trs["Body"].append(body_rest + np.array([0.0, dy, dz]))
+            # Beat 1: Underground seismic coil & high-frequency hydraulic shudder (0.00..0.15 s)
+            coil_w = float(smoothstep(0.00, 0.08, tf) * (1.0 - smoothstep(0.10, 0.19, tf)))
+            quake_env = float(smoothstep(0.01, 0.05, tf) * (1.0 - smoothstep(0.13, 0.25, tf)))
+            quake = math.sin(tf * 78.0) * quake_env
+
+            # Beat 2-3: Staged unfolding — legs thrust first, then torso & arms tear free, then head locks
+            leg_u = float(smoothstep(0.11, 0.45, tf))
+            torso_u = float(smoothstep(0.14, 0.50, tf))
+            arm_u = float(smoothstep(0.16, 0.54, tf))
+            head_u = float(smoothstep(0.06, 0.36, tf))
+            ant_u = float(smoothstep(0.22, 0.62, tf))
+
+            # Vertical vault curve: coil dip -> violent upward surge to +0.13 m apex -> drop to landing crouch
+            rise_y_u = float(smoothstep(0.12, 0.46, tf))
+            vault_arc = math.sin(math.pi * float(smoothstep(0.18, 0.72, tf)))
+            land_w = math.sin(math.pi * float(smoothstep(0.64, 0.98, tf)))
+            settle = math.exp(-8.0 * max(0.0, tf - 0.76)) * math.sin(24.0 * max(0.0, tf - 0.76)) * float(smoothstep(0.74, 0.80, tf)) * (1.0 - float(smoothstep(0.98, 1.09, tf)))
+
+            # Weapon/carapace breach envelope (peaking as machine rips clear of sand at t ~ 0.42..0.52 s)
+            breach = math.sin(math.pi * float(smoothstep(0.15, 0.69, tf)))
+            # Mid-air sand-shake micro-twist (0.40..0.64 s)
+            shake_env = float(smoothstep(0.36, 0.46, tf) * (1.0 - smoothstep(0.56, 0.68, tf)))
+            shake = math.sin((tf - 0.36) * 34.0) * shake_env
+
+            # Push-off leg extension during launch (0.13..0.44 s), tuck during mid-air apex (0.44..0.65 s)
+            push_off = math.sin(math.pi * float(smoothstep(0.13, 0.45, tf)))
+            air_tuck = math.sin(math.pi * float(smoothstep(0.42, 0.68, tf)))
+
+            # Horizontal predatory forward surge out of the pit
+            dx_body = 0.010 * quake + (0.014 * shake if not is_hp else 0.008 * shake)
+            dy_body = (
+                dy_buried * (1.0 - rise_y_u)
+                - 0.036 * coil_w
+                + 0.135 * vault_arc
+                - 0.110 * land_w
+                + 0.010 * settle
+            )
+            dz_body = -0.11 * (1.0 - rise_y_u) + 0.08 * vault_arc + 0.035 * land_w
+
+            R_frame: Dict[str, np.ndarray] = {}
+            for nm in bnames:
+                if nm.startswith("Leg"):
+                    u_b = leg_u
+                elif nm == "Head":
+                    u_b = head_u
+                elif nm.startswith("Ant_"):
+                    u_b = ant_u
+                elif nm.startswith("Arm") or nm.startswith("Chin") or nm.startswith("Belly"):
+                    u_b = arm_u
+                else:
+                    u_b = torso_u
+
+                q_base = quat_slerp(q_start[nm], q_ident, u_b)
+                R_extra = np.eye(3)
+
+                if nm == "Body":
+                    R_extra = rot_x(0.06 * coil_w - 0.10 * vault_arc + 0.08 * land_w) @ rot_z(0.035 * quake)
+                elif nm == "Torso":
+                    # Arch back aggressively while bursting clear, then absorb landing pitch forward
+                    twist_y = (0.14 * shake) if not is_hp else (0.07 * shake)
+                    R_extra = rot_x(0.08 * coil_w - 0.22 * breach + 0.14 * land_w - 0.03 * settle) @ rot_y(twist_y) @ rot_z(0.04 * quake)
+                elif nm == "Head":
+                    # Cyclops sensor snaps up early and stays target-locked during landing compression
+                    R_extra = rot_x(-0.16 * coil_w + 0.14 * breach - 0.12 * land_w) @ rot_y(0.16 * quake - 0.10 * shake)
+                elif nm.startswith("Leg"):
+                    side_ch = "L" if nm.startswith("LegL") else "R"
+                    s_sgn = 1.0 if side_ch == "L" else -1.0
+                    # Slight L/R stagger (left foot reaches & plants 0.035 s ahead of right for lifelike mass!)
+                    t_s = tf + (0.020 if side_ch == "L" else -0.015)
+                    land_s = math.sin(math.pi * float(smoothstep(0.62, 0.96, t_s)))
+                    tuck_s = math.sin(math.pi * float(smoothstep(0.40, 0.66, t_s)))
+                    if nm.endswith("_Hip"):
+                        R_extra = rot_x(0.32 * push_off - 0.36 * tuck_s - 0.36 * land_s) @ rot_z(s_sgn * (0.08 * breach + 0.05 * land_s))
+                    elif nm.endswith("_Knee"):
+                        R_extra = rot_x(-0.48 * push_off + 0.68 * tuck_s + 0.66 * land_s)
+                    elif nm.endswith("_Hock"):
+                        R_extra = rot_x(0.28 * push_off - 0.42 * tuck_s - 0.34 * land_s)
+                    elif nm.endswith("_Foot"):
+                        R_extra = rot_x(-0.22 * push_off + 0.18 * tuck_s + 0.04 * land_s)
+                elif not is_hp:
+                    # `st_blade`: massive hooked scythe arms rip outward & high through sand, then slam into cross-guard!
+                    if nm in ("ArmL_Shoulder", "ArmR_Shoulder"):
+                        s_sgn = 1.0 if "L" in nm else -1.0
+                        R_extra = (
+                            rot_x(-1.18 * breach - 0.24 * land_w + 0.05 * settle)
+                            @ rot_z(s_sgn * (0.76 * breach - 0.16 * land_w + 0.08 * shake))
+                        )
+                    elif nm in ("ArmL_Elbow", "ArmR_Elbow"):
+                        R_extra = rot_x(-0.48 * breach - 0.22 * land_w)
+                    elif nm in ("ArmL_Wrist", "ArmR_Wrist"):
+                        s_sgn = 1.0 if "L" in nm else -1.0
+                        R_extra = rot_x(0.28 * breach - 0.14 * land_w) @ rot_z(s_sgn * 0.26 * breach)
+                    elif nm in ("BellyArm_L", "BellyArm_R"):
+                        s_sgn = 1.0 if "L" in nm else -1.0
+                        R_extra = rot_x(-0.55 * breach - 0.25 * land_w) @ rot_y(s_sgn * 0.18 * shake)
+                else:
+                    # `st_harpooner`: pneumatic cannons clear the sand rim, rack level, aerials whip free!
+                    if nm in ("ArmL_Upper", "ArmR_Upper"):
+                        s_sgn = 1.0 if "L" in nm else -1.0
+                        R_extra = rot_x(-0.24 * breach + 0.08 * land_w) @ rot_z(s_sgn * (0.28 * breach + 0.06 * land_w))
+                    elif nm in ("ArmL_Forearm", "ArmR_Forearm"):
+                        s_sgn = 1.0 if "L" in nm else -1.0
+                        rack_kick = math.exp(-(((tf - 0.62) / 0.055) ** 2))
+                        R_extra = rot_x(-0.36 * breach + 0.12 * land_w - 0.09 * rack_kick) @ rot_y(s_sgn * 0.14 * breach)
+                    elif nm in ("Ant_L", "Ant_R"):
+                        s_sgn = 1.0 if "L" in nm else -1.0
+                        # Drag backward during upward vault, then snap forward with elastic whip oscillation
+                        whip_drag = -0.68 * math.sin(math.pi * float(smoothstep(0.16, 0.56, tf)))
+                        whip_osc = math.exp(-5.5 * max(0.0, tf - 0.48)) * math.sin(24.0 * max(0.0, tf - 0.48)) * float(smoothstep(0.45, 0.54, tf)) * (1.0 - float(smoothstep(0.96, 1.09, tf)))
+                        R_extra = rot_x(whip_drag + 0.44 * whip_osc) @ rot_z(s_sgn * (0.14 * breach - 0.10 * whip_osc))
+                    elif nm in ("ChinArm_L", "ChinArm_R"):
+                        R_extra = rot_x(-0.42 * breach - 0.20 * land_w)
+
+                R_frame[nm] = quat_mat(q_base) @ R_extra
+
+            # Exact FK foot-plant ground lock during Beat 4 & Beat 5 (t >= 0.64 s) so claws kiss y = 0.000 m!
+            if tf >= 0.64 and idx < n_f - 1:
+                lock_w = float(smoothstep(0.64, 0.72, tf))
+                ymin_now, _ = evaluate_rig_pose(
+                    rig, R_frame, {"Body": np.array([dx_body, dy_body, dz_body])}, include_children=False
+                )
+                dy_body -= ymin_now * lock_w
+
+            trs["Body"].append(body_rest + np.array([dx_body, dy_body, dz_body]))
+
+            if is_hp:
+                # Pneumatic breech pressure-check micro-cycle as cannons snap into combat lock (0.56..0.76 s)
+                cock_l = math.exp(-(((tf - 0.60) / 0.045) ** 2))
+                cock_r = math.exp(-(((tf - 0.66) / 0.045) ** 2))
+                trs["BarbBone_L"].append(barb_l_rest + np.array([0.0, 0.0, 0.055 * cock_l]))
+                trs["BarbBone_R"].append(barb_r_rest + np.array([0.0, 0.0, 0.055 * cock_r]))
 
             for nm in bnames:
-                q_base = quat_slerp(q_start[nm], q_ident, rise_u)
-                # Add aggressive mid-rise weapon flare!
+                q = mat_quat(R_frame[nm])
+                if rots[nm] and np.dot(rots[nm][-1], q) < 0:
+                    q = -q
+                rots[nm].append(q)
+
+        # Exact lock to buried_idle at t=0.0 and upright combat rest at t=1.10 s!
+        trs["Body"][0] = body_rest + np.array([0.0, dy_buried, 0.0])
+        trs["Body"][-1] = body_rest.copy()
+        if is_hp:
+            trs["BarbBone_L"][0] = trs["BarbBone_L"][-1] = barb_l_rest.copy()
+            trs["BarbBone_R"][0] = trs["BarbBone_R"][-1] = barb_r_rest.copy()
+        for nm in bnames:
+            rots[nm][0] = q_start[nm].copy()
+            rots[nm][-1] = q_ident.copy() if np.dot(rots[nm][-1], q_ident) >= 0 else -q_ident.copy()
+
+        tracks[rname] = (
+            {nm: np.array(v, dtype=np.float32) for nm, v in rots.items()},
+            {nm: np.array(v, dtype=np.float32) for nm, v in trs.items()},
+        )
+    return times, tracks
+
+
+def make_ambush_bury_clip(rigs: List[Dict], buried_dy_map: Dict[str, float]):
+    """5b. `ambush_bury` (1.30 s one-shot, 40 kf): tactical re-burrow from upright combat stance into `buried_idle`.
+       Crouches, shuffles digitigrade claws to excavate a pit, folds scythes/cannons flush, and sinks to +0.08 m apex."""
+    dur = 1.30
+    n_f = 40
+    times = np.linspace(0.0, dur, n_f, dtype=np.float32)
+    tracks = {}
+    for rig in rigs:
+        rname = rig["name"]
+        is_hp = rname == "st_harpooner"
+        bnames = [b[0] for b in rig["bones"]]
+        body_rest = np.array(rig["bones"][0][2], dtype=np.float64)
+        dy_buried = buried_dy_map[rname]
+        rots = {nm: [] for nm in bnames}
+        trs = {"Body": []}
+
+        R_end = _buried_base_rots(is_hp, 0.0)
+        q_end = {nm: mat_quat(R_end.get(nm, np.eye(3))) for nm in bnames}
+        q_ident = np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float64)
+
+        for t in times:
+            tf = float(t)
+            crouch_u = float(smoothstep(0.04, 0.42, tf))
+            sink_u = float(smoothstep(0.28, 1.18, tf))
+            fold_u = float(smoothstep(0.18, 1.14, tf))
+            dig_env = float(smoothstep(0.20, 0.36, tf) * (1.0 - smoothstep(0.95, 1.16, tf)))
+            dig_osc = math.sin((tf - 0.20) * 26.0) * dig_env
+
+            dy = dy_buried * sink_u - 0.08 * crouch_u * (1.0 - sink_u)
+            dx = 0.022 * dig_osc
+            dz = -0.04 * sink_u
+            trs["Body"].append(body_rest + np.array([dx, dy, dz]))
+
+            for nm in bnames:
+                q_base = quat_slerp(q_ident, q_end[nm], fold_u)
                 R_extra = np.eye(3)
-                if not is_hp and nm in ("ArmL_Shoulder", "ArmR_Shoulder"):
-                    s_sgn = 1.0 if "L" in nm else -1.0
-                    R_extra = rot_x(-0.55 * surge_arc) @ rot_z(s_sgn * 0.35 * surge_arc)
-                elif is_hp and nm in ("ArmL_Forearm", "ArmR_Forearm"):
-                    R_extra = rot_x(-0.18 * surge_arc)
+                if nm == "Body":
+                    R_extra = rot_z(-0.07 * dig_osc)
                 elif nm == "Torso":
-                    R_extra = rot_x(-0.12 * surge_arc + 0.04 * settle)
+                    R_extra = rot_y(0.09 * dig_osc)
+                elif nm.startswith("Leg"):
+                    s_sgn = 1.0 if nm.startswith("LegL") else -1.0
+                    if nm.endswith("_Hip"):
+                        R_extra = rot_x(0.24 * s_sgn * dig_osc) @ rot_z(s_sgn * 0.14 * dig_env)
+                    elif nm.endswith("_Knee"):
+                        R_extra = rot_x(-0.22 * s_sgn * dig_osc)
                 q = mat_quat(quat_mat(q_base) @ R_extra)
                 if rots[nm] and np.dot(rots[nm][-1], q) < 0:
                     q = -q
                 rots[nm].append(q)
 
-        # Exact lock to buried_idle at t=0.0 and upright combat rest at t=1.10s!
-        trs["Body"][0] = body_rest + np.array([0.0, dy_buried, 0.0])
+        trs["Body"][0] = body_rest.copy()
+        trs["Body"][-1] = body_rest + np.array([0.0, dy_buried, 0.0])
+        for nm in bnames:
+            rots[nm][0] = q_ident.copy()
+            rots[nm][-1] = q_end[nm].copy() if np.dot(rots[nm][-1], q_end[nm]) >= 0 else -q_end[nm].copy()
+
+        tracks[rname] = (
+            {nm: np.array(v, dtype=np.float32) for nm, v in rots.items()},
+            {nm: np.array(v, dtype=np.float32) for nm, v in trs.items()},
+        )
+    return times, tracks
+
+
+def make_blade_tornado_clip(rigs: List[Dict]):
+    """7. `blade_tornado` (1.80 s one-shot, 109 kf @ 60 fps): special `st_blade` hip-hinge rotary cyclone!
+       Beat 1 (0.00..0.24 s): Wide braced digitigrade crouch + counter-clockwise waist windup (+0.55 rad).
+       Beat 2 (0.24..0.52 s): Explosive clockwise spin-up around the hip hinge (`Torso` local Y); hooked scythe
+                              arms fling out wide horizontally in staggered cutting planes with razor edges
+                              aligned forward into rotation.
+       Beat 3 (0.52..1.34 s): Blistering full-RPM blade tornado (4 full 360-deg revolutions total, ~4.2 rev/s
+                              peak, <= 26 deg/kf for rock-solid quaternion interpolation) while legs stay
+                              FK-grounded at y = 0.000 m resisting torque.
+       Beat 4 (1.34..1.80 s): Heavy hydraulic counter-torque brake, overshoot & damped recovery back to exact
+                              combat stance (`4 * TAU === 0 mod 2*pi`)."""
+    dur = 1.80
+    n_f = 109
+    times = np.linspace(0.0, dur, n_f, dtype=np.float32)
+    tracks = {}
+
+    # Pre-integrate smooth angular velocity profile omega(t) so total spin is EXACTLY -4 * TAU (clockwise from above)
+    dt_step = dur / float(n_f - 1)
+    omega_profile = np.zeros(n_f, dtype=np.float64)
+    for i, t in enumerate(times):
+        tf = float(t)
+        # Smooth ramp up 0.22..0.48 s, full speed 0.48..1.32 s, ramp down 1.32..1.64 s
+        ramp_up = float(smoothstep(0.22, 0.48, tf))
+        ramp_dn = 1.0 - float(smoothstep(1.32, 1.64, tf))
+        omega_profile[i] = ramp_up * ramp_dn
+
+    # Trapezoidal cumulative integral normalized to exact 4 full revolutions (4 * TAU)
+    cum = np.zeros(n_f, dtype=np.float64)
+    for i in range(1, n_f):
+        cum[i] = cum[i - 1] + 0.5 * (omega_profile[i - 1] + omega_profile[i]) * dt_step
+    total_int = float(cum[-1])
+    spin_angle_4rev = -(4.0 * TAU) * (cum / max(total_int, 1e-9))
+
+    for rig in rigs:
+        rname = rig["name"]
+        is_hp = rname == "st_harpooner"
+        bnames = [b[0] for b in rig["bones"]]
+        body_rest = np.array(rig["bones"][0][2], dtype=np.float64)
+        rots = {nm: [] for nm in bnames}
+        trs = {"Body": []}
+        q_ident = np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float64)
+
+        for idx, t in enumerate(times):
+            tf = float(t)
+            # Braced low stance envelope: drop in 0.00..0.24 s, hold through spin, rise 1.48..1.80 s
+            brace = float(smoothstep(0.00, 0.24, tf) * (1.0 - smoothstep(1.48, 1.78, tf)))
+            # Centrifugal spin intensity (0..1) following angular velocity
+            spin_w = float(omega_profile[idx])
+            # Counter-clockwise windup before spin-up (+0.55 rad peaking at t ~ 0.17 s)
+            windup = math.sin(math.pi * float(smoothstep(0.00, 0.28, tf)))
+            # Hydraulic brake overshoot & damped snap after spin stops (t ~ 1.54..1.78 s)
+            brake_env = float(smoothstep(1.46, 1.56, tf) * (1.0 - smoothstep(1.70, 1.80, tf)))
+            brake_osc = -0.20 * math.exp(-7.0 * max(0.0, tf - 1.54)) * math.sin(22.0 * max(0.0, tf - 1.54)) * brake_env
+
+            # Total hip-hinge Y rotation: 4 revs for st_blade, 1 crisp perimeter sweep for st_harpooner
+            if not is_hp:
+                torso_yaw = spin_angle_4rev[idx] + 0.54 * windup + brake_osc
+            else:
+                torso_yaw = (spin_angle_4rev[idx] * 0.25) + 0.24 * windup + 0.4 * brake_osc
+
+            # Gyroscopic micro-vibration & hydraulic stance pulse at high RPM
+            vib_x = 0.011 * math.sin(tf * 56.0) * spin_w
+            vib_z = 0.011 * math.cos(tf * 56.0) * spin_w
+            dy_crouch = -0.14 * brace - 0.018 * spin_w * (0.5 + 0.5 * math.sin(tf * 32.0))
+
+            R_frame: Dict[str, np.ndarray] = {nm: np.eye(3) for nm in bnames}
+            # Lower pelvis stays firmly anchored forward, absorbing reactive torque tremor
+            R_frame["Body"] = rot_x(0.06 * brace + 0.03 * spin_w) @ rot_z(0.025 * math.sin(tf * 42.0) * spin_w)
+            # Torso rotates rapidly around the hip hinge (local Y), leaning slightly into the cyclone
+            R_frame["Torso"] = rot_y(torso_yaw) @ rot_x(0.07 * spin_w - 0.08 * windup)
+
+            # Wide, planted digitigrade stance anchoring the lower body solidly to the ground
+            for side_ch, s_sgn in (("L", 1.0), ("R", -1.0)):
+                leg_pulse = 0.03 * math.sin(tf * 32.0 + (0.0 if side_ch == "L" else math.pi)) * spin_w
+                R_frame[f"Leg{side_ch}_Hip"] = rot_x(-0.42 * brace - leg_pulse) @ rot_z(s_sgn * (0.14 * brace + 0.03 * spin_w))
+                R_frame[f"Leg{side_ch}_Knee"] = rot_x(0.76 * brace + 1.8 * leg_pulse)
+                R_frame[f"Leg{side_ch}_Hock"] = rot_x(-0.36 * brace - 0.8 * leg_pulse)
+                R_frame[f"Leg{side_ch}_Foot"] = rot_x(0.02 * brace) @ rot_z(-s_sgn * 0.14 * brace)
+
+            if not is_hp:
+                # `st_blade`: centrifugal twin-blade turbine!
+                # Left scythe sweeps upper-chest plane, Right scythe sweeps waist plane;
+                # Right wrist rotates ~180 deg around forearm axis so BOTH hooked edges lead clockwise!
+                arm_ext = float(smoothstep(0.18, 0.44, tf) * (1.0 - smoothstep(1.38, 1.72, tf)))
+                R_frame["Head"] = rot_x(0.16 * brace + 0.08 * spin_w)
+                R_frame["ArmL_Shoulder"] = (
+                    rot_z(1.42 * arm_ext + 0.25 * windup)
+                    @ rot_x(-0.14 * arm_ext - 0.42 * windup)
+                )
+                R_frame["ArmL_Elbow"] = rot_x(-0.12 * arm_ext - 0.48 * windup)
+                R_frame["ArmL_Wrist"] = rot_x(0.18 * arm_ext) @ rot_z(-0.12 * arm_ext)
+
+                R_frame["ArmR_Shoulder"] = (
+                    rot_z(-1.26 * arm_ext - 0.25 * windup)
+                    @ rot_x(0.12 * arm_ext - 0.42 * windup)
+                )
+                R_frame["ArmR_Elbow"] = rot_x(-0.12 * arm_ext - 0.48 * windup)
+                # Align Right hooked blade edge to lead into clockwise spin (-Z tangent)
+                R_frame["ArmR_Wrist"] = rot_y(math.pi * arm_ext) @ rot_x(0.16 * arm_ext) @ rot_z(0.10 * arm_ext)
+
+                # Tuck secondary chest grippers tight to core during spin
+                R_frame["BellyArm_L"] = rot_x(-0.85 * brace)
+                R_frame["BellyArm_R"] = rot_x(-0.85 * brace)
+            else:
+                # `st_harpooner`: braced 360-deg suppressing sweep
+                arm_ext = float(smoothstep(0.18, 0.44, tf) * (1.0 - smoothstep(1.38, 1.72, tf)))
+                R_frame["Head"] = rot_x(-0.06 * brace)
+                R_frame["ArmL_Upper"] = rot_z(0.32 * arm_ext)
+                R_frame["ArmR_Upper"] = rot_z(-0.32 * arm_ext)
+                R_frame["ArmL_Forearm"] = rot_y(0.18 * arm_ext)
+                R_frame["ArmR_Forearm"] = rot_y(-0.18 * arm_ext)
+                R_frame["Ant_L"] = rot_z(-0.35 * spin_w) @ rot_x(-0.22 * spin_w)
+                R_frame["Ant_R"] = rot_z(-0.35 * spin_w) @ rot_x(-0.22 * spin_w)
+
+            # Exact FK ground lock on every frame so planted digitigrade claws kiss y = 0.000 m throughout spin!
+            if 0 < idx < n_f - 1:
+                ymin_now, _ = evaluate_rig_pose(
+                    rig, R_frame, {"Body": np.array([vib_x, dy_crouch, vib_z])}, include_children=False
+                )
+                dy_crouch -= ymin_now
+
+            trs["Body"].append(body_rest + np.array([vib_x, dy_crouch, vib_z]))
+
+            for nm in bnames:
+                q = mat_quat(R_frame[nm])
+                if rots[nm] and np.dot(rots[nm][-1], q) < 0:
+                    q = -q
+                rots[nm].append(q)
+
+        # Exact seamless lock to upright combat rest at t = 0.00 s and t = 1.80 s!
+        trs["Body"][0] = body_rest.copy()
         trs["Body"][-1] = body_rest.copy()
         for nm in bnames:
-            rots[nm][0] = q_start[nm].copy()
+            rots[nm][0] = q_ident.copy()
             rots[nm][-1] = q_ident.copy() if np.dot(rots[nm][-1], q_ident) >= 0 else -q_ident.copy()
 
         tracks[rname] = (
@@ -1784,13 +2128,57 @@ def main() -> None:
             f"buried_apex={ymax_buried:+.3f}m{extra_s}"
         )
 
-    # Emit all 5 animations
+    # Emit all 6 animations (5 original + ambush_bury)
+    ambush_rise_data = make_ambush_rise_clip(rigs, buried_dy_map)
+    # Audit ambush_rise kinematics (vault peak & FK-grounded foot-plant contact)
+    ar_times, ar_trk_map = ambush_rise_data
+    for rig in rigs:
+        rname = rig["name"]
+        ar_rots, ar_trs = ar_trk_map[rname]
+        body_rest = np.array(rig["bones"][0][2], dtype=np.float64)
+        peak_ymax = -1e9
+        plant_ymins = []
+        for fi, tf in enumerate(ar_times):
+            rm = {bn: quat_mat(ar_rots[bn][fi]) for bn in ar_rots}
+            dt_b = ar_trs["Body"][fi].astype(np.float64) - body_rest
+            ymn, ymx = evaluate_rig_pose(rig, rm, {"Body": dt_b}, include_children=False)
+            peak_ymax = max(peak_ymax, ymx)
+            if 0.72 <= float(tf) <= 0.96:
+                plant_ymins.append(ymn)
+        max_plant_err = max(abs(v) for v in plant_ymins) if plant_ymins else 0.0
+        assert peak_ymax >= 1.96, f"{rname} ambush_rise vault apex too low ({peak_ymax:.3f} m)"
+        assert max_plant_err < 0.005, f"{rname} ambush_rise foot-plant drift ({max_plant_err:.4f} m)"
+        print(f"  [audit] {rname:<12} ambush_rise vault_apex={peak_ymax:.3f}m | foot_plant_err={max_plant_err:.4f}m")
+
+    blade_tornado_data = make_blade_tornado_clip(rigs)
+    bt_times, bt_trk_map = blade_tornado_data
+    for rig in rigs:
+        rname = rig["name"]
+        bt_rots, bt_trs = bt_trk_map[rname]
+        body_rest = np.array(rig["bones"][0][2], dtype=np.float64)
+        max_foot_err = 0.0
+        max_torso_deg = 0.0
+        t_quats = bt_rots["Torso"]
+        for fi in range(len(bt_times)):
+            rm = {bn: quat_mat(bt_rots[bn][fi]) for bn in bt_rots}
+            dt_b = bt_trs["Body"][fi].astype(np.float64) - body_rest
+            ymn, _ = evaluate_rig_pose(rig, rm, {"Body": dt_b}, include_children=False)
+            max_foot_err = max(max_foot_err, abs(ymn))
+            if fi > 0:
+                dot_q = min(1.0, abs(float(np.dot(t_quats[fi - 1], t_quats[fi]))))
+                max_torso_deg = max(max_torso_deg, math.degrees(2.0 * math.acos(dot_q)))
+        assert max_foot_err < 0.005, f"{rname} blade_tornado foot drift ({max_foot_err:.4f} m)"
+        assert max_torso_deg < 45.0, f"{rname} blade_tornado step too coarse ({max_torso_deg:.1f} deg/kf)"
+        print(f"  [audit] {rname:<12} blade_tornado max_step={max_torso_deg:.1f}deg/kf | foot_plant_err={max_foot_err:.4f}m")
+
     clip_defs = [
-        ("idle",        make_idle_clip(rigs),                          True,  0.00),
-        ("walk",        make_walk_clip(rigs),                          True,  1.80),
-        ("buried_idle", make_buried_idle_clip(rigs, buried_dy_map),    True,  0.00),
-        ("ambush_rise", make_ambush_rise_clip(rigs, buried_dy_map),    False, 0.00),
-        ("attack",      make_attack_clip(rigs),                        False, 0.00),
+        ("idle",          make_idle_clip(rigs),                          True,  0.00),
+        ("walk",          make_walk_clip(rigs),                          True,  1.80),
+        ("buried_idle",   make_buried_idle_clip(rigs, buried_dy_map),    True,  0.00),
+        ("ambush_rise",   ambush_rise_data,                              False, 0.00),
+        ("ambush_bury",   make_ambush_bury_clip(rigs, buried_dy_map),    False, 0.00),
+        ("attack",        make_attack_clip(rigs),                        False, 0.00),
+        ("blade_tornado", blade_tornado_data,                            False, 0.00),
     ]
     animations = []
     for cname, (times, trk_map), is_loop, spd in clip_defs:
@@ -1817,6 +2205,12 @@ def main() -> None:
         if cname == "attack":
             ext["st_harpooner_mode"] = "harpoon_fire_reel"
             ext["st_blade_mode"] = "twin_cross_slash"
+        elif cname == "ambush_rise":
+            ext["beats_sec"] = {"quake": 0.02, "breach": 0.14, "flare": 0.44, "plant": 0.70, "lock": 1.10}
+        elif cname == "blade_tornado":
+            ext["st_blade_mode"] = "hip_hinge_cyclone_4rev"
+            ext["revolutions"] = 4
+            ext["beats_sec"] = {"windup": 0.00, "spin_up": 0.24, "full_rpm": 0.52, "brake": 1.34, "lock": 1.80}
         animations.append({
             "name": cname,
             "samplers": samplers,

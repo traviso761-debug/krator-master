@@ -47,6 +47,7 @@ const NAMES := {
 	"muzzle": "a gun's flash at its mouth, Binbun's pack (krator/combat/kcombat_fx.gd muzzle; kparty_combat, the launchers)",
 	"sea_fft": "the FFT open sea, the licensed pack, when present (krator/water_fx/ksea_fft.gd)",
 	"fall_dress": "the Stylized Waterfall dressing on hero falls, the licensed pack, when present (krator/water_fx/kfall_dress.gd)",
+	"stalker_ambush_fx": "KStalkerSandFx: buried sand mound, seismic cracks, eruption geyser, sand clods, chassis shedding, and foot-plant dust puffs on Stalker ambushes (krator/fx/stalker_sand_fx.gd)",
 }
 
 static var _off = null   # name -> true, read from the command line once

@@ -3480,6 +3480,52 @@
       }
     },
     {
+      "attack": "stalker_blade_tornado",
+      "clip": "blade_tornado",
+      "label": "Stalker Blade Tornado",
+      "short": "Blade Tornado",
+      "style": "stalker",
+      "ranged": false,
+      "heavy": true,
+      "dist_m": 1.9,
+      "hit_t": 0.56,
+      "hit_y": 1.12,
+      "base_dmg": 54,
+      "poise_dmg": 52,
+      "dmg_type": "cut",
+      "target_zone": "chest",
+      "outcomes": {
+        "dodge": {
+          "clips": [
+            "dodge_back",
+            "ual_roll"
+          ],
+          "lead_s": 0.18
+        },
+        "block": {
+          "clips": [
+            "parry_2h",
+            "guard_block_2"
+          ],
+          "lead_s": 0.12
+        },
+        "hit": {
+          "clips": [
+            "ual_knockback",
+            "hit_body"
+          ],
+          "lead_s": 0.04
+        },
+        "guard_break": {
+          "clips": [
+            "knock_down"
+          ],
+          "lead_s": 0.05,
+          "followup": "ual_get_up"
+        }
+      }
+    },
+    {
       "attack": "voth_macahuitl_twohand_cleave",
       "clip": "voth_macahuitl_twohand_cleave",
       "label": "Cuauhocelotl Obsidian Macahuitl Cleave",

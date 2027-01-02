@@ -346,6 +346,8 @@ func _on_selection_tools() -> void:
 			"call": func() -> String: return "%d raiders at the gate" % raid(3).size()},
 		{"id": "host:stalker", "label": "Bring a Stalker", "glyph": "stalker", "tip": "A plated Stalker walks in: swords barely mark it; try AP rounds, the arc caster, a blast",
 			"call": _bring_stalker},
+		{"id": "host:stalker_ambush", "label": "Sand Ambush", "glyph": "stalker", "tip": "Buries a Stalker in the sand ahead (alternates Blade and Harpooner): walk close to trigger its sand breakout",
+			"call": _bring_ambush_stalker},
 		{"id": "host:hours", "label": "Pass six hours", "glyph": "hourglass", "tip": "Six hours on the road go by for the party: hunger, thirst, weariness (and the cold, in cold air) rise; open wounds fester (fever, then the blood poisoned), dressed ones heal, the healed scar",
 			"call": _pass_hours},
 		{"id": "host:camp", "label": "Make camp", "glyph": "campfire", "tip": "Eight hours asleep by a fire and water: weariness and the cold gone, hunger and thirst risen a little, every waterskin filled; wounds go on festering or healing",
@@ -363,6 +365,15 @@ func _bring_stalker() -> String:
 	body.position = (lead.call("feet") as Vector3) + Vector3(0.0, 0.0, 12.0)
 	combat.call("enlist_mech", body, "foe")
 	return "A Stalker comes on"
+
+
+func _bring_ambush_stalker() -> String:
+	var lead: Node3D = party.call("leader")
+	var ambs: Array = combat.get("ambushes")
+	var variant := "st_harpooner" if (ambs.size() % 2 == 1) else "st_blade"
+	var at: Vector3 = (lead.call("feet") as Vector3) + Vector3(0.0, 0.0, 11.5)
+	combat.call("add_ambush", variant, at, "foe")
+	return "A %s lies buried in the sand ahead" % ("Harpooner Stalker" if variant == "st_harpooner" else "Blade Stalker")
 
 
 func _heal_party() -> String:

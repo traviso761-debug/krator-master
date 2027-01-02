@@ -1562,7 +1562,7 @@ func add_ambush(variant: String, at: Vector3, side: String = "foe") -> Dictionar
 	var rec := hazards.add(KHazard.record("ambush-%d" % (ambushes.size() + 1), at, {"kind": "hunter", "danger": 1.0,
 		"shape": {"type": "cyl", "r": stn.ambush_radius_m, "h": 3.0}, "hunter": {"fauna": ["stalker"], "count": 1},
 		"tell": {"subtle": AMBUSH_SUBTLE, "sign": "the sand moves where there is no wind"}}))
-	var a := {"body": body, "rec": rec, "side": side, "risen": false, "spotted": {}}
+	var a := {"body": body, "rec": rec, "side": side, "risen": false, "burst_fx": false, "spotted": {}}
 	ambushes.append(a)
 	return a
 
@@ -1603,6 +1603,12 @@ func _step_ambushes(dt: float) -> void:
 				npos = p
 		if nearest < INF:
 			stn.check_proximity_and_step(dt, npos)
+		if stn.phase == KCombatStalker.AmbushPhase.RISING and not bool(a.get("burst_fx", false)):
+			a["burst_fx"] = true
+			if audio != null:
+				audio.play_cue("energy_burst_boom", body.position)
+			if fx != null:
+				fx.dust(body.position, 2.4)
 		if stn.phase == KCombatStalker.AmbushPhase.ACTIVE:
 			a["risen"] = true
 			body.slaved = false
@@ -1613,10 +1619,12 @@ func _step_ambushes(dt: float) -> void:
 				if String(o["side"]) != String(a["side"]) and not (o["ai"] as KCombatAI).out \
 						and ((o["member"] as Node3D).call("feet") as Vector3).distance_to(body.position) < 25.0:
 					KCombatMorale.shift(o["stats"] as KCombatStats, -15.0)
-			if audio != null:
-				audio.play_cue("energy_burst_boom", body.position)
-			if fx != null:
-				fx.dust(body.position, 3.0)
+			if not bool(a.get("burst_fx", false)):
+				a["burst_fx"] = true
+				if audio != null:
+					audio.play_cue("energy_burst_boom", body.position)
+				if fx != null:
+					fx.dust(body.position, 3.0)
 			hazards.remove(String(a["rec"]["id"]))
 
 

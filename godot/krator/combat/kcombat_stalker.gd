@@ -14,25 +14,35 @@ enum AmbushPhase {
 	BURIED,
 	RISING,
 	ACTIVE,
+	BURYING,
 }
 
 signal ambush_triggered(stalker: Node3D, target_pos: Vector3)
 signal ambush_active(stalker: Node3D)
 signal harpoon_reeled(stalker: Node3D, defender: KCombatBrain, start_pos: Vector3, end_pos: Vector3)
+signal blade_tornado_started(stalker: Node3D)
 
 const STALKER_RIGS_GLB := "res://data/mechs/stalker_rigs.glb"
 const RISE_DURATION_SEC := 1.10
+const BURY_DURATION_SEC := 1.30
+const TORNADO_DURATION_SEC := 1.80
 
 @export_enum("st_harpooner", "st_blade") var rig_variant: String = "st_harpooner"
 @export var ambush_radius_m: float = 9.5
+@export var use_sand_fx: bool = true
+@export var sand_color: Color = Color(0.76, 0.64, 0.46)
+@export var blade_tornado_enabled: bool = true
 
 var phase: AmbushPhase = AmbushPhase.BURIED
 var phase_elapsed: float = 0.0
 var hud_marker_visible: bool = false
+var _tornado_active: bool = false
+var _tornado_elapsed: float = 0.0
 
 var rig_root: Node3D = null
 var skeleton: Skeleton3D = null
 var anim_player: AnimationPlayer = null
+var sand_fx: KStalkerSandFx = null
 var brain: KCombatBrain = null
 var director: KCombatDirector = null
 var links: KCombatLinks = null
@@ -173,6 +183,20 @@ func _configure_brain() -> void:
 	add_child(brain)
 
 
+func _ensure_sand_fx() -> void:
+	if not use_sand_fx or not KFxSwitch.on("stalker_ambush_fx"):
+		return
+	if sand_fx == null or not is_instance_valid(sand_fx):
+		sand_fx = KStalkerSandFx.new()
+		add_child(sand_fx)
+		sand_fx.setup(sand_color)
+
+
+func hide_sand_mound() -> void:
+	if sand_fx != null and is_instance_valid(sand_fx):
+		sand_fx.visible = false
+
+
 func align_to_terrain(ground_pos: Vector3, terrain_normal: Vector3 = Vector3.UP, yaw_rad: float = 0.0) -> void:
 	var n := terrain_normal.normalized() if terrain_normal.length_squared() > 1e-6 else Vector3.UP
 	var up := Vector3.UP.lerp(n, 0.85).normalized()
@@ -199,6 +223,29 @@ func enter_buried() -> void:
 	if anim_player != null and anim_player.has_animation("buried_idle"):
 		anim_player.play("buried_idle")
 		anim_player.advance(0.0)
+	_ensure_sand_fx()
+	if sand_fx != null and is_instance_valid(sand_fx):
+		sand_fx.visible = true
+		sand_fx.enter_buried()
+
+
+func begin_bury() -> void:
+	if phase == AmbushPhase.BURIED or phase == AmbushPhase.BURYING:
+		return
+	phase = AmbushPhase.BURYING
+	phase_elapsed = 0.0
+	hud_marker_visible = false
+	if has_meta("krator_piece_record"):
+		remove_meta("krator_piece_record")
+	if director != null and brain != null:
+		director.unregister_fighter(brain)
+	if anim_player != null and anim_player.has_animation("ambush_bury"):
+		anim_player.play("ambush_bury")
+		anim_player.advance(0.0)
+	_ensure_sand_fx()
+	if sand_fx != null and is_instance_valid(sand_fx):
+		sand_fx.visible = true
+		sand_fx.step_bury(0.0, 0.0)
 
 
 func check_proximity_and_step(dt: float, target_world_pos: Vector3) -> void:
@@ -206,15 +253,42 @@ func check_proximity_and_step(dt: float, target_world_pos: Vector3) -> void:
 	if phase == AmbushPhase.BURIED:
 		if anim_player != null and anim_player.is_playing():
 			anim_player.advance(clamped_dt)
+		if sand_fx != null and is_instance_valid(sand_fx):
+			sand_fx.step_buried(clamped_dt)
 		if _pos(self).distance_to(target_world_pos) <= ambush_radius_m:
 			trigger_ambush(target_world_pos)
 	elif phase == AmbushPhase.RISING:
 		phase_elapsed += clamped_dt
 		if anim_player != null:
 			anim_player.advance(clamped_dt)
+		if sand_fx != null and is_instance_valid(sand_fx):
+			sand_fx.step_rise(phase_elapsed, clamped_dt)
 		if phase_elapsed >= RISE_DURATION_SEC:
 			_enter_active()
+	elif phase == AmbushPhase.BURYING:
+		phase_elapsed += clamped_dt
+		if anim_player != null:
+			anim_player.advance(clamped_dt)
+		if sand_fx != null and is_instance_valid(sand_fx):
+			sand_fx.step_bury(phase_elapsed, clamped_dt)
+		if phase_elapsed >= BURY_DURATION_SEC:
+			enter_buried()
 	elif phase == AmbushPhase.ACTIVE:
+		if _tornado_active:
+			_tornado_elapsed += clamped_dt
+			if not (get_parent() is KMechBody) and anim_player != null:
+				anim_player.advance(clamped_dt)
+			if sand_fx != null and is_instance_valid(sand_fx):
+				sand_fx.step_tornado(_tornado_elapsed)
+			if _tornado_elapsed >= TORNADO_DURATION_SEC:
+				_tornado_active = false
+				if sand_fx != null and is_instance_valid(sand_fx):
+					sand_fx.stop_tornado()
+				if not (get_parent() is KMechBody) and anim_player != null and anim_player.has_animation("idle"):
+					anim_player.play("idle")
+					anim_player.advance(0.0)
+		if sand_fx != null and is_instance_valid(sand_fx) and sand_fx.visible:
+			sand_fx.step_post_rise(clamped_dt)
 		if _reel_active:
 			_step_harpoon_reel(clamped_dt)
 
@@ -235,10 +309,22 @@ func trigger_ambush(target_world_pos: Vector3 = Vector3.ZERO) -> void:
 	var to_t := target_world_pos - _pos(self)
 	to_t.y = 0.0
 	if to_t.length_squared() > 0.01:
-		rotation.y = atan2(to_t.x, to_t.z)
+		var want_yaw := atan2(to_t.x, to_t.z)
+		var par := get_parent()
+		if par is KMechBody:
+			(par as KMechBody).yaw = want_yaw
+			(par as Node3D).rotation.y = want_yaw
+			rotation.y = 0.0
+		else:
+			rotation.y = want_yaw
 	if anim_player != null and anim_player.has_animation("ambush_rise"):
 		anim_player.play("ambush_rise")
 		anim_player.advance(0.0)
+	_ensure_sand_fx()
+	if sand_fx != null and is_instance_valid(sand_fx):
+		sand_fx.visible = true
+		sand_fx.trigger_rise()
+		sand_fx.step_rise(0.0, 0.0)
 	ambush_triggered.emit(self, target_world_pos)
 
 
@@ -254,10 +340,30 @@ func _enter_active() -> void:
 	ambush_active.emit(self)
 
 
-func preferred_attack_key(dist_to_target: float) -> String:
+func trigger_blade_tornado() -> bool:
+	if rig_variant != "st_blade" or not blade_tornado_enabled or phase != AmbushPhase.ACTIVE:
+		return false
+	_tornado_active = true
+	_tornado_elapsed = 0.0
+	if anim_player != null and anim_player.has_animation("blade_tornado"):
+		anim_player.play("blade_tornado")
+		anim_player.advance(0.0)
+	_ensure_sand_fx()
+	if sand_fx != null and is_instance_valid(sand_fx):
+		sand_fx.visible = true
+		sand_fx.step_tornado(0.0)
+	blade_tornado_started.emit(self)
+	return true
+
+
+func preferred_attack_key(dist_to_target: float, use_special: bool = false) -> String:
 	if rig_variant == "st_harpooner" and dist_to_target > 1.85:
 		return "stalker_harpoon_reel"
-	return "stalker_twin_scythe" if rig_variant == "st_blade" else "stalker_harpoon_reel"
+	if rig_variant == "st_blade":
+		if use_special and blade_tornado_enabled and dist_to_target <= 2.1:
+			return "stalker_blade_tornado"
+		return "stalker_twin_scythe"
+	return "stalker_harpoon_reel"
 
 
 func _on_exchange_contact(exchange: Dictionary, hit_report: Dictionary) -> void:

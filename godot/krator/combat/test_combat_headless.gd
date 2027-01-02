@@ -984,8 +984,8 @@ func _test_9_giant_arthropod_combat_anims() -> void:
 func _test_10_stalker_ambush_and_plate_mitigation() -> void:
 	print("\n[Suite 10] KCombatStalker 3-state proximity ambush, HarpoonTether_L reel-in & Forged Plate mitigation")
 	var links := KCombatLinks.new()
-	check(links.has_link("stalker_harpoon_reel") and links.has_link("stalker_twin_scythe"),
-		"Loaded Stalker combat links (stalker_harpoon_reel & stalker_twin_scythe)")
+	check(links.has_link("stalker_harpoon_reel") and links.has_link("stalker_twin_scythe") and links.has_link("stalker_blade_tornado"),
+		"Loaded Stalker combat links (stalker_harpoon_reel, stalker_twin_scythe & stalker_blade_tornado)")
 
 	var dir := KCombatDirector.new(links)
 	root.add_child(dir)
@@ -1075,8 +1075,29 @@ func _test_10_stalker_ambush_and_plate_mitigation() -> void:
 	var blade_stalker = KCombatStalkerScript.make("st_blade", dir, links)
 	dir.add_child(blade_stalker)
 	check(blade_stalker.rig_variant == "st_blade" and is_equal_approx(blade_stalker.ambush_radius_m, 6.5)
-		and blade_stalker.preferred_attack_key(1.2) == "stalker_twin_scythe",
-		"st_blade configures 6.5 m close-ambush radius and stalker_twin_scythe melee lunge")
+		and blade_stalker.preferred_attack_key(1.2) == "stalker_twin_scythe"
+		and blade_stalker.preferred_attack_key(1.5, true) == "stalker_blade_tornado"
+		and blade_stalker.sand_fx != null,
+		"st_blade configures 6.5 m close-ambush radius, stalker_twin_scythe, optional stalker_blade_tornado, and KStalkerSandFx")
+
+	# Verify optional blade_tornado trigger when ACTIVE & disabled toggle
+	blade_stalker.trigger_ambush(Vector3(0.0, 0.0, 2.0))
+	for _i in 13:
+		blade_stalker.check_proximity_and_step(0.1, Vector3(0.0, 0.0, 2.0))
+	var tornado_ok: bool = blade_stalker.trigger_blade_tornado()
+	blade_stalker.blade_tornado_enabled = false
+	var tornado_off: bool = (blade_stalker.preferred_attack_key(1.5, true) == "stalker_twin_scythe") and (not blade_stalker.trigger_blade_tornado())
+	check(tornado_ok and tornado_off,
+		"st_blade blade_tornado option triggers when enabled and cleanly disables when blade_tornado_enabled = false")
+
+	# Verify ambush_bury round-trip (ACTIVE -> BURYING -> BURIED)
+	stalker.begin_bury()
+	check(stalker.phase == KCombatStalkerScript.AmbushPhase.BURYING and not stalker.hud_marker_visible,
+		"begin_bury() transitions Stalker into BURYING ('ambush_bury') and hides HUD marker")
+	for _i in 15:
+		stalker.check_proximity_and_step(0.1, Vector3(0.0, 0.0, 25.0))
+	check(stalker.phase == KCombatStalkerScript.AmbushPhase.BURIED,
+		"After 1.30 s tactical burrow, Stalker settles cleanly back into BURIED")
 
 	dir.free()
 

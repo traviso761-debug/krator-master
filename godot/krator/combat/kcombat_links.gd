@@ -98,6 +98,7 @@ const CLIP_FALLBACKS := {
 	"crab_twin_vice_slam": ["ual_shield_bash", "blunt_swing", "ual_sword_heavy", "attack"],
 	"stalker_harpoon_reel": ["attack", "spear_thrust", "bow_shot"],
 	"stalker_twin_scythe": ["attack", "slash_right", "ual_sword_a"],
+	"stalker_blade_tornado": ["blade_tornado", "attack", "slash_right"],
 }
 
 # When what strikes gets to a foe who stands at the blow's distance (dist_m), in the clip's own seconds: the fist, the foot, the edge or the tip as

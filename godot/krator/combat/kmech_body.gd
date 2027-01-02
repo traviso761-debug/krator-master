@@ -47,6 +47,7 @@ func take(p_mech: KCombatStalker, p_who: String, p_ground: Callable = Callable()
 	# (it has risen: a machine a fight enlists stands and fights; an ambush host lays it buried itself)
 	mech.phase = KCombatStalker.AmbushPhase.ACTIVE
 	mech.hud_marker_visible = true
+	mech.hide_sand_mound()
 	if mech.anim_player != null and mech.anim_player.has_animation("idle"):
 		mech.anim_player.play("idle")
 	return self
