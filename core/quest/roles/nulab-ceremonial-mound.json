@@ -1,0 +1,76 @@
+[
+  {
+    "gate_id": "nulab_mound.cryo_sanctum_clearance",
+    "site": "nulab-ceremonial-mound",
+    "target_npc_or_prop": "npc:daughter_halls_arch_biologist",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.dalab_citizen",
+      "event.thalaba_batch09_seen",
+      "quest.nulab_godsday_tithe"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "arch_biologist_cryo_clearance",
+      "unlocks_activities": [
+        "under_mound_cryo_still",
+        "lost_formula_plate_audit"
+      ],
+      "unlocks_doors": [
+        "priest_stair_hatch"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "arch_biologist_generic_godsday",
+      "behavior": "Polite temple hospitality inviting the visitor to watch the Godsday hearth and hear the public Five Prompts."
+    }
+  },
+  {
+    "gate_id": "nulab_mound.grain_lever_parley",
+    "site": "nulab-ceremonial-mound",
+    "target_npc_or_prop": "npc:warden_of_the_lake",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "quest.two_horns_factor",
+      "event.two_horns_vouched",
+      "origin.glazier_apprentice",
+      "quest.lightwall_kiln_envoy"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "warden_grain_lever_council",
+      "unlocks_activities": [
+        "scribes_grain_lever_ledger",
+        "great_caravan_ferry_slots"
+      ],
+      "unlocks_doors": [
+        "warden_manor_audience_door"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "warden_generic_civic_welcome",
+      "behavior": "Courteous lakeside civic welcome and routine public grain and salt market prices."
+    }
+  },
+  {
+    "gate_id": "nulab_mound.rising8_salt_whisper",
+    "site": "nulab-ceremonial-mound",
+    "target_npc_or_prop": "npc:blakhed_salt_drover",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.fellgang_rimfolk",
+      "quest.blakhed_truce_sworn"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "drover_rising8_whisper",
+      "unlocks_activities": [
+        "gorge_stair_patrol_timings"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "drover_generic_fog_grumble",
+      "behavior": "Guarded salt-trader grumbling about wet lake fog and pack-lizard fodder."
+    }
+  }
+]

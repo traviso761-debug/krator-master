@@ -1,0 +1,47 @@
+[
+  {
+    "gate_id": "orchard.bees_sabotage_inquiry",
+    "site": "orchard-ciderhouse",
+    "target_npc_or_prop": "npc:apiary_beekeeper",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "quest.orchard_bees_investigator"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "beekeeper_mite_sabotage_inquiry",
+      "unlocks_activities": [
+        "apiary_mite_powder_confrontation"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "beekeeper_generic_harvest_chat",
+      "behavior": "Generic orchard gossip about a quiet blossom harvest and honey prices."
+    }
+  },
+  {
+    "gate_id": "orchard.laureate_cellar_toast",
+    "site": "orchard-ciderhouse",
+    "target_npc_or_prop": "npc:rival_poet_master",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "event.orchard_laureate",
+      "origin.xanadu_noble"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "poet_laureate_cyser_toast",
+      "unlocks_activities": [
+        "vintage_cyser_cellar_toast",
+        "master_tier_verse_duel"
+      ],
+      "unlocks_doors": [
+        "vintage_cyser_cellar_door"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "poet_generic_tavern_banter",
+      "behavior": "Standard jovial tavern banter welcoming a passing traveler to watch the dais."
+    }
+  }
+]

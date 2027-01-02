@@ -1,0 +1,74 @@
+[
+  {
+    "gate_id": "jabal_palace.shaykh_mafraj_audience",
+    "site": "jabal-sheikhs-palace",
+    "target_npc_or_prop": "npc:paramount_shaykh_dafid",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "standing.train_jabal_trusted",
+      "event.jabal_grass_silver_seen",
+      "quest.solta_salt_escort"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "shaykh_private_mafraj_parley",
+      "unlocks_activities": [
+        "crown_mafraj_qishr",
+        "grass_silver_truce_defense"
+      ],
+      "unlocks_doors": [
+        "crown_mafraj_doors"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "shaykh_generic_water_truce",
+      "behavior": "Gracious desert hospitality: drink from the hawd, cool yourself in the sardab, and speak your petition in the public Majlis."
+    }
+  },
+  {
+    "gate_id": "jabal_palace.izani_salt_negotiation",
+    "site": "jabal-sheikhs-palace",
+    "target_npc_or_prop": "npc:train_chief_wakil",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "event.iziz_pouch_accredited",
+      "origin.mantis_factor",
+      "quest.mantis_resin_commission"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "wakil_solta_tariff_negotiation",
+      "unlocks_activities": [
+        "salt_treasury_scale_parley",
+        "mantis_protest_scroll_review"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "wakil_generic_posted_rates",
+      "behavior": "Formal, wary merchant banter quoting Jabal's posted halite and mezcal rates."
+    }
+  },
+  {
+    "gate_id": "jabal_palace.xanadu_tea_dispatch",
+    "site": "jabal-sheikhs-palace",
+    "target_npc_or_prop": "npc:aquifer_warden_steward",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "quest.two_horns_factor",
+      "event.two_horns_vouched",
+      "quest.strongbow_messenger"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "steward_catch_tea_ledger",
+      "unlocks_activities": [
+        "southern_salt_tea_ledger",
+        "arfwai_well_recharge_report"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "steward_generic_tannur_welcome",
+      "behavior": "Polite courtyard welcome offering fresh tannur bread and chilled zir water."
+    }
+  }
+]

@@ -1,0 +1,63 @@
+[
+  {
+    "gate_id": "blakhed_dalab.cryo_batch09_audit",
+    "site": "blakhed-dalab-mission",
+    "target_npc_or_prop": "npc:blakhed_dalab_arch_biologist",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.dalab_citizen",
+      "event.thalaba_batch09_seen",
+      "event.dalab_toll_charter"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "biologist_cryo_batch09_lab",
+      "unlocks_activities": [
+        "cryo_ice_assay_lab",
+        "runaway_giant_briefing"
+      ],
+      "unlocks_doors": [
+        "blakhed_cryo_vault_hatch"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "biologist_generic_healers_hall",
+      "behavior": "Courteous High-Tongue academic greeting at the Healers' Hall; subterranean Cryo-Vault hatch remains sealed."
+    }
+  },
+  {
+    "gate_id": "blakhed_dalab.giant_guard_respect",
+    "site": "blakhed-dalab-mission",
+    "target_npc_or_prop": "npc:patrol_giant_seben_wan",
+    "category": "dialogue",
+    "requires_any": [
+      "origin.dalab_citizen",
+      "quest.blakhed_truce_sworn"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "giant_candid_stairhead_talk"
+    },
+    "fallback": {
+      "dialogue_key": "giant_generic_gate_order",
+      "behavior": "Calm, looming monosyllabic gate instruction to keep clear of the pack-lizards."
+    }
+  },
+  {
+    "gate_id": "blakhed_dalab.deviser_tech_wariness",
+    "site": "blakhed-dalab-mission",
+    "target_npc_or_prop": "npc:dalab_high_genepriest",
+    "category": "dialogue",
+    "requires_any": [
+      "event.devisers_proven_ally"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "genepriest_hearthseed_probe"
+    },
+    "fallback": {
+      "dialogue_key": "genepriest_generic_toll_charter",
+      "behavior": "Neutral polite explanation of Dalab's public grain-for-ice toll charter."
+    }
+  }
+]

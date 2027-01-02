@@ -1,0 +1,95 @@
+[
+  {
+    "gate_id": "blakhed_tears.cipher_chancellery_access",
+    "site": "blakhed-golden-tears",
+    "target_npc_or_prop": "npc:blakhed_tears_chief_factor",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "standing.golden_tears_factor",
+      "quest.gihon_mint_auditor",
+      "event.gihon_mint_seal_verified"
+    ],
+    "forbids": [
+      "event.gihon_mint_fugitive"
+    ],
+    "when_active": {
+      "dialogue_key": "factor_blakhed_cipher_briefing",
+      "unlocks_activities": [
+        "cats_bowl_red_cord_map",
+        "listening_tube_briefing"
+      ],
+      "unlocks_doors": [
+        "blakhed_cipher_shutter_door"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "factor_generic_serai_welcome",
+      "behavior": "Polite caravanserai welcome; upper dark-slate lattice remains bolted to outsiders."
+    }
+  },
+  {
+    "gate_id": "blakhed_tears.noble_decree_hospitality",
+    "site": "blakhed-golden-tears",
+    "target_npc_or_prop": "npc:decree_chaplain",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.xanadu_noble",
+      "quest.gihon_heir_summons",
+      "event.orchard_laureate"
+    ],
+    "forbids": [
+      "event.gihon_mint_fugitive"
+    ],
+    "when_active": {
+      "dialogue_key": "chaplain_private_diwan_tea",
+      "unlocks_activities": [
+        "complimentary_hammam_soak",
+        "decree_travel_blessing"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "chaplain_generic_bunk_rates",
+      "behavior": "Standard paid teahouse and public caravanserai bunk rates for ordinary travelers."
+    }
+  },
+  {
+    "gate_id": "blakhed_tears.caravan_dispatch_exchange",
+    "site": "blakhed-golden-tears",
+    "target_npc_or_prop": "npc:blakhed_escort_captain",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "quest.strongbow_messenger",
+      "quest.two_horns_factor",
+      "event.two_horns_vouched"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "captain_road_heliograph_codes",
+      "unlocks_activities": [
+        "ice_road_tally_exchange",
+        "freight_rebate_two_percent"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "captain_generic_cold_warning",
+      "behavior": "Generic gatehouse warning about cold nights and Wildcat raids on the Ice Road."
+    }
+  },
+  {
+    "gate_id": "blakhed_tears.deviser_rivalry_tension",
+    "site": "blakhed-golden-tears",
+    "target_npc_or_prop": "npc:blakhed_tears_assayer",
+    "category": "dialogue",
+    "requires_any": [
+      "event.devisers_proven_ally"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "assayer_deviser_rivalry_jibe"
+    },
+    "fallback": {
+      "dialogue_key": "assayer_generic_saffron_chat",
+      "behavior": "Neutral merchant small talk about saffron, cacao, and road tolls."
+    }
+  }
+]

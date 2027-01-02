@@ -1,0 +1,73 @@
+[
+  {
+    "gate_id": "lait_haus.customs_manifest_audit",
+    "site": "lake-island-lighthouse",
+    "target_npc_or_prop": "npc:chief_excise_officer",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "quest.landing_harbor_manifest",
+      "quest.lait_haus_customs_seal",
+      "quest.strongbow_messenger"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "excise_seizure_ledger_audit",
+      "unlocks_activities": [
+        "contraband_seizure_ledger",
+        "priority_launch_charter"
+      ],
+      "unlocks_doors": [
+        "excise_ledger_cabinet"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "excise_generic_quay_tariff",
+      "behavior": "Standard polite quay tariff notice and lake ferry schedule."
+    }
+  },
+  {
+    "gate_id": "lait_haus.boatman_plesiosaur_log",
+    "site": "lake-island-lighthouse",
+    "target_npc_or_prop": "npc:lighthouse_chief_keeper",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.lake_boatman",
+      "event.lait_haus_blue_float_found"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "keeper_plesiosaur_sighting_log",
+      "unlocks_activities": [
+        "east_deep_plesiosaur_log",
+        "smuggling_watch_duty"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "keeper_generic_weather_chat",
+      "behavior": "Friendly lakeshore weather chat and polite reminder to mind the slippery breakwater stones."
+    }
+  },
+  {
+    "gate_id": "lait_haus.moonglass_optics_tuning",
+    "site": "lake-island-lighthouse",
+    "target_npc_or_prop": "npc:beacon_lamp_master",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.glazier_apprentice"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "master_fresnel_prism_tuning",
+      "unlocks_activities": [
+        "fresnel_moonglass_alignment"
+      ],
+      "unlocks_doors": [
+        "lantern_carriage_hatch"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "master_generic_wick_warning",
+      "behavior": "Courteous warning not to touch the hot lamp wicks or polished brass rails."
+    }
+  }
+]

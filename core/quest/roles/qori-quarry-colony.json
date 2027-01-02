@@ -1,0 +1,49 @@
+[
+  {
+    "gate_id": "qori.master_atelier_critique",
+    "site": "qori-quarry-colony",
+    "target_npc_or_prop": "npc:master_basalt_sculptor",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.qori_mason",
+      "quest.qori_quarry_patron"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "sculptor_atelier_critique",
+      "unlocks_activities": [
+        "royal_relief_studio_access",
+        "monument_commission_contract"
+      ],
+      "unlocks_doors": [
+        "master_atelier_doors"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "sculptor_generic_gallery_chat",
+      "behavior": "Friendly public gallery chatter and open-stall carving sales."
+    }
+  },
+  {
+    "gate_id": "qori.wedge_blast_foreman",
+    "site": "qori-quarry-colony",
+    "target_npc_or_prop": "npc:quarry_cleavage_foreman",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.qori_mason",
+      "event.qori_crane_assist"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "foreman_feather_wedge_cleavage",
+      "unlocks_activities": [
+        "cleavage_line_strike",
+        "deep_caldera_strata_inspection"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "foreman_generic_rope_warning",
+      "behavior": "Standard quarry-floor safety warning keeping visitors behind the rope line."
+    }
+  }
+]

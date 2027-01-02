@@ -1,0 +1,70 @@
+[
+  {
+    "gate_id": "wibhar.guild_loom_vote",
+    "site": "wibhar-silk-guildhall",
+    "target_npc_or_prop": "npc:silk_guild_mistress",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.wibhar_weaver",
+      "quest.wibhar_loom_commission"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "mistress_loom_council_seat",
+      "unlocks_activities": [
+        "loom_council_vote",
+        "apprentice_silk_discount"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "mistress_generic_showroom_pitch",
+      "behavior": "Welcoming clothier showroom pitch; standard retail pricing on public silk catalog."
+    }
+  },
+  {
+    "gate_id": "wibhar.imperial_brocade_bespoke",
+    "site": "wibhar-silk-guildhall",
+    "target_npc_or_prop": "npc:master_court_tailor",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.xanadu_noble",
+      "quest.gihon_heir_summons",
+      "event.orchard_laureate"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "tailor_imperial_kaftan_fitting",
+      "unlocks_activities": [
+        "imperial_saffron_cobalt_kaftan"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "tailor_generic_warrant_notice",
+      "behavior": "Polite tailor greeting noting ceremonial court silks are made strictly by warrant."
+    }
+  },
+  {
+    "gate_id": "wibhar.mordant_vault_formula",
+    "site": "wibhar-silk-guildhall",
+    "target_npc_or_prop": "npc:head_mordant_dyer",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "origin.wibhar_weaver",
+      "event.wibhar_cocoon_rescue"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "dyer_crimson_lapis_tuning",
+      "unlocks_activities": [
+        "secret_mordant_vat_tuning"
+      ],
+      "unlocks_doors": [
+        "inner_dye_vault_door"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "dyer_generic_steam_warning",
+      "behavior": "Generic dyer warning about steam and hot copper cauldrons."
+    }
+  }
+]

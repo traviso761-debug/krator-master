@@ -1,0 +1,79 @@
+[
+  {
+    "gate_id": "mothers_ruin.ahmad_mayor_audience",
+    "site": "mothers-ruin-stair",
+    "target_npc_or_prop": "npc:one_eye_ahmad",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "event.mothers_ruin_card_clue_matched",
+      "event.two_horns_vouched",
+      "quest.strongbow_messenger"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "ahmad_card_duel_parley",
+      "unlocks_activities": [
+        "ahmad_trophy_parlor",
+        "mayor_parley_room",
+        "ancient_storm_radio"
+      ],
+      "unlocks_doors": [
+        "ahmad_tower_upper_door"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "ahmad_generic_barkeep",
+      "behavior": "Raspy one-eyed barkeep hospitality: pay in Talents, tie your iron on the peg, and keep blood in the sand pit."
+    }
+  },
+  {
+    "gate_id": "mothers_ruin.deep_dive_charter",
+    "site": "mothers-ruin-stair",
+    "target_npc_or_prop": "npc:senior_hill_diver",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "event.devisers_proven_ally",
+      "quest.yuni_catch_scout",
+      "quest.stair_hill_diver_contract"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "diver_deep_bore_charter",
+      "unlocks_activities": [
+        "east_bore_postern_winch",
+        "kennels_salvage_manifest"
+      ],
+      "unlocks_doors": [
+        "hill_bore_postern"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "diver_generic_tall_tales",
+      "behavior": "Gruff divers' tavern tall tales warning greenhorns off jammed Hill doors without fresh lamp-cells."
+    }
+  },
+  {
+    "gate_id": "mothers_ruin.underworld_still_network",
+    "site": "mothers-ruin-stair",
+    "target_npc_or_prop": "npc:black_ninth_pilgrim",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "event.mothers_ruin_still_found",
+      "quest.ranger_cracked_davo_warrant",
+      "standing.catch_underworld_known"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "underworld_fence_network",
+      "unlocks_activities": [
+        "stolen_gunlock_fence",
+        "bootleg_naphtha_swap",
+        "launch_wreck_tip"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "underworld_generic_denial",
+      "behavior": "Guarded suspicious stares, quiet Nard dice rolls, and brusque public denial behind a slammed scrap-grille."
+    }
+  }
+]

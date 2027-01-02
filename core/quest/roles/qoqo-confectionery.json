@@ -1,0 +1,49 @@
+[
+  {
+    "gate_id": "qoqo.royal_sugar_atelier",
+    "site": "qoqo-confectionery",
+    "target_npc_or_prop": "npc:royal_sugar_sculptor",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "quest.qoqo_imperial_taster",
+      "origin.xanadu_noble"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "sculptor_saffron_marzipan_tasting",
+      "unlocks_activities": [
+        "imperial_sugar_centerpiece_tasting",
+        "banquet_custom_order"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "sculptor_generic_pastry_counter",
+      "behavior": "Cheerful retail pastry-counter greeting; public sweetmeat and baked-goods menu."
+    }
+  },
+  {
+    "gate_id": "qoqo.spice_vault_appraisal",
+    "site": "qoqo-confectionery",
+    "target_npc_or_prop": "npc:master_confectioner_baker",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "quest.qoqo_saffron_audit",
+      "event.qoqo_master_baker_favor"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "baker_spice_ice_cellar_ledger",
+      "unlocks_activities": [
+        "ice_cellar_spice_audit",
+        "wholesale_guild_pricing"
+      ],
+      "unlocks_doors": [
+        "spice_ice_cellar_door"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "baker_generic_staff_only",
+      "behavior": "Polite baker chatter; locked spice-cellar door with generic staff-only response."
+    }
+  }
+]

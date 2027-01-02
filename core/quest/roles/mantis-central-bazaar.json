@@ -1,0 +1,72 @@
+[
+  {
+    "gate_id": "mantis_bazaar.izani_salt_cellar",
+    "site": "mantis-central-bazaar",
+    "target_npc_or_prop": "npc:resinmonger_chief_factor",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "event.iziz_pouch_accredited",
+      "quest.mantis_resin_commission",
+      "origin.mantis_factor"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "factor_alternate_salt_cellar",
+      "unlocks_activities": [
+        "pink_salt_assay_cellar",
+        "monopoly_break_strategy"
+      ],
+      "unlocks_doors": [
+        "izani_assay_cellar_trap"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "factor_generic_resin_quote",
+      "behavior": "Brisk Izani merchant courtesy quoting public Talent prices for frankincense and dragon's-blood dye."
+    }
+  },
+  {
+    "gate_id": "mantis_bazaar.train_tariff_parley",
+    "site": "mantis-central-bazaar",
+    "target_npc_or_prop": "npc:train_wakala_syndic",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "standing.train_jabal_trusted",
+      "quest.solta_salt_escort"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "syndic_locked_tariff_ledger",
+      "unlocks_activities": [
+        "horns_seal_salt_ledger",
+        "culvert_ambush_manifest"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "syndic_generic_halite_price",
+      "behavior": "Curt salt-warehouse clerk announcing the posted Solta halite price and telling idlers to mind the weigh-beam."
+    }
+  },
+  {
+    "gate_id": "mantis_bazaar.salt_thirster_whisper",
+    "site": "mantis-central-bazaar",
+    "target_npc_or_prop": "npc:yuni_caravan_syndic",
+    "category": "dialogue_and_activity",
+    "requires_any": [
+      "event.mantis_cracked_tally_found",
+      "quest.yuni_catch_scout"
+    ],
+    "forbids": [],
+    "when_active": {
+      "dialogue_key": "syndic_bf05_culvert_briefing",
+      "unlocks_activities": [
+        "bf05_informer_identification",
+        "dry_tongue_truce_trace"
+      ]
+    },
+    "fallback": {
+      "dialogue_key": "syndic_generic_outback_banter",
+      "behavior": "Friendly Outback Yuni caravan banter about mule shoes, monsoon rain, and dusty Catch tracks."
+    }
+  }
+]
