@@ -10,6 +10,7 @@ extends RefCounted
 ##     `mount_r` (`6,000 m`), and drops cleanly past `drop_r` (`10,667 m`).
 
 const KWorkers := preload("res://krator/kworkers.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const XaPherTown := preload("res://xanadu/xa_pher_town.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const PherFairgroundOpen := preload("res://pher_fairground/pf_open_mount.gd")
@@ -91,6 +92,12 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 
 
 func _build_cut_record(rot: float) -> Dictionary:
+	var ph_ck := ""
+	if KBuildCache.enabled():
+		ph_ck = KBuildCache.key(["xa_pher_cut_v1", landing_sc, rot, OS.get_cmdline_user_args().has("--no-pher-fairground"), KBuildCache.file_hash(LAID_PATH), KBuildCache.file_hash("res://xanadu/xa_pher_mount.gd")], ["res://krator/kbuild_cache.gd"])
+		var cr := KBuildCache.load_entry("xa_pher_cut", ph_ck)
+		if cr != null and cr.has_meta("d") and cr.get_meta("d") is Dictionary:
+			return cr.get_meta("d")
 	var gn := 601
 	var gcell := 4.0
 	var ghalf := 1200.0
@@ -211,7 +218,7 @@ func _build_cut_record(rot: float) -> Dictionary:
 			var p3 := xf * Vector3(sx, 0.0, sz)
 			bx = bx.expand(Vector2(p3.x, p3.z))
 
-	return {
+	var rec_out := {
 		"key": "pher",
 		"pin": landing_sc,
 		"rot": rot + PI,
@@ -226,6 +233,11 @@ func _build_cut_record(rot: float) -> Dictionary:
 		"mask": mask,
 		"box": bx,
 	}
+	if ph_ck != "":
+		var sr := Resource.new()
+		sr.set_meta("d", rec_out)
+		KBuildCache.save_entry("xa_pher_cut", ph_ck, sr)
+	return rec_out
 
 
 func _stamp_scene(p: Vector2) -> void:

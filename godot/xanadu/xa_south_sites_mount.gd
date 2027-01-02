@@ -14,6 +14,7 @@ extends RefCounted
 ## each site on a serialized `WorkerThreadPool` task as the camera moves across the south basin & rim.
 
 const KWorkers := preload("res://krator/kworkers.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const XaSouthSitesTown := preload("res://xanadu/xa_south_sites_town.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaUpperLakeSim := preload("res://xanadu/xa_upper_lake_sim.gd")
@@ -67,6 +68,15 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array = []) -> bool:
 	sites.clear()
 	cut_records.clear()
 	_all_proto_lots.clear()
+	var ss_ck := ""
+	var cached_cuts: Array = []
+	var ss_hit := false
+	if KBuildCache.enabled():
+		ss_ck = KBuildCache.key(["xa_south_sites_cuts_v1", region.get("off"), KBuildCache.dir_stat(DATA_ROOT), KBuildCache.file_hash("res://xanadu/xa_south_sites_mount.gd")], ["res://krator/kbuild_cache.gd"])
+		var cr_res := KBuildCache.load_entry("xa_south_sites_cuts", ss_ck)
+		if cr_res != null and cr_res.has_meta("d") and cr_res.get_meta("d") is Array:
+			cached_cuts = cr_res.get_meta("d")
+			ss_hit = not cached_cuts.is_empty()
 
 	for entry_v: Variant in ((mdoc as Dictionary).get("sites", []) as Array):
 		var entry: Dictionary = entry_v
@@ -114,9 +124,17 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array = []) -> bool:
 		}
 		sites.append(S)
 
-		var cr := _build_site_cut_record(S)
-		if not cr.is_empty():
-			cut_records.append(cr)
+		if not ss_hit:
+			var cr := _build_site_cut_record(S)
+			if not cr.is_empty():
+				cut_records.append(cr)
+
+	if ss_hit:
+		cut_records = cached_cuts
+	elif ss_ck != "" and not cut_records.is_empty():
+		var sr := Resource.new()
+		sr.set_meta("d", cut_records)
+		KBuildCache.save_entry("xa_south_sites_cuts", ss_ck, sr)
 
 	XaSouthSitesTown.warm_materials()
 	stats["sites"] = sites.size()

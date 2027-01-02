@@ -48,6 +48,8 @@ var records: Array = []                # [G data] {station, at: [x, y, z] (scene
 var placed := {}                       # WANT kind -> count
 var outside := 0                       # stations whose point the caldera's mask does not hold
 var notes: Array = []
+var defer := false                     # xanadu_open defer_stations: defer 3D station builds until within SiteGate.BUILD
+var _first: Node3D = null              # first built station look, sharing flora prototypes and steam/radiator assets to later ones
 
 
 func report() -> Dictionary:
@@ -64,7 +66,7 @@ func place(p_region: RefCounted, p_sky: Object = null) -> void:
 		return
 	XaGH.vents.clear()
 	var st := XaGH.stations()
-	var first: Node3D = null
+	_first = null
 	for i in XaGH.STATIONS.size():
 		var sid: String = XaGH.STATIONS[i]
 		var sp := st[i]
@@ -75,33 +77,46 @@ func place(p_region: RefCounted, p_sky: Object = null) -> void:
 		look.name = "GodsHearth_" + sid
 		look.position = Vector3(sc.x, 0.0, sc.y)
 		add_child(look)
-		if first != null:
-			_share_assets(first, look)
 		var smp := RegionSampler.new()
 		smp.region = region
 		smp.off = sc
 		smp.biome_id = "godshearth"
 		smp.station_id = sid
 		smp.core_box = Vector4(-BOX, -BOX, BOX, BOX)
-		var empty := Node3D.new()
-		empty.name = "EmptyPage"
-		look.add_child(empty)
-		var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-		var stats: Dictionary = look.call("apply_station", sid, empty, smp, cam)
-		empty.queue_free()
-		if first == null:
-			first = look
 		looks[sid] = look
-		SiteGate.register(look, smp.core_box)
-		var springs := _pools(look, sc)
-		records.append({"station": sid, "at": [sc.x, smp.terrain_h(0.0, 0.0), sc.y], "springs": springs, "stats": stats})
+		var rec := {"station": sid, "at": [sc.x, smp.terrain_h(0.0, 0.0), sc.y], "springs": [], "stats": {}}
+		records.append(rec)
 		placed["stations"] += 1
-		placed["springs"] += springs.size()
-		placed["grand_prismatic"] += 1 if look.find_child("GrandPrismaticHeroSpring", true, false) != null else 0
-		placed["geysers"] += 1 if look.find_child("HeroGeyseriteCone", true, false) != null else 0
-		placed["hearth_trees"] += int(stats.get("hearth_trees", 0))
-		placed["fauna"] += int(stats.get("fauna_total", 0))
+		if defer:
+			SiteGate.register_deferred(look, smp.core_box, _build_look.bind(look, sid, sc, smp, rec))
+		else:
+			SiteGate.register(look, smp.core_box)
+			_build_look(look, sid, sc, smp, rec)
 	set_process(true)
+
+
+func _build_look(look: Node3D, sid: String, sc: Vector2, smp: RegionSampler, rec: Dictionary) -> void:
+	var t0 := Time.get_ticks_msec()
+	if _first != null:
+		_share_assets(_first, look)
+	var empty := Node3D.new()
+	empty.name = "EmptyPage"
+	look.add_child(empty)
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var stats: Dictionary = look.call("apply_station", sid, empty, smp, cam)
+	empty.queue_free()
+	if _first == null:
+		_first = look
+	var springs := _pools(look, sc)
+	rec["springs"] = springs
+	rec["stats"] = stats
+	placed["springs"] += springs.size()
+	placed["grand_prismatic"] += 1 if look.find_child("GrandPrismaticHeroSpring", true, false) != null else 0
+	placed["geysers"] += 1 if look.find_child("HeroGeyseriteCone", true, false) != null else 0
+	placed["hearth_trees"] += int(stats.get("hearth_trees", 0))
+	placed["fauna"] += int(stats.get("fauna_total", 0))
+	if defer:
+		print("[stations] godshearth/%s built in %d ms" % [sid, Time.get_ticks_msec() - t0])
 
 
 ## the station's shared assets from the first station's look (its flora prototypes, dressed; its steam texture; its radiator

@@ -5,6 +5,7 @@ extends RefCounted
 ## aligns each shell to its live settlement mount's exact `xf`, and performs a zero-pop dithered crossfade
 ## (`GeometryInstance3D.transparency`) whenever the full-detail `LOD0` town mounts or unmounts.
 
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const MANIFEST_PATH := "res://data/xanadu-lods/manifest.json"
 const DATA_DIR := "res://data/xanadu-lods"
 const FADE_SPEED := 3.2   # ~0.31 s smooth dithered crossfade once LOD0 enters tree (zero empty frames)
@@ -65,6 +66,16 @@ func setup(p_holder: Node3D, lake_towns: RefCounted, erehwon_m: RefCounted, cave
 
 	entries.clear()
 	var total_tris := 0
+	var lod_ck := ""
+	var cached_meshes: Dictionary = {}
+	var cache_hit := false
+	if KBuildCache.enabled():
+		lod_ck = KBuildCache.key(["xa_town_lods_v1", KBuildCache.dir_stat(DATA_DIR), KBuildCache.file_hash("res://xanadu/xa_town_lods.gd")], ["res://krator/kbuild_cache.gd"])
+		var cr := KBuildCache.load_entry("xa_town_lods", lod_ck)
+		if cr != null and cr.has_meta("d") and cr.get_meta("d") is Dictionary:
+			cached_meshes = cr.get_meta("d")
+			cache_hit = not cached_meshes.is_empty()
+	var built_meshes: Dictionary = {}
 	for item_v: Variant in ((doc_v as Dictionary).get("settlements", []) as Array):
 		var item: Dictionary = item_v
 		var slug := str(item.get("slug", ""))
@@ -72,7 +83,7 @@ func setup(p_holder: Node3D, lake_towns: RefCounted, erehwon_m: RefCounted, cave
 		var key := str(item.get("key", ""))
 		var glb_rel := DATA_DIR + "/" + str(item.get("glb", ""))
 		var glb_abs := ProjectSettings.globalize_path(glb_rel)
-		if not FileAccess.file_exists(glb_rel) and not FileAccess.file_exists(glb_abs):
+		if not cache_hit and not FileAccess.file_exists(glb_rel) and not FileAccess.file_exists(glb_abs):
 			continue
 
 		var xf := Transform3D.IDENTITY
@@ -113,17 +124,20 @@ func setup(p_holder: Node3D, lake_towns: RefCounted, erehwon_m: RefCounted, cave
 		if not resolved:
 			continue
 
-		var gdoc := GLTFDocument.new()
-		var gstate := GLTFState.new()
-		var err := gdoc.append_from_file(glb_abs, gstate)
-		if err != OK:
-			continue
-		var gen := gdoc.generate_scene(gstate)
-		var mesh := _extract_first_mesh(gen) if gen != null else null
-		if gen != null:
-			gen.free()
+		var mesh: Mesh = cached_meshes.get(slug) as Mesh if cache_hit else null
 		if mesh == null:
-			continue
+			var gdoc := GLTFDocument.new()
+			var gstate := GLTFState.new()
+			var err := gdoc.append_from_file(glb_abs, gstate)
+			if err != OK:
+				continue
+			var gen := gdoc.generate_scene(gstate)
+			mesh = _extract_first_mesh(gen) if gen != null else null
+			if gen != null:
+				gen.free()
+			if mesh == null:
+				continue
+		built_meshes[slug] = mesh
 
 		var mi := MeshInstance3D.new()
 		mi.name = "LOD_" + slug
@@ -151,6 +165,10 @@ func setup(p_holder: Node3D, lake_towns: RefCounted, erehwon_m: RefCounted, cave
 			"drop_r": float(item.get("drop_r", 7000.0)),
 		})
 
+	if not cache_hit and lod_ck != "" and not built_meshes.is_empty():
+		var sr := Resource.new()
+		sr.set_meta("d", built_meshes)
+		KBuildCache.save_entry("xa_town_lods", lod_ck, sr)
 	stats["count"] = entries.size()
 	stats["visible"] = entries.size()
 	stats["total_tris"] = total_tris

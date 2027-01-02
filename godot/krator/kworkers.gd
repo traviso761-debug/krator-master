@@ -186,6 +186,20 @@ static func cancelled() -> bool:
 	return _cancel
 
 
+static func request_cancel() -> void:
+	_cancel = true
+
+
+static func has_running_tracked() -> bool:
+	_mx.lock()
+	var ids := _tracked.keys()
+	_mx.unlock()
+	for id: int in ids:
+		if not WorkerThreadPool.is_task_completed(id):
+			return true
+	return false
+
+
 ## true while the main thread waits on a worker, or the run is ending: no frame comes, so a worker that paces itself by the frames
 ## (krator/cook.gd upload_throttle) must not wait for one
 static func hurried() -> bool:

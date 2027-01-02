@@ -11,6 +11,7 @@ extends RefCounted
 ##     `mount_r` (`6,000 m`), and drops cleanly past `drop_r` (`10,667 m`).
 
 const KWorkers := preload("res://krator/kworkers.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const XaThalabaTown := preload("res://xanadu/xa_thalaba_town.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const DalabBioHubOpen := preload("res://thalaba_dalab/td_open_mount.gd")
@@ -92,6 +93,12 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 
 
 func _build_cut_record(rot: float, datum_m: float) -> Dictionary:
+	var th_ck := ""
+	if KBuildCache.enabled():
+		th_ck = KBuildCache.key(["xa_thalaba_cut_v1", origin_sc, rot, datum_m, KBuildCache.file_hash(LAID_PATH), KBuildCache.file_hash("res://xanadu/xa_thalaba_mount.gd")], ["res://krator/kbuild_cache.gd"])
+		var cr := KBuildCache.load_entry("xa_thalaba_cut", th_ck)
+		if cr != null and cr.has_meta("d") and cr.get_meta("d") is Dictionary:
+			return cr.get_meta("d")
 	var gn := 601
 	var gcell := 4.0
 	var ghalf := 1200.0
@@ -212,7 +219,7 @@ func _build_cut_record(rot: float, datum_m: float) -> Dictionary:
 			var p3 := xf * Vector3(sx, 0.0, sz)
 			bx = bx.expand(Vector2(p3.x, p3.z))
 
-	return {
+	var rec_out := {
 		"key": "thalaba",
 		"pin": origin_sc,
 		"rot": rot + PI,
@@ -227,6 +234,11 @@ func _build_cut_record(rot: float, datum_m: float) -> Dictionary:
 		"mask": mask,
 		"box": bx,
 	}
+	if th_ck != "":
+		var sr := Resource.new()
+		sr.set_meta("d", rec_out)
+		KBuildCache.save_entry("xa_thalaba_cut", th_ck, sr)
+	return rec_out
 
 
 func _stamp_scene(p: Vector2) -> void:

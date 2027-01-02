@@ -12,6 +12,7 @@ extends RefCounted
 ## `XsLakeTownBuild`, and runs an embodied `XaUpperLakeSim` per village within `mount_r`.
 
 const KWorkers := preload("res://krator/kworkers.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
@@ -60,35 +61,67 @@ func setup(p_region: RefCounted, p_holder: Node3D, p_laid_path: String = LAID_PA
 	villages.clear()
 	cut_records.clear()
 	_all_proto_lots.clear()
+	var uv_ck := ""
+	var cached_seats: Dictionary = {}
+	var cached_cuts: Array = []
+	var uv_hit := false
+	if KBuildCache.enabled():
+		uv_ck = KBuildCache.key(["xa_upper_villages_cuts_v1", region.get("off"), KBuildCache.file_hash(p_laid_path), KBuildCache.file_hash("res://xanadu/xa_upper_villages_mount.gd")], ["res://krator/kbuild_cache.gd"])
+		var cr_res := KBuildCache.load_entry("xa_upper_villages_cuts", uv_ck)
+		if cr_res != null and cr_res.has_meta("d") and cr_res.get_meta("d") is Dictionary:
+			var ud: Dictionary = cr_res.get_meta("d")
+			if ud.get("seats") is Dictionary and ud.get("cuts") is Array:
+				cached_seats = ud["seats"]
+				cached_cuts = ud["cuts"]
+				uv_hit = not cached_cuts.is_empty()
+	var built_seats: Dictionary = {}
 
 	for v_v: Variant in (laid.get("villages", []) as Array):
 		var v: Dictionary = v_v
 		var vkey := str(v["key"])
 		var sp: Array = v.get("origin_sphere", [-237000.0, -71000.0])
-		var origin_sc: Vector2 = region.call("sphere_to_scene", float(sp[0]), float(sp[1]))
 		var is_isle := bool(v.get("is_island", false))
-		if not is_isle:
-			origin_sc = _ensure_dry_inland_seat(origin_sc)
 		var rot := float(v.get("rot_rad", 0.0))
-		var xf := Transform3D(Basis(Vector3.UP, rot), Vector3(origin_sc.x, 0.0, origin_sc.y))
 		var ctr: Array = v.get("centre", [0.0, 0.0])
-		var c_sc := xf * Vector3(float(ctr[0]), 0.0, float(ctr[1]))
-		var cy := float(region.call("height_at", c_sc.x, c_sc.z))
+		var origin_sc := Vector2.ZERO
+		var cy := LAKE_Y
+		if uv_hit and cached_seats.has(vkey):
+			var cs_entry: Array = cached_seats[vkey]
+			origin_sc = cs_entry[0] as Vector2
+			cy = float(cs_entry[1])
+		else:
+			origin_sc = region.call("sphere_to_scene", float(sp[0]), float(sp[1]))
+			if not is_isle:
+				origin_sc = _ensure_dry_inland_seat(origin_sc)
+			var xf_tmp := Transform3D(Basis(Vector3.UP, rot), Vector3(origin_sc.x, 0.0, origin_sc.y))
+			var c_sc := xf_tmp * Vector3(float(ctr[0]), 0.0, float(ctr[1]))
+			cy = float(region.call("height_at", c_sc.x, c_sc.z))
+			built_seats[vkey] = [origin_sc, cy]
+		var xf := Transform3D(Basis(Vector3.UP, rot), Vector3(origin_sc.x, 0.0, origin_sc.y))
 
 		for L_v: Variant in (v.get("lots", []) as Array):
 			_all_proto_lots.append((L_v as Dictionary).duplicate())
 		for B_v: Variant in (v.get("boats", []) as Array):
 			_all_proto_lots.append((B_v as Dictionary).duplicate())
 
-		var cr := _build_cut_record(v, origin_sc, rot)
-		if not cr.is_empty():
-			if region.get("region_streams") is Array:
-				var rstreams: Array = region.get("region_streams")
-				var sids: Array = []
-				for rs_v: Variant in rstreams:
-					sids.append(str((rs_v as Dictionary).get("id", "")))
-				XsLakeMount.keep_off_rivers(cr, rstreams, sids)
-			cut_records.append(cr)
+		if not uv_hit:
+			var cr := _build_cut_record(v, origin_sc, rot)
+			if not cr.is_empty():
+				if region.get("region_streams") is Array:
+					var rstreams: Array = region.get("region_streams")
+					var cr_box: Rect2 = (cr["box"] as Rect2).grow(220.0)
+					var sids: Array = []
+					for rs_v: Variant in rstreams:
+						var rsd: Dictionary = rs_v
+						var bb: Array = rsd.get("box", [])
+						if bb.size() == 4:
+							var rbox := Rect2(float(bb[0]), float(bb[1]), float(bb[2]) - float(bb[0]), float(bb[3]) - float(bb[1]))
+							if not cr_box.intersects(rbox):
+								continue
+						sids.append(str(rsd.get("id", "")))
+					if not sids.is_empty():
+						XsLakeMount.keep_off_rivers(cr, rstreams, sids)
+				cut_records.append(cr)
 
 		villages.append({
 			"key": vkey,
@@ -112,6 +145,13 @@ func setup(p_region: RefCounted, p_holder: Node3D, p_laid_path: String = LAID_PA
 			"asleep": false,
 			"failed": false,
 		})
+
+	if uv_hit:
+		cut_records = cached_cuts
+	elif uv_ck != "" and not cut_records.is_empty():
+		var sr := Resource.new()
+		sr.set_meta("d", {"seats": built_seats, "cuts": cut_records})
+		KBuildCache.save_entry("xa_upper_villages_cuts", uv_ck, sr)
 
 	XaPbrMaterials.get_palette()
 	var hlp := XaPbrMaterials.get_helper()

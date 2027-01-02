@@ -9,6 +9,7 @@ extends RefCounted
 ##   - Builds on a serialized `WorkerThreadPool` task within `mount_r` (`6,500 m`), drops cleanly past `drop_r` (`11,500 m`).
 
 const KWorkers := preload("res://krator/kworkers.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const XaLightwallTown := preload("res://xanadu/xa_lightwall_town.gd")
 const PlacedLightwallSim := preload("res://xanadu/xa_placed_lightwall_sim.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
@@ -145,9 +146,19 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array = []) -> bool:
 			drop_r = maxf(drop_r, float(r.get("drop_r", drop_r)))
 			break
 
-	var tmp := XaLightwallTown.new()
-	if tmp.load_data():
-		_all_proto_lots = tmp.all_proto_lots()
+	_all_proto_lots.clear()
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		var L: Dictionary = (L_v as Dictionary).duplicate()
+		L["y"] = datum_m + float(L.get("y", 0.0))
+		if L.has("base"):
+			L["base"] = datum_m + float(L["base"])
+		_all_proto_lots.append(L)
+	for b_v: Variant in (laid.get("boats", []) as Array):
+		var b: Dictionary = (b_v as Dictionary).duplicate()
+		b["y"] = datum_m + float(b.get("y", -0.16))
+		if not b.has("kit"):
+			b["kit"] = "xanadu"
+		_all_proto_lots.append(b)
 	cut_record = _build_cut_record()
 	XaLightwallTown.warm_materials()
 	stats["lots"] = (laid.get("lots", []) as Array).size()
@@ -161,6 +172,12 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array = []) -> bool:
 func _build_cut_record() -> Dictionary:
 	if not FileAccess.file_exists(GROUND_JSON) or not FileAccess.file_exists(GROUND_BIN):
 		return {}
+	var lw_ck := ""
+	if KBuildCache.enabled():
+		lw_ck = KBuildCache.key(["xa_lightwall_cut_v1", seat_sc, datum_m, KBuildCache.file_hash(GROUND_BIN), KBuildCache.file_hash(GROUND_JSON), KBuildCache.file_hash("res://xanadu/xa_lightwall_mount.gd")], ["res://krator/kbuild_cache.gd"])
+		var cr := KBuildCache.load_entry("xa_lightwall_cut", lw_ck)
+		if cr != null and cr.has_meta("d") and cr.get_meta("d") is Dictionary:
+			return cr.get_meta("d")
 	var gm_v: Variant = JSON.parse_string(FileAccess.get_file_as_string(GROUND_JSON))
 	if not (gm_v is Dictionary):
 		return {}
@@ -202,7 +219,7 @@ func _build_cut_record() -> Dictionary:
 			mask[j * mn + i] = clampf(wx * wz, 0.0, 1.0)
 
 	var bx := Rect2(seat_sc - Vector2(ghalf, ghalf), Vector2(ghalf * 2.0, ghalf * 2.0))
-	return {
+	var rec_out := {
 		"key": "lightwall_full",
 		"pin": seat_sc,
 		"rot": PI,
@@ -217,6 +234,11 @@ func _build_cut_record() -> Dictionary:
 		"mask": mask,
 		"box": bx,
 	}
+	if lw_ck != "":
+		var sr := Resource.new()
+		sr.set_meta("d", rec_out)
+		KBuildCache.save_entry("xa_lightwall_cut", lw_ck, sr)
+	return rec_out
 
 
 func all_proto_lots() -> Array:

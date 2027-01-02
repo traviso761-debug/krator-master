@@ -15,6 +15,7 @@ extends RefCounted
 ##   - Manages a single horizon LOD shell per settlement (`lower_villages_lod.glb`) without touching donor `xanadu-lods/`.
 
 const KWorkers := preload("res://krator/kworkers.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaKimrPueblo := preload("res://xanadu/xa_kimr_pueblo.gd")
@@ -69,6 +70,15 @@ func setup(p_region: RefCounted, p_holder: Node3D) -> int:
 	villages.clear()
 	cut_records.clear()
 	_all_proto_lots.clear()
+	var lv_ck := ""
+	var cached_cuts: Array = []
+	var lv_hit := false
+	if KBuildCache.enabled():
+		lv_ck = KBuildCache.key(["xa_lower_villages_cuts_v1", region.get("off"), KBuildCache.file_hash(LAID_PATH), KBuildCache.file_hash(CUT_BIN_PATH), KBuildCache.file_hash("res://xanadu/xa_lower_villages_mount.gd")], ["res://krator/kbuild_cache.gd"])
+		var cr_res := KBuildCache.load_entry("xa_lower_villages_cuts", lv_ck)
+		if cr_res != null and cr_res.has_meta("d") and cr_res.get_meta("d") is Array:
+			cached_cuts = cr_res.get_meta("d")
+			lv_hit = not cached_cuts.is_empty()
 
 	for v_v: Variant in (laid.get("villages", []) as Array):
 		var v: Dictionary = v_v
@@ -114,9 +124,17 @@ func setup(p_region: RefCounted, p_holder: Node3D) -> int:
 			"asleep": false,
 		}
 		villages.append(rec)
-		var creg := _build_cut_record(v, origin_sc, rot, raw_cuts)
-		if not creg.is_empty():
-			cut_records.append(creg)
+		if not lv_hit:
+			var creg := _build_cut_record(v, origin_sc, rot, raw_cuts)
+			if not creg.is_empty():
+				cut_records.append(creg)
+
+	if lv_hit:
+		cut_records = cached_cuts
+	elif lv_ck != "" and not cut_records.is_empty():
+		var sr := Resource.new()
+		sr.set_meta("d", cut_records)
+		KBuildCache.save_entry("xa_lower_villages_cuts", lv_ck, sr)
 
 	XaPbrMaterials.get_palette()
 	var hlp := XaPbrMaterials.get_helper()
@@ -335,13 +353,24 @@ func keep_plants(flora: Object) -> void:
 func setup_lod(parent_root: Node3D) -> bool:
 	if parent_root == null or not FileAccess.file_exists(LOD_PATH):
 		return false
-	var gdoc := GLTFDocument.new()
-	var gstate := GLTFState.new()
-	if gdoc.append_from_file(ProjectSettings.globalize_path(LOD_PATH), gstate) != OK:
-		return false
-	var gen := gdoc.generate_scene(gstate)
-	if gen == null:
-		return false
+	var l_ck := ""
+	var cached_meshes: Dictionary = {}
+	var l_hit := false
+	if KBuildCache.enabled():
+		l_ck = KBuildCache.key(["xa_lower_villages_lod_v1", KBuildCache.file_hash(LOD_PATH)], ["res://krator/kbuild_cache.gd"])
+		var lr := KBuildCache.load_entry("xa_lower_villages_lod", l_ck)
+		if lr != null and lr.has_meta("d") and lr.get_meta("d") is Dictionary:
+			cached_meshes = lr.get_meta("d")
+			l_hit = not cached_meshes.is_empty()
+	var gen: Node = null
+	if not l_hit:
+		var gdoc := GLTFDocument.new()
+		var gstate := GLTFState.new()
+		if gdoc.append_from_file(ProjectSettings.globalize_path(LOD_PATH), gstate) != OK:
+			return false
+		gen = gdoc.generate_scene(gstate)
+		if gen == null:
+			return false
 	var mat := StandardMaterial3D.new()
 	mat.resource_name = "lower_villages_lod_vcol"
 	mat.vertex_color_use_as_albedo = true
@@ -350,12 +379,14 @@ func setup_lod(parent_root: Node3D) -> bool:
 	mat.metallic = 0.03
 	mat.cull_mode = BaseMaterial3D.CULL_BACK
 	var loaded := 0
+	var built_meshes: Dictionary = {}
 	for V_v: Variant in villages:
 		var V: Dictionary = V_v
 		var want_name := "LOD_ll_" + str(V["key"])
-		var mesh := _find_mesh_named(gen, want_name)
+		var mesh: Mesh = cached_meshes.get(want_name) as Mesh if l_hit else _find_mesh_named(gen, want_name)
 		if mesh == null:
 			continue
+		built_meshes[want_name] = mesh
 		var mi := MeshInstance3D.new()
 		mi.name = want_name
 		mi.mesh = mesh
@@ -369,7 +400,12 @@ func setup_lod(parent_root: Node3D) -> bool:
 		V["lod_mi"] = mi
 		V["lod_alpha"] = 1.0
 		loaded += 1
-	gen.free()
+	if gen != null:
+		gen.free()
+	if not l_hit and l_ck != "" and not built_meshes.is_empty():
+		var ls := Resource.new()
+		ls.set_meta("d", built_meshes)
+		KBuildCache.save_entry("xa_lower_villages_lod", l_ck, ls)
 	stats["lods_loaded"] = loaded
 	return loaded > 0
 

@@ -12,6 +12,7 @@ extends RefCounted
 ##     the worker, its nodes over the next frames; it outlives the drawn city, asleep while that is dropped. `--no-erehwon-sim`.
 
 const KWorkers := preload("res://krator/kworkers.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const XaErehwonCityTown := preload("res://xanadu/xa_erehwon_city_town.gd")
 const XsLakeTownsMount := preload("res://xsphere/xs_lake_towns_mount.gd")
 const KLetGo := preload("res://krator/klet_go.gd")
@@ -49,6 +50,7 @@ var warm_r := 0.0         # the pack's warm distance when the open world narrows
 var town: RefCounted = null
 var node: Node3D = null
 var detail_ready := false
+var defer_detail := false
 var two_horns_hq: Node3D = null
 var bay_dome: Node3D = null
 var _th_mats: RefCounted = null
@@ -109,6 +111,12 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 func _build_cut_record(rot: float) -> Dictionary:
 	if not FileAccess.file_exists(GROUND_BIN_PATH):
 		return {}
+	var er_ck := ""
+	if KBuildCache.enabled():
+		er_ck = KBuildCache.key(["xa_erehwon_cut_v1", origin_sc, rot, KBuildCache.file_hash(GROUND_BIN_PATH), KBuildCache.file_hash(GROUND_META_PATH), OS.get_cmdline_user_args().has("--no-bay-dome")], ["res://xanadu/xa_erehwon_city_mount.gd"])
+		var cr := KBuildCache.load_entry("xa_erehwon_cut", er_ck)
+		if cr != null and cr.has_meta("d") and cr.get_meta("d") is Dictionary:
+			return cr.get_meta("d")
 	var gn := int(ground_meta.get("nx", 801))
 	var gcell := float(ground_meta.get("step", 4.0))
 	var ghalf := float(ground_meta.get("half", 1600.0))
@@ -179,7 +187,7 @@ func _build_cut_record(rot: float) -> Dictionary:
 			var p3 := xf * Vector3(sx, 0.0, sz)
 			bx = bx.expand(Vector2(p3.x, p3.z))
 
-	return {
+	var rec_out := {
 		"key": "erehwon_city",
 		"pin": origin_sc,
 		"rot": rot + PI,
@@ -194,6 +202,11 @@ func _build_cut_record(rot: float) -> Dictionary:
 		"mask": mask,
 		"box": bx,
 	}
+	if er_ck != "":
+		var sr := Resource.new()
+		sr.set_meta("d", rec_out)
+		KBuildCache.save_entry("xa_erehwon_cut", er_ck, sr)
+	return rec_out
 
 
 func _stamp_scene(p: Vector2) -> void:
@@ -387,7 +400,7 @@ func update(cam_global: Vector3) -> void:
 	if not auto or _failed:
 		return
 	if node != null:
-		if not detail_ready and _task < 0 and _stage.is_empty():
+		if not detail_ready and not defer_detail and _task < 0 and _stage.is_empty():
 			_start_detail_worker()
 		return
 	if d < mount_r:
@@ -500,10 +513,14 @@ func _superficial_worker(J: Dictionary) -> void:
 func _detail_worker(J: Dictionary) -> void:
 	var T: RefCounted = J.get("town")
 	var dh: Node3D = J.get("det_holder")
-	if T == null or dh == null:
+	if T == null or dh == null or KWorkers.cancelled():
 		return
 	_build_landmarks_into(dh, J)
+	if KWorkers.cancelled():
+		return
 	T.call("build_detail_interiors", dh, Callable(self, "fast_town_height"))
+	if KWorkers.cancelled():
+		return
 	if bool(J.get("staged", false)):
 		var q: Array = []
 		XsLakeTownsMount._strip(dh, q)
@@ -525,6 +542,8 @@ func _full_build_worker(J: Dictionary) -> void:
 
 
 func _build_landmarks_into(nd: Node3D, J: Dictionary) -> void:
+	if KWorkers.cancelled():
+		return
 	if not OS.get_cmdline_user_args().has("--no-two-horns-hq"):
 		if _th_mats == null:
 			_th_mats = TwoHornsOpen.warm_materials()
@@ -535,6 +554,8 @@ func _build_landmarks_into(nd: Node3D, J: Dictionary) -> void:
 		nd.add_child(th)
 		J["th_st"] = th.call("build_all", _th_mats, Callable(self, "height_in_town_frame"), th_pos)
 		J["two_horns_hq"] = th
+	if KWorkers.cancelled():
+		return
 	if not OS.get_cmdline_user_args().has("--no-bay-dome"):
 		if _bd_mats == null:
 			_bd_mats = BayDomeOpen.warm_materials()
@@ -565,7 +586,7 @@ func _finish() -> void:
 	var phase := str(_job.get("phase", "full"))
 	if phase == "detail":
 		var dh: Node3D = _job.get("det_holder")
-		if node == null or not is_instance_valid(node):
+		if KWorkers.cancelled() or node == null or not is_instance_valid(node):
 			if dh != null and is_instance_valid(dh):
 				dh.free()
 			_job = {}
@@ -646,7 +667,7 @@ func _mounted_superficial(nd: Node3D, J: Dictionary) -> void:
 		laid = town.get("laid")
 	stats["superficial_ms"] = Time.get_ticks_msec() - int(J["t0"])
 	stats["town"] = (town.get("stats") as Dictionary).duplicate()
-	if auto:
+	if auto and not defer_detail:
 		_start_detail_worker()
 
 
@@ -883,3 +904,35 @@ func tick(dt: float, day: float, hour: float, cam: Vector3) -> void:
 	if sim == null or node == null or not is_instance_valid(sim) or not people.visible:
 		return
 	sim.call("tick_frame", dt, day, hour, people.global_transform.affine_inverse() * cam)
+
+
+func shutdown() -> void:
+	auto = false
+	if _task >= 0:
+		KWorkers.join(_task, "erehwon")
+		_task = -1
+	if _dress >= 0:
+		KWorkers.join(_dress, "erehwon clothes")
+		_dress = -1
+	if _job.has("q") and _job["q"] is Array:
+		var jq: Array = _job["q"]
+		for k in range(jq.size() - 1, -1, -1):
+			var c: Variant = (jq[k] as Array)[1]
+			if c is Node and is_instance_valid(c) and (c as Node).get_parent() == null:
+				(c as Node).free()
+		jq.clear()
+	for nk: String in ["det_holder", "node"]:
+		if _job.get(nk) is Node and is_instance_valid(_job[nk]) and (_job[nk] as Node).get_parent() == null:
+			(_job[nk] as Node).free()
+	_job = {}
+	if not _stage.is_empty():
+		var sq: Array = _stage.get("q", [])
+		for k2 in range(sq.size() - 1, int(_stage.get("i", 0)) - 1, -1):
+			var c2: Variant = (sq[k2] as Array)[1]
+			if c2 is Node and is_instance_valid(c2) and (c2 as Node).get_parent() == null:
+				(c2 as Node).free()
+		_stage = {}
+	_sim_steps.clear()
+	if _sim_new != null and is_instance_valid(_sim_new) and _sim_new.get_parent() == null:
+		_sim_new.free()
+	_sim_new = null

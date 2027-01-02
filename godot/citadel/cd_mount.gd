@@ -114,7 +114,7 @@ func update(cam_global: Vector3) -> void:
 		var too_far := d > maxf(far_r(), near_r() * SOONER * 1.15)
 		if too_far and _drawing != null:
 			_drawing.set("aborted", true)
-		if WorkerThreadPool.is_task_completed(_task):
+		if KWorkers.pump(_task):
 			KWorkers.join(_task, "citadel")
 			_task = -1
 			if _drawing != null and (too_far or bool(_drawing.get("aborted"))):
@@ -150,6 +150,7 @@ func drop() -> void:
 		_drawing.set("aborted", true)
 	if node == null:
 		return
+	_free_detached(node)
 	_kept = node.call("leave")
 	node.queue_free()
 	node = null
@@ -207,6 +208,25 @@ func hold_still(eye: Vector3) -> Vector3:
 var _shut_down := false
 
 
+static func _free_detached(host: Node) -> void:
+	if host == null or not is_instance_valid(host):
+		return
+	var dr_v: Variant = host.get("_drawn")
+	if dr_v is Array:
+		for item_v: Variant in (dr_v as Array):
+			if item_v is Array:
+				for idx: int in [1, 2]:
+					if idx < (item_v as Array).size() and (item_v as Array)[idx] is Node and is_instance_valid((item_v as Array)[idx]):
+						var n_orphan := (item_v as Array)[idx] as Node
+						if n_orphan.get_parent() == null:
+							n_orphan.free()
+		(dr_v as Array).clear()
+	var fn_v: Variant = host.get("_first")
+	if fn_v is Node and is_instance_valid(fn_v) and (fn_v as Node).get_parent() == null:
+		(fn_v as Node).free()
+		host.set("_first", null)
+
+
 func shutdown() -> void:
 	if _shut_down:
 		return
@@ -216,6 +236,8 @@ func shutdown() -> void:
 	if _task >= 0:
 		KWorkers.join(_task, "citadel")
 		_task = -1
+	_free_detached(node)
+	_free_detached(_drawing)
 	var sim: Variant = _kept.get("sim")
 	if is_instance_valid(sim) and sim is Node:
 		(sim as Node).free()
@@ -227,16 +249,4 @@ func shutdown() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and not _shut_down:
-		_shut_down = true
-		if _drawing != null and is_instance_valid(_drawing):
-			_drawing.set("aborted", true)
-		if _task >= 0:
-			KWorkers.join(_task, "citadel")
-			_task = -1
-		var sim: Variant = _kept.get("sim")
-		if is_instance_valid(sim) and sim is Node:
-			(sim as Node).free()
-		_kept.clear()
-		if _drawing != null and is_instance_valid(_drawing):
-			_drawing.free()
-		_drawing = null
+		shutdown()

@@ -540,6 +540,9 @@ func _adopt_lib() -> void:
 		_oh_lib = {}
 		_oh_task = WorkerThreadPool.add_task(func() -> void:
 			# (the build cache as the library's: the masks, the texture folders, the switches, the scripts; its map reads checked)
+			var KW_oh: GDScript = preload("res://krator/kworkers.gd")
+			if KW_oh.cancelled():
+				return
 			var KBC: GDScript = preload("res://krator/kbuild_cache.gd")
 			var ck_oh := ""
 			var P := {}
@@ -564,17 +567,21 @@ func _adopt_lib() -> void:
 					oh_hit = true
 				else:
 					KratorCook.log_begin()
+			if KW_oh.cancelled():
+				return
 			if not oh_hit:
 				st = XaOH.build_protos(P, B, repo_oh, {})
-				if ck_oh != "":
+				if ck_oh != "" and not KW_oh.cancelled():
 					oh_deps = KBC.deps(KratorCook.log_end())
 					var rs := Resource.new()
 					rs.set_meta("d", {"protos": P, "by_species": B, "stats": st, "deps": oh_deps, "sig": lib_signature(P, B)})
 					KBC.save_entry("xa_oh_protos", ck_oh, rs)
+			if KW_oh.cancelled():
+				return
 			if not Swap.old_tiers():
 				XaOH.give_tiers(P, B)
 			var lpo_env := OS.get_environment("KRATOR_LPLANT_OIDONG").strip_edges()
-			if lpo_env != "0":
+			if lpo_env != "0" and not KW_oh.cancelled():
 				var sp_list := PackedStringArray(["*"]) if (lpo_env == "" or lpo_env == "1") else lpo_env.split(",", false)
 				var oh_job := Swap.plan(P, B, Swap.keys_for(sp_list, "oi."), "oi.", Swap.STAGE_TIERS)
 				if not oh_job.is_empty():
@@ -582,6 +589,8 @@ func _adopt_lib() -> void:
 					var oh_baked := Swap.bake(oh_job, 7)
 					oh_lp_st = Swap.adopt(P, oh_baked, {"oh_dressed": true})
 					oh_lp_ms = Time.get_ticks_msec() - oh_t0
+			if KW_oh.cancelled():
+				return
 			_oh_lib = {"protos": P, "by_species": B, "stats": st, "lplant_stats": oh_lp_st, "lplant_ms": oh_lp_ms}, true, "xa_flora: Oidong & High Rift")
 		preload("res://krator/kworkers.gd").track(_oh_task, "xa_flora Oidong library")
 	# KLPLANT TWIGS ON THE KITS' TREES (krator/lplant/README.md), off unless asked: KRATOR_LPLANT_GRAFT=<species>,... grows
@@ -3111,11 +3120,12 @@ func _upgrade_crowns(use_libleaf: bool) -> void:
 					arr[Mesh.ARRAY_COLOR] = C0
 				if grew_clumps:
 					arr[Mesh.ARRAY_INDEX] = null
+					arr[Mesh.ARRAY_TANGENT] = null
 				arr[Mesh.ARRAY_TEX_UV] = UV_mid
 				arr[Mesh.ARRAY_TEX_UV2] = UV2_mid
 				var out_m := ArrayMesh.new()
 				out_m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {} if grew_clumps else _surface_lods(mesh, 0))
-				if mesh.shadow_mesh != null:
+				if not grew_clumps and mesh.shadow_mesh != null and out_m.get_surface_count() > 0:
 					out_m.shadow_mesh = mesh.shadow_mesh
 				pt["mesh"] = out_m
 				pt["crown_sheet"] = true
@@ -5522,8 +5532,9 @@ func _process(_dt: float) -> void:
 
 
 func _process_parts() -> void:
+	var KW := preload("res://krator/kworkers.gd")
 	if _lib_task != -1:
-		if WorkerThreadPool.is_task_completed(_lib_task):
+		if KW.pump(_lib_task):
 			_adopt_lib()
 		return
 	if _task != -1:
@@ -5532,7 +5543,7 @@ func _process_parts() -> void:
 			_task = -1
 			_apply(_res)
 		return
-	if _oh_task != -1 and WorkerThreadPool.is_task_completed(_oh_task):
+	if _oh_task != -1 and KW.pump(_oh_task):
 		_merge_oh()
 	if not _rift_lend.is_empty() and lib_ok:
 		_merge_rift()
@@ -5579,8 +5590,11 @@ func _merge_oh() -> void:
 
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set("atm_snowline", 99999.0)
+	if _lib_task != -1:
+		preload("res://krator/kworkers.gd").join(_lib_task, "xa_flora library read")
+		_lib_task = -1
 	if _oh_task != -1:
-		preload("res://krator/kworkers.gd").join(_oh_task)
+		preload("res://krator/kworkers.gd").join(_oh_task, "xa_flora Oidong library")
 		_oh_task = -1
 	if _dream_air != null and is_instance_valid(_dream_air):
 		_dream_air.queue_free()

@@ -3,6 +3,7 @@ extends RefCounted
 ## Mirrors `xa_gihon_mount.gd`.
 
 const KWorkers := preload("res://krator/kworkers.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const XaKirstabalTown := preload("res://xanadu/xa_kirstabal_town.gd")
 const RideCarsScript := preload("res://krator/ride_cars.gd")
 
@@ -170,6 +171,12 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 func _build_cut_record(rot: float) -> Dictionary:
 	if not FileAccess.file_exists(CUT_BIN_PATH):
 		return {}
+	var kb_ck := ""
+	if KBuildCache.enabled():
+		kb_ck = KBuildCache.key(["xa_kirstabal_cut_v1", origin_sc, rot, datum_m, KBuildCache.file_hash(CUT_BIN_PATH), KBuildCache.file_hash(CUT_META_PATH), KBuildCache.file_hash("res://xanadu/xa_kirstabal_mount.gd")], ["res://krator/kbuild_cache.gd"])
+		var cr := KBuildCache.load_entry("xa_kirstabal_cut", kb_ck)
+		if cr != null and cr.has_meta("d") and cr.get_meta("d") is Dictionary:
+			return cr.get_meta("d")
 	var gn := int(cut_meta.get("nx", 501))
 	var gcell := float(cut_meta.get("step", 4.0))
 	var ghalf := float(cut_meta.get("half", 1000.0))
@@ -208,7 +215,7 @@ func _build_cut_record(rot: float) -> Dictionary:
 			var p3 := xf * Vector3(c0 + sx, 0.0, c1 + sz)
 			bx = bx.expand(Vector2(p3.x, p3.z))
 
-	return {
+	var rec_out := {
 		"key": "kirstabal",
 		"pin": origin_sc,
 		"rot": rot + PI,
@@ -224,6 +231,11 @@ func _build_cut_record(rot: float) -> Dictionary:
 		"mask": mask,
 		"box": bx,
 	}
+	if kb_ck != "":
+		var sr := Resource.new()
+		sr.set_meta("d", rec_out)
+		KBuildCache.save_entry("xa_kirstabal_cut", kb_ck, sr)
+	return rec_out
 
 
 func _stamp_scene(p: Vector2) -> void:
@@ -304,17 +316,29 @@ func keep_plants(flora: Object) -> void:
 func setup_lod(parent_root: Node3D) -> bool:
 	if parent_root == null or not FileAccess.file_exists(LOD_PATH):
 		return false
-	var gdoc := GLTFDocument.new()
-	var gstate := GLTFState.new()
-	var abs_p := ProjectSettings.globalize_path(LOD_PATH)
-	if gdoc.append_from_file(abs_p, gstate) != OK:
-		return false
-	var gen := gdoc.generate_scene(gstate)
-	var mesh := _extract_first_mesh(gen) if gen != null else null
-	if gen != null:
-		gen.free()
+	var mesh: Mesh = null
+	var l_ck := ""
+	if KBuildCache.enabled():
+		l_ck = KBuildCache.key(["xa_kirstabal_lod_v1", KBuildCache.file_hash(LOD_PATH)], ["res://krator/kbuild_cache.gd"])
+		var lr := KBuildCache.load_entry("xa_kirstabal_lod", l_ck)
+		if lr != null and lr.has_meta("m") and lr.get_meta("m") is Mesh:
+			mesh = lr.get_meta("m")
 	if mesh == null:
-		return false
+		var gdoc := GLTFDocument.new()
+		var gstate := GLTFState.new()
+		var abs_p := ProjectSettings.globalize_path(LOD_PATH)
+		if gdoc.append_from_file(abs_p, gstate) != OK:
+			return false
+		var gen := gdoc.generate_scene(gstate)
+		mesh = _extract_first_mesh(gen) if gen != null else null
+		if gen != null:
+			gen.free()
+		if mesh == null:
+			return false
+		if l_ck != "":
+			var ls := Resource.new()
+			ls.set_meta("m", mesh)
+			KBuildCache.save_entry("xa_kirstabal_lod", l_ck, ls)
 	var mat := StandardMaterial3D.new()
 	mat.resource_name = "kirstabal_lod_vcol"
 	mat.vertex_color_use_as_albedo = true

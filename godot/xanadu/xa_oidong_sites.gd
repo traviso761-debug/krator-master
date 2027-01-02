@@ -270,9 +270,13 @@ static func _curve(P: Array) -> Array:
 ## the ground as place() finds it (its state hashed: every carve laid so far), the towns' table and the scripts, so both are kept
 ## on disk under that key and read back (6-7 s of Xanadu's load). KRATOR_XA_CACHE=0 off (headless: off unless =1)
 const KBuildCache := preload("res://krator/kbuild_cache.gd")
+const CATARACT_BUILD_R := 5500.0
 var _ck := ""
 var _cached := {}
 var cache_hit := false
+var defer := false
+var _deferred_cataract: Dictionary = {}
+var _save_meta: Dictionary = {}
 
 
 func place(p_region: RefCounted) -> void:
@@ -294,30 +298,37 @@ func place(p_region: RefCounted) -> void:
 	# the lip: walking down the river, the first point whose ground falls LIP_FALL within LIP_RUN
 	var lip := Vector2.INF
 	var nxt := Vector2.INF
-	for i in range(P.size() - 1):
-		var a := Vector2(float(P[i][0]), float(P[i][1]))
-		var t := (Vector2(float(P[i + 1][0]), float(P[i + 1][1])) - a).normalized()
-		var ha := _hr(a, Vector2(-t.y, t.x))
-		var run := 0.0
-		for j in range(i + 1, P.size()):
-			var b := Vector2(float(P[j][0]), float(P[j][1]))
-			run += b.distance_to(Vector2(float(P[j - 1][0]), float(P[j - 1][1])))
-			if run > LIP_RUN:
+	var lip_h := 0.0
+	if _cached.get("from") is Vector2 and _cached.get("nxt") is Vector2 and _cached.has("lip_h"):
+		lip = _cached["from"] as Vector2
+		nxt = _cached["nxt"] as Vector2
+		lip_h = float(_cached["lip_h"])
+	else:
+		for i in range(P.size() - 1):
+			var a := Vector2(float(P[i][0]), float(P[i][1]))
+			var t := (Vector2(float(P[i + 1][0]), float(P[i + 1][1])) - a).normalized()
+			var ha := _hr(a, Vector2(-t.y, t.x))
+			var run := 0.0
+			for j in range(i + 1, P.size()):
+				var b := Vector2(float(P[j][0]), float(P[j][1]))
+				run += b.distance_to(Vector2(float(P[j - 1][0]), float(P[j - 1][1])))
+				if run > LIP_RUN:
+					break
+				if ha - _hr(b, Vector2(-t.y, t.x)) > LIP_FALL:
+					lip = a
+					# the fall's way: the river's own over its next 60 m (the far point's line bends)
+					var k := i + 1
+					while k < P.size() - 1 and Vector2(float(P[k][0]), float(P[k][1])).distance_to(a) < 60.0:
+						k += 1
+					nxt = Vector2(float(P[k][0]), float(P[k][1]))
+					break
+			if lip != Vector2.INF:
 				break
-			if ha - _hr(b, Vector2(-t.y, t.x)) > LIP_FALL:
-				lip = a
-				# the fall's way: the river's own over its next 60 m (the far point's line bends)
-				var k := i + 1
-				while k < P.size() - 1 and Vector2(float(P[k][0]), float(P[k][1])).distance_to(a) < 60.0:
-					k += 1
-				nxt = Vector2(float(P[k][0]), float(P[k][1]))
-				break
-		if lip != Vector2.INF:
-			break
-	if lip == Vector2.INF:
-		notes.append("%s: no lip found (its ground falls nowhere %d m in %d m)" % [RIVER_ID, LIP_FALL, LIP_RUN])
-		return
-	var lip_h := _hr(lip, Vector2(-(nxt - lip).normalized().y, (nxt - lip).normalized().x))
+		if lip == Vector2.INF:
+			notes.append("%s: no lip found (its ground falls nowhere %d m in %d m)" % [RIVER_ID, LIP_FALL, LIP_RUN])
+			return
+		lip_h = _hr(lip, Vector2(-(nxt - lip).normalized().y, (nxt - lip).normalized().x))
+	var start_nxt := nxt
 	var dir := (nxt - lip).normalized()
 	lip_dir = dir
 	# the table and the river brought out to Strongbow's line
@@ -336,9 +347,13 @@ func place(p_region: RefCounted) -> void:
 	region.call("add_step", lip, lip_h, dir, HALF, FALL_M, POOL, POOL_RUN, RUN, FLANK_K, ROUGH)
 	var pc := lip + dir * POOL_C
 	var floor_h := INF
-	for k in 12:
-		var ang := TAU * float(k) / 12.0
-		floor_h = minf(floor_h, _h(pc + Vector2(cos(ang), sin(ang)) * (POOL_R + 6.0)))
+	if _cached.has("floor_h"):
+		floor_h = float(_cached["floor_h"])
+	else:
+		for k in 12:
+			var ang := TAU * float(k) / 12.0
+			floor_h = minf(floor_h, _h(pc + Vector2(cos(ang), sin(ang)) * (POOL_R + 6.0)))
+	_save_meta = {"from": from, "nxt": start_nxt, "lip_h": lip_h, "floor_h": floor_h}
 	region.call("add_basin", pc, POOL_R, floor_h - 0.8, POOL_DEPTH, 24.0)
 	_reach(P, lip, lip_h, dir)
 	var lvl := floor_h - 1.1
@@ -356,6 +371,19 @@ func place(p_region: RefCounted) -> void:
 	records.append(R)
 	records.append({"id": "oidong.cauldron", "kind": "plunge_pool", "at": [foot.x, lvl, foot.y], "laguna": [lvl, bx],
 		"tags": {"biome": "oidong", "feature": "the Great Cataract's cauldron"}})
+	if defer:
+		_deferred_cataract = {"R": R, "at": Vector2(lip.x, lip.y)}
+	else:
+		_build_cataract(R)
+	if before_face.is_valid():
+		before_face.call()
+	if _scarp_face(SC) > 0:
+		placed["scarp_face"] = 1
+	print("xa_oidong_sites: the Great Cataract at %.0f, %.0f: lip %.1f, pool %.1f (%d m) in %d ms" % [lip.x, lip.y, lip_h, lvl,
+		int(FALL_M), Time.get_ticks_msec() - t0])
+
+
+func _build_cataract(R: Dictionary) -> void:
 	var c := OvCataract.new()
 	c.name = "GreatCataract"
 	add_child(c)
@@ -363,12 +391,20 @@ func place(p_region: RefCounted) -> void:
 	placed["cataract"] = 1
 	if _dress(c, R) != null:
 		placed["fall_dress"] = 1
-	if before_face.is_valid():
-		before_face.call()
-	if _scarp_face(SC) > 0:
-		placed["scarp_face"] = 1
-	print("xa_oidong_sites: the Great Cataract at %.0f, %.0f: lip %.1f, pool %.1f (%d m) in %d ms" % [lip.x, lip.y, lip_h, lvl,
-		int(FALL_M), Time.get_ticks_msec() - t0])
+
+
+func update_deferred(p_scene: Vector3) -> int:
+	if _deferred_cataract.is_empty():
+		return 0
+	var at_xz: Vector2 = _deferred_cataract["at"]
+	if Vector2(p_scene.x, p_scene.z).distance_to(at_xz) > CATARACT_BUILD_R:
+		return 0
+	var R: Dictionary = _deferred_cataract["R"]
+	_deferred_cataract = {}
+	var t0 := Time.get_ticks_msec()
+	_build_cataract(R)
+	print("[stations] oidong/great_cataract built in %d ms" % (Time.get_ticks_msec() - t0))
+	return 1
 
 
 ## THE FALL'S DRESSING (the owner, 2026-12-23: "that waterfall pool needs to take the new water"): the boil, the foam apron, the
@@ -585,7 +621,9 @@ func _scarp_face(S: Dictionary) -> int:
 	print("xa_oidong_sites: the scarp's face: %d strips, %d vertices, in %d ms" % [segs, mesh.surface_get_array_len(0), Time.get_ticks_msec() - t0])
 	if _ck != "":
 		var rs := Resource.new()
-		rs.set_meta("d", {"S": S, "face": mesh, "segs": segs, "land": land})
+		var d_out := {"S": S, "face": mesh, "segs": segs, "land": land}
+		d_out.merge(_save_meta)
+		rs.set_meta("d", d_out)
 		KBuildCache.save_entry("xa_oidong_sites", _ck, rs)
 	return segs
 

@@ -8,6 +8,7 @@ extends RefCounted
 ##   - the wild plants kept off its lots, pads, courts and ways (keep_plants: flora.trail_bins);
 ##   - built on a worker within mount_r of its centre, dropped past drop_r.
 const KWorkers := preload("res://krator/kworkers.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const XaEstate := preload("res://xanadu/xa_viridian_estate.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
@@ -90,6 +91,17 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 ## hermitages): its value the estate's ground (EstateGround: the bake's with the pads blended in), its weight 1 within the pad's
 ## skirt and CUT_NEAR, 0 elsewhere
 func _make_cuts() -> void:
+	var vr_ck := ""
+	if KBuildCache.enabled():
+		vr_ck = KBuildCache.key(["xa_viridian_cuts_v1", xf, xf_pin, OS.get_cmdline_user_args().has("--no-viridian-villages"), KBuildCache.dir_stat("res://data/viridian"), KBuildCache.file_hash("res://xanadu/xa_viridian_mount.gd")], ["res://krator/kbuild_cache.gd"])
+		var cr := KBuildCache.load_entry("xa_viridian_cuts", vr_ck)
+		if cr != null and cr.has_meta("d") and cr.get_meta("d") is Dictionary:
+			var cd: Dictionary = cr.get_meta("d")
+			cut_records = cd.get("cuts", [])
+			if cd.has("field_cuts"):
+				stats["field_cuts"] = int(cd["field_cuts"])
+			stats["cuts"] = cut_records.size()
+			return
 	var E := XaEstate.new()
 	if not E.load_data():
 		return
@@ -106,6 +118,10 @@ func _make_cuts() -> void:
 		# the estate's bake they are laid on (the pin's frame)
 		_cut_fields()
 	stats["cuts"] = cut_records.size()
+	if vr_ck != "" and not cut_records.is_empty():
+		var sr := Resource.new()
+		sr.set_meta("d", {"cuts": cut_records, "field_cuts": int(stats.get("field_cuts", 0))})
+		KBuildCache.save_entry("xa_viridian_cuts", vr_ck, sr)
 
 
 func _cut_fields() -> void:

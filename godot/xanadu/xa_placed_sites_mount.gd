@@ -222,15 +222,14 @@ func _site(R: Dictionary, pin: Vector2) -> Dictionary:
 	S["origin"] = o
 	var G := {}
 	if str(R["kind"]) == "town":
+		var grid_key := str(R.get("grid", "near"))
 		var g: RefCounted = PlacedGround.new()
 		g.set("data_dir", "res://data/%s/" % str(R["data"]))
-		if not FileAccess.file_exists("res://data/%s/ground.json" % str(R["data"])) or not bool(g.call("load_data")):
+		if not FileAccess.file_exists("res://data/%s/ground.json" % str(R["data"])) or not bool(g.call("load_for_cut", grid_key)):
 			return {}
-		G = _slice(g.get(str(R.get("grid", "near"))), int(g.get("n_" + str(R.get("grid", "near")))), float(g.get("c_" + str(R.get("grid", "near")))),
-			float(g.get("h_" + str(R.get("grid", "near")))), centre, float(R["half"]))
-		for k: String in ["near", "mid", "wide", "far_f32"]:
-			g.set(k, PackedFloat32Array())
-		g.set("far_img", null)
+		G = _slice(g.get(grid_key), int(g.get("n_" + grid_key)), float(g.get("c_" + grid_key)),
+			float(g.get("h_" + grid_key)), centre, float(R["half"]))
+		g.set(grid_key, PackedFloat32Array())
 		S["ground"] = g
 	else:
 		var sp := DATA + "%s/site.json" % str(R["key"])
@@ -1591,7 +1590,7 @@ func _tents_ready(wait: bool) -> bool:
 		_tents_task = KWorkers.track(WorkerThreadPool.add_task(_read_tents, false, "placed camps' tents"), "placed camps' tents")
 	if _tents_task == 0x7fffffff:
 		return true
-	if not wait and not WorkerThreadPool.is_task_completed(_tents_task):
+	if not wait and not KWorkers.pump(_tents_task):
 		return false
 	KWorkers.join(_tents_task)
 	_tents_task = 0x7fffffff

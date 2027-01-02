@@ -129,10 +129,21 @@ static func page_h(biome_rec: Dictionary, st: Dictionary, c: Vector2) -> float:
 	return float(smp.terrain_h(c.x, c.y))
 
 
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
+
+
 func place(p_region: RefCounted, only: Array = []) -> void:
 	region = p_region
 	for k: String in WANT:
 		placed[k] = 0
+	var oh_ck := ""
+	var oh_cached := {}
+	var oh_write := {}
+	if defer and only.is_empty() and KBuildCache.enabled():
+		oh_ck = KBuildCache.key(["xa_oh_fit_v1", region.get("off"), KBuildCache.dir_stat("res://data/xanadu-sphere/biomes"), KBuildCache.args()], ["res://xanadu/xa_oh_sites.gd"])
+		var cr := KBuildCache.load_entry("xa_oh_fit", oh_ck)
+		if cr != null and cr.has_meta("d") and cr.get_meta("d") is Dictionary:
+			oh_cached = cr.get_meta("d")
 	for biome: String in BIOMES.keys():
 		var srec := _stations_of(biome)
 		if srec.is_empty():
@@ -150,17 +161,27 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			var bx: Array = st.get("box", [-240, -240, 240, 240])
 			var c := Vector2(0.5 * (float(bx[0]) + float(bx[2])), 0.5 * (float(bx[1]) + float(bx[3])))
 			var sc: Vector2 = region.call("sphere_to_scene", (pin as Vector2).x, (pin as Vector2).y)
-			var gy := float(region.call("height_at", sc.x, sc.y))
-			var dy := page_h(srec["_biome"], st, c) - gy
+			var c_hit: Dictionary = oh_cached.get(key, {}) if oh_cached.has(key) else {}
+			var dy := 0.0
 			var page: RefCounted = null
-			if FIT.has(key):
-				page = _load_page(srec["_biome"], st)
-				if page == null:
-					notes.append("%s: no page ground to fit" % key)
-				else:
-					var bx4 := Vector4(float(bx[0]), float(bx[1]), float(bx[2]), float(bx[3]))
-					dy = _rim_dy(page, sc - c, bx4)
-					_fit(key, page, sc - c, dy, bx4)
+			var fit_shape: Dictionary = {}
+			if not c_hit.is_empty():
+				dy = float(c_hit["dy"])
+				if c_hit.get("shape") is Dictionary and not (c_hit["shape"] as Dictionary).is_empty():
+					fit_shape = c_hit["shape"]
+					region.call("add_shape", fit_shape)
+			else:
+				var gy := float(region.call("height_at", sc.x, sc.y))
+				dy = page_h(srec["_biome"], st, c) - gy
+				if FIT.has(key):
+					page = _load_page(srec["_biome"], st)
+					if page == null:
+						notes.append("%s: no page ground to fit" % key)
+					else:
+						var bx4 := Vector4(float(bx[0]), float(bx[1]), float(bx[2]), float(bx[3]))
+						dy = _rim_dy(page, sc - c, bx4)
+						fit_shape = _fit_make(key, page, sc - c, dy, bx4)
+						region.call("add_shape", fit_shape)
 			var look: Node3D = OhRegionLook.new()
 			look.name = ("OH_%s_%s" % [biome, sid]).validate_node_name()
 			look.position = Vector3(sc.x - c.x, -dy, sc.y - c.y)
@@ -173,32 +194,56 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			smp.biome_id = biome
 			smp.station_id = sid
 			smp.core_box = Vector4(float(bx[0]), float(bx[1]), float(bx[2]), float(bx[3]))
-			if page != null:
+			if not c_hit.is_empty() and FIT.has(key) and not fit_shape.is_empty():
+				var whole_c := FIT_PAD - FIT_RAMP
+				smp.fit_in = Vector4(float(bx[0]) - whole_c, float(bx[1]) - whole_c, float(bx[2]) + whole_c, float(bx[3]) + whole_c)
+				var wv: PackedVector3Array = c_hit.get("wv", PackedVector3Array())
+				var wi: PackedInt32Array = c_hit.get("wi", PackedInt32Array())
+				var nw_c := _add_water_mesh(look, wv, wi, FIT[key])
+				placed["water_cells"] += nw_c
+				placed["fitted"] += 1
+			elif page != null:
 				smp.page = page
 				var whole := FIT_PAD - FIT_RAMP
 				smp.fit_in = Vector4(float(bx[0]) - whole, float(bx[1]) - whole, float(bx[2]) + whole, float(bx[3]) + whole)
 				look.set_meta("page", page)
-				var nw := _draw_water(look, page, smp.core_box, FIT[key])
+				var wpair := _water_arrays(look, page, smp.core_box)
+				var nw := _add_water_mesh(look, wpair[0], wpair[1], FIT[key])
 				placed["water_cells"] += nw
 				placed["fitted"] += 1
+				if oh_ck != "":
+					oh_write[key] = {"dy": dy, "shape": fit_shape, "wv": wpair[0], "wi": wpair[1]}
+			elif oh_ck != "" and c_hit.is_empty():
+				oh_write[key] = {"dy": dy}
 			look.set_meta("sampler", smp)
 			looks[key] = look
 			var rec := {"biome": biome, "station": sid, "at": [sc.x, float(region.call("height_at", sc.x, sc.y)), sc.y], "off": [sc.x - c.x, sc.y - c.y], "dy": dy,
 				"stats": {}}
 			records.append(rec)
 			placed["stations"] += 1
-			# the first look builds now even when deferring: it makes the shared assets (~5 s in game), a freeze if left to the gate
-			if defer and _first != null:
+			# Defer all 9 distant stations via SiteGate when defer is enabled (the first station entering within BUILD
+			# populates _first and shares assets to any later station; in headless tests defer is false so all 9 build immediately)
+			if defer:
 				SiteGate.register_deferred(look, smp.core_box, _build_look.bind(look, key, biome, sid, smp, rec))
 			else:
 				SiteGate.register(look, smp.core_box)
 				_build_look(look, key, biome, sid, smp, rec)
+	if oh_ck != "" and oh_cached.is_empty() and not oh_write.is_empty():
+		var sr := Resource.new()
+		sr.set_meta("d", oh_write)
+		KBuildCache.save_entry("xa_oh_fit", oh_ck, sr)
 
 
 ## a station's own build (oh_region_look.gd apply_station) on its placed look: in place, or when the gate first finds the eye near
 ## it (defer)
 func _build_look(look: Node3D, key: String, biome: String, sid: String, smp: RegionSampler, rec: Dictionary) -> void:
 	var t0 := Time.get_ticks_msec()
+	if FIT.has(key) and smp.page == null:
+		var srec_l := _stations_of(biome)
+		if srec_l.has(sid):
+			smp.page = _load_page(srec_l["_biome"], srec_l[sid])
+			if smp.page != null:
+				look.set_meta("page", smp.page)
 	if _first != null:
 		_share_assets(_first, look)
 	var empty := Node3D.new()
@@ -273,7 +318,7 @@ func _rim_dy(page: RefCounted, off: Vector2, bx: Vector4) -> float:
 ## terrain_h: the core, blended into the far over 28 m), FIT_PAD past the box, heights less dy, whole to FIT_PAD - FIT_RAMP past
 ## it and eased into the drawn ground over FIT_RAMP. Where the page's water reaches the ramp (Lake Verdigris runs on), the ground
 ## there rises to a bank over its level, so the lake ends on a shore, not at the grid's straight edge
-func _fit(key: String, page: RefCounted, off: Vector2, dy: float, bx: Vector4) -> void:
+func _fit_make(key: String, page: RefCounted, off: Vector2, dy: float, bx: Vector4) -> Dictionary:
 	var G := _fit_grid(bx)
 	var nx: int = G[2]
 	var nz: int = G[3]
@@ -299,14 +344,18 @@ func _fit(key: String, page: RefCounted, off: Vector2, dy: float, bx: Vector4) -
 					h = maxf(h, (f - (1.0 - w) * drawn) / w)
 			H[k] = h - dy
 			W[k] = w
-	region.call("add_shape", {"c": off, "ax": Vector2(1, 0), "az": Vector2(0, 1), "gx0": float(G[0]), "gz0": float(G[1]),
-		"cell": FIT_CELL, "nx": nx, "nz": nz, "H": H, "W": W, "id": "oh." + key})
+	return {"c": off, "ax": Vector2(1, 0), "az": Vector2(0, 1), "gx0": float(G[0]), "gz0": float(G[1]),
+		"cell": FIT_CELL, "nx": nx, "nz": nz, "H": H, "W": W, "id": "oh." + key}
+
+
+func _fit(key: String, page: RefCounted, off: Vector2, dy: float, bx: Vector4) -> void:
+	region.call("add_shape", _fit_make(key, page, off, dy, bx))
 
 
 ## the page's water on the laid ground: one flat quad per grid cell whose water stands over the laid ground at its centre (the
 ## bank in the ease ends it),
 ## at that water's level (the page's frame: the look's node carries it to the scene). Returns the cells drawn
-func _draw_water(look: Node3D, page: RefCounted, bx: Vector4, col: Vector3) -> int:
+func _water_arrays(look: Node3D, page: RefCounted, bx: Vector4) -> Array:
 	var G := _fit_grid(bx)
 	var cell := 2.0 * FIT_CELL
 	var V := PackedVector3Array()
@@ -332,6 +381,10 @@ func _draw_water(look: Node3D, page: RefCounted, bx: Vector4, col: Vector3) -> i
 			V.append(Vector3(x + hx, lv, z + hx))
 			V.append(Vector3(x - hx, lv, z + hx))
 			I.append_array(PackedInt32Array([b, b + 2, b + 1, b, b + 3, b + 2]))
+	return [V, I]
+
+
+func _add_water_mesh(look: Node3D, V: PackedVector3Array, I: PackedInt32Array, col: Vector3) -> int:
 	if V.is_empty():
 		return 0
 	var arr := []
@@ -356,3 +409,8 @@ func _draw_water(look: Node3D, page: RefCounted, bx: Vector4, col: Vector3) -> i
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	look.add_child(mi)
 	return V.size() / 4
+
+
+func _draw_water(look: Node3D, page: RefCounted, bx: Vector4, col: Vector3) -> int:
+	var wp := _water_arrays(look, page, bx)
+	return _add_water_mesh(look, wp[0], wp[1], col)

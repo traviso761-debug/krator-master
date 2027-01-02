@@ -214,11 +214,7 @@ func setup(p_host: Node) -> void:
 				_rides.append([z, u])
 
 
-func _exit_tree() -> void:      # (what a script keeps would outlive the scene, and at the end the renderer)
-	for q: Dictionary in _purrs:
-		if is_instance_valid(q.get("node")):
-			(q["node"] as Node).free()
-	_purrs.clear()
+static func forget_statics() -> void:
 	_purr_wav = null
 	Cats.forget()
 	CdWords.here.clear()
@@ -226,6 +222,14 @@ func _exit_tree() -> void:      # (what a script keeps would outlive the scene, 
 	Goods._mats = null
 	_known.erase(CdWares)
 	KItemThumbs.forget()
+
+
+func _exit_tree() -> void:      # (what a script keeps would outlive the scene, and at the end the renderer)
+	for q: Dictionary in _purrs:
+		if is_instance_valid(q.get("node")):
+			(q["node"] as Node).free()
+	_purrs.clear()
+	forget_statics()
 
 
 # ------------------------------------------------------------------ said

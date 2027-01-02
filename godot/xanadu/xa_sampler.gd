@@ -9,6 +9,7 @@ const XaFlora := preload("res://xanadu/xa_flora.gd")
 const XaWest := preload("res://xanadu/xa_west.gd")
 const BIN := 512.0                 # metres: the towns' cores binned, so a sample tests only the cores near it
 const PAVE_BIN := 2.0              # metres: fine paved-surface & building-footprint keep-out inside built settlements
+const PAVE_CHUNK := 512.0          # metres: lazy paving rasterization bucket (stamps 2 m bins only for visited 512 m squares)
 
 var flora: Node = null
 var lie: RefCounted = null          # the biomes' rules for what grows (krator/biome_lie.gd), where the ground is drawn by them (--soils)
@@ -18,6 +19,9 @@ var trail_bins := {}                # Vector2i -> true (inter-town overland trai
 var _ways: RefCounted = null        # and where they run to the metre, when they are worn into the ground (krator/land_ways.gd)
 var pave_bins := {}                 # Vector2i -> true (exact building lots & road carriageways inside built towns)
 var built_centres: Array = []       # Array of Vector2 scene positions of built towns
+var _pave_keep_bins := {}           # Vector2i (KEEP_BIN 64 m) -> true (coarse envelope of all registered lots & ways)
+var _pave_chunks := {}              # Vector2i (PAVE_CHUNK 512 m) -> Array of pending lot/way primitives
+var _pave_mutex := Mutex.new()
 
 
 func _init(p_ground: RefCounted, p_flora: Node = null, p_overland_trails: Dictionary = {}) -> void:
@@ -71,7 +75,9 @@ func rebuild_town_cores() -> void:
 
 func _stamp_pave(p: Vector2) -> void:
 	pave_bins[Vector2i(floori(p.x / PAVE_BIN), floori(p.y / PAVE_BIN))] = true
-	_keep_bins[Vector2i(floori(p.x / KEEP_BIN), floori(p.y / KEEP_BIN))] = true
+	var k64 := Vector2i(floori(p.x / KEEP_BIN), floori(p.y / KEEP_BIN))
+	_pave_keep_bins[k64] = true
+	_keep_bins[k64] = true
 
 
 func _stamp_disk_pave(c: Vector2, rad: float) -> void:
@@ -83,6 +89,17 @@ func _stamp_disk_pave(c: Vector2, rad: float) -> void:
 				_stamp_pave(c + Vector2(dx, dz))
 			dz += PAVE_BIN * 0.5
 		dx += PAVE_BIN * 0.5
+
+
+func _mark_pave_box_coarse(x0: float, z0: float, x1: float, z1: float, prim: Array) -> void:
+	for kj in range(floori(z0 / KEEP_BIN), floori(z1 / KEEP_BIN) + 1):
+		for ki in range(floori(x0 / KEEP_BIN), floori(x1 / KEEP_BIN) + 1):
+			var k64 := Vector2i(ki, kj)
+			_pave_keep_bins[k64] = true
+			_keep_bins[k64] = true
+	for cj in range(floori(z0 / PAVE_CHUNK), floori(z1 / PAVE_CHUNK) + 1):
+		for ci in range(floori(x0 / PAVE_CHUNK), floori(x1 / PAVE_CHUNK) + 1):
+			(_pave_chunks.get_or_add(Vector2i(ci, cj), []) as Array).append(prim)
 
 
 func register_settlement_paving(xf: Transform3D, lots: Array, ways: Array, pin_sc: Vector2 = Vector2.INF) -> void:
@@ -101,16 +118,14 @@ func register_settlement_paving(xf: Transform3D, lots: Array, ways: Array, pin_s
 		var ry := float(L.get("ry", 0.0))
 		var ca := cos(ry)
 		var sa := sin(ry)
-		var w := float(L.get("w", 8.0)) + 0.8
-		var d := float(L.get("d", 8.0)) + 0.8
-		var u := -w * 0.5
-		while u <= w * 0.5 + 0.01:
-			var v := -d * 0.5
-			while v <= d * 0.5 + 0.01:
-				var p3 := xf * Vector3(lx + u * ca + v * sa, 0.0, lz - u * sa + v * ca)
-				_stamp_pave(Vector2(p3.x, p3.z))
-				v += PAVE_BIN * 0.5
-			u += PAVE_BIN * 0.5
+		var hw := (float(L.get("w", 8.0)) + 0.8) * 0.5
+		var hd := (float(L.get("d", 8.0)) + 0.8) * 0.5
+		var c3 := xf * Vector3(lx, 0.0, lz)
+		var ux := xf.basis * Vector3(ca * hw, 0.0, -sa * hw)
+		var vz := xf.basis * Vector3(sa * hd, 0.0, ca * hd)
+		var ex := absf(ux.x) + absf(vz.x) + PAVE_BIN
+		var ez := absf(ux.z) + absf(vz.z) + PAVE_BIN
+		_mark_pave_box_coarse(c3.x - ex, c3.z - ez, c3.x + ex, c3.z + ez, [0, c3.x, c3.z, ux.x, ux.z, vz.x, vz.z, hw, hd])
 	for w_v: Variant in ways:
 		var w_d: Dictionary = w_v
 		var half := float(w_d.get("w", 4.5)) * 0.5 + 0.45
@@ -118,22 +133,80 @@ func register_settlement_paving(xf: Transform3D, lots: Array, ways: Array, pin_s
 		for k in range(1, pts.size()):
 			var a0: Array = pts[k - 1]
 			var b0: Array = pts[k]
-			var a := Vector2(float(a0[0]), float(a0[1]))
-			var b := Vector2(float(b0[0]), float(b0[1]))
-			var seg_len := a.distance_to(b)
+			var pa3 := xf * Vector3(float(a0[0]), 0.0, float(a0[1]))
+			var pb3 := xf * Vector3(float(b0[0]), 0.0, float(b0[1]))
+			var sa2 := Vector2(pa3.x, pa3.z)
+			var sb2 := Vector2(pb3.x, pb3.z)
+			var seg_len := sa2.distance_to(sb2)
 			if seg_len < 0.05:
 				continue
-			var dir := (b - a) / seg_len
+			var pad := half + PAVE_BIN
+			for kj in range(floori((minf(sa2.y, sb2.y) - pad) / KEEP_BIN), floori((maxf(sa2.y, sb2.y) + pad) / KEEP_BIN) + 1):
+				for ki in range(floori((minf(sa2.x, sb2.x) - pad) / KEEP_BIN), floori((maxf(sa2.x, sb2.x) + pad) / KEEP_BIN) + 1):
+					var box_c := Vector2((float(ki) + 0.5) * KEEP_BIN, (float(kj) + 0.5) * KEEP_BIN)
+					var near_p := Geometry2D.get_closest_point_to_segment(box_c, sa2, sb2)
+					if maxf(absf(near_p.x - box_c.x), absf(near_p.y - box_c.y)) <= KEEP_BIN * 0.5 + pad:
+						var k64 := Vector2i(ki, kj)
+						_pave_keep_bins[k64] = true
+						_keep_bins[k64] = true
+			var prim := [1, sa2.x, sa2.y, sb2.x, sb2.y, half]
+			for cj in range(floori((minf(sa2.y, sb2.y) - pad) / PAVE_CHUNK), floori((maxf(sa2.y, sb2.y) + pad) / PAVE_CHUNK) + 1):
+				for ci in range(floori((minf(sa2.x, sb2.x) - pad) / PAVE_CHUNK), floori((maxf(sa2.x, sb2.x) + pad) / PAVE_CHUNK) + 1):
+					var cbox_c := Vector2((float(ci) + 0.5) * PAVE_CHUNK, (float(cj) + 0.5) * PAVE_CHUNK)
+					var cnear_p := Geometry2D.get_closest_point_to_segment(cbox_c, sa2, sb2)
+					if maxf(absf(cnear_p.x - cbox_c.x), absf(cnear_p.y - cbox_c.y)) <= PAVE_CHUNK * 0.5 + pad:
+						(_pave_chunks.get_or_add(Vector2i(ci, cj), []) as Array).append(prim)
+
+
+func _rasterize_pave_chunk_locked(ck: Vector2i) -> void:
+	if not _pave_chunks.has(ck):
+		return
+	var prims: Array = _pave_chunks[ck]
+	_pave_chunks.erase(ck)
+	var x_lo := float(ck.x) * PAVE_CHUNK - PAVE_BIN
+	var x_hi := float(ck.x + 1) * PAVE_CHUNK + PAVE_BIN
+	var z_lo := float(ck.y) * PAVE_CHUNK - PAVE_BIN
+	var z_hi := float(ck.y + 1) * PAVE_CHUNK + PAVE_BIN
+	var step := PAVE_BIN * 0.5
+	for pr_v: Variant in prims:
+		var pr: Array = pr_v
+		if int(pr[0]) == 0:
+			var cx := float(pr[1])
+			var cz := float(pr[2])
+			var uxx := float(pr[3])
+			var uxz := float(pr[4])
+			var vzx := float(pr[5])
+			var vzz := float(pr[6])
+			var hw := maxf(float(pr[7]), 0.01)
+			var hd := maxf(float(pr[8]), 0.01)
+			var nu := maxi(1, int(ceil(2.0 * hw / step)))
+			var nv := maxi(1, int(ceil(2.0 * hd / step)))
+			for iu in range(nu + 1):
+				var fu := -1.0 + 2.0 * float(iu) / float(nu)
+				for iv in range(nv + 1):
+					var fv := -1.0 + 2.0 * float(iv) / float(nv)
+					var px := cx + fu * uxx + fv * vzx
+					var pz := cz + fu * uxz + fv * vzz
+					if px >= x_lo and px <= x_hi and pz >= z_lo and pz <= z_hi:
+						pave_bins[Vector2i(floori(px / PAVE_BIN), floori(pz / PAVE_BIN))] = true
+		else:
+			var sa := Vector2(float(pr[1]), float(pr[2]))
+			var sb := Vector2(float(pr[3]), float(pr[4]))
+			var half := float(pr[5])
+			var seg_len := sa.distance_to(sb)
+			var dir := (sb - sa) / seg_len
 			var nrm := Vector2(-dir.y, dir.x)
-			var m := maxi(1, int(ceil(seg_len / (PAVE_BIN * 0.5))))
+			var m := maxi(1, int(ceil(seg_len / step)))
 			for q in range(m + 1):
-				var c := a.lerp(b, float(q) / float(m))
+				var c := sa.lerp(sb, float(q) / float(m))
+				if c.x < x_lo - half or c.x > x_hi + half or c.y < z_lo - half or c.y > z_hi + half:
+					continue
 				var s := -half
 				while s <= half + 0.01:
 					var tp := c + nrm * s
-					var p3w := xf * Vector3(tp.x, 0.0, tp.y)
-					_stamp_pave(Vector2(p3w.x, p3w.z))
-					s += PAVE_BIN * 0.5
+					if tp.x >= x_lo and tp.x <= x_hi and tp.y >= z_lo and tp.y <= z_hi:
+						pave_bins[Vector2i(floori(tp.x / PAVE_BIN), floori(tp.y / PAVE_BIN))] = true
+					s += step
 
 
 ## THE HEIGHT LATTICE: the sward's ring build asked the full height field (the drawn bake, its carves, the dam, the basins:
@@ -349,7 +422,7 @@ func grass_cell(x0: float, z0: float, x1: float, z1: float) -> bool:
 
 ## the keep-out bins from the trails, the town cores and the streams (the paving marks its own as it is stamped)
 func _bin_keeps() -> void:
-	var kb := {}
+	var kb := _pave_keep_bins.duplicate()
 	for k: Vector2i in pave_bins.keys():
 		kb[Vector2i(floori(float(k.x) * PAVE_BIN / KEEP_BIN), floori(float(k.y) * PAVE_BIN / KEEP_BIN))] = true
 	for k: Vector2i in trail_bins.keys():
@@ -400,13 +473,25 @@ func _fill_tile(key: Vector2i) -> PackedFloat32Array:
 var grass_slope_max := 0.42
 
 
+func _is_paved(x: float, z: float) -> bool:
+	if not _pave_keep_bins.has(Vector2i(floori(x / KEEP_BIN), floori(z / KEEP_BIN))):
+		return false
+	var ck := Vector2i(floori(x / PAVE_CHUNK), floori(z / PAVE_CHUNK))
+	_pave_mutex.lock()
+	if _pave_chunks.has(ck):
+		_rasterize_pave_chunk_locked(ck)
+	var hit := pave_bins.has(Vector2i(floori(x / PAVE_BIN), floori(z / PAVE_BIN)))
+	_pave_mutex.unlock()
+	return hit
+
+
 ## in an unbuilt town's core, on a built town's paved road / lot footprint, or on an overland trail's tread
 func kept_out(x: float, z: float) -> bool:
 	if bool(ground.call("dam_keep", x, z)):
 		return true
 	if _west_box.has_point(Vector2(x, z)) and XaWest.barren(x + _west_off.x, z + _west_off.y):
 		return true
-	if pave_bins.has(Vector2i(floori(x / PAVE_BIN), floori(z / PAVE_BIN))):
+	if _is_paved(x, z):
 		return true
 	if trail_bins.has(Vector2i(floori(x / XaFlora.TRAIL_BIN), floori(z / XaFlora.TRAIL_BIN))) and (_ways == null or absf(float(_ways.call("near", x, z, 2.0))) < 1.4):
 		return true

@@ -9,6 +9,7 @@ extends RefCounted
 
 const LIB := "res://../core/materials/library/"
 const S := "res://sanctum/shaders/"
+const KWorkers := preload("res://krator/kworkers.gd")
 
 ## s: shader; lib: the set; tile: metres; tint: srgb hex; the rest are the shader's own uniforms
 const SPEC := {
@@ -293,6 +294,8 @@ func load_all(keys: Array) -> void:
 	var means: Array = []
 	means.resize(want.size())
 	var job := func(i: int) -> void:
+		if KWorkers.cancelled():
+			return
 		var id: String = want[i]
 		var p := _path(id.get_base_dir(), id.get_file())      # (a set may be a path: "../patterns/xanadu/haft-rangi")
 		if p == "":
@@ -304,8 +307,8 @@ func load_all(keys: Array) -> void:
 			means[i] = _mean(im)
 		got[i] = im
 	job.call(0)
-	if want.size() > 1:
-		var g := WorkerThreadPool.add_group_task(func(i: int) -> void: job.call(i + 1), want.size() - 1, -1, true, "the Sanctum's stones")
+	if want.size() > 1 and not KWorkers.cancelled():
+		var g := WorkerThreadPool.add_group_task(func(i: int) -> void: job.call(i + 1), want.size() - 1, 4, true, "the Sanctum's stones")
 		WorkerThreadPool.wait_for_group_task_completion(g)
 	for i in want.size():
 		_imgs[want[i]] = got[i]

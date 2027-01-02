@@ -12,6 +12,7 @@ extends RefCounted
 ## water at the page's height over the lake's level.
 
 const LAKE_TOWNS := "res://data/xanadu-lake/towns.json"
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 
 
 ## the page's point (from towns.json's frame) as an offset from the pin, metres in the sphere's frame
@@ -79,15 +80,36 @@ const CUT_EDGE := 300.0         # eased out within this of the page grid's edge
 
 ## the cut records of every lake town fitted to the open world's ground: [{key, pin (scene), rot, c0, c1, level, grid, gn, gcell,
 ## ghalf, mask, mn, box (Rect2, scene)}]; `pins` key -> the table's pin (sphere frame), `to_scene` the region's sphere_to_scene
-static func cut_records(pins: Dictionary, to_scene: Callable, only_fit: String = "xs01") -> Array:
-	var J: Dictionary = KData.read_json(LAKE_TOWNS)
+static func cut_records(pins: Dictionary, to_scene: Callable, only_fit: String = "xs01", parsed_doc: Dictionary = {}) -> Array:
+	var scene_pins := {}
+	var pkeys: Array = pins.keys()
+	pkeys.sort()
+	for pk_v: Variant in pkeys:
+		var pk := str(pk_v)
+		var pv: Vector2 = pins[pk]
+		scene_pins[pk] = to_scene.call(pv.x, pv.y)
+	if KBuildCache.enabled():
+		var ck := KBuildCache.key([only_fit, scene_pins, KBuildCache.dir_stat("res://data/xanadu-lake")], ["res://xsphere/xs_lake_mount.gd"])
+		var r_cached := KBuildCache.load_entry("xs_lake_cuts_" + only_fit, ck)
+		if r_cached != null and r_cached.has_meta("d") and r_cached.get_meta("d") is Array:
+			return (r_cached.get_meta("d") as Array).duplicate(true)
+		var built := _build_cut_records(scene_pins, only_fit, parsed_doc)
+		var rs := Resource.new()
+		rs.set_meta("d", built)
+		KBuildCache.save_entry("xs_lake_cuts_" + only_fit, ck, rs)
+		return built.duplicate(true)
+	return _build_cut_records(scene_pins, only_fit, parsed_doc)
+
+
+static func _build_cut_records(scene_pins: Dictionary, only_fit: String, parsed_doc: Dictionary = {}) -> Array:
+	var J: Dictionary = parsed_doc if not parsed_doc.is_empty() else KData.read_json(LAKE_TOWNS)
 	var out: Array = []
 	for t_v: Variant in (J.get("towns", []) as Array):
 		var t: Dictionary = t_v
 		var key := str(t.get("key", ""))
 		var fr: Dictionary = t.get("frame", {})
 		var gd: Dictionary = t.get("ground", {})
-		if not pins.has(key) or fr.is_empty() or gd.is_empty() or str(fr.get("fit", "region")) != only_fit:
+		if not scene_pins.has(key) or fr.is_empty() or gd.is_empty() or str(fr.get("fit", "region")) != only_fit:
 			continue
 		var gn := int(gd["n"])
 		var f := FileAccess.open(str(gd["file"]), FileAccess.READ)
@@ -99,7 +121,7 @@ static func cut_records(pins: Dictionary, to_scene: Callable, only_fit: String =
 		if grid.size() != gn * gn:
 			continue
 		var ghalf := float(gd["half"])
-		var pin: Vector2 = to_scene.call((pins[key] as Vector2).x, (pins[key] as Vector2).y)
+		var pin: Vector2 = scene_pins[key]
 		var c: Array = fr.get("centre", [0.0, 0.0])
 		var rec := {"key": key, "pin": pin, "rot": float(fr.get("rot", 0.0)), "c0": float(c[0]), "c1": float(c[1]),
 			"level": float(fr.get("level", -520.0)), "grid": grid, "gn": gn, "gcell": float(gd["cell"]), "ghalf": ghalf}

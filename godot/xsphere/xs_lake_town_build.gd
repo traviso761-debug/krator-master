@@ -121,7 +121,7 @@ static func _prewarm_worker(city: KratorMultikitCity, kits: Array) -> void:
 static func prewarm_busy() -> bool:
 	if _prewarm_task < 0:
 		return false
-	if not WorkerThreadPool.is_task_completed(_prewarm_task):
+	if not KWorkers.pump(_prewarm_task):
 		return true
 	prewarm_wait()
 	return false

@@ -36,6 +36,7 @@ const MAX_TASKS := 10                # chunks building on workers at once
 const WIDE_TASKS := 5                # of them, kept for the wide layer's chunks while the tile levels are busy
 const UPLOADS_PER_FRAME := 8         # chunks put in the tree a frame
 var settling_blocking := false       # true during startup/jump blocking settle: drain all ready chunks, skip mid-settle visibility
+var settle_max_tile_lv := -1         # >= 0 during fast startup settle: kick only tile chunks lv <= settle_max_tile_lv + wide rings
 ## THE GEOMORPH (opt-in: geomorph; the Xanadu sphere's, the owner, 2026-12-08: "mid/near/far LOD transitions are clunky ...
 ## slopes shift back and forth particularly on mt abora island and in the theodiga gorge"). A ring's chunk switched between
 ## its cells and its parent's (4 m and 8 m) as the eye moved, and on a steep slope the two surfaces are metres apart. Each vertex
@@ -87,7 +88,8 @@ var h_lo := -3000.0
 var h_k := 10500.0 / 65535.0
 var w_lo := -3000.0              # the wide layer's own range (its h_range in the index's wide, else the tiles')
 var w_k := 10500.0 / 65535.0
-var _tiles := {}                     # key -> {"h": bytes, "c": bytes, "w": bytes} ({} when the tile is not baked)
+var _tiles := {}                     # key -> {"h": bytes, "base": path} (heights only; immutable once inserted)
+var _tiles_clim := {}                # key -> {"h": bytes, "c": bytes, "w": bytes, "t"?: bytes} (lazily decompressed; immutable)
 var _tmutex := Mutex.new()
 var wide_h := PackedByteArray()
 var wide_c := PackedByteArray()
@@ -510,13 +512,7 @@ func _tile(i: int, j: int, lt: Variant = null) -> Dictionary:
 		var base := idx_dir + "tiles/t_%d_%d_" % [i, j]
 		if FileAccess.file_exists(base + "h.z"):
 			var h := FileAccess.get_file_as_bytes(base + "h.z").decompress(t_n * t_n * 2, FileAccess.COMPRESSION_DEFLATE)
-			var c := FileAccess.get_file_as_bytes(base + "c.z").decompress(tc_n * tc_n * 10, FileAccess.COMPRESSION_DEFLATE)
-			var w := FileAccess.get_file_as_bytes(base + "w.z").decompress(tc_n * tc_n, FileAccess.COMPRESSION_DEFLATE)
-			t = {"h": h, "c": c, "w": w} if h.size() == t_n * t_n * 2 else {}
-			if terr_on and not (t as Dictionary).is_empty() and FileAccess.file_exists(base + "t.z"):
-				var tw := FileAccess.get_file_as_bytes(base + "t.z").decompress(tc_n * tc_n, FileAccess.COMPRESSION_DEFLATE)
-				if tw.size() == tc_n * tc_n:
-					(t as Dictionary)["t"] = tw
+			t = {"h": h, "base": base} if h.size() == t_n * t_n * 2 else {}
 		else:
 			t = {}
 		_tiles[k] = t
@@ -525,6 +521,37 @@ func _tile(i: int, j: int, lt: Variant = null) -> Dictionary:
 	if lt != null:
 		(lt as Dictionary)[k] = t
 	return t
+
+
+func _tile_clim(i: int, j: int, lt: Variant = null) -> Dictionary:
+	var k := (i + 4096) * 8192 + (j + 4096)
+	var kc := -k - 1
+	if lt != null:
+		var lvc: Variant = (lt as Dictionary).get(kc)
+		if lvc != null:
+			return lvc
+	var th := _tile(i, j, lt)
+	if th.is_empty():
+		if lt != null:
+			(lt as Dictionary)[kc] = th
+		return th
+	_tmutex.lock()
+	var tc: Variant = _tiles_clim.get(k)
+	if tc == null:
+		var base := str(th["base"])
+		var c := FileAccess.get_file_as_bytes(base + "c.z").decompress(tc_n * tc_n * 10, FileAccess.COMPRESSION_DEFLATE)
+		var w := FileAccess.get_file_as_bytes(base + "w.z").decompress(tc_n * tc_n, FileAccess.COMPRESSION_DEFLATE)
+		var d := {"h": th["h"], "c": c, "w": w}
+		if terr_on and FileAccess.file_exists(base + "t.z"):
+			var tw := FileAccess.get_file_as_bytes(base + "t.z").decompress(tc_n * tc_n, FileAccess.COMPRESSION_DEFLATE)
+			if tw.size() == tc_n * tc_n:
+				d["t"] = tw
+		tc = d
+		_tiles_clim[k] = tc
+	_tmutex.unlock()
+	if lt != null:
+		(lt as Dictionary)[kc] = tc
+	return tc
 
 
 ## a 16 m sample by its global index (region frame), across tiles; NAN where no tile is baked
@@ -902,7 +929,7 @@ func wet_at(x: float, z: float, lt: Variant = null, use_sites: bool = true) -> f
 	var gj := int(round(rz / tc_cell))
 	var ti := floori(float(gi) / tc_per)
 	var tj := floori(float(gj) / tc_per)
-	var t := _tile(ti, tj, lt)
+	var t := _tile_clim(ti, tj, lt)
 	if t.is_empty():
 		return 0.0
 	var wb: PackedByteArray = t["w"]
@@ -919,7 +946,7 @@ func _clim_bytes(rx: float, rz: float, lt: Variant = null) -> Array:
 	var gj := int(round(rz / tc_cell))
 	var ti := floori(float(gi) / tc_per)
 	var tj := floori(float(gj) / tc_per)
-	var t := _tile(ti, tj, lt)
+	var t := _tile_clim(ti, tj, lt)
 	if not t.is_empty():
 		return [t["c"], ((gj - tj * tc_per) * tc_n + (gi - ti * tc_per)) * 10]
 	var i := clampi(int(round((rx - w_x0) / wc_cell)), 0, wc_nx - 1)
@@ -1133,6 +1160,7 @@ func _evict_tiles(cam: Vector3) -> void:
 		var cz := (tj + 0.5) * t_size
 		if maxf(absf(cx - rx), absf(cz - rz)) > 44000.0:
 			_tiles.erase(k)
+			_tiles_clim.erase(k)
 	stats["tiles_loaded"] = _tiles.size()
 	_tmutex.unlock()
 
@@ -1397,13 +1425,24 @@ func _visibility() -> void:
 
 func _kick() -> void:
 	var cap := maxi(MAX_TASKS, OS.get_processor_count() - 2) if settling_blocking else MAX_TASKS
-	var wide_cap := maxi(WIDE_TASKS, cap / 2) if settling_blocking else WIDE_TASKS
+	var wide_cap := cap if (settling_blocking and settle_max_tile_lv >= 0) else (maxi(WIDE_TASKS, cap / 2) if settling_blocking else WIDE_TASKS)
 	while _tasks < cap:
 		var k := -1
-		if not _queue_wide.is_empty() and (_tasks_wide < wide_cap or _queue.is_empty()):
-			k = _queue_wide.pop_front()
+		var q_idx := -1
+		if settle_max_tile_lv >= 0:
+			for qi in _queue.size():
+				var qk: int = _queue[qi]
+				var qc: Variant = chunks.get(qk)
+				if qc != null and int((qc as Dictionary)["lv"]) <= settle_max_tile_lv:
+					q_idx = qi
+					break
 		elif not _queue.is_empty():
-			k = _queue.pop_front()
+			q_idx = 0
+		if not _queue_wide.is_empty() and (_tasks_wide < wide_cap or q_idx < 0):
+			k = _queue_wide.pop_front()
+		elif q_idx >= 0:
+			k = _queue[q_idx]
+			_queue.remove_at(q_idx)
 		else:
 			break
 		var c: Variant = chunks.get(k)
@@ -1455,10 +1494,10 @@ const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const CACHE_KEEP := 3                 # the newest states' folders kept (a start elsewhere, a switch, the last version)
 ## variables that are the stream's bookkeeping, the eye's, the scene's nodes or timings: not what a chunk is built from
 const CACHE_SKIP := ["chunks", "_results", "_rmutex", "_tasks", "_queue", "_queue_wide", "_tasks_wide", "_want", "_fallback",
-	"fallback_on", "_rings", "_last_cam", "_tiles", "_tmutex", "_sites_mutex", "root", "water_node", "_lake_nodes",
+	"fallback_on", "_rings", "_last_cam", "_tiles", "_tiles_clim", "_tmutex", "_sites_mutex", "root", "water_node", "_lake_nodes",
 	"_stream_nodes", "ready_once", "stats", "mat_ground", "lakes", "chunk_cache", "chunk_cache_stats", "chunk_cache_key",
 	"_last_water", "_water_todo", "water_nearest", "far_img", "_shore_lakes", "_shore_n", "cache_verify",   # (the shore band: an index of region_lakes, built when first asked)
-	"_hole_mats", "_hole_sync_on", "settling_blocking", "_close_cache_when_settled"]   # (the skylight holes' per-chunk materials and their sync: the chunks' materials, never their arrays)
+	"_hole_mats", "_hole_sync_on", "settling_blocking", "settle_max_tile_lv", "_close_cache_when_settled"]   # (the skylight holes' per-chunk materials and their sync: the chunks' materials, never their arrays)
 const CACHE_SKIP_PREFIX := ["_col", "_rock_col"]
 var chunk_cache := ""                 # the open entry's folder (cache_begin), "" when closed
 var chunk_cache_key := ""
@@ -2152,7 +2191,7 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 			if has_wet and (tic != c_ti or tjc != c_tj):
 				c_ti = tic
 				c_tj = tjc
-				var t := _tile(tic, tjc, lt)
+				var t := _tile_clim(tic, tjc, lt)
 				c_ok = not t.is_empty()
 				if c_ok:
 					cbuf = t["c"]
@@ -2644,7 +2683,32 @@ func _collision_extras_pending() -> bool:
 ## main thread's answer (the plants' library, a town's build: kworkers.gd), a plain wait here never ended, and the game stood
 ## still at the jump for good. A join would end, but only once the library or the town is whole, and what it waits for is
 ## thrown away here anyway (tests/ground_jump_test.gd)
+func _col_heights_slice(slice_idx: int, c: Vector2, half: float, rows_per: int, lows: Array, slices: Array) -> void:
+	var j0 := slice_idx * rows_per
+	var j1 := mini(COL_N, j0 + rows_per)
+	if j0 >= j1:
+		slices[slice_idx] = PackedFloat32Array()
+		return
+	var sub := PackedFloat32Array()
+	sub.resize((j1 - j0) * COL_N)
+	var lt := {}
+	for j in range(j0, j1):
+		var z := c.y - half + j * COL_CELL
+		var row_off := (j - j0) * COL_N
+		for i in range(COL_N):
+			var x := c.x - half + i * COL_CELL
+			var h := level_h(x, z, 0, lt)
+			for L_v: Variant in lows:
+				var L: Dictionary = L_v
+				if (L["box"] as Rect2).has_point(Vector2(x, z)):
+					var q: Vector3 = (L["inv"] as Transform3D) * Vector3(x, 0.0, z)
+					h = minf(h, float((L["at"] as Callable).call(q.x, q.z)) + float(L["dy"]))
+			sub[row_off + i] = h / COL_CELL
+	slices[slice_idx] = sub
+
+
 func collide_now(at: Vector3) -> void:
+	var c := Vector2(round(at.x / 64.0) * 64.0, round(at.z / 64.0) * 64.0)
 	_col_mutex.lock()
 	_col_gen += 1
 	_col_result = {}
@@ -2657,13 +2721,27 @@ func collide_now(at: Vector3) -> void:
 		_col_next.free()
 		_col_next = null
 		_col_parts = []
-	var c := Vector2(round(at.x / 64.0) * 64.0, round(at.z / 64.0) * 64.0)
 	_col_centre = c
-	_col_heights(c, _col_gen)
-	_col_mutex.lock()
-	var r := _col_result
-	_col_result = {}
-	_col_mutex.unlock()
+	var n_workers := clampi(OS.get_processor_count() - 2, 1, 16)
+	var r: Dictionary
+	if n_workers <= 1:
+		_col_heights(c, _col_gen)
+		_col_mutex.lock()
+		r = _col_result
+		_col_result = {}
+		_col_mutex.unlock()
+	else:
+		var half := (COL_N - 1) * 0.5 * COL_CELL
+		var rows_per := int(ceil(float(COL_N) / float(n_workers)))
+		var slices: Array = []
+		slices.resize(n_workers)
+		var gid := KWorkers.group(_col_heights_slice.bind(c, half, rows_per, col_lows, slices), n_workers, n_workers, true, "eh collide_now")
+		KWorkers.join_group(gid, "eh collide_now")
+		var a := PackedFloat32Array()
+		for s_v: Variant in slices:
+			if s_v is PackedFloat32Array and not (s_v as PackedFloat32Array).is_empty():
+				a.append_array(s_v as PackedFloat32Array)
+		r = {"c": c, "a": a, "q": _col_quarters(a)}
 	_col_begin(r)
 	while not _col_parts.is_empty():
 		_col_add_part()

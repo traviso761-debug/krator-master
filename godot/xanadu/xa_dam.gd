@@ -99,8 +99,27 @@ static func site(region: RefCounted) -> Dictionary:
 	return {"c": c, "way": way, "foot": LAKE + PAGE_OVER - XaRegion.DAM_SILL, "river_off": best}
 
 
+static func _build_levels(W: Node3D, holder: Node3D) -> void:
+	var A := XaTheodiga.new()
+	A.build(holder)
+	if W != null and is_instance_valid(W):
+		W.set_meta("dam_rooms", A.stats)
+
+
+static func ensure_levels(anchor: Node3D) -> void:
+	if anchor == null:
+		return
+	var holder := anchor.get_node_or_null("TheodigaLevels") as Node3D
+	if holder != null and holder.has_meta("gate_build"):
+		var b: Callable = holder.get_meta("gate_build")
+		holder.remove_meta("gate_build")
+		b.call()
+		holder.set_meta("gate_shown", true)
+		holder.visible = true
+
+
 ## the cut, the reservoir and the ruin under `parent` (the scene's anchor); the ruin's node, or null
-static func place(region: RefCounted, parent: Node3D) -> Node3D:
+static func place(region: RefCounted, parent: Node3D, defer_levels: bool = false) -> Node3D:
 	var s := site(region)
 	if s.is_empty():
 		push_warning("xa_dam: the Ālph (xd.river.0) is not near the axis in this bake")
@@ -124,16 +143,17 @@ static func place(region: RefCounted, parent: Node3D) -> Node3D:
 	W.set_meta("dam_site", s)
 	# the clergy's levels: the dam's frame at scale 1 (their records are world metres), beside the ruin under the anchor
 	if not OS.get_cmdline_user_args().has("--no-dam-rooms"):
-		var A := XaTheodiga.new()
 		var holder := Node3D.new()
 		holder.name = "TheodigaLevels"
 		holder.position = W.position
 		holder.rotation = W.rotation
 		parent.add_child(holder)
-		A.build(holder)
-		W.set_meta("dam_rooms", A.stats)
 		W.set_meta("dam_levels", holder)
-		SiteGate.register(holder, levels_box())
+		if defer_levels:
+			SiteGate.register_deferred(holder, levels_box(), _build_levels.bind(W, holder))
+		else:
+			_build_levels(W, holder)
+			SiteGate.register(holder, levels_box())
 	# the town on the east bench (settlements/theodiga/world/lay_town.js), mounted from the town table on a worker by
 	# update_town (xanadu_open's _process): in the dam frame, beside the levels. --no-dam-town
 	if not OS.get_cmdline_user_args().has("--no-dam-town"):
@@ -205,8 +225,15 @@ static func gate(anchor: Node3D, cam_global: Vector3) -> Array:
 		var look := anchor.get_node_or_null(nm) as Node3D
 		if look == null or not look.has_meta("gate_box"):
 			continue
+		var d := SiteGate.distance(look, p)
+		if look.has_meta("gate_build") and d <= SiteGate.BUILD:
+			var b: Callable = look.get_meta("gate_build")
+			look.remove_meta("gate_build")
+			b.call()
+			look.set_meta("gate_shown", true)
+			look.visible = true
 		var was := bool(look.get_meta("gate_shown", true))
-		var now := SiteGate.shown_at(SiteGate.distance(look, p), was)
+		var now := SiteGate.shown_at(d, was)
 		if now != was:
 			out[2] += 1
 			look.set_meta("gate_shown", now)

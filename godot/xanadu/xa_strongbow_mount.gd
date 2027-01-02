@@ -19,6 +19,7 @@ extends Node3D
 ## past drop_r. The town's people are the open world's sim layer's to bring (02-SETTLEMENTS.md).
 
 const KWorkers := preload("res://krator/kworkers.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const SbSeat := preload("res://strongbow/sb_seat.gd")
 const SbHuman := preload("res://strongbow/sb_human.gd")
 const SbRefit := preload("res://strongbow/sb_refit.gd")
@@ -257,6 +258,21 @@ func _lay_bay(rg: RefCounted) -> void:
 	var gz0 := BAY_Z.x
 	var nx := int(ceil((BAY_GRID.y - BAY_GRID.x) / BAY_CELL)) + 1
 	var nz := int(ceil((BAY_Z.y - BAY_Z.x + BAY_EASE) / BAY_CELL)) + 1
+	var ax := Vector2(transform.basis.x.x, transform.basis.x.z)
+	var az := Vector2(transform.basis.z.x, transform.basis.z.z)
+	_mount_xf = transform
+	var sb_ck := ""
+	if KBuildCache.enabled():
+		sb_ck = KBuildCache.key(["xa_strongbow_bay_v1", foot, ax, az, design_k, design_z, foot_h, lip_h, KBuildCache.args()], ["res://xanadu/xa_strongbow_mount.gd"])
+		var cr := KBuildCache.load_entry("xa_strongbow_bay", sb_ck)
+		if cr != null and cr.has_meta("d"):
+			var cd: Dictionary = cr.get_meta("d")
+			var cH: PackedFloat32Array = cd.get("H", PackedFloat32Array())
+			var cW: PackedFloat32Array = cd.get("W", PackedFloat32Array())
+			if cH.size() == nx * nz and cW.size() == nx * nz:
+				bay = rg.call("add_shape", {"c": foot, "ax": ax, "az": az, "gx0": gx0, "gz0": gz0, "cell": BAY_CELL, "nx": nx, "nz": nz,
+					"H": cH, "W": cW, "x0": -FACE_FROM.x, "x1": FACE_FROM.y, "z0": -300.0, "z1": 300.0, "margin": 0.0, "id": "strongbow.bay"})
+				return
 	var H := PackedFloat32Array()
 	var Wt := PackedFloat32Array()
 	H.resize(nx * nz)
@@ -283,9 +299,10 @@ func _lay_bay(rg: RefCounted) -> void:
 	for j in range(nz):
 		W2[j * nx] = 0.0
 		W2[j * nx + nx - 1] = 0.0
-	var ax := Vector2(transform.basis.x.x, transform.basis.x.z)
-	var az := Vector2(transform.basis.z.x, transform.basis.z.z)
-	_mount_xf = transform
+	if sb_ck != "":
+		var sr := Resource.new()
+		sr.set_meta("d", {"H": H, "W": W2})
+		KBuildCache.save_entry("xa_strongbow_bay", sb_ck, sr)
 	bay = rg.call("add_shape", {"c": foot, "ax": ax, "az": az, "gx0": gx0, "gz0": gz0, "cell": BAY_CELL, "nx": nx, "nz": nz,
 		"H": H, "W": W2, "x0": -FACE_FROM.x, "x1": FACE_FROM.y, "z0": -300.0, "z1": 300.0, "margin": 0.0, "id": "strongbow.bay"})
 

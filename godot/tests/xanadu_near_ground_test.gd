@@ -449,6 +449,16 @@ func _city_paving(region: RefCounted, near: NearGround) -> void:
 		on_road == 0.0 and on_house == 0.0 and in_park == 1.0 and park_ours,
 		"road=%.3f house=%.3f park=%.3f park_ours=%s" % [on_road, on_house, in_park, str(park_ours)])
 	ok("  negative: a grass cell crossing a paved city street is not wholly NearGround's", not street_ours)
+	var probe2 := NearGround.new()
+	probe2.hold(region, {"pave_bins": NearGround.pave_bins_of(settlements)})
+	var kept2: Array = probe2.call("_keep_outs", Rect2(1160.0, -840.0, 120.0, 80.0))
+	ok("  lazy 512 m pave_bins match eager pave_tiles",
+		float(probe2.call("_leave", kept2, 1200.0, -800.0, 0.0)) == on_road
+		and float(probe2.call("_leave", kept2, 1220.0, -800.0, 0.0)) == on_house
+		and float(probe2.call("_leave", kept2, 1200.0, -784.0, 0.0)) == in_park
+		and probe2.ours(Rect2(1180.0, -760.0, 32.0, 32.0)) == park_ours
+		and probe2.ours(Rect2(1184.0, -816.0, 32.0, 32.0)) == street_ours)
+	probe2.free()
 	probe.free()
 
 

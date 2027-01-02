@@ -383,14 +383,43 @@ func stand(zone: String, lp: Vector3, lyaw := 0.0) -> void:
 	_enter(_zone_at(g + Vector3(0, 1.0, 0)), true)
 
 
+static func _clear_zone_callables(z: Node) -> void:
+	if z == null or not is_instance_valid(z):
+		return
+	for prop_nm: String in ["uses", "things", "ticks", "pticks"]:
+		var arr_v: Variant = z.get(prop_nm)
+		if arr_v is Array:
+			(arr_v as Array).clear()
+
+
+func _release_citadel_statics() -> void:
+	if interiors_root != null and is_instance_valid(interiors_root):
+		for ch: Node in interiors_root.get_children():
+			_clear_zone_callables(ch)
+	for z_v: Variant in zones.values():
+		if z_v is Node:
+			_clear_zone_callables(z_v as Node)
+	for rec_v: Variant in _made.values():
+		if rec_v is Array and (rec_v as Array).size() > 0 and (rec_v as Array)[0] is Node:
+			_clear_zone_callables((rec_v as Array)[0] as Node)
+	for q: Array in _drawn:
+		if q.size() > 1 and q[1] is Node:
+			_clear_zone_callables(q[1] as Node)
+	Touch.forget_statics()
+	People.forget()
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		_release_citadel_statics()
 		for q: Array in _drawn:      # (dropped before it was all there)
 			for n: Variant in [q[1], q[2]]:
 				if n is Node and is_instance_valid(n) and (n as Node).get_parent() == null:
 					(n as Node).free()
+		_drawn.clear()
 		if _first != null and is_instance_valid(_first):
 			_first.free()
+			_first = null
 
 
 func _hide_town(hide: bool) -> void:
@@ -413,3 +442,4 @@ func _exit_tree() -> void:
 		_feet = []
 	if mats != null:
 		mats.call("stop_cooking")
+	_release_citadel_statics()

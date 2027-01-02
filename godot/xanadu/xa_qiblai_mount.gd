@@ -12,6 +12,7 @@ extends RefCounted
 ##     thread in `_finish()`, and manages horizon LOD shell `qiblai_lod.glb`.
 
 const KWorkers := preload("res://krator/kworkers.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const XaQiblaiTown := preload("res://xanadu/xa_qiblai_town.gd")
 const PlacedQiblaiSim := preload("res://xanadu/xa_placed_qiblai_sim.gd")
 const QiblaiConcessionOpen := preload("res://qiblai_concession/qc_open_mount.gd")
@@ -129,11 +130,26 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 			drop_r = maxf(drop_r, float(r.get("drop_r", drop_r)))
 			break
 
-	cut_record = _build_cut_record(rot)
-	# xd.river.16 (Nahr ash-Shalalat) leaves Lake Qiblai through the flats at this frame's (970..1010, -797..-823), inside the
-	# north guard's 835: the cut lifted its head 6.7 m over the lake's level (XsLakeMount.keep_off_rivers)
-	if not cut_record.is_empty():
-		stats["river_keep_cells"] = XsLakeMount.keep_off_rivers(cut_record, region.get("region_streams") as Array, ["xd.river.16"])
+	var qb_ck := ""
+	var qb_hit := false
+	if KBuildCache.enabled():
+		qb_ck = KBuildCache.key(["xa_qiblai_cut_v1", origin_sc, rot, pin_local, datum_m, KBuildCache.file_hash(CUT_BIN_PATH), KBuildCache.file_hash(CUT_META_PATH), KBuildCache.file_hash("res://xanadu/xa_qiblai_mount.gd")], ["res://krator/kbuild_cache.gd"])
+		var cr := KBuildCache.load_entry("xa_qiblai_cut", qb_ck)
+		if cr != null and cr.has_meta("d") and cr.get_meta("d") is Dictionary:
+			var cd: Dictionary = cr.get_meta("d")
+			cut_record = cd.get("cut", {})
+			stats["river_keep_cells"] = int(cd.get("river_keep_cells", 0))
+			qb_hit = not cut_record.is_empty()
+	if not qb_hit:
+		cut_record = _build_cut_record(rot)
+		# xd.river.16 (Nahr ash-Shalalat) leaves Lake Qiblai through the flats at this frame's (970..1010, -797..-823), inside the
+		# north guard's 835: the cut lifted its head 6.7 m over the lake's level (XsLakeMount.keep_off_rivers)
+		if not cut_record.is_empty():
+			stats["river_keep_cells"] = XsLakeMount.keep_off_rivers(cut_record, region.get("region_streams") as Array, ["xd.river.16"])
+			if qb_ck != "":
+				var sr := Resource.new()
+				sr.set_meta("d", {"cut": cut_record, "river_keep_cells": stats.get("river_keep_cells", 0)})
+				KBuildCache.save_entry("xa_qiblai_cut", qb_ck, sr)
 	XaQiblaiTown.warm_materials()
 	return true
 
@@ -399,17 +415,29 @@ func keep_plants(flora: Object) -> void:
 func setup_lod(parent_root: Node3D) -> bool:
 	if parent_root == null or not FileAccess.file_exists(LOD_PATH):
 		return false
-	var gdoc := GLTFDocument.new()
-	var gstate := GLTFState.new()
-	var abs_p := ProjectSettings.globalize_path(LOD_PATH)
-	if gdoc.append_from_file(abs_p, gstate) != OK:
-		return false
-	var gen := gdoc.generate_scene(gstate)
-	var mesh := _extract_first_mesh(gen) if gen != null else null
-	if gen != null:
-		gen.free()
+	var mesh: Mesh = null
+	var l_ck := ""
+	if KBuildCache.enabled():
+		l_ck = KBuildCache.key(["xa_qiblai_lod_v1", KBuildCache.file_hash(LOD_PATH)], ["res://krator/kbuild_cache.gd"])
+		var lr := KBuildCache.load_entry("xa_qiblai_lod", l_ck)
+		if lr != null and lr.has_meta("m") and lr.get_meta("m") is Mesh:
+			mesh = lr.get_meta("m")
 	if mesh == null:
-		return false
+		var gdoc := GLTFDocument.new()
+		var gstate := GLTFState.new()
+		var abs_p := ProjectSettings.globalize_path(LOD_PATH)
+		if gdoc.append_from_file(abs_p, gstate) != OK:
+			return false
+		var gen := gdoc.generate_scene(gstate)
+		mesh = _extract_first_mesh(gen) if gen != null else null
+		if gen != null:
+			gen.free()
+		if mesh == null:
+			return false
+		if l_ck != "":
+			var ls := Resource.new()
+			ls.set_meta("m", mesh)
+			KBuildCache.save_entry("xa_qiblai_lod", l_ck, ls)
 	var mat := StandardMaterial3D.new()
 	mat.resource_name = "qiblai_lod_vcol"
 	mat.vertex_color_use_as_albedo = true

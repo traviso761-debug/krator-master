@@ -546,6 +546,7 @@ static func filter_args(raw_args: PackedStringArray) -> String:
 	for a: String in raw_args:
 		var drop := false
 		for pre: String in ["--start=", "--shot", "--hour=", "--out=", "--weather=", "--clouds=", "--walk=", "--eye=", "--look", "--day=",
+				"--load=", "--load-shot=", "--quit-after-load", "--no-load-screen", "--no-warmup",
 				"--kit-prof", "--hbench", "--no-town-prewarm", "--town-prewarm",
 				"--defer-stations", "--no-defer-stations", "--no-city-hlod", "--city-hlod", "--no-erehwon-sim",
 				"--only=", "--hours=", "--ablate", "--groups", "--rs-light", "--lib-wait=", "--jump-settle=", "--vsync", "--stop=",

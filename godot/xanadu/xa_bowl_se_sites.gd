@@ -202,8 +202,9 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			var rec := {"station": sid, "kit": kit, "at": [dp.x, hg, dp.y], "px": F["px"], "stats": {}}
 			records.append(rec)
 			placed["stations"] += 1
-			# the first look builds now even when deferring: it makes the shared assets, a freeze if left to the gate
-			if defer and _first != null:
+			# Defer all distant stations via SiteGate when defer is enabled (the first station entering within BUILD
+			# populates _first and shares assets to later stations; headless tests run with defer == false)
+			if defer:
 				SiteGate.register_deferred(look, smp.core_box, _build_look.bind(look, sid, kit, smp, rec))
 			else:
 				SiteGate.register(look, smp.core_box)

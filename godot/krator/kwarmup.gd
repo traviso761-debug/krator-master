@@ -63,6 +63,8 @@ static func defaults() -> Dictionary:
 		"screen": null, "step": -1,       # a LoadScreen and the step whose share of the bar this fills
 		"on_progress": Callable(),        # called (fraction 0..1, label)
 		"force": false,                   # draw even what the registry holds
+		"dedup_base_materials": false,    # group StandardMaterial3D / ORMMaterial3D by shader pipeline features instead of instance ID
+		"fast_proxy": false,              # draw 1-triangle format-matched proxies and skip synchronous mesh.get_aabb() flushes
 	}
 
 
@@ -108,14 +110,124 @@ class Collector extends RefCounted:
 	const V_PROCESS := 64             # a particle system's process shader (a compute pipeline)
 
 	static var _proxy: ArrayMesh
+	static var _fmt_proxies := {}     # "fmt.prim" -> 1-surface 1-triangle ArrayMesh (or false if format differs)
+
+	## shader-pipeline feature signature for StandardMaterial3D / ORMMaterial3D when dedup_base_materials is enabled
+	static func base_mat_sig(bm: BaseMaterial3D) -> String:
+		var flags := 0
+		if bm is ORMMaterial3D:
+			flags |= 1 << 0
+			if (bm as ORMMaterial3D).orm_texture != null:
+				flags |= 1 << 1
+		elif bm is StandardMaterial3D:
+			var std := bm as StandardMaterial3D
+			if std.metallic_texture != null:
+				flags |= 1 << 2
+			if std.roughness_texture != null:
+				flags |= 1 << 3
+			flags |= (int(std.metallic_texture_channel) & 3) << 24
+			flags |= (int(std.roughness_texture_channel) & 3) << 26
+		if bm.albedo_texture != null: flags |= 1 << 4
+		if bm.emission_enabled: flags |= 1 << 5
+		if bm.emission_texture != null: flags |= 1 << 6
+		if bm.normal_enabled: flags |= 1 << 7
+		if bm.rim_enabled: flags |= 1 << 8
+		if bm.clearcoat_enabled: flags |= 1 << 9
+		if bm.anisotropy_enabled: flags |= 1 << 10
+		if bm.ao_enabled: flags |= 1 << 11
+		if bm.heightmap_enabled: flags |= 1 << 12
+		if bm.subsurf_scatter_enabled: flags |= 1 << 13
+		if bm.backlight_enabled: flags |= 1 << 14
+		if bm.refraction_enabled: flags |= 1 << 15
+		if bm.detail_enabled: flags |= 1 << 16
+		if bm.vertex_color_use_as_albedo: flags |= 1 << 17
+		if bm.uv1_triplanar: flags |= 1 << 18
+		if bm.uv1_world_triplanar: flags |= 1 << 19
+		if bm.uv2_triplanar: flags |= 1 << 20
+		if bm.uv2_world_triplanar: flags |= 1 << 21
+		if bm.grow: flags |= 1 << 22
+		if bm.no_depth_test: flags |= 1 << 23
+		var flags2 := 0
+		if bm.fixed_size: flags2 |= 1 << 0
+		if bm.billboard_keep_scale: flags2 |= 1 << 1
+		if bm.use_particle_trails: flags2 |= 1 << 2
+		if bm.use_point_size: flags2 |= 1 << 3
+		return "B%x.%x.%d.%d.%d.%d.%d.%d.%d.%d.%d" % [
+			flags, flags2,
+			int(bm.shading_mode), int(bm.transparency), int(bm.alpha_antialiasing_mode),
+			int(bm.cull_mode), int(bm.depth_draw_mode), int(bm.diffuse_mode),
+			int(bm.specular_mode), int(bm.billboard_mode), int(bm.distance_fade_mode),
+		]
 
 	## the key one pipeline family is filed under
-	static func key_of(mat: Material, sig: String, variant: int) -> String:
+	static func key_of(mat: Material, sig: String, variant: int, dedup_base: bool = false) -> String:
 		var base := "M%d" % mat.get_instance_id()
 		var sm := mat as ShaderMaterial
 		if sm != null and sm.shader != null:
 			base = "S%d" % sm.shader.get_instance_id()
+		elif dedup_base and mat is BaseMaterial3D:
+			base = base_mat_sig(mat as BaseMaterial3D)
 		return "%s|%s|%d" % [base, sig, variant]
+
+	## cached 1-primitive ArrayMesh matching a standard surface format, or null when custom/skinned flags require the original mesh
+	static func format_proxy_mesh(fmt: int, prim: int) -> ArrayMesh:
+		const CUSTOM_OR_BONES := (
+			Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_WEIGHTS
+			| Mesh.ARRAY_FORMAT_CUSTOM0 | Mesh.ARRAY_FORMAT_CUSTOM1
+			| Mesh.ARRAY_FORMAT_CUSTOM2 | Mesh.ARRAY_FORMAT_CUSTOM3
+		)
+		if (fmt & CUSTOM_OR_BONES) != 0:
+			return null
+		var fkey := "%x.%d" % [fmt, prim]
+		if _fmt_proxies.has(fkey):
+			var cached: Variant = _fmt_proxies[fkey]
+			return cached as ArrayMesh if cached is ArrayMesh else null
+		var nv := 3
+		if prim == Mesh.PRIMITIVE_POINTS:
+			nv = 1
+		elif prim == Mesh.PRIMITIVE_LINES or prim == Mesh.PRIMITIVE_LINE_STRIP:
+			nv = 2
+		var arr: Array = []
+		arr.resize(Mesh.ARRAY_MAX)
+		var vts := PackedVector3Array([Vector3(-0.5, -0.5, 0.0), Vector3(0.0, 0.5, 0.0), Vector3(0.5, -0.5, 0.0)])
+		vts.resize(nv)
+		arr[Mesh.ARRAY_VERTEX] = vts
+		if (fmt & Mesh.ARRAY_FORMAT_NORMAL) != 0:
+			var nrm := PackedVector3Array()
+			nrm.resize(nv)
+			nrm.fill(Vector3.BACK)
+			arr[Mesh.ARRAY_NORMAL] = nrm
+		if (fmt & Mesh.ARRAY_FORMAT_TANGENT) != 0:
+			var tng := PackedFloat32Array()
+			tng.resize(nv * 4)
+			for k in nv:
+				tng[k * 4] = 1.0
+				tng[k * 4 + 3] = 1.0
+			arr[Mesh.ARRAY_TANGENT] = tng
+		if (fmt & Mesh.ARRAY_FORMAT_COLOR) != 0:
+			var col := PackedColorArray()
+			col.resize(nv)
+			col.fill(Color.WHITE)
+			arr[Mesh.ARRAY_COLOR] = col
+		if (fmt & Mesh.ARRAY_FORMAT_TEX_UV) != 0:
+			var uv := PackedVector2Array([Vector2(0.0, 1.0), Vector2(0.5, 0.0), Vector2(1.0, 1.0)])
+			uv.resize(nv)
+			arr[Mesh.ARRAY_TEX_UV] = uv
+		if (fmt & Mesh.ARRAY_FORMAT_TEX_UV2) != 0:
+			var uv2 := PackedVector2Array([Vector2(0.0, 1.0), Vector2(0.5, 0.0), Vector2(1.0, 1.0)])
+			uv2.resize(nv)
+			arr[Mesh.ARRAY_TEX_UV2] = uv2
+		if (fmt & Mesh.ARRAY_FORMAT_INDEX) != 0:
+			var idx := PackedInt32Array([0, 1, 2])
+			idx.resize(nv)
+			arr[Mesh.ARRAY_INDEX] = idx
+		var pm := ArrayMesh.new()
+		pm.add_surface_from_arrays(prim as Mesh.PrimitiveType, arr)
+		if pm.get_surface_count() == 1 and pm.surface_get_format(0) == fmt:
+			_fmt_proxies[fkey] = pm
+			return pm
+		_fmt_proxies[fkey] = false
+		return null
 
 	## the one-triangle mesh a material given alone is drawn on
 	static func proxy_mesh() -> ArrayMesh:
@@ -134,6 +246,7 @@ class Collector extends RefCounted:
 	var entries := {}                 # key -> the first node that needed it
 	var jobs: Array = []
 	var features := {}                # "omni_cube" | "omni_dp" | "spot" -> true
+	var dedup_base_materials := false
 	var stats := {"nodes": 0, "freed": 0, "meshes": 0, "multimeshes": 0, "particles": 0, "no_material": 0, "shared": 0}
 	var _stack := PackedInt64Array()
 	var _temp: Array = []
@@ -218,7 +331,7 @@ class Collector extends RefCounted:
 			if gp.process_material != null:
 				for m: Material in _chain(gp.process_material):
 					materials[m.get_instance_id()] = m
-				keys.append(key_of(gp.process_material, "process", V_PROCESS))
+				keys.append(key_of(gp.process_material, "process", V_PROCESS, dedup_base_materials))
 			var v := V_PARTICLES | (V_TRAILS if gp.trail_enabled else 0)
 			for pm2: Variant in meshes:
 				keys.append_array(_mesh_keys(pm2 as Mesh, [], gp.material_override, v))
@@ -288,7 +401,7 @@ class Collector extends RefCounted:
 				sig = "A%x.%d" % [am.surface_get_format(i), am.surface_get_primitive_type(i)]
 			for m: Material in _chain(mat):
 				materials[m.get_instance_id()] = m
-				keys.append(key_of(m, sig, variant))
+				keys.append(key_of(m, sig, variant, dedup_base_materials))
 		return keys
 
 	func _draw(mesh: Mesh, ov: Array, override: Material, overlay: Material, cast: int, variant: int, extra: Dictionary, label: String) -> void:
@@ -298,7 +411,7 @@ class Collector extends RefCounted:
 		if overlay != null:
 			for m: Material in _chain(overlay):
 				materials[m.get_instance_id()] = m
-				keys.append(key_of(m, "overlay", variant | V_OVERLAY))
+				keys.append(key_of(m, "overlay", variant | V_OVERLAY, dedup_base_materials))
 		var job := {"kind": "mesh", "mesh": mesh, "ov": ov, "override": override, "overlay": overlay, "cast": cast, "variant": variant}
 		job.merge(extra)
 		_push(job, keys, label)
@@ -398,6 +511,7 @@ func setup(root: Node, opts: Dictionary = {}) -> void:
 	_o.merge(opts, true)
 	_draw_on = bool(_o.get("draw", not is_headless())) and not is_headless()
 	_col = Collector.new()
+	_col.dedup_base_materials = bool(_o.get("dedup_base_materials", false))
 	_col.add_root(root)
 	_col.add_item(_o["items"])
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -565,10 +679,47 @@ func _spawn(job: Dictionary) -> void:
 	_live.append([top, _frames, job])
 
 
+## Build a lightweight 1-triangle-per-surface proxy mesh for `mesh` when every active surface matches a standard ArrayMesh format.
+static func _build_fast_job_mesh(mesh: Mesh, ov: Array, override: Material) -> ArrayMesh:
+	var am := mesh as ArrayMesh
+	if am == null:
+		return null
+	var sc := am.get_surface_count()
+	if sc <= 0:
+		return null
+	var out := ArrayMesh.new()
+	var seen_fmt := {}
+	for i in range(sc):
+		var mat: Material = override
+		if mat == null and i < ov.size():
+			mat = ov[i] as Material
+		if mat == null:
+			mat = am.surface_get_material(i)
+		if mat == null:
+			continue
+		var fmt := am.surface_get_format(i)
+		var prim := am.surface_get_primitive_type(i)
+		if override != null:
+			var fk := "%x.%d" % [fmt, prim]
+			if seen_fmt.has(fk):
+				continue
+			seen_fmt[fk] = true
+		var fp := Collector.format_proxy_mesh(fmt, prim)
+		if fp == null:
+			return null
+		var s_idx := out.get_surface_count()
+		out.add_surface_from_arrays(prim, fp.surface_get_arrays(0))
+		if override == null:
+			out.surface_set_material(s_idx, mat)
+	return out if out.get_surface_count() > 0 else null
+
+
 ## the node that draws a job: the same mesh and materials, a couple of pixels across
 func _make(job: Dictionary) -> Node3D:
 	var variant := int(job.get("variant", 0))
 	var mesh := job.get("mesh") as Mesh
+	var fast_proxy := bool(_o.get("fast_proxy", false))
+	var used_proxy := false
 	var gi: GeometryInstance3D
 	var top: Node3D
 	if str(job["kind"]) == "particles":
@@ -591,12 +742,18 @@ func _make(job: Dictionary) -> Node3D:
 	elif mesh == null:
 		return null
 	elif variant & V_MULTIMESH:
+		var draw_mesh := mesh
+		if fast_proxy:
+			var pm_mm := _build_fast_job_mesh(mesh, [], job.get("override") as Material)
+			if pm_mm != null:
+				draw_mesh = pm_mm
+				used_proxy = true
 		var mm := MultiMesh.new()
 		var tf2d := bool(job.get("tf2d", false))
 		mm.transform_format = MultiMesh.TRANSFORM_2D if tf2d else MultiMesh.TRANSFORM_3D
 		mm.use_colors = bool(job.get("colors", false))
 		mm.use_custom_data = bool(job.get("custom", false))
-		mm.mesh = mesh
+		mm.mesh = draw_mesh
 		mm.instance_count = 1
 		if tf2d:
 			mm.set_instance_transform_2d(0, Transform2D.IDENTITY)
@@ -607,12 +764,19 @@ func _make(job: Dictionary) -> Node3D:
 		gi = mmi
 		top = mmi
 	else:
-		var mi := MeshInstance3D.new()
-		mi.mesh = mesh
 		var ov: Array = job.get("ov", [])
-		for i: int in range(mini(ov.size(), mesh.get_surface_count())):
-			if ov[i] != null:
-				mi.set_surface_override_material(i, ov[i] as Material)
+		var draw_mesh2 := mesh
+		if fast_proxy and (variant & V_SKINNED) == 0:
+			var pm_mi := _build_fast_job_mesh(mesh, ov, job.get("override") as Material)
+			if pm_mi != null:
+				draw_mesh2 = pm_mi
+				used_proxy = true
+		var mi := MeshInstance3D.new()
+		mi.mesh = draw_mesh2
+		if not used_proxy:
+			for i: int in range(mini(ov.size(), draw_mesh2.get_surface_count())):
+				if ov[i] != null:
+					mi.set_surface_override_material(i, ov[i] as Material)
 		gi = mi
 		top = mi
 		if variant & V_SKINNED:
@@ -638,7 +802,10 @@ func _make(job: Dictionary) -> Node3D:
 	gi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	var s := 1.0
 	var centre := Vector3.ZERO
-	if mesh != null:
+	if fast_proxy:
+		s = _size if used_proxy else (_size * 0.001)
+		gi.custom_aabb = AABB(Vector3(-64.0, -64.0, -64.0), Vector3(128.0, 128.0, 128.0))
+	elif mesh != null:
 		var bb := mesh.get_aabb()
 		var longest := maxf(bb.size.x, maxf(bb.size.y, bb.size.z))
 		if longest > 1.0e-5:
@@ -649,7 +816,7 @@ func _make(job: Dictionary) -> Node3D:
 	top.scale = Vector3.ONE * s
 	top.position = -centre
 	if gi is GPUParticles3D:
-		var h := 2.0 * _size / s
+		var h := 2.0 * _size / maxf(s, 1.0e-6)
 		(gi as GPUParticles3D).visibility_aabb = AABB(Vector3(-h, -h, -h), Vector3(h, h, h) * 2.0)
 	return top
 

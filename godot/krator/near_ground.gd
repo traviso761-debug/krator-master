@@ -114,7 +114,10 @@ var _keep_discs: Array = []
 var _floors := {}                 # Vector2i, squares of FLOOR_BIN metres -> what lies flat in the stations there, [Vector4 of x0 z0 x1 z1]
 var _waters: Array = []           # [Rect2, level] of the stations' own pools
 var _cuts: Array = []             # the towns' own ground: krator/xa_region_ground.gd town_cuts' records (only with --flat-town-ground / --held-squares)
-var _pave_tiles := {}             # Vector2i (64 m tiles) -> PackedByteArray (32x32 2 m cells: 1 on building footprints, streets & plazas)
+var _pave_tiles := {}             # Vector2i (64 m tiles) -> PaveTile (32x32 2 m cells: 1 on building footprints, streets & plazas)
+var _pave_bins := {}              # Vector2i (512 m chunks) -> Array of lazy paving primitives (pave_bins_of)
+var _pave_chunks_done := {}       # Vector2i (512 m chunks) -> true once rasterized into _pave_tiles
+var _pave_mu := Mutex.new()
 var _sheets: Array[Sheet] = []
 var _rings: Array[Node3D] = []
 var _ring_mesh := []
@@ -137,6 +140,7 @@ var _drawn_now := false
 var _ways_eye := Vector2(INF, INF)      # where the eye was (the scene's frame) when the rings were given the trails' pieces
 
 const FLOOR_BIN := 32.0
+const PAVE_CHUNK_M := 512.0
 const PAVE_TILE_M := 64.0
 const PAVE_CELL_M := 2.0
 const PAVE_N := 32
@@ -290,7 +294,11 @@ func hold(ground: RefCounted, opts: Dictionary) -> void:
 	_waters = opts.get("waters", [])
 	_cuts = opts.get("cuts", [])
 	_floors = opts.get("floors", {})
+	_pave_mu.lock()
 	_pave_tiles = opts.get("pave_tiles", {})
+	_pave_bins = opts.get("pave_bins", {})
+	_pave_chunks_done = {}
+	_pave_mu.unlock()
 
 
 class PaveTile:
@@ -396,6 +404,188 @@ static func pave_tiles_of(settlements: Array, extra_polys: Array = []) -> Dictio
 				if Geometry2D.is_point_in_polygon(pt - orig, poly):
 					_stamp_pave_pt(tiles, pt)
 	return tiles
+
+
+static func _stamp_pave_pt_chunk(tiles: Dictionary, p: Vector2, ck: Vector2i) -> void:
+	var cx := floori(p.x / PAVE_CELL_M)
+	var cz := floori(p.y / PAVE_CELL_M)
+	if (cx >> 8) != ck.x or (cz >> 8) != ck.y:
+		return
+	var tk := Vector2i(cx >> 5, cz >> 5)
+	var pt: PaveTile = tiles.get(tk)
+	if pt == null:
+		pt = PaveTile.new()
+		pt.b.resize(PAVE_N * PAVE_N)
+		tiles[tk] = pt
+	pt.b[((cz & 31) << 5) | (cx & 31)] = 1
+
+
+static func _bin_pave_item(bins: Dictionary, min_x: float, min_z: float, max_x: float, max_z: float, item: Array) -> void:
+	var ix0 := floori(min_x / PAVE_CHUNK_M)
+	var iz0 := floori(min_z / PAVE_CHUNK_M)
+	var ix1 := floori(max_x / PAVE_CHUNK_M)
+	var iz1 := floori(max_z / PAVE_CHUNK_M)
+	for iz in range(iz0, iz1 + 1):
+		for ix in range(ix0, ix1 + 1):
+			var ck := Vector2i(ix, iz)
+			var arr: Variant = bins.get(ck)
+			if arr == null:
+				var na: Array = [item]
+				bins[ck] = na
+			else:
+				(arr as Array).append(item)
+
+
+## Fast lazy 512 m spatial-bin index of all settlement lots, ways, pins & extra_polys (~12 ms vs ~15 s eager continental rasterization).
+## Chunks are rasterized on demand into `_pave_tiles` only as NearGround or Sward queries within range of the viewer.
+static func pave_bins_of(settlements: Array, extra_polys: Array = []) -> Dictionary:
+	var bins := {}
+	var pad_cell := PAVE_CELL_M * 2.0
+	for g_v: Variant in settlements:
+		var G: Dictionary = g_v
+		if str(G.get("name", "")) == "longsong":
+			continue
+		var xf: Transform3D = G["xf"]
+		var lots: Array = G.get("lots", [])
+		var ways: Array = G.get("ways", [])
+		if lots.is_empty() and ways.is_empty():
+			continue
+		var pin_v: Variant = G.get("pin", Vector2.INF)
+		var pin_sc: Vector2 = pin_v if (pin_v is Vector2 and (pin_v as Vector2) != Vector2.INF) else Vector2(xf.origin.x, xf.origin.z)
+		var dr := 8.0 + pad_cell
+		_bin_pave_item(bins, pin_sc.x - dr, pin_sc.y - dr, pin_sc.x + dr, pin_sc.y + dr, [0, pin_sc, 8.0])
+		var sc_max := maxf(xf.basis.x.length(), xf.basis.z.length())
+		for L_v: Variant in lots:
+			var L: Dictionary = L_v
+			if bool(L.get("walk_through", false)):
+				continue
+			var lx := float(L.get("x", 0.0))
+			var lz := float(L.get("z", 0.0))
+			var ry := float(L.get("ry", 0.0))
+			var ca := cos(ry)
+			var sa := sin(ry)
+			var w := float(L.get("w", 8.0)) + 1.0
+			var d := float(L.get("d", 8.0)) + 1.0
+			var c3 := xf * Vector3(lx, 0.0, lz)
+			var lr := (0.5 * sqrt(w * w + d * d) + PAVE_CELL_M) * sc_max + pad_cell
+			_bin_pave_item(bins, c3.x - lr, c3.z - lr, c3.x + lr, c3.z + lr, [1, xf, lx, lz, ca, sa, w, d])
+		for w_v: Variant in ways:
+			var w_d: Dictionary = w_v
+			var half := float(w_d.get("w", 4.5)) * 0.5 + 0.6
+			var pts: Array = w_d.get("pts", [])
+			var wr := half * sc_max + pad_cell
+			for k in range(1, pts.size()):
+				var a0: Array = pts[k - 1]
+				var b0: Array = pts[k]
+				var a := Vector2(float(a0[0]), float(a0[1]))
+				var b := Vector2(float(b0[0]), float(b0[1]))
+				var seg_len := a.distance_to(b)
+				if seg_len < 0.05:
+					continue
+				var pa3 := xf * Vector3(a.x, 0.0, a.y)
+				var pb3 := xf * Vector3(b.x, 0.0, b.y)
+				_bin_pave_item(bins, minf(pa3.x, pb3.x) - wr, minf(pa3.z, pb3.z) - wr, maxf(pa3.x, pb3.x) + wr, maxf(pa3.z, pb3.z) + wr, [2, xf, a, b, seg_len, half])
+	for ep_v: Variant in extra_polys:
+		var ep: Array = ep_v
+		var orig: Vector2 = ep[0]
+		var poly: PackedVector2Array = ep[1]
+		if poly.is_empty():
+			continue
+		var lo := poly[0]
+		var hi := poly[0]
+		for q: Vector2 in poly:
+			lo = lo.min(q)
+			hi = hi.max(q)
+		_bin_pave_item(bins, lo.x + orig.x - pad_cell, lo.y + orig.y - pad_cell, hi.x + orig.x + pad_cell, hi.y + orig.y + pad_cell, [3, orig, poly, lo, hi])
+	return bins
+
+
+func _ensure_pave_chunk_locked(ck: Vector2i) -> void:
+	if _pave_bins.is_empty() or _pave_chunks_done.has(ck):
+		return
+	_pave_chunks_done[ck] = true
+	var items_v: Variant = _pave_bins.get(ck)
+	if items_v == null:
+		return
+	var cx_min := ck.x << 8
+	var cx_max := ((ck.x + 1) << 8) - 1
+	var cz_min := ck.y << 8
+	var cz_max := ((ck.y + 1) << 8) - 1
+	var chunk_rect := Rect2(float(ck.x) * PAVE_CHUNK_M - PAVE_CELL_M * 2.0, float(ck.y) * PAVE_CHUNK_M - PAVE_CELL_M * 2.0, PAVE_CHUNK_M + PAVE_CELL_M * 4.0, PAVE_CHUNK_M + PAVE_CELL_M * 4.0)
+	for it_v: Variant in (items_v as Array):
+		var it: Array = it_v
+		var kind := int(it[0])
+		if kind == 0:
+			var c_disc: Vector2 = it[1]
+			var rad: float = float(it[2])
+			var rr := rad * rad
+			var dx := -rad
+			while dx <= rad + 0.01:
+				var dz := -rad
+				while dz <= rad + 0.01:
+					if dx * dx + dz * dz <= rr:
+						_stamp_pave_pt_chunk(_pave_tiles, c_disc + Vector2(dx, dz), ck)
+					dz += PAVE_CELL_M * 0.5
+				dx += PAVE_CELL_M * 0.5
+		elif kind == 1:
+			var xf_l: Transform3D = it[1]
+			var lx: float = float(it[2])
+			var lz: float = float(it[3])
+			var ca: float = float(it[4])
+			var sa: float = float(it[5])
+			var w: float = float(it[6])
+			var d: float = float(it[7])
+			var u := -w * 0.5
+			while u <= w * 0.5 + 0.01:
+				var v := -d * 0.5
+				while v <= d * 0.5 + 0.01:
+					var p3 := xf_l * Vector3(lx + u * ca + v * sa, 0.0, lz - u * sa + v * ca)
+					_stamp_pave_pt_chunk(_pave_tiles, Vector2(p3.x, p3.z), ck)
+					v += PAVE_CELL_M * 0.5
+				u += PAVE_CELL_M * 0.5
+		elif kind == 2:
+			var xf_w: Transform3D = it[1]
+			var a: Vector2 = it[2]
+			var b: Vector2 = it[3]
+			var seg_len: float = float(it[4])
+			var half: float = float(it[5])
+			var dir := (b - a) / seg_len
+			var nrm := Vector2(-dir.y, dir.x)
+			var m := maxi(1, int(ceil(seg_len / (PAVE_CELL_M * 0.5))))
+			var seg_box := chunk_rect.grow(half + 2.0)
+			for q in range(m + 1):
+				var c := a.lerp(b, float(q) / float(m))
+				var cw := xf_w * Vector3(c.x, 0.0, c.y)
+				if not seg_box.has_point(Vector2(cw.x, cw.z)):
+					continue
+				var s := -half
+				while s <= half + 0.01:
+					var tp := c + nrm * s
+					var p3w := xf_w * Vector3(tp.x, 0.0, tp.y)
+					_stamp_pave_pt_chunk(_pave_tiles, Vector2(p3w.x, p3w.z), ck)
+					s += PAVE_CELL_M * 0.5
+		elif kind == 3:
+			var orig: Vector2 = it[1]
+			var poly: PackedVector2Array = it[2]
+			var lo: Vector2 = it[3]
+			var hi: Vector2 = it[4]
+			var ix0 := maxi(cx_min, floori((lo.x + orig.x) / PAVE_CELL_M))
+			var ix1 := mini(cx_max, floori((hi.x + orig.x) / PAVE_CELL_M))
+			var iz0 := maxi(cz_min, floori((lo.y + orig.y) / PAVE_CELL_M))
+			var iz1 := mini(cz_max, floori((hi.y + orig.y) / PAVE_CELL_M))
+			for ix in range(ix0, ix1 + 1):
+				for iz in range(iz0, iz1 + 1):
+					var pt := Vector2((ix + 0.5) * PAVE_CELL_M, (iz + 0.5) * PAVE_CELL_M)
+					if Geometry2D.is_point_in_polygon(pt - orig, poly):
+						_stamp_pave_pt_chunk(_pave_tiles, pt, ck)
+
+
+func _get_pave_tile_locked(tk: Vector2i) -> PaveTile:
+	if not _pave_bins.is_empty():
+		var ck := Vector2i(tk.x >> 3, tk.y >> 3)
+		if not _pave_chunks_done.has(ck):
+			_ensure_pave_chunk_locked(ck)
+	return _pave_tiles.get(tk)
 
 
 ## another layer's material that stands its plants on this ground (krator/wildflowers): the maps now, and every frame what the grass is told
@@ -849,12 +1039,19 @@ func _keep_outs(r: Rect2) -> Array:
 	for c: Dictionary in _cuts:
 		if (c["box"] as Rect2).intersects(r):
 			out.append(c)
-	if not _pave_tiles.is_empty() and _has_pave(r.grow(7.0)):
+	if (not _pave_tiles.is_empty() or not _pave_bins.is_empty()) and _has_pave(r.grow(7.0)):
 		out.append(&"pave")
 	return out
 
 
 func _has_pave(r: Rect2) -> bool:
+	_pave_mu.lock()
+	var res := _has_pave_locked(r)
+	_pave_mu.unlock()
+	return res
+
+
+func _has_pave_locked(r: Rect2) -> bool:
 	var tx0 := floori(r.position.x / PAVE_TILE_M)
 	var tz0 := floori(r.position.y / PAVE_TILE_M)
 	var tx1 := floori(r.end.x / PAVE_TILE_M)
@@ -865,7 +1062,7 @@ func _has_pave(r: Rect2) -> bool:
 	var cz1 := floori(r.end.y / PAVE_CELL_M)
 	for tz in range(tz0, tz1 + 1):
 		for tx in range(tx0, tx1 + 1):
-			var pt: PaveTile = _pave_tiles.get(Vector2i(tx, tz))
+			var pt: PaveTile = _get_pave_tile_locked(Vector2i(tx, tz))
 			if pt == null:
 				continue
 			var lx0 := maxi(0, cx0 - (tx << 5))
@@ -881,9 +1078,16 @@ func _has_pave(r: Rect2) -> bool:
 
 
 func _pave_leave(x: float, z: float) -> float:
+	_pave_mu.lock()
+	var res := _pave_leave_locked(x, z)
+	_pave_mu.unlock()
+	return res
+
+
+func _pave_leave_locked(x: float, z: float) -> float:
 	var cx := floori(x / PAVE_CELL_M)
 	var cz := floori(z / PAVE_CELL_M)
-	var pt0: PaveTile = _pave_tiles.get(Vector2i(cx >> 5, cz >> 5))
+	var pt0: PaveTile = _get_pave_tile_locked(Vector2i(cx >> 5, cz >> 5))
 	if pt0 != null and pt0.b[((cz & 31) << 5) | (cx & 31)] != 0:
 		return 0.0
 	var best_d2 := 100
@@ -904,7 +1108,7 @@ func _pave_leave(x: float, z: float) -> float:
 			var tk := Vector2i(nx >> 5, tz)
 			if tk != last_tk:
 				last_tk = tk
-				cur_pt = _pave_tiles.get(tk)
+				cur_pt = _get_pave_tile_locked(tk)
 			if cur_pt != null and cur_pt.b[row | (nx & 31)] != 0:
 				best_d2 = d2
 				if best_d2 <= 1:

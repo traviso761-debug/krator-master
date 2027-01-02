@@ -227,14 +227,17 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			records.append(rec)
 			placed["stations"] += 1
 			placed[kit] += 1
-			# each builder's first look builds now even when deferring: it makes the shared assets (and the open country's Rift
-			# plants, rift_library), a freeze if left to the gate
-			if defer and _first.has(BUILDERS[kit]):
+			# Defer all distant stations via SiteGate when defer is enabled (the first station of each builder entering
+			# within BUILD populates _first and emits station_built so Rift flora/glow lend lazily; headless has defer == false)
+			if defer:
 				SiteGate.register_deferred(look, smp.core_box, _build_look.bind(look, key, smp, rec))
 			else:
 				SiteGate.register(look, smp.core_box)
 				_build_look(look, key, smp, rec)
 	set_process(true)
+
+
+signal station_built(key: String, look: Node3D)
 
 
 ## a station's own build (its builder's apply_station) on its placed look: in place, or when the gate first finds the eye near
@@ -266,6 +269,7 @@ func _build_look(look: Node3D, key: String, smp: RegionSampler, rec: Dictionary)
 	build_ms[key] = Time.get_ticks_msec() - t0
 	if defer:
 		print("[stations] %s built in %d ms" % [key, build_ms[key]])
+	station_built.emit(key, look)
 
 
 ## A STATION'S PLANTS THIN OUT AT ITS PAGE'S EDGE (the first shots, 2026-12-22: each ended on a straight line). The builders

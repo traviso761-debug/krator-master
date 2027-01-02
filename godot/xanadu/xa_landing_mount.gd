@@ -5,6 +5,7 @@ extends RefCounted
 ## inside `dist_to_poly(lx, lz, qb_poly) < 52.0`, inside Lake Qiblai (`lx > 175.0`), and inside `xd.river.16`.
 
 const KWorkers := preload("res://krator/kworkers.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 const XaLandingTown := preload("res://xanadu/xa_landing_town.gd")
 const LandingDockyardsOpen := preload("res://landing_dockyards/ld_open_mount.gd")
 const RideCarsScript := preload("res://krator/ride_cars.gd")
@@ -200,11 +201,26 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 			drop_r = maxf(drop_r, float(r.get("drop_r", drop_r)))
 			break
 
-	cut_record = _build_cut_record(rot)
-	# xd.river.0 reaches Lake Qiblai through the flats across this frame's box edge (local 120..160, -470..-450): the cut lifted
-	# it 2.8 m over the lake's level. xd.river.16 keeps its own band (|z| < 22 m) above (XsLakeMount.keep_off_rivers)
-	if not cut_record.is_empty():
-		stats["river_keep_cells"] = XsLakeMount.keep_off_rivers(cut_record, region.get("region_streams") as Array, ["xd.river.0"])
+	var ld_ck := ""
+	var ld_hit := false
+	if KBuildCache.enabled():
+		ld_ck = KBuildCache.key(["xa_landing_cut_v1", origin_sc, rot, datum_m, OS.get_cmdline_user_args().has("--no-landing-dockyards"), KBuildCache.file_hash(CUT_BIN_PATH), KBuildCache.file_hash(CUT_META_PATH), KBuildCache.file_hash("res://xanadu/xa_landing_mount.gd")], ["res://krator/kbuild_cache.gd"])
+		var cr := KBuildCache.load_entry("xa_landing_cut", ld_ck)
+		if cr != null and cr.has_meta("d") and cr.get_meta("d") is Dictionary:
+			var cd: Dictionary = cr.get_meta("d")
+			cut_record = cd.get("cut", {})
+			stats["river_keep_cells"] = int(cd.get("river_keep_cells", 0))
+			ld_hit = not cut_record.is_empty()
+	if not ld_hit:
+		cut_record = _build_cut_record(rot)
+		# xd.river.0 reaches Lake Qiblai through the flats across this frame's box edge (local 120..160, -470..-450): the cut lifted
+		# it 2.8 m over the lake's level. xd.river.16 keeps its own band (|z| < 22 m) above (XsLakeMount.keep_off_rivers)
+		if not cut_record.is_empty():
+			stats["river_keep_cells"] = XsLakeMount.keep_off_rivers(cut_record, region.get("region_streams") as Array, ["xd.river.0"])
+			if ld_ck != "":
+				var sr := Resource.new()
+				sr.set_meta("d", {"cut": cut_record, "river_keep_cells": stats.get("river_keep_cells", 0)})
+				KBuildCache.save_entry("xa_landing_cut", ld_ck, sr)
 	XaLandingTown.warm_materials()
 	return true
 
@@ -382,17 +398,29 @@ func keep_plants(flora: Object) -> void:
 func setup_lod(parent_root: Node3D) -> bool:
 	if parent_root == null or not FileAccess.file_exists(LOD_PATH):
 		return false
-	var gdoc := GLTFDocument.new()
-	var gstate := GLTFState.new()
-	var abs_p := ProjectSettings.globalize_path(LOD_PATH)
-	if gdoc.append_from_file(abs_p, gstate) != OK:
-		return false
-	var gen := gdoc.generate_scene(gstate)
-	var mesh := _extract_first_mesh(gen) if gen != null else null
-	if gen != null:
-		gen.free()
+	var mesh: Mesh = null
+	var l_ck := ""
+	if KBuildCache.enabled():
+		l_ck = KBuildCache.key(["xa_landing_lod_v1", KBuildCache.file_hash(LOD_PATH)], ["res://krator/kbuild_cache.gd"])
+		var lr := KBuildCache.load_entry("xa_landing_lod", l_ck)
+		if lr != null and lr.has_meta("m") and lr.get_meta("m") is Mesh:
+			mesh = lr.get_meta("m")
 	if mesh == null:
-		return false
+		var gdoc := GLTFDocument.new()
+		var gstate := GLTFState.new()
+		var abs_p := ProjectSettings.globalize_path(LOD_PATH)
+		if gdoc.append_from_file(abs_p, gstate) != OK:
+			return false
+		var gen := gdoc.generate_scene(gstate)
+		mesh = _extract_first_mesh(gen) if gen != null else null
+		if gen != null:
+			gen.free()
+		if mesh == null:
+			return false
+		if l_ck != "":
+			var ls := Resource.new()
+			ls.set_meta("m", mesh)
+			KBuildCache.save_entry("xa_landing_lod", l_ck, ls)
 	var mat := StandardMaterial3D.new()
 	mat.resource_name = "landing_lod_vcol"
 	mat.vertex_color_use_as_albedo = true

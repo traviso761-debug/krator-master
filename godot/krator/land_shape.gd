@@ -38,7 +38,7 @@ const POST := 32.0                  # metres between the posts that hold how muc
 const NP := 9                       # posts a side of a block
 const NG := 18                      # the bake's own posts a side of a block (16 m, and the scene's zero may lie between two)
 const PV := 5                       # numbers a post: how free it is, swell, gullies, washes, the ground's broadest light and dark
-const BLOCKS := 6000                # as many are kept
+const BLOCKS := 32000               # as many are kept (continent-wide Level-5 shore fit touches >6,000 blocks)
 const HOLD := 40.0                  # metres round what stands that stay as they are
 const FADE := 130.0                 # and over which the shapes come in
 const RIVER := 45.0                 # past half a river's width
@@ -402,9 +402,10 @@ func _work_out(gr: RefCounted, bi: int, bj: int) -> Block:
 			# (calm stretches, and others all hummocks)
 			b.p[o + 1] *= lerpf(0.42, 1.55, smoothstep(-0.38, 0.36, _crowd.get_noise_2d(x * 1.7 - 5000.0, z * 1.7 + 3100.0)))
 	# the bake's slope at its own posts, each from its neighbours'
+	var lt := {}
 	b.gi = floori((x0 + _off.x) / 16.0)
 	b.gj = floori((z0 + _off.y) / 16.0)
-	var G := _grid(gr, b.gi - 1, b.gj - 1, NG + 2, NG + 2)
+	var G := _grid(gr, b.gi - 1, b.gj - 1, NG + 2, NG + 2, lt)
 	b.g.resize(NG * NG)
 	if not G.is_empty():
 		for j in NG:
@@ -429,8 +430,8 @@ func _work_out(gr: RefCounted, bi: int, bj: int) -> Block:
 		var far: float = (KNOLL_R[s] as Vector2).y * 2.6 + 8.0
 		for cj in range(floori((z0 - far) / cell), floori((z0 + BLOCK + far) / cell) + 1):
 			for ci in range(floori((x0 - far) / cell), floori((x0 + BLOCK + far) / cell) + 1):
-				var k := _knoll_of(gr, s, ci, cj)
-				if not k.is_empty() and k[0] + k[7] > x0 and k[0] - k[7] < x0 + BLOCK and k[1] + k[7] > z0 and k[1] - k[7] < z0 + BLOCK:
+				var k := _knoll_of(gr, s, ci, cj, lt, x0, z0)
+				if not k.is_empty():
 					b.k.append_array(k)
 	return b
 
@@ -552,11 +553,17 @@ static func _r(i: int, j: int, s: int) -> float:
 
 
 # the knoll a cell holds, or none: they stand in groups with empty country between, along the strike, the steep sides all to one hand
-func _knoll_of(gr: RefCounted, s: int, i: int, j: int) -> PackedFloat32Array:
+func _knoll_of(gr: RefCounted, s: int, i: int, j: int, lt: Variant = null, bx0 := -INF, bz0 := -INF) -> PackedFloat32Array:
 	var q := 100 * s
 	var cell: float = KNOLL_CELL[s]
 	var x := (i + 0.12 + 0.76 * _r(i, j, q + 1)) * cell
 	var z := (j + 0.12 + 0.76 * _r(i, j, q + 2)) * cell
+	var big := pow(_r(i, j, q + 4), 1.7)
+	var r := lerpf((KNOLL_R[s] as Vector2).x, (KNOLL_R[s] as Vector2).y, big)
+	var long := 1.0 + 1.2 * _r(i, j, q + 6)
+	var half := r * maxf(long, 1.25) * 1.12 + 7.0
+	if bx0 > -INF and (x + half <= bx0 or x - half >= bx0 + BLOCK or z + half <= bz0 or z - half >= bz0 + BLOCK):
+		return PackedFloat32Array()
 	var crowd := smoothstep(-0.18, 0.34, _crowd.get_noise_2d(x, z))
 	var luck := _r(i, j, q + 3)
 	if luck > crowd * 1.2:
@@ -564,19 +571,15 @@ func _knoll_of(gr: RefCounted, s: int, i: int, j: int) -> PackedFloat32Array:
 	var p: Vector4 = _lie.biomes(x, z)
 	if luck > crowd * 1.2 * lerpf(_rows[int(p.x) * 4 + 1], _rows[int(p.y) * 4 + 1], p.z):
 		return PackedFloat32Array()
-	var big := pow(_r(i, j, q + 4), 1.7)
-	var r := lerpf((KNOLL_R[s] as Vector2).x, (KNOLL_R[s] as Vector2).y, big)
 	var h := lerpf((KNOLL_H[s] as Vector2).x, (KNOLL_H[s] as Vector2).y, clampf(0.75 * big + 0.5 * pow(_r(i, j, q + 5), 1.5) - 0.1, 0.0, 1.0))
-	var long := 1.0 + 1.2 * _r(i, j, q + 6)
 	var way := PI * 2.0 * _strike.get_noise_2d(x, z) + 0.7 * (_r(i, j, q + 7) - 0.5)
-	var half := r * maxf(long, 1.25) * 1.12 + 7.0
 	var c := clear_of(x, z)
 	if c.x < minf(HOLD + half, REACH - 1.0) if s == 0 else c.y < LOW.x + half:
 		return PackedFloat32Array()
 	if s == 1 and _ways != null and absf(float(_ways.call("near", x, z, 24.0, LandWays.SHAPED))) < minf(4.0 + 0.8 * r, 23.0):      # (a trail goes round one)
 		return PackedFloat32Array()
 	# (on level ground or a gentle side, and out of the lakes)
-	var g := _posts(gr, x, z)
+	var g := _posts(gr, x, z, lt)
 	if is_nan(g.x) or Vector2(g.y, g.z).length() > 0.34:
 		return PackedFloat32Array()
 	var L: Bin = _bins.get(Vector2i(floori(x / BIN), floori(z / BIN)))
@@ -589,11 +592,11 @@ func _knoll_of(gr: RefCounted, s: int, i: int, j: int) -> PackedFloat32Array:
 
 
 # the bake's own ground at a place, off its 16 m posts read straight: x its height, y and z its slope east and south
-func _posts(gr: RefCounted, x: float, z: float) -> Vector3:
-	var e: float = gr.call("_tile_bilinear", x + _off.x + 16.0, z + _off.y)
-	var w: float = gr.call("_tile_bilinear", x + _off.x - 16.0, z + _off.y)
-	var n: float = gr.call("_tile_bilinear", x + _off.x, z + _off.y - 16.0)
-	var s: float = gr.call("_tile_bilinear", x + _off.x, z + _off.y + 16.0)
+func _posts(gr: RefCounted, x: float, z: float, lt: Variant = null) -> Vector3:
+	var e: float = gr._tile_bilinear(x + _off.x + 16.0, z + _off.y, lt)
+	var w: float = gr._tile_bilinear(x + _off.x - 16.0, z + _off.y, lt)
+	var n: float = gr._tile_bilinear(x + _off.x, z + _off.y - 16.0, lt)
+	var s: float = gr._tile_bilinear(x + _off.x, z + _off.y + 16.0, lt)
 	return Vector3(0.25 * (e + w + n + s), (e - w) / 32.0, (s - n) / 32.0)
 
 
@@ -726,8 +729,23 @@ static func _by_lakes(s: float, x: float, z: float, h: float, L: PackedFloat32Ar
 	return s
 
 
-# whether a lake leaves nothing of any shape at a place h high (_by_lakes with SHORE_LOW): in its water, or half a metre over it. Asked first: the
-# far rings are fitted to the true shoreline (krator/eh_region_ground.gd _fit_wet) by tens of thousands of heights a tile, most of them such
+# whether a lake leaves nothing of any shape at a place h high (_by_lakes with SHORE_LOW): in its water, or half a metre over it. Asked first
+# against the 512 m spatial bin, BEFORE _block() works out a 256 m Block: the far rings are fitted to the true shoreline (krator/eh_region_ground.gd
+# _fit_wet) by tens of thousands of heights a tile, most of them right at the waterline
+func _in_water_at(x: float, z: float, h: float) -> bool:
+	if _lake.is_empty():
+		return false
+	var L: Bin = _bins.get(Vector2i(floori(x / BIN), floori(z / BIN)))
+	if L == null:
+		return false
+	for i in L.lake:
+		var o := i * 5
+		var up := h - _lake[o + 4]
+		if up <= SHORE_LOW.x and up >= -DEEP_M.x and maxf(maxf(_lake[o] - x, x - _lake[o + 2]), maxf(_lake[o + 1] - z, z - _lake[o + 3])) <= LAKE.x:
+			return true
+	return false
+
+
 static func _in_water(x: float, z: float, h: float, L: PackedFloat32Array) -> bool:
 	for q in range(0, L.size(), 5):
 		var up := h - L[q + 4]
@@ -738,10 +756,10 @@ static func _in_water(x: float, z: float, h: float, L: PackedFloat32Array) -> bo
 
 ## what the shapes add to the bake's height h at a place of the scene, on a ring of the ground
 func at(gr: RefCounted, x: float, z: float, h: float, lv: int) -> float:
-	if lv > LV_MAX:
+	if lv > LV_MAX or _in_water_at(x, z, h):
 		return 0.0
 	var b := _block(gr, floori(x / BLOCK), floori(z / BLOCK))
-	if b.none or (not b.l.is_empty() and _in_water(x, z, h, b.l)):
+	if b.none:
 		return 0.0
 	var v := _both(b, x, z, lv)
 	return _sum(v.x, v.y, x, z, h, b.l, b.w)
@@ -749,10 +767,10 @@ func at(gr: RefCounted, x: float, z: float, h: float, lv: int) -> float:
 
 ## the low ones alone, on ground h high that a station has laid over the bake's (krator/xa_region_ground.gd shapes)
 func low_at(gr: RefCounted, x: float, z: float, h: float, lv: int) -> float:
-	if lv > LV_MAX:
+	if lv > LV_MAX or _in_water_at(x, z, h):
 		return 0.0
 	var b := _block(gr, floori(x / BLOCK), floori(z / BLOCK))
-	return 0.0 if b.none or (not b.l.is_empty() and _in_water(x, z, h, b.l)) else _sum(0.0, _both(b, x, z, lv).y, x, z, h, b.l, b.w)
+	return 0.0 if b.none else _sum(0.0, _both(b, x, z, lv).y, x, z, h, b.l, b.w)
 
 
 # the high shapes and the low ones at a place, but for the waters

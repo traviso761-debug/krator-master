@@ -39,7 +39,11 @@ static func load_threaded(tree: SceneTree, path: String, type_hint: String = "",
 	var t0 := Time.get_ticks_msec()
 	var sync := wants_sync()
 	var why := ""
+	var has_win := DisplayServer.get_name() != "headless"
+	var prev_vsync := DisplayServer.window_get_vsync_mode() if has_win else DisplayServer.VSYNC_ENABLED
 	if not sync:
+		if has_win:
+			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		var err := ResourceLoader.load_threaded_request(path, type_hint, false)
 		if err != OK:
 			why = "the threaded request was refused (%s)" % error_string(err)
@@ -51,6 +55,8 @@ static func load_threaded(tree: SceneTree, path: String, type_hint: String = "",
 					out["progress"] = float(prog[0]) if not prog.is_empty() else 0.0
 					if on_progress.is_valid():
 						on_progress.call(float(out["progress"]))
+					if has_win:
+						RenderingServer.force_sync()
 					await tree.process_frame
 					continue
 				if st == ResourceLoader.THREAD_LOAD_LOADED:
@@ -61,6 +67,8 @@ static func load_threaded(tree: SceneTree, path: String, type_hint: String = "",
 				else:
 					why = "the threaded read failed (status %d)" % int(st)
 				break
+		if has_win:
+			DisplayServer.window_set_vsync_mode(prev_vsync)
 	if out["res"] == null:
 		# the blocking read: asked for, or what is left
 		out["fallback"] = not sync
@@ -153,7 +161,11 @@ func _load() -> void:
 	if i_warm >= 0:
 		ls.begin(i_warm)
 		var tw := Time.get_ticks_msec()
-		var w: Node = KWarmup.warm(self, inst, {"screen": ls, "step": i_warm})
+		var w: Node = KWarmup.warm(self, inst, {
+			"screen": ls, "step": i_warm,
+			"dedup_base_materials": true, "fast_proxy": true,
+			"per_frame": 32, "hold_frames": 2, "node_budget": 16000, "settle_max": 10,
+		})
 		await w.finished
 		ls.done(i_warm, Time.get_ticks_msec() - tw)
 	ls.begin(i_first)

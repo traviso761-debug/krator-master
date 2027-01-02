@@ -98,7 +98,7 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array, fit: String) ->
 		towns.append({"key": key, "id": str(row["id"]), "name": str(row.get("name", key)), "town": t, "pin": pin, "xf": xf,
 			"mount_r": float(row.get("mount_r", 3500.0)), "drop_r": float(row.get("drop_r", 6000.0)), "node": null, "failed": false})
 	# the cut: the pins are already the scene's
-	cuts = XsLakeMount.cut_records(pins, func(x: float, z: float) -> Vector2: return Vector2(x, z), fit)
+	cuts = XsLakeMount.cut_records(pins, func(x: float, z: float) -> Vector2: return Vector2(x, z), fit, J)
 	_carve_lake_town_landmarks(cuts)
 	# added to the region's cuts, never replacing them: the dam's town (xanadu/xa_theodiga_mount.gd: its terrace benches and its
 	# fields) mounts first, and a replace here dropped its cuts, so the open world's slope stood 7 to 11 m over every terrace

@@ -38,6 +38,9 @@ var records: Array = []              # the sites ([G data]): {id, kind, station,
 var placed := {}                     # feature kind -> how many drawn
 var outside := 0                     # records whose point the valley's weight does not hold
 var notes: Array = []
+var defer := false                   # defer 3D mesh builders (glacier/seracs/cave/terraces/adits/cataract) until camera nears Opal Valley
+var _deferred_jobs: Array = []       # [{box: Vector4, rec: Dictionary}] when defer == true
+const OPAL_BUILD_R := 4500.0
 var _tex_cache := {}
 var _repo := ""
 
@@ -103,22 +106,58 @@ func place(p_region: RefCounted) -> void:
 		if XaOpal.weight(sp.x, sp.y) <= 0.0:
 			outside += 1
 	for R: Dictionary in records:
-		match str(R["kind"]):
-			"glacier_tongue":
-				_draw_glacier(R)
-			"tarn", "canyon_pool":
-				_count("tarns" if R["kind"] == "tarn" else "canyon_pools")
-			"sinter_terraces":
-				_draw_terraces(R)
-			"adit":
-				_draw_adit(R)
-			"cataract":
-				_draw_cataract(R)
+		var kd := str(R["kind"])
+		if kd == "tarn" or kd == "canyon_pool":
+			_count("tarns" if kd == "tarn" else "canyon_pools")
+		elif defer:
+			var at_r: Array = R["at"]
+			var pad_r := 2500.0 if kd == "glacier_tongue" else 500.0
+			_deferred_jobs.append({
+				"box": Vector4(float(at_r[0]) - pad_r, float(at_r[2]) - pad_r, float(at_r[0]) + pad_r, float(at_r[2]) + pad_r),
+				"rec": R,
+			})
+		else:
+			_draw_record(R)
 	for R2: Dictionary in records:
 		var at2: Array = R2["at"]
 		print("  opal site %s (%s) at %.0f, %.0f, %.0f" % [R2["id"], R2["kind"], float(at2[0]), float(at2[1]), float(at2[2])])
-	print("xa_opal_sites: %d sites (%s) in %d ms%s" % [records.size(), str(placed), Time.get_ticks_msec() - t0,
+	print("xa_opal_sites: %d sites (%s, deferred %d) in %d ms%s" % [records.size(), str(placed), _deferred_jobs.size(), Time.get_ticks_msec() - t0,
 		("; " + "; ".join(notes)) if not notes.is_empty() else ""])
+
+
+func _draw_record(R: Dictionary) -> void:
+	match str(R["kind"]):
+		"glacier_tongue":
+			_draw_glacier(R)
+		"sinter_terraces":
+			_draw_terraces(R)
+		"adit":
+			_draw_adit(R)
+		"cataract":
+			_draw_cataract(R)
+
+
+## Build any deferred Opal Valley 3D site meshes once the camera approaches within OPAL_BUILD_R (scene/anchor coordinates).
+func update_deferred(p_scene: Vector3) -> int:
+	if _deferred_jobs.is_empty():
+		return 0
+	var keep: Array = []
+	var built := 0
+	for j_v: Variant in _deferred_jobs:
+		var j: Dictionary = j_v
+		var b: Vector4 = j["box"]
+		var dx := maxf(maxf(b.x - p_scene.x, p_scene.x - b.z), 0.0)
+		var dz := maxf(maxf(b.y - p_scene.z, p_scene.z - b.w), 0.0)
+		if Vector2(dx, dz).length() <= OPAL_BUILD_R:
+			var t0 := Time.get_ticks_msec()
+			var R: Dictionary = j["rec"]
+			_draw_record(R)
+			built += 1
+			print("[stations] opal/%s built in %d ms" % [str(R["id"]), Time.get_ticks_msec() - t0])
+		else:
+			keep.append(j)
+	_deferred_jobs = keep
+	return built
 
 
 func _count(k: String, n: int = 1) -> void:
