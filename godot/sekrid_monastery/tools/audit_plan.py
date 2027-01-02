@@ -171,10 +171,10 @@ def main() -> int:
     # 8. Active Lamp Budget (<= 25 active lights total; strictly <= 32 Forward+ cap!)
     zone_lamps = {
         "wadi_pilgrim_gate": 2,
-        "open_kora_court": 3,
-        "victory_dukhang": 6,        # 3 clerestory beams/key lights + 2 Fallen-Wall butter-lamp banks + 1 Flashing Eye altar key
-        "trophy_reliquary": 4,       # Museum amber bronze spots on Shang-Bronze cases + Deviser Horn + Archive
-        "scriptorium_monastery": 4,  # Tea cloister, mirror workshop, kitchen hearth, upper dormitory
+        "open_kora_court": 2,        # Great Wheel Pavilion + East Vigil Porch (South Cloister sunlit)
+        "victory_dukhang": 6,        # Clerestory key + Altar key + 2 Chandeliers + Narthex threshold + Oath-Stone cleft
+        "trophy_reliquary": 3,       # Museum amber bronze spots on Shang-Bronze cases + Deviser Horn + Archive
+        "scriptorium_monastery": 6,  # Tea cloister, mirror workshop, refectory table, kitchen hearth fire, north & south dormitory
         "heliograph_belfry": 1,      # Signal landing lantern (+ open sky deck)
         "rift_bearing_vault": 2,     # Focused Bearing Relief Table brass lamp + Beacon Liaison desk lamp
         "wadi_memorial_crypt": 3,    # Resonant Chime Cistern uplight + Ossuary vigil glow + Deviser Proof light-chute

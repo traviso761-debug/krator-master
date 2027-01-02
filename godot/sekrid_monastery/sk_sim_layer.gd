@@ -349,7 +349,8 @@ func _assign_target(c: Dictionary, d: int, h: float) -> Dictionary:
 	# Manḍē (1) 07:30-14:00: Speculum Mirror Polishing & Tower Calibration
 	if d == 1 and h >= 7.5 and h < 14.0:
 		if role == "mirror_polisher":
-			return {"node": "workshop_mid", "seat": ""}
+			var mp_seat := "ws_stool" if idx == 6 else ("ws_bench" if idx == 8 else "")
+			return {"node": "workshop_mid", "seat": mp_seat}
 		if role == "heliographer":
 			return {"node": "belfry_deck" if idx % 2 == 0 else "signal_landing", "seat": ""}
 

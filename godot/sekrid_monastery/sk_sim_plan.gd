@@ -27,7 +27,7 @@ const WAYPOINTS := {
 	"kora_ne":         Vector3(  8.0,  1.8, -14.0),
 	"kora_e_n":        Vector3( 15.0,  1.8, -12.0),
 	"kora_e":          Vector3( 15.0,  1.8,  -2.0),
-	"kora_e_s":        Vector3( 15.0,  1.8,   6.0),
+	"kora_e_s":        Vector3( 15.4,  1.8,   5.2),
 	"kora_se":         Vector3( 15.0,  1.8,  15.0),
 	"quad_s":          Vector3(  0.0,  1.8,   9.2),
 	"quad_w":          Vector3( -9.2,  1.8,   0.0),
@@ -168,6 +168,10 @@ const SEATS := {
 	"ref_4":   {"at": Vector3(18.2, 2.4, -34.75), "yaw": 0.0, "node": "refectory_mid"},
 	"ref_5":   {"at": Vector3(19.5, 2.4, -34.75), "yaw": 0.0, "node": "refectory_mid"},
 	"ref_6":   {"at": Vector3(20.8, 2.4, -34.75), "yaw": 0.0, "node": "refectory_mid"},
+
+	# Mirror-Polishing Workshop active craft seats (craftsman's stool at treadle bench + north inspection bench!)
+	"ws_stool": {"at": Vector3(21.56, 2.4, -21.08), "yaw": PI,  "node": "workshop_mid"},
+	"ws_bench": {"at": Vector3(26.40, 2.4, -25.40), "yaw": 0.0, "node": "workshop_mid"},
 }
 
 ## Dispersed active work slots so NPCs never pile onto one point!
@@ -198,12 +202,15 @@ const STATION_SLOTS := {
 	"reliquary_mid": [Vector3(-24.2, 2.4, -21.0), Vector3(-27.2, 2.4, -22.0), Vector3(-19.2, 2.4, -20.2), Vector3(-23.0, 2.4, -24.2)],
 	"archive_mid":   [Vector3(-24.0, 2.4, -30.8), Vector3(-27.5, 2.4, -31.2)],
 	"abbot_tea":     [Vector3( 22.0, 2.4, -2.0), Vector3( 27.5, 2.4, -2.2), Vector3( 25.0, 2.4,  0.8)],
-	"workshop_mid":  [Vector3( 20.8, 2.4, -19.2), Vector3( 24.8, 2.4, -20.5), Vector3( 26.2, 2.4, -23.5)],
+	"workshop_mid":  [Vector3( 19.0, 2.4, -24.6), Vector3( 25.2, 2.4, -19.5), Vector3( 28.4, 2.4, -23.4), Vector3( 27.2, 2.4, -26.4), Vector3( 21.8, 2.4, -24.2)],
 	"refectory_mid": [Vector3( 24.5, 2.4, -32.5), Vector3( 23.0, 2.4, -34.2)],
-	"dorm_mid":      [Vector3( 23.0, 7.2, -7.2), Vector3( 26.8, 7.2, -12.6), Vector3( 23.2, 7.2, -18.2)],
+	"dorm_mid":      [Vector3( 23.2, 7.2, -7.2), Vector3( 26.8, 7.2, -12.6), Vector3( 23.4, 7.2, -18.2), Vector3( 26.6, 7.2, -22.8)],
 	"signal_landing":[Vector3( 23.5, 7.2, 10.5), Vector3( 27.0, 7.2, 11.5)],
-	"belfry_deck":   [Vector3( 26.4, 14.8,  8.6), Vector3( 24.8, 14.8, 14.2), Vector3( 28.4, 14.8, 13.6), Vector3( 22.8, 14.8,  6.8)],
-	"bearing_mid":   [Vector3( -3.5, -3.4,  3.2), Vector3(  3.5, -3.4,  3.2), Vector3(  0.0, -3.4,  4.8), Vector3( -4.2, -3.4, -3.2), Vector3(  4.2, -3.4, -3.2)],
+	"belfry_deck":   [Vector3( 26.4, 14.8,  8.6), Vector3( 24.8, 14.8, 14.2), Vector3( 28.4, 14.8, 13.6), Vector3( 22.8, 14.8,  6.8), Vector3( 29.8, 14.8, 10.2), Vector3( 21.8, 14.8, 14.6)],
+	"bearing_mid":   [
+		Vector3( -3.5, -3.4,  3.2), Vector3(  3.5, -3.4,  3.2), Vector3(  0.0, -3.4,  4.8), Vector3( -4.2, -3.4, -3.2), Vector3(  4.2, -3.4, -3.2),
+		Vector3( -5.0, -3.4,  0.0), Vector3(  5.0, -3.4,  0.0), Vector3( -1.8, -3.4,  3.8), Vector3(  1.8, -3.4,  3.8), Vector3( -2.2, -3.4, -3.8), Vector3(  2.2, -3.4, -3.8),
+	],
 	"beacon_study":  [Vector3( 17.5, -3.4, -1.2), Vector3( 18.8, -3.4,  2.2)],
 	"cistern_s":     [Vector3( -3.5, -3.4, -16.0), Vector3(  3.5, -3.4, -16.0)],
 	"cistern_e":     [Vector3(  7.8, -3.4, -21.0), Vector3(  7.8, -3.4, -24.0)],

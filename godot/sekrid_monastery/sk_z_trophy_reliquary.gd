@@ -80,6 +80,11 @@ static func build(z: Node3D) -> void:
 	# Section-cut poché plug on west wall at z = -21.98 (clean E-W transverse section!)
 	k.call("bx", "sk.poche", Vector3(-36.0, 5.10, -21.98), Vector3(0.46, 5.30, 0.14), false)
 
+	# Interior ReflectionProbe (warm museum bronze-amber bounce keeping carved basalt stonework legible in Shot 11!)
+	z.call("probe", Vector3(-25.0, 5.2, -16.0), Vector3(24.0, 6.2, 46.0), {
+		"interior": true, "ambc": Color(0.25, 0.18, 0.12), "ambe": 0.25, "box": true,
+	})
+
 	# ---- 3. Coffered Dark-Teak & Basalt Ceilings + Red-Tiled Monsoon Roof Skirts (trimmed cleanly off walls!)
 	k.call("bx", "sk.teak",     Vector3(-25.0, 7.92, -19.0), Vector3(22.4, 0.26,  6.2), true)
 	k.call("bx", "sk.teak",     Vector3(-25.0, 7.92, -25.0), Vector3(22.4, 0.26,  6.2), true)
@@ -88,10 +93,59 @@ static func build(z: Node3D) -> void:
 	k.call("bx", "sk.eave.red", Vector3(-25.3, 7.58, -33.4), Vector3(23.0, 0.26, 10.2), false)
 	k.call("bx", "sk.teak",     Vector3(-27.0, 7.12,  -5.0), Vector3(18.4, 0.26, 22.0), true)
 	k.call("bx", "sk.eave.red", Vector3(-27.4, 7.38,  -4.6), Vector3(18.4, 0.26, 22.0), false)
-	# Heavy monsoon-teak & bronze-strapped ceiling ribs across the Shang-Bronze Reliquary Hall
+	# Heavy 3-tier corbelled dark-teak & bronze-strapped ceiling ribs across Shang-Bronze Reliquary & Archive!
 	for rx: float in [-32.0, -26.5, -21.0, -16.5]:
-		k.call("bx", "sk.teak",     Vector3(rx, 7.64, -22.0), Vector3(0.42, 0.36, 11.4), false)
-		k.call("bx", "sk.bronze.c", Vector3(rx, 7.44, -22.0), Vector3(0.46, 0.06, 11.4), false)
+		Parts.corbelled_beam(k, Vector3(rx, 7.60, -22.0), 11.4, false, "sk.teak", "sk.bronze.d")
+		k.call("bx", "sk.bronze.c", Vector3(rx, 7.42, -22.0), Vector3(0.38, 0.06, 10.6), false)
+	for rx_ar: float in [-31.0, -25.0, -19.0]:
+		Parts.corbelled_beam(k, Vector3(rx_ar, 7.00, -33.0), 9.4, false, "sk.teak", "sk.bronze.d")
+	for rz_en: float in [-11.0, -5.0, 1.0]:
+		Parts.corbelled_beam(k, Vector3(-23.0, 6.80, rz_en), 9.4, true, "sk.teak", "sk.cedar")
+
+	# Articulated Basalt Dado, Chased Cast-Bronze Frieze, Pilasters & Recessed Votive Niches on North Wall (z=-28.0, Shot 11!)
+	# (100% iron-free, cloth-free, drum-free Lizardman trophy-gallery stonework!)
+	k.call("bx", "sk.basalt",   Vector3(-30.8, 2.94, -27.60), Vector3( 9.6, 1.08, 0.18), false)
+	k.call("bx", "sk.bronze.c", Vector3(-30.8, 3.52, -27.54), Vector3( 9.6, 0.08, 0.22), false)
+	k.call("bx", "sk.basalt",   Vector3(-18.2, 2.94, -27.60), Vector3( 7.6, 1.08, 0.18), false)
+	k.call("bx", "sk.bronze.c", Vector3(-18.2, 3.52, -27.54), Vector3( 7.6, 0.08, 0.22), false)
+	k.call("bx", "sk.bronze.c", Vector3(-18.2, 2.52, -27.54), Vector3( 7.4, 0.07, 0.22), false)
+	k.call("bx", "sk.bronze.d", Vector3(-25.0, 6.72, -27.60), Vector3(21.2, 0.20, 0.18), false)
+	k.call("bx", "sk.bronze.c", Vector3(-25.0, 6.56, -27.55), Vector3(21.2, 0.07, 0.22), false)
+	for px_w: float in [-34.0, -28.0, -20.2, -15.4]:
+		k.call("bx", "sk.basalt",   Vector3(px_w, 5.10, -27.56), Vector3(0.74, 5.36, 0.34), true)
+		k.call("bx", "sk.bronze.c", Vector3(px_w, 7.22, -27.49), Vector3(0.84, 0.16, 0.40), false)
+		k.call("bx", "sk.bronze.c", Vector3(px_w, 3.52, -27.49), Vector3(0.84, 0.10, 0.40), false)
+		k.call("bx", "sk.bronze.v", Vector3(px_w, 4.90, -27.38), Vector3(0.32, 1.68, 0.04), false)
+	# Recessed Cast-Bronze & Nephrite Wall Relief Panels + Votive Lamp Niches flanking the Archive Archway!
+	var m_wax: Material = mats_ref.call("mat", "sk.wax") as Material
+	var m_flm: Material = mats_ref.call("mat", "sk.glow.amber") as Material
+	for nx_r: float in [-31.0, -17.8]:
+		k.call("bx", "sk.basalt.d", Vector3(nx_r, 5.10, -27.60), Vector3(2.40, 2.30, 0.16), false)
+		k.call("bx", "sk.bronze.d", Vector3(nx_r, 5.10, -27.50), Vector3(2.04, 1.94, 0.08), false)
+		k.call("bx", "sk.bronze.v", Vector3(nx_r, 5.10, -27.44), Vector3(1.56, 1.46, 0.06), false)
+		k.call("bx", "sk.nephrite", Vector3(nx_r, 5.10, -27.40), Vector3(0.78, 0.78, 0.05), false)
+		k.call("bx", "sk.bronze.c", Vector3(nx_r, 3.88, -27.42), Vector3(2.24, 0.14, 0.36), false)
+		for v_off: float in [-0.62, 0.0, 0.62]:
+			k.call("cyl", "sk.bronze.c", Vector3(nx_r + v_off, 4.02, -27.36), 0.08, 0.12, 10, false)
+			Parts.tapered_flame(z, Vector3(nx_r + v_off, 4.06, -27.36), 0.90, m_wax, m_flm, lmask, true)
+	# Gleaming bronze votive cup pair on the right-hand dado rail brightening the lower-right of Shot 11!
+	for rx_v: float in [-21.15, -19.25]:
+		k.call("cyl", "sk.bronze.c", Vector3(rx_v, 3.63, -27.45), 0.085, 0.14, 10, false)
+		Parts.tapered_flame(z, Vector3(rx_v, 3.70, -27.45), 1.15, m_wax, m_flm, lmask, true)
+	# Dressed Basalt Floor Inlay Borders & Cast-Bronze Acoustic Floor Channels (split cleanly AROUND the open Light-Chute well at x=-21.5!)
+	k.call("bx", "sk.trav",     Vector3(-26.1, 2.418, -22.0), Vector3(6.4, 0.020, 1.20), false)
+	k.call("bx", "sk.bronze.d", Vector3(-26.1, 2.432, -22.58), Vector3(6.3, 0.014, 0.08), false)
+	k.call("bx", "sk.bronze.d", Vector3(-26.1, 2.432, -21.42), Vector3(6.3, 0.014, 0.08), false)
+	k.call("bx", "sk.trav",     Vector3(-19.0, 2.418, -22.0), Vector3(2.2, 0.020, 1.20), false)
+	k.call("bx", "sk.bronze.d", Vector3(-19.0, 2.432, -22.58), Vector3(2.1, 0.014, 0.08), false)
+	k.call("bx", "sk.bronze.d", Vector3(-19.0, 2.432, -21.42), Vector3(2.1, 0.014, 0.08), false)
+	# Carved Basalt & Teak Acoustic Observation Lectern + Stone Museum Viewing Bench (canon-pure stone/wood/bronze!)
+	k.call("bx", "sk.basalt.d", Vector3(-18.6, 2.90, -24.4), Vector3(0.86, 1.00, 0.62), true)
+	k.call("bx", "sk.teak",     Vector3(-18.6, 3.44, -24.4), Vector3(0.96, 0.08, 0.72), false)
+	k.call("bx", "sk.parch",    Vector3(-18.6, 3.50, -24.4), Vector3(0.68, 0.04, 0.48), false)
+	k.call("bx", "sk.brass",    Vector3(-18.2, 3.52, -24.2), Vector3(0.24, 0.03, 0.06), false)
+	k.call("bx", "sk.basalt.d", Vector3(-29.8, 2.66, -17.6), Vector3(2.80, 0.52, 0.68), true)
+	k.call("bx", "sk.bronze.c", Vector3(-29.8, 2.94, -17.6), Vector3(2.88, 0.06, 0.74), false)
 
 	# ---- 4. AUTHENTIC 800 BP LIZARDMAN TROPHIES (100% ZERO-IRON / ZERO-CLOTH / ZERO-DRUM!)
 	# (A) Trophy Entry Gallery: Carved Basalt War-Steles, Crimson/Black Lacquered Wood Shields & Rishtowar VII Mourning Stele!
@@ -115,9 +169,13 @@ static func build(z: Node3D) -> void:
 	#     6. DECOMMISSIONED RARE DEVISER BRASS ACOUSTIC HORN directly plumb over Crypt Light-Chute (-21.5, -22.0)!
 	var horn_rig: Dictionary = Parts.deviser_acoustic_horn(k, z, Vector3(SkPlan.LIGHT_CHUTE_XZ.x, 2.40, SkPlan.LIGHT_CHUTE_XZ.y), lmask)
 
-	# ---- 5. LOCKED ACOUSTIC-RESONANCE ARCHIVE (X[-36..-14], Z[-38..-28]) & SLIDING CAST-BRONZE GRILLE!
-	# AnimatableBody3D + meta "moves" -> solid when locked (flags={}), slides open when event.devisers_proven_ally is active,
-	# AND cleanly traversed by WalkAudit & LookAudit!
+	# ---- 5. LOCKED ACOUSTIC-RESONANCE ARCHIVE (X[-36..-14], Z[-38..-28]) & ARCH-CONFORMING CAST-BRONZE GRILLE!
+	# Grounded basalt threshold sill & dressed jamb casings framing the 3.0 m pointed archive portal!
+	k.call("bx", "sk.basalt.d", Vector3(-24.0, 2.43, -28.0), Vector3(3.12, 0.08, 0.72), false)
+	for jx_a: float in [-25.60, -22.40]:
+		k.call("bx", "sk.basalt.d", Vector3(jx_a, 3.80, -27.64), Vector3(0.32, 2.80, 0.24), false)
+		k.call("bx", "sk.bronze.c", Vector3(jx_a, 5.22, -27.60), Vector3(0.42, 0.14, 0.30), false)
+	# AnimatableBody3D + meta "moves" -> solid when locked (flags={}), slides open when event.devisers_proven_ally is active!
 	var grille_body := AnimatableBody3D.new()
 	grille_body.name = "AcousticArchiveGrille"
 	grille_body.sync_to_physics = false
@@ -127,38 +185,73 @@ static func build(z: Node3D) -> void:
 	var m_bd: Material = mats_ref.call("mat", "sk.bronze.d") as Material
 	var m_bc: Material = mats_ref.call("mat", "sk.bronze.c") as Material
 	var m_gt: Material = mats_ref.call("mat", "sk.gilt") as Material
-	for bi in 9:
-		var bar := MeshInstance3D.new()
-		var bcm := CylinderMesh.new(); bcm.top_radius = 0.034; bcm.bottom_radius = 0.034; bcm.height = 3.12; bcm.radial_segments = 8
-		bar.mesh = bcm; bar.material_override = m_bd
-		bar.position = Vector3((float(bi) - 4.0) * 0.34, 1.56, 0.0); bar.layers = lmask
-		grille_body.add_child(bar)
-	for ry: float in [0.42, 1.56, 2.72]:
+	# Bottom heavy cast-bronze threshold bar + mid rail + stepped arch-conforming upper transom (ZERO bars poking outside arch!)
+	for rail_spec: Array in [
+		[0.10, 2.94, 0.12, m_bd],
+		[1.48, 2.94, 0.14, m_bc],
+		[2.22, 2.62, 0.12, m_bc],
+		[2.64, 1.88, 0.10, m_bd],
+	]:
 		var rail := MeshInstance3D.new()
-		var rbm := BoxMesh.new(); rbm.size = Vector3(2.96, 0.14, 0.11)
-		rail.mesh = rbm; rail.material_override = m_bc
-		rail.position = Vector3(0.0, ry, 0.0); rail.layers = lmask
+		var rbm := BoxMesh.new(); rbm.size = Vector3(float(rail_spec[1]), float(rail_spec[2]), 0.11)
+		rail.mesh = rbm; rail.material_override = rail_spec[3] as Material
+		rail.position = Vector3(0.0, float(rail_spec[0]), 0.0); rail.layers = lmask
 		grille_body.add_child(rail)
-	# Prominent Chased Cast-Bronze Sun-Eye Lock Seal Medallion & Horizontal Seal-Bar mounted onto the sliding grille!
+	var m_bv: Material = mats_ref.call("mat", "sk.bronze.v") as Material
+	# 9 graduated vertical warm patinated cast-bronze bars trimmed smoothly to pointed arch + verdigris bronze collars!
+	var bar_heights: Array[float] = [2.18, 2.46, 2.74, 2.98, 3.10, 2.98, 2.74, 2.46, 2.18]
+	for bi in 9:
+		var bx_g := (float(bi) - 4.0) * 0.33
+		var bh := bar_heights[bi]
+		var bar := MeshInstance3D.new()
+		var bcm := CylinderMesh.new(); bcm.top_radius = 0.034; bcm.bottom_radius = 0.034; bcm.height = bh; bcm.radial_segments = 8
+		bar.mesh = bcm; bar.material_override = m_bc
+		bar.position = Vector3(bx_g, 0.08 + bh * 0.5, 0.0); bar.layers = lmask
+		grille_body.add_child(bar)
+		var col_n := MeshInstance3D.new()
+		var ccm := CylinderMesh.new(); ccm.top_radius = 0.054; ccm.bottom_radius = 0.054; ccm.height = 0.11; ccm.radial_segments = 8
+		col_n.mesh = ccm; col_n.material_override = m_bv
+		col_n.position = Vector3(bx_g, 1.48, 0.0); col_n.layers = lmask
+		grille_body.add_child(col_n)
+	# Sculpted Cast-Bronze Sun-Eye Lock Seal Boss, Hinged Hasp, Heavy Bronze Padlock Shackle & Hanging Chain!
 	var seal_d := MeshInstance3D.new()
-	var sdm := CylinderMesh.new(); sdm.top_radius = 0.28; sdm.bottom_radius = 0.28; sdm.height = 0.08; sdm.radial_segments = 16
+	var sdm := CylinderMesh.new(); sdm.top_radius = 0.28; sdm.bottom_radius = 0.28; sdm.height = 0.09; sdm.radial_segments = 16
 	seal_d.mesh = sdm; seal_d.material_override = m_bc
-	seal_d.position = Vector3(0.0, 1.56, 0.08); seal_d.rotation = Vector3(PI * 0.5, 0.0, 0.0); seal_d.layers = lmask
+	seal_d.position = Vector3(0.0, 1.48, 0.09); seal_d.rotation = Vector3(PI * 0.5, 0.0, 0.0); seal_d.layers = lmask
 	grille_body.add_child(seal_d)
 	var seal_ring := MeshInstance3D.new()
-	var srm := TorusMesh.new(); srm.inner_radius = 0.15; srm.outer_radius = 0.21; srm.rings = 18
+	var srm := TorusMesh.new(); srm.inner_radius = 0.15; srm.outer_radius = 0.22; srm.rings = 18
 	seal_ring.mesh = srm; seal_ring.material_override = m_gt
-	seal_ring.position = Vector3(0.0, 1.56, 0.12); seal_ring.rotation = Vector3(PI * 0.5, 0.0, 0.0); seal_ring.layers = lmask
+	seal_ring.position = Vector3(0.0, 1.48, 0.13); seal_ring.rotation = Vector3(PI * 0.5, 0.0, 0.0); seal_ring.layers = lmask
 	grille_body.add_child(seal_ring)
+	# Heavy cast-bronze padlock body & U-shackle + short hanging chain links beneath the lock boss
+	var pad := MeshInstance3D.new()
+	var pbm2 := BoxMesh.new(); pbm2.size = Vector3(0.18, 0.22, 0.09)
+	pad.mesh = pbm2; pad.material_override = m_bd; pad.position = Vector3(0.0, 1.06, 0.11); pad.layers = lmask
+	grille_body.add_child(pad)
+	var shak := MeshInstance3D.new()
+	var stm := TorusMesh.new(); stm.inner_radius = 0.055; stm.outer_radius = 0.082; stm.rings = 12
+	shak.mesh = stm; shak.material_override = m_bc
+	shak.position = Vector3(0.0, 1.20, 0.11); shak.rotation = Vector3(PI * 0.5, 0.0, 0.0); shak.layers = lmask
+	grille_body.add_child(shak)
+	for ci_k in 4:
+		var lnk := MeshInstance3D.new()
+		var ltm := TorusMesh.new(); ltm.inner_radius = 0.028; ltm.outer_radius = 0.044; ltm.rings = 10
+		lnk.mesh = ltm; lnk.material_override = m_bd
+		lnk.position = Vector3(0.24 + float(ci_k) * 0.08, 1.28 - sin(float(ci_k) * 0.85) * 0.14, 0.10)
+		lnk.rotation = Vector3(PI * 0.5 if ci_k % 2 == 0 else 0.0, 0.0, 0.2)
+		lnk.layers = lmask
+		grille_body.add_child(lnk)
 	var gcol := CollisionShape3D.new()
 	var gsh := BoxShape3D.new(); gsh.size = Vector3(2.96, 3.12, 0.18)
 	gcol.shape = gsh; gcol.position = Vector3(0.0, 1.56, 0.0)
 	grille_body.add_child(gcol)
-	# Twin Cast-Bronze Brazier Sconces flanking the Locked Archive Portal (100% iron-free!)
+	# Twin Cast-Bronze Brazier Sconces with tapered flames flanking the Locked Archive Portal (100% iron-free!)
 	for sx_g: float in [-26.05, -21.95]:
-		k.call("bx",  "sk.basalt.d",   Vector3(sx_g, 2.74, -27.55), Vector3(0.46, 0.68, 0.46), true)
-		k.call("cyl", "sk.bronze.c",   Vector3(sx_g, 3.22, -27.55), 0.18, 0.28, 12, false)
-		k.call("cyl", "sk.glow.amber", Vector3(sx_g, 3.40, -27.55), 0.09, 0.10, 8, false)
+		k.call("bx",  "sk.basalt.d", Vector3(sx_g, 2.74, -27.55), Vector3(0.48, 0.68, 0.48), true)
+		k.call("bx",  "sk.bronze.c", Vector3(sx_g, 3.10, -27.55), Vector3(0.54, 0.06, 0.54), false)
+		k.call("cyl", "sk.bronze.c", Vector3(sx_g, 3.24, -27.55), 0.18, 0.24, 12, false)
+		Parts.tapered_flame(z, Vector3(sx_g, 3.36, -27.55), 1.75, m_wax, m_flm, lmask, true)
 
 	# Inside the Acoustic-Resonance Archive: Deviser 800 BP Sonic Resonance Study Tables, Engraved Bronze Acoustic Plates & Scroll Cases!
 	k.call("bx", "sk.basalt.d", Vector3(-25.0, 2.90, -33.6), Vector3(5.6, 1.00, 1.60), true)
@@ -172,11 +265,11 @@ static func build(z: Node3D) -> void:
 		k.call("bx", "sk.bronze.c", Vector3(cx, 5.84, -37.2), Vector3(3.7, 0.12, 0.90), false)
 		k.call("bx", "sk.parch",    Vector3(cx, 4.00, -36.74), Vector3(2.8, 2.10, 0.06), false)
 
-	# ---- 6. Focused Museum Amber Bronze Pendant Lamps (4 lamps within budget; ZERO iron!)
+	# ---- 6. Focused Museum Amber Bronze Pendant Lamps (3 active lamps within 25-lamp budget; ZERO iron!)
+	Parts.hanging_lamp(z, Vector3(-23.0, 6.10, -4.0), 7.00, "sk.glow.amber", "bronze")
 	var r_lamps := [
 		[Vector3(-29.5, 6.45, -22.0), true,  5.8],  # Warm amber museum spot over Shang-Bronze Ding Tripod & Bianzhong
 		[Vector3(-21.5, 6.45, -22.0), false, 5.8],  # Spot over Decommissioned Rare Deviser Brass Acoustic Horn
-		[Vector3(-23.0, 6.10,  -4.0), false, 5.4],  # Trophy Entry Gallery & Rishtowar Mourning Stele
 		[Vector3(-25.0, 6.15, -33.2), false, 6.8],  # Locked Acoustic-Resonance Archive (glowing behind bronze grille!)
 	]
 	for ls: Array in r_lamps:

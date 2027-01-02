@@ -201,14 +201,16 @@ func _build_puppet(c: Dictionary) -> Dictionary:
 	var prop_n := Node3D.new(); arm_r.add_child(prop_n)
 	var pr := str(st["prop"])
 	if pr == "spear" and rl == "askari_rider":
-		var cm_st := CylinderMesh.new(); cm_st.top_radius = 0.016; cm_st.bottom_radius = 0.018; cm_st.height = 1.38; cm_st.radial_segments = 8
-		_part(prop_n, cm_st, m_brass, Vector3(0.24, -0.42, 0.14), Vector3(0.0, 0.0, -0.10))
+		var cm_st := CylinderMesh.new(); cm_st.top_radius = 0.016; cm_st.bottom_radius = 0.018; cm_st.height = 1.44; cm_st.radial_segments = 8
+		_part(prop_n, cm_st, m_brass, Vector3(0.33, -0.34, 0.16), Vector3(0.05, 0.0, -0.14))
 		var cm_tip := CylinderMesh.new(); cm_tip.top_radius = 0.004; cm_tip.bottom_radius = 0.036; cm_tip.height = 0.18; cm_tip.radial_segments = 8
-		_part(prop_n, cm_tip, m_brass, Vector3(0.31, 0.30, 0.14), Vector3(0.0, 0.0, -0.10))
+		_part(prop_n, cm_tip, m_brass, Vector3(0.44, 0.38, 0.20), Vector3(0.05, 0.0, -0.14))
 	elif pr == "mirror":
-		# Hand-Signaling Speculum Mirror Disc (unarmed Crimson heliographer tool!)
-		var cm_mr := CylinderMesh.new(); cm_mr.top_radius = 0.12; cm_mr.bottom_radius = 0.12; cm_mr.height = 0.025; cm_mr.radial_segments = 14
-		_part(prop_n, cm_mr, m_spec, Vector3(0.08, -0.44, 0.16), Vector3(0.45, 0.0, 0.0))
+		# Compact Bronze-Framed Hand-Signaling Speculum Mirror with grip (unarmed Crimson tool!)
+		var cm_rim := CylinderMesh.new(); cm_rim.top_radius = 0.088; cm_rim.bottom_radius = 0.088; cm_rim.height = 0.020; cm_rim.radial_segments = 14
+		_part(prop_n, cm_rim, m_brass, Vector3(0.02, -0.45, 0.09), Vector3(1.15, 0.0, 0.12))
+		var cm_mr := CylinderMesh.new(); cm_mr.top_radius = 0.072; cm_mr.bottom_radius = 0.072; cm_mr.height = 0.024; cm_mr.radial_segments = 14
+		_part(prop_n, cm_mr, m_spec, Vector3(0.02, -0.45, 0.092), Vector3(1.15, 0.0, 0.12))
 	elif pr == "scroll":
 		var cm_sc2 := CylinderMesh.new(); cm_sc2.top_radius = 0.026; cm_sc2.bottom_radius = 0.026; cm_sc2.height = 0.30; cm_sc2.radial_segments = 8
 		_part(prop_n, cm_sc2, _mat(Color(0.92, 0.86, 0.70), 0.75), Vector3(0.09, -0.46, 0.14), Vector3(0.28, 0, -0.22))
@@ -299,6 +301,7 @@ func draw(dt: float, viewer: Vector3, _vis_zones: Dictionary = {}) -> void:
 			p["phase"] = float(p["phase"]) + dt * 7.2
 			var sw := sin(float(p["phase"])) * 0.40
 			body.position.z = 0.0
+			body.rotation.y = 0.0
 			skirt_n.rotation.x = 0.0
 			skirt_n.scale = Vector3.ONE
 			leg_l.position.y = 0.80; leg_r.position.y = 0.80
@@ -308,16 +311,22 @@ func draw(dt: float, viewer: Vector3, _vis_zones: Dictionary = {}) -> void:
 			knee_r.rotation.x = maxf(0.0,  sw * 0.65)
 			arm_l.rotation.x = -sw * 0.68
 			arm_r.rotation.x =  sw * 0.68
+			arm_l.rotation.z = 0.0;  arm_r.rotation.z = 0.0
 			body.position.y = 0.86 + absf(sin(float(p["phase"]))) * 0.030
 		else:
 			p["phase"] = float(p["phase"]) + dt * 1.3
-			var idle := sin(float(p["phase"])) * 0.04
+			var ph := float(p["phase"])
+			var idle := sin(ph) * 0.06
+			var stance_k := cos(ph * 0.65)
 			# Seated on low Dukhang/Tea vigil cushion vs legged Refectory bench (0.46 m seat plank -> ZERO clipping!)
-			var is_floor_cushion := str(c.get("seat_id", "")).begins_with("vigil_") or str(c.get("seat_id", "")).begins_with("tea_")
+			var seat_s := str(c.get("seat_id", ""))
+			var is_floor_cushion := seat_s.begins_with("vigil_") or seat_s.begins_with("tea_")
+			var is_ref_dining := seat_s.begins_with("ref_")
 			var sit_body_y := 0.44 if is_floor_cushion else 0.72
 			var sit_leg_y  := 0.38 if is_floor_cushion else 0.50
 			body.position.y = lerpf(0.86, sit_body_y, sit_k)
 			body.position.z = lerpf(0.0, 0.04, sit_k)
+			body.rotation.y = lerpf(stance_k * 0.14, 0.0, sit_k)
 			skirt_n.rotation.x = lerpf(0.0, -0.42, sit_k)
 			skirt_n.scale = Vector3(1.0, lerpf(1.0, 0.38, sit_k), lerpf(1.0, 1.08, sit_k))
 			leg_l.position.y = lerpf(0.80, sit_leg_y, sit_k)
@@ -328,8 +337,14 @@ func draw(dt: float, viewer: Vector3, _vis_zones: Dictionary = {}) -> void:
 			leg_r.rotation.x = lerpf(0.0, -1.50, sit_k)
 			knee_l.rotation.x = lerpf(0.0,  1.50, sit_k)
 			knee_r.rotation.x = lerpf(0.0,  1.50, sit_k)
-			arm_l.rotation.x = lerpf(idle, -0.58, sit_k)
-			arm_r.rotation.x = lerpf(-idle, -0.58, sit_k)
+			var sit_arm_l := -0.92 if is_ref_dining else -0.58
+			var sit_arm_r := -1.04 if is_ref_dining else -0.58
+			var stand_arm_l := idle - (0.24 if (ci % 3 == 0) else 0.08)
+			var stand_arm_r := -idle - (0.34 if (ci % 2 == 0) else 0.12)
+			arm_l.rotation.x = lerpf(stand_arm_l, sit_arm_l, sit_k)
+			arm_r.rotation.x = lerpf(stand_arm_r, sit_arm_r, sit_k)
+			arm_l.rotation.z = lerpf(0.06, 0.14 if is_ref_dining else 0.18, sit_k)
+			arm_r.rotation.z = lerpf(-0.06, -0.14 if is_ref_dining else -0.18, sit_k)
 
 	if use_crowd and crowd.has_method("step_external_pool"):
 		crowd.call("step_external_pool", dt, viewer, bound_slots)

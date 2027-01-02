@@ -215,15 +215,19 @@ func _build_zones() -> void:
 			if not (z.get("gi_spec") as Dictionary).is_empty():
 				Light.choose(z)
 				Light.bake(z, bool(_opt["rebake"]))
-	# Keep tropical directional sun strictly on open-sky zones (never washing out subterranean vaults or reliquary!)
+	# Keep tropical directional sun lighting strictly on open-sky zones, while interior wings cast real shadows onto outdoor courts!
 	if sky != null and sky.get("sun") is DirectionalLight3D:
 		var sun: DirectionalLight3D = sky.get("sun")
 		var open_mask := (1 << (1 + ORDER.find("wadi_pilgrim_gate"))) \
 			| (1 << (1 + ORDER.find("open_kora_court"))) \
 			| (1 << (1 + ORDER.find("heliograph_belfry"))) \
 			| (1 << 19)
+		var shadow_mask := open_mask \
+			| (1 << (1 + ORDER.find("victory_dukhang"))) \
+			| (1 << (1 + ORDER.find("trophy_reliquary"))) \
+			| (1 << (1 + ORDER.find("scriptorium_monastery")))
 		sun.light_cull_mask = open_mask
-		sun.shadow_caster_mask = open_mask
+		sun.shadow_caster_mask = shadow_mask
 
 
 func _build_sim() -> void:
@@ -293,8 +297,8 @@ func _register_shortcuts() -> void:
 		return
 	for p: Array in [
 		["sk_t_gold", "Jump to Golden Monsoon Sun (Firaiḍē 15:36)", "1", 5, HOUR_GOLDEN_SUN],
-		["sk_t_suns", "Jump to Sunset Heliograph Hand-Off (Sa'arḍē 17:33)", "2", 6, HOUR_SUNSET_FLASH],
-		["sk_t_dusk", "Jump to Dusk Eyes-Open Candle Vigil (Firaiḍē 19:12)", "3", 5, HOUR_DUSK_VIGIL],
+		["sk_t_suns", "Jump to Sunset Heliograph Hand-Off (Sa'arḍē 20:33)", "2", 6, 20.55],
+		["sk_t_dusk", "Jump to Dusk Eyes-Open Candle Vigil (Firaiḍē 22:48)", "3", 5, 22.80],
 	]:
 		var di := int(p[3]); var hr := float(p[4]); var lbl := str(p[1])
 		ui.call("register_shortcut", str(p[0]), "Sekriḍ Monastery Watch", lbl, str(p[2]), KEY_NONE, func() -> void:
@@ -361,16 +365,20 @@ func _enter(zid: String, instant := false) -> void:
 		var sk := float(spec.get("sky", 0.12))
 		var p_eye := cam.global_position if cam != null else safe
 		var rid := _room_at(p_eye)
-		if rid in ["askari_dispatch_post", "badgir_rest_hospice", "belfry_signal_landing", "oxblood_narthex"]:
+		if rid in ["askari_dispatch_post", "badgir_rest_hospice", "belfry_signal_landing", "oxblood_narthex", "mirror_polishing_workshop", "kitchen_refectory"]:
 			is_out = false
-			sk = 0.10
+			sk = 0.06 if rid in ["askari_dispatch_post", "mirror_polishing_workshop", "kitchen_refectory"] else 0.10
 		elif rid in ["kora_south_walk", "kora_west_walk", "kora_east_walk", "great_wheel_pavilion", "oath_forecourt_porch"]:
 			is_out = false
 			sk = 0.30
 		var night_k := 1.0 if _dusk_vigil else 0.0
-		sky.env.ambient_light_sky_contribution = lerpf(0.84 if is_out else minf(0.16, sk * 0.72), 0.01, night_k)
-		sky.env.ambient_light_color = (spec.get("fog", Color(0.18, 0.14, 0.12)) as Color).lerp(Color(0.05, 0.018, 0.025), 0.42 + night_k * 0.56)
-		sky.env.ambient_light_energy = lerpf(0.84 if is_out else (0.12 if sk < 0.15 else 0.22), 0.022, night_k)
+		var is_sub := zid in ["rift_bearing_vault", "wadi_memorial_crypt"]
+		sky.env.ambient_light_sky_contribution = lerpf(0.84 if is_out else (0.06 if is_sub else minf(0.12, sk * 0.55)), 0.0, night_k)
+		var base_amb := (spec.get("fog", Color(0.18, 0.14, 0.12)) as Color)
+		if is_sub:
+			base_amb = Color(0.32, 0.25, 0.19)
+		sky.env.ambient_light_color = base_amb.lerp(Color(0.055, 0.016, 0.014), 0.28 + night_k * 0.68)
+		sky.env.ambient_light_energy = lerpf(0.82 if is_out else (0.28 if is_sub else (0.075 if sk < 0.08 else (0.11 if sk < 0.15 else 0.20))), 0.012, night_k)
 	if not _seen.has(zid) and _batch_jobs.is_empty():
 		_seen[zid] = true
 		if _title != null:
@@ -435,6 +443,7 @@ func _apply_dynamic_rig_states(dt: float) -> void:
 					(w_v as Node3D).rotation.y += dt * w_spd
 
 	# 2. Cross-Zone Link #2: Dukhang South Clerestory Louvers, Additive Sun-Shafts & Dusk Candlelit Chiaroscuro!
+	var in_cross_cut := (not _cut.is_empty()) and str(_cut.get("kind", "")) == "cross"
 	if zones.has("victory_dukhang"):
 		var vd: Node3D = zones["victory_dukhang"]
 		if vd.has_meta("dukhang_rig"):
@@ -447,23 +456,33 @@ func _apply_dynamic_rig_states(dt: float) -> void:
 							(ch as Node3D).rotation.x = 1.25 if open_sun else 0.08
 			var bmat: Variant = rig["beam_mat"]
 			if bmat is ShaderMaterial:
-				(bmat as ShaderMaterial).set_shader_parameter("u_strength", 1.05 if open_sun else 0.0)
+				(bmat as ShaderMaterial).set_shader_parameter("u_strength", 0.42 if open_sun else 0.0)
 			for bm: Variant in (rig["beams"] as Array):
 				if bm is MeshInstance3D:
-					(bm as MeshInstance3D).visible = open_sun
+					var bmi := bm as MeshInstance3D
+					var hide_x := in_cross_cut and bool(bmi.get_meta("hide_in_cross_cut", false))
+					bmi.visible = open_sun and (not hide_x)
 			var cl: OmniLight3D = rig["clerestory_lamp"]
-			cl.light_color = Color(1.00, 0.72, 0.38) if open_sun else Color(1.00, 0.36, 0.12)
-			cl.light_energy = 7.2 if open_sun else (0.0 if _dusk_vigil else 3.2)
+			cl.light_color = Color(1.00, 0.72, 0.36) if open_sun else Color(1.00, 0.36, 0.12)
+			cl.light_energy = 7.8 if open_sun else (0.0 if _dusk_vigil else 3.2)
 			var al: OmniLight3D = rig["altar_lamp"]
 			al.light_color = Color(1.00, 0.78, 0.40) if not _dusk_vigil else Color(1.00, 0.56, 0.18)
-			al.light_energy = 7.6 if open_sun else (4.6 if _dusk_vigil else 5.0)
-			al.omni_range = 12.0 if _dusk_vigil else 22.0
+			al.light_energy = 7.6 if open_sun else (5.8 if _dusk_vigil else 5.0)
+			al.omni_range = 14.0 if _dusk_vigil else 22.0
+			if rig.has("narthex_lamp") and rig["narthex_lamp"] is OmniLight3D:
+				var nl: OmniLight3D = rig["narthex_lamp"]
+				nl.light_color = Color(1.00, 0.64, 0.26) if not _dusk_vigil else Color(1.00, 0.46, 0.14)
+				nl.light_energy = 4.4 if not _dusk_vigil else 3.2
+			if rig.has("oath_lamp") and rig["oath_lamp"] is OmniLight3D:
+				var ol_c: OmniLight3D = rig["oath_lamp"]
+				ol_c.light_color = Color(1.00, 0.78, 0.36) if open_sun else Color(1.00, 0.46, 0.14)
+				ol_c.light_energy = 5.2 if open_sun else 3.4
 			for vl: Variant in (rig["vigil_lamps"] as Array):
 				if vl is OmniLight3D:
 					var ol := vl as OmniLight3D
-					ol.light_color = Color(1.00, 0.38, 0.11) if _dusk_vigil else Color(1.00, 0.58, 0.24)
-					ol.light_energy = 4.2 if _dusk_vigil else 4.8
-					ol.omni_range = 10.5 if _dusk_vigil else 18.0
+					ol.light_color = Color(1.00, 0.44, 0.12) if _dusk_vigil else Color(1.00, 0.58, 0.24)
+					ol.light_energy = 5.8 if _dusk_vigil else 5.2
+					ol.omni_range = 16.0 if _dusk_vigil else 22.0
 
 	# 3. Cross-Zone Link #3 & Role-Flag Archive Grille (Zone IV trophy_reliquary & Zone VIII wadi_memorial_crypt!)
 	var archive_unlocked := sim != null and sim.get("quest_flags") != null and bool((sim.get("quest_flags") as RefCounted).call("can_trigger", "sekrid.deviser_acoustic_archive"))
@@ -485,7 +504,8 @@ func _apply_dynamic_rig_states(dt: float) -> void:
 			var ch_l: OmniLight3D = crig["chute_lamp"]
 			ch_l.light_energy = 10.5 if _mirror_seated else 2.2
 
-	# 4. Cross-Zone Link #1: Belfry Heliograph Shutter Flash, Horizon Volcano Return-Flash & Bearing Vault Pins!
+	# 4. Cross-Zone Link #1: Belfry Heliograph Shutter Flash, Horizon Volcano Optical Glint & Bearing Vault Pins!
+	# Strictly visible ONLY when flashing (fixes P0-5 stray daylight flash beam in Shot 01!)
 	_heliograph_flash_t = maxf(0.0, _heliograph_flash_t - dt)
 	var flashing := (_heliograph_flash_t > 0.0) or (not _batch_jobs.is_empty() and bool(flags.get("heliograph_flashed", false)))
 	if zones.has("heliograph_belfry"):
@@ -495,17 +515,23 @@ func _apply_dynamic_rig_states(dt: float) -> void:
 			var r1: Dictionary = brig["rig1"]
 			var f1: MeshInstance3D = r1["flash"]
 			var fm1: Variant = r1["flash_mat"]
-			f1.visible = (not _dusk_vigil)
+			f1.visible = flashing
 			if fm1 is ShaderMaterial:
-				(fm1 as ShaderMaterial).set_shader_parameter("u_strength", 2.35 if flashing else 0.90)
+				(fm1 as ShaderMaterial).set_shader_parameter("u_strength", 1.85 if flashing else 0.0)
+			if r1.has("mir_mat") and r1["mir_mat"] is StandardMaterial3D:
+				(r1["mir_mat"] as StandardMaterial3D).emission_energy_multiplier = 2.6 if flashing else 0.35
 			var r2: Dictionary = brig["rig2"]
-			(r2["flash"] as MeshInstance3D).visible = (not _dusk_vigil)
+			(r2["flash"] as MeshInstance3D).visible = false
 	if zones.has("wadi_pilgrim_gate"):
 		var wg: Node3D = zones["wadi_pilgrim_gate"]
 		if wg.has_meta("volcano_return_glint"):
 			var vg: Dictionary = wg.get_meta("volcano_return_glint")
-			(vg["mesh"] as MeshInstance3D).visible = flashing
-			(vg["mat"] as StandardMaterial3D).emission_energy_multiplier = 6.8 if flashing else 0.0
+			(vg["mesh"] as Node3D).visible = flashing
+			var vm: Variant = vg["mat"]
+			if vm is ShaderMaterial:
+				(vm as ShaderMaterial).set_shader_parameter("u_strength", 2.4 if flashing else 0.0)
+			elif vm is StandardMaterial3D:
+				(vm as StandardMaterial3D).emission_energy_multiplier = 6.8 if flashing else 0.0
 	if zones.has("rift_bearing_vault"):
 		var rb: Node3D = zones["rift_bearing_vault"]
 		if rb.has_meta("bearing_rig"):
@@ -765,6 +791,7 @@ func _set_cut(j: Dictionary) -> void:
 			cam.near = float(_cam0[0])
 			cam.far = float(_cam0[1])
 			if sky != null and sky.env != null:
+				sky.env.fog_enabled = true
 				sky.env.volumetric_fog_enabled = true
 				sky.env.glow_enabled = true
 		return
@@ -781,12 +808,13 @@ func _set_cut(j: Dictionary) -> void:
 	var zid := str(j.get("zone", "victory_dukhang"))
 	var at := (frames[zid] as Transform3D) * Transform3D(b, Vector3(float(c[0]), float(c[1]), float(c[2])))
 	var off := 4000.0 if str(j["cut"]) == "plan" else maxf(4000.0, float(j["size"]) * 60.0)
-	_cut = {"at": at.origin, "xf": at.translated_local(Vector3(0, 0, off)), "bright": float(j.get("bright", 1.15))}
+	_cut = {"kind": str(j["cut"]), "at": at.origin, "xf": at.translated_local(Vector3(0, 0, off)), "bright": float(j.get("bright", 1.10))}
 	cam.projection = Camera3D.PROJECTION_FRUSTUM
 	cam.size = float(j["size"])
 	cam.near = off
 	cam.far = off + float(j.get("deep", 72.0))
 	if sky != null and sky.env != null:
+		sky.env.fog_enabled = false
 		sky.env.volumetric_fog_enabled = false
 		sky.env.glow_enabled = false
 		sky.env.tonemap_exposure = float(_cut["bright"])
@@ -799,6 +827,11 @@ func _process(dt: float) -> void:
 	_tick_shots_and_cam(dt, "Sekriḍ Crimson Monastery & Victory Shrine", extra_hud)
 	if not _cut.is_empty():
 		cam.global_transform = _cut["xf"]
+		if sky != null and sky.env != null:
+			sky.env.fog_enabled = false
+			sky.env.volumetric_fog_enabled = false
+			sky.env.glow_enabled = false
+			sky.env.tonemap_exposure = float(_cut["bright"])
 	elif not _batch_lock.is_empty():
 		cam.global_position = _batch_lock["eye"] as Vector3
 		cam.look_at(_batch_lock["at"] as Vector3, Vector3.UP)
@@ -879,6 +912,13 @@ func _on_batch_hook(job: Dictionary) -> void:
 	elif job.has("eye"):
 		var e: Array = job["eye"]
 		_enter(_zone_at(Vector3(float(e[0]), float(e[1]), float(e[2]))), true)
+	if not _cut.is_empty() and sky != null and sky.env != null:
+		sky.env.fog_enabled = false
+		sky.env.volumetric_fog_enabled = false
+		sky.env.glow_enabled = false
+		sky.env.tonemap_exposure = float(_cut["bright"])
+		sky.env.ambient_light_color = Color(0.32, 0.28, 0.25)
+		sky.env.ambient_light_energy = 0.26
 	if touch != null:
 		var tjob := job.duplicate()
 		if not _cut.is_empty():
