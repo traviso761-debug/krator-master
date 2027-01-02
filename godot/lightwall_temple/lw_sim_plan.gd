@@ -176,49 +176,56 @@ const SEATS := {
 	"b2_2":  {"at": Vector3(-23.2, 10.2, 0.2), "yaw": 0.0, "node": "band2_west"},
 }
 
-## 32 dedicated Sa'arḍē Shadow-Vote Assembly standing positions strictly BETWEEN
+## 37 dedicated Sa'arḍē Shadow-Vote Assembly standing positions strictly BETWEEN
 ## the 8 Low Wax Count-Lamps (x = -2.2) and the Indigo-Ruled White Count Wall (x = -9.6)!
-## Arranged in organic, human-jittered clusters (NEVER rigid military grid rows, ZERO voters behind lamps!)
+## Covers ALL 37 non-Steward Glazier voters (ZERO overflow onto East carpet!) in organic
+## clusters inside x ∈ [-6.4 .. -3.5], z ∈ [-16.2 .. -6.8] so raised hands cast towering
+## 5.5 m voting shadows squarely inside the Indigo-Ruled White Count Wall!
 const SHADOW_VOTE_SLOTS: Array[Vector3] = [
-	# Inner front clusters (x in [-7.2 .. -5.9], organic spacing!)
-	Vector3(-6.8, 0.0,  -6.3), Vector3(-6.1, 0.0,  -7.2), Vector3(-6.9, 0.0,  -8.1), Vector3(-6.2, 0.0,  -9.0),
-	Vector3(-7.0, 0.0,  -9.9), Vector3(-6.3, 0.0, -10.8), Vector3(-6.8, 0.0, -11.9), Vector3(-6.0, 0.0, -12.8),
-	Vector3(-6.9, 0.0, -13.7), Vector3(-6.2, 0.0, -14.6), Vector3(-6.7, 0.0, -15.6), Vector3(-6.0, 0.0, -16.6),
-	# Mid-beam hero clusters (x in [-5.4 .. -4.1], squarely in the Count-Lamp beam -> giant crisp voting shadows!)
-	Vector3(-5.1, 0.0,  -6.7), Vector3(-4.4, 0.0,  -7.7), Vector3(-5.2, 0.0,  -8.6), Vector3(-4.3, 0.0,  -9.5),
-	Vector3(-5.1, 0.0, -10.4), Vector3(-4.5, 0.0, -11.3), Vector3(-5.3, 0.0, -12.4), Vector3(-4.4, 0.0, -13.3),
-	Vector3(-5.2, 0.0, -14.2), Vector3(-4.3, 0.0, -15.1), Vector3(-5.0, 0.0, -16.1), Vector3(-4.5, 0.0, -17.0),
-	# Near-lamp tall-shadow rank (x in [-3.7 .. -3.0], still strictly WEST of the x = -2.2 lamp line!)
-	Vector3(-3.5, 0.0,  -7.1), Vector3(-3.2, 0.0,  -8.5), Vector3(-3.6, 0.0,  -9.8), Vector3(-3.1, 0.0, -11.2),
-	Vector3(-3.6, 0.0, -12.6), Vector3(-3.2, 0.0, -13.9), Vector3(-3.5, 0.0, -15.3), Vector3(-3.2, 0.0, -16.5),
+	# Organic clustered Glazier guild assembly inside x ∈ [-7.65 .. -4.05], z ∈ [-15.85 .. -7.15] (natural curved faction clusters & speaking aisles — ZERO rigid 3-row military grid in Shots 07 & 08!)
+	# South Guild Cluster (Lens-Grinders & Furnace Masters, 12 voters in loose irregular semicircle)
+	Vector3(-7.42, 0.0,  -7.28), Vector3(-6.48, 0.0,  -7.55), Vector3(-5.58, 0.0,  -7.35), Vector3(-4.52, 0.0,  -7.78),
+	Vector3(-7.15, 0.0,  -8.22), Vector3(-6.12, 0.0,  -8.54), Vector3(-4.95, 0.0,  -8.48), Vector3(-4.18, 0.0,  -8.95),
+	Vector3(-7.58, 0.0,  -9.15), Vector3(-6.62, 0.0,  -9.38), Vector3(-5.68, 0.0,  -9.42), Vector3(-4.65, 0.0,  -9.85),
+	# Central Quarry & Potch-Vein Guild Cluster (13 voters with natural aisle break around z = -10.2 & organic depth!)
+	Vector3(-7.22, 0.0, -10.48), Vector3(-6.18, 0.0, -10.65), Vector3(-5.15, 0.0, -10.52), Vector3(-4.22, 0.0, -10.95),
+	Vector3(-7.55, 0.0, -11.35), Vector3(-6.74, 0.0, -11.58), Vector3(-5.76, 0.0, -11.44), Vector3(-4.82, 0.0, -11.72),
+	Vector3(-7.08, 0.0, -12.32), Vector3(-6.02, 0.0, -12.48), Vector3(-5.12, 0.0, -12.64), Vector3(-4.18, 0.0, -12.42),
+	Vector3(-6.42, 0.0, -13.18),
+	# North Wardens & Tea-Hall Guild Cluster (12 voters with slight break around z = -13.4, curved cleanly inside North pilaster!)
+	Vector3(-7.48, 0.0, -13.55), Vector3(-5.45, 0.0, -13.58), Vector3(-4.48, 0.0, -13.76), Vector3(-6.92, 0.0, -14.28),
+	Vector3(-5.96, 0.0, -14.35), Vector3(-4.98, 0.0, -14.52), Vector3(-4.20, 0.0, -14.78), Vector3(-7.40, 0.0, -15.05),
+	Vector3(-6.35, 0.0, -15.18), Vector3(-5.42, 0.0, -15.32), Vector3(-4.68, 0.0, -15.58), Vector3(-6.98, 0.0, -15.82),
 ]
 
 ## Dispersed active work slots so zero rooms ever clump NPCs in one stack!
 const STATION_SLOTS := {
 	"plaza_south":    [Vector3(-4.5, -10.2, 28.5), Vector3(0.4, -10.2, 29.2), Vector3(4.5, -10.2, 28.3), Vector3(-9.5, -10.2, 27.2), Vector3(9.5, -10.2, 27.2)],
 	"plaza_stele":    [Vector3(-8.4, -10.2, 25.4), Vector3(-5.2, -10.2, 26.2), Vector3(-11.0, -10.2, 24.0)],
-	"plaza_balance":  [Vector3( 3.6, -10.2, 25.4), Vector3( 7.2, -10.2, 25.4), Vector3( 5.5, -10.2, 27.0), Vector3( 9.4, -10.2, 24.6), Vector3( 1.8, -10.2, 24.8), Vector3( 8.0, -10.2, 26.6)],
+	"plaza_balance":  [Vector3( 3.4, -10.2, 25.0), Vector3( 7.6, -10.2, 25.2), Vector3( 8.2, -10.2, 26.8), Vector3( 9.4, -10.2, 24.4), Vector3( 1.8, -10.2, 24.8), Vector3( 6.8, -10.2, 27.2)],
 	"bazaar_west":    [Vector3(-14.5, -10.2, 16.5), Vector3(-19.0, -10.2, 16.8), Vector3(-23.5, -10.2, 16.2)],
 	"bazaar_east":    [Vector3( 14.5, -10.2, 16.5), Vector3( 19.0, -10.2, 16.8), Vector3( 23.5, -10.2, 16.2)],
 	"band1_mid":      [Vector3(-3.2, 0.0, 4.2), Vector3(3.2, 0.0, 4.2), Vector3(0.0, 0.0, 4.8)],
 	"wheel_walk_mid": [Vector3(-17.8, 0.0, 5.1), Vector3(-22.6, 0.0, 4.2), Vector3(-27.9, 0.0, 5.3), Vector3(-31.6, 0.0, 4.4)],
-	"wheel_walk_w":   [Vector3(-31.5, 0.0, 4.5), Vector3(-34.0, 0.0, 5.0)],
+	"wheel_walk_w":   [Vector3(-31.5, 0.0, 4.5), Vector3(-33.8, 0.0, 5.0)],
 	"balcony_mid":    [Vector3(-3.8, 5.2, -0.4), Vector3(-1.2, 5.2, -0.4), Vector3(1.4, 5.2, -0.4), Vector3(4.0, 5.2, -0.4)],
 	"band2_west":     [Vector3(-22.0, 10.2, -4.5), Vector3(-26.5, 10.2, -6.5), Vector3(-24.0, 10.2, -11.5)],
-	"band2_helio":    [Vector3( 17.5, 10.2, -1.5), Vector3( 21.0, 10.2, -3.2), Vector3( 19.0, 10.2, -8.5)],
+	"band2_helio":    [Vector3( 18.2, 10.2, -3.45), Vector3( 20.6, 10.2, -0.65), Vector3( 19.0, 10.2, -8.5)],
 	"tea_porch":      [Vector3( 15.5, 0.0, 5.8), Vector3( 22.5, 0.0, 5.8)],
-	"tea_center":     [Vector3( 14.5, 0.0, -1.5), Vector3( 23.5, 0.0, -1.5), Vector3( 18.8, 0.0, 1.0), Vector3( 19.2, 0.0, -5.8)],
-	"nave_center":    [Vector3(-2.5, 0.0, -7.2), Vector3( 3.2, 0.0, -9.5), Vector3(-3.0, 0.0, -13.5), Vector3( 3.5, 0.0, -14.8), Vector3( 5.8, 0.0, -11.0)],
-	"nave_shrine":    [Vector3( 0.0, 0.0, -17.4), Vector3(-2.6, 0.0, -17.8), Vector3( 2.6, 0.0, -17.8), Vector3( 0.0, 0.0, -15.6)],
-	"reg_center":     [Vector3( 14.2, 0.4, -10.5), Vector3( 21.8, 0.4, -12.6), Vector3( 18.8, 0.4, -15.6), Vector3( 24.5, 0.4, -10.2)],
-	"mill_center":    [Vector3( 15.2, 0.4, -20.5), Vector3( 23.2, 0.4, -20.8), Vector3( 19.2, 0.4, -22.8)],
+	"tea_center":     [Vector3( 14.5, 0.0, -1.5), Vector3( 23.5, 0.0, -1.5), Vector3( 18.8, 0.0, 1.0), Vector3( 19.2, 0.0, -5.4)],
+	"nave_center":    [Vector3( 3.6, 0.0, -8.6), Vector3( 4.0, 0.0, -12.4), Vector3( 6.6, 0.0, -10.2), Vector3( 3.2, 0.0, -6.4), Vector3( 6.4, 0.0, -14.0)],
+	"nave_shrine":    [Vector3( 0.0, 0.0, -17.4), Vector3(-3.6, 0.0, -16.0), Vector3( 2.6, 0.0, -16.8), Vector3(-1.4, 0.0, -15.2)],
+	"reg_center":     [Vector3( 14.6, 0.4, -11.2), Vector3( 22.4, 0.4, -12.8), Vector3( 18.8, 0.4, -15.9), Vector3( 24.8, 0.4, -11.4)],
+	"mill_center":    [Vector3( 15.0, 0.4, -20.5), Vector3( 22.2, 0.4, -21.2), Vector3( 15.6, 0.4, -22.5)],
 	"gw_vestibule":   [Vector3(-21.5, 0.0, -1.8), Vector3(-26.5, 0.0, -2.0)],
-	"gw_lapidary":    [Vector3(-26.8, 0.0, -4.6), Vector3(-29.8, 0.0, -3.2), Vector3(-24.2, 0.0, -5.0), Vector3(-31.2, 0.0, -5.2)],
-	"gw_gloryhole":   [Vector3(-26.2, 0.0, -10.2), Vector3(-24.8, 0.0, -11.4), Vector3(-26.5, 0.0, -8.8)],
+	"gw_lapidary":    [Vector3(-26.1, 0.0, -4.1), Vector3(-28.1, 0.0, -5.65), Vector3(-30.3, 0.0, -4.4), Vector3(-24.8, 0.0, -5.3)],
+	"gw_gloryhole":   [Vector3(-26.0, 0.0, -10.2), Vector3(-24.6, 0.0, -11.4), Vector3(-26.4, 0.0, -9.1)],
 	"gw_gangsaw":     [Vector3(-14.2, 0.0, -10.2), Vector3(-18.2, 0.0, -10.6), Vector3(-16.0, 0.0, -8.6)],
-	"gw_mirror":      [Vector3(-23.5, 0.0, -17.8), Vector3(-18.5, 0.0, -17.6), Vector3(-14.0, 0.0, -18.8)],
-	"vein_west":      [Vector3(-20.8, -1.8, -33.4), Vector3(-16.2, -1.8, -36.4), Vector3(-12.2, -1.8, -33.2)],
-	"vein_mid":       [Vector3( -8.6, -1.8, -35.4), Vector3( -4.9, -1.8, -37.2), Vector3( -1.6, -1.8, -33.6), Vector3(-10.5, -1.8, -37.8)],
-	"vein_east":      [Vector3(  3.4, -1.8, -33.8), Vector3(  8.0, -1.8, -36.4), Vector3( 11.0, -1.8, -33.0)],
-	"dark_head_mid":  [Vector3( -6.8, -3.6, -45.6), Vector3( -3.5, -3.6, -45.8), Vector3(  0.6, -3.6, -45.6)],
+	# Cleanly separated silvering workers (ZERO doorway stacking in Shot 14!)
+	"gw_mirror":      [Vector3(-23.0, 0.0, -17.5), Vector3(-16.2, 0.0, -17.6), Vector3(-13.6, 0.0, -19.8)],
+	# Asymmetric natural mining work clusters flanking the vein seam, ore cart & Lamp-Code board (ZERO symmetrical upright pairs in Shot 15!)
+	"vein_west":      [Vector3(-19.8, -1.8, -36.4), Vector3(-14.6, -1.8, -32.6), Vector3(-10.8, -1.8, -32.8)],
+	"vein_mid":       [Vector3( -7.4, -1.8, -32.4), Vector3( -9.8, -1.8, -36.8), Vector3( -2.6, -1.8, -37.2), Vector3(-13.6, -1.8, -36.4)],
+	"vein_east":      [Vector3(  1.6, -1.8, -32.7), Vector3(  5.2, -1.8, -37.6), Vector3(  9.4, -1.8, -33.2)],
+	"dark_head_mid":  [Vector3( -7.2, -3.6, -45.6), Vector3( -3.4, -3.6, -45.8), Vector3(  0.6, -3.6, -45.6)],
 }

@@ -283,7 +283,7 @@ func draw(dt: float, viewer: Vector3, _vis_zones: Dictionary = {}) -> void:
 		var at: Vector3 = cp["at"]
 		var yaw := float(cp["yaw"])
 		var moving := bool(cp["moving"])
-		var voting := (not moving) and bool(cp.get("voting", false)) and str(c["lw_role"]) != "steward"
+		var voting := (not moving) and bool(cp.get("voting", false)) and str(c["lw_role"]) != "steward" and (at.x < -2.4)
 		var sitting := (not moving) and (cp.has("seat") or (str(c.get("seat_id", "")) != "" and bool(c.get("seated", false))))
 
 		var s: Dictionary = _st[id]
@@ -362,15 +362,15 @@ func draw(dt: float, viewer: Vector3, _vis_zones: Dictionary = {}) -> void:
 		else:
 			p["phase"] = float(p["phase"]) + dt * 1.3
 			var idle := sin(float(p["phase"])) * 0.04
-			# Seated cleanly ON TOP of cushions with thighs horizontal & boots forward of cushion edge (ZERO leg clipping!)
-			body.position.y = lerpf(0.86, 0.74, sit_k)
-			body.position.z = lerpf(0.0, 0.06, sit_k)
-			skirt_n.rotation.x = lerpf(0.0, -0.42, sit_k)
-			skirt_n.scale = Vector3(1.0, lerpf(1.0, 0.46, sit_k), lerpf(1.0, 1.15, sit_k))
-			leg_l.position.y = lerpf(0.80, 0.64, sit_k)
-			leg_r.position.y = lerpf(0.80, 0.64, sit_k)
-			leg_l.position.z = lerpf(0.0, 0.22, sit_k)
-			leg_r.position.z = lerpf(0.0, 0.22, sit_k)
+			# Seated cleanly ON TOP of cushions with skirts lifted clear & thighs horizontal (ZERO cushion clipping!)
+			body.position.y = lerpf(0.86, 0.80, sit_k)
+			body.position.z = lerpf(0.0, 0.11, sit_k)
+			skirt_n.rotation.x = lerpf(0.0, -0.52, sit_k)
+			skirt_n.scale = Vector3(1.0, lerpf(1.0, 0.42, sit_k), lerpf(1.0, 1.12, sit_k))
+			leg_l.position.y = lerpf(0.80, 0.68, sit_k)
+			leg_r.position.y = lerpf(0.80, 0.68, sit_k)
+			leg_l.position.z = lerpf(0.0, 0.25, sit_k)
+			leg_r.position.z = lerpf(0.0, 0.25, sit_k)
 			leg_l.rotation.x = lerpf(0.0, -1.48, sit_k)
 			leg_r.rotation.x = lerpf(0.0, -1.48, sit_k)
 			knee_l.rotation.x = lerpf(0.0,  1.48, sit_k)

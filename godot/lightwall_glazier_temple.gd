@@ -413,25 +413,53 @@ func _apply_temple_lighting() -> void:
 		var tz: Node3D = zones["count_wall_temple"]
 		if tz.has_meta("temple_rig"):
 			var rig: Dictionary = tz.get_meta("temple_rig")
-			# During Shadow-Vote: extinguish skylights & flare all 8 Wax Count-Lamps + 3 wide golden shadow spots!
+			# During Shadow-Vote: switch upper fill to subtle warm candle-bounce (prevents flat black ceiling bays while keeping voting shadows crisp!)
 			for sl: Variant in (rig["sky_lights"] as Array):
 				if sl is OmniLight3D:
-					(sl as OmniLight3D).light_energy = 0.04 if is_vote else lerpf(6.0, 1.4, dusk_k)
+					var sl_o := sl as OmniLight3D
+					sl_o.light_color = Color(1.00, 0.62, 0.28) if is_vote else Color(0.84, 0.90, 1.00)
+					sl_o.light_energy = 0.65 if is_vote else lerpf(2.2, 0.8, dusk_k)
+			if rig.has("daylight_spot") and rig["daylight_spot"] is SpotLight3D:
+				(rig["daylight_spot"] as SpotLight3D).light_energy = 0.0 if is_vote else lerpf(11.5, 1.6, dusk_k)
+			if rig.has("daylight_beam") and rig["daylight_beam"] is Node3D:
+				(rig["daylight_beam"] as Node3D).visible = _cut.is_empty() and (not is_vote) and (dusk_k < 0.45)
+			if rig.has("shrine_light") and rig["shrine_light"] is OmniLight3D:
+				(rig["shrine_light"] as OmniLight3D).light_energy = 2.4 if is_vote else 5.4
 			for sp: Variant in (rig["vote_spots"] as Array):
 				if sp is SpotLight3D:
-					(sp as SpotLight3D).light_energy = 14.5 if is_vote else 3.8
-					(sp as SpotLight3D).light_color = Color(1.00, 0.64, 0.18) if is_vote else Color(1.00, 0.78, 0.42)
+					(sp as SpotLight3D).light_energy = 10.6 if is_vote else 0.9
+					(sp as SpotLight3D).light_color = Color(1.00, 0.65, 0.22) if is_vote else Color(1.00, 0.78, 0.44)
 			var fmat: StandardMaterial3D = rig["flame_mat"]
 			fmat.emission_energy_multiplier = 7.4 if is_vote else 2.2
 			var gmat: StandardMaterial3D = rig["glass_mat"]
-			gmat.emission = Color(1.00, 0.72, 0.28) if dusk_k > 0.25 else Color(0.86, 0.90, 0.98)
-			gmat.emission_energy_multiplier = 0.18 if is_vote else lerpf(1.05, 4.85, dusk_k)
-	if zones.has("glaziers_tea_hall"):
-		var thz: Node3D = zones["glaziers_tea_hall"]
-		if thz.has_meta("tea_moonglass_mat"):
-			var tgm: StandardMaterial3D = thz.get_meta("tea_moonglass_mat")
-			tgm.emission = Color(1.00, 0.70, 0.26) if dusk_k > 0.25 else Color(0.92, 0.88, 0.82)
-			tgm.emission_energy_multiplier = lerpf(1.05, 4.85, dusk_k)
+			gmat.albedo_color = Color(0.94, 0.72, 0.36) if dusk_k > 0.25 else Color(0.46, 0.60, 0.72)
+			gmat.roughness = 0.12
+			gmat.metallic = 0.32 if dusk_k < 0.25 else 0.08
+			gmat.emission = Color(0.96, 0.62, 0.20) if dusk_k > 0.25 else Color(0.48, 0.62, 0.74)
+			gmat.emission_energy_multiplier = 0.14 if is_vote else lerpf(0.55, 2.05, dusk_k)
+	for sync_spec: Array in [
+		["glaziers_tea_hall", "tea_moonglass_mat"],
+		["wheel_walk_terrace", "tower_moonglass_mat"],
+		["moonglass_glassworks", "gw_moonglass_mat"],
+	]:
+		var zname := str(sync_spec[0]); var mkey := str(sync_spec[1])
+		if zones.has(zname):
+			var sz_n: Node3D = zones[zname]
+			if sz_n.has_meta(mkey):
+				var smat: StandardMaterial3D = sz_n.get_meta(mkey)
+				if mkey == "gw_moonglass_mat":
+					smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					smat.albedo_color = Color(0.96, 0.72, 0.34, 0.88) if dusk_k > 0.25 else Color(0.76, 0.88, 0.96, 0.22)
+					smat.roughness = 0.08
+					smat.metallic = 0.34 if dusk_k < 0.25 else 0.08
+					smat.emission = Color(0.96, 0.62, 0.20) if dusk_k > 0.25 else Color(0.62, 0.78, 0.90)
+					smat.emission_energy_multiplier = lerpf(0.14, 2.05, dusk_k)
+				else:
+					smat.albedo_color = Color(0.94, 0.72, 0.36) if dusk_k > 0.25 else Color(0.52, 0.64, 0.74)
+					smat.roughness = 0.12
+					smat.metallic = 0.28 if dusk_k < 0.25 else 0.08
+					smat.emission = Color(0.96, 0.62, 0.20) if dusk_k > 0.25 else Color(0.54, 0.66, 0.76)
+					smat.emission_energy_multiplier = lerpf(0.52, 2.05, dusk_k)
 
 
 func _apply_mirror_beam() -> void:
@@ -442,9 +470,11 @@ func _apply_mirror_beam() -> void:
 			var r: Dictionary = gz.get_meta("glassworks_rigs")
 			(r["beam"] as Node3D).visible = on
 			var mir: Dictionary = r["mirror"]
-			(mir["mirror_pivot"] as Node3D).rotation.x = 0.64 if on else 0.34
+			(mir["mirror_pivot"] as Node3D).rotation.x = -0.74 if on else -0.22
 		if gz.has_meta("mirror_light"):
-			(gz.get_meta("mirror_light") as OmniLight3D).light_energy = 7.8 if on else 4.4
+			var ml: Variant = gz.get_meta("mirror_light")
+			if ml is Light3D:
+				(ml as Light3D).light_energy = 15.0 if on else 1.6
 	if zones.has("potch_vein_gallery"):
 		var vz: Node3D = zones["potch_vein_gallery"]
 		if vz.has_meta("vein_rig"):
@@ -459,11 +489,13 @@ func _apply_lamp_code_visuals() -> void:
 		if vz.has_meta("vein_rig"):
 			var vr: Dictionary = vz.get_meta("vein_rig")
 			var gl: OmniLight3D = vr["green_light"]
-			var cols := [Color(0.28, 0.90, 0.46), Color(1.00, 0.64, 0.16), Color(0.30, 0.89, 0.59)]
+			var cols := [Color(0.22, 0.92, 0.44), Color(1.00, 0.64, 0.16), Color(0.26, 0.92, 0.60)]
 			gl.light_color = cols[mode % 3]
+			if vr.has("amber_light") and vr["amber_light"] is OmniLight3D:
+				(vr["amber_light"] as OmniLight3D).light_color = Color(1.00, 0.62, 0.22) if mode != 2 else Color(0.26, 0.92, 0.62)
 			for fl: Variant in (vr["glow_lights"] as Array):
 				if fl is OmniLight3D:
-					(fl as OmniLight3D).light_color = Color(0.30, 0.89, 0.59) if mode != 1 else Color(1.00, 0.68, 0.24)
+					(fl as OmniLight3D).light_color = Color(0.24, 0.94, 0.64) if mode != 1 else Color(1.00, 0.68, 0.24)
 
 
 func _apply_dark_adit_visuals() -> void:
@@ -472,9 +504,11 @@ func _apply_dark_adit_visuals() -> void:
 		var dz: Node3D = zones["dark_adit_face"]
 		if dz.has_meta("dark_adit_rig"):
 			var dr: Dictionary = dz.get_meta("dark_adit_rig")
-			(dr["white_spot"] as SpotLight3D).light_energy = 11.8 if open else 4.8
-			(dr["opal_light"] as OmniLight3D).light_energy = 4.6 if open else 2.2
-			(dr["opal_mat"] as StandardMaterial3D).emission_energy_multiplier = 2.65 if open else 1.25
+			(dr["white_spot"] as SpotLight3D).light_energy = 12.5 if open else 3.6
+			(dr["opal_light"] as OmniLight3D).light_energy = 5.2 if open else 1.8
+			(dr["opal_mat"] as StandardMaterial3D).emission_energy_multiplier = 0.22 if open else 0.08
+			if dr.has("white_beam") and dr["white_beam"] is Node3D:
+				(dr["white_beam"] as Node3D).visible = open and _cut.is_empty()
 
 
 # ==============================================================================

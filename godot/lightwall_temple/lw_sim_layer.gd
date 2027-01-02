@@ -322,6 +322,8 @@ func _assign_target(c: Dictionary, d: int, h: float) -> Dictionary:
 			return {"node": "balcony_mid", "seat": "", "voting": false}
 		if role == "oidong_archivist" and idx % 2 == 0:
 			return {"node": "balcony_mid", "seat": "", "voting": false}
+		if role == "oidong_archivist" or (role == "oidong_contemplative" and idx % 2 == 0):
+			return {"node": "nave_center", "seat": "", "voting": false}
 
 	# 2. Firaiḍē (5) 17:30-19:30: Reading of the Timetable of the Train That Never Comes!
 	if is_liturgy_time():
@@ -402,7 +404,7 @@ func _route_citizen(c: Dictionary, target_node: String, seat_id: String, voting:
 	var dst_yaw := float(c.get("yaw", 0.0))
 	if voting and str(c["lw_role"]) != "steward" and int(c.get("vote_slot", -1)) >= 0 and int(c["vote_slot"]) < SimPlan.SHADOW_VOTE_SLOTS.size():
 		dst_pos = SimPlan.SHADOW_VOTE_SLOTS[int(c["vote_slot"])]
-		dst_yaw = -PI * 0.5   # Faces West (-X) straight toward the Indigo-Ruled White Count Wall!
+		dst_yaw = -PI * 0.5 + sin(float(idx) * 2.1) * 0.14   # Faces West toward Count Wall with natural human posture variation!
 	elif seat_id != "" and SimPlan.SEATS.has(seat_id):
 		var sd: Dictionary = SimPlan.SEATS[seat_id]
 		dst_pos = sd["at"] as Vector3
@@ -410,15 +412,21 @@ func _route_citizen(c: Dictionary, target_node: String, seat_id: String, voting:
 	else:
 		dst_pos = _slot_pos(target_node, idx)
 		match target_node:
-			"nave_shrine":    dst_yaw = 0.0 if str(c["lw_role"]) == "steward" else PI
+			"nave_shrine":    dst_yaw = 0.0 if str(c["lw_role"]) == "steward" else atan2(0.0 - dst_pos.x, -20.2 - dst_pos.z)
+			"nave_center":    dst_yaw = atan2(0.0 - dst_pos.x, -19.5 - dst_pos.z)
 			"balcony_mid":    dst_yaw = PI    # Looks North (-Z) down into Count-Wall Nave!
 			"plaza_balance":  dst_yaw = atan2(5.5 - dst_pos.x, 23.5 - dst_pos.z)
+			"reg_center":     dst_yaw = atan2(18.8 - dst_pos.x, -13.2 - dst_pos.z)
+			"mill_center":    dst_yaw = atan2(19.0 - dst_pos.x, -21.0 - dst_pos.z)
 			"gw_gloryhole":   dst_yaw = atan2(-28.5 - dst_pos.x, -10.5 - dst_pos.z)
 			"gw_gangsaw":     dst_yaw = atan2(-16.0 - dst_pos.x, -10.5 - dst_pos.z)
-			"gw_lapidary":    dst_yaw = atan2(-28.0 - dst_pos.x, -4.5 - dst_pos.z)
-			"gw_mirror":      dst_yaw = atan2(-21.5 - dst_pos.x, -18.5 - dst_pos.z)
-			"dark_head_mid":  dst_yaw = PI    # Faces North (-Z) toward buried signal rail & fire-opal pocket!
-			"band2_helio":    dst_yaw = PI * 0.5
+			"gw_lapidary":    dst_yaw = atan2(-28.0 - dst_pos.x, -4.2 - dst_pos.z)
+			"gw_mirror":      dst_yaw = atan2(-19.0 - dst_pos.x, -18.2 - dst_pos.z)
+			"vein_west":      dst_yaw = atan2(-12.6 - dst_pos.x, -35.0 - dst_pos.z)
+			"vein_mid":       dst_yaw = atan2(-12.6 - dst_pos.x, -35.0 - dst_pos.z)
+			"vein_east":      dst_yaw = atan2(0.6 - dst_pos.x, -31.8 - dst_pos.z)
+			"dark_head_mid":  dst_yaw = atan2(-4.0 - dst_pos.x, -47.4 - dst_pos.z)
+			"band2_helio":    dst_yaw = atan2(19.0 - dst_pos.x, -2.0 - dst_pos.z)
 			"wheel_walk_mid": dst_yaw = 0.0
 	if instant:
 		c["node"] = target_node

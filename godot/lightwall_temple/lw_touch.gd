@@ -49,27 +49,40 @@ func _record(z: Node3D, u: Dictionary) -> Dictionary:
 	return rec
 
 
-## Override Sanctum robe highlight builder so [Alt] outlines nearby citizens cleanly!
+## Override Sanctum robe highlight builder so [Alt] cleanly outlines key civic principals + nearest citizens (never 30-voter spam!).
+const KEY_ROLES := ["steward", "count_wall_elder", "master_glazier", "scarp_watchman", "fifth_assessor", "oidong_archivist", "oidong_miller"]
+
 func _people(c: Dictionary) -> Array:
 	var out: Array = []
 	var fk: Node = host.get("folk")
-	if fk == null:
+	var sim_n: Node = host.get("sim")
+	if fk == null or sim_n == null:
 		return out
 	var st: Dictionary = fk.get("_st")
 	var pups: Dictionary = fk.get("_puppets")
+	var viewer: Vector3 = c["viewer"]
+	var generics: Array = []
 	for id: String in st:
 		var s: Dictionary = st[id]
 		var at: Vector3 = s["at"]
-		if not bool(s.get("on", false)) or at.distance_to(c["viewer"]) > 18.0:
+		var d := at.distance_to(viewer)
+		if not bool(s.get("on", false)) or d > 18.0:
 			continue
 		var p_root: Node3D = fk.call("figure_root", id) if fk.has_method("figure_root") else (pups.get(id, {}) as Dictionary).get("root", null)
 		if p_root == null or not is_instance_valid(p_root):
 			continue
-		var cit: Dictionary = (host.get("sim") as Node).call("_cit", id)
-		out.append({
+		var cit: Dictionary = sim_n.call("_cit", id)
+		var rec := {
 			"id": "folk/" + id, "kind": "talk", "at": at + Vector3(0, 1.20, 0),
-			"name": str(((host.get("sim") as Node).call("describe", cit) as Array)[0]),
+			"name": str((sim_n.call("describe", cit) as Array)[0]),
 			"far": 22.0,
 			"shapes": [p_root],
-		})
+		}
+		if str(cit.get("lw_role", "")) in KEY_ROLES:
+			out.append(rec)
+		else:
+			generics.append([d, rec])
+	generics.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	for gi in mini(2, generics.size()):
+		out.append(generics[gi][1])
 	return out
