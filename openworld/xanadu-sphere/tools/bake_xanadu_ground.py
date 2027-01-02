@@ -542,12 +542,13 @@ def site_bakes():
     return out
 
 
-def write_index():
-    done = []
-    for fn in os.listdir(os.path.join(OUT, 'tiles')):
-        if fn.endswith('_w.z'):
-            _, i, j, _w = fn.split('_')
-            done.append((int(i), int(j)))
+def write_index(done_override=None):
+    done = list(done_override) if done_override is not None else []
+    if done_override is None:
+        for fn in os.listdir(os.path.join(OUT, 'tiles')):
+            if fn.endswith('_w.z'):
+                _, i, j, _w = fn.split('_')
+                done.append((int(i), int(j)))
     done.sort(key=lambda t: (t[1], t[0]))
     lakes, lines, rivers = [], [], []
     for name in BOXES:
@@ -730,6 +731,68 @@ def check(argv):
     return 1 if fails[0] else 0
 
 
+def build_real64(pool):
+    """build wide + 64 m hydrology over all 5 BOXES + index.json + real64.npz directly at 64 m (fresh-clone fast path for
+    bake_drawn_ground.py without baking 827 16 m 1:1 tiles)"""
+    T0 = time.time()
+    for name, B in BOXES.items():
+        tbox = (B['i'][0] * TILE, B['j'][0] * TILE, (B['i'][1] + 1) * TILE, (B['j'][1] + 1) * TILE)
+        hbox = (tbox[0] - MARGIN, tbox[1] - MARGIN, tbox[2] + MARGIN, tbox[3] + MARGIN)
+        base = os.path.join(OUT, 'hydro_' + name)
+        if not os.path.exists(base + '.json'):
+            print('hydrology over the %s box (64 m)...' % name, flush=True)
+            hy = hydrology(pool, hbox)
+            np.save(base + '_dep.npy', hy['dep'].astype(np.float32))
+            np.save(base + '_wet.npy', hy['wet'].astype(np.float32))
+            json.dump({'box': list(hbox)}, open(base + '_box.json', 'w'))
+            rv = rivers_in(hbox)
+            beds = river_beds(land(), rv)
+            json.dump([{'id': b['id'], 'name': b['name'], 'w': b['w'], 'x': [round(v, 1) for v in b['x'].tolist()],
+                        'z': [round(v, 1) for v in b['z'].tolist()], 'bed': [round(v, 2) for v in b['bed'].tolist()]} for b in beds],
+                      open(base + '_beds.json', 'w', encoding='utf-8'))
+            rows = lake_rows(hy['H'], hy['LV'], hbox, HCELL)
+            json.dump({'lagunas': hy['lagunas'], 'lake_rows': rows, 'streams_lines': hy['lines'],
+                       'rivers': [{'id': b['id'], 'name': b['name'], 'w': b['w'],
+                                   'pts': [[round(float(x), 1), round(float(z), 1)] for x, z in zip(b['x'][::4], b['z'][::4])],
+                                   'bed': [round(float(v), 2) for v in b['bed'][::4]]} for b in beds],
+                       'fill_max': hy['fill_max'], 'fill_p999': hy['fill_p999'], 'lake_cells': hy['lake_cells']},
+                      open(base + '.json', 'w', encoding='utf-8'), ensure_ascii=False)
+            print('  %s: %d lagunas, %d lake rows, %d rivers (%.0f s)' % (name, len(hy['lagunas']), len(rows), len(beds), time.time() - T0), flush=True)
+            del hy
+    all_tiles = sorted({t for nm in BOXES for t in box_tiles(nm)}, key=lambda t: (t[1], t[0]))
+    write_index(done_override=all_tiles)
+    i0, i1 = min(t[0] for t in all_tiles), max(t[0] for t in all_tiles)
+    j0, j1 = min(t[1] for t in all_tiles), max(t[1] for t in all_tiles)
+    per = int(round(TILE / 64.0))
+    nx, nz = (i1 - i0 + 1) * per, (j1 - j0 + 1) * per
+    H64 = np.full((nz, nx), np.nan, np.float32)
+    W64 = np.zeros((nz, nx), np.float32)
+    x0, z0 = i0 * TILE + 24.0, j0 * TILE + 24.0
+    L = land()
+    for name, B in BOXES.items():
+        base = os.path.join(OUT, 'hydro_' + name)
+        box = tuple(json.load(open(base + '_box.json'))['box'])
+        dep = np.load(base + '_dep.npy', mmap_mode='r')
+        wet = np.load(base + '_wet.npy', mmap_mode='r')
+        beds = [dict(b, x=np.array(b['x']), z=np.array(b['z']), bed=np.array(b['bed']))
+                for b in json.load(open(base + '_beds.json', encoding='utf-8'))]
+        a0, a1 = (B['i'][0] - i0) * per, (B['i'][1] + 1 - i0) * per
+        b0, b1 = (B['j'][0] - j0) * per, (B['j'][1] + 1 - j0) * per
+        xs = x0 + np.arange(a0, a1) * 64.0
+        zs = z0 + np.arange(b0, b1) * 64.0
+        XX, ZZ = np.meshgrid(xs, zs)
+        Hb = chunked(L.raw, XX, ZZ) - 1.4 * _hs(dep, box, XX, ZZ)
+        Hb = carve_rivers(Hb, float(xs[0]), float(zs[0]), 64.0, beds)
+        Hb = np.clip(Hb, H_LO, H_HI).astype(np.float32)
+        Wb = np.clip(_hs(wet, box, XX, ZZ) * 255.0, 0, 255).astype(np.float32)
+        H64[b0:b1, a0:a1] = Hb
+        W64[b0:b1, a0:a1] = Wb
+        print('  real64 box %s (%dx%d, %.0f s)' % (name, a1 - a0, b1 - b0, time.time() - T0), flush=True)
+    stamp = [os.path.getmtime(os.path.join(OUT, 'index.json'))]
+    np.savez(os.path.join(OUT, 'real64.npz'), h=H64, w=W64, x0=x0, z0=z0, stamp=np.array(stamp))
+    print('wrote real64.npz (%dx%d at 64 m) in %.0f s' % (nx, nz, time.time() - T0), flush=True)
+
+
 def main(argv):
     if '--check' in argv:
         return check(argv)
@@ -770,6 +833,9 @@ def main(argv):
                        'min': float(Hh.min()), 'max': float(Hh.max())}, open(os.path.join(OUT, 'wide.json'), 'w'), indent=1)
             print('  wide %dx%d, %.0f..%.0f m, %.0f s' % (nx, nz, Hh.min(), Hh.max(), time.time() - T0), flush=True)
         if '--wide-only' in argv:
+            return 0
+        if '--real64-only' in argv:
+            build_real64(pool)
             return 0
         B = BOXES[BOX]
         tbox = (B['i'][0] * TILE, B['j'][0] * TILE, (B['i'][1] + 1) * TILE, (B['j'][1] + 1) * TILE)

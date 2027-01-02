@@ -340,7 +340,8 @@ func _process(_dt: float) -> bool:
 	var l0: Dictionary = region.call("lake_at", s0.x, s0.y)
 	ok("the Ālph's source lies in Lake Erehwon's water (and 25 m round it: %d of 12)" % wet_ring, not l0.is_empty() and _is_erehwon(l0)
 		and float(region.call("height_at", s0.x, s0.y)) < float(l0["level"]) and wet_ring >= 10, "at (%.0f, %.0f)" % [s0.x, s0.y])
-	var land := Vector2(5757.0, -1561.0) + Vector2(300.0, 0.0)     # the bake's start in the 1:20 world (1:30: 4746, -1726)
+	var ff_pt: Vector2 = (region.get("fill_from") as Vector2) if region.get("fill_from") is Vector2 else Vector2(5757.0, -1561.0)
+	var land := ff_pt + Vector2(300.0, 0.0)     # the bake's start in the drawn world (1:20: 5757, -1561; 1:30: 4746, -1726)
 	var ll: Dictionary = region.call("lake_at", land.x, land.y)
 	ok("  negative: 300 m east of the bake's start is dry ground (the check tells water from land)", ll.is_empty() or float(region.call("height_at", land.x, land.y)) >= float(ll["level"]))
 	ok("the backwater (a channel under the level of the lake it enters) reaches at most %.0f m up a river (longest %.0f m)" % [BACKWATER_MAX,

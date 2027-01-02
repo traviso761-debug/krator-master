@@ -845,6 +845,15 @@ def check():
 
 
 def main(argv):
+    global K, GX, OUT, WORK
+    for a in argv:
+        if a.startswith('--k='):
+            K = float(a.split('=', 1)[1])
+        elif a.startswith('--gx='):
+            GX = os.path.join(ROOT, 'godot', 'data', a.split('=', 1)[1])
+        elif a.startswith('--out='):
+            OUT = os.path.join(ROOT, 'godot', 'data', a.split('=', 1)[1])
+            WORK = os.path.join(OUT, '_work')
     if '--check' in argv:
         return check()
     if '--merge' in argv:

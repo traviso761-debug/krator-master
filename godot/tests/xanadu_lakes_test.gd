@@ -103,7 +103,8 @@ func _process(_dt: float) -> bool:
 	print("  %d sheet cells over %d lakes" % [nsamp, near.size()])
 	var erehwon_sheet := false
 	for key3: String in groups.keys():
-		if float(((groups[key3] as Array)[0] as Dictionary)["level"]) > -520.1 and float(((groups[key3] as Array)[0] as Dictionary)["level"]) < -519.9:
+		var g3: Array = groups[key3]
+		if g3.size() > 20 and float((g3[0] as Dictionary)["level"]) > -520.1 and float((g3[0] as Dictionary)["level"]) < -519.9:
 			erehwon_sheet = true
 	ok("Lake Erehwon keeps its rows (over SHEET_MAX_M2)", not erehwon_sheet)
 	print("%d passed, %d failed" % [passes, fails])

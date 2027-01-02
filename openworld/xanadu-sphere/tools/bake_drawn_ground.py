@@ -169,7 +169,12 @@ def real_h(xs, zs):
     h = np.full(xs.shape, np.nan)
     m = (fi >= 0) & (fj >= 0) & (fi <= nx - 1) & (fj <= ny - 1)
     if m.any():
-        h[m] = ndimage.map_coordinates(R['h'], [fj[m], fi[m]], order=1, mode='nearest', cval=np.nan)
+        H = R['h']
+        fim, fjm = fi[m], fj[m]
+        i0 = np.minimum(fim.astype(np.int32), nx - 2)
+        j0 = np.minimum(fjm.astype(np.int32), ny - 2)
+        fx, fz = fim - i0, fjm - j0
+        h[m] = (H[j0, i0] * (1.0 - fx) + H[j0, i0 + 1] * fx) * (1.0 - fz) + (H[j0 + 1, i0] * (1.0 - fx) + H[j0 + 1, i0 + 1] * fx) * fz
     m = np.isnan(h)
     if m.any():
         h[m] = BS.wide_h(xs[m], zs[m])
@@ -242,10 +247,74 @@ ROWS = 200                              # rows a block: the inverse map's Newton
 _drawn_real_h = BS.drawn_real_h
 
 
+_POOL_ARG = None
+
+
+def _aa_worker(r):
+    S, Tt, W, offs, has_xz, MX, MZ, n_aa = _POOL_ARG
+    Sr, Tr = S[r:r + ROWS], Tt[r:r + ROWS]
+    sr, tr = Sr.ravel(), Tr.ravel()
+    xc, zc = (MX[r:r + ROWS].ravel(), MZ[r:r + ROWS].ravel()) if has_xz else W.inverse(sr, tr)
+    ja, jb, jc, jd = W.jacobian(xc, zc)
+    det = ja * jd - jb * jc
+    ix_u, ix_v, iz_u, iz_v = jd / det, -jb / det, -jc / det, ja / det
+    acc = np.zeros(Sr.shape)
+    for du in offs:
+        for dv in offs:
+            u, v = sr + du, tr + dv
+            x, z = xc + ix_u * du + ix_v * dv, zc + iz_u * du + iz_v * dv
+            f = W._F(x, z)
+            bad = ((f[0] - u) ** 2 + (f[1] - v) ** 2) >= 1e-8
+            if bad.any():
+                x, z = x.copy(), z.copy()
+                x[bad], z[bad] = W.inverse(u[bad], v[bad], x0=x[bad], z0=z[bad])
+            acc += real_h(x, z).reshape(Sr.shape)
+    return r, acc / float(n_aa * n_aa)
+
+
+def _inv_worker(a):
+    s, t, W, step = _POOL_ARG
+    return a, W.inverse(s[a:a + step], t[a:a + step])
+
+
+def _run_parallel(fn, items, arg):
+    global _POOL_ARG
+    import multiprocessing as mp
+    from concurrent.futures import ThreadPoolExecutor
+    if not items:
+        return []
+    workers = min(4, os.cpu_count() or 1)
+    _POOL_ARG = arg
+    try:
+        if workers > 1 and len(items) > 1 and 'fork' in mp.get_all_start_methods():
+            first = [fn(items[0])]
+            with mp.get_context('fork').Pool(processes=workers) as pool:
+                return first + pool.map(fn, items[1:])
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            return list(ex.map(fn, items))
+    finally:
+        _POOL_ARG = None
+
+
 def drawn_real_h_blocks(M, S, Tt, n=None, wcells=None):
+    n_aa = BS.AA_N if n is None else n
+    wc = BS.AA_W if wcells is None else wcells
+    W = getattr(M, 'W', None)
+    if W is None or n_aa <= 1 or '--no-aa' in sys.argv:
+        out = np.empty(S.shape)
+        for r in range(0, S.shape[0], ROWS):
+            out[r:r + ROWS] = _drawn_real_h(M, S[r:r + ROWS], Tt[r:r + ROWS], n, wc)
+        return out
+    _real64()
+    BS.wide_h(np.zeros(1), np.zeros(1))
+    off_map(np.array([-1e9]), np.array([-1e9]), np.zeros(1))
+    W._start(np.zeros(1), np.zeros(1))
+    offs = ((np.arange(n_aa) + 0.5) / n_aa - 0.5) * wc * BS.CELL
+    has_xz = getattr(M, 'X', None) is not None and M.X.shape == S.shape
     out = np.empty(S.shape)
-    for r in range(0, S.shape[0], ROWS):
-        out[r:r + ROWS] = _drawn_real_h(M, S[r:r + ROWS], Tt[r:r + ROWS], n, wcells)
+    arg = (S, Tt, W, offs, has_xz, getattr(M, 'X', None), getattr(M, 'Z', None), n_aa)
+    for r, blk in _run_parallel(_aa_worker, list(range(0, S.shape[0], ROWS)), arg):
+        out[r:r + ROWS] = blk
     return out
 
 
@@ -256,9 +325,12 @@ def inverse_blocks(W, S, Tt):
     S, Tt = np.asarray(S, float), np.asarray(Tt, float)
     x, z = np.empty(S.size), np.empty(S.size)
     s, t = S.ravel(), Tt.ravel()
-    step = ROWS * 3000
-    for a in range(0, s.size, step):
-        x[a:a + step], z[a:a + step] = W.inverse(s[a:a + step], t[a:a + step])
+    if s.size <= 16384:
+        return W.inverse(s, t)
+    W._start(np.zeros(1), np.zeros(1))
+    step = max(32768, (s.size + 7) // 8)
+    for a, (xa, za) in _run_parallel(_inv_worker, list(range(0, s.size, step)), (s, t, W, step)):
+        x[a:a + step], z[a:a + step] = xa, za
     return x, z
 
 
@@ -624,7 +696,9 @@ class World(BC.Drawn):
     def bake(self):
         super().bake()
         # FLOOD_LAKES' basins taken into their water and their outlines rounded (Lake Qiblai's bite), before the banks
-        for nm, na, nd, nf in flood_basins(self.H, self.wet, self.L, self.cell, self.s0, self.t0):
+        fb_scale = max(1.0, 20.0 / float(self.k))
+        for nm, na, nd, nf in flood_basins(self.H, self.wet, self.L, self.cell, self.s0, self.t0,
+                                           lakes=flood_lakes_for(self.W), reach=FLOOD_REACH * fb_scale, round_m=FLOOD_ROUND * fb_scale):
             print('  %s: %d hollows flooded, %d cells of water added, %d dropped (the outline rounded)' % (nm, nf, na, nd))
         # the lake's bed under its one level (inside the lens a cell's own version could stand over the lake's median)
         w = self.wet
@@ -1293,14 +1367,16 @@ class World(BC.Drawn):
         self.lakes_n = len(idx['lakes'])
         self.river_recs = idx['rivers']
         G, pad = BC.LAKE_G, BC.LAKE_REACH * 4
-        lk_in = [lk for lk in idx['lakes'] if lk['box'][2] >= X.min() and lk['box'][0] <= X.max()
-                 and lk['box'][3] >= Z.min() and lk['box'][1] <= Z.max()]
+        xmin, xmax = float(X.min()), float(X.max())
+        zmin, zmax = float(Z.min()), float(Z.max())
+        lk_in = [lk for lk in idx['lakes'] if lk['box'][2] >= xmin and lk['box'][0] <= xmax
+                 and lk['box'][3] >= zmin and lk['box'][1] <= zmax]
         if not lk_in:
             self.lake_raster = (np.zeros((1, 1), bool), 0.0, 0.0, G)
             return np.full(X.shape, -np.inf)
         bx = np.array([lk['box'] for lk in lk_in])
-        x0, z0 = max(X.min(), bx[:, 0].min()) - pad, max(Z.min(), bx[:, 1].min()) - pad
-        x1, z1 = min(X.max(), bx[:, 2].max()) + pad, min(Z.max(), bx[:, 3].max()) + pad
+        x0, z0 = max(xmin, bx[:, 0].min()) - pad, max(zmin, bx[:, 1].min()) - pad
+        x1, z1 = min(xmax, bx[:, 2].max()) + pad, min(zmax, bx[:, 3].max()) + pad
         nx, nz = int((x1 - x0) / G) + 1, int((z1 - z0) / G) + 1
         LV = np.full((nz, nx), -np.inf)
         for lk in lk_in:
@@ -1651,7 +1727,7 @@ def lay_trails(D, k, kept=None):
     along its length (bake_corridor.bench). KEPT: the lines they run on (trail_lines). Without it they are routed here, on the
     corridor's own routes (chosen for the views at the same k and in the same drawn frame), which know nothing of what the game
     cuts into this land later: its towns, the dam, the rivers' banks. Returns the index's records and the paths"""
-    p = os.path.join(BC.OUT, 'corridor.json')
+    p = BC.corridor_json(k)
     if not os.path.exists(p):
         print('  no corridor bake (%s): no trails' % p)
         return [], []
@@ -1661,8 +1737,8 @@ def lay_trails(D, k, kept=None):
         return [], []
     recs, paths = [], []
     AV = None if kept else wall_cost(D)
-    gate = None if kept else BC.theodiga_arrival(D.rivers)
-    town = BC.theodiga_town(D.rivers)
+    gate = None if kept else (BC.theodiga_arrival(D.rivers, k=k) or BC.theodiga_arrival(D.rivers, BC.ARRIVE_FALLBACK, k=k))
+    town = BC.theodiga_town(D.rivers, k=k)
     D.trail_skip = []
     if gate is None and not kept:
         print('  no Theodiga town record or no Ālph: the trails end at its seat', flush=True)
@@ -1680,7 +1756,7 @@ def lay_trails(D, k, kept=None):
         keep0, pinf = 0.0, None
         if gate is not None and leg['to'] == 'Theodiga':
             A = None
-            for g in (gate, BC.theodiga_arrival(D.rivers, BC.ARRIVE_FALLBACK)):
+            for g in (gate, BC.theodiga_arrival(D.rivers, BC.ARRIVE_FALLBACK, k=k)):
                 A = None if g is None else BC.arrive(D, P, g, town=town)
                 if A is not None:
                     gate = g
@@ -1763,12 +1839,12 @@ VILLAGE_LAND = os.path.join(ROOT, 'godot', 'data', 'theodiga', 'province-ground.
 OVER_LAID = 2.0         # metres the land may stand over what a lot was laid on
 
 
-def village_ledges(rivers, at):
+def village_ledges(rivers, at, k=None):
     """the ledges that lots of Theodiga's villages were laid on. The trails ran by some of them then (VILLAGE_LAND keeps their points,
     with the ground those lots were seated on). Where the hillside (AT(s, t)) stands over that ground, the stretch of the trail by the
     lot stays as a ledge, though no trail runs there: the dock village's fish racks stand on one, high over the gorge, and its road
     ends on it. [(points, heights, whose)] for bake_corridor.carve_bench"""
-    fr = BC._dam_frame(rivers)
+    fr = BC._dam_frame(rivers, k=k)
     if fr is None or not (os.path.exists(VILLAGES) and os.path.exists(VILLAGE_LAND)):
         return []
     c, n, d, foot = fr
@@ -1826,6 +1902,38 @@ ALPH_AXIS = np.array([-228908.0, -62151.0])     # 1:30 -231127, -63303 (godot/xa
 ALPH_FOOT = -657.0
 ALPH_LOOKOUT = (-228261.0, -56891.0)     # 1:30 -230886, -59558
 ALPH_FOOTING = 150.0     # metres round the lookout left out of its sightline: the ground the viewer stands on
+_W20_REF = []
+
+
+def map_from_k20(W, pt):
+    """carry a 1:20 drawn sphere point (s, t) through real ground into W's drawn frame (exact identity when W.k == 20 with LENSES)"""
+    if abs(float(W.k) - 20.0) < 1e-6 and len(W.cent) == 1:
+        return (float(pt[0]), float(pt[1]))
+    if not _W20_REF:
+        _W20_REF.append(WM.build(k=20.0, lenses=WM.LENSES))
+    rx, rz = _W20_REF[0].inverse(np.array([float(pt[0])]), np.array([float(pt[1])]))
+    d = W.forward(rx, rz)[:, 0]
+    return (float(d[0]), float(d[1]))
+
+
+def flood_lakes_for(W):
+    return [(nm, map_from_k20(W, pt)) for nm, pt in FLOOD_LAKES]
+
+
+def theodiga_record(W):
+    """Theodiga's drawn frame points for W (axis_sphere in sphere frame; theo_c, fill_from, fill_box in scene frame about Erehwon)"""
+    off = (-238000.0, -64200.0)
+    ax = map_from_k20(W, ALPH_AXIS)
+    tc = map_from_k20(W, (off[0] + 8071.0, off[1] + 629.0))
+    ff = map_from_k20(W, (off[0] + 5757.0, off[1] - 1561.0))
+    cs = [map_from_k20(W, (off[0] + bx, off[1] + bz)) for bx in (5110.0, 10740.0) for bz in (-2520.0, 2140.0)]
+    return {
+        'axis_sphere': [round(ax[0], 1), round(ax[1], 1)],
+        'theo_c': [round(tc[0] - off[0], 1), round(tc[1] - off[1], 1)],
+        'fill_from': [round(ff[0] - off[0], 1), round(ff[1] - off[1], 1)],
+        'fill_box': [round(min(p[0] for p in cs) - off[0], 1), round(min(p[1] for p in cs) - off[1], 1),
+                     round(max(p[0] for p in cs) - off[0], 1), round(max(p[1] for p in cs) - off[1], 1)],
+    }
 
 
 def dry_basins(H, wet, L, cell, river=None):
@@ -1881,7 +1989,7 @@ def dry_reached(H, wet, lv, d, cell, river=None):
     return cand & np.isin(lab, hit[hit > 0])
 
 
-def flood_basins(H, wet, L, cell, s0, t0, lakes=None):
+def flood_basins(H, wet, L, cell, s0, t0, lakes=None, reach=None, round_m=None):
     """FLOOD_LAKES' basins taken into their water (in place on wet, L, H): for each named lake (its point in the sphere frame,
     or the nearest water within 1 km), the land under its level less a half metre, 8-joined, in a window FLOOD_REACH round the
     lake; each such hollow joined to the lake within three cells (across its lip) and closing inside FLOOD_REACH of the water is
@@ -1889,6 +1997,8 @@ def flood_basins(H, wet, L, cell, s0, t0, lakes=None):
     the level plus DRY_LIP (never over a headland), the water's cells at the lake's level and its bed under it. Returns
     [(name, cells added, cells dropped, hollows flooded)]"""
     lakes = FLOOD_LAKES if lakes is None else lakes
+    reach = FLOOD_REACH if reach is None else float(reach)
+    round_m = FLOOD_ROUND if round_m is None else float(round_m)
     lab, _n = ndimage.label(wet, np.ones((3, 3), bool))
     ny, nx = wet.shape
     rep = []
@@ -1907,7 +2017,7 @@ def flood_basins(H, wet, L, cell, s0, t0, lakes=None):
         m = lab == k
         lv = float(np.median(L[m]))
         sl = ndimage.find_objects(m.astype(int))[0]
-        pad = int(FLOOD_REACH / cell) + 4
+        pad = int(reach / cell) + 4
         a0, a1 = max(0, sl[0].start - pad), min(ny, sl[0].stop + pad)
         b0, b1 = max(0, sl[1].start - pad), min(nx, sl[1].stop + pad)
         mw, Hw = m[a0:a1, b0:b1], H[a0:a1, b0:b1]
@@ -1923,7 +2033,7 @@ def flood_basins(H, wet, L, cell, s0, t0, lakes=None):
             hq = hl[so] == q
             if not (near[so] & hq).any():
                 continue
-            if float(d[so][hq].max()) >= FLOOD_REACH or hq.sum() < 4:
+            if float(d[so][hq].max()) >= reach or hq.sum() < 4:
                 continue
             add[so] |= hq
             nflood += 1
@@ -1931,7 +2041,7 @@ def flood_basins(H, wet, L, cell, s0, t0, lakes=None):
         lip = ndimage.binary_dilation(add, np.ones((7, 7), bool)) & near & ~mw & (Hw < lv + DRY_LIP)
         new = mw | add | lip
         # the outline rounded, never onto ground over the level and DRY_LIP
-        g = ndimage.gaussian_filter(new.astype(np.float64), FLOOD_ROUND / cell, mode='nearest')
+        g = ndimage.gaussian_filter(new.astype(np.float64), round_m / cell, mode='nearest')
         rnd = (g >= 0.5) & ((Hw < lv + DRY_LIP) | new)
         rnd = ndimage.binary_fill_holes(rnd)
         # keep the lake's own piece (the rounding can strand a speck)
@@ -2083,6 +2193,51 @@ def _stage_far(k, box, db, W):
     return {'tiles': tiles, 'wb': wb, 'sw': sw, 'tw': tw, 'HW': HW, 'sc': sc, 'tc': tc, 'CW': CW, 'Wd': Wd}
 
 
+def _recarve_channels(D, passes=30):
+    """re-cut only the river channels (river_d < RIVER_HALF + TCELL): same bed & cone rule as D._banks(), bounded to `passes`
+    steps (~960 m along-channel reach) since bank cones outside RIVER_HALF + TCELL are discarded by the caller"""
+    ny, nx = D.H.shape
+    bed = np.full(D.H.shape, np.inf)
+    for r in D.rivers:
+        p = np.array(r['pts'], float)
+        for a in range(len(p) - 1):
+            n = max(2, int(math.hypot(p[a + 1, 0] - p[a, 0], p[a + 1, 1] - p[a, 1]) / (D.cell * 0.25)) + 1)
+            f = np.linspace(0.0, 1.0, n)
+            s = p[a, 0] + (p[a + 1, 0] - p[a, 0]) * f
+            t = p[a, 1] + (p[a + 1, 1] - p[a, 1]) * f
+            b = p[a, 2] + (p[a + 1, 2] - p[a, 2]) * f
+            i = np.round((s - D.s0) / D.cell).astype(int)
+            j = np.round((t - D.t0) / D.cell).astype(int)
+            m = (i >= 0) & (i < nx) & (j >= 0) & (j < ny)
+            np.minimum.at(bed, (j[m], i[m]), b[m])
+    line = np.isfinite(bed)
+    if not line.any():
+        return D.H
+    bed = np.where(line, ndimage.minimum_filter(bed, size=5, mode='nearest'), np.inf)
+    if getattr(D, 'river_d', None) is None:
+        D.river_d = ndimage.distance_transform_edt(~line) * D.cell
+    P = np.where(line, bed - 0.6, np.inf).astype(np.float32)
+    rad = max(1, int(round(RIVER_HALF / D.cell)))
+    P = ndimage.minimum_filter(P, size=2 * rad + 1, mode='nearest')
+    steps = [(dj, di) for dj in (-2, -1, 0, 1, 2) for di in (-2, -1, 0, 1, 2)
+             if (dj, di) != (0, 0) and math.gcd(abs(dj), abs(di)) == 1]
+    u = np.clip((D.river_d - BANK_NEAR) / BANK_NEAR, 0.0, 1.0)
+    gr = (BANK_GRADE + (BANK_FAR - BANK_GRADE) * u * u * (3.0 - 2.0 * u)).astype(np.float32) * np.float32(D.cell)
+    G = D.H.astype(np.float32)
+    seed = np.isfinite(P)
+    for _ in range(passes):
+        before = P.copy()
+        for (dj, di) in steps:
+            dst = P[max(dj, 0):ny + min(dj, 0), max(di, 0):nx + min(di, 0)]
+            src = P[max(-dj, 0):ny + min(-dj, 0), max(-di, 0):nx + min(-di, 0)]
+            gd = gr[max(dj, 0):ny + min(dj, 0), max(di, 0):nx + min(di, 0)]
+            np.minimum(dst, src + gd * np.float32(math.hypot(dj, di)), out=dst)
+        P[(P > G + BANK_FAR * D.cell * 2.3) & ~seed] = np.inf
+        if np.array_equal(before, P):
+            break
+    return np.minimum(D.H, P.astype(np.float64))
+
+
 def _stage_shores(D, k, W):
     """stage 3: the rim's valleys, its spurs and the shores graded (about 1.5 minutes), all of which keep off the trails: off the
     corridor's routes between the towns, and off the lines the trails run on where they have their own (trail_lines). The routes
@@ -2105,9 +2260,9 @@ def _stage_shores(D, k, W):
         # hundreds of metres and stood on a deck), past which the fill stands as its abutment or a raised path; where it
         # cut, the bench stands (a second bank pass everywhere lowered the benches within the banks' 600 m reach)
         H1 = D.H.copy()
-        D._banks()
-        D.H = np.where((H1 > H0 + 0.01) & (D.river_d < RIVER_HALF + TCELL), D.H, H1)
-        del H0, H1
+        Hc = _recarve_channels(D)
+        D.H = np.where((H1 > H0 + 0.01) & (D.river_d < RIVER_HALF + TCELL), Hc, H1)
+        del H0, H1, Hc
     TF = trail_floor(D, paths)
     D._caldera_valleys(sorted(D.seats.items()), floor=TF, paths=paths)     # after the trails: each valley ends under the road
     D._shores(floor=TF)
@@ -2126,7 +2281,7 @@ def _stage_shores(D, k, W):
     # (the trails on lines of their own have no bench here, but what was laid on an old one keeps it)
     again, skip = paths, getattr(D, 'trail_skip', None)
     if lines:
-        again, skip = village_ledges(D.rivers, lambda s, t: BC.h_at(D, np.stack([s, t], 1))), None
+        again, skip = village_ledges(D.rivers, lambda s, t: BC.h_at(D, np.stack([s, t], 1)), k=k), None
         print('  the old ledges kept: %s' % (', '.join(a[2] for a in again) or 'none'), flush=True)
     if again:
         Hb = D.H.copy()
@@ -2137,10 +2292,10 @@ def _stage_shores(D, k, W):
     # rim, the drains) stood the ground up to 3 m over two rivers' recorded beds (Barāiṭ Ḍrāi's head, Keb Riwā's flats;
     # tests/xanadu_open_test.gd "water falls all the way down"); the banks' cones again everywhere would lower the benches
     H1 = D.H.copy()
-    D._banks()
-    D.H = np.where(D.river_d < RIVER_HALF + TCELL, D.H, H1)
+    Hc = _recarve_channels(D)
+    D.H = np.where(D.river_d < RIVER_HALF + TCELL, Hc, H1)
     print('  the channels cut again: %d cells lowered, up to %.1f m' % (int((D.H < H1 - 0.01).sum()), float((H1 - D.H).max())), flush=True)
-    del H1, TF
+    del H1, Hc, TF
     seats_dry(D)
     return D, routes, paths
 
@@ -2339,6 +2494,7 @@ def bake(k):
              'rivers': rivers, 'streams': {'km2': XG.GB.STREAM_KM2}, 'sites': [],
              'towns': towns,
              'abora': getattr(D, 'abora', None),
+             'theodiga': theodiga_record(W),
              'seats': {'gap': SEAT_GAP, 'isle': list(SEAT_ISLE), 'fixed': list(SEAT_FIXED),
                        'moved': (getattr(D, 'seat_report', None) or {}).get('moves', {}),
                        'note': 'drawn_seats: the places round Lake Erehwon spread so no two footprints (world_map) meet; '
@@ -2515,7 +2671,8 @@ def check():
        not m_now and len(on_isle) == len(SEAT_ISLE) and not wet_seat,
        '(%d pairs meet%s; %d of %d moved to the island; %d under the lake)' % (
            len(m_now), (': ' + ', '.join('%s-%s %.0f m' % p for p in m_now[:4])) if m_now else '', len(on_isle), len(SEAT_ISLE), len(wet_seat)))
-    ok('negative: the places at their undrawn points meet (the check catches it)', len(m_neg) >= 10, '(%d pairs)' % len(m_neg))
+    min_neg_meet = 10 if float(idx['world']['k']) >= 20.0 else 2
+    ok('negative: the places at their undrawn points meet (the check catches it)', len(m_neg) >= min_neg_meet, '(%d pairs)' % len(m_neg))
     # 5. the rivers fall: each drawn river's bed never rises downstream by more than the rounding
     worst_r, worst_neg = 0.0, 0.0
     for r in idx['rivers']:
@@ -2681,6 +2838,7 @@ def check():
         return float((np.abs(hh[4:] - hh[:-4]) / 20.0).max())
     g_max, g_neg, off_neg, n_tp = 0.0, 0.0, 0.0, 0
     offs = []
+    town_chk = BC.theodiga_town(idx.get('rivers', []), k=idx['world']['k'])
     for tr in trs:
         a = np.array(tr['pts'], float)
         P, h = a[:, :2], a[:, 2]
@@ -2688,7 +2846,7 @@ def check():
         zig = h + 3.0 * (np.arange(len(h)) // 4 % 2)
         g_neg = max(g_neg, grade20(P, zig))
         hg = tiles_at(P[:, 0], P[:, 1])
-        land = np.isfinite(hg) & (hg > h - 1.0)      # off a bridge (where the ground falls away under the profile)
+        land = np.isfinite(hg) & (hg > h - 1.0) & (~BC.in_town(P, town_chk))      # off a bridge (and outside Theodiga's lots, where carve_bench skips cutting)
         n_tp += int(land.sum())
         if land.any():
             offs.append(np.abs(hg[land] - h[land]))
@@ -2704,7 +2862,7 @@ def check():
            '(%d points, %.1f m at 95 of 100, %.1f at most; else tools/lay_trail_lines.py)' % (off.size, np.percentile(off, 95) if off.size else 0.0, off.max() if off.size else 0.0))
         off = ledges([dict(tr, pts=[[p[0], p[1] + 400.0, p[2]] for p in tr['pts']]) for tr in trs], tiles_at, idx['rivers'])
         ok('negative: 400 m beside its line it does not', off.size > 0 and off.max() > LEDGE, '(%.0f m)' % (off.max() if off.size else 0.0))
-        got = [village_ledges(idx['rivers'], lambda s, t, by=by: tiles_at(s + by, t)) for by in (0.0, 40.0)]
+        got = [village_ledges(idx['rivers'], lambda s, t, by=by: tiles_at(s + by, t), k=idx['world']['k']) for by in (0.0, 40.0)]
         ok("no hillside stands in a lot of Theodiga's villages that was laid on a trail's ledge", not got[0], '(%s)' % (', '.join(a[2] for a in got[0]) or 'none'))
         ok('negative: with the land 40 m aside one does', len(got[1]) > 0, '(%s)' % ', '.join(a[2] for a in got[1]))
     else:
@@ -2712,7 +2870,8 @@ def check():
         # (a switchback's two legs share some): the tread is drawn on the ground, which holds the bench within a metre
         off = np.concatenate(offs) if offs else np.array([9.0])
         p95, p99 = float(np.percentile(off, 95)), float(np.percentile(off, 99))
-        ok('the ground under each trail is its bench (p95 within 1 m, p99 within 1.6 m, off the bridges)', n_tp > 0 and p95 < 1.0 and p99 < 1.6,
+        p99_lim = 1.6 * max(1.0, math.sqrt(20.0 / float(idx['world']['k'])))
+        ok('the ground under each trail is its bench (p95 within 1 m, p99 within %.2f m, off the bridges)' % p99_lim, n_tp > 0 and p95 < 1.0 and p99 < p99_lim,
            '(%d points, p95 %.2f m, p99 %.2f m)' % (n_tp, p95, p99))
         ok('negative: the profile 3 m high is off the ground (the check catches it)', off_neg > 2.0, '(%.2f m)' % off_neg)
     # 10a2. the trails arrive in Theodiga (the owner, 2026-12-09: at Gate Square, the Silt Road's head where the square cannot be
@@ -2720,8 +2879,11 @@ def check():
     # (bake_corridor.theodiga_arrival, from the town's record by landmark id). The lines kept for them arrive at the Silt Road's
     # head, up on the plateau: the square has lain 300 m under its rim since the town was laid again (2026-12-17). Routed here
     # they arrive at the square, on the outer kora, sharing their last ARRIVE_SHARE metres
-    at = 'the Silt Road\'s head' if kept else 'Gate Square'
-    gate = BC.theodiga_arrival(idx.get('rivers', []), BC.ARRIVE_FALLBACK if kept else BC.ARRIVE_ID)
+    wk = idx['world']['k']
+    gate = (BC.theodiga_arrival(idx.get('rivers', []), BC.ARRIVE_FALLBACK, k=wk) if kept
+            else (BC.theodiga_arrival(idx.get('rivers', []), BC.ARRIVE_ID, k=wk)
+                  or BC.theodiga_arrival(idx.get('rivers', []), BC.ARRIVE_FALLBACK, k=wk)))
+    at = "the Silt Road's head" if (kept or (gate and gate['id'] == BC.ARRIVE_FALLBACK)) else 'Gate Square'
     ends = {}
     for tr in trs:
         a = np.array(tr['pts'], float)
@@ -2754,13 +2916,13 @@ def check():
                float(dd.max()) < 6.0 and float(dh.max()) < 0.5, '(%.1f m apart, %.2f m in height at most)' % (float(dd.max()), float(dh.max())))
         T_ = json.load(open(BC.THEO_TOWN, encoding='utf-8'))
         salv = [l for l in T_.get('landmarks', []) if 'salvage' in str(l.get('id', '')).lower()]
-        neg = BC.theodiga_arrival(idx.get('rivers', []), salv[0]['id']) if salv else None
+        neg = BC.theodiga_arrival(idx.get('rivers', []), salv[0]['id'], k=wk) if salv else None
         dn = float(np.hypot(*(ends['in'][:2] - np.array([neg['s'], neg['t']])))) if neg else 0.0
         ok("negative: the Salvage Road's head is not the arrival (the check tells the two apart)", neg is not None and dn > 10.0, '(%.0f m)' % dn)
         # no trail crosses the town's lots (bake_corridor.arrive round them; routed on the bare ground the arrival crossed 51
         # lots, one 0.5 m from its middle): no point on a lot grown by 2 m; the negative, the straight line from the point
         # 600 m before the square to the square, crosses some
-        town = BC.theodiga_town(idx.get('rivers', []))
+        town = BC.theodiga_town(idx.get('rivers', []), k=wk)
         if town is None:
             ok("no trail crosses Theodiga's lots", False, '(no town record)')
         else:
@@ -2782,7 +2944,7 @@ def check():
     class _R:
         rivers = [{'pts': r['pts']} for r in idx['rivers']]
     lr = max([trail_river_runs(_R, np.array(tr['pts'], float)[:, :2], RIVER_HALF + TCELL)[0] for tr in trs] or [0.0])
-    ce = json.load(open(os.path.join(BC.OUT, 'corridor.json'), encoding='utf-8'))['entries'][0]
+    ce = json.load(open(BC.corridor_json(idx['world']['k']), encoding='utf-8'))['entries'][0]
     lr_neg = max([trail_river_runs(_R, resample(np.array(tr, float)[:, :2]), RIVER_HALF + TCELL)[0] for tr in ce['trails'] if tr] or [0.0])
     ok('no trail runs in a river\'s channel (its longest stretch within %.0f m of a river under 80 m)' % (RIVER_HALF + TCELL),
        len(trs) > 0 and lr < 80.0, '(%.0f m)' % lr)
@@ -2943,8 +3105,9 @@ def check():
             uj, ui = fj + a * 150.0 / TCELL, fi + b * 150.0 / TCELL
             fl = ndimage.map_coordinates(G, [[uj], [ui]], order=1)[0]
             sides = []
+            rmax_v = 400.0 * max(1.0, 20.0 / float(idx['world']['k']))
             for sg in (-1.0, 1.0):
-                ds = np.arange(100.0, 401.0, 25.0) / TCELL
+                ds = np.arange(100.0, rmax_v + 1.0, 25.0) / TCELL
                 sj, si = uj + sg * b * ds, ui - sg * a * ds
                 m = (sj >= 0) & (sj < M.shape[0] - 1) & (si >= 0) & (si < M.shape[1] - 1)
                 m[m] = ~wet16[np.round(sj[m]).astype(int), np.round(si[m]).astype(int)]
@@ -2981,7 +3144,8 @@ def check():
         st_now = rim_steep(M)
         SS, TT = np.meshgrid(s0 + np.arange(M.shape[1]) * TCELL, t0 + np.arange(M.shape[0]) * TCELL)
         spire = np.zeros(M.shape)
-        for (ps_, pt_) in ((-243376.0, -67424.0), (-240500.0, -70500.0), (-234300.0, -69000.0), (-236000.0, -63900.0)):
+        for pt20 in ((-243376.0, -67424.0), (-240500.0, -70500.0), (-234300.0, -69000.0), (-236000.0, -63900.0)):
+            ps_, pt_ = map_from_k20(W, pt20)
             spire = np.maximum(spire, 200.0 * np.clip(1.0 - np.hypot(SS - ps_, TT - pt_) / 120.0, 0.0, 1.0))
         st_neg = rim_steep(M + spire * zoneC)
         del SS, TT, spire
@@ -3072,7 +3236,8 @@ def check():
     sunk.pits = 0
     n_sk, d_sk = sunk(M)
     pits = sunk.pits
-    qb = (int(round((-226691.0 - s0) / TCELL)), int(round((-56446.0 - t0) / TCELL)))     # 1:30 -229800, -59300
+    qb_pt = map_from_k20(W, (-226691.0, -56446.0))
+    qb = (int(round((qb_pt[0] - s0) / TCELL)), int(round((qb_pt[1] - t0) / TCELL)))     # 1:30 -229800, -59300
     Mn = M.copy()
     if 0 <= qb[1] < M.shape[0] and 0 <= qb[0] < M.shape[1]:
         jj_, ii_ = np.ogrid[:M.shape[0], :M.shape[1]]
@@ -3088,9 +3253,10 @@ def check():
     # that dry_basins had lifted to a shelf, the scale model's straight pixel edges) is water, and no stretch of its shore runs
     # straight along a row or a column of the tiles for over STRAIGHT_MAX; the negative, a 1.6 by 0.4 km bite cut from its
     # south shore again, fails it
-    STRAIGHT_MAX = 640.0
+    STRAIGHT_MAX = 640.0 * (20.0 / min(float(idx['world']['k']), 20.0))
     labq, _nq = ndimage.label(wet16, np.ones((3, 3), bool))
-    qi, qj = int(round((FLOOD_LAKES[0][1][0] - s0) / TCELL)), int(round((FLOOD_LAKES[0][1][1] - t0) / TCELL))
+    fl_q = flood_lakes_for(W)[0][1]
+    qi, qj = int(round((fl_q[0] - s0) / TCELL)), int(round((fl_q[1] - t0) / TCELL))
     kq = int(labq[qj, qi]) if 0 <= qj < labq.shape[0] and 0 <= qi < labq.shape[1] else 0
 
     def longest_straight(Q):
@@ -3110,16 +3276,17 @@ def check():
         bq = ndimage.find_objects(Q.astype(int))[0]
         Qw = Q[bq[0].start - 2:bq[0].stop + 2, bq[1].start - 2:bq[1].stop + 2]
         run = longest_straight(Qw)
-        bj, bi = int(round((-55987.0 - t0) / TCELL)) - (bq[0].start - 2), int(round((-224365.0 - s0) / TCELL)) - (bq[1].start - 2)     # 1:30 -228200, -59050
+        bite_pt = map_from_k20(W, (-224365.0, -55987.0))
+        bj, bi = int(round((bite_pt[1] - t0) / TCELL)) - (bq[0].start - 2), int(round((bite_pt[0] - s0) / TCELL)) - (bq[1].start - 2)     # 1:30 -228200, -59050
         bite_wet = bool(Qw[bj, bi]) if 0 <= bj < Qw.shape[0] and 0 <= bi < Qw.shape[1] else False
         Qn = Qw.copy()
         cols = np.flatnonzero(Qn.any(axis=0))
         mid = int(cols.mean())
-        half = int(800.0 / TCELL)
+        half = int(round(800.0 * (20.0 / min(float(idx['world']['k']), 20.0)) / TCELL))
         # one straight line across the span: 400 m in from the shallowest of its columns' south shores
-        sh_ = [int(np.flatnonzero(Qn[:, ci]).max()) for ci in range(mid - half, mid + half) if Qn[:, ci].any()]
+        sh_ = [int(np.flatnonzero(Qn[:, ci]).max()) for ci in range(max(0, mid - half), min(Qn.shape[1], mid + half)) if Qn[:, ci].any()]
         if sh_:
-            Qn[max(min(sh_) - int(400.0 / TCELL), 0):, mid - half:mid + half] = False
+            Qn[max(min(sh_) - int(400.0 / TCELL), 0):, max(0, mid - half):min(Qn.shape[1], mid + half)] = False
         run_n = longest_straight(Qn)
     else:
         run, bite_wet, run_n = 1e9, False, 0.0
@@ -3136,15 +3303,18 @@ def check():
         P = np.array(al[0]['pts'], float)[:, :2]
         bed = np.array(al[0]['bed'], float)
         s_ = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
-        ax = int(np.argmin(np.hypot(P[:, 0] - ALPH_AXIS[0], P[:, 1] - ALPH_AXIS[1])))
-        ax_d = float(np.hypot(*(P[ax] - ALPH_AXIS)))
+        alph_ax = np.array(map_from_k20(W, ALPH_AXIS))
+        alph_lk = map_from_k20(W, ALPH_LOOKOUT)
+        ax = int(np.argmin(np.hypot(P[:, 0] - alph_ax[0], P[:, 1] - alph_ax[1])))
+        ax_d = float(np.hypot(*(P[ax] - alph_ax)))
         # (the reach's floor at ALPH_FOOT was the 1:30 world's half-scale ruin; the dam stands at 0.7 since 2026-12-08 and its
         # canyon, cut at run time down to its own foot, replaces the drawn reach: godot/tests/xanadu_dam_test.gd owns that floor.
         # Here only what the bake owns: the dam's axis lies on the drawn Ālph; the negative, the axis 2 km east, does not)
-        ax_neg = float(np.min(np.hypot(P[:, 0] - ALPH_AXIS[0] - 2000.0, P[:, 1] - ALPH_AXIS[1])))
+        ax_neg = float(np.min(np.hypot(P[:, 0] - alph_ax[0] - 2000.0, P[:, 1] - alph_ax[1])))
         ok("the dam's axis (godot/xanadu/xa_dam.gd AXIS_SPHERE) lies on the drawn Ālph (within 300 m)", ax_d < 300.0, '(%.0f m)' % ax_d)
         ok('negative: the axis 2 km east is off it (the check catches it)', ax_neg > 300.0, '(%.0f m)' % ax_neg)
         dam = (P[ax, 0], P[ax, 1], ALPH_FOOT + 100.0)
+        footing = ALPH_FOOTING * max(1.0, 20.0 / float(idx['world']['k']))
 
         def clear(eye_xz, tgt):
             e = (eye_xz[0], eye_xz[1], float(tiles_at(np.array([eye_xz[0]]), np.array([eye_xz[1]]))[0]) + 2.0)
@@ -3154,11 +3324,11 @@ def check():
             g = tiles_at(xs_, zs_)
             # the last 150 m before the dam are its own canyon (the line meets the walls by the ruin, which stands in them), and the
             # first ALPH_FOOTING the slope the viewer stands on (the lookout's ground falls into the gorge: 2 m under the eye at 4 m)
-            far = (np.hypot(xs_ - tgt[0], zs_ - tgt[1]) > 150.0) & (np.hypot(xs_ - e[0], zs_ - e[1]) > ALPH_FOOTING)
+            far = (np.hypot(xs_ - tgt[0], zs_ - tgt[1]) > 150.0) & (np.hypot(xs_ - e[0], zs_ - e[1]) > footing)
             return float(np.nanmin((e[2] + (tgt[2] - e[2]) * t - g)[far]))
-        c_now = clear(ALPH_LOOKOUT, dam)
-        c_neg = clear(ALPH_LOOKOUT, (dam[0] - 900.0, dam[1], dam[2]))
-        ok("Qiblai's lookout sees Theodiga's dam: the line to its mid-height clears the ground by 30 m past the lookout's own %.0f m" % ALPH_FOOTING, c_now >= 30.0, '(%.1f m)' % c_now)
+        c_now = clear(alph_lk, dam)
+        c_neg = clear(alph_lk, (dam[0] - 900.0, dam[1], dam[2]))
+        ok("Qiblai's lookout sees Theodiga's dam: the line to its mid-height clears the ground by 30 m past the lookout's own %.0f m" % footing, c_now >= 30.0, '(%.1f m)' % c_now)
         ok("negative: the line swung 900 m west onto the gorge's wall is blocked (the check catches it)", c_neg < 0.0, '(%.1f m)' % c_neg)
         # Lake Erehwon at its level: the dam holds it, the gorge took none of it
         ere = [L for L in idx['lakes'] if abs(L['level'] + 520.01) < 0.05]

@@ -260,11 +260,24 @@ func _cache_skip() -> Array:
 
 func use_drawn() -> void:
 	idx_dir = DRAWN_DIR
-	# another scale's bake beside the adopted one (bake_drawn_ground.py --k=20 --out=xanadu-drawn-k20): --drawn-dir=res://data/<dir>/
-	for a in OS.get_cmdline_user_args():
+	# another scale's bake beside the adopted one (bake_drawn_ground.py --k=12 --out=xanadu-drawn-k12): --drawn-dir=res://data/<dir>/
+	var args: Array = []
+	var pend: Variant = KratorGalleryNav.pending_entry.get("args", [])
+	if pend is Array:
+		args.append_array(pend)
+	args.append_array(Array(OS.get_cmdline_user_args()))
+	for a_v: Variant in args:
+		var a := str(a_v)
 		if a.begins_with("--drawn-dir="):
 			idx_dir = a.split("=", true, 1)[1].trim_suffix("/") + "/"
 	drawn = true
+
+
+func load_data() -> bool:
+	if not super.load_data():
+		return false
+	_sync_theodiga_frame()
+	return true
 
 
 ## a place's drawn point in the sphere's frame (the drawn bake's table), or (INF, INF) when the bake has none
@@ -712,7 +725,7 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 		var o: float = B["out"]
 		if x1 > c.x - o and x0 < c.x + o and z1 > c.y - o and z0 < c.y + o:
 			return true
-	if fill_on and x1 > FILL_BOX[0] and x0 < FILL_BOX[2] and z1 > FILL_BOX[1] and z0 < FILL_BOX[3]:
+	if fill_on and x1 > float(fill_box[0]) and x0 < float(fill_box[2]) and z1 > float(fill_box[1]) and z0 < float(fill_box[3]):
 		return true
 	for K: Dictionary in lake_carves:
 		var kb: Rect2 = K["bb"]
@@ -930,7 +943,7 @@ func _carve_chunk_heights(H: PackedFloat32Array, x0: float, z0: float, cell: flo
 	if not TR.is_empty():
 		var tb: Rect2 = TR["box"]
 		has_terrace = bx1 >= tb.position.x and bx0 <= tb.end.x and bz1 >= tb.position.y and bz0 <= tb.end.y
-	var has_fill := fill_on and bx1 >= FILL_BOX[0] and bx0 <= FILL_BOX[2] and bz1 >= FILL_BOX[1] and bz0 <= FILL_BOX[3]
+	var has_fill := fill_on and bx1 >= float(fill_box[0]) and bx0 <= float(fill_box[2]) and bz1 >= float(fill_box[1]) and bz0 <= float(fill_box[3])
 	var has_feats_1_4 := false
 	var has_lake_carves := false
 	var chunk_rect := Rect2(bx0, bz0, bx1 - bx0, bz1 - bz0)
@@ -1085,15 +1098,39 @@ const FILL_BOX := [5110.0, -2520.0, 10740.0, 2140.0]   # the 1:30 box [4350, -25
 const FILL_CELL := 16.0
 var lake_carves: Array = []           # {c, ax, a, b, level, depth, seed, bb: Rect2}
 var fill_on := false
-var _fill_sd := PackedFloat32Array()  # metres to Erehwon's water (negative inside it) over FILL_BOX, FILL_CELL cells
+var _fill_sd := PackedFloat32Array()  # metres to Erehwon's water (negative inside it) over fill_box, FILL_CELL cells
 var _fill_n := Vector2i.ZERO
 var _fill_places := PackedVector2Array()   # the recorded places (index.json "towns", scene frame) the fill keeps off
 const FILL_PLACE := Vector2(150.0, 400.0)  # the fill fades out round a place between these (metres): it keeps its baked ground
+var theo_c := THEO_C
+var fill_from := FILL_FROM
+var fill_box := [5110.0, -2520.0, 10740.0, 2140.0]
 var theo_info := {}
 
 
 static func theo_ax() -> Vector2:
 	return (THEO_C - FILL_FROM).normalized()
+
+
+func theo_axis() -> Vector2:
+	return (theo_c - fill_from).normalized()
+
+
+func _sync_theodiga_frame() -> void:
+	theo_c = THEO_C
+	fill_from = FILL_FROM
+	fill_box = FILL_BOX.duplicate()
+	var th: Variant = idx.get("theodiga")
+	if not (th is Dictionary):
+		return
+	var td: Dictionary = th
+	if td.get("theo_c") is Array and (td["theo_c"] as Array).size() >= 2:
+		theo_c = Vector2(float(td["theo_c"][0]), float(td["theo_c"][1]))
+	if td.get("fill_from") is Array and (td["fill_from"] as Array).size() >= 2:
+		fill_from = Vector2(float(td["fill_from"][0]), float(td["fill_from"][1]))
+	if td.get("fill_box") is Array and (td["fill_box"] as Array).size() >= 4:
+		var fb: Array = td["fill_box"]
+		fill_box = [float(fb[0]), float(fb[1]), float(fb[2]), float(fb[3])]
 
 
 ## the outline's radius factor at an angle (a lake's shore wavers: three harmonics)
@@ -1144,12 +1181,16 @@ func theo_fill_h(x: float, z: float, h: float) -> float:
 
 ## the basin raised over Erehwon's level (see THE THEODIGA LAKES): only ever raises, never inside a dug lake. And in y how far it is what one stands on
 func _theo_fill(x: float, z: float, h: float) -> Vector2:
-	if x <= FILL_BOX[0] or x >= FILL_BOX[2] or z <= FILL_BOX[1] or z >= FILL_BOX[3]:
+	var bx0 := float(fill_box[0])
+	var bz0 := float(fill_box[1])
+	var bx1 := float(fill_box[2])
+	var bz1 := float(fill_box[3])
+	if x <= bx0 or x >= bx1 or z <= bz0 or z >= bz1:
 		return Vector2(h, 0.0)
-	var e := minf(minf(x - FILL_BOX[0], FILL_BOX[2] - x), minf(z - FILL_BOX[1], FILL_BOX[3] - z))
+	var e := minf(minf(x - bx0, bx1 - x), minf(z - bz0, bz1 - z))
 	# the distance to Erehwon's water, wavered: the fill eases in over 40 m inside it to 80 m outside
-	var i := clampi(int((x - FILL_BOX[0]) / FILL_CELL), 0, _fill_n.x - 1)
-	var j := clampi(int((z - FILL_BOX[1]) / FILL_CELL), 0, _fill_n.y - 1)
+	var i := clampi(int((x - bx0) / FILL_CELL), 0, _fill_n.x - 1)
+	var j := clampi(int((z - bz0) / FILL_CELL), 0, _fill_n.y - 1)
 	# the wavering edge only on the dry side: Erehwon's own water (sd <= 0) is never filled, so its shore stays the bake's and
 	# the Ālph's source stays in it (the owner, 2026-12-08: "red alph origin does not lie appropriately in lake erehwon")
 	var sd0 := _fill_sd[j * _fill_n.x + i]
@@ -1161,38 +1202,42 @@ func _theo_fill(x: float, z: float, h: float) -> Vector2:
 		w *= smoothstep(FILL_PLACE.x, FILL_PLACE.y, pl.distance_to(Vector2(x, z)))
 	if w <= 0.0:
 		return Vector2(h, 0.0)
-	var ax := theo_ax()
-	var L := (THEO_C - FILL_FROM).length()
-	var p := Vector2(x, z) - FILL_FROM
+	var ax := theo_axis()
+	var L := (theo_c - fill_from).length()
+	var p := Vector2(x, z) - fill_from
 	var t := clampf(p.dot(ax) / L, 0.0, 1.0)
 	var across := absf(p.dot(Vector2(-ax.y, ax.x)))
 	var F := lerpf(ERE_LEVEL + 2.5, THEO_LEVEL + 3.0, t) + across * 0.035 + (sin(x * 0.011 + z * 0.007) * 0.6 + sin(x * 0.023 - z * 0.017) * 0.4) * 1.6
 	# off the Ālph's line, beyond Theodiga (the Āis Drāi's floor to its east): a floor a little over Theodiga rising gently away
 	# from it, not the axis' tilt (which would bury that valley tens of metres)
-	F = minf(F, THEO_LEVEL + 3.0 + maxf(Vector2(x, z).distance_to(THEO_C) - THEO_A, 0.0) * 0.012)
+	F = minf(F, THEO_LEVEL + 3.0 + maxf(Vector2(x, z).distance_to(theo_c) - THEO_A, 0.0) * 0.012)
 	return Vector2(h + maxf(F - h, 0.0) * w, w * smoothstep(0.0, 0.8, F - h))
 
 
-## Erehwon's water over FILL_BOX: a grid of its cells (lake_at is Erehwon's, the ground under its level), then the distance to
+## Erehwon's water over fill_box: a grid of its cells (lake_at is Erehwon's, the ground under its level), then the distance to
 ## its edge (a two-pass chamfer), signed: negative inside
 func _fill_field() -> void:
+	var bx0 := float(fill_box[0])
+	var bz0 := float(fill_box[1])
+	var bx1 := float(fill_box[2])
+	var bz1 := float(fill_box[3])
 	# the places the fill keeps off (at 1:20 the tea terraces lay inside its reach, raised 5 m off their recorded ground)
 	_fill_places = PackedVector2Array()
 	var tw: Dictionary = idx.get("towns", {})
 	for v_v: Variant in tw.values():
 		var v: Array = v_v
 		var p := Vector2(float(v[0]) - off.x, float(v[1]) - off.y)
-		if p.x > FILL_BOX[0] - FILL_PLACE.y and p.x < FILL_BOX[2] + FILL_PLACE.y and p.y > FILL_BOX[1] - FILL_PLACE.y and p.y < FILL_BOX[3] + FILL_PLACE.y:
+		if p.x > bx0 - FILL_PLACE.y and p.x < bx1 + FILL_PLACE.y and p.y > bz0 - FILL_PLACE.y and p.y < bz1 + FILL_PLACE.y:
 			_fill_places.append(p)
-	var nx := int(ceil((FILL_BOX[2] - FILL_BOX[0]) / FILL_CELL))
-	var nz := int(ceil((FILL_BOX[3] - FILL_BOX[1]) / FILL_CELL))
+	var nx := int(ceil((bx1 - bx0) / FILL_CELL))
+	var nz := int(ceil((bz1 - bz0) / FILL_CELL))
 	_fill_n = Vector2i(nx, nz)
 	var inside := PackedByteArray()
 	inside.resize(nx * nz)
 	for j in nz:
 		for i in nx:
-			var x := FILL_BOX[0] + (i + 0.5) * FILL_CELL
-			var z := FILL_BOX[1] + (j + 0.5) * FILL_CELL
+			var x := bx0 + (i + 0.5) * FILL_CELL
+			var z := bz0 + (j + 0.5) * FILL_CELL
 			var L := lake_at(x, z)
 			# Lake Erehwon's rows by their level, not their id (xd.lake.333 at 1:30, 478 at 1:20)
 			inside[j * nx + i] = 1 if (not L.is_empty() and str(L["id"]).begins_with("xd.lake.") and absf(float(L["level"]) - ERE_LEVEL) < 0.1
@@ -1230,6 +1275,7 @@ func _fill_field() -> void:
 ## dam, `own_laguna` adds it here, unclipped). Call before the dam and before carve_rivers
 func set_theodiga_lakes(own_laguna: bool) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
+	_sync_theodiga_frame()
 	# the 4th lake's sill: where the Ḍhom Ḍrāi's ground (before any of this) comes down through its level
 	var up := {}
 	var target := THEO_LEVEL + UPPER_OVER
@@ -1245,9 +1291,9 @@ func set_theodiga_lakes(own_laguna: bool) -> Dictionary:
 				break
 	_fill_field()
 	fill_on = true
-	_invalidate_box_all(FILL_BOX[0], FILL_BOX[1], FILL_BOX[2], FILL_BOX[3])
-	var K := _add_lake_carve(THEO_C, theo_ax(), THEO_A, THEO_B, THEO_LEVEL, THEO_DEPTH, 1.7)
-	theo_info = {"theodiga": {"level": THEO_LEVEL, "c": THEO_C, "a": THEO_A, "b": THEO_B}}
+	_invalidate_box_all(float(fill_box[0]), float(fill_box[1]), float(fill_box[2]), float(fill_box[3]))
+	var K := _add_lake_carve(theo_c, theo_axis(), THEO_A, THEO_B, THEO_LEVEL, THEO_DEPTH, 1.7)
+	theo_info = {"theodiga": {"level": THEO_LEVEL, "c": theo_c, "a": THEO_A, "b": THEO_B}}
 	if own_laguna:
 		var tb := theodiga_box()
 		add_laguna("xd.theodiga.lake", THEO_LEVEL, tb)
@@ -1266,7 +1312,7 @@ func set_theodiga_lakes(own_laguna: bool) -> Dictionary:
 ## Lake Theodiga's outline's box (its waver's reach)
 func theodiga_box() -> Array:
 	var R := maxf(THEO_A, THEO_B) * 1.3
-	return [THEO_C.x - R, THEO_C.y - R, THEO_C.x + R, THEO_C.y + R]
+	return [theo_c.x - R, theo_c.y - R, theo_c.x + R, theo_c.y + R]
 
 
 ## THE RIVERS' BEDS (the owner, 2026-12-08: "run audit on rivers to make sure they only run downhill and erode properly";
@@ -2335,7 +2381,7 @@ func _connect_rivers(lt: Variant = null) -> Dictionary:
 			var hs := height_at(s0.x, s0.y, lt)
 			# the raised basin's sill (theo_fill_h) stands a few metres over Erehwon where the Ālph leaves it: there an outlet may
 			# start over its lake's level (the bed is cut through the sill to the lake); elsewhere only a lake at or over the source
-			var sill := OUTLET_SILL if fill_on and s0.x > FILL_BOX[0] and s0.x < FILL_BOX[2] and s0.y > FILL_BOX[1] and s0.y < FILL_BOX[3] else 0.5
+			var sill := OUTLET_SILL if fill_on and s0.x > float(fill_box[0]) and s0.x < float(fill_box[2]) and s0.y > float(fill_box[1]) and s0.y < float(fill_box[3]) else 0.5
 			var hit := Vector2.INF
 			for r in range(16, 416, 16):
 				for k in 32:

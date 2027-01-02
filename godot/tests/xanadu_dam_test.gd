@@ -377,7 +377,7 @@ func _process(_dt: float) -> bool:
 	ok("  and past the clip inside its box no water", wet_past == 0, "%d of %d" % [wet_past, n_past])
 	ok("  negative: past the clip the box reaches ground under the level (unclipped it would be water)", n_past >= 5, "%d points" % n_past)
 	# the reservoir is Lake Theodiga (2026-12-08): at its centre its water at its level, 10 m under Lake Erehwon's, over the ground
-	var up: Vector2 = XaRegion.THEO_C
+	var up: Vector2 = (region.get("theo_c") as Vector2) if region.get("theo_c") is Vector2 else XaRegion.THEO_C
 	var Lu: Dictionary = region.call("lake_at", up.x, up.y)
 	var gu := float(region.call("height_at", up.x, up.y))
 	ok("Lake Theodiga's middle: the reservoir at its level (10 m under Lake Erehwon's) over the ground", not Lu.is_empty() and absf(float(Lu.get("level", 0)) - XaDam.LAKE) < 0.01 and gu < XaDam.LAKE

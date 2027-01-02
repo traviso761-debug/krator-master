@@ -155,7 +155,7 @@ class Drawn:
         for c in self.W.cent:
             if c['lens'] and c['id'] in lw:
                 wl = lw[c['id']]
-                out = out * (1.0 - wl) + (BASE + HS.height_version(h - BASE, c['ver'], c['kin'])) * wl
+                out = out * (1.0 - wl) + HS.world_lens_height(h, BASE, 'c', self.k, c) * wl
         return out
 
     def _levels(self, boxes=False):
@@ -204,10 +204,12 @@ class Drawn:
         channel) so its falls stand as cascades; the steep reaches' points (the cascades) kept for the views"""
         out, casc = [], []
         ny, nx = self.H.shape
+        xmin, xmax = float(self.X.min()), float(self.X.max())
+        zmin, zmax = float(self.Z.min()), float(self.Z.max())
         for r in self.river_recs:
             p = np.array(r['pts'], float)
             bed = np.array(r['bed'], float)
-            if p[:, 0].max() < self.X.min() or p[:, 0].min() > self.X.max() or p[:, 1].max() < self.Z.min() or p[:, 1].min() > self.Z.max():
+            if p[:, 0].max() < xmin or p[:, 0].min() > xmax or p[:, 1].max() < zmin or p[:, 1].min() > zmax:
                 continue
             d = self.W.forward(p[:, 0], p[:, 1])
             bd = self.v(bed, p[:, 0], p[:, 1])
@@ -405,14 +407,30 @@ def bench(D, P, cap=GRADE_CAP * 0.95, step=5.0, pin=None):
     rule in one dimension), so a crossing of a river's channel becomes a bridge and a bump a cut. PIN ({index: height} or
     None): heights the profile takes there (a trail's arrival in a town, a stretch shared with another trail), the envelopes
     grading away from them. Returns the profile and the cut (+) and fill (-) at each point"""
-    g = h_at(D, P)
-    lo, hi = g.copy(), g.copy()
+    g0 = h_at(D, P)
+    g = g0.copy()
     pi = np.array(sorted(pin), int) if pin else np.zeros(0, int)
     pv = np.array([pin[i] for i in pi], float) if pin else np.zeros(0)
-    lo[pi] = pv
-    hi[pi] = pv
     # each step's own rise: the chord between two points, shorter than STEP round a switchback's corner
     d = cap * np.hypot(*np.diff(P, axis=0).T)
+    if len(pi):
+        u = np.full(len(g), np.inf)
+        l = np.full(len(g), -np.inf)
+        u[pi] = pv
+        l[pi] = pv
+        for i in range(len(d)):
+            if u[i] + d[i] < u[i + 1]:
+                u[i + 1] = u[i] + d[i]
+            if l[i] - d[i] > l[i + 1]:
+                l[i + 1] = l[i] - d[i]
+        for i in range(len(d) - 1, -1, -1):
+            if u[i + 1] + d[i] < u[i]:
+                u[i] = u[i + 1] + d[i]
+            if l[i + 1] - d[i] > l[i]:
+                l[i] = l[i + 1] - d[i]
+        g = np.where(l <= u, np.clip(g, l, u), 0.5 * (l + u))
+        g[pi] = pv
+    lo, hi = g.copy(), g.copy()
     for _ in range(len(g)):
         lo2 = np.minimum(lo, np.minimum(np.concatenate([[np.inf], lo[:-1] + d]), np.concatenate([lo[1:] + d, [np.inf]])))
         hi2 = np.maximum(hi, np.maximum(np.concatenate([[-np.inf], hi[:-1] - d]), np.concatenate([hi[1:] - d, [-np.inf]])))
@@ -422,7 +440,7 @@ def bench(D, P, cap=GRADE_CAP * 0.95, step=5.0, pin=None):
             break
         lo, hi = lo2, hi2
     prof = 0.5 * (lo + hi)
-    return prof, g - prof
+    return prof, g0 - prof
 
 
 # THE RIVERS' NUMBERS. The drawn world's index (bake_drawn_ground) calls its rivers 'xd.river.<number>', and the game goes by
@@ -487,17 +505,27 @@ def _gd_const(path, name):
     return float(eval(expr, {'__builtins__': {}}))
 
 
-def _dam_frame(rivers):
+def axis_sphere_for_k(k=None):
+    """Theodiga's dam axis in drawn sphere metres for scale factor k (exact 1:20 const when k is None or WM.K)"""
+    c20 = _gd_const('xanadu/xa_dam.gd', 'AXIS_SPHERE')
+    if k is None or abs(float(k) - float(WM.K)) < 1e-6:
+        return c20
+    rx, rz = WM.build(k=WM.K).inverse(np.array([c20[0]]), np.array([c20[1]]))
+    d = WM.build(k=float(k)).forward(rx, rz)[:, 0]
+    return np.array([float(d[0]), float(d[1])])
+
+
+def _dam_frame(rivers, k=None):
     """the dam's frame in drawn metres as xa_dam.gd sets it: (c, n, d, foot), or None without the Ālph"""
-    c = _gd_const('xanadu/xa_dam.gd', 'AXIS_SPHERE')
+    c = axis_sphere_for_k(k)
     foot = (_gd_const('krator/xa_region_ground.gd', 'THEO_LEVEL') + _gd_const('xanadu/xa_dam.gd', 'PAGE_OVER')
             - _gd_const('krator/xa_region_ground.gd', 'DAM_SILL'))
     rv = _alph(rivers)
     if rv is None:
         return None
     R = np.array(rv['pts'], float)[:, :2]
-    k = int(np.argmin(np.hypot(*(R - c).T)))
-    d = R[min(k + 3, len(R) - 1)] - R[max(k - 3, 0)]
+    idx_k = int(np.argmin(np.hypot(*(R - c).T)))
+    d = R[min(idx_k + 3, len(R) - 1)] - R[max(idx_k - 3, 0)]
     d = d / np.hypot(*d)
     return c, np.array([d[1], -d[0]]), d, foot
 
@@ -507,12 +535,12 @@ TOWN_NEAR = 36.0          # metres past a lot's half-diagonal: a trail point thi
                           # (BENCH_W + BENCH_EASE: the cut would reach the ground the lot was seated on)
 
 
-def theodiga_town(rivers):
+def theodiga_town(rivers, k=None):
     """Theodiga's lots and ways in drawn metres (the town's record, by the dam's frame): {'lots': [(4, 2) corners], 'lot_c':
     (n, 2), 'lot_r': (n,), 'ways': [((m, 2) points, (m,) world heights, half-width)]}, or None"""
     if not os.path.exists(THEO_TOWN):
         return None
-    fr = _dam_frame(rivers)
+    fr = _dam_frame(rivers, k=k)
     if fr is None:
         return None
     c, n, d, foot = fr
@@ -563,21 +591,21 @@ def in_town(P, town):
     return out
 
 
-def theodiga_arrival(rivers, which=ARRIVE_ID):
+def theodiga_arrival(rivers, which=ARRIVE_ID, k=None):
     """the drawn point (s, t) and world height where the trails arrive in Theodiga: for the square, the outer kora's point
     nearest its middle; for a road's head, its point. None without the town's record or the Ālph"""
     if not os.path.exists(THEO_TOWN):
         return None
     T = json.load(open(THEO_TOWN, encoding='utf-8'))
-    c = _gd_const('xanadu/xa_dam.gd', 'AXIS_SPHERE')
+    c = axis_sphere_for_k(k)
     foot = (_gd_const('krator/xa_region_ground.gd', 'THEO_LEVEL') + _gd_const('xanadu/xa_dam.gd', 'PAGE_OVER')
             - _gd_const('krator/xa_region_ground.gd', 'DAM_SILL'))
     rv = _alph(rivers)
     if rv is None:
         return None
     R = np.array(rv['pts'], float)[:, :2]
-    k = int(np.argmin(np.hypot(*(R - c).T)))
-    d = R[min(k + 3, len(R) - 1)] - R[max(k - 3, 0)]
+    idx_k = int(np.argmin(np.hypot(*(R - c).T)))
+    d = R[min(idx_k + 3, len(R) - 1)] - R[max(idx_k - 3, 0)]
     d = d / np.hypot(*d)
     n = np.array([d[1], -d[0]])
     lm = [l for l in T.get('landmarks', []) if l.get('id') == which]
@@ -738,6 +766,15 @@ def tune():
     print('best k: %g' % best[1])
 
 
+def corridor_json(k=None):
+    """corridor JSON path for scale factor k (per-k file when k != WM.K and exists, else corridor.json)"""
+    if k is not None and abs(float(k) - float(WM.K)) > 1e-6:
+        pk = os.path.join(OUT, 'corridor-k%g.json' % float(k))
+        if os.path.exists(pk):
+            return pk
+    return os.path.join(OUT, 'corridor.json')
+
+
 def bake(k):
     os.makedirs(OUT, exist_ok=True)
     D, legs, paths, view, seen, targets = run(k, 10.0)
@@ -760,7 +797,9 @@ def bake(k):
            'base_m': BASE, 'water_m': BASE, 'cell_m': D.cell, 'blend_m': 0.0, 'walk_ms': WALK, 'grade_cap': GRADE_CAP,
            'frame': 'drawn metres in the sphere\'s frame: s east (Godot +x), t south (Godot +z: the shots draw z = t); heights metres above sea level',
            'entries': [e]}
-    json.dump(doc, open(os.path.join(OUT, 'corridor.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump(doc, open(os.path.join(OUT, 'corridor-%s.json' % name), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    if abs(float(k) - float(WM.K)) < 1e-6 or not os.path.exists(os.path.join(OUT, 'corridor.json')):
+        json.dump(doc, open(os.path.join(OUT, 'corridor.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('wrote godot/data/xanadu-corridor: %s, %d x %d cells, %d views' % (name, e['nx'], e['nz'], len(views)))
     return D, legs
 

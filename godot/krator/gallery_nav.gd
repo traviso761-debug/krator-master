@@ -166,6 +166,16 @@ const CURATED := {
 		"data_dir": "res://data/xanadu-drawn",
 		"blurb": "Greater Xanadu with Abora's lens: Erehwon City and the Caves of Ice, all 32 Lake Erehwon towns, islands & sanctuaries with horizon LODs, Theodiga's dam, town and six villages with Mist-Gardan's tea estate, the Twins' and the Catch's 21 stations, rock fields between them, Lake Qiblai, Opal Valley, trails, flora & valley meadows. The views list jumps to every city, monastery, town, fort and station.",
 	},
+	"native:greater-xanadu-k12": {
+		"name": "Greater Xanadu (1:12 Scale) — Expanded Lower Lake, Preserved Abora, Theodiga & Strongbow",
+		"section": "openworld",
+		"source": "openworld/xanadu-sphere",
+		"tag": "1:12 Scale",
+		"scene": "res://xanadu_open.tscn",
+		"args": ["--drawn", "--soils", "--drawn-dir=res://data/xanadu-drawn-k12/"],
+		"data_dir": "res://data/xanadu-drawn-k12",
+		"blurb": "Side-by-side 1:12 open-world rebake expanding Lake Qiblai and the surrounding provinces (1.67x linear, 2.78x area) while holding Mount Abora (1:4, constant distance from Erehwon), Theodiga's dam, town & six villages (1:20 pocket), and Strongbow & the 500 m Great Cataract (1:20 scarp pocket) intact.",
+	},
 	"stream:world-oidong-highrift": {
 		"name": "Xanadu, Oidong & the High Rift",
 		"section": "openworld",
@@ -976,6 +986,7 @@ const SKIP_DIRS := {
 	"west-rift-sphere": true,
 	"xanadu-corridor": true,   # the Xanadu sphere's git-ignored bakes (openworld/xanadu-sphere/tools): data for xanadu_open.tscn,
 	"xanadu-drawn": true,      # not streamed regions (their index.json is the bake's, not walk.tscn's); Greater Xanadu's row is curated
+	"xanadu-drawn-k12": true,  # 1:12 side-by-side bake (native:greater-xanadu-k12)
 	"xanadu-drawn-west": true,  # the expansions' own bakes, merged into xanadu-drawn
 	"xanadu-drawn-se": true,
 	"xanadu-drawn-high-rift": true,
@@ -1226,6 +1237,11 @@ static func _finalize_entry(id: String, base: Dictionary) -> Dictionary:
 		info["exists"] = res_exists(str(e.get("scene", "")))
 		info["ready"] = _is_entry_ready(e)
 		info["pointers"] = PackedStringArray()
+	if id == "native:greater-xanadu-k12":
+		info["exists"] = res_exists("res://xanadu_open.tscn")
+		info["ready"] = _is_entry_ready(e)
+		if not bool(info["ready"]):
+			e["lfs_hint"] = "python3 openworld/xanadu-sphere/tools/bake_corridor.py --k=12 && python3 openworld/xanadu-sphere/tools/bake_drawn_ground.py --k=12 --out=xanadu-drawn-k12"
 	e["exists"] = bool(info["exists"])
 	e["ready"] = bool(info["ready"])
 	e["mb"] = float(info["mb"])

@@ -148,8 +148,9 @@ func _site() -> void:
 		face > 400.0)
 	var probe: Node3D = (load("res://xanadu/xa_strongbow_mount.gd") as GDScript).new()
 	var n_pads := (rg.get("shapes") as Array).size()
-	var apron := Vector2(18444.8, 8074.5) + Vector2(-0.936, -0.352) * 2300.0
-	ok("  negative: from the lake's apron no face is found, and no bay laid", not bool(probe.call("site", rg, apron, Vector2(-0.936, -0.352))) and (rg.get("shapes") as Array).size() == n_pads)
+	var dn_apron: Vector2 = ((scene.get("oidong_sites") as Node3D).get("lip_dir") as Vector2) if (scene.get("oidong_sites") != null and (scene.get("oidong_sites") as Node3D).get("lip_dir") is Vector2) else -(sb.get("into") as Vector2)
+	var apron := (sb.get("foot") as Vector2) + dn_apron * 1800.0
+	ok("  negative: from the lake's apron no face is found, and no bay laid", not bool(probe.call("site", rg, apron, dn_apron)) and (rg.get("shapes") as Array).size() == n_pads)
 	probe.free()
 	var empty: Node3D = (load("res://xanadu/xa_strongbow_mount.gd") as GDScript).new()
 	empty.call("build_now")

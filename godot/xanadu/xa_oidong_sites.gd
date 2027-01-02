@@ -224,8 +224,13 @@ func _lead_rivers(lip0: Vector2, lip: Vector2) -> bool:
 			i0 = i
 	while i0 > 0 and (at.call(pa, i0) as Vector2).distance_to(lip0) < 360.0:
 		i0 -= 1
+	var idx_d: Variant = region.get("idx") if region != null else null
+	var wk := 20.0
+	if idx_d is Dictionary and (idx_d as Dictionary).get("world") is Dictionary:
+		wk = float(((idx_d as Dictionary)["world"] as Dictionary).get("k", 20.0))
+	var mouth_tol := 60.0 * maxf(1.0, 20.0 / maxf(wk, 1.0))
 	for Q: Array in [pa, pb]:
-		if (at.call(Q, Q.size() - 1) as Vector2).distance_to(_at_wall(lip, -542.0, 1152.0)) > 60.0:
+		if (at.call(Q, Q.size() - 1) as Vector2).distance_to(_at_wall(lip, -542.0, 1152.0)) > mouth_tol:
 			return false
 	if i0 < 1:
 		return false

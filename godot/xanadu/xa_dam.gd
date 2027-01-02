@@ -63,13 +63,25 @@ static func lake_edge() -> PackedVector2Array:
 	return out
 
 
+## the drawn bake's mapped dam axis in sphere metres, falling back to 1:20's AXIS_SPHERE
+static func axis_sphere(region: RefCounted) -> Vector2:
+	if region != null and region.get("idx") is Dictionary:
+		var th: Variant = (region.get("idx") as Dictionary).get("theodiga")
+		if th is Dictionary and (th as Dictionary).get("axis_sphere") is Array:
+			var a: Array = (th as Dictionary)["axis_sphere"]
+			if a.size() >= 2:
+				return Vector2(float(a[0]), float(a[1]))
+	return AXIS_SPHERE
+
+
 ## the reservoir's box: RESERVOIR and the page's lake's footprint in the dam's frame
-static func reservoir_box(D: Dictionary) -> Array:
+static func reservoir_box(D: Dictionary, region: RefCounted = null) -> Array:
 	var c: Vector2 = D["c"]
 	var d: Vector2 = D["d"]
 	var n: Vector2 = D["n"]
+	var tc: Vector2 = (region.get("theo_c") as Vector2) if (region != null and region.get("theo_c") is Vector2) else XaRegion.THEO_C
 	var R := maxf(XaRegion.THEO_A, XaRegion.THEO_B) * 1.3
-	var bx := Rect2(XaRegion.THEO_C.x - R, XaRegion.THEO_C.y - R, 2.0 * R, 2.0 * R)
+	var bx := Rect2(tc.x - R, tc.y - R, 2.0 * R, 2.0 * R)
 	for su: float in [-LAKE_HALF, LAKE_HALF]:
 		for sw: float in [XaRegion.DAM_W0 / XaRegion.DAM_S - 40.0, LAKE_EDGE + 40.0]:
 			bx = bx.expand(c + n * su * XaRegion.DAM_S + d * sw * XaRegion.DAM_S)
@@ -78,7 +90,8 @@ static func reservoir_box(D: Dictionary) -> Array:
 
 ## the axis, the river's way there (from the drawn Ālph, xd.river.0) and the foot; {} when the river is not in the bake
 static func site(region: RefCounted) -> Dictionary:
-	var c: Vector2 = region.call("sphere_to_scene", AXIS_SPHERE.x, AXIS_SPHERE.y)
+	var ax := axis_sphere(region)
+	var c: Vector2 = region.call("sphere_to_scene", ax.x, ax.y)
 	var best := INF
 	var way := Vector2.ZERO
 	for r_v: Variant in ((region.get("idx") as Dictionary).get("rivers", []) as Array):
@@ -125,7 +138,7 @@ static func place(region: RefCounted, parent: Node3D, defer_levels: bool = false
 		push_warning("xa_dam: the Ālph (xd.river.0) is not near the axis in this bake")
 		return null
 	var D: Dictionary = region.call("set_dam", s["c"], s["way"], float(s["foot"]))
-	region.call("add_laguna", "xd.theodiga.reservoir", LAKE, reservoir_box(D), [D["c"], D["d"], D["n"], lake_edge()])
+	region.call("add_laguna", "xd.theodiga.reservoir", LAKE, reservoir_box(D, region), [D["c"], D["d"], D["n"], lake_edge()])
 	# the crest terrace (A+: Gate Square, the Warden's House, the hostels) cut at the crest's level beside its east end
 	region.call("set_theodiga_terrace", float(s["foot"]) + PAGE_CREST * XaRegion.DAM_S)
 	if not FileAccess.file_exists(PATH):

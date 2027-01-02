@@ -35,10 +35,24 @@ ANCHOR = 's57bkv9741'                    # Erehwon
 ABORA = np.array([(840.0 - 960.0) * 2000.0, (1498.0 - 1540.0) * 2000.0])
 # the adopted lens set k30L95k4 (bake_strip.py LENSES; the owner, 2026-12-04)
 LENSES = [{'id': 'lens.abora', 'name': 'Abora', 'X': ABORA, 'R': 9500.0, 'k': 4.0, 'ver': 'd', 'bw': 1600.0}]
+# 1:12 side-by-side world (the owner, 2027-01-01): Abora's size & distance from Erehwon kept, Theodiga's environs (Lake Theodiga,
+# dam, shelf, town & villages) kept at 1:20, and Strongbow + Great Cataract scarp kept at 1:20 anchored to Lake Qiblai (-1,685 m)
+THEODIGA_ENV = np.array([-103600.0, -22800.0])
+STRONGBOW_SCARP = np.array([82500.0, 116000.0])
+LAKE_QIBLAI_REAL = -1685.0
+LENSES_K12 = [
+    {'id': 'lens.abora', 'name': 'Abora', 'X': ABORA, 'R': 9500.0, 'k': 4.0, 'ver': 'd', 'bw': 1447.8},
+    {'id': 'lens.theodiga', 'name': 'Theodiga Environs', 'X': THEODIGA_ENV, 'R': 44000.0, 'k': 20.0, 'ver': 'c', 'bw': 1000.0, 'hbw': 24000.0},
+    {'id': 'lens.strongbow', 'name': 'Strongbow Scarp', 'X': STRONGBOW_SCARP, 'R': 17000.0, 'k': 20.0, 'ver': 'c', 'bw': 600.0, 'hbw': 36000.0, 'base': LAKE_QIBLAI_REAL},
+]
 FOOT_R_BY_KIND = {'city': 1500.0, 'arcology': 1500.0, 'town': 800.0, 'lake-town': 500.0, 'village': 300.0,
                   'monastery': 400.0, 'fort': 400.0, 'outpost': 200.0}
 FOOT_R = {'s57bkv9741': 2400.0}          # Erehwon: its near bake (the strip's R_ER)
 HELD = set()                             # the places held 1:1 (none in Xanadu: see the docstring)
+
+
+def lenses_for_k(k):
+    return LENSES_K12 if abs(float(k) - 12.0) < 1e-6 else LENSES
 
 
 def load_towns():
@@ -60,10 +74,19 @@ def centres(towns, scale=1.0, only=None):
     return out
 
 
-def build(towns=None, k=K, lenses=LENSES, freeze=True, scale=1.0, only=HELD):
+def build(towns=None, k=K, lenses=None, freeze=True, scale=1.0, only=HELD):
     """the world; ONLY the held places (default HELD; None holds every place: the machinery's test world)"""
     towns = load_towns() if towns is None else towns
-    return HS.World(centres(towns, scale, only), lenses, k, anchor_point(towns), freeze=freeze)
+    anc = anchor_point(towns)
+    if lenses is None:
+        raw = lenses_for_k(k)
+        if abs(float(k) - 12.0) < 1e-6 and freeze:
+            ref_w = HS.World([], LENSES, K, anc, freeze=True)
+            lenses = [dict(lm, match_world=ref_w, snap_cell=16.0) if lm['id'] in ('lens.theodiga', 'lens.strongbow') else dict(lm)
+                      for lm in raw]
+        else:
+            lenses = raw
+    return HS.World(centres(towns, scale, only), lenses, k, anc, freeze=freeze)
 
 
 def place_table(W, towns):
@@ -261,6 +284,49 @@ def check():
         near.append((d, t['name'], o))
     near.sort()
     print('      the nearest places, drawn: ' + '; '.join('%s-%s %.0f m' % (a[:10], b[:10], d) for d, a, b in near[:8]))
+
+    # 8. the 1:12 world (LENSES_K12): fold-free, Abora 1:4 + Theodiga 1:20 + Strongbow 1:20 cores exact, Erehwon-Abora distance
+    # held within 0.5 m of 1:20, inverse exact, and Strongbow's scarp height anchored to Lake Qiblai with 0 shoreline step
+    W12 = build(towns, k=12.0)
+    d12_min = min(min_det(W12, gx_, gz_)[0] for gx_, gz_ in fold_grids(W12, towns))
+    ab12 = next(c for c in W12.cent if c['id'] == 'lens.abora')
+    c12_err = core_error(W12, ab12, 1.0 / ab12['kin'])
+    snap_err = 0.0
+    for c in W12.cent:
+        if c['id'] in ('lens.theodiga', 'lens.strongbow'):
+            Pc = ring_points(c)
+            sh = W12.forward(Pc[:, 0], Pc[:, 1]) - A.forward(Pc[:, 0], Pc[:, 1])
+            c12_err = max(c12_err, float(np.max(np.hypot(sh[0] - sh[0, 0], sh[1] - sh[1, 0]))))
+            snap_err = max(snap_err, float(np.max(np.abs(sh[:, 0] - np.round(sh[:, 0] / 16.0) * 16.0))))
+    report(d12_min > 0.0 and c12_err < 0.05 and snap_err < 1e-6,
+           'the 1:12 world (LENSES_K12): no fold, Abora (1:4) exact, and Theodiga & Strongbow exact 16 m-snapped W20 translations',
+           '(min det %.3e, worst core err %.5f m, lattice snap err %.5f m)' % (d12_min, c12_err, snap_err))
+    W12_nofreeze = build(towns, k=12.0, freeze=False)
+    c12_neg = max(core_error(W12_nofreeze, c, 1.0 / c['kin']) for c in W12_nofreeze.cent)
+    report(c12_neg > 1.0, 'negative: without freeze in 1:12 the three pockets bend each other (the check catches it)', '(%.1f m)' % c12_neg)
+    er_pt = anchor_point(towns)
+    d_ab_20 = float(np.hypot(*(A.forward(ABORA[0:1], ABORA[1:2])[:, 0] - A.forward(np.array([er_pt[0]]), np.array([er_pt[1]]))[:, 0])))
+    d_ab_12 = float(np.hypot(*(W12.forward(ABORA[0:1], ABORA[1:2])[:, 0] - W12.forward(np.array([er_pt[0]]), np.array([er_pt[1]]))[:, 0])))
+    report(abs(d_ab_12 - d_ab_20) < 0.5, 'the 1:12 world holds Erehwon-Abora drawn distance constant',
+           '(1:20 %.2f m vs 1:12 %.2f m, diff %+.2f m)' % (d_ab_20, d_ab_12, d_ab_12 - d_ab_20))
+    W12_untrimmed = build(towns, k=12.0, lenses=LENSES)
+    d_ab_untrimmed = float(np.hypot(*(W12_untrimmed.forward(ABORA[0:1], ABORA[1:2])[:, 0] - W12_untrimmed.forward(np.array([er_pt[0]]), np.array([er_pt[1]]))[:, 0])))
+    report(abs(d_ab_untrimmed - d_ab_20) > 100.0, 'negative: untuned Abora band at 1:12 shifts Erehwon-Abora by >100 m (the check catches it)',
+           '(%+.1f m)' % (d_ab_untrimmed - d_ab_20))
+    x12, z12 = W12.inverse(*W12.forward(P[:, 0], P[:, 1]))
+    b12 = float(np.max(np.hypot(x12 - P[:, 0], z12 - P[:, 1])))
+    report(b12 < 0.01, 'the 1:12 world\'s inverse lands on the real point', '(worst %.5f m)' % b12)
+    sb_c = next(c for c in W12.cent if c['id'] == 'lens.strongbow')
+    lq_world = -520.0 + float(HS.height_version(np.array(LAKE_QIBLAI_REAL - (-520.0)), 'c', 12.0))
+    lq_scarp = float(HS.world_lens_height(np.array(LAKE_QIBLAI_REAL), -520.0, 'c', 12.0, sb_c))
+    drop_20 = float(HS.height_version(np.array(1359.25 - (-520.0)), 'c', 20.0) - HS.height_version(np.array(LAKE_QIBLAI_REAL - (-520.0)), 'c', 20.0))
+    drop_12_sb = float(HS.world_lens_height(np.array(1359.25), -520.0, 'c', 12.0, sb_c)) - lq_scarp
+    drop_12_raw = float(HS.height_version(np.array(1359.25 - (-520.0)), 'c', 12.0) - HS.height_version(np.array(LAKE_QIBLAI_REAL - (-520.0)), 'c', 12.0))
+    report(abs(lq_scarp - lq_world) < 1e-6 and abs(drop_12_sb - drop_20) < 1e-6,
+           'Strongbow scarp pocket keeps 1:20 table-to-lake drop (%.1f m) with 0.00 m step at Lake Qiblai (%.1f m)' % (drop_12_sb, lq_world), '')
+    report(abs(drop_12_raw - drop_20) > 150.0, 'negative: unanchored 1:12 height grows the Oidong scarp drop by >150 m (the check catches it)',
+           '(%.1f m vs %.1f m)' % (drop_12_raw, drop_20))
+
     print('world_map --check: %s' % ('all pass' if all(RESULTS) else '%d failed' % RESULTS.count(False)))
     return all(RESULTS)
 
@@ -268,8 +334,12 @@ def check():
 def main():
     if '--check' in sys.argv:
         sys.exit(0 if check() else 1)
+    k = K
+    for a in sys.argv[1:]:
+        if a.startswith('--k='):
+            k = float(a.split('=', 1)[1])
     towns = load_towns()
-    W = build(towns)
+    W = build(towns, k=k)
     T = place_table(W, towns)
     for r, t in zip(T, towns):
         near = sorted((math.hypot(r['x'] - o['x'], r['z'] - o['z']), oo['name']) for o, oo in zip(T, towns) if o is not r)[0]

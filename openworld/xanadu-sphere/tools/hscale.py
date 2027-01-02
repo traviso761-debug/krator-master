@@ -292,7 +292,7 @@ class Lensed:
                 break
         self.residual = float(np.max(np.hypot(*(self._F(x, z) - np.stack([gx, gz])))))
         RA = np.hypot(x - self.XA[0], z - self.XA[1])
-        self.lens_w = [1.0 - smoothstep(float(L['R']), float(L['R']) + LENS_HEIGHT_BAND, np.hypot(x - L['X'][0], z - L['X'][1])) for L in self.L]
+        self.lens_w = [1.0 - smoothstep(float(L['R']), float(L['R']) + float(L.get('hbw', LENS_HEIGHT_BAND)), np.hypot(x - L['X'][0], z - L['X'][1])) for L in self.L]
         return x, z, smoothstep(self.rA, self.band_out_A, RA)
 
 
@@ -303,7 +303,7 @@ class Lensed:
 ## distances shrink. Plain numbers and arrays; the town table and the lens set are the caller's (world_map.py).
 class World:
     """centres: [{'id', 'X': real centre, 'r': footprint (real metres, 1:1), 'kin': 1}] plus lenses
-    [{'id', 'X', 'R': real radius, 'k': its own factor, 'ver', 'bw'}]; k the world's factor; anchor the centre id drawn in place"""
+    [{'id', 'X', 'R': real radius, 'k': its own factor, 'ver', 'bw', optional 'hbw', 'base', 'kh'}]; k the world's factor; anchor the centre id drawn in place"""
 
     def __init__(self, towns, lenses, k, anchor, bw=BLEND, lens_bw=LENS_BLEND, freeze=True):
         self.k, self.bw, self.freeze = float(k), bw, freeze
@@ -316,9 +316,13 @@ class World:
             kin = float(lm['k'])
             r = float(lm['R']) / kin
             lb = float(lm.get('bw', lens_bw))
-            self.cent.append(dict(id=lm['id'], X=np.asarray(lm['X'], float), r=r, kin=kin, bw=lb, lens=True, ver=lm['ver'],
+            hbw = float(lm.get('hbw', LENS_HEIGHT_BAND))
+            kh = float(lm.get('kh', kin))
+            self.cent.append(dict(id=lm['id'], X=np.asarray(lm['X'], float), r=r, kin=kin, kh=kh, bw=lb, hbw=hbw,
+                                  vbase=lm.get('base'), lens=True, ver=lm['ver'],
                                   R=float(lm['R']), tab=_hinv_table(r, kin, self.k, lb), core=float(lm['R']),
-                                  out=float(h_lens(r + lb, r, kin, self.k, lb))))
+                                  out=float(h_lens(r + lb, r, kin, self.k, lb)), match=None,
+                                  _match_spec=(lm.get('match_world'), float(lm.get('snap_cell', 0.0)))))
         # a centre's freeze never reaches into another's core (Lensed: the two freezes fought)
         for c in self.cent:
             for o in self.cent:
@@ -338,6 +342,22 @@ class World:
         self.X0 = self.cent[ids.index(anchor)]['X'].copy() if isinstance(anchor, str) else np.asarray(anchor, float).copy()
         self.F0 = np.zeros(2)
         self.F0 = self._F(self.X0[0:1], self.X0[1:2])[:, 0] - self.X0
+        if self.freeze:
+            any_match = False
+            for c in self.cent:
+                ref_w, snap = c.get('_match_spec', (None, 0.0))
+                if ref_w is None:
+                    continue
+                xc = c['X']
+                f_here = self._F(xc[0:1], xc[1:2])[:, 0]
+                f_ref = ref_w.forward(xc[0:1], xc[1:2])[:, 0]
+                shift = f_here - f_ref
+                snap_d = (np.round(shift / snap) * snap - shift) if snap > 0.0 else np.zeros(2)
+                c['match'] = (ref_w, f_ref, snap_d)
+                any_match = True
+            if any_match:
+                self.F0 = np.zeros(2)
+                self.F0 = self._F(self.X0[0:1], self.X0[1:2])[:, 0] - self.X0
 
     def _term(self, c, x, z):
         dx, dz = x - c['X'][0], z - c['X'][1]
@@ -366,6 +386,18 @@ class World:
                     tx[idx] = tx[idx] * (1.0 - w) + self.T0[gi, ci, 0] * w
                     tz[idx] = tz[idx] * (1.0 - w) + self.T0[gi, ci, 1] * w
             vx, vz = vx + tx, vz + tz
+        if self.freeze:
+            for ci, c in enumerate(self.cent):
+                m = c.get('match')
+                if m is None:
+                    continue
+                idx, w = fr[ci]
+                if w.size == 0:
+                    continue
+                ref_w, f_ref, snap_d = m
+                rf = ref_w.forward(x[idx], z[idx])
+                vx[idx] = vx[idx] + w * ((rf[0] - f_ref[0]) - (x[idx] - c['X'][0]) / c['kin'] + snap_d[0])
+                vz[idx] = vz[idx] + w * ((rf[1] - f_ref[1]) - (z[idx] - c['X'][1]) / c['kin'] + snap_d[1])
         return np.stack([vx - self.F0[0], vz - self.F0[1]])
 
     def forward(self, x, z):
@@ -429,7 +461,7 @@ class World:
         for ci, c in enumerate(self.cent):
             Rc = np.hypot(x - c['X'][0], z - c['X'][1])
             if c['lens']:
-                lw[c['id']] = 1.0 - smoothstep(c['R'], c['R'] + LENS_HEIGHT_BAND, Rc)
+                lw[c['id']] = 1.0 - smoothstep(c['R'], c['R'] + float(c.get('hbw', LENS_HEIGHT_BAND)), Rc)
             else:
                 wc = smoothstep(c['core'], float(h_of(c['r'] + self.bw, c['r'], self.k, self.bw)), Rc)
                 m = wc < wf
@@ -437,12 +469,33 @@ class World:
         return wf, sel, lw
 
 
+def world_lens_height(H, base, ver, wk, c):
+    """a lens's own drawn height on a World map: when `c` names a local real datum `vbase` (e.g. Lake Qiblai's -1685 m for
+    Strongbow's scarp), relief is measured from that datum's drawn world height so the shoreline meets the world with 0 step"""
+    kh = float(c.get('kh', c['kin']))
+    vb = c.get('vbase', c.get('base'))
+    H = np.asarray(H, float)
+    if vb is None:
+        return base + height_version(H - base, c['ver'], kh)
+    vb = float(vb)
+    base_d = base + float(height_version(np.array(vb - base), ver, wk))
+    return base_d + height_version(H - vb, c['ver'], kh)
+
+
 def lens_heights(H, base, w, k, ver, lens, lens_w, seat=None):
     """heights on a Lensed map: the world's version at k outside every lens, a lens's own version at its own k inside it,
     blended by its weight"""
     out = heights(H, base, w, ver, k, seat)
     for L, wl in zip(lens, lens_w):
-        out = out * (1.0 - wl) + heights(H, base, w, L['ver'], L['kL'], seat) * wl
+        vb = L.get('base', L.get('vbase'))
+        kh = float(L.get('kh', L.get('kL', L.get('k', k))))
+        if vb is None:
+            lh = heights(H, base, w, L['ver'], kh, seat)
+        else:
+            vb = float(vb)
+            base_d = base + float(height_version(np.array(vb - base), ver, k))
+            lh = base_d + height_version(np.asarray(H, float) - vb, L['ver'], kh)
+        out = out * (1.0 - wl) + lh * wl
     return out
 
 
