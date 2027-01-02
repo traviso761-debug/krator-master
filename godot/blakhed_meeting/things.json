@@ -1,0 +1,43 @@
+{
+"bm_truce_square": {
+	"truce_weapon_rail": [[-7.6, -0.1, -29.8, -5.8, 1.9, -28.6]],
+	"truce_salt_basin": [[5.9, -0.1, -29.8, 7.3, 1.3, -28.6]],
+	"peace_stone": [[-2.6, -0.1, -0.7, -1.0, 2.5, 0.7]],
+	"perpetual_hearth": [[2.1, -0.1, -1.3, 4.7, 2.5, 1.3]],
+	"truce_bell": [[-5.7, -0.1, -5.9, -3.1, 4.3, -3.7]],
+	"market_salt_crate": [[14.0, -0.1, -12.1, 16.8, 1.3, -10.9]]
+},
+"bm_double_hall": {
+	"fowlers_rope_wall": [[-73.8, 0.4, -9.8, -72.6, 4.4, 9.8]],
+	"ice_tally_board": [[-51.0, 0.3, -14.2, -50.1, 3.8, -3.4]],
+	"biguns_seat_rulebook": [[-63.5, -0.1, -15.1, -58.1, 2.9, -12.1]],
+	"double_hall_drum": [[-59.0, -0.1, -6.6, -57.4, 1.6, -5.0]]
+},
+"bm_market_hall": {
+	"market_weigh_beam": [[52.0, -0.1, -1.0, 56.0, 3.8, 1.0]],
+	"ropewalk_twister_jack": [[73.6, -0.1, -4.5, 76.0, 2.3, -0.5]],
+	"peg19_severed_rope_sample": [[70.3, -0.1, 3.6, 72.5, 1.5, 5.2]],
+	"smithy_rail_anvil": [[53.0, -0.1, -22.0, 55.0, 1.3, -20.4]]
+},
+"bm_heads_house": {
+	"heads_accord_box": [[-1.1, 0.7, -57.0, 0.5, 1.6, -55.8]],
+	"blaktol_deeds_wall": [[-3.1, 0.8, -60.6, 3.1, 3.2, -59.8]]
+},
+"bm_icehouse": {
+	"icehouse_saw_block": [[-1.3, -3.3, 55.7, 1.3, -1.1, 57.3]],
+	"icehouse_monorail_sled": [[7.0, -0.1, 38.9, 10.0, 1.35, 40.7]]
+},
+"bm_halting": {
+	"traveller_copper_anvil": [[-57.3, -0.1, 42.7, -55.7, 1.6, 44.3]],
+	"kradz_vent_tripod": [[-60.1, -0.1, 58.0, -56.9, 3.2, 61.0]]
+},
+"bm_cairn_hall": {
+	"cairn_dead_tallies": [[47.4, 1.7, 45.2, 49.0, 4.0, 50.8]],
+	"cairn_reading_stone": [[40.4, 1.75, 41.9, 43.6, 3.15, 43.6]]
+},
+"bm_fairfell": {
+	"fairfell_judges_drum": [[-4.7, 2.3, 73.3, -2.9, 4.1, 75.1]],
+	"winterings_vardo_board": [[-54.3, 0.5, 92.2, -50.7, 2.2, 95.2]],
+	"fairfell_caravan_pens": [[38.5, 0.5, 76.5, 48.0, 2.6, 96.5]]
+}
+}
