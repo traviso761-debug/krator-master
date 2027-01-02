@@ -191,8 +191,13 @@ func _build_puppet(c: Dictionary) -> Dictionary:
 	var prop := str(st["prop"])
 	if prop == "lantern" or prop == "indigo_lamp":
 		arm_r.add_child(prop_n)
-		var lm := CylinderMesh.new(); lm.top_radius = 0.065; lm.bottom_radius = 0.055; lm.height = 0.18; lm.radial_segments = 10
-		_part(prop_n, lm, m_lan_i if prop == "indigo_lamp" else m_lan_w, Vector3(0.0, -0.60, 0.10), Vector3.ZERO, false)
+		var lm := CylinderMesh.new(); lm.top_radius = 0.056; lm.bottom_radius = 0.048; lm.height = 0.16; lm.radial_segments = 10
+		var m_soft_lan := _mat(Color(0.96, 0.72, 0.28), 0.32, 0.0, Color(0.94, 0.62, 0.18), 1.6)
+		_part(prop_n, lm, m_lan_i if prop == "indigo_lamp" else m_soft_lan, Vector3(0.0, -0.60, 0.10), Vector3.ZERO, false)
+		var lcap := CylinderMesh.new(); lcap.top_radius = 0.025; lcap.bottom_radius = 0.082; lcap.height = 0.05; lcap.radial_segments = 10
+		_part(prop_n, lcap, m_brass, Vector3(0.0, -0.50, 0.10))
+		var lbot := CylinderMesh.new(); lbot.top_radius = 0.062; lbot.bottom_radius = 0.045; lbot.height = 0.035; lbot.radial_segments = 10
+		_part(prop_n, lbot, m_brass, Vector3(0.0, -0.69, 0.10))
 	elif prop == "pole" or prop == "spear":
 		arm_r.add_child(prop_n)
 		var pl := CylinderMesh.new(); pl.top_radius = 0.022; pl.bottom_radius = 0.024; pl.height = 2.05; pl.radial_segments = 8
@@ -219,10 +224,12 @@ func _build_puppet(c: Dictionary) -> Dictionary:
 		_part(prop_n, lt, m_lotus, Vector3(-0.04, -0.36, 0.10), Vector3.ZERO, false)
 	elif prop == "ledger":
 		arm_l.add_child(prop_n)
-		var bd := BoxMesh.new(); bd.size = Vector3(0.20, 0.26, 0.03)
+		var bd := BoxMesh.new(); bd.size = Vector3(0.20, 0.26, 0.032)
 		_part(prop_n, bd, m_wood, Vector3(-0.02, -0.44, 0.10), Vector3(-0.4, 0.2, 0.0))
-		var pg := BoxMesh.new(); pg.size = Vector3(0.16, 0.22, 0.035)
-		_part(prop_n, pg, _mat(Color(0.94, 0.88, 0.74), 0.82), Vector3(-0.02, -0.44, 0.105), Vector3(-0.4, 0.2, 0.0))
+		var pg := BoxMesh.new(); pg.size = Vector3(0.15, 0.20, 0.036)
+		_part(prop_n, pg, _mat(Color(0.76, 0.66, 0.46), 0.86), Vector3(-0.02, -0.44, 0.105), Vector3(-0.4, 0.2, 0.0))
+		var cl := BoxMesh.new(); cl.size = Vector3(0.18, 0.03, 0.040)
+		_part(prop_n, cl, _mat(Color(0.56, 0.14, 0.12), 0.65), Vector3(-0.02, -0.44, 0.106), Vector3(-0.4, 0.2, 0.0))
 	else:
 		arm_r.add_child(prop_n)
 

@@ -420,3 +420,180 @@ func vault_end_screen(key: String, batten_key: String, z_pos: float, base_y: flo
 	for zz: float in [zf + 0.06, zb - 0.06]:
 		rod("sr.lash.ind", Vector3(-minf(x_mid, sqrt(maxf(0.0, 1.0 - (y_mid - base_y) / apex_h)) * half_span) + 0.05, y_mid + 0.05, zz),
 			Vector3(minf(x_mid, sqrt(maxf(0.0, 1.0 - (y_mid - base_y) / apex_h)) * half_span) - 0.05, y_mid + 0.05, zz), 0.06, 0.06, 8, true)
+
+
+## Open-Truss Double-Sided Pitched Woven-Thatch Roof (soaring interior pitched rafters, tie-beams, king-posts & thick thatch eaves!)
+## Eliminates flat box interior ceilings while guaranteeing LookAudit holes=0, backs=0 and coplanar=0!
+func pitched_open_roof(thatch_key: String, trim_key: String, center: Vector3, span_x: float, span_z: float,
+		ridge_h := 2.15, ridge_along_x := true, truss_n := 4) -> void:
+	var hx := span_x * 0.5
+	var hz := span_z * 0.5
+	var y0 := center.y
+	var y1 := center.y + ridge_h
+	var th := 0.18
+	if ridge_along_x:
+		var p_sw := Vector3(center.x - hx, y0, center.z + hz)
+		var p_se := Vector3(center.x + hx, y0, center.z + hz)
+		var p_nw := Vector3(center.x - hx, y0, center.z - hz)
+		var p_ne := Vector3(center.x + hx, y0, center.z - hz)
+		var r_w  := Vector3(center.x - hx, y1, center.z)
+		var r_e  := Vector3(center.x + hx, y1, center.z)
+		var ns := (p_se - p_sw).cross(r_w - p_sw).normalized()
+		if ns.y < 0.0: ns = -ns
+		var nn := (p_nw - p_ne).cross(r_e - p_ne).normalized()
+		if nn.y < 0.0: nn = -nn
+		# Outer pitched thatch roof slopes
+		k.call("quad", thatch_key, p_sw, p_se, r_e, r_w, ns)
+		k.call("quad", thatch_key, p_ne, p_nw, r_w, r_e, nn)
+		# Inner pitched woven ceiling slopes (18 cm lower -> real roof thickness, inward downward normals!)
+		var d_y := Vector3(0.0, -th, 0.0)
+		k.call("quad", thatch_key, p_se + d_y, p_sw + d_y, r_w + d_y, r_e + d_y, -ns)
+		k.call("quad", thatch_key, p_nw + d_y, p_ne + d_y, r_e + d_y, r_w + d_y, -nn)
+		# Closed eave fascia edges sealing the 18 cm roof thickness cleanly on South & North eaves
+		k.call("quad", trim_key, p_sw + d_y, p_se + d_y, p_se, p_sw, Vector3(0, 0, 1))
+		k.call("quad", trim_key, p_ne + d_y, p_nw + d_y, p_nw, p_ne, Vector3(0, 0, -1))
+		# Closed solid 12 cm thick double-sided gable end triangles + bottom fascia strip (ZERO backface from ANY angle!)
+		var gx_in := hx - 0.12
+		var g_sw := Vector3(center.x - gx_in, y0 - th, center.z + hz - 0.04)
+		var g_nw := Vector3(center.x - gx_in, y0 - th, center.z - hz + 0.04)
+		var g_rw := Vector3(center.x - gx_in, y1 - th, center.z)
+		var g_se := Vector3(center.x + gx_in, y0 - th, center.z + hz - 0.04)
+		var g_ne := Vector3(center.x + gx_in, y0 - th, center.z - hz + 0.04)
+		var g_re := Vector3(center.x + gx_in, y1 - th, center.z)
+		k.call("quad", "sr.reed.gold", p_nw + d_y, p_sw + d_y, r_w, r_w, Vector3(-1, 0, 0))
+		k.call("quad", "sr.reed.gold", p_se + d_y, p_ne + d_y, r_e, r_e, Vector3( 1, 0, 0))
+		k.call("quad", "sr.reed.gold", g_sw, g_nw, g_rw, g_rw, Vector3( 1, 0, 0))
+		k.call("quad", "sr.reed.gold", g_ne, g_se, g_re, g_re, Vector3(-1, 0, 0))
+		k.call("quad", trim_key, p_nw + d_y, g_nw, g_sw, p_sw + d_y, Vector3(0, -1, 0))
+		k.call("quad", trim_key, g_ne, p_ne + d_y, p_se + d_y, g_se, Vector3(0, -1, 0))
+		# Carved dark-cedar exterior bargeboards (vergeboards), horizontal collar tie-beams & central king-post gable trim!
+		for gx_s: Array in [[-1.0, p_nw, p_sw, r_w], [1.0, p_ne, p_se, r_e]]:
+			var sgn := float(gx_s[0])
+			var pn_g: Vector3 = (gx_s[1] as Vector3) + Vector3(sgn * 0.04, -0.06, 0.0)
+			var ps_g: Vector3 = (gx_s[2] as Vector3) + Vector3(sgn * 0.04, -0.06, 0.0)
+			var rg_g: Vector3 = (gx_s[3] as Vector3) + Vector3(sgn * 0.04, -0.02, 0.0)
+			rod("sr.cedar", pn_g, rg_g, 0.11, 0.11, 6, true)
+			rod("sr.cedar", ps_g, rg_g, 0.11, 0.11, 6, true)
+			rod("sr.cedar", pn_g + Vector3(0, -0.10, 0.12), ps_g + Vector3(0, -0.10, -0.12), 0.10, 0.10, 6, true)
+			rod("sr.cedar", pn_g.lerp(rg_g, 0.52), ps_g.lerp(rg_g, 0.52), 0.075, 0.075, 6, true)
+			rod("sr.cedar", Vector3(rg_g.x, y0 - th + 0.02, center.z), rg_g, 0.085, 0.085, 6, true)
+		# Overhanging ridge beam + interior ridge purlin + eave beams
+		rod(trim_key, r_w + Vector3(-0.24, 0.04, 0.0), r_e + Vector3(0.24, 0.04, 0.0), 0.14, 0.14, 8, true)
+		rod("sr.cedar.carv", Vector3(center.x - gx_in, y1 - th - 0.12, center.z), Vector3(center.x + gx_in, y1 - th - 0.12, center.z), 0.10, 0.10, 8, true)
+		# Exposed interior timber king-post trusses evenly spaced inside wall span (tie-beam, principal rafters, king-post & struts!)
+		var tn := maxi(truss_n, 2)
+		var tx_span := maxf(1.2, hx - 0.56)
+		for ti in tn:
+			var u := float(ti + 1) / float(tn + 1)
+			var tx := lerpf(center.x - tx_span, center.x + tx_span, u)
+			var rz_in := maxf(1.2, hz - 0.24)
+			# Horizontal tie beam
+			bx("sr.cedar", Vector3(tx, y0 - 0.30, center.z), Vector3(0.24, 0.26, rz_in * 2.0), false)
+			# Sloped principal rafters hugging the pitched ceiling & projecting outside as eave tails!
+			rod("sr.cedar.carv", Vector3(tx, y0 - 0.18, center.z + hz - 0.04), Vector3(tx, y1 - th - 0.08, center.z), 0.085, 0.085, 6, true)
+			rod("sr.cedar.carv", Vector3(tx, y0 - 0.18, center.z - hz + 0.04), Vector3(tx, y1 - th - 0.08, center.z), 0.085, 0.085, 6, true)
+			# Central vertical king-post & twin diagonal struts transferring ridge load onto tie-beam!
+			var kh := maxf(0.4, (y1 - th - 0.10) - (y0 - 0.22))
+			cyl("sr.cedar.carv", Vector3(tx, (y0 - 0.22) + kh * 0.5, center.z), 0.08, kh, 8, false)
+			var mid_y := lerpf(y0 - 0.18, y1 - th - 0.08, 0.52)
+			rod("sr.cedar.carv", Vector3(tx, y0 - 0.20, center.z), Vector3(tx, mid_y, center.z + rz_in * 0.48), 0.055, 0.055, 6, true)
+			rod("sr.cedar.carv", Vector3(tx, y0 - 0.20, center.z), Vector3(tx, mid_y, center.z - rz_in * 0.48), 0.055, 0.055, 6, true)
+	else:
+		var p_sw := Vector3(center.x - hx, y0, center.z + hz)
+		var p_se := Vector3(center.x + hx, y0, center.z + hz)
+		var p_nw := Vector3(center.x - hx, y0, center.z - hz)
+		var p_ne := Vector3(center.x + hx, y0, center.z - hz)
+		var r_s  := Vector3(center.x, y1, center.z + hz)
+		var r_n  := Vector3(center.x, y1, center.z - hz)
+		var nw := (p_sw - p_nw).cross(r_n - p_nw).normalized()
+		if nw.y < 0.0: nw = -nw
+		var ne := (p_ne - p_se).cross(r_s - p_se).normalized()
+		if ne.y < 0.0: ne = -ne
+		k.call("quad", thatch_key, p_nw, p_sw, r_s, r_n, nw)
+		k.call("quad", thatch_key, p_se, p_ne, r_n, r_s, ne)
+		var d_y := Vector3(0.0, -th, 0.0)
+		k.call("quad", thatch_key, p_sw + d_y, p_nw + d_y, r_n + d_y, r_s + d_y, -nw)
+		k.call("quad", thatch_key, p_ne + d_y, p_se + d_y, r_s + d_y, r_n + d_y, -ne)
+		k.call("quad", trim_key, p_nw + d_y, p_sw + d_y, p_sw, p_nw, Vector3(-1, 0, 0))
+		k.call("quad", trim_key, p_se + d_y, p_ne + d_y, p_ne, p_se, Vector3( 1, 0, 0))
+		var gz_in := hz - 0.12
+		var g_sw := Vector3(center.x - hx + 0.04, y0 - th, center.z + gz_in)
+		var g_se := Vector3(center.x + hx - 0.04, y0 - th, center.z + gz_in)
+		var g_rs := Vector3(center.x, y1 - th, center.z + gz_in)
+		var g_nw := Vector3(center.x - hx + 0.04, y0 - th, center.z - gz_in)
+		var g_ne := Vector3(center.x + hx - 0.04, y0 - th, center.z - gz_in)
+		var g_rn := Vector3(center.x, y1 - th, center.z - gz_in)
+		k.call("quad", "sr.reed.gold", p_sw + d_y, p_se + d_y, r_s, r_s, Vector3(0, 0,  1))
+		k.call("quad", "sr.reed.gold", p_ne + d_y, p_nw + d_y, r_n, r_n, Vector3(0, 0, -1))
+		k.call("quad", "sr.reed.gold", g_se, g_sw, g_rs, g_rs, Vector3(0, 0, -1))
+		k.call("quad", "sr.reed.gold", g_nw, g_ne, g_rn, g_rn, Vector3(0, 0,  1))
+		k.call("quad", trim_key, g_sw, g_se, p_se + d_y, p_sw + d_y, Vector3(0, -1, 0))
+		k.call("quad", trim_key, p_nw + d_y, p_ne + d_y, g_ne, g_nw, Vector3(0, -1, 0))
+		for gz_s: Array in [[1.0, p_sw, p_se, r_s], [-1.0, p_nw, p_ne, r_n]]:
+			var sgn := float(gz_s[0])
+			var pw_g: Vector3 = (gz_s[1] as Vector3) + Vector3(0.0, -0.06, sgn * 0.04)
+			var pe_g: Vector3 = (gz_s[2] as Vector3) + Vector3(0.0, -0.06, sgn * 0.04)
+			var rg_g: Vector3 = (gz_s[3] as Vector3) + Vector3(0.0, -0.02, sgn * 0.04)
+			rod("sr.cedar", pw_g, rg_g, 0.11, 0.11, 6, true)
+			rod("sr.cedar", pe_g, rg_g, 0.11, 0.11, 6, true)
+			rod("sr.cedar", pw_g + Vector3(0.12, -0.10, 0.0), pe_g + Vector3(-0.12, -0.10, 0.0), 0.10, 0.10, 6, true)
+			rod("sr.cedar", pw_g.lerp(rg_g, 0.52), pe_g.lerp(rg_g, 0.52), 0.075, 0.075, 6, true)
+			rod("sr.cedar", Vector3(center.x, y0 - th + 0.02, rg_g.z), rg_g, 0.085, 0.085, 6, true)
+		rod(trim_key, r_n + Vector3(0.0, 0.04, -0.24), r_s + Vector3(0.0, 0.04, 0.24), 0.14, 0.14, 8, true)
+		rod("sr.cedar.carv", Vector3(center.x, y1 - th - 0.12, center.z - gz_in), Vector3(center.x, y1 - th - 0.12, center.z + gz_in), 0.10, 0.10, 8, true)
+		var tn := maxi(truss_n, 2)
+		var tz_span := maxf(1.2, hz - 0.56)
+		for ti in tn:
+			var u := float(ti + 1) / float(tn + 1)
+			var tz := lerpf(center.z - tz_span, center.z + tz_span, u)
+			var rx_in := maxf(1.2, hx - 0.24)
+			bx("sr.cedar", Vector3(center.x, y0 - 0.30, tz), Vector3(rx_in * 2.0, 0.26, 0.24), false)
+			rod("sr.cedar.carv", Vector3(center.x - hx + 0.04, y0 - 0.18, tz), Vector3(center.x, y1 - th - 0.08, tz), 0.085, 0.085, 6, true)
+			rod("sr.cedar.carv", Vector3(center.x + hx - 0.04, y0 - 0.18, tz), Vector3(center.x, y1 - th - 0.08, tz), 0.085, 0.085, 6, true)
+			var kh := maxf(0.4, (y1 - th - 0.10) - (y0 - 0.22))
+			cyl("sr.cedar.carv", Vector3(center.x, (y0 - 0.22) + kh * 0.5, tz), 0.08, kh, 8, false)
+			var mid_y := lerpf(y0 - 0.18, y1 - th - 0.08, 0.52)
+			rod("sr.cedar.carv", Vector3(center.x, y0 - 0.20, tz), Vector3(center.x - rx_in * 0.48, mid_y, tz), 0.055, 0.055, 6, true)
+			rod("sr.cedar.carv", Vector3(center.x, y0 - 0.20, tz), Vector3(center.x + rx_in * 0.48, mid_y, tz), 0.055, 0.055, 6, true)
+
+
+## Four-Sided Overhanging Hipped Glazed-Tile Pagoda Roof with Swept Hip Ridges & Exposed Cedar Eave Rafters!
+func hipped_pagoda_roof(tile_key: String, trim_key: String, center: Vector3, span_x: float, span_z: float,
+		top_x: float, top_z: float, height := 1.65) -> void:
+	var hx := span_x * 0.5; var hz := span_z * 0.5
+	var tx := top_x * 0.5;  var tz := top_z * 0.5
+	var y0 := center.y; var y1 := center.y + height
+	var b_sw := Vector3(center.x - hx, y0, center.z + hz)
+	var b_se := Vector3(center.x + hx, y0, center.z + hz)
+	var b_nw := Vector3(center.x - hx, y0, center.z - hz)
+	var b_ne := Vector3(center.x + hx, y0, center.z - hz)
+	var t_sw := Vector3(center.x - tx, y1, center.z + tz)
+	var t_se := Vector3(center.x + tx, y1, center.z + tz)
+	var t_nw := Vector3(center.x - tx, y1, center.z - tz)
+	var t_ne := Vector3(center.x + tx, y1, center.z - tz)
+	var ns := (b_se - b_sw).cross(t_sw - b_sw).normalized(); if ns.y < 0.0: ns = -ns
+	var nn := (b_nw - b_ne).cross(t_ne - b_ne).normalized(); if nn.y < 0.0: nn = -nn
+	var nw := (b_sw - b_nw).cross(t_nw - b_nw).normalized(); if nw.y < 0.0: nw = -nw
+	var ne := (b_ne - b_se).cross(t_se - b_se).normalized(); if ne.y < 0.0: ne = -ne
+	# Four hipped glazed-teal roof slopes + flat sealed crown deck under cupola + underside eave soffit
+	k.call("quad", tile_key, b_sw, b_se, t_se, t_sw, ns)
+	k.call("quad", tile_key, b_ne, b_nw, t_nw, t_ne, nn)
+	k.call("quad", tile_key, b_nw, b_sw, t_sw, t_nw, nw)
+	k.call("quad", tile_key, b_se, b_ne, t_ne, t_se, ne)
+	k.call("quad", tile_key, t_sw, t_se, t_ne, t_nw, Vector3(0, 1, 0))
+	k.call("quad", trim_key, b_se, b_sw, b_nw, b_ne, Vector3(0, -1, 0))
+	# Four swept gilded-cedar hip ridges extending slightly beyond corners as upturned Xanadu eaves!
+	for pair: Array in [[b_sw, t_sw], [b_se, t_se], [b_nw, t_nw], [b_ne, t_ne]]:
+		var p0: Vector3 = pair[0] as Vector3; var p1: Vector3 = pair[1] as Vector3
+		var out_d := (p0 - p1).normalized()
+		rod(trim_key, p0 + out_d * 0.42 + Vector3(0, 0.16, 0), p1, 0.12, 0.10, 8, true)
+		cyl("sr.gilt", p0 + out_d * 0.42 + Vector3(0, 0.24, 0), 0.11, 0.18, 8, false)
+	# Perimeter carved cedar fascia eaves & projecting rafter tails
+	rod(trim_key, b_sw, b_se, 0.09, 0.09, 8, true)
+	rod(trim_key, b_nw, b_ne, 0.09, 0.09, 8, true)
+	rod(trim_key, b_nw, b_sw, 0.09, 0.09, 8, true)
+	rod(trim_key, b_ne, b_se, 0.09, 0.09, 8, true)
+	for ri in 7:
+		var rx := lerpf(center.x - hx + 0.9, center.x + hx - 0.9, float(ri) / 6.0)
+		bx(trim_key, Vector3(rx, y0 - 0.06, center.z + hz - 0.20), Vector3(0.14, 0.12, 0.56), false)
+		bx(trim_key, Vector3(rx, y0 - 0.06, center.z - hz + 0.20), Vector3(0.14, 0.12, 0.56), false)

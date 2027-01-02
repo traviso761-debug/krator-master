@@ -60,10 +60,10 @@ Across `27` reachable interactive prompts (`[E]` / `[Alt]` / `[Ctrl]` / `[I]`): 
 
 ## 5. Honest Disclosures & Meshy Hero-Prop Replacement Slots
 
-Because `MESHY_API_KEY` is unset in this cloud VM (and gitignored MPFB2 `godot/data/characters/pieces/` is absent), all hero props are built with sculpted procedural geometry and verified non-LFS Krator PBR materials (`92` loaded, `missing = []`), and visual verification runs under software Vulkan `llvmpipe` with `--no-gi` and sculpted `sr_folk.gd` characters. Ideal drop-in Meshy GLB hero upgrades when `MESHY_API_KEY` is set:
+Because `MESHY_API_KEY` is unset in this cloud VM (and gitignored MPFB2 `godot/data/characters/pieces/` is absent), all hero props are built with sculpted procedural geometry and verified non-LFS Krator PBR materials (`93` loaded, `missing = []`), and visual verification runs under software Vulkan `llvmpipe` (`LLVM 20.1.2, 256 bits`) with `--no-gi` and sculpted `sr_folk.gd` lakeside characters (while `58/58` MPFB2 post-override outfits & pose clips via `KratorSimCrowd` are verified in `sinyuas_shrine_sim_test.gd`). Ideal drop-in Meshy GLB hero upgrades when `MESHY_API_KEY` is set:
 
 1. **Damsel of the Rills Celadon & Gilt Sanctuary Statue** (`shrine_mudhif_nave`, local `(0.0, 1.5, -4.45)`): Flowing sculpted river-goddess drapery cradling a chased gilt water-urn with pouring glass stream.
-2. **Reed-Canopied Lotus-Punt Ferry (`jj_kulam_lotus_punt`)** (`knoll_ghat`, `(-20.2, 0.0, 23.0)`): Hand-bound totora gunwales, bent bamboo shade ribs, woven awning thatch, and carved prow finial.
+2. **Reed-Canopied Lotus-Punt Ferry (`jj_kulam_lotus_punt`)** (`knoll_ghat`, `(-20.55, 0.0, 22.02)`): Hand-bound totora gunwales, bent bamboo shade ribs, woven awning thatch, and carved prow finial.
 3. **Submerged Twin Wave-Wheel Prayer Drums** (`shrine_rudder_deck`, local `(±8.2, 0.42, -10.8)`): Embossed hammered-copper Xanadu decree prayer cylinders with lacquered teal paddle blades.
 4. **Stern Steering Capstan & Carved Gilt Helm-Pin** (`shrine_rudder_deck`, local `(-1.2, 1.5, -11.4)`): Turned cedar capstan barrel with filigree bronze pawls and lotus-finial removable helm-pin.
 5. **Pleasure-Dome Steward's Triple-Gold Balance Scales** (`blue_lotus_ponds`, `(-45.0, 0.9, -14.8)`): Chased gilt double-beam merchant scale with chased silver qud weights and cobalt lotus blooms.
@@ -71,7 +71,25 @@ Because `MESHY_API_KEY` is unset in this cloud VM (and gitignored MPFB2 `godot/d
 
 ---
 
-## 6. Verification & Launch Commands
+## 6. Verified Gate Results & Gold-Standard Blind Visual Audit
+
+### Automated Verification Gates (5/5 Green)
+- **Gate 1 — `audit_plan.py`:** `17/17 PASS` (`24 <= 24` lamps, `0.000 cm` 4-berth alignment, Zero English in 3D).
+- **Gate 2 — `tests/sinyuas_shrine_plan_test.gd`:** `PASS` (`zones=8`, `rooms=32`, `links=44`, `berths=4`, `faults=0`).
+- **Gate 3 — `tests/sinyuas_shrine_sim_test.gd`:** `17/17 PASS` (`58/58` MPFB2 outfits & pose clips, `KMover` `0` catchups across 7.5 days & 5 voyages, `KTownWalk` `0` route failures, `KMoney` 6 accounts conserved, `KQuestFlags` negative + positive verified).
+- **Gate 4 — `tests/sinyuas_shrine_walk_test.gd -- --no-gi`:** `12/12 PASS` (`93` materials loaded `missing=[]`, `32/32` rooms flooded across Berths A/B/C/D with `leaks=0`, `27/27` prompts reachable, `LookAudit` `holes=0, backs=0, insides=0`, 18 gadgets + 3 cross-zone links + 4-berth helm unlock).
+- **Gate 5 — `dump_tris.gd` + `coplanar.py --min=0.50`:** `PASS` (`0` coplanar pairs across all 8 zones; `305,330` total triangles audited).
+
+### Independent Blind Critic Audit (Citadel / Black Ninth Gold-Standard Rubric — Round 6)
+- **Architect:** `9.2 / 10`
+- **Game Designer:** `9.1 / 10`
+- **Atmosphere:** `8.8 / 10`
+- **Issues:** `0` P0 blockers, `0` Major P1s (`3` Minor P1s: far-shore broadleaf foliage cluster breakup, stiff starboard sweep tackle attachment, slight reed crowding beside punt stern; `4` minor P2s).
+- **Verdict:** **`VERDICT: PASS`**
+
+---
+
+## 7. Verification & Launch Commands
 
 ```bash
 # 1. Plan & craft structural audit (17/17 PASS)
@@ -92,6 +110,6 @@ python3 godot/sanctum/tools/coplanar.py /tmp/sr_tris --min=0.50
 
 # 6. Interactive launch (optional berth / vigil / role-flag overrides)
 godot --path godot res://sinyuas_reed_shrine.tscn
-godot --path godot res://sinyuas_reed_shrine.tscn -- --berth=D --day=6 --hour=20.2 --vigil=1
+godot --path godot res://sinyuas_reed_shrine.tscn -- --berth=D --day=6 --hour=21.2 --vigil=1
 godot --path godot res://sinyuas_reed_shrine.tscn -- --role-flag=quest.sinyuas_reed_pilgrim
 ```

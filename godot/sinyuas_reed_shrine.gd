@@ -442,6 +442,8 @@ func _update_berth_gates(active_berth: String, docked: bool) -> void:
 		ab.collision_layer = 0 if is_open else 1
 		ab.collision_mask = 0 if is_open else 1
 		ab.position.y = -4.5 if is_open else Plan.PIER_Y
+	if zones.has("knoll_ghat") and (zones["knoll_ghat"] as Node3D).has_meta("berth_a_hawsers"):
+		((zones["knoll_ghat"] as Node3D).get_meta("berth_a_hawsers") as Node3D).visible = (docked and active_berth == "A")
 
 
 func _sync_all_visuals(dt: float) -> void:
@@ -484,7 +486,7 @@ func _sync_all_visuals(dt: float) -> void:
 		if rz.has_meta("vigil_lights"):
 			for vl_v: Variant in (rz.get_meta("vigil_lights") as Array):
 				if vl_v is OmniLight3D:
-					(vl_v as OmniLight3D).light_energy = 5.4 if vigil_on else 2.2
+					(vl_v as OmniLight3D).light_energy = 6.6 if vigil_on else 2.2
 
 	# 2. Link #3: Blue-Lotus Woven-Reed Channel Blind & Indigo Buoy!
 	if zones.has("blue_lotus_ponds"):
@@ -506,9 +508,21 @@ func _sync_all_visuals(dt: float) -> void:
 			cl.scale.x = 0.55 if lit_open else 1.0
 			cr.scale.x = 0.55 if lit_open else 1.0
 			_well_ripple_t = maxf(0.0, _well_ripple_t - dt)
-			var w_e := 2.40 if _well_ripple_t > 0.0 else (1.40 + 0.22 * sin(_anim_t * 2.2))
-			(nr["well_mat"] as StandardMaterial3D).emission_energy_multiplier = w_e
-			(nr["well_light"] as OmniLight3D).light_energy = 4.6 if _well_ripple_t > 0.0 else 3.8
+			var night_glow: bool = (sky != null and (float(sky.hour) >= 19.5 or float(sky.hour) < 5.5)) or vigil_on
+			var w_e := 0.95 if _well_ripple_t > 0.0 else (0.58 if night_glow else 0.36)
+			if nr["well_mat"] is ShaderMaterial:
+				var wsm: ShaderMaterial = nr["well_mat"] as ShaderMaterial
+				wsm.set_shader_parameter("time_s", _anim_t)
+				wsm.set_shader_parameter("glow_k", w_e)
+			elif nr["well_mat"] is StandardMaterial3D:
+				(nr["well_mat"] as StandardMaterial3D).emission_energy_multiplier = w_e * 2.5
+			(nr["well_light"] as OmniLight3D).light_energy = 4.6 if _well_ripple_t > 0.0 else (5.4 if night_glow else 3.8)
+			if nr.has("nave_lights"):
+				for nl_v: Variant in (nr["nave_lights"] as Array):
+					if nl_v is OmniLight3D:
+						(nl_v as OmniLight3D).light_energy = 7.4 if night_glow else 3.6
+			if nr.has("oculus_mat") and nr["oculus_mat"] is StandardMaterial3D:
+				(nr["oculus_mat"] as StandardMaterial3D).emission_energy_multiplier = 2.6 if night_glow else 0.16
 
 	# 4. Zone VI Stern: Rotating ALL FOUR Submerged Wave-Wheels, Clutch, Organ Glow, Departure Bell & Swaying Lantern Spire!
 	if zones.has("shrine_rudder_deck"):
@@ -523,11 +537,16 @@ func _sync_all_visuals(dt: float) -> void:
 				(rr["wheel_fr"] as Node3D).rotation.x += dt * rpm
 			(rr["clutch"] as Node3D).rotation.z = -0.35 if clutch_on else 0.42
 			_organ_burst_t = maxf(0.0, _organ_burst_t - dt)
-			(rr["organ_mat"] as StandardMaterial3D).emission_energy_multiplier = 2.6 if (_organ_burst_t > 0.0 or weir_on) else 0.25
+			(rr["organ_mat"] as StandardMaterial3D).emission_energy_multiplier = 0.48 if (_organ_burst_t > 0.0 or weir_on) else 0.12
 			_bell_swing_t = maxf(0.0, _bell_swing_t - dt)
 			(rr["bell"] as Node3D).rotation.z = sin(_anim_t * 9.0) * 0.28 * minf(_bell_swing_t, 1.0)
 			# Gentle <= 0.9 deg cosmetic swell sway on the Lantern Spire (physics floor stays rock-solid level!)
 			(rr["spire"] as Node3D).rotation.z = deg_to_rad(0.85 * sin(_anim_t * 0.9))
+			var night_s: bool = (sky != null and (float(sky.hour) >= 19.5 or float(sky.hour) < 5.5)) or vigil_on
+			if rr.has("stern_light") and rr["stern_light"] is OmniLight3D:
+				(rr["stern_light"] as OmniLight3D).light_energy = 5.4 if night_s else 3.0
+			if rr.has("spire_light") and rr["spire_light"] is OmniLight3D:
+				(rr["spire_light"] as OmniLight3D).light_energy = 5.8 if night_s else 2.8
 
 
 func _zone_at(p: Vector3) -> String:
@@ -547,9 +566,9 @@ func _enter(zid: String, instant := false) -> void:
 		var sk := float(spec.get("sky", 0.20))
 		var dusk_k := 1.0 if (sky.hour >= 19.5 or sky.hour < 5.5) else 0.0
 		var night_k := 1.0 if (sky.hour >= 20.6 or sky.hour < 5.0) else 0.0
-		sky.env.ambient_light_sky_contribution = lerpf(0.84 if is_out else minf(0.22, sk * 0.85), 0.10 if night_k > 0.5 else 0.18, dusk_k)
-		sky.env.ambient_light_color = (spec.get("fog", Color(0.18, 0.22, 0.26)) as Color).lerp(Color(0.06, 0.10, 0.22), 0.40 + dusk_k * 0.48)
-		sky.env.ambient_light_energy = lerpf(0.84 if is_out else (0.16 if sk < 0.12 else 0.24), 0.22 if night_k > 0.5 else 0.28, dusk_k)
+		sky.env.ambient_light_sky_contribution = lerpf(0.84 if is_out else minf(0.22, sk * 0.85), 0.06 if night_k > 0.5 else 0.16, dusk_k)
+		sky.env.ambient_light_color = (spec.get("fog", Color(0.18, 0.22, 0.26)) as Color).lerp(Color(0.04, 0.08, 0.20), 0.42 + dusk_k * 0.52)
+		sky.env.ambient_light_energy = lerpf(0.84 if is_out else (0.16 if sk < 0.12 else 0.24), 0.11 if night_k > 0.5 else 0.24, dusk_k)
 	if not _seen.has(zid) and _batch_jobs.is_empty():
 		_seen[zid] = true
 		if _title != null:
@@ -897,11 +916,18 @@ func _physics_process(dt: float) -> void:
 func _set_cut(j: Dictionary) -> void:
 	var was := not _cut.is_empty()
 	var sc_node: Node3D = null
-	if zones.has("knoll_ghat") and (zones["knoll_ghat"] as Node3D).has_meta("exterior_scenery"):
-		sc_node = (zones["knoll_ghat"] as Node3D).get_meta("exterior_scenery") as Node3D
+	var sw_node: Node3D = null
+	if zones.has("knoll_ghat"):
+		var kz: Node3D = zones["knoll_ghat"] as Node3D
+		if kz.has_meta("exterior_scenery"):
+			sc_node = kz.get_meta("exterior_scenery") as Node3D
+		if kz.has_meta("section_water"):
+			sw_node = kz.get_meta("section_water") as Node3D
 	if not j.has("cut"):
 		if sc_node != null:
 			sc_node.visible = true
+		if sw_node != null:
+			sw_node.visible = false
 		if was:
 			_cut = {}
 			cam.projection = Camera3D.PROJECTION_PERSPECTIVE
@@ -913,6 +939,15 @@ func _set_cut(j: Dictionary) -> void:
 		return
 	if sc_node != null:
 		sc_node.visible = false
+	if sw_node != null:
+		sw_node.visible = true
+		var cut_k := str(j["cut"])
+		var ns_m: Node3D = sw_node.get_node_or_null("SectionWaterNS") as Node3D
+		var ew_m: Node3D = sw_node.get_node_or_null("SectionWaterEW") as Node3D
+		if ns_m != null:
+			ns_m.visible = (cut_k == "long")
+		if ew_m != null:
+			ew_m.visible = (cut_k == "cross")
 	if not was:
 		_cam0 = [cam.near, cam.far]
 	var c: Array = j["c"]

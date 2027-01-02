@@ -6,16 +6,8 @@
     "berth": "A",
     "fov": 68,
     "hide_ui": true,
-    "eye": [
-      0.0,
-      7.6,
-      46.8
-    ],
-    "at": [
-      0.0,
-      3.8,
-      12.0
-    ]
+    "eye": [0.0, 8.2, 43.8],
+    "at": [0.0, 3.4, 12.0]
   },
   {
     "out": "/tmp/sr_shots/02_berth_a_ghat_gangplank.png",
@@ -24,16 +16,8 @@
     "berth": "A",
     "fov": 64,
     "hide_ui": true,
-    "eye": [
-      3.4,
-      2.75,
-      30.2
-    ],
-    "at": [
-      -0.6,
-      2.3,
-      20.5
-    ]
+    "eye": [3.1, 3.0, 31.8],
+    "at": [0.1, 2.35, 20.5]
   },
   {
     "out": "/tmp/sr_shots/03_mid_lagoon_transit.png",
@@ -45,16 +29,8 @@
     "u": 0.5,
     "fov": 68,
     "hide_ui": true,
-    "eye": [
-      16.5,
-      8.8,
-      25.5
-    ],
-    "at": [
-      -5.0,
-      3.8,
-      3.5
-    ]
+    "eye": [16.5, 8.8, 25.5],
+    "at": [-5.0, 3.8, 3.5]
   },
   {
     "out": "/tmp/sr_shots/04_punt_ferry_west_boardwalk.png",
@@ -63,16 +39,8 @@
     "berth": "A",
     "fov": 66,
     "hide_ui": true,
-    "eye": [
-      -13.0,
-      3.8,
-      31.2
-    ],
-    "at": [
-      -24.5,
-      1.8,
-      21.5
-    ]
+    "eye": [-16.6, 3.55, 31.8],
+    "at": [-23.8, 1.85, 21.4]
   },
   {
     "out": "/tmp/sr_shots/05_mat_weaving_loom_hall.png",
@@ -81,16 +49,8 @@
     "berth": "A",
     "fov": 70,
     "hide_ui": true,
-    "eye": [
-      -38.0,
-      2.7,
-      20.0
-    ],
-    "at": [
-      -49.0,
-      2.2,
-      20.5
-    ]
+    "eye": [-38.0, 2.7, 20.0],
+    "at": [-49.0, 2.2, 20.5]
   },
   {
     "out": "/tmp/sr_shots/06_dye_wax_lantern_workshop.png",
@@ -99,16 +59,8 @@
     "berth": "A",
     "fov": 70,
     "hide_ui": true,
-    "eye": [
-      -37.6,
-      3.1,
-      12.4
-    ],
-    "at": [
-      -46.2,
-      1.9,
-      7.4
-    ]
+    "eye": [-37.6, 3.1, 12.4],
+    "at": [-46.2, 1.9, 7.4]
   },
   {
     "out": "/tmp/sr_shots/07_curing_loft_sheaves.png",
@@ -117,16 +69,8 @@
     "berth": "A",
     "fov": 68,
     "hide_ui": true,
-    "eye": [
-      -38.4,
-      4.4,
-      28.0
-    ],
-    "at": [
-      -48.2,
-      3.8,
-      30.8
-    ]
+    "eye": [-38.4, 4.4, 28.0],
+    "at": [-48.2, 3.8, 30.8]
   },
   {
     "out": "/tmp/sr_shots/08_berth_b_blue_lotus_ponds.png",
@@ -135,16 +79,8 @@
     "berth": "B",
     "fov": 70,
     "hide_ui": true,
-    "eye": [
-      -51.6,
-      5.4,
-      -2.0
-    ],
-    "at": [
-      -18.0,
-      2.6,
-      -1.5
-    ]
+    "eye": [-51.6, 5.4, -2.0],
+    "at": [-18.0, 2.6, -1.5]
   },
   {
     "out": "/tmp/sr_shots/09_steward_scales_pavilion.png",
@@ -153,16 +89,8 @@
     "berth": "B",
     "fov": 68,
     "hide_ui": true,
-    "eye": [
-      -38.4,
-      2.8,
-      -10.6
-    ],
-    "at": [
-      -46.5,
-      2.2,
-      -15.2
-    ]
+    "eye": [-38.4, 2.8, -10.6],
+    "at": [-46.5, 2.2, -15.2]
   },
   {
     "out": "/tmp/sr_shots/10_mudhif_nave_reflection_well.png",
@@ -172,16 +100,8 @@
     "vessel_cam": true,
     "fov": 72,
     "hide_ui": true,
-    "eye": [
-      0.0,
-      4.3,
-      8.4
-    ],
-    "at": [
-      0.0,
-      2.2,
-      -1.8
-    ]
+    "eye": [0.0, 4.3, 8.4],
+    "at": [0.0, 2.2, -1.8]
   },
   {
     "out": "/tmp/sr_shots/11_inner_sanctum_damsel_niche.png",
@@ -191,16 +111,8 @@
     "vessel_cam": true,
     "fov": 66,
     "hide_ui": true,
-    "eye": [
-      -2.4,
-      3.1,
-      0.2
-    ],
-    "at": [
-      0.2,
-      2.8,
-      -4.4
-    ]
+    "eye": [-2.4, 3.1, 0.2],
+    "at": [0.2, 2.8, -4.4]
   },
   {
     "out": "/tmp/sr_shots/12_keeper_tea_hearth_sleepers.png",
@@ -210,16 +122,8 @@
     "vessel_cam": true,
     "fov": 68,
     "hide_ui": true,
-    "eye": [
-      -4.9,
-      3.0,
-      5.4
-    ],
-    "at": [
-      -5.9,
-      2.1,
-      0.6
-    ]
+    "eye": [-4.9, 3.0, 5.4],
+    "at": [-5.9, 2.1, 0.6]
   },
   {
     "out": "/tmp/sr_shots/13_berth_c_weir_wave_wheels.png",
@@ -227,18 +131,10 @@
     "hour": 13.0,
     "berth": "C",
     "weir": 1,
-    "fov": 68,
+    "fov": 70,
     "hide_ui": true,
-    "eye": [
-      47.2,
-      5.8,
-      -8.8
-    ],
-    "at": [
-      22.0,
-      2.2,
-      -2.6
-    ]
+    "eye": [50.4, 7.4, 6.2],
+    "at": [26.0, 2.1, -2.4]
   },
   {
     "out": "/tmp/sr_shots/14_stern_helm_wind_organ_loft.png",
@@ -247,18 +143,10 @@
     "berth": "C",
     "weir": 1,
     "vessel_cam": true,
-    "fov": 70,
+    "fov": 72,
     "hide_ui": true,
-    "eye": [
-      3.2,
-      3.7,
-      -13.1
-    ],
-    "at": [
-      -1.4,
-      3.6,
-      -8.8
-    ]
+    "eye": [3.6, 3.55, -14.8],
+    "at": [-0.9, 3.5, -9.4]
   },
   {
     "out": "/tmp/sr_shots/15_pontoon_bilge_hold.png",
@@ -268,16 +156,8 @@
     "vessel_cam": true,
     "fov": 72,
     "hide_ui": true,
-    "eye": [
-      -4.4,
-      0.55,
-      -2.6
-    ],
-    "at": [
-      0.8,
-      -0.25,
-      2.6
-    ]
+    "eye": [-4.4, 0.55, -2.6],
+    "at": [0.8, -0.25, 2.6]
   },
   {
     "out": "/tmp/sr_shots/16_azure_hermit_cove_debate.png",
@@ -287,16 +167,8 @@
     "blind": 1,
     "fov": 68,
     "hide_ui": true,
-    "eye": [
-      -37.8,
-      2.8,
-      -30.0
-    ],
-    "at": [
-      -45.4,
-      1.8,
-      -35.6
-    ]
+    "eye": [-39.2, 2.65, -30.6],
+    "at": [-46.2, 1.8, -36.2]
   },
   {
     "out": "/tmp/sr_shots/17_saarde_berth_d_night_vigil.png",
@@ -306,16 +178,8 @@
     "vigil": 1,
     "fov": 68,
     "hide_ui": true,
-    "eye": [
-      -16.2,
-      4.6,
-      -29.8
-    ],
-    "at": [
-      -1.5,
-      2.4,
-      -15.5
-    ]
+    "eye": [-12.6, 4.35, -26.8],
+    "at": [-0.8, 2.8, -14.8]
   },
   {
     "out": "/tmp/sr_shots/18_alt_highlight_mudhif_nave.png",
@@ -326,16 +190,8 @@
     "hold": "alt",
     "hide_ui": false,
     "fov": 70,
-    "eye": [
-      -1.8,
-      3.3,
-      6.2
-    ],
-    "at": [
-      0.4,
-      2.3,
-      -1.8
-    ]
+    "eye": [-1.8, 3.3, 6.2],
+    "at": [0.4, 2.3, -1.8]
   },
   {
     "out": "/tmp/sr_shots/19_section_longitudinal_ns.png",
@@ -343,13 +199,9 @@
     "hour": 10.5,
     "berth": "A",
     "cut": "long",
-    "c": [
-      0.0,
-      4.8,
-      10.0
-    ],
-    "size": 38.0,
-    "deep": 26.0,
+    "c": [0.02, 5.4, 18.0],
+    "size": 36.0,
+    "deep": 18.8,
     "bright": 1.15,
     "hide_ui": true
   },
@@ -359,13 +211,9 @@
     "hour": 10.5,
     "berth": "A",
     "cut": "cross",
-    "c": [
-      -9.0,
-      4.2,
-      11.7
-    ],
-    "size": 42.0,
-    "deep": 30.0,
+    "c": [-8.5, 4.6, 11.74],
+    "size": 46.0,
+    "deep": 33.0,
     "bright": 1.15,
     "hide_ui": true
   }
