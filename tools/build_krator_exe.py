@@ -94,9 +94,9 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--hub": ("res://demo_launcher.tscn", [], "Vertical Slice Playable Demo Hub"),
     "--skywatch": ("res://skywatch.tscn", [], "Skywatch Priory & Karavan-Pet"),
     "--oidong": ("res://walk.tscn", [], "Oidong Valley & Longsong Open World"),
-    "--greater-xanadu": ("res://xanadu_open.tscn", ["--drawn", "--soils"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
-    "--xanadu": ("res://xanadu_open.tscn", ["--drawn", "--soils"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
-    "--xanadu-01": ("res://xanadu_open.tscn", ["--drawn", "--soils"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
+    "--greater-xanadu": ("res://loading.tscn", ["--load=res://xanadu_open.tscn", "--drawn", "--soils"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
+    "--xanadu": ("res://loading.tscn", ["--load=res://xanadu_open.tscn", "--drawn", "--soils"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
+    "--xanadu-01": ("res://loading.tscn", ["--load=res://xanadu_open.tscn", "--drawn", "--soils"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
     "--citadel": ("res://citadel.tscn", [], "The Citadel of Erehwon — Sultan's Palace, Throne Complex, Harem & City"),
     "--ehighlands": ("res://ehighlands.tscn", [], "Eastern Highlands Plateau (`e highlands` Open World)"),
     "--guari": ("res://guari.tscn", [], "Guari — Silver-Assay Plateau Capital"),
@@ -178,6 +178,11 @@ const SHORTCUTS_JSON := '__SHORTCUTS_JSON__'
 const ENGINE_FLAGS_NO_VAL := [
 	"--headless", "--verbose", "-v", "--quiet", "-q",
 	"--quit", "--single-window", "--always-on-top",
+	"--windowed", "--fullscreen", "--maximized", "--minimized", "--no-focus",
+]
+const ENGINE_FLAGS_WITH_VAL := [
+	"--rendering-driver", "--rendering-method", "--audio-driver",
+	"--display-driver", "--resolution", "--position", "--quit-after",
 ]
 const ENGINE_FLAG_PREFIXES := [
 	"--rendering-driver=", "--rendering-method=", "--audio-driver=",
@@ -251,12 +256,21 @@ func _ready() -> void:
 			combined.append(su)
 			seen[su] = true
 
+	var take_next_engine_val := false
 	for raw in combined:
 		var a := String(raw)
+		if take_next_engine_val:
+			engine_args.append(a)
+			take_next_engine_val = false
+			continue
 		if a == "--" or a == "res://boot.tscn":
 			continue
 		if a == "--wait":
 			wait_for_exit = true
+			continue
+		if a in ENGINE_FLAGS_WITH_VAL:
+			engine_args.append(a)
+			take_next_engine_val = true
 			continue
 		if _is_engine_flag(a):
 			engine_args.append(a)
