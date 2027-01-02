@@ -2007,7 +2007,7 @@ var stats := {"pieces": 0, "colliders": 0, "missing": []}
 
 
 ## draws records as MultiMeshes (one a piece a CELL_M cell) with a box collider a piece; `shadows` for outdoor pieces
-func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", shadows: bool = false, vis_end: float = 60.0) -> Node3D:
+func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", shadows: bool = false, vis_end: float = 60.0, clamp_window_vis: bool = true) -> Node3D:
 	_cache_mutex.lock()
 	if loader == null:
 		if _shared_loader == null:
@@ -2041,7 +2041,7 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 	body.name = node_name + "Colliders"
 	root.add_child(body)
 	var room_cull_on := not OS.get_cmdline_user_args().has("--no-room-cull")
-	var eff_vis := minf(vis_end, WINDOW_FURN_VIS_M) if (room_cull_on and not shadows) else vis_end
+	var eff_vis := minf(vis_end, WINDOW_FURN_VIS_M) if (room_cull_on and not shadows and clamp_window_vis) else vis_end
 	var by_piece := {}
 	var all_colliders := {}   # key -> Array[Transform3D] (both windowed and blind rooms keep full physics colliders!)
 	var blind_lots := {}      # lot_id -> Dictionary
@@ -2125,7 +2125,7 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 			mmi.multimesh = mm
 			mmi.layers = 3 if not shadows else 1
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.visibility_range_end = eff_vis + CELL_M * 0.71   # measured from the cell's centre: its half-diagonal more
+			mmi.visibility_range_end = eff_vis + CELL_M * 0.90   # measured from the 3D sloped cell's AABB centre: 3D half-diagonal margin
 			cell_parent.add_child(mmi)
 			si += 1
 		stats["pieces"] += xfs.size()
@@ -2189,7 +2189,7 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 			var cr: Array = cell_nodes[cxy]
 			var avg_y := float(cr[1]) / float(maxi(int(cr[2]), 1))
 			f_recs.append({"node": cr[0], "c": Vector3((float(cxy.x) + 0.5) * CELL_M, avg_y, (float(cxy.y) + 0.5) * CELL_M), "near": true})
-		root.set_meta("furn_cells", {"cull_m": eff_vis + CELL_M * 0.71 + 12.0, "cells": f_recs})
+		root.set_meta("furn_cells", {"cull_m": eff_vis + CELL_M * 0.90 + 16.0, "cells": f_recs})
 	if not shadows:
 		stats["contact_ao"] = XaModularInteriors.build_contact_shadows(root, records, dims())
 	return root

@@ -201,7 +201,7 @@ static func draw(furn_root: Node3D, custom_records: Array, vis_end: float) -> Di
 				col_body.call("queue_shape", sh, Transform3D(Basis(Vector3.UP, ry), Vector3(px, py + sz.y * 0.5, pz)))
 
 	var mms_n := 0
-	var eff_vis := vis_end + CELL_M * 0.71
+	var eff_vis := vis_end + CELL_M * 0.90
 	for cxy: Vector2i in by_cell_key.keys():
 		var cell_nd := furn_root.get_node_or_null("Cell_%d_%d" % [cxy.x, cxy.y]) as Node3D
 		if cell_nd == null:
@@ -226,7 +226,7 @@ static func draw(furn_root: Node3D, custom_records: Array, vis_end: float) -> Di
 				mmi.multimesh = mm
 				mmi.material_override = pair[1] as Material
 				mmi.layers = 3
-				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if is_rug_or_wall else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				mmi.visibility_range_end = eff_vis
 				cell_nd.add_child(mmi)
 				mms_n += 1

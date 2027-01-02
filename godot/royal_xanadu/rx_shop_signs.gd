@@ -303,31 +303,27 @@ func _populate(plans: Array) -> void:
 		var gk := Vector2i(floori(rec["local_pos"].x / SIGN_CELL_M), floori(rec["local_pos"].z / SIGN_CELL_M))
 		(_grid.get_or_add(gk, []) as Array).append(sign_idx)
 
-	# 1. Wrought-iron brackets MultiMesh
+	# 1. Wrought-iron brackets MultiMeshes (spatially cell-chunked so Godot 4's AABB-center visibility_range_end never culls distant wards!)
 	if not bracket_xfs.is_empty():
-		var bmi := _make_mm_node("SignBrackets", _bracket_mesh, mat_iron, bracket_xfs, SIGN_VIS_M)
-		add_child(bmi)
+		_add_chunked_mm_nodes(self, "SignBrackets", _bracket_mesh, mat_iron, bracket_xfs, SIGN_VIS_M)
 
-	# 2. Canonical Krator Script Signboards MultiMeshes (grouped by trade material)
+	# 2. Canonical Krator Script Signboards MultiMeshes (grouped by trade material & spatial cell)
 	for pk: String in plaque_groups.keys():
 		var pg: Dictionary = plaque_groups[pk]
 		var pxfs: Array = pg["xfs"]
 		if pxfs.is_empty():
 			continue
-		var pmi := _make_mm_node("SignPlaques_" + pk, _plaque_box_mesh, pg["mat"] as Material, pxfs, SIGN_VIS_M)
-		add_child(pmi)
+		_add_chunked_mm_nodes(self, "SignPlaques_" + pk, _plaque_box_mesh, pg["mat"] as Material, pxfs, SIGN_VIS_M)
 		# Slim wooden frame around each plaque
-		var fmi := _make_mm_node("SignFrames_" + pk, _emblem_meshes["frame"] as ArrayMesh, mat_wood, pxfs, SIGN_VIS_M)
-		add_child(fmi)
+		_add_chunked_mm_nodes(self, "SignFrames_" + pk, _emblem_meshes["frame"] as ArrayMesh, mat_wood, pxfs, SIGN_VIS_M)
 
-	# 3. 3D Sculpted Guild Emblems MultiMeshes
+	# 3. 3D Sculpted Guild Emblems MultiMeshes (grouped by emblem & spatial cell)
 	for ek: String in emblem_xfs.keys():
 		var exfs: Array = emblem_xfs[ek]
 		var emesh: ArrayMesh = _emblem_meshes.get(ek)
 		if exfs.is_empty() or emesh == null:
 			continue
-		var emi := _make_mm_node("SignEmblems_" + ek, emesh, emblem_mats.get(ek, mat_brass) as Material, exfs, SIGN_VIS_M)
-		add_child(emi)
+		_add_chunked_mm_nodes(self, "SignEmblems_" + ek, emesh, emblem_mats.get(ek, mat_brass) as Material, exfs, SIGN_VIS_M)
 
 	# 4. Sidewalk Trade Props (`catalog-props.glb`)
 	if not street_records.is_empty():
@@ -342,6 +338,21 @@ func _populate(plans: Array) -> void:
 			sb.call("queue_shape", pr[0], pr[1])
 		sb.set_meta("rx_sign_registry", self)
 		add_child(sb)
+
+
+const SIGN_MM_CELL_M := 128.0
+
+
+static func _add_chunked_mm_nodes(parent: Node3D, base_nm: String, mesh: Mesh, mat: Material, xfs: Array, vis_end: float) -> void:
+	var by_cell := {}
+	for xf_v: Variant in xfs:
+		var xf: Transform3D = xf_v
+		var ck := Vector2i(floori(xf.origin.x / SIGN_MM_CELL_M), floori(xf.origin.z / SIGN_MM_CELL_M))
+		(by_cell.get_or_add(ck, []) as Array).append(xf)
+	var eff_vis := (vis_end + SIGN_MM_CELL_M * 0.90) if vis_end > 0.0 else 0.0
+	for ck: Vector2i in by_cell.keys():
+		var cell_xfs: Array = by_cell[ck]
+		parent.add_child(_make_mm_node("%s_%d_%d" % [base_nm, ck.x, ck.y], mesh, mat, cell_xfs, eff_vis))
 
 
 static func _make_mm_node(nm: String, mesh: Mesh, mat: Material, xfs: Array, vis_end: float) -> MultiMeshInstance3D:

@@ -60,11 +60,17 @@ const ASIDE := {"write": 0.18}
 const BODY := {"mpfb_male": 1.0, "mpfb_female": 0.88}
 const MAN_HIPS := 1.004
 
+const GRID_M := 16.0
+
 var seats: Array = []               # [{id, piece, key, room, at, floor_y, h, yaw, backed, table, hearth, by}]
 var tables: Array = []              # [{id, key, room, at, yaw, hu, hv, top}]
 var hearths: Array = []             # [{id, key, room, at}]
 var by_id := {}                     # seat id -> its record
 var claims := {}                    # who -> seat id
+var _by_room := {}                  # room -> Array of seat records
+var _by_piece := {}                 # piece int -> Array of seat records
+var _grid := {}                     # Vector2i -> Array of seat records
+var _occupied := {}                 # seat id -> seat record (currently claimed seats only)
 var _n := 0
 
 
@@ -154,10 +160,15 @@ func add_piece(key: String, at: Vector3, yaw: float, dims: Vector3, room: String
 			for i in range(n):
 				var u := (float(i) + 0.5 - float(n) * 0.5) * (dims.x / float(n))
 				var id := "seat-%d-%d" % [piece, i]
-				var rec := {"id": id, "piece": piece, "key": key, "room": room, "at": at + b * Vector3(u, sh, v), "floor_y": at.y, "h": sh,
+				var s_at := at + b * Vector3(u, sh, v)
+				var rec := {"id": id, "piece": piece, "key": key, "room": room, "at": s_at, "floor_y": at.y, "h": sh,
 					"yaw": yaw, "backed": bk, "table": "", "hearth": "", "by": ""}
 				seats.append(rec)
 				by_id[id] = rec
+				(_by_room.get_or_add(room, []) as Array).append(rec)
+				(_by_piece.get_or_add(piece, []) as Array).append(rec)
+				var gk := Vector2i(floori(s_at.x / GRID_M), floori(s_at.z / GRID_M))
+				(_grid.get_or_add(gk, []) as Array).append(rec)
 			return n
 	return 0
 
@@ -165,37 +176,54 @@ func add_piece(key: String, at: Vector3, yaw: float, dims: Vector3, room: String
 ## each seat's table (the nearest in front of it, within reach of its edge: a backless bench turned to face it if it is
 ## behind) and its hearth (the nearest within HEARTH_REACH, in its room)
 func link() -> void:
+	var tables_by_room := {}
+	for t_v: Variant in tables:
+		var t: Dictionary = t_v
+		(tables_by_room.get_or_add(str(t["room"]), []) as Array).append(t)
+	var hearths_by_room := {}
+	for h_v: Variant in hearths:
+		var h: Dictionary = h_v
+		(hearths_by_room.get_or_add(str(h["room"]), []) as Array).append(h)
+
 	for s_v: Variant in seats:
 		var s: Dictionary = s_v
+		var s_rm := str(s["room"])
+		var s_at: Vector3 = s["at"]
+		var s_yaw := float(s["yaw"])
 		var best := ""
 		var bd := TABLE_REACH
 		var flip := false
-		for t_v: Variant in tables:
-			var t: Dictionary = t_v
-			if str(t["room"]) != str(s["room"]):
-				continue
-			for side: float in ([1.0, -1.0] if not bool(s["backed"]) else [1.0]):
-				var f := Vector3(sin(float(s["yaw"])), 0.0, cos(float(s["yaw"]))) * side
-				var q := _rect_nearest(t, s["at"] as Vector3)
-				var to := q - (s["at"] as Vector3)
+		var r_tables: Array = tables_by_room.get(s_rm, [])
+		if not r_tables.is_empty():
+			var sides := [1.0] if bool(s["backed"]) else [1.0, -1.0]
+			var f_base := Vector3(sin(s_yaw), 0.0, cos(s_yaw))
+			for t_v2: Variant in r_tables:
+				var t2: Dictionary = t_v2
+				var q := _rect_nearest(t2, s_at)
+				var to := q - s_at
 				to.y = 0.0
 				var d := to.length()
-				if d < bd and (d < 0.05 or to.normalized().dot(f) > 0.55):
-					bd = d
-					best = str(t["id"])
-					flip = side < 0.0
+				if d >= bd:
+					continue
+				var to_n := (to / d) if d >= 0.05 else Vector3.ZERO
+				for side: float in sides:
+					if d < 0.05 or to_n.dot(f_base * side) > 0.55:
+						bd = d
+						best = str(t2["id"])
+						flip = side < 0.0
+						break
 		s["table"] = best
 		if flip:
-			s["yaw"] = float(s["yaw"]) + PI
+			s["yaw"] = s_yaw + PI
 		var hd := HEARTH_REACH
-		for h_v: Variant in hearths:
-			var h: Dictionary = h_v
-			if str(h["room"]) != str(s["room"]):
-				continue
-			var dh := Vector2((h["at"] as Vector3).x - (s["at"] as Vector3).x, (h["at"] as Vector3).z - (s["at"] as Vector3).z).length()
+		var r_hearths: Array = hearths_by_room.get(s_rm, [])
+		for h_v2: Variant in r_hearths:
+			var h2: Dictionary = h_v2
+			var h_at: Vector3 = h2["at"]
+			var dh := Vector2(h_at.x - s_at.x, h_at.z - s_at.z).length()
 			if dh < hd:
 				hd = dh
-				s["hearth"] = str(h["id"])
+				s["hearth"] = str(h2["id"])
 
 
 ## the point of a table's top rectangle nearest to p (in the world, on the floor plane)
@@ -210,7 +238,19 @@ static func _rect_nearest(t: Dictionary, p: Vector3) -> Vector3:
 
 ## nobody sits there any more: the piece stands in a road, say
 func remove(id: String) -> void:
-	seats.erase(by_id[id])
+	if not by_id.has(id):
+		return
+	var s: Dictionary = by_id[id]
+	_occupied.erase(id)
+	if _by_room.has(str(s["room"])):
+		(_by_room[str(s["room"])] as Array).erase(s)
+	if _by_piece.has(int(s["piece"])):
+		(_by_piece[int(s["piece"])] as Array).erase(s)
+	var s_at: Vector3 = s["at"]
+	var gk := Vector2i(floori(s_at.x / GRID_M), floori(s_at.z / GRID_M))
+	if _grid.has(gk):
+		(_grid[gk] as Array).erase(s)
+	seats.erase(s)
 	by_id.erase(id)
 
 
@@ -225,45 +265,95 @@ func is_free(id: String) -> bool:
 func find(purpose: String, near: Vector3, room: String = "", max_d: float = 60.0, max_up: float = INF) -> String:
 	var best := ""
 	var bs := INF
-	for s_v: Variant in seats:
-		var s: Dictionary = s_v
-		if str(s["by"]) != "" or (room != "" and str(s["room"]) != room):
+	if room != "":
+		var r_arr: Array = _by_room.get(room, [])
+		for s_v: Variant in r_arr:
+			var s: Dictionary = s_v
+			if str(s["by"]) != "":
+				continue
+			var at: Vector3 = s["at"]
+			var d := Vector2(at.x - near.x, at.z - near.z).length()
+			if d > max_d or absf(float(s["floor_y"]) - near.y) > max_up:
+				continue
+			var sc := _score_candidate(s, at, d, purpose)
+			if sc < bs:
+				bs = sc
+				best = str(s["id"])
+		return best
+
+	if max_d < 256.0:
+		var gx0 := floori((near.x - max_d) / GRID_M)
+		var gx1 := floori((near.x + max_d) / GRID_M)
+		var gz0 := floori((near.z - max_d) / GRID_M)
+		var gz1 := floori((near.z + max_d) / GRID_M)
+		for gz in range(gz0, gz1 + 1):
+			for gx in range(gx0, gx1 + 1):
+				var cell_arr: Variant = _grid.get(Vector2i(gx, gz))
+				if cell_arr == null:
+					continue
+				for s_v2: Variant in (cell_arr as Array):
+					var s2: Dictionary = s_v2
+					if str(s2["by"]) != "":
+						continue
+					var at2: Vector3 = s2["at"]
+					var d2 := Vector2(at2.x - near.x, at2.z - near.z).length()
+					if d2 > max_d or absf(float(s2["floor_y"]) - near.y) > max_up:
+						continue
+					var sc2 := _score_candidate(s2, at2, d2, purpose)
+					if sc2 < bs:
+						bs = sc2
+						best = str(s2["id"])
+		return best
+
+	for s_v3: Variant in seats:
+		var s3: Dictionary = s_v3
+		if str(s3["by"]) != "":
 			continue
-		var at: Vector3 = s["at"]
-		var d := Vector2(at.x - near.x, at.z - near.z).length()
-		if d > max_d or absf(float(s["floor_y"]) - near.y) > max_up:
+		var at3: Vector3 = s3["at"]
+		var d3 := Vector2(at3.x - near.x, at3.z - near.z).length()
+		if d3 > max_d or absf(float(s3["floor_y"]) - near.y) > max_up:
 			continue
-		var score := d
-		var at_table := str(s["table"]) != ""
-		match purpose:
-			"eat", "drink":
-				score += -6.0 if at_table else 4.0
-			"relax":
-				score += (-2.0 if bool(s["backed"]) else 0.0) + (-2.0 if str(s["hearth"]) != "" else 0.0) + (1.5 if at_table else 0.0)
-			"social":
-				score -= 1.5 * float(mini(3, _sat_near(at, 2.6)))
-		# (a seat beside one already taken on the same piece is left for last, unless it is company that is wanted)
-		if purpose != "social" and _neighbour_taken(s):
-			score += 1.2
-		if score < bs:
-			bs = score
-			best = str(s["id"])
+		var sc3 := _score_candidate(s3, at3, d3, purpose)
+		if sc3 < bs:
+			bs = sc3
+			best = str(s3["id"])
 	return best
 
 
+func _score_candidate(s: Dictionary, at: Vector3, d: float, purpose: String) -> float:
+	var score := d
+	var at_table := str(s["table"]) != ""
+	match purpose:
+		"eat", "drink":
+			score += -6.0 if at_table else 4.0
+		"relax":
+			score += (-2.0 if bool(s["backed"]) else 0.0) + (-2.0 if str(s["hearth"]) != "" else 0.0) + (1.5 if at_table else 0.0)
+		"social":
+			score -= 1.5 * float(mini(3, _sat_near(at, 2.6)))
+	if purpose != "social" and _neighbour_taken(s):
+		score += 1.2
+	return score
+
+
 func _sat_near(at: Vector3, r: float) -> int:
+	if _occupied.is_empty():
+		return 0
 	var n := 0
-	for s_v: Variant in seats:
+	var r_sq := r * r
+	for s_v: Variant in _occupied.values():
 		var s: Dictionary = s_v
-		if str(s["by"]) != "" and (s["at"] as Vector3).distance_to(at) < r:
+		if (s["at"] as Vector3).distance_squared_to(at) < r_sq:
 			n += 1
 	return n
 
 
 func _neighbour_taken(s: Dictionary) -> bool:
-	for o_v: Variant in seats:
+	var p_arr: Array = _by_piece.get(int(s["piece"]), [])
+	var lim_sq := (PLACE_W * 1.2) * (PLACE_W * 1.2)
+	var s_at: Vector3 = s["at"]
+	for o_v: Variant in p_arr:
 		var o: Dictionary = o_v
-		if int(o["piece"]) == int(s["piece"]) and o != s and str(o["by"]) != "" and (o["at"] as Vector3).distance_to(s["at"]) < PLACE_W * 1.2:
+		if o != s and str(o["by"]) != "" and (o["at"] as Vector3).distance_squared_to(s_at) < lim_sq:
 			return true
 	return false
 
@@ -277,6 +367,7 @@ func claim(id: String, who: String) -> bool:
 		return false
 	release(who)
 	s["by"] = who
+	_occupied[id] = s
 	claims[who] = id
 	return true
 
@@ -286,6 +377,7 @@ func release(who: String) -> void:
 		return
 	var id := str(claims[who])
 	claims.erase(who)
+	_occupied.erase(id)
 	if by_id.has(id) and str((by_id[id] as Dictionary)["by"]) == who:
 		(by_id[id] as Dictionary)["by"] = ""
 

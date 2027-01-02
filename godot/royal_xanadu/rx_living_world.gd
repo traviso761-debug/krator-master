@@ -364,9 +364,9 @@ func _build_ward_wells(plans: Array, garden_lots: Array, h_fn: Callable) -> Arra
 
 	col_body.set_meta("inspect_title", "Ward Stone Draw-Well")
 	col_body.set_meta("inspect_material", "Dressed Sandstone Curb, Cedar Windlass & Cold Spring Water")
-	add_child(_make_mm("WardWellsStone", _well_stone_mesh, mat_stone, xfs, 140.0))
-	add_child(_make_mm("WardWellsWood", _well_wood_mesh, mat_wood, xfs, 140.0))
-	add_child(_make_mm("WardWellsWater", _well_water_mesh, mat_water, xfs, 95.0))
+	add_child(_make_mm("WardWellsStone", _well_stone_mesh, mat_stone, xfs, 0.0))
+	add_child(_make_mm("WardWellsWood", _well_wood_mesh, mat_wood, xfs, 0.0))
+	add_child(_make_mm("WardWellsWater", _well_water_mesh, mat_water, xfs, 0.0))
 	add_child(col_body)
 	return cand_pts
 
@@ -383,7 +383,8 @@ static func _make_mm(nm: String, mesh: Mesh, mat: Material, xfs: Array, vis_end:
 	mi.multimesh = mm
 	mi.material_override = mat
 	mi.visibility_range_end = vis_end
-	mi.visibility_range_end_margin = 10.0
+	if vis_end > 0.0:
+		mi.visibility_range_end_margin = 10.0
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	return mi
 
@@ -784,19 +785,15 @@ static func _cit_idx(ci_v: Variant) -> int:
 func _household_for_lot(sim: Node, lot_id: String) -> Dictionary:
 	if sim == null or lot_id == "":
 		return {}
-	if not sim.has_meta("rx_hh_by_home"):
+	var hhs: Array = sim.get("households")
+	if not sim.has_meta("rx_hh_by_home") or int(sim.get_meta("rx_hh_count", -1)) != hhs.size():
 		var map := {}
-		for hh_v: Variant in (sim.get("households") as Array):
+		for hh_v: Variant in hhs:
 			var hh: Dictionary = hh_v
 			map[str(hh.get("home", ""))] = hh
 		sim.set_meta("rx_hh_by_home", map)
+		sim.set_meta("rx_hh_count", hhs.size())
 	var by_home: Dictionary = sim.get_meta("rx_hh_by_home")
-	if not by_home.has(lot_id):
-		for hh_v2: Variant in (sim.get("households") as Array):
-			var hh2: Dictionary = hh_v2
-			if str(hh2.get("home", "")) == lot_id:
-				by_home[lot_id] = hh2
-				break
 	return by_home.get(lot_id, {})
 
 

@@ -34,6 +34,7 @@ const LOT_PAD := 2.4
 const WAY_PAD := 1.2
 const WARM_K := 1.8
 const CELL_M := 32.0
+const SPAWN_LIVING_R := 2600.0
 
 var region: RefCounted = null
 var holder: Node3D = null
@@ -49,8 +50,11 @@ var warm_r := 0.0         # the pack's warm distance when the open world narrows
 
 var town: RefCounted = null
 var node: Node3D = null
+var city_interiors_ready := false
+var landmarks_ready := false
 var detail_ready := false
 var defer_detail := false
+var direct_attach_on_load := false
 var two_horns_hq: Node3D = null
 var bay_dome: Node3D = null
 var _th_mats: RefCounted = null
@@ -365,7 +369,7 @@ func update(cam_global: Vector3) -> void:
 			_stage_cancel()
 			stats["dropped"] += 1
 		else:
-			var b_ms := 12.0 if str(_stage.get("phase", "")) == "superficial" else XsLakeTownsMount.STAGE_MS
+			var b_ms := 12.0 if str(_stage.get("phase", "")) in ["superficial", "city_living"] else XsLakeTownsMount.STAGE_MS
 			_stage_step(b_ms)
 		return
 	if node != null and d > drop_r:
@@ -378,6 +382,8 @@ func update(cam_global: Vector3) -> void:
 		stats["let_go"] = {}
 		_going = KLetGo.start(node, stats["let_go"])
 		node = null
+		city_interiors_ready = false
+		landmarks_ready = false
 		detail_ready = false
 		two_horns_hq = null
 		bay_dome = null
@@ -400,14 +406,22 @@ func update(cam_global: Vector3) -> void:
 	if not auto or _failed:
 		return
 	if node != null:
-		if not detail_ready and not defer_detail and _task < 0 and _stage.is_empty():
-			_start_detail_worker()
+		if not detail_ready and not defer_detail and not direct_attach_on_load and _task < 0 and _stage.is_empty():
+			if not city_interiors_ready:
+				_start_city_interiors_worker()
+			elif not landmarks_ready:
+				_start_landmarks_worker()
 		return
 	if d < mount_r:
 		_job = _new_build_job()
-		_job["phase"] = "superficial"
-		_job["staged"] = true
-		_task = KWorkers.track(WorkerThreadPool.add_task(_superficial_worker.bind(_job), false, "erehwon superficial"), "erehwon superficial")
+		if d < SPAWN_LIVING_R:
+			_job["phase"] = "city_living"
+			_job["staged"] = not direct_attach_on_load
+			_task = KWorkers.track(WorkerThreadPool.add_task(_city_living_worker.bind(_job), true, "erehwon living city"), "erehwon living city")
+		else:
+			_job["phase"] = "superficial"
+			_job["staged"] = true
+			_task = KWorkers.track(WorkerThreadPool.add_task(_superficial_worker.bind(_job), false, "erehwon superficial"), "erehwon superficial")
 		return
 
 
@@ -440,17 +454,29 @@ func mount_now() -> void:
 		_job["phase"] = "full"
 		_full_build_worker(_job)
 		_finish()
-	elif not detail_ready:
-		_job = {
-			"phase": "detail",
-			"det_holder": Node3D.new(),
-			"town": town,
-			"staged": false,
-			"t0": Time.get_ticks_msec(),
-			"t_all": Time.get_ticks_msec(),
-		}
-		_detail_worker(_job)
-		_finish()
+	else:
+		if not city_interiors_ready:
+			_job = {
+				"phase": "city_interiors",
+				"det_holder": Node3D.new(),
+				"town": town,
+				"staged": false,
+				"t0": Time.get_ticks_msec(),
+				"t_all": int(stats.get("_t_mount_begin", Time.get_ticks_msec())),
+			}
+			_city_interiors_worker(_job)
+			_finish()
+		if not landmarks_ready:
+			_job = {
+				"phase": "landmarks",
+				"det_holder": Node3D.new(),
+				"town": town,
+				"staged": false,
+				"t0": Time.get_ticks_msec(),
+				"t_all": int(stats.get("_t_mount_begin", Time.get_ticks_msec())),
+			}
+			_landmarks_worker(_job)
+			_finish()
 	_sim_now()
 
 
@@ -475,24 +501,63 @@ func _new_build_job() -> Dictionary:
 	return {"node": nd, "t0": Time.get_ticks_msec()}
 
 
-func _start_detail_worker() -> void:
-	if node == null or town == null or detail_ready or _task >= 0:
+func _start_city_interiors_worker() -> void:
+	if node == null or town == null or city_interiors_ready or _task >= 0:
 		return
 	var dh := Node3D.new()
-	dh.name = "ErehwonDetailTmp"
+	dh.name = "ErehwonInteriorsTmp"
 	_job = {
-		"phase": "detail",
+		"phase": "city_interiors",
 		"det_holder": dh,
 		"town": town,
 		"staged": true,
 		"t0": Time.get_ticks_msec(),
 		"t_all": int(stats.get("_t_mount_begin", Time.get_ticks_msec())),
 	}
-	_task = KWorkers.track(WorkerThreadPool.add_task(_detail_worker.bind(_job), false, "erehwon detail interiors"), "erehwon detail interiors")
+	_task = KWorkers.track(WorkerThreadPool.add_task(_city_interiors_worker.bind(_job), false, "erehwon detail interiors"), "erehwon detail interiors")
 
 
-## Phase 1 Worker (~3.5-5 s, overlapped with ground settle): colorful Royal Xanadu exteriors,
-## Grand Imperial Harbour, timber Port, boats & ways — stands on screen immediately upon load-in!
+func _start_landmarks_worker() -> void:
+	if node == null or landmarks_ready or _task >= 0:
+		return
+	var dh := Node3D.new()
+	dh.name = "ErehwonLandmarksTmp"
+	_job = {
+		"phase": "landmarks",
+		"det_holder": dh,
+		"town": town,
+		"staged": true,
+		"t0": Time.get_ticks_msec(),
+		"t_all": int(stats.get("_t_mount_begin", Time.get_ticks_msec())),
+	}
+	_task = KWorkers.track(WorkerThreadPool.add_task(_landmarks_worker.bind(_job), false, "erehwon landmarks"), "erehwon landmarks")
+
+
+## Close-in spawn worker (~7.5-8.5 s on WorkerThreadPool, overlapped completely with 20+ s of terrain chunk settle):
+## Builds BOTH Royal Xanadu exteriors/gardens/port AND 1K PBR interiors/colliders/shop signs/furniture/living world so
+## Frame 1 opens with 100% solid, enterable, richly furnished buildings!
+func _city_living_worker(J: Dictionary) -> void:
+	var T := XaErehwonCityTown.new()
+	if not T.load_data() or KWorkers.cancelled():
+		return
+	var nd := J["node"] as Node3D
+	T.build_superficial(nd, Callable(self, "fast_town_height"), true, false)
+	if KWorkers.cancelled():
+		return
+	T.build_detail_interiors(nd, Callable(self, "fast_town_height"), true)
+	if KWorkers.cancelled():
+		return
+	if bool(J.get("staged", false)):
+		var q: Array = []
+		J["ex_end"] = XsLakeTownsMount._strip(nd, q)
+		J["q"] = q
+	else:
+		_in_cells(nd)
+	J["town"] = T
+
+
+## Far-approach Phase 1 Worker (~3.5-5 s, when approaching from > 2.6 km across Lake Erehwon): colorful Royal Xanadu exteriors,
+## Grand Imperial Harbour, boats & ways — stands on screen first while interiors stream right behind!
 func _superficial_worker(J: Dictionary) -> void:
 	var T := XaErehwonCityTown.new()
 	if not T.load_data():
@@ -508,17 +573,35 @@ func _superficial_worker(J: Dictionary) -> void:
 	J["town"] = T
 
 
-## Phase 2 Worker (streamed seamlessly in background right after superficial city is on screen):
-## Sprinkled Citadel Gardens, Pleasure Dome of the Bay, Two-Horns HQ, 1K PBR interiors, colliders, [E] shop signs, furniture & RxLivingWorld!
-func _detail_worker(J: Dictionary) -> void:
+## Phase 2a Worker (after far-approach superficial): Sprinkled Citadel Gardens, Port, 1K PBR interiors, colliders, [E] shop signs, furniture & RxLivingWorld!
+func _city_interiors_worker(J: Dictionary) -> void:
 	var T: RefCounted = J.get("town")
 	var dh: Node3D = J.get("det_holder")
 	if T == null or dh == null or KWorkers.cancelled():
 		return
-	_build_landmarks_into(dh, J)
+	T.call("build_detail_interiors", dh, Callable(self, "fast_town_height"))
 	if KWorkers.cancelled():
 		return
-	T.call("build_detail_interiors", dh, Callable(self, "fast_town_height"))
+	if bool(J.get("staged", false)):
+		var q: Array = []
+		XsLakeTownsMount._strip(dh, q)
+		J["q"] = q
+	else:
+		_in_cells(dh)
+
+
+## Phase 2b Landmarks Worker (streamed seamlessly in background right after Royal Xanadu city interiors stand):
+## Outdoor hero rigs/setpieces (if deferred from spawn), Two-Horns Fondaco HQ (8 zones) & Pleasure Dome of the Bay (5 zones)!
+func _landmarks_worker(J: Dictionary) -> void:
+	var dh: Node3D = J.get("det_holder")
+	var T: RefCounted = J.get("town")
+	if dh == null or KWorkers.cancelled():
+		return
+	if T != null and bool((T.get("stats") as Dictionary).get("outdoor_rigs_deferred", false)):
+		T.call("build_outdoor_rigs", dh, Callable(self, "fast_town_height"))
+	if KWorkers.cancelled():
+		return
+	_build_landmarks_into(dh, J)
 	if KWorkers.cancelled():
 		return
 	if bool(J.get("staged", false)):
@@ -584,7 +667,7 @@ func _finish() -> void:
 		_job = {}
 		return
 	var phase := str(_job.get("phase", "full"))
-	if phase == "detail":
+	if phase in ["detail", "city_interiors", "landmarks"]:
 		var dh: Node3D = _job.get("det_holder")
 		if KWorkers.cancelled() or node == null or not is_instance_valid(node):
 			if dh != null and is_instance_valid(dh):
@@ -609,7 +692,7 @@ func _finish() -> void:
 			if dh != null and is_instance_valid(dh):
 				dh.free()
 			_job.erase("det_holder")
-			_stage = {"phase": "detail", "node": node, "q": q_det, "ex_end": 0, "i": 0, "job": _job, "frames": 0, "max_us": 0, "t0": Time.get_ticks_msec()}
+			_stage = {"phase": phase, "node": node, "q": q_det, "ex_end": 0, "i": 0, "job": _job, "frames": 0, "max_us": 0, "t0": Time.get_ticks_msec()}
 			_job = {}
 			_stage_step(XsLakeTownsMount.STAGE_MS)
 			return
@@ -621,7 +704,7 @@ func _finish() -> void:
 			dh.free()
 		var J_det := _job
 		_job = {}
-		_mounted_detail(J_det)
+		_mounted_subphase(phase, J_det)
 		return
 
 	if _job.get("town") == null:
@@ -647,37 +730,69 @@ func _finish() -> void:
 		_stage = {"phase": phase, "node": nd, "q": _job["q"], "ex_end": int(_job.get("ex_end", 0)), "i": 0, "job": _job, "frames": 0, "max_us": 0, "t0": Time.get_ticks_msec()}
 		_job = {}
 		holder.add_child(nd)
-		_stage_step(12.0 if phase == "superficial" else XsLakeTownsMount.STAGE_MS)
+		_stage_step(12.0 if phase in ["superficial", "city_living"] else XsLakeTownsMount.STAGE_MS)
 		return
 	var J := _job
 	_job = {}
 	holder.add_child(nd)
 	if phase == "superficial":
 		_mounted_superficial(nd, J)
+	elif phase == "city_living":
+		_mounted_city_living(nd, J)
 	else:
 		_mounted_full(nd, J)
 
 
-## Phase 1 stands on screen! Immediately sets `node = nd` (crossfading out LOD_erehwon_city & unlocking Citadel) and kicks off Phase 2!
+## Phase 1 stands on screen (far approach / mount_superficial_now)!
 func _mounted_superficial(nd: Node3D, J: Dictionary) -> void:
 	node = nd
+	city_interiors_ready = false
+	landmarks_ready = false
 	detail_ready = false
 	town = J["town"] as RefCounted
 	if town != null and not (town.get("laid") as Dictionary).is_empty():
 		laid = town.get("laid")
 	stats["superficial_ms"] = Time.get_ticks_msec() - int(J["t0"])
 	stats["town"] = (town.get("stats") as Dictionary).duplicate()
-	if auto and not defer_detail:
-		_start_detail_worker()
+	if auto and not defer_detail and not direct_attach_on_load:
+		_start_city_interiors_worker()
 
 
-## Phase 2 finishes streaming into `node`: colliders, interiors, shop signs, furniture & LivingWorld stand ready -> start people!
-func _mounted_detail(J: Dictionary) -> void:
-	detail_ready = true
-	if node != null and is_instance_valid(node) and node.get_node_or_null("AvenueLamp_0") == null:
-		XaErehwonCityTown.add_lamp_lights(node, laid, Callable(self, "fast_town_height"), 28)
+## Close-in spawn city stands complete with Royal Xanadu exteriors, gardens, port, 1K PBR interiors, colliders, shop signs & furniture!
+func _mounted_city_living(nd: Node3D, J: Dictionary) -> void:
+	node = nd
+	city_interiors_ready = true
+	landmarks_ready = false
+	detail_ready = false
+	town = J["town"] as RefCounted
 	if town != null and not (town.get("laid") as Dictionary).is_empty():
 		laid = town.get("laid")
+	var dt_ms := Time.get_ticks_msec() - int(J["t0"])
+	stats["superficial_ms"] = dt_ms
+	stats["city_living_ms"] = dt_ms
+	if town != null:
+		stats["town"] = (town.get("stats") as Dictionary).duplicate()
+	if auto and not defer_detail and not direct_attach_on_load:
+		_start_landmarks_worker()
+
+
+func _mounted_subphase(ph: String, J: Dictionary) -> void:
+	if ph in ["detail", "city_interiors"]:
+		city_interiors_ready = true
+		if node != null and is_instance_valid(node) and node.get_node_or_null("AvenueLamp_0") == null:
+			XaErehwonCityTown.add_lamp_lights(node, laid, Callable(self, "fast_town_height"), 28)
+		if town != null and not (town.get("laid") as Dictionary).is_empty():
+			laid = town.get("laid")
+		if town != null:
+			stats["town"] = (town.get("stats") as Dictionary).duplicate()
+	if ph in ["detail", "landmarks"]:
+		landmarks_ready = true
+	detail_ready = city_interiors_ready and landmarks_ready
+	if not detail_ready:
+		stats["city_interiors_ms"] = Time.get_ticks_msec() - int(J["t0"])
+		if auto and not defer_detail and not direct_attach_on_load and _task < 0:
+			_start_landmarks_worker()
+		return
 	stats["mounted"] += 1
 	stats["detail_ms"] = Time.get_ticks_msec() - int(J["t0"])
 	stats["build_ms"] = Time.get_ticks_msec() - int(J.get("t_all", J["t0"]))
@@ -692,6 +807,8 @@ func _mounted_detail(J: Dictionary) -> void:
 
 func _mounted_full(nd: Node3D, J: Dictionary) -> void:
 	node = nd
+	city_interiors_ready = true
+	landmarks_ready = true
 	detail_ready = true
 	town = J["town"] as RefCounted
 	if town != null and not (town.get("laid") as Dictionary).is_empty():
@@ -706,25 +823,28 @@ func _mounted_full(nd: Node3D, J: Dictionary) -> void:
 			_sim_awake(true)
 
 
-## Flush Phase 1 superficial exteriors of Erehwon City so Frame 1 opens with crisp colorful buildings, gardens & quays!
+## Flush Erehwon City's spawn build (`city_living` when close, or `superficial`) so Frame 1 opens with solid, furnished buildings!
 func flush_exterior_stage(wait_ms: int = 0) -> bool:
-	if node != null:
-		return true
-	if _task >= 0 and str(_job.get("phase", "")) == "superficial":
-		var deadline := Time.get_ticks_msec() + maxi(0, wait_ms)
-		while not KWorkers.pump(_task):
-			if Time.get_ticks_msec() >= deadline:
-				return false
-			OS.delay_msec(2)
-		KWorkers.join(_task)
+	var deadline := Time.get_ticks_msec() + maxi(0, wait_ms)
+	if _task >= 0 and str(_job.get("phase", "")) in ["superficial", "city_living", "city_interiors"]:
+		if not KWorkers.join(_task, "erehwon spawn", maxi(0, wait_ms)):
+			return false
 		_task = -1
 		_finish()
-	if node != null:
-		return true
-	if _stage.is_empty():
-		return false
-	while not _stage.is_empty() and str(_stage.get("phase", "")) == "superficial":
+	while not _stage.is_empty() and str(_stage.get("phase", "")) in ["superficial", "city_living", "city_interiors"]:
 		_stage_step(-1.0)
+	if node != null and not city_interiors_ready and Time.get_ticks_msec() < deadline:
+		if _task < 0:
+			_job = {
+				"phase": "city_interiors",
+				"det_holder": Node3D.new(),
+				"town": town,
+				"staged": false,
+				"t0": Time.get_ticks_msec(),
+				"t_all": int(stats.get("_t_mount_begin", Time.get_ticks_msec())),
+			}
+			_city_interiors_worker(_job)
+			_finish()
 	return node != null
 
 
@@ -751,8 +871,10 @@ func _stage_step(budget_ms: float) -> void:
 	_stage = {}
 	if ph == "superficial":
 		_mounted_superficial(done["node"] as Node3D, done["job"])
-	elif ph == "detail":
-		_mounted_detail(done["job"])
+	elif ph == "city_living":
+		_mounted_city_living(done["node"] as Node3D, done["job"])
+	elif ph in ["detail", "city_interiors", "landmarks"]:
+		_mounted_subphase(ph, done["job"])
 	else:
 		_mounted_full(done["node"] as Node3D, done["job"])
 
@@ -767,6 +889,8 @@ func _stage_cancel() -> void:
 	stats["let_go"] = {}
 	_going = KLetGo.start(_stage["node"] as Node, stats["let_go"])
 	node = null
+	city_interiors_ready = false
+	landmarks_ready = false
 	detail_ready = false
 	two_horns_hq = null
 	bay_dome = null

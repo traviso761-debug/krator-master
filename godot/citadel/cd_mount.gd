@@ -85,9 +85,9 @@ func distance_to(cam_global: Vector3) -> float:
 	return INF if holder == null or not holder.is_inside_tree() else _at().distance_to(cam_global)
 
 
-## the distance at which it is there: the town's, when there is one
+## the distance at which it is there: capped so distant cross-lake streaming never kicks off 37 indoor palace zones 12 km away
 func near_r() -> float:
-	return float(town.get("mount_r")) if town != null else mount_r
+	return minf(float(town.get("mount_r")), 2400.0) if town != null else mount_r
 
 
 func far_r() -> float:
@@ -172,6 +172,7 @@ static func _draw(host: Node3D, day: float, hour: float, back: bool) -> void:
 func _hang() -> void:
 	node = _drawing
 	_drawing = null
+	node.visible = town == null or town.get("node") != null
 	holder.add_child(node)
 	node.call("arrive", world, _kept)
 	_kept = {}

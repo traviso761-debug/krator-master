@@ -22,8 +22,9 @@ const RxFurnish := preload("res://royal_xanadu/rx_furnish.gd")
 const RxCustomFixtures := preload("res://royal_xanadu/rx_custom_fixtures.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const XaModularInteriors := preload("res://xanadu/xa_modular_interiors.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 
-const FURN_VIS_END := 58.0
+const FURN_VIS_END := 42.0
 const EXACT_TABLE_TOPS := {
 	"xanadu_common_low_table": 0.432,
 	"xanadu_court_low_table": 0.472,
@@ -151,37 +152,63 @@ static func build_all(parent: Node3D, plans: Array) -> Dictionary:
 	var lamps: Array = []
 	var total_beds := 0
 
-	for p_v: Variant in plans:
-		var P: Dictionary = p_v
-		if str(P.get("special", "")) != "":
-			continue
-		var L: Dictionary = P.get("lot", {})
-		if L.is_empty():
-			continue
-		var res := plan_lot(L)
-		for r_v: Variant in (res["records"] as Array):
-			var rd: Dictionary = r_v
-			records.append(rd)
-			if str(rd["key"]).begins_with("rx_"):
-				custom_records.append(rd)
-			else:
-				cat_records.append(rd)
-		lamps.append_array(res["lamps"] as Array)
-		total_beds += (res["beds"] as Array).size()
+	var furn_ck := ""
+	var hit_furn := false
+	if plans.size() >= 500 and KBuildCache.enabled():
+		var p0: Dictionary = plans[0]
+		var p_last: Dictionary = plans[plans.size() - 1]
+		furn_ck = KBuildCache.key([
+			"rx_furn_plan_v1", plans.size(),
+			str(p0.get("id", "")), snappedf(float(p0.get("y", 0.0)), 0.01),
+			str(p_last.get("id", "")), snappedf(float(p_last.get("y", 0.0)), 0.01),
+			KBuildCache.file_hash("res://data/erehwon-city/town-laid.json"),
+			KBuildCache.file_hash("res://data/erehwon-city/town-ground.bin"),
+		], ["res://royal_xanadu/rx_furnish.gd", "res://royal_xanadu/rx_buildings.gd"])
+		var cf := KBuildCache.load_entry("rx_furn_plan", furn_ck)
+		if cf != null and cf.has_meta("d") and cf.get_meta("d") is Dictionary:
+			var cfd: Dictionary = cf.get_meta("d")
+			records = cfd.get("records", [])
+			lamps = cfd.get("lamps", [])
+			total_beds = int(cfd.get("beds", 0))
+			for rd_v: Variant in records:
+				var rd_c: Dictionary = rd_v
+				if str(rd_c["key"]).begins_with("rx_"):
+					custom_records.append(rd_c)
+				else:
+					cat_records.append(rd_c)
+			hit_furn = not records.is_empty()
+
+	if not hit_furn:
+		for p_v: Variant in plans:
+			var P: Dictionary = p_v
+			if str(P.get("special", "")) != "":
+				continue
+			var L: Dictionary = P.get("lot", {})
+			if L.is_empty():
+				continue
+			var res := plan_lot(L)
+			for r_v: Variant in (res["records"] as Array):
+				var rd: Dictionary = r_v
+				records.append(rd)
+				if str(rd["key"]).begins_with("rx_"):
+					custom_records.append(rd)
+				else:
+					cat_records.append(rd)
+			lamps.append_array(res["lamps"] as Array)
+			total_beds += (res["beds"] as Array).size()
+		if furn_ck != "":
+			var sfr := Resource.new()
+			sfr.set_meta("d", {"records": records, "lamps": lamps, "beds": total_beds})
+			KBuildCache.save_entry("rx_furn_plan", furn_ck, sfr)
 
 	var furn := XaFurnish.new()
 	var furn_root: Node3D = null
 	if not cat_records.is_empty():
-		furn_root = furn.draw(parent, cat_records, "RxFurniture", false, FURN_VIS_END)
+		furn_root = furn.draw(parent, cat_records, "RxFurniture", false, FURN_VIS_END, false)
 	if furn_root == null:
 		furn_root = Node3D.new()
 		furn_root.name = "RxFurniture"
 		parent.add_child(furn_root)
-
-	for cell_ch: Node in furn_root.get_children():
-		for m_ch: Node in cell_ch.get_children():
-			if m_ch is MultiMeshInstance3D and not m_ch.name.begins_with("ContactAO_"):
-				(m_ch as MultiMeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 	var cust_rep := RxCustomFixtures.draw(furn_root, custom_records, FURN_VIS_END)
 	if not custom_records.is_empty():
@@ -221,6 +248,7 @@ class RoomPlanner extends RefCounted:
 	var seed_id: String
 	var flip_z: bool = false
 	var has_left_stair: bool = false
+	var has_right_stair: bool = false
 	var taken: Array = []
 	var keepouts: Array = []
 	var window_keepouts: Array = []
@@ -279,20 +307,28 @@ class RoomPlanner extends RefCounted:
 
 		for st_d: Dictionary in [stair, stair_well]:
 			if not st_d.is_empty():
-				has_left_stair = true
-				var sx0 := x0 - 0.35
-				var sx1_run := maxf(sx0 + 0.35, float(st_d["x1"]) + 0.34)
-				var sz0_run := float(st_d["z0"]) - 0.35
+				var is_right_st := str(st_d.get("side", "left")) == "right"
+				if is_right_st:
+					has_right_stair = true
+				else:
+					has_left_stair = true
+				var sx0 := (maxf(x0, float(st_d["x0"]) - 0.34)) if is_right_st else (x0 - 0.35)
+				var sx1_run := (x1 + 0.35) if is_right_st else maxf(sx0 + 0.35, float(st_d["x1"]) + 0.34)
+				var sz0_run := float(st_d["z0"]) - 0.45
 				var sz1_run := maxf(sz0_run + 0.35, float(st_d["z1"]) + 0.25)
-				var r_run := Rect2(sx0, sz0_run, sx1_run - sx0, sz1_run - sz0_run)
+				var r_run := Rect2(sx0, sz0_run, maxf(0.35, sx1_run - sx0), sz1_run - sz0_run)
 				keepouts.append(r_run)
 				stair_run_rects.append(r_run)
-				var sx1_foot := maxf(sx0 + 0.35, float(st_d["x1"]) + 0.68)
+				var sx0_foot := (maxf(x0, float(st_d["x0"]) - 0.68)) if is_right_st else sx0
+				var sx1_foot := (x1 + 0.35) if is_right_st else maxf(sx0 + 0.35, float(st_d["x1"]) + 0.68)
 				var sz0_foot := float(st_d["z1"]) - 0.35
 				var sz1_foot := maxf(sz0_foot + 0.35, minf(z1 + 0.25, float(st_d["z1"]) + 1.45))
-				var st_foot := Rect2(sx0, sz0_foot, sx1_foot - sx0, sz1_foot - sz0_foot)
+				var st_foot := Rect2(sx0_foot, sz0_foot, maxf(0.35, sx1_foot - sx0_foot), sz1_foot - sz0_foot)
 				keepouts.append(st_foot)
 				stair_foot_rects.append(st_foot)
+				# Also keep top landing clear so walker can turn off the top of the stairs into the room!
+				var st_head := Rect2(sx0_foot, z0 - 0.15, maxf(0.35, sx1_foot - sx0_foot), maxf(0.5, float(st_d["z0"]) - z0 + 0.35))
+				keepouts.append(st_head)
 
 		for pil_v: Variant in p_pillars:
 			var pil: Vector2 = pil_v
@@ -812,6 +848,9 @@ static func _plan_single_room(_P: Dictionary, R: Dictionary, seed_id: String) ->
 			_compose_residential_rich(rp, cls, sub_kind == "salon")
 		else:
 			_compose_residential_mid(rp, cls)
+
+	if rp.rw * rp.rd >= 56.0:
+		_populate_large_room_bays(rp, role, sub_kind, wealth, cls)
 
 	if rp.lamps_local.is_empty():
 		rp.lamps_local.append({
@@ -1701,6 +1740,92 @@ static func _compose_temple(rp: RoomPlanner) -> void:
 	rp.put_ceiling_lantern("xaset_lantern_cluster", rp.cx, rp.cz)
 
 
+static func _populate_large_room_bays(rp: RoomPlanner, role: String, sub_kind: String, wealth: String, _cls: Dictionary) -> void:
+	# Multi-bay architectural furnishing for monumental halls (>= 56 m2: Grand Temple, Grand Bath, Monasteries,
+	# Caravanserais, Guildhalls, Prison cellblocks, Patrician grand salons) so no large room ever feels sparse!
+	var area := rp.rw * rp.rd
+	var target_pieces := int(ceil(area / 9.5))
+	if rp.records.size() >= target_pieces:
+		return
+	var cols := clampi(int(floor((rp.rw - 2.4) / 4.2)), 2, 7)
+	var rows := clampi(int(floor((rp.rd - 2.6) / 4.2)), 2, 8)
+	for ri in range(rows):
+		var fz := lerpf(0.20, 0.82, float(ri) / float(maxi(1, rows - 1)))
+		var pz := rp.z_at(fz)
+		if ri % 2 == 0:
+			rp.put_ceiling_lantern("xaset_lantern_cluster", rp.cx, pz, ri == 0 or ri == rows - 1)
+		for ci in range(cols):
+			if rp.records.size() >= target_pieces + 8:
+				return
+			var fx := lerpf(0.16, 0.84, float(ci) / float(maxi(1, cols - 1)))
+			var px := lerpf(rp.x0 + 1.4, rp.x1 - 1.4, fx)
+			# Leave central processional aisle (|px - cx| < 1.35) open in monumental halls!
+			if cols >= 3 and absf(px - rp.cx) < 1.30:
+				continue
+			var idx := ri * cols + ci
+			if role == "sacred":
+				if idx % 3 == 0:
+					rp.put_rug("rx_rug_temple", px, pz, 0)
+				rp.put_floor("xanadu_common_meditation_cushion", px, pz, 0, 4.0, "seat")
+				if ci == 0:
+					rp.put_wall("xanadu_common_prayer_wheels", "left", fz)
+				elif ci == cols - 1:
+					rp.put_wall("xanadu_common_prayer_wheels", "right", fz)
+				if idx % 4 == 1:
+					rp.put_floor("xanadu_court_censer", px + (0.65 if px < rp.cx else -0.65), pz, 0)
+			elif role == "bath":
+				if idx % 2 == 0:
+					rp.put_floor("xanadu_court_hammam_slab", px, pz, idx & 1)
+				else:
+					rp.put_floor("xanadu_common_bath_basin", px, pz, 0)
+					rp.put_floor("xanadu_common_bench", px, pz + 0.95, 0, 0.0, "seat")
+				if ci == 0:
+					rp.put_wall("xanadu_court_kurna", "left", fz)
+				elif ci == cols - 1:
+					rp.put_wall("xanadu_court_kurna", "right", fz)
+			elif role == "tavern":
+				rp.put_supper_table_set(px, pz, "rx_rug_kilim" if idx % 2 == 0 else "", "xaset_tavern_jugs", "xaset_meal_mid", 0.0, false)
+			elif role == "shop":
+				if idx % 2 == 0:
+					rp.put_floor("rx_spice_sacks_island" if idx % 4 == 0 else "xanadu_caravan_silk_bale_rack", px, pz, idx & 3, 0.0, "container")
+				else:
+					var st_b := rp.put_floor("rx_walnut_shop_counter", px, pz, 2 if fz > 0.5 else 0, 0.0, "table")
+					rp.put_on_top(st_b, "rx_top_spice_scales" if idx % 3 == 0 else "rx_assay_ledger_top")
+			elif role == "workshop":
+				var wb := rp.put_floor("rx_industrial_trestle_bench", px, pz, idx & 1, 0.0, "table")
+				rp.put_on_top(wb, "rx_smith_tools_ingots_top")
+				rp.put_floor("xanadu_trade_barrel" if idx % 2 == 0 else "rx_oak_cask_rack", px + 0.9, pz, 0, 0.0, "container")
+			elif role == "military":
+				rp.put_floor("xanadu_trade_bunk", px, pz, 1 if px < rp.cx else 3, 0.0, "bed")
+				if idx % 2 == 0:
+					rp.put_wall("xanadu_common_weapon_rack", "left" if px < rp.cx else "right", fz)
+				else:
+					rp.put_floor("rx_sailor_sea_chest", px, pz + 0.85, 0, 0.0, "container")
+			elif role == "civic":
+				if idx % 2 == 0:
+					var dsk := rp.put_floor("rx_walnut_scribe_desk", px, pz, 0, 0.0, "table")
+					rp.put_on_top(dsk, "rx_top_scribe_parchment")
+					rp.put_floor("xanadu_common_chair", px, pz + 0.72, 2, 4.0, "seat")
+				else:
+					rp.put_floor("rx_walnut_bookcase" if idx % 4 == 1 else "xanadu_court_cabinet", px, pz, 1 if px < rp.cx else 3, 0.0, "container")
+			elif role == "storage":
+				rp.put_floor("rx_caravan_baggage_pile" if idx % 2 == 0 else "xanadu_trade_barrel", px, pz, idx & 3, 0.0, "container")
+			else:
+				if sub_kind == "bedroom":
+					var bcls := "rich" if wealth == "rich" else ("poor" if wealth == "poor" else "mid")
+					var bk_f := "rx_patrician_canopy_bed" if bcls == "rich" else ("rx_humble_bed_pallet" if bcls == "poor" else "xanadu_common_bed")
+					var br := rp.put_floor(bk_f, px, pz, 1 if px < rp.cx else 3, 0.0, "bed")
+					if not br.is_empty():
+						rp.beds_local.append(Vector3(float(br["lx"]), rp.y0, float(br["lz"])))
+					rp.put_floor("rx_walnut_treasure_chest" if wealth == "rich" else "xanadu_common_chest", px, pz + 1.1, 0, 0.0, "container")
+				else:
+					if wealth == "rich":
+						var d_rec := rp.put_floor("rx_tapchan_dais", px, pz, 0)
+						rp.dress_tapchan(d_rec, "rx_rug_sun_b" if idx % 2 == 0 else "rx_rug_brocade", true)
+					else:
+						rp.put_supper_table_set(px, pz, "rx_rug_pazyryk" if wealth == "mid" else "", "xaset_meal_mid", "xaset_tea_service", 0.0, false)
+
+
 static func _compose_civic(rp: RoomPlanner, role: String) -> void:
 	if role == "military":
 		rp.put_wall("xanadu_common_weapon_rack", "back", 0.30)
@@ -1728,9 +1853,9 @@ static func _compose_civic(rp: RoomPlanner, role: String) -> void:
 
 # ------------------------------------------------------------------------------------------------- 6. Camera-Pooled Shadowed Warm Room Lights (`RxLightPool`)
 class RxLightPool extends Node3D:
-	const POOL_N := 36
-	const SHADOW_N := 6
-	const ACTIVE_R := 52.0
+	const POOL_N := 24
+	const SHADOW_N := 2
+	const ACTIVE_R := 38.0
 	var _lamps: Array = []
 	var _lights: Array = []
 	var _tick := 0.0

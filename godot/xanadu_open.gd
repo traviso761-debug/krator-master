@@ -269,13 +269,14 @@ func _wants_load_screen() -> bool:
 	return get_tree().current_scene == self or bool(get_meta("krator_staged_load", false))
 
 
-func _erehwon_superficial_busy() -> bool:
+func _erehwon_build_busy() -> bool:
 	if erehwon_mount == null:
 		return false
-	if int(erehwon_mount.get("_task")) >= 0 and str((erehwon_mount.get("_job") as Dictionary).get("phase", "")) == "superficial":
+	if int(erehwon_mount.get("_task")) >= 0:
 		return true
-	var stg: Dictionary = erehwon_mount.get("_stage")
-	return not stg.is_empty() and str(stg.get("phase", "")) == "superficial"
+	if not (erehwon_mount.get("_stage") as Dictionary).is_empty():
+		return true
+	return erehwon_mount.get("node") != null and not bool(erehwon_mount.get("detail_ready"))
 
 
 func _citadel_wants_or_runs_worker(pos: Vector3) -> bool:
@@ -297,7 +298,8 @@ func _pump_spawn_mounts() -> void:
 		anchor.global_transform * Vector3(st.x, gy + 2.0, st.y) if (anchor != null and anchor.is_inside_tree()) else Vector3(st.x, gy + 2.0, st.y)
 	)
 	if erehwon_mount != null:
-		erehwon_mount.set("defer_detail", _citadel_wants_or_runs_worker(pos))
+		erehwon_mount.set("defer_detail", false)
+		erehwon_mount.set("direct_attach_on_load", loading)
 		if bool(erehwon_mount.get("auto")) or bool(erehwon_mount.call("is_busy")):
 			erehwon_mount.call("update", pos)
 
@@ -353,6 +355,8 @@ func _load_staged(args_ms: int = 0) -> void:
 	await get_tree().process_frame
 	ls.finish()
 	loading = false
+	if erehwon_mount != null:
+		erehwon_mount.set("direct_attach_on_load", false)
 	set_process(true)
 	set_physics_process(true)
 	set_process_input(true)
@@ -2409,25 +2413,69 @@ func _apply_initial_view() -> void:
 		_cli_yaw = float(_game_at["yaw"])
 	super._apply_initial_view()
 	_setup_party()
-	# Kick off or flush Tier 0 exteriors of the spawn settlement so Frame 1 opens onto textured exteriors instead of horizon LOD shells
+	# Kick off or flush the spawn settlement (full living city + interiors for Erehwon!) before Frame 1 / shader warmup
 	if drawn and _batch_jobs.is_empty() and cam != null and not _hold_all_towns:
-		if citadel_mount != null and bool(citadel_mount.get("auto")):
-			citadel_mount.call("update", cam.global_position)
 		if erehwon_mount != null and bool(erehwon_mount.get("auto")):
+			erehwon_mount.set("defer_detail", false)
+			erehwon_mount.set("direct_attach_on_load", loading)
 			erehwon_mount.call("update", cam.global_position)
-		_step_settlement_mounts(cam.global_position)
+		if not _erehwon_build_busy():
+			_step_settlement_mounts(cam.global_position)
 		var sys_a := OS.get_cmdline_args()
 		var interactive_start := DisplayServer.get_name() != "headless" and not sys_a.has("--script") and not sys_a.has("-s") and _shot_path == ""
 		if interactive_start:
 			var t_fl := Time.get_ticks_msec()
 			for m_fl: Variant in [erehwon_mount, lake_towns]:
-				if m_fl != null and _mount_is_busy(m_fl as RefCounted) and (m_fl as RefCounted).has_method("flush_exterior_stage"):
-					var rem := maxi(0, 1500 - (Time.get_ticks_msec() - t_fl))
-					(m_fl as RefCounted).call("flush_exterior_stage", rem)
-			if citadel_mount != null and bool(citadel_mount.get("auto")):
-				citadel_mount.call("update", cam.global_position)
+				if m_fl != null and (m_fl as RefCounted).has_method("flush_exterior_stage"):
+					var is_er_close: bool = (m_fl == erehwon_mount and float(erehwon_mount.call("distance_to", cam.global_position)) < 2600.0)
+					var need_fl: bool = _mount_is_busy(m_fl as RefCounted) or (is_er_close and erehwon_mount.get("node") != null and not bool(erehwon_mount.get("city_interiors_ready")))
+					if need_fl:
+						var budget_fl := 35000 if is_er_close else 2500
+						var rem := maxi(0, budget_fl - (Time.get_ticks_msec() - t_fl))
+						(m_fl as RefCounted).call("flush_exterior_stage", rem)
+			_snap_walker_above_erehwon_floor()
 			if town_lods != null:
 				town_lods.call("update", cam.global_position, 1.0, true)
+
+
+func _snap_walker_above_erehwon_floor() -> void:
+	if erehwon_mount == null or walker == null or cam == null:
+		return
+	var T: RefCounted = erehwon_mount.get("town")
+	var nd: Node3D = erehwon_mount.get("node")
+	if T == null or nd == null or not is_instance_valid(nd) or not nd.is_inside_tree():
+		return
+	var plans_v: Variant = T.get("rx_plans")
+	if not (plans_v is Array):
+		return
+	var p_city := nd.global_transform.affine_inverse() * walker.global_position
+	for pv: Variant in (plans_v as Array):
+		var P: Dictionary = pv
+		if str(P.get("special", "")) != "":
+			continue
+		var dx := p_city.x - float(P["x"])
+		var dz := p_city.z - float(P["z"])
+		var hw := float(P["w"]) * 0.5
+		var hd := float(P["d"]) * 0.5
+		if dx * dx + dz * dz > (hw + hd) * (hw + hd):
+			continue
+		var turn_inv := Basis(Vector3.UP, -float(P["ry"]))
+		var lp := turn_inv * Vector3(dx, 0.0, dz)
+		if absf(lp.x) <= hw - 0.15 and absf(lp.z) <= hd - 0.15:
+			var want_y_city := float(P["y"])
+			if bool(P.get("has_lower_street_room", false)):
+				for r_v: Variant in (P.get("rooms", []) as Array):
+					var R: Dictionary = r_v
+					if bool(R.get("is_lower", false)):
+						var bx: Array = R["box"]
+						if lp.x >= float(bx[0]) and lp.x <= float(bx[3]) and lp.z >= float(bx[2]) and lp.z <= float(bx[5]):
+							if absf(p_city.y - float(P["y_lower_world"])) < absf(p_city.y - want_y_city):
+								want_y_city = float(P["y_lower_world"])
+			var lift := (want_y_city + 0.05) - p_city.y
+			if lift > 0.05 and lift < 6.5:
+				walker.global_position.y += lift
+				cam.global_position.y += lift
+			break
 
 
 ## the ground under a local-frame point (every esper.gd caller passes local metres)
@@ -3042,13 +3090,14 @@ func _process(dt: float) -> void:
 	var ls_busy := longsong_mount != null and bool(longsong_mount.call("is_busy"))
 	if ls_busy:
 		longsong_mount.call("update", cam.global_position)
-	# Serialize worker tasks across Erehwon Phase 1 (superficial) -> Citadel -> Erehwon Phase 2 (detail/landmarks) -> other settlements
-	# so SnMats/CdMats and WorkerThreadPool never contend simultaneously while Erehwon's exteriors stand immediately on Frame 1.
+	# Serialize worker tasks across Erehwon City (living city + interiors -> landmarks -> sim) -> Citadel -> other settlements
+	# so Erehwon's buildings & interiors are ALWAYS 100% solid and furnished first, and SnMats/CdMats never contend with Erehwon.
 	if erehwon_mount != null and not _hold_all_towns:
-		erehwon_mount.set("defer_detail", _citadel_wants_or_runs_worker(cam.global_position))
+		erehwon_mount.set("defer_detail", false)
+		erehwon_mount.set("direct_attach_on_load", false)
 		if bool(erehwon_mount.get("auto")) or bool(erehwon_mount.call("is_busy")) or erehwon_mount.get("node") != null:
 			erehwon_mount.call("update", cam.global_position)
-	if citadel_mount != null and not _hold_all_towns and not _erehwon_superficial_busy():
+	if citadel_mount != null and not _hold_all_towns and not _erehwon_build_busy():
 		if bool(citadel_mount.get("auto")) or bool(citadel_mount.call("is_busy")) or citadel_mount.get("node") != null:
 			citadel_mount.call("update", cam.global_position)
 	var er_worker_busy := erehwon_mount != null and int(erehwon_mount.get("_task")) >= 0
@@ -4026,11 +4075,12 @@ func _kick_spawn_settlement_early() -> void:
 	var gy := float(region.call("height_at", st.x, st.y))
 	var start_global: Vector3 = anchor.global_transform * Vector3(st.x, gy + 2.0, st.y) if (anchor != null and anchor.is_inside_tree()) else Vector3(st.x, gy + 2.0, st.y)
 	if erehwon_mount != null:
-		erehwon_mount.set("defer_detail", _citadel_wants_or_runs_worker(start_global))
+		erehwon_mount.set("defer_detail", false)
+		erehwon_mount.set("direct_attach_on_load", loading)
 		if bool(erehwon_mount.get("auto")):
 			erehwon_mount.call("update", start_global)
-	var er_busy := erehwon_mount != null and int(erehwon_mount.get("_task")) >= 0
-	if not er_busy and not _citadel_wants_or_runs_worker(start_global):
+	var er_busy := _erehwon_build_busy()
+	if not er_busy:
 		_step_settlement_mounts(start_global)
 
 
@@ -4419,6 +4469,9 @@ func _drain_workers_on_exit() -> void:
 	if _exit_drained:
 		return
 	_exit_drained = true
+	if region != null and bool(region.get("_close_cache_when_settled")):
+		region.set("_close_cache_when_settled", false)
+		region.call("cache_end")
 	for nd_v: Variant in [flora, grass, bushes]:
 		if nd_v is Node and is_instance_valid(nd_v):
 			(nd_v as Node).set_process(false)

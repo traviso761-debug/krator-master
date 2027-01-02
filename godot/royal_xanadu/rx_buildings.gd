@@ -26,6 +26,7 @@ const XaModularInteriors := preload("res://xanadu/xa_modular_interiors.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaShapeBody := preload("res://xanadu/xa_shape_body.gd")
 const CutawayMat := preload("res://krator/cutaway_mat.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 
 const SHADER := preload("res://citadel/shaders/cd_town.gdshader")
 const PLUME := preload("res://citadel/shaders/cd_plume.gdshader")
@@ -36,9 +37,9 @@ const SIZES := Town.SIZES
 const DEEP := Town.DEEP
 const LEAN := Town.LEAN
 const TILE := 450.0
-const INT_CELL := 96.0
+const INT_CELL := 64.0
 const COL_CELL := 64.0
-const INT_VIS_END := 105.0
+const INT_VIS_END := 112.0
 const WALL_T := 0.34
 const FLOOR_T := 0.24
 
@@ -237,7 +238,7 @@ static func plan_lots(bldg_lots: Array, h_fn: Callable, ways: Array = []) -> Arr
 			_unit(id, "seed")
 		)
 
-		var is_great := kind != "house" and minf(w, d) > 11.5
+		var is_great := kind != "house" and minf(w, d) > 11.5 and h_vis >= (13.5 if kind == "landmark" else 8.5)
 		var is_commercial := role in ["shop", "workshop", "tavern"]
 		var arch_mode := "shop" if is_commercial else "house"
 		var variant := _hash_u32(id + "|var") % 3
@@ -260,22 +261,22 @@ static func plan_lots(bldg_lots: Array, h_fn: Callable, ways: Array = []) -> Arr
 		var has_lower_street_room := false
 		var y_lower_world := y_front + 0.20
 		var lower_depth := clampf(d * 0.45, 4.4, 7.6)
-		if steep_terrace and (y_main - y_front) >= 3.05 and d >= 9.2 and not is_great:
+		var z_cut_local := hd_in - lower_depth
+		if steep_terrace and (y_main - y_front) >= 2.65 and d >= 8.8 and not is_great:
 			# Measure max terrain inside front strip [d*0.5 - lower_depth .. d*0.5]
-			var z_cut_local := hd_in - lower_depth
 			var max_front_g := y_front
 			for u_s: float in [-0.42, 0.0, 0.42]:
 				for z_s: float in [z_cut_local + 0.25, (z_cut_local + hd_in) * 0.5, hd_in - 0.15]:
 					var p_s := Vector3(x, 0.0, z) + turn * Vector3(u_s * w, 0.0, z_s)
 					max_front_g = maxf(max_front_g, float(h_fn.call(p_s.x, p_s.z)))
-			if y_main - (max_front_g + 0.20) >= 2.85 and (max_front_g - y_front) <= 1.25:
+			if y_main - (max_front_g + 0.20) >= 2.60 and (max_front_g - y_front) <= 2.35:
 				has_lower_street_room = true
 				y_lower_world = max_front_g + 0.20
 				var y_low_rel := y_lower_world - y_main
-				var low_ceil_h := minf(3.35, -y_low_rel - 0.28)
+				var low_ceil_h := minf(3.35, -y_low_rel - 0.26)
 				var low_door_w := 2.4 if is_commercial else 1.35
 				var low_kind := role if is_commercial else ("storage" if wealth != "poor" else "residential")
-				var low_doors := [{"wall": "front", "x": 0.0, "w": low_door_w, "h": minf(2.45, low_ceil_h - 0.25), "ground_drop": y_lower_world - y_front}]
+				var low_doors := [{"wall": "front", "x": 0.0, "w": low_door_w, "h": minf(2.45, low_ceil_h - 0.25), "ground_drop": clampf(y_lower_world - y_front, 0.0, 2.45)}]
 				rooms.append({
 					"id": "street_lower",
 					"role": low_kind,
@@ -285,6 +286,7 @@ static func plan_lots(bldg_lots: Array, h_fn: Callable, ways: Array = []) -> Arr
 					"doors": low_doors,
 					"windowed": true,
 					"is_lower": true,
+					"ext_walls": {"front": true, "back": false, "left": true, "right": true},
 				})
 				var low_door_wp := Vector3(x, y_front, z) + turn * Vector3(0.0, 0.0, d * 0.5 + 0.25)
 				doors_world.append({"pos": low_door_wp, "dir": turn * Vector3.BACK, "role": low_kind})
@@ -300,136 +302,44 @@ static func plan_lots(bldg_lots: Array, h_fn: Callable, ways: Array = []) -> Arr
 						"span_w": hw_in * 2.0,
 					}
 
-		# Main Floor Room(s) at y_rel = 0.0 (world y = y_main)
+		# Main Floor & Full Multi-Storey / Multi-Wing Architectural Planning (claims 100% of enclosed height & monumental halls!)
 		var main_role := "residential" if (has_lower_street_room and is_commercial) else role
 		var main_front_open := not steep_terrace
 		var main_door_wall := "front" if main_front_open else "back"
 		var main_apron_y := y_front if main_front_open else y_back
-		var main_door_w := (2.6 if (main_role in ["shop", "workshop", "tavern"] and main_front_open) else (2.8 if is_great else 1.36))
-		# Canonical house door offset matches exterior prototype door x = 0.0
+		var sc_x_ext := (w / float(q_sz[0])) if not is_great else 1.0
+		var proto_door_w := (2.6 if (main_role in ["shop", "workshop", "tavern"] and main_front_open) else 1.44)
+		var main_door_w := minf(3.0, w * 0.34) if is_great else clampf(proto_door_w * minf(sc_x_ext, 1.15), 1.18, 2.85)
 		var main_doors := [{
 			"wall": main_door_wall,
 			"x": 0.0,
 			"w": main_door_w,
-			"h": minf(2.55, main_ceil - 0.30),
-			"ground_drop": clampf(y_main - main_apron_y, 0.0, 1.55),
+			"h": 2.55,
+			"ground_drop": clampf(y_main - main_apron_y, 0.0, 1.85),
 		}]
-		# Add secondary shopfront walk-in / open arch bays ONLY when non-great exterior prototype cuts secondary arches!
-		if (not is_great) and main_front_open and main_role in ["shop", "workshop", "tavern"] and float(q_sz[0]) * 0.28 > 2.66 and hw_in >= 4.4:
-			for s_arch: float in [-1.0, 1.0]:
-				var arch_cx := s_arch * minf(hw_in * 0.56, 3.4)
-				if absf(arch_cx) - 1.1 > main_door_w * 0.5 + 0.35:
-					main_doors.append({
-						"wall": "front",
-						"x": arch_cx,
-						"w": 2.1,
-						"h": minf(2.45, main_ceil - 0.35),
-						"is_arch": true,
-						"counter": main_role == "shop" and s_arch < 0.0,
-						"ground_drop": 0.0,
-					})
+		# Match exact scaled prototype X coordinate of secondary bazaar shopfront arches in `_open_box`!
+		var shop_arch_lim := hw_in - 0.45
+		if hw_in * 2.0 >= 17.5 and hd_in * 2.0 >= 13.5:
+			shop_arch_lim = clampf(hw_in * 0.32, 3.8, 8.2) - 0.35
+		if (not is_great) and main_front_open and is_commercial and float(q_sz[0]) >= 9.2:
+			var acx_p := minf(float(q_sz[0]) * 0.28, 3.35)
+			if acx_p > 2.6 * 0.5 + 1.35:
+				var aw_p := minf(2.2, float(q_sz[0]) * 0.22)
+				var arch_cx_w := acx_p * sc_x_ext
+				var arch_w_w := clampf(aw_p * minf(sc_x_ext, 1.15), 1.4, 2.4)
+				if arch_cx_w + arch_w_w * 0.5 <= shop_arch_lim and arch_cx_w - arch_w_w * 0.5 > main_door_w * 0.5 + 0.30:
+					for s_arch: float in [-1.0, 1.0]:
+						main_doors.append({
+							"wall": "front",
+							"x": s_arch * arch_cx_w,
+							"w": arch_w_w,
+							"h": 2.45,
+							"is_arch": true,
+							"counter": main_role == "shop" and s_arch < 0.0,
+							"ground_drop": 0.0,
+						})
 
-		# Partition oversized residential ground floors into a human-scaled Front Living/Reception Hall + Back Bedchamber/Kitchen!
-		if (not is_great) and (h_vis >= main_ceil + 3.65) and (h_vis - (main_ceil + FLOOR_T) < 3.70):
-			main_ceil = maxf(3.15, h_vis - FLOOR_T - 3.72)
-		var y_up0_est := main_ceil + FLOOR_T
-		var up_ceil_est := clampf(minf(h_vis - y_up0_est - 0.88, 3.30), 2.75, 3.55)
-		var taper_up_est := LEAN * (y_up0_est + up_ceil_est) + WALL_T
-		var hw_up_est := maxf(1.6, w * 0.5 - taper_up_est)
-		var hd_up_est := maxf(1.6, d * 0.5 - taper_up_est)
-		var has_upper := (not is_great) and (h_vis >= main_ceil + 3.65) and (hw_up_est >= 2.35 and hd_up_est >= 2.45) and (up_ceil_est >= 2.75)
-		var stair_info := {}
-		if has_upper:
-			var sx0_s := -hw_up_est + 0.14
-			var sz0_s := -hd_up_est + 0.36
-			stair_info = {"x0": sx0_s, "x1": sx0_s + 1.02, "z0": sz0_s, "z1": minf(hd_up_est - 0.85, sz0_s + 3.45)}
-
-		var side_door_x := clampf(hw_in - 1.15, 0.85, maxf(0.90, hw_in - 0.90))
-		if main_role == "residential" and wealth == "poor" and (hw_in * 2.0 > 7.8 or hd_in * 2.0 > 7.4):
-			# Cozy partitioned working-class cottage: front living/hearth room + back sleeping room (off-center partition door keeps center back wall free for hearth!)
-			var split_z := clampf(hd_in - 5.4, -hd_in + 2.8, hd_in - 3.4) if main_front_open else clampf(-hd_in + 5.4, -hd_in + 3.4, hd_in - 2.8)
-			if main_front_open:
-				rooms.append({
-					"id": "ground_living", "role": "residential", "sub_kind": "living", "cls": cls, "wealth": wealth,
-					"box": [-hw_in, 0.0, split_z, hw_in, main_ceil, hd_in],
-					"doors": main_doors + [{"wall": "back", "x": side_door_x, "w": 1.12, "h": 2.2, "internal": true}],
-					"windowed": true, "stair": {},
-				})
-				rooms.append({
-					"id": "ground_bedroom", "role": "residential", "sub_kind": "bedroom", "cls": cls, "wealth": wealth,
-					"box": [-hw_in, 0.0, -hd_in, hw_in, main_ceil, split_z - 0.18],
-					"doors": [{"wall": "front", "x": side_door_x, "w": 1.12, "h": 2.2, "internal": true}],
-					"windowed": true, "stair": stair_info,
-				})
-			else:
-				rooms.append({
-					"id": "ground_living", "role": "residential", "sub_kind": "living", "cls": cls, "wealth": wealth,
-					"box": [-hw_in, 0.0, -hd_in, hw_in, main_ceil, split_z],
-					"doors": main_doors + [{"wall": "front", "x": side_door_x, "w": 1.12, "h": 2.2, "internal": true}],
-					"windowed": true, "stair": stair_info,
-				})
-				rooms.append({
-					"id": "ground_bedroom", "role": "residential", "sub_kind": "bedroom", "cls": cls, "wealth": wealth,
-					"box": [-hw_in, 0.0, split_z + 0.18, hw_in, main_ceil, hd_in],
-					"doors": [{"wall": "back", "x": side_door_x, "w": 1.12, "h": 2.2, "internal": true}],
-					"windowed": true, "stair": {},
-				})
-		elif main_role == "residential" and wealth == "mid" and hd_in * 2.0 > 10.6:
-			# Middle-class townhouse: front reception/work hall + back kitchen/family room (off-center partition door keeps back hearth center clear!)
-			var split_z_m := clampf(hd_in - 6.8, -hd_in + 3.4, hd_in - 4.2) if main_front_open else clampf(-hd_in + 6.8, -hd_in + 4.2, hd_in - 3.4)
-			if main_front_open:
-				rooms.append({
-					"id": "ground_hall", "role": "residential", "sub_kind": "living", "cls": cls, "wealth": wealth,
-					"box": [-hw_in, 0.0, split_z_m, hw_in, main_ceil, hd_in],
-					"doors": main_doors + [{"wall": "back", "x": side_door_x, "w": 1.28, "h": 2.30, "internal": true}],
-					"windowed": true, "stair": {},
-				})
-				rooms.append({
-					"id": "ground_kitchen", "role": "residential", "sub_kind": "kitchen" if has_upper else "bedroom", "cls": cls, "wealth": wealth,
-					"box": [-hw_in, 0.0, -hd_in, hw_in, main_ceil, split_z_m - 0.18],
-					"doors": [{"wall": "front", "x": side_door_x, "w": 1.28, "h": 2.30, "internal": true}],
-					"windowed": true, "stair": stair_info,
-				})
-			else:
-				rooms.append({
-					"id": "ground_hall", "role": "residential", "sub_kind": "living", "cls": cls, "wealth": wealth,
-					"box": [-hw_in, 0.0, -hd_in, hw_in, main_ceil, split_z_m],
-					"doors": main_doors + [{"wall": "front", "x": side_door_x, "w": 1.28, "h": 2.30, "internal": true}],
-					"windowed": true, "stair": stair_info,
-				})
-				rooms.append({
-					"id": "ground_kitchen", "role": "residential", "sub_kind": "kitchen" if has_upper else "bedroom", "cls": cls, "wealth": wealth,
-					"box": [-hw_in, 0.0, split_z_m + 0.18, hw_in, main_ceil, hd_in],
-					"doors": [{"wall": "back", "x": side_door_x, "w": 1.28, "h": 2.30, "internal": true}],
-					"windowed": true, "stair": {},
-				})
-		elif main_role == "shop" and hd_in * 2.0 > 10.5 and main_front_open:
-			# Shophouse: front retail bazaar hall (6.4 m deep) + back storeroom/residence
-			var shop_split := hd_in - 6.4
-			rooms.append({
-				"id": "ground_shop", "role": "shop", "sub_kind": "shop", "cls": cls, "wealth": wealth,
-				"box": [-hw_in, 0.0, shop_split, hw_in, main_ceil, hd_in],
-				"doors": main_doors + [{"wall": "back", "x": side_door_x, "w": 1.22, "h": 2.25, "internal": true}],
-				"windowed": true, "stair": {},
-			})
-			rooms.append({
-				"id": "ground_back", "role": "residential", "sub_kind": "living" if has_upper else "bedroom", "cls": cls, "wealth": wealth,
-				"box": [-hw_in, 0.0, -hd_in, hw_in, main_ceil, shop_split - 0.18],
-				"doors": [{"wall": "front", "x": side_door_x, "w": 1.22, "h": 2.25, "internal": true}],
-				"windowed": true, "stair": stair_info,
-			})
-		else:
-			rooms.append({
-				"id": "ground",
-				"role": main_role,
-				"sub_kind": "salon" if (main_role == "residential" and wealth == "rich" and has_upper) else "main",
-				"cls": cls,
-				"wealth": wealth,
-				"box": [-hw_in, 0.0, -hd_in, hw_in, main_ceil, hd_in],
-				"doors": main_doors,
-				"windowed": true,
-				"stair": stair_info,
-			})
+		_plan_all_upper_and_main_storeys(rooms, w, d, h_vis, q_sz, is_great, kind, main_role, wealth, cls, main_front_open, main_doors)
 
 		var main_door_z := (d * 0.5 + 0.30) if main_front_open else (-d * 0.5 - 0.30)
 		var main_door_dir := (turn * Vector3.BACK) if main_front_open else (turn * Vector3.FORWARD)
@@ -454,26 +364,6 @@ static func plan_lots(bldg_lots: Array, h_fn: Callable, ways: Array = []) -> Arr
 				"span_w": hw_in * 2.0,
 				"on_back": s_face < 0.0,
 			}
-
-		# Upper Storey Room (Bedchamber / Family Quarters) — keep >= 0.88 m roof plenum below exterior roof & rooftop kiosks!
-		if has_upper:
-			var y_up0 := main_ceil + FLOOR_T
-			var up_ceil := clampf(minf(h_vis - y_up0 - 0.88, 3.30), 2.75, 3.55)
-			var taper_up := LEAN * (y_up0 + up_ceil) + WALL_T
-			var hw_up := maxf(1.6, w * 0.5 - taper_up)
-			var hd_up := maxf(1.6, d * 0.5 - taper_up)
-			if hw_up >= 2.2 and hd_up >= 2.2 and up_ceil >= 2.7:
-				rooms.append({
-					"id": "upper_chamber",
-					"role": "residential",
-					"sub_kind": "bedroom",
-					"cls": cls,
-					"wealth": wealth,
-					"box": [-hw_up, y_up0, -hd_up, hw_up, y_up0 + up_ceil, hd_up],
-					"doors": [],
-					"windowed": true,
-					"stair_well": stair_info,
-				})
 
 		# Precompute deterministic window u-positions & structural hall columns for every room so furniture never collides!
 		for r_d: Dictionary in rooms:
@@ -513,6 +403,8 @@ static func plan_lots(bldg_lots: Array, h_fn: Callable, ways: Array = []) -> Arr
 			"steep_terrace": steep_terrace,
 			"has_lower_street_room": has_lower_street_room,
 			"y_lower_world": y_lower_world,
+			"lower_cut_z": z_cut_local,
+			"y_plinth_bot_rel": minf(-0.65, (y_low_corner - y_main) - 1.25),
 			"y_front": y_front,
 			"y_back": y_back,
 			"paint": paint_custom,
@@ -525,6 +417,295 @@ static func plan_lots(bldg_lots: Array, h_fn: Callable, ways: Array = []) -> Arr
 		L["rx_plan"] = b_plan
 		plans.append(b_plan)
 	return plans
+
+
+static func _plan_all_upper_and_main_storeys(rooms: Array, w: float, d: float, h_vis: float, q_sz: Array, is_great: bool, kind: String, main_role: String, wealth: String, cls: Dictionary, main_front_open: bool, main_doors: Array) -> void:
+	# 1. Build exact vertical tier envelopes matching `_build_open_house_mesh` / `_build_open_great_mesh` so 0% of enclosed height is ever missed or poked!
+	var tiers: Array = []   # [y0_rel, ymax_rel, ins_x, ins_z, lean_k]
+	if not is_great:
+		var q_h := float(q_sz[2])
+		var ext_roof_rel := (q_h - 0.35) * (h_vis / q_h) - 0.40
+		tiers.append([0.0, maxf(3.05, ext_roof_rel - 0.18), 0.0, 0.0, LEAN])
+	else:
+		var least := minf(w, d)
+		if kind == "landmark":
+			var y_lm0 := maxf(3.8, h_vis * 0.36 - 0.96)
+			tiers.append([0.0, y_lm0, 0.0, 0.0, 0.05])
+			# Large domed landmark (e.g. Grand Bath 62x88x26): claim the 24.8m central turquoise dome drum as walkable rotunda galleries!
+			var r_dm := least * 0.20
+			var hw_rot := r_dm * 0.65
+			var y_rot_bot := y_lm0 + FLOOR_T
+			var y_rot_top := (h_vis * 0.36 + r_dm * 0.58) - 0.96
+			if least >= 28.0 and hw_rot >= 3.2 and y_rot_top - y_rot_bot >= 3.0:
+				tiers.append([y_rot_bot, y_rot_top, maxf(0.0, w * 0.5 - hw_rot - WALL_T), maxf(0.0, d * 0.5 - hw_rot - WALL_T), 0.0])
+		elif kind == "sacred":
+			var y_t0 := maxf(3.8, h_vis * 0.40 - 0.96)
+			tiers.append([0.0, y_t0, 0.0, 0.0, 0.09])
+			var y_t1_bot := y_t0 + FLOOR_T
+			var y_t1_top := h_vis * 0.70 - 0.96
+			var ins1 := least * 0.13
+			if y_t1_top - y_t1_bot >= 2.95 and (minf(w, d) * 0.5 - ins1 - 0.07 * y_t1_top - WALL_T) >= 3.0:
+				tiers.append([y_t1_bot, y_t1_top, ins1, ins1, 0.07])
+				var y_t2_bot := y_t1_top + FLOOR_T
+				var y_t2_top := h_vis * 0.84 - 0.96
+				var ins2 := least * 0.27
+				if y_t2_top - y_t2_bot >= 2.25 and (minf(w, d) * 0.5 - ins2 - 0.05 * y_t2_top - WALL_T) >= 2.3:
+					tiers.append([y_t2_bot, y_t2_top, ins2, ins2, 0.05])
+		elif kind == "civic":
+			tiers.append([0.0, maxf(3.8, h_vis * 0.72 - 0.96), 0.0, 0.0, 0.05])
+		elif kind == "trade":
+			tiers.append([0.0, maxf(3.8, h_vis * 0.86 - 0.96), 0.0, 0.0, 0.045])
+		else:
+			tiers.append([0.0, maxf(3.8, h_vis * 0.80 - 0.96), 0.0, 0.0, 0.05])
+
+	# 2. Expand tiers into discrete storeys [sy0, sy1, hw_s, hd_s]
+	var storeys: Array = []
+	for ti in range(tiers.size()):
+		var td: Array = tiers[ti]
+		var ty0 := float(td[0])
+		var tymax := float(td[1])
+		var t_ins_x := float(td[2])
+		var t_ins_z := float(td[3])
+		var t_lean := float(td[4])
+		var span_h := tymax - ty0
+		var target_st_h := 5.10 if is_great else (3.65 if wealth != "rich" else 3.95)
+		var min_st_h := 3.10 if is_great else 2.75
+		var n_st := maxi(1, int(floor((span_h + FLOOR_T) / target_st_h)))
+		while n_st > 1:
+			var each_h_chk := (span_h - float(n_st - 1) * FLOOR_T) / float(n_st)
+			var top_y1_chk := ty0 + float(n_st) * each_h_chk + float(n_st - 1) * FLOOR_T
+			var tap_x_top := t_ins_x + t_lean * (top_y1_chk + 0.40) + WALL_T
+			var tap_z_top := t_ins_z + t_lean * (top_y1_chk + 0.40) + WALL_T
+			if each_h_chk >= min_st_h and (w * 0.5 - tap_x_top) >= 1.35 and (d * 0.5 - tap_z_top) >= 1.55:
+				break
+			n_st -= 1
+		var each_h := clampf((span_h - float(n_st - 1) * FLOOR_T) / float(n_st), 2.25, 8.80 if is_great else 5.80)
+		for si in range(n_st):
+			var sy0 := ty0 + float(si) * (each_h + FLOOR_T)
+			var sy1 := minf(tymax, sy0 + each_h)
+			if si == n_st - 1 and tymax - sy1 < 2.65:
+				sy1 = tymax
+			var tap_x := t_ins_x + t_lean * (sy1 + 0.40) + WALL_T
+			var tap_z := t_ins_z + t_lean * (sy1 + 0.40) + WALL_T
+			var hw_s := maxf(1.30, w * 0.5 - tap_x)
+			var hd_s := maxf(1.45, d * 0.5 - tap_z)
+			storeys.append([sy0, sy1, hw_s, hd_s])
+
+	# 3. Compute central hall half-width per storey + alternating Left/Right walnut staircases connecting every storey 0 -> N-1!
+	var corr_hws: Array = []
+	for si in range(storeys.size()):
+		var hw_s := float((storeys[si] as Array)[2])
+		var hd_s := float((storeys[si] as Array)[3])
+		if hw_s * 2.0 >= 17.5 and hd_s * 2.0 >= 13.5:
+			corr_hws.append(clampf(hw_s * 0.32, 3.80, 8.20))
+		else:
+			corr_hws.append(hw_s)
+
+	var stairs_up: Array = []
+	stairs_up.resize(storeys.size())
+	for si in range(storeys.size()):
+		stairs_up[si] = {}
+	for si in range(storeys.size() - 1):
+		var cur_st: Array = storeys[si]
+		var nxt_st: Array = storeys[si + 1]
+		var c_corr := minf(float(corr_hws[si]), float(corr_hws[si + 1]))
+		var hd_common := minf(float(cur_st[3]), float(nxt_st[3]))
+		var use_right := (si % 2 == 1)
+		if c_corr < 2.55 and si > 0:
+			use_right = not (str((stairs_up[si - 1] as Dictionary).get("side", "left")) == "right")
+		var st_w := clampf(minf(1.02, c_corr * 0.72), 0.68, 1.02)
+		var st_mx := 0.08 if c_corr < 1.85 else 0.12
+		var st_x0 := (c_corr - st_mx - st_w) if use_right else (-c_corr + st_mx)
+		var st_x1 := (c_corr - st_mx) if use_right else (-c_corr + st_mx + st_w)
+		# When either connected storey splits front/back (`hd * 2 >= 28 m`), keep stair cleanly inside the rear half (`[-hd_common .. -1.15]`)!
+		var any_deep_split := (float(cur_st[3]) * 2.0 >= 28.0) or (float(nxt_st[3]) * 2.0 >= 28.0)
+		var land_pad := 0.78 if hd_common < 2.45 else 1.15
+		var rear_z_lim := (-1.15) if any_deep_split else (hd_common - (0.72 if hd_common < 2.45 else 1.05))
+		var st_z0 := -hd_common + land_pad
+		var st_z1 := minf(rear_z_lim, st_z0 + 3.45)
+		if st_z1 - st_z0 >= 1.35 and st_x1 - st_x0 >= 0.68:
+			stairs_up[si] = {
+				"x0": st_x0, "x1": st_x1,
+				"z0": st_z0, "z1": st_z1,
+				"side": "right" if use_right else "left",
+			}
+
+	# 4. Emit connected rooms for every storey (3-wing subdivision for monumental/mansion footprints, human-scaled split for medium houses!)
+	for si in range(storeys.size()):
+		var st_rec: Array = storeys[si]
+		var sy0 := float(st_rec[0])
+		var sy1 := float(st_rec[1])
+		var hw_s := float(st_rec[2])
+		var hd_s := float(st_rec[3])
+		var rh_s := sy1 - sy0
+		var st_up: Dictionary = stairs_up[si]
+		var st_well: Dictionary = stairs_up[si - 1] if si > 0 else {}
+		var pfx := "ground" if si == 0 else ("upper_%d" % si)
+		var s_doors: Array = []
+		if si == 0:
+			for md_v: Variant in main_doors:
+				var md: Dictionary = (md_v as Dictionary).duplicate()
+				md["h"] = minf(float(md.get("h", 2.55)), rh_s - 0.28)
+				s_doors.append(md)
+		var s_role := main_role if si == 0 else (main_role if (is_great and main_role in ["sacred", "bath", "civic", "military", "workshop"]) else "residential")
+		var cx_h := float(corr_hws[si])
+
+		if hw_s * 2.0 >= 17.5 and hd_s * 2.0 >= 13.5 and (hw_s - cx_h) >= 3.2:
+			# 3-Wing Monumental / Mansion Layout: Central Hall(s) + West Wing + East Wing!
+			var deep_split := hd_s * 2.0 >= 28.0
+			var door_h_in := minf(2.65 if is_great else 2.28, rh_s - 0.28)
+			var door_w_in := 2.20 if is_great else 1.32
+			if deep_split:
+				var dz_back := -hd_s * 0.48
+				var dz_front := hd_s * 0.52
+				var front_ext_d: Array = []
+				var back_ext_d: Array = []
+				for d_e: Dictionary in s_doors:
+					if str(d_e.get("wall", "front")) == "front":
+						front_ext_d.append(d_e)
+					else:
+						back_ext_d.append(d_e)
+				var mid_door_f := {"wall": "back", "x": 0.0, "w": minf(2.8, cx_h * 0.9), "h": door_h_in, "internal": true}
+				var mid_door_b := {"wall": "front", "x": 0.0, "w": minf(2.8, cx_h * 0.9), "h": door_h_in, "internal": true}
+				rooms.append({
+					"id": pfx + "_nave_front", "role": s_role, "sub_kind": "salon" if (s_role == "residential" and wealth == "rich") else "main",
+					"cls": cls, "wealth": wealth, "box": [-cx_h, sy0, 0.10, cx_h, sy1, hd_s],
+					"doors": front_ext_d + [
+						mid_door_f,
+						{"wall": "left", "x": dz_front, "w": door_w_in, "h": door_h_in, "internal": true},
+						{"wall": "right", "x": dz_front, "w": door_w_in, "h": door_h_in, "internal": true},
+					],
+					"windowed": true, "stair": {}, "stair_well": {},
+					"ext_walls": {"front": true, "back": false, "left": false, "right": false},
+				})
+				rooms.append({
+					"id": pfx + "_nave_back", "role": s_role, "sub_kind": "salon" if (s_role == "residential" and wealth == "rich") else "main",
+					"cls": cls, "wealth": wealth, "box": [-cx_h, sy0, -hd_s, cx_h, sy1, -0.10],
+					"doors": back_ext_d + [
+						mid_door_b,
+						{"wall": "left", "x": dz_back, "w": door_w_in, "h": door_h_in, "internal": true},
+						{"wall": "right", "x": dz_back, "w": door_w_in, "h": door_h_in, "internal": true},
+					],
+					"windowed": true, "stair": st_up, "stair_well": st_well,
+					"ext_walls": {"front": false, "back": true, "left": false, "right": false},
+				})
+				var wing_role_f := s_role
+				var wing_role_b := ("residential" if (si > 0 and s_role in ["shop", "tavern"]) else ("storage" if (si == 0 and main_role == "shop") else s_role))
+				var wing_sub_b := "bedroom" if (wing_role_b == "residential" and si > 0) else ("kitchen" if wing_role_b == "residential" else "main")
+				var wing_sub_f := "bedroom" if (wing_role_f == "residential" and si > 0) else "living"
+				rooms.append({
+					"id": pfx + "_west_front", "role": wing_role_f, "sub_kind": wing_sub_f, "cls": cls, "wealth": wealth,
+					"box": [-hw_s, sy0, 0.10, -cx_h - 0.20, sy1, hd_s],
+					"doors": [{"wall": "right", "x": dz_front, "w": door_w_in, "h": door_h_in, "internal": true}],
+					"windowed": true, "stair": {}, "stair_well": {},
+					"ext_walls": {"front": true, "back": false, "left": true, "right": false},
+				})
+				rooms.append({
+					"id": pfx + "_west_back", "role": wing_role_b, "sub_kind": wing_sub_b, "cls": cls, "wealth": wealth,
+					"box": [-hw_s, sy0, -hd_s, -cx_h - 0.20, sy1, -0.10],
+					"doors": [{"wall": "right", "x": dz_back, "w": door_w_in, "h": door_h_in, "internal": true}],
+					"windowed": true, "stair": {}, "stair_well": {},
+					"ext_walls": {"front": false, "back": true, "left": true, "right": false},
+				})
+				rooms.append({
+					"id": pfx + "_east_front", "role": wing_role_f, "sub_kind": wing_sub_f, "cls": cls, "wealth": wealth,
+					"box": [cx_h + 0.20, sy0, 0.10, hw_s, sy1, hd_s],
+					"doors": [{"wall": "left", "x": dz_front, "w": door_w_in, "h": door_h_in, "internal": true}],
+					"windowed": true, "stair": {}, "stair_well": {},
+					"ext_walls": {"front": true, "back": false, "left": false, "right": true},
+				})
+				rooms.append({
+					"id": pfx + "_east_back", "role": wing_role_b, "sub_kind": wing_sub_b, "cls": cls, "wealth": wealth,
+					"box": [cx_h + 0.20, sy0, -hd_s, hw_s, sy1, -0.10],
+					"doors": [{"wall": "left", "x": dz_back, "w": door_w_in, "h": door_h_in, "internal": true}],
+					"windowed": true, "stair": {}, "stair_well": {},
+					"ext_walls": {"front": false, "back": true, "left": false, "right": true},
+				})
+			else:
+				# Keep side-wing doorway Z clear of back staircases (`st_z1` reaches up to `-hd_s + 4.60`)!
+				var min_clear_z := -hd_s + 2.0
+				for sd_c: Dictionary in [st_up, st_well]:
+					if not sd_c.is_empty():
+						min_clear_z = maxf(min_clear_z, float(sd_c["z1"]) + 1.15)
+				var dz_side := clampf(maxf(0.25 * hd_s, min_clear_z), -hd_s + 1.4, hd_s - 1.4)
+				var w_role_l := ("residential" if (si > 0 and s_role in ["shop", "tavern"]) else s_role)
+				var w_sub_l := "bedroom" if (w_role_l == "residential" and si > 0) else ("kitchen" if (w_role_l == "residential" and si == 0) else "main")
+				var w_sub_r := "bedroom" if (w_role_l == "residential") else "main"
+				rooms.append({
+					"id": pfx + "_hall", "role": s_role, "sub_kind": "salon" if (s_role == "residential" and wealth == "rich" and si == 0) else "main",
+					"cls": cls, "wealth": wealth, "box": [-cx_h, sy0, -hd_s, cx_h, sy1, hd_s],
+					"doors": s_doors + [
+						{"wall": "left", "x": dz_side, "w": door_w_in, "h": door_h_in, "internal": true},
+						{"wall": "right", "x": dz_side, "w": door_w_in, "h": door_h_in, "internal": true},
+					],
+					"windowed": true, "stair": st_up, "stair_well": st_well,
+					"ext_walls": {"front": true, "back": true, "left": false, "right": false},
+				})
+				rooms.append({
+					"id": pfx + "_west", "role": w_role_l, "sub_kind": w_sub_l, "cls": cls, "wealth": wealth,
+					"box": [-hw_s, sy0, -hd_s, -cx_h - 0.20, sy1, hd_s],
+					"doors": [{"wall": "right", "x": dz_side, "w": door_w_in, "h": door_h_in, "internal": true}],
+					"windowed": true, "stair": {}, "stair_well": {},
+					"ext_walls": {"front": true, "back": true, "left": true, "right": false},
+				})
+				rooms.append({
+					"id": pfx + "_east", "role": w_role_l, "sub_kind": w_sub_r, "cls": cls, "wealth": wealth,
+					"box": [cx_h + 0.20, sy0, -hd_s, hw_s, sy1, hd_s],
+					"doors": [{"wall": "left", "x": dz_side, "w": door_w_in, "h": door_h_in, "internal": true}],
+					"windowed": true, "stair": {}, "stair_well": {},
+					"ext_walls": {"front": true, "back": true, "left": false, "right": true},
+				})
+			continue
+
+		# Medium/Compact Footprint Storey (Ground or Upper): split front/back when deep enough and stairs stay clear in rear room!
+		var rear_need := 3.4
+		for sd_r: Dictionary in [st_up, st_well]:
+			if not sd_r.is_empty():
+				rear_need = maxf(rear_need, (float(sd_r["z1"]) - (-hd_s)) + 1.45)
+		var can_split_fb := (not is_great) and (hd_s * 2.0 >= rear_need + 4.4) and (
+			(si == 0 and s_role == "residential" and wealth in ["poor", "mid"] and (hw_s * 2.0 > 7.8 or hd_s * 2.0 > 8.6))
+			or (si == 0 and s_role == "shop" and hd_s * 2.0 > 10.5 and main_front_open)
+			or (si > 0 and hd_s * 2.0 >= 12.2)
+		)
+		if can_split_fb and (si > 0 or main_front_open):
+			var split_z := clampf(hd_s - (6.2 if s_role == "shop" else 5.4), -hd_s + rear_need, hd_s - 3.6)
+			# Pick partition doorway X clear of both Left (`-hw_s..+1.3`) and Right (`+hw_s-1.3..+hw_s`) stairs!
+			var side_door_x := 0.0
+			if st_up.is_empty() and st_well.is_empty():
+				side_door_x = clampf(hw_s - 1.15, 0.0, maxf(0.0, hw_s - 0.90))
+			var p_dw := 1.22
+			var p_dh := minf(2.24, rh_s - 0.28)
+			var front_sub := "shop" if (si == 0 and s_role == "shop") else ("bedroom" if si > 0 else "living")
+			var back_sub := "bedroom" if (si > 0 or storeys.size() == 1) else ("kitchen" if wealth == "mid" else "living")
+			rooms.append({
+				"id": pfx + "_front", "role": s_role, "sub_kind": front_sub, "cls": cls, "wealth": wealth,
+				"box": [-hw_s, sy0, split_z + 0.09, hw_s, sy1, hd_s],
+				"doors": s_doors + [{"wall": "back", "x": side_door_x, "w": p_dw, "h": p_dh, "internal": true}],
+				"windowed": true, "stair": {}, "stair_well": {},
+				"ext_walls": {"front": true, "back": false, "left": true, "right": true},
+			})
+			rooms.append({
+				"id": pfx + "_back", "role": "residential", "sub_kind": back_sub, "cls": cls, "wealth": wealth,
+				"box": [-hw_s, sy0, -hd_s, hw_s, sy1, split_z - 0.09],
+				"doors": [{"wall": "front", "x": side_door_x, "w": p_dw, "h": p_dh, "internal": true}],
+				"windowed": true, "stair": st_up, "stair_well": st_well,
+				"ext_walls": {"front": false, "back": true, "left": true, "right": true},
+			})
+		else:
+			var single_sub := "bedroom" if (si > 0 and s_role == "residential") else ("salon" if (s_role == "residential" and wealth == "rich" and storeys.size() > 1) else "main")
+			rooms.append({
+				"id": pfx,
+				"role": s_role,
+				"sub_kind": single_sub,
+				"cls": cls,
+				"wealth": wealth,
+				"box": [-hw_s, sy0, -hd_s, hw_s, sy1, hd_s],
+				"doors": s_doors,
+				"windowed": true,
+				"stair": st_up,
+				"stair_well": st_well,
+				"ext_walls": {"front": true, "back": true, "left": true, "right": true},
+			})
 
 
 static func _build_way_grid(ways: Array) -> Dictionary:
@@ -639,7 +820,7 @@ static func _plan_room_windows(R: Dictionary) -> Dictionary:
 				has_ext_front = true
 	var focal_w := "front" if (has_ext_back and not has_ext_front) else "back"
 
-	var rid := str(R.get("id", ""))
+	var ext_w: Dictionary = R.get("ext_walls", {})
 	var specs := [
 		["front", x0, x1],
 		["back", x0, x1],
@@ -650,9 +831,7 @@ static func _plan_room_windows(R: Dictionary) -> Dictionary:
 		var wname := str(ws[0])
 		var u_min := float(ws[1])
 		var u_max := float(ws[2])
-		var is_internal_wall := (wname == "back" and rid.begins_with("ground_") and not (rid in ["ground_bedroom", "ground_kitchen", "ground_back"])) \
-			or (wname == "front" and rid in ["ground_bedroom", "ground_kitchen", "ground_back"])
-		if is_internal_wall:
+		if not ext_w.is_empty() and not bool(ext_w.get(wname, true)):
 			continue
 		var wdoors: Array = []
 		for d_v: Variant in doors:
@@ -683,12 +862,14 @@ static func _plan_room_windows(R: Dictionary) -> Dictionary:
 				# Keep center of focal wall clear for hearths, canopy beds, forges, bread ovens, samovars & tapestries!
 				if wname == focal_w and absf(w_u - (u_min + u_max) * 0.5) < 2.15:
 					continue
-				# Keep left wall clear along staircase / stairwell run!
-				if wname == "left":
+				# Keep left/right wall clear along staircase / stairwell run!
+				if wname in ["left", "right"]:
 					var hit_stair := false
 					for sd: Dictionary in [st_up, st_well]:
-						if not sd.is_empty() and w_u > float(sd["z0"]) - 0.55 and w_u < float(sd["z1"]) + 0.55:
-							hit_stair = true
+						if not sd.is_empty():
+							var sd_side := str(sd.get("side", "left"))
+							if sd_side == wname and w_u > float(sd["z0"]) - 0.85 and w_u < float(sd["z1"]) + 0.55:
+								hit_stair = true
 					if hit_stair:
 						continue
 				wlist.append(w_u)
@@ -838,12 +1019,13 @@ static func build_superficial(parent: Node3D, plans: Array, boat_lots: Array, h_
 
 		if bool(P["is_great"]):
 			var g_kind := str(P["kind"])
-			var g_nm := "rx_great_%s_%d_%d_%d" % [g_kind, int(round(w)), int(round(d)), int(round(h_vis))]
+			var g_front := 1 if not bool(P["steep_terrace"]) else 0
+			var g_nm := "rx_great_%s_%d_%d_%d_%d" % [g_kind, int(round(w)), int(round(d)), int(round(h_vis)), g_front]
 			_mesh_mutex.lock()
 			if not _ext_meshes.has(g_nm):
 				var g_rng := RandomNumberGenerator.new()
 				g_rng.seed = _hash_u32(g_nm)
-				_ext_meshes[g_nm] = _build_open_great_mesh(g_kind, w, d, h_vis, not bool(P["steep_terrace"]), g_rng)
+				_ext_meshes[g_nm] = _build_open_great_mesh(g_kind, w, d, h_vis, g_front == 1, g_rng)
 			_mesh_mutex.unlock()
 			_lay_instance(put, g_nm, Transform3D(turn, at), Color(0.0, 0.0, 0.0, _unit(str(P["id"]), "gseed")))
 			great_n += 1
@@ -857,15 +1039,17 @@ static func build_superficial(parent: Node3D, plans: Array, boat_lots: Array, h_
 		var back_open := bool(P["steep_terrace"])
 		var back_shop := bool(P["commercial"]) and back_open and not bool(P["has_lower_street_room"])
 		var has_below := bool(P["has_lower_street_room"])
-		var m_nm := "rx_h_%d_%d_%d_%d_%d_%d_%d" % [sz_i, var_i, deep, 1 if front_open else 0, 1 if shop_mode else 0, 2 if back_shop else (1 if back_open else 0), 1 if has_below else 0]
+		var q_sz: Array = SIZES[sz_i]
+		var sc_y := h_vis / float(q_sz[2])
+		var dh_q := clampi(roundi((3.20 / maxf(0.35, sc_y)) * 2.0), 5, 14)
+		var m_nm := "rx_h_%d_%d_%d_%d_%d_%d_%d_%d" % [sz_i, var_i, deep, 1 if front_open else 0, 1 if shop_mode else 0, 2 if back_shop else (1 if back_open else 0), 1 if has_below else 0, dh_q]
 
 		_mesh_mutex.lock()
 		if not _ext_meshes.has(m_nm):
-			_ext_meshes[m_nm] = _build_open_house_mesh(sz_i, var_i, deep, front_open, shop_mode, back_open, back_shop, has_below)
+			_ext_meshes[m_nm] = _build_open_house_mesh(sz_i, var_i, deep, front_open, shop_mode, back_open, back_shop, has_below, float(dh_q) * 0.5)
 		_mesh_mutex.unlock()
 
-		var q_sz: Array = SIZES[sz_i]
-		var sc_basis := Basis.from_scale(Vector3(w / float(q_sz[0]), h_vis / float(q_sz[2]), d / float(q_sz[1])))
+		var sc_basis := Basis.from_scale(Vector3(w / float(q_sz[0]), sc_y, d / float(q_sz[1])))
 		_lay_instance(put, m_nm, Transform3D(turn * sc_basis, at), paint)
 		house_n += 1
 
@@ -1051,7 +1235,7 @@ static func _draw_smoke(ext_root: Node3D, roofs: Array) -> void:
 
 
 # ------------------------------------------------------------------------------------------------- 3. Open-Portal Exterior Prototype Builders
-static func _build_open_house_mesh(sz_i: int, v: int, deep: int, front_open: bool, shop_front: bool, back_open: bool, back_shop: bool, has_below := false) -> ArrayMesh:
+static func _build_open_house_mesh(sz_i: int, v: int, deep: int, front_open: bool, shop_front: bool, back_open: bool, back_shop: bool, has_below := false, p_door_h := 3.0) -> ArrayMesh:
 	var q: Array = SIZES[sz_i]
 	var w: float = float(q[0])
 	var d: float = float(q[1])
@@ -1060,7 +1244,7 @@ static func _build_open_house_mesh(sz_i: int, v: int, deep: int, front_open: boo
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31 * sz_i + v
 	var rect := Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5)
-	_open_box(p, rng, rect, 0.0, h, LEAN, true, front_open, shop_front, back_open, back_shop)
+	_open_box(p, rng, rect, 0.0, h, LEAN, true, front_open, shop_front, back_open, back_shop, p_door_h)
 	if has_below and deep > 0:
 		_foot_with_below_cut(p, rect, LEAN, v, deep, w)
 	else:
@@ -1073,7 +1257,14 @@ static func _build_open_house_mesh(sz_i: int, v: int, deep: int, front_open: boo
 		var c := a + (Vector2.ZERO - a) * 0.12
 		var e := v2(-signf(a.x) * w * rng.randf_range(0.30, 0.44), -signf(a.y) * d * rng.randf_range(0.34, 0.60))
 		room = Rect2(c, e).abs()
-		_open_box(p, rng, Cd.rect2(room.position.x, room.position.y, room.end.x, room.end.y), h - 0.4, h + rng.randf_range(2.5, 3.3), 0.03, false, false, false, false, false)
+		# Open-sided 4-post rooftop timber belvedere shade pergola (zero sealed unenterable rooftop boxes!)
+		var py0 := h - 0.36
+		var py1 := h + rng.randf_range(2.25, 2.85)
+		for px_c: float in [room.position.x + 0.18, room.end.x - 0.18]:
+			for pz_c: float in [room.position.y + 0.18, room.end.y - 0.18]:
+				p.bx(_r(WOOD), px_c - 0.11, py0, pz_c - 0.11, px_c + 0.11, py1, pz_c + 0.11, 0.0, "")
+		p.bx(_r(BAND), room.position.x - 0.10, py1 - 0.24, room.position.y - 0.10, room.end.x + 0.10, py1 - 0.04, room.end.y + 0.10, 0.0, "")
+		p.bx(_r(EAVE), room.position.x - 0.22, py1 - 0.04, room.position.y - 0.22, room.end.x + 0.22, py1 + 0.14, room.end.y + 0.22, 0.0, "")
 
 	var top := h - 0.33
 	for j in 9:
@@ -1115,7 +1306,7 @@ static func _build_open_house_mesh(sz_i: int, v: int, deep: int, front_open: boo
 ##   e = 1: (+hw,-hd) -> (+hw,+hd) = RIGHT (+x) wall
 ##   e = 2: (+hw,+hd) -> (-hw,+hd) = FRONT (+z) wall
 ##   e = 3: (-hw,+hd) -> (-hw,-hd) = LEFT (-x) wall
-static func _open_box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: float, h: float, lean: float, whole: bool, front_open: bool, shop_front: bool, back_open: bool, back_shop: bool) -> void:
+static func _open_box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: float, h: float, lean: float, whole: bool, front_open: bool, shop_front: bool, back_open: bool, back_shop: bool, p_door_h := 3.0) -> void:
 	for e in 4:
 		var a := c[e]
 		var b := c[(e + 1) % 4]
@@ -1130,16 +1321,17 @@ static func _open_box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, 
 
 		var door_cx := L * 0.5
 		var door_w := (2.6 if is_shop_face else 1.44)
-		var door_h := 2.65
+		var door_h := clampf(p_door_h, 2.45, maxf(2.55, H - 1.20))
+		var arch_h := clampf(door_h - 0.16, 2.35, maxf(2.45, H - 1.22))
 		if has_portal:
-			var d_hole := Cd.moved(Cd.outline("persian" if is_shop_face else "trap", door_w, door_h, 7), v2(door_cx, 0.36))
+			var d_hole := Cd.moved(Cd.outline("persian" if is_shop_face else "trap", door_w, door_h, 7), v2(door_cx, 0.02))
 			holes.append(d_hole)
 			if is_shop_face and L >= 9.2:
 				for s_b: float in [-1.0, 1.0]:
 					var acx := L * 0.5 + s_b * minf(L * 0.28, 3.35)
 					if absf(acx - door_cx) > door_w * 0.5 + 1.35:
 						var aw := minf(2.2, L * 0.22)
-						var a_hole := Cd.moved(Cd.outline("persian", aw, 2.45, 7), v2(acx, 0.38))
+						var a_hole := Cd.moved(Cd.outline("persian", aw, arch_h, 7), v2(acx, 0.02))
 						holes.append(a_hole)
 
 		# Cut wall courses cleanly around open portals using Shell.course (calls Cd.skin)
@@ -1158,32 +1350,39 @@ static func _open_box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, 
 
 		# Dress the open portals with 3D jambs, lintels, valances, open door leaves & shop awnings!
 		if has_portal:
-			var d_frame_out := Cd.moved(Cd.outline("persian" if is_shop_face else "trap", door_w + 0.52, door_h + 0.28, 7), v2(door_cx, 0.36))
-			var d_inner := Cd.moved(Cd.outline("persian" if is_shop_face else "trap", door_w, door_h, 7), v2(door_cx, 0.36))
+			var d_frame_out := Cd.moved(Cd.outline("persian" if is_shop_face else "trap", door_w + 0.52, door_h + 0.28, 7), v2(door_cx, 0.02))
+			var d_inner := Cd.moved(Cd.outline("persian" if is_shop_face else "trap", door_w, door_h, 7), v2(door_cx, 0.02))
 			p.rule(_r(ROUND), Cd.up3(d_frame_out, 0.075), Cd.up3(d_inner, 0.075), 1.0)
 			p.rule(_r(ROUND), Cd.up3(d_inner, 0.075), Cd.up3(d_inner, -0.36), -1.0)
-			p.bx(_r(WOOD), door_cx - door_w * 0.5 - 0.28, 0.36 + door_h, -0.05, door_cx + door_w * 0.5 + 0.28, 0.36 + door_h + 0.16, 0.18, 0.0, "n")
-			p.bx(_r(VAL), door_cx - door_w * 0.5 - 0.34, 0.36 + door_h + 0.16, 0.0, door_cx + door_w * 0.5 + 0.34, 0.36 + door_h + 0.42, 0.14, 0.0, "n")
-			p.bx(_r(FOOT), door_cx - door_w * 0.5 - 0.26, -0.45, -0.36, door_cx + door_w * 0.5 + 0.26, 0.38, 0.38, 0.0, "")
+			p.bx(_r(WOOD), door_cx - door_w * 0.5 - 0.28, 0.02 + door_h, -0.05, door_cx + door_w * 0.5 + 0.28, 0.02 + door_h + 0.16, 0.18, 0.0, "n")
+			p.bx(_r(VAL), door_cx - door_w * 0.5 - 0.34, 0.02 + door_h + 0.16, 0.0, door_cx + door_w * 0.5 + 0.34, 0.02 + door_h + 0.42, 0.14, 0.0, "n")
+			p.bx(_r(FOOT), door_cx - door_w * 0.5 - 0.26, -0.45, -0.36, door_cx + door_w * 0.5 + 0.26, 0.04, 0.38, 0.0, "")
 			# Carved wooden double door leaves swung invitingly open inward (76 deg)!
 			var leaf_w := door_w * 0.46
 			for s_lf: float in [-1.0, 1.0]:
 				p.push(Transform3D(Basis(Vector3.UP, s_lf * 1.32), Vector3(door_cx + s_lf * (door_w * 0.5 - 0.04), 0.40, -0.06)))
 				var lx0 := 0.0 if s_lf < 0.0 else -leaf_w
 				var lx1 := leaf_w if s_lf < 0.0 else 0.0
-				p.bx(_r(DOOR), lx0, 0.0, -0.035, lx1, minf(2.15, door_h - 0.35), 0.035, 0.0, "")
+				p.bx(_r(DOOR), lx0, 0.0, -0.035, lx1, minf(2.15, door_h - 0.65), 0.035, 0.0, "")
 				p.bx(_r(WOOD), lx0, 0.35, -0.048, lx1, 0.46, 0.048, 0.0, "")
 				p.bx(_r(WOOD), lx0, 1.62, -0.048, lx1, 1.73, 0.048, 0.0, "")
 				p.pop()
 			if is_shop_face:
-				Town._awning(p, maxf(0.65, door_cx - L * 0.42), minf(L - 0.65, door_cx + L * 0.42), 3.25, 0.72, 1.65, rng)
+				var skip_spans := [[door_cx - door_w * 0.5 - 0.16, door_cx + door_w * 0.5 + 0.16]]
+				if L >= 9.2:
+					for s_sk: float in [-1.0, 1.0]:
+						var acx_sk := L * 0.5 + s_sk * minf(L * 0.28, 3.35)
+						if absf(acx_sk - door_cx) > door_w * 0.5 + 1.35:
+							var aw_sk := minf(2.2, L * 0.22)
+							skip_spans.append([acx_sk - aw_sk * 0.5 - 0.12, acx_sk + aw_sk * 0.5 + 0.12])
+				_shop_awning(p, maxf(0.65, door_cx - L * 0.42), minf(L - 0.65, door_cx + L * 0.42), door_h + 0.22, 0.72, 1.65, rng, skip_spans)
 				if L >= 9.2:
 					for s_b: float in [-1.0, 1.0]:
 						var acx := L * 0.5 + s_b * minf(L * 0.28, 3.35)
 						if absf(acx - door_cx) > door_w * 0.5 + 1.35:
 							var aw := minf(2.2, L * 0.22)
-							var ao := Cd.moved(Cd.outline("persian", aw + 0.42, 2.65, 7), v2(acx, 0.38))
-							var ai := Cd.moved(Cd.outline("persian", aw, 2.45, 7), v2(acx, 0.38))
+							var ao := Cd.moved(Cd.outline("persian", aw + 0.42, arch_h + 0.20, 7), v2(acx, 0.02))
+							var ai := Cd.moved(Cd.outline("persian", aw, arch_h, 7), v2(acx, 0.02))
 							p.rule(_r(ROUND), Cd.up3(ao, 0.065), Cd.up3(ai, 0.065), 1.0)
 							p.rule(_r(ROUND), Cd.up3(ai, 0.065), Cd.up3(ai, -0.36), -1.0)
 							if s_b < 0.0:
@@ -1227,7 +1426,33 @@ static func _open_box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, 
 	p.flat(_r(ROOF), Cd.inset(c, lean * (h - y0)), h - 0.35)
 
 
-static func _foot_with_below_cut(p: Cd, c: PackedVector2Array, lean: float, v: int, deep: int, w_nom: float) -> void:
+static func _shop_awning(p: Cd, u0: float, u1: float, y: float, drop: float, out: float, rng: RandomNumberGenerator, skip_spans: Array = []) -> void:
+	var bays := maxi(1, roundi((u1 - u0) / 2.1))
+	var n := bays * 5
+	var rows: Array = []
+	for i in 6:
+		var row := PackedVector3Array()
+		var v := minf(float(i) / 4.0, 1.0)
+		for j in n + 1:
+			var u := float(j) / float(n)
+			var at := Vector3(lerpf(u0, u1, u), y - drop * v - 0.10 * sin(PI * fmod(u * float(bays), 1.0)) * v - 0.06 * sin(PI * v), lerpf(0.06, out, v))
+			if i == 5:
+				at += Vector3(0.0, -0.19 - 0.08 * rng.randf(), 0.012)
+			row.append(at)
+		rows.append(row)
+	p.sheet(_r(AWN), rows, false, -1.0, true)
+	for j in bays + 1:
+		var x := lerpf(u0 + 0.05, u1 - 0.05, float(j) / float(bays))
+		var blocked := false
+		for sp: Array in skip_spans:
+			if x >= float(sp[0]) and x <= float(sp[1]):
+				blocked = true
+				break
+		if not blocked:
+			p.tube(_r(WOOD), PackedVector3Array([Vector3(x, y - drop - 0.92, 0.02), Vector3(x, y - drop - 0.03, out - 0.03)]), 0.025, 5)
+
+
+static func _foot_with_below_cut(p: Cd, c: PackedVector2Array, lean: float, v: int, deep: int, _w_nom: float) -> void:
 	var D: float = float(DEEP[deep])
 	var limed := v == 1 and deep > 1
 	for e in 4:
@@ -1237,8 +1462,8 @@ static func _foot_with_below_cut(p: Cd, c: PackedVector2Array, lean: float, v: i
 		p.push(Shell.frame(a, b, (a + b) * 0.5 + (b - a).orthogonal() * 9.0, 0.0, lean))
 		var holes: Array = []
 		if e == 2:
-			var slot_w := minf(L * 0.55, maxf(2.6, 2.8 * (L / maxf(5.0, w_nom))))
-			holes.append(Cd.rect2(L * 0.5 - slot_w * 0.5, -D - 0.5, L * 0.5 + slot_w * 0.5, -0.45))
+			var slot_w := minf(L * 0.62, 3.55)
+			holes.append(Cd.rect2(L * 0.5 - slot_w * 0.5, -D - 0.5, L * 0.5 + slot_w * 0.5, 0.03))
 		Shell.course(p, _r(FOOT), L, -D, -3.05 if limed else 0.02, holes, 0.05, lean, lean)
 		if limed:
 			Shell.course(p, _r(BODY), L, -3.05, 0.02, holes, 0.02, lean, lean)
@@ -1274,7 +1499,7 @@ static func _build_open_below_mesh(kind: int) -> ArrayMesh:
 				var br := 0.135
 				p.lathe_at(_r(DRY, EARTH), at_b, PackedVector2Array([v2(br * 0.8, 0.88), v2(br, 0.96), v2(br - 0.01, 0.95)]), 8)
 				p.lathe_at(_r(GOODS, j), at_b, PackedVector2Array([v2(br - 0.01, 0.95), v2(br * 0.6, 1.01), v2(0.0, 1.05)]), 8)
-			Town._awning(p, -2.25, 2.25, 2.92, 0.55, 1.65, rng)
+			_shop_awning(p, -2.25, 2.25, 2.92, 0.55, 1.65, rng, [[-1.55, 1.55]])
 		_:
 			var do_o := Cd.moved(Cd.outline("trap", 1.85, 2.55, 5), v2(0, 0.0))
 			var di_o := Cd.moved(Cd.outline("trap", 1.35, 2.30, 5), v2(0, 0.0))
@@ -1293,8 +1518,11 @@ static func _build_open_great_mesh(kind: String, w: float, d: float, h: float, f
 	match kind:
 		"landmark":
 			var y := h * 0.36
-			_open_great_block(p, rect0, 0.0, y, 0.05, {"body": WHITE, "tile": TURQ, "band": COBALT, "round": OCHRE, "in": COBALT, "frieze": 2.4, "cope": COBALT, "portal_e": portal_e})
 			var r := least * 0.20
+			var hw_rot := r * 0.65
+			var has_rot := least >= 28.0 and hw_rot >= 3.2 and ((y + r * 0.58 - 0.96) - (maxf(3.8, y - 0.96) + FLOOR_T)) >= 3.0
+			var lm_cut := Rect2(-hw_rot - 0.15, -hw_rot - 0.15, (hw_rot + 0.15) * 2.0, (hw_rot + 0.15) * 2.0) if has_rot else Rect2()
+			_open_great_block(p, rect0, 0.0, y, 0.05, {"body": WHITE, "tile": TURQ, "band": COBALT, "round": OCHRE, "in": COBALT, "frieze": 2.4, "cope": COBALT, "portal_e": portal_e}, lm_cut)
 			p.lathe(_r(TILES, COBALT), PackedVector2Array([v2(r * 1.05, y - 0.5), v2(r * 1.05, y + r * 0.55), v2(r * 0.96, y + r * 0.60)]), 24)
 			Town._dome(p, TURQ, Vector2.ZERO, y + r * 0.58, r, 22)
 			for sx: float in [-1.0, 1.0]:
@@ -1307,11 +1535,15 @@ static func _build_open_great_mesh(kind: String, w: float, d: float, h: float, f
 					p.pop()
 					Town._dome(p, [MALA, COBALT, COBALT, MALA][j], c, y + qr * 0.62, qr, 14)
 		"sacred":
-			_open_great_block(p, rect0, 0.0, h * 0.40, 0.09, {"body": WHITE, "tile": MADDER, "band": ORPI, "round": BLACK, "in": MADDER, "frieze": 1.4, "arch": false, "storey": 4.2, "bay": 4.0, "portal_e": portal_e})
-			var r1 := Cd.rect2(-w * 0.5 + least * 0.13, -d * 0.5 + least * 0.13, w * 0.5 - least * 0.13, d * 0.5 - least * 0.13)
-			var r2 := Cd.rect2(-w * 0.5 + least * 0.27, -d * 0.5 + least * 0.27, w * 0.5 - least * 0.27, d * 0.5 - least * 0.27)
-			Town._block(p, r1, h * 0.40 - 0.5, h * 0.70, 0.07, {"body": MADDER, "tile": COBALT, "band": WHITE, "round": BLACK, "in": MADDER, "frieze": 1.4, "arch": false, "storey": 3.8, "bay": 3.8})
-			Town._block(p, r2, h * 0.70 - 0.5, h * 0.84, 0.05, {"body": ORPI, "tile": TURQ, "band": MADDER, "round": CINNA, "in": COBALT, "frieze": 1.0, "arch": false, "storey": 3.4, "bay": 3.4})
+			var ins1 := least * 0.13
+			var ins2 := least * 0.27
+			var cut1 := Rect2(-w * 0.5 + ins1, -d * 0.5 + ins1, w - ins1 * 2.0, d - ins1 * 2.0)
+			var cut2 := Rect2(-w * 0.5 + ins2, -d * 0.5 + ins2, w - ins2 * 2.0, d - ins2 * 2.0)
+			_open_great_block(p, rect0, 0.0, h * 0.40, 0.09, {"body": WHITE, "tile": MADDER, "band": ORPI, "round": BLACK, "in": MADDER, "frieze": 1.4, "arch": false, "storey": 4.2, "bay": 4.0, "portal_e": portal_e}, cut1)
+			var r1 := Cd.rect2(-w * 0.5 + ins1, -d * 0.5 + ins1, w * 0.5 - ins1, d * 0.5 - ins1)
+			var r2 := Cd.rect2(-w * 0.5 + ins2, -d * 0.5 + ins2, w * 0.5 - ins2, d * 0.5 - ins2)
+			_open_great_block(p, r1, h * 0.40 - 0.5, h * 0.70, 0.07, {"body": MADDER, "tile": COBALT, "band": WHITE, "round": BLACK, "in": MADDER, "frieze": 1.4, "arch": false, "storey": 3.8, "bay": 3.8, "portal_e": -1}, cut2)
+			_open_great_block(p, r2, h * 0.70 - 0.5, h * 0.84, 0.05, {"body": ORPI, "tile": TURQ, "band": MADDER, "round": CINNA, "in": COBALT, "frieze": 1.0, "arch": false, "storey": 3.4, "bay": 3.4, "portal_e": -1})
 			Town._dome(p, ORPI, Vector2.ZERO, h * 0.84 - 0.3, maxf(1.4, least * 0.085), 12)
 		"civic":
 			var bc: int = [COBALT, COCH, OCHRE, ROSE][rng.randi() % 4]
@@ -1332,13 +1564,13 @@ static func _build_open_great_mesh(kind: String, w: float, d: float, h: float, f
 		var b := rect0[(e + 1) % 4]
 		var L := a.distance_to(b)
 		p.push(Shell.frame(a, b, (a + b) * 0.5 + (b - a).orthogonal() * 9.0, 0.0, 0.05))
-		var pholes: Array = [Cd.moved(Cd.outline("persian", 3.0, 3.4, 9), v2(L * 0.5, 0.35))] if e == portal_e else []
+		var pholes: Array = [Cd.moved(Cd.outline("persian", 3.0, 3.7, 9), v2(L * 0.5, 0.02))] if e == portal_e else []
 		Shell.course(p, _r(FOOT), L, -5.5, 0.6, pholes, 0.12, 0.05, 0.05)
 		p.pop()
 	return Town._fuse(p)
 
 
-static func _open_great_block(p: Cd, c: PackedVector2Array, y0: float, y1: float, lean: float, o: Dictionary) -> void:
+static func _open_great_block(p: Cd, c: PackedVector2Array, y0: float, y1: float, lean: float, o: Dictionary, inner_cut: Rect2 = Rect2()) -> void:
 	var H := y1 - y0
 	var frz: float = float(o.get("frieze", 1.8))
 	var body: int = int(o["body"])
@@ -1351,9 +1583,9 @@ static func _open_great_block(p: Cd, c: PackedVector2Array, y0: float, y1: float
 		var holes: Array = []
 		if e == portal_e:
 			var pw := minf(3.0, L * 0.34)
-			var ph := minf(3.45, H - frz - 0.9)
-			var p_in := Cd.moved(Cd.outline("persian", pw, ph, 9), v2(L * 0.5, 0.38))
-			var p_out := Cd.moved(Cd.outline("persian", pw + 0.72, ph + 0.45, 9), v2(L * 0.5, 0.38))
+			var ph := minf(3.75, H - frz - 0.55)
+			var p_in := Cd.moved(Cd.outline("persian", pw, ph, 9), v2(L * 0.5, 0.02))
+			var p_out := Cd.moved(Cd.outline("persian", pw + 0.72, ph + 0.45, 9), v2(L * 0.5, 0.02))
 			holes.append(p_in)
 			p.rule(_r(TILES, int(o["tile"])), Cd.up3(p_out, 0.09), Cd.up3(p_in, 0.09), 1.0)
 			p.rule(_r(ROUND, int(o["round"])), Cd.up3(p_in, 0.09), Cd.up3(p_in, -0.42), -1.0)
@@ -1388,7 +1620,21 @@ static func _open_great_block(p: Cd, c: PackedVector2Array, y0: float, y1: float
 					p.plate(_r(ROUND, int(o["round"])), PackedVector2Array([v2(xw - 0.95, y), v2(xw + 0.95, y), v2(xw + 0.76, y + 2.6), v2(xw - 0.76, y + 2.6)]), 0.05)
 					p.plate(_r(LIT) if ((j * 7 + s * 3) % 5) < 2 else _r(GLASS), PackedVector2Array([v2(xw - 0.55, y + 0.3), v2(xw + 0.55, y + 0.3), v2(xw + 0.48, y + 2.3), v2(xw - 0.48, y + 2.3)]), 0.08)
 		p.pop()
-	p.flat(_r(ROOF), Cd.inset(c, lean * H), y1 - 0.5)
+	var top_poly := Cd.inset(c, lean * H)
+	if inner_cut.size.x > 0.2 and inner_cut.size.y > 0.2:
+		var rx0 := top_poly[0].x
+		var rz0 := top_poly[0].y
+		var rx1 := top_poly[2].x
+		var rz1 := top_poly[2].y
+		var cx0 := clampf(inner_cut.position.x, rx0, rx1)
+		var cz0 := clampf(inner_cut.position.y, rz0, rz1)
+		var cx1 := clampf(inner_cut.end.x, rx0, rx1)
+		var cz1 := clampf(inner_cut.end.y, rz0, rz1)
+		for strip: Array in [[rx0, rz0, cx0, rz1], [cx1, rz0, rx1, rz1], [cx0, rz0, cx1, cz0], [cx0, cz1, cx1, rz1]]:
+			if float(strip[2]) - float(strip[0]) > 0.04 and float(strip[3]) - float(strip[1]) > 0.04:
+				p.flat(_r(ROOF), Cd.rect2(float(strip[0]), float(strip[1]), float(strip[2]), float(strip[3])), y1 - 0.5)
+	else:
+		p.flat(_r(ROOF), top_poly, y1 - 0.5)
 
 
 static func _build_special_lot(k: Cd, P: Dictionary, _h_fn: Callable) -> void:
@@ -1504,13 +1750,27 @@ static func build_interiors_and_colliders(parent: Node3D, plans: Array) -> Dicti
 	col_root.name = "RxBuildingColliders"
 	parent.add_child(col_root)
 
-	var cell_tools := {}      # Vector2i -> {mat_key -> SurfaceTool}
-	var ceil_tools := {}      # Vector2i -> {mat_key -> SurfaceTool}
-	var col_cells := {}       # Vector2i -> Array of [BoxShape3D, Transform3D]
-	var shape_pool := {}      # Vector3i_mm -> BoxShape3D
+	var int_ck := ""
+	if plans.size() >= 500 and KBuildCache.enabled():
+		var p0: Dictionary = plans[0]
+		var p_last: Dictionary = plans[plans.size() - 1]
+		int_ck = KBuildCache.key([
+			"rx_int_shells_v1", plans.size(), INT_CELL, COL_CELL,
+			str(p0.get("id", "")), snappedf(float(p0.get("y", 0.0)), 0.01),
+			str(p_last.get("id", "")), snappedf(float(p_last.get("y", 0.0)), 0.01),
+			KBuildCache.file_hash("res://data/erehwon-city/town-laid.json"),
+			KBuildCache.file_hash("res://data/erehwon-city/town-ground.bin"),
+		], ["res://royal_xanadu/rx_buildings.gd"])
+		var cached_res := KBuildCache.load_entry("rx_int_shells", int_ck)
+		if cached_res != null and cached_res.has_meta("d") and cached_res.get_meta("d") is Dictionary:
+			var cd: Dictionary = cached_res.get_meta("d")
+			return _instantiate_cached_interiors(cd, shells_root, col_root, mat_map, ceil_mats, t0)
 
+	var cell_tools := {}      # Vector2i -> {mat_key -> QuadBuf}
+	var ceil_tools := {}      # Vector2i -> {mat_key -> QuadBuf}
+	var col_specs_by_cell := {}   # Vector2i -> Array of [Vector3i_mm, Transform3D]
+	var dummy_pool := {}
 	var rooms_built := 0
-	var shapes_built := 0
 
 	for p_v: Variant in plans:
 		var P: Dictionary = p_v
@@ -1528,23 +1788,140 @@ static func build_interiors_and_colliders(parent: Node3D, plans: Array) -> Dicti
 		var col_k := Vector2i(floori(bx / COL_CELL), floori(bz / COL_CELL))
 		var tools: Dictionary = cell_tools.get_or_add(cell_k, {})
 		var ctools: Dictionary = ceil_tools.get_or_add(cell_k, {})
-		var cshapes: Array = col_cells.get_or_add(col_k, [])
+		var cspecs: Array = col_specs_by_cell.get_or_add(col_k, [])
+
+		var hw_pl := float(P["w"]) * 0.5
+		var hd_pl := float(P["d"]) * 0.5
+		var y_pl_bot := float(P.get("y_plinth_bot_rel", -2.5))
+		if y_pl_bot < -FLOOR_T - 0.08:
+			if bool(P.get("has_lower_street_room", false)):
+				var z_cut_p := clampf(float(P.get("lower_cut_z", 0.0)), -hd_pl + 0.4, hd_pl - 0.4)
+				_push_col_box(cspecs, dummy_pool, b_xf, -hw_pl, y_pl_bot, -hd_pl, hw_pl, -FLOOR_T, z_cut_p)
+			else:
+				_push_col_box(cspecs, dummy_pool, b_xf, -hw_pl, y_pl_bot, -hd_pl, hw_pl, -FLOOR_T, hd_pl)
 
 		for r_v: Variant in rooms:
 			var R: Dictionary = r_v
-			_emit_room_envelope_and_colliders(P, R, b_xf, tools, ctools, cshapes, shape_pool)
+			_emit_room_envelope_and_colliders(P, R, b_xf, tools, ctools, cspecs, dummy_pool)
 			rooms_built += 1
 
+	var cache_cells: Array = []
 	var mesh_nodes := 0
 	for ck_v: Vector2i in cell_tools.keys():
 		var cell_node := Node3D.new()
 		cell_node.name = "RxIntCell_%d_%d" % [ck_v.x, ck_v.y]
 		shells_root.add_child(cell_node)
+		var c_meshes := {}
+		var c_cmeshes := {}
 		var t_dict: Dictionary = cell_tools[ck_v]
 		for mk: String in t_dict.keys():
-			var st: SurfaceTool = t_dict[mk]
-			st.generate_normals()
-			var am := st.commit()
+			var qb: QuadBuf = t_dict[mk]
+			var am := qb.commit_mesh()
+			if am == null or am.get_surface_count() == 0:
+				continue
+			if int_ck != "":
+				c_meshes[mk] = am
+			var mi := MeshInstance3D.new()
+			mi.name = "Int_" + mk
+			mi.mesh = am
+			mi.material_override = mat_map.get(mk)
+			mi.visibility_range_end = INT_VIS_END
+			mi.visibility_range_end_margin = 10.0
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+			mi.set_meta("krator_indoor_part", "in")
+			cell_node.add_child(mi)
+			mesh_nodes += 1
+		if ceil_tools.has(ck_v):
+			var ct_dict: Dictionary = ceil_tools[ck_v]
+			for cmk: String in ct_dict.keys():
+				var cqb: QuadBuf = ct_dict[cmk]
+				var cam_m := cqb.commit_mesh()
+				if cam_m == null or cam_m.get_surface_count() == 0:
+					continue
+				if int_ck != "":
+					c_cmeshes[cmk] = cam_m
+				var cmi := MeshInstance3D.new()
+				cmi.name = "Ceil_" + cmk
+				cmi.mesh = cam_m
+				cmi.material_override = ceil_mats.get(cmk, mat_map.get(cmk))
+				cmi.visibility_range_end = INT_VIS_END
+				cmi.visibility_range_end_margin = 10.0
+				cmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				cmi.set_meta("krator_indoor_part", "roof")
+				cell_node.add_child(cmi)
+				mesh_nodes += 1
+		if int_ck != "":
+			cache_cells.append([ck_v, c_meshes, c_cmeshes])
+
+	var shape_pool := {}      # Vector3i_mm -> BoxShape3D
+	var shape_idx_map := {}   # Vector3i_mm -> int
+	var cache_shape_keys: Array = []
+	var cache_col_cells: Array = []
+	var shapes_built := 0
+
+	for col_v: Vector2i in col_specs_by_cell.keys():
+		var specs: Array = col_specs_by_cell[col_v]
+		if specs.is_empty():
+			continue
+		var sb: StaticBody3D = XaShapeBody.new()
+		sb.name = "RxCol_%d_%d" % [col_v.x, col_v.y]
+		var idxs := PackedInt32Array()
+		var xfs: Array = []
+		if int_ck != "":
+			idxs.resize(specs.size())
+			xfs.resize(specs.size())
+		for si in range(specs.size()):
+			var pr: Array = specs[si]
+			var skey: Vector3i = pr[0]
+			var sxf: Transform3D = pr[1]
+			var sh: BoxShape3D = shape_pool.get(skey)
+			if sh == null:
+				sh = BoxShape3D.new()
+				sh.size = Vector3(float(skey.x) * 0.001, float(skey.y) * 0.001, float(skey.z) * 0.001)
+				shape_pool[skey] = sh
+				if int_ck != "":
+					shape_idx_map[skey] = cache_shape_keys.size()
+					cache_shape_keys.append(skey)
+			sb.call("queue_shape", sh, sxf)
+			if int_ck != "":
+				idxs[si] = int(shape_idx_map[skey])
+				xfs[si] = sxf
+		col_root.add_child(sb)
+		shapes_built += specs.size()
+		if int_ck != "":
+			cache_col_cells.append([col_v, idxs, xfs])
+
+	if int_ck != "":
+		var sr := Resource.new()
+		sr.set_meta("d", {
+			"rooms_built": rooms_built,
+			"cells": cache_cells,
+			"shape_keys": cache_shape_keys,
+			"col_cells": cache_col_cells,
+		})
+		KBuildCache.save_entry("rx_int_shells", int_ck, sr)
+
+	return {
+		"rooms_built": rooms_built,
+		"interior_mesh_nodes": mesh_nodes,
+		"collider_shapes": shapes_built,
+		"interiors_ms": Time.get_ticks_msec() - t0,
+	}
+
+
+static func _instantiate_cached_interiors(cd: Dictionary, shells_root: Node3D, col_root: Node3D, mat_map: Dictionary, ceil_mats: Dictionary, t0: int) -> Dictionary:
+	var rooms_built := int(cd.get("rooms_built", 0))
+	var mesh_nodes := 0
+	for c_entry: Array in (cd.get("cells", []) as Array):
+		var ck_v: Vector2i = c_entry[0]
+		var c_meshes: Dictionary = c_entry[1]
+		var c_cmeshes: Dictionary = c_entry[2]
+		var cell_node := Node3D.new()
+		cell_node.name = "RxIntCell_%d_%d" % [ck_v.x, ck_v.y]
+		shells_root.add_child(cell_node)
+		for mk: String in c_meshes.keys():
+			var am: ArrayMesh = c_meshes[mk]
 			if am == null or am.get_surface_count() == 0:
 				continue
 			var mi := MeshInstance3D.new()
@@ -1553,44 +1930,55 @@ static func build_interiors_and_colliders(parent: Node3D, plans: Array) -> Dicti
 			mi.material_override = mat_map.get(mk)
 			mi.visibility_range_end = INT_VIS_END
 			mi.visibility_range_end_margin = 10.0
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 			mi.set_meta("krator_indoor_part", "in")
 			cell_node.add_child(mi)
 			mesh_nodes += 1
-		if ceil_tools.has(ck_v):
-			var ct_dict: Dictionary = ceil_tools[ck_v]
-			for cmk: String in ct_dict.keys():
-				var cst: SurfaceTool = ct_dict[cmk]
-				cst.generate_normals()
-				var cam_m := cst.commit()
-				if cam_m == null or cam_m.get_surface_count() == 0:
-					continue
-				var cmi := MeshInstance3D.new()
-				cmi.name = "Ceil_" + cmk
-				cmi.mesh = cam_m
-				cmi.material_override = ceil_mats.get(cmk, mat_map.get(cmk))
-				cmi.visibility_range_end = INT_VIS_END
-				cmi.visibility_range_end_margin = 10.0
-				cmi.set_meta("krator_indoor_part", "roof")
-				cell_node.add_child(cmi)
-				mesh_nodes += 1
+		for cmk: String in c_cmeshes.keys():
+			var cam_m: ArrayMesh = c_cmeshes[cmk]
+			if cam_m == null or cam_m.get_surface_count() == 0:
+				continue
+			var cmi := MeshInstance3D.new()
+			cmi.name = "Ceil_" + cmk
+			cmi.mesh = cam_m
+			cmi.material_override = ceil_mats.get(cmk, mat_map.get(cmk))
+			cmi.visibility_range_end = INT_VIS_END
+			cmi.visibility_range_end_margin = 10.0
+			cmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			cmi.set_meta("krator_indoor_part", "roof")
+			cell_node.add_child(cmi)
+			mesh_nodes += 1
 
-	for col_v: Vector2i in col_cells.keys():
-		var pairs: Array = col_cells[col_v]
-		if pairs.is_empty():
+	var skeys: Array = cd.get("shape_keys", [])
+	var shapes_list: Array = []
+	shapes_list.resize(skeys.size())
+	for ki in range(skeys.size()):
+		var sk: Vector3i = skeys[ki]
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(float(sk.x) * 0.001, float(sk.y) * 0.001, float(sk.z) * 0.001)
+		shapes_list[ki] = sh
+
+	var shapes_built := 0
+	for col_entry: Array in (cd.get("col_cells", []) as Array):
+		var col_v: Vector2i = col_entry[0]
+		var idxs: PackedInt32Array = col_entry[1]
+		var xfs: Array = col_entry[2]
+		if idxs.is_empty():
 			continue
 		var sb: StaticBody3D = XaShapeBody.new()
 		sb.name = "RxCol_%d_%d" % [col_v.x, col_v.y]
-		for pr: Array in pairs:
-			sb.call("queue_shape", pr[0], pr[1])
+		for si in range(idxs.size()):
+			sb.call("queue_shape", shapes_list[idxs[si]], xfs[si])
 		col_root.add_child(sb)
-		shapes_built += pairs.size()
+		shapes_built += idxs.size()
 
 	return {
 		"rooms_built": rooms_built,
 		"interior_mesh_nodes": mesh_nodes,
 		"collider_shapes": shapes_built,
 		"interiors_ms": Time.get_ticks_msec() - t0,
+		"cached": true,
 	}
 
 
@@ -1604,39 +1992,105 @@ static func _make_window_lattice_mat() -> StandardMaterial3D:
 	return sm
 
 
-static func _st_for(tools: Dictionary, key: String) -> SurfaceTool:
-	if not tools.has(key):
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		tools[key] = st
-	return tools[key]
+class QuadBuf extends RefCounted:
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var U := PackedVector2Array()
+	var I := PackedInt32Array()
+
+	func commit_mesh() -> ArrayMesh:
+		if V.is_empty():
+			return null
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = V
+		arr[Mesh.ARRAY_NORMAL] = N
+		arr[Mesh.ARRAY_TEX_UV] = U
+		arr[Mesh.ARRAY_INDEX] = I
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		return am
 
 
-## Appends a quad (a -> b -> c -> d) wound so its front face points along `want_n_world`!
-static func _add_quad(st: SurfaceTool, xf: Transform3D, a: Vector3, b: Vector3, c: Vector3, d: Vector3, want_n_local: Vector3, uv_scale := 0.5) -> void:
+static func _st_for(tools: Dictionary, key: String) -> QuadBuf:
+	var existing: Variant = tools.get(key)
+	if existing != null:
+		return existing as QuadBuf
+	var qb := QuadBuf.new()
+	tools[key] = qb
+	return qb
+
+
+## Appends an indexed quad (a -> b -> c -> d) directly to `QuadBuf` with fast axis-aligned normal/UV shortcuts!
+static func _add_quad(st: QuadBuf, xf: Transform3D, a: Vector3, b: Vector3, c: Vector3, d: Vector3, want_n_local: Vector3, uv_scale := 0.5) -> void:
 	var wa := xf * a
 	var wb := xf * b
 	var wc := xf * c
 	var wd := xf * d
-	var wn := (xf.basis * want_n_local).normalized()
-	var ua := Vector3.UP.cross(wn).normalized() if absf(wn.y) < 0.92 else (Vector3.RIGHT - wn * wn.x).normalized()
-	var ub := wn.cross(ua)
-	var uvs := [
-		Vector2(wa.dot(ua), -wa.dot(ub)) * uv_scale,
-		Vector2(wb.dot(ua), -wb.dot(ub)) * uv_scale,
-		Vector2(wc.dot(ua), -wc.dot(ub)) * uv_scale,
-		Vector2(wd.dot(ua), -wd.dot(ub)) * uv_scale,
-	]
-	var cross_n := (wb - wa).cross(wc - wa)
-	var flip := cross_n.dot(wn) > 0.0
-	var pts := [wa, wb, wc, wd]
-	var idx := [0, 2, 1, 0, 3, 2] if flip else [0, 1, 2, 0, 2, 3]
-	for k in idx:
-		st.set_uv(uvs[k])
-		st.add_vertex(pts[k])
+	var wn: Vector3
+	var ua0: Vector2
+	var ub0: Vector2
+	var uc0: Vector2
+	var ud0: Vector2
+	if want_n_local.y > 0.99:
+		wn = Vector3.UP
+		ua0 = Vector2(wa.x * uv_scale, wa.z * uv_scale)
+		ub0 = Vector2(wb.x * uv_scale, wb.z * uv_scale)
+		uc0 = Vector2(wc.x * uv_scale, wc.z * uv_scale)
+		ud0 = Vector2(wd.x * uv_scale, wd.z * uv_scale)
+	elif want_n_local.y < -0.99:
+		wn = Vector3.DOWN
+		ua0 = Vector2(wa.x * uv_scale, -wa.z * uv_scale)
+		ub0 = Vector2(wb.x * uv_scale, -wb.z * uv_scale)
+		uc0 = Vector2(wc.x * uv_scale, -wc.z * uv_scale)
+		ud0 = Vector2(wd.x * uv_scale, -wd.z * uv_scale)
+	elif want_n_local.y == 0.0:
+		wn = xf.basis * want_n_local
+		var ux := wn.z * uv_scale
+		var uz := -wn.x * uv_scale
+		var vy := -uv_scale
+		ua0 = Vector2(wa.x * ux + wa.z * uz, wa.y * vy)
+		ub0 = Vector2(wb.x * ux + wb.z * uz, wb.y * vy)
+		uc0 = Vector2(wc.x * ux + wc.z * uz, wc.y * vy)
+		ud0 = Vector2(wd.x * ux + wd.z * uz, wd.y * vy)
+	else:
+		wn = (xf.basis * want_n_local).normalized()
+		var ua := Vector3.UP.cross(wn).normalized() if absf(wn.y) < 0.92 else (Vector3.RIGHT - wn * wn.x).normalized()
+		var ub := wn.cross(ua)
+		ua0 = Vector2(wa.dot(ua), -wa.dot(ub)) * uv_scale
+		ub0 = Vector2(wb.dot(ua), -wb.dot(ub)) * uv_scale
+		uc0 = Vector2(wc.dot(ua), -wc.dot(ub)) * uv_scale
+		ud0 = Vector2(wd.dot(ua), -wd.dot(ub)) * uv_scale
+	var base := st.V.size()
+	st.V.append(wa)
+	st.V.append(wb)
+	st.V.append(wc)
+	st.V.append(wd)
+	st.N.append(wn)
+	st.N.append(wn)
+	st.N.append(wn)
+	st.N.append(wn)
+	st.U.append(ua0)
+	st.U.append(ub0)
+	st.U.append(uc0)
+	st.U.append(ud0)
+	if (wb - wa).cross(wc - wa).dot(wn) > 0.0:
+		st.I.append(base)
+		st.I.append(base + 2)
+		st.I.append(base + 1)
+		st.I.append(base)
+		st.I.append(base + 3)
+		st.I.append(base + 2)
+	else:
+		st.I.append(base)
+		st.I.append(base + 1)
+		st.I.append(base + 2)
+		st.I.append(base)
+		st.I.append(base + 2)
+		st.I.append(base + 3)
 
 
-static func _add_box_local(st: SurfaceTool, xf: Transform3D, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, skip := "") -> void:
+static func _add_box_local(st: QuadBuf, xf: Transform3D, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, skip := "") -> void:
 	if x1 - x0 < 0.004 or y1 - y0 < 0.004 or z1 - z0 < 0.004:
 		return
 	if not skip.contains("t"):
@@ -1653,20 +2107,15 @@ static func _add_box_local(st: SurfaceTool, xf: Transform3D, x0: float, y0: floa
 		_add_quad(st, xf, Vector3(x0, y0, z0), Vector3(x0, y1, z0), Vector3(x0, y1, z1), Vector3(x0, y0, z1), Vector3.LEFT)
 
 
-static func _push_col_box(cshapes: Array, shape_pool: Dictionary, xf: Transform3D, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float) -> void:
+static func _push_col_box(cshapes: Array, _shape_pool: Dictionary, xf: Transform3D, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float) -> void:
 	var sx := x1 - x0
 	var sy := y1 - y0
 	var sz := z1 - z0
 	if sx < 0.05 or sy < 0.05 or sz < 0.05:
 		return
 	var key := Vector3i(maxi(50, roundi(sx * 50.0)) * 20, maxi(50, roundi(sy * 50.0)) * 20, maxi(50, roundi(sz * 50.0)) * 20)
-	var sh: BoxShape3D = shape_pool.get(key)
-	if sh == null:
-		sh = BoxShape3D.new()
-		sh.size = Vector3(float(key.x) * 0.001, float(key.y) * 0.001, float(key.z) * 0.001)
-		shape_pool[key] = sh
 	var mid := Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5)
-	cshapes.append([sh, xf * Transform3D(Basis.IDENTITY, mid)])
+	cshapes.append([key, xf * Transform3D(Basis.IDENTITY, mid)])
 
 
 static func _emit_room_envelope_and_colliders(P: Dictionary, R: Dictionary, b_xf: Transform3D, tools: Dictionary, ctools: Dictionary, cshapes: Array, shape_pool: Dictionary) -> void:
@@ -1765,41 +2214,50 @@ static func _emit_room_envelope_and_colliders(P: Dictionary, R: Dictionary, b_xf
 	var st_win := _st_for(tools, "window_glow")
 	var st_ceil := _st_for(ctools, ceil_key)
 
-	# 1. Flush Full-Room Floor Slab (ZERO perimeter moats or stone edge gaps!) + Stairwell Opening
+	# 1. Flush Full-Room Floor Slab (ZERO perimeter moats or stone edge gaps!) + General Left/Right Stairwell Opening & Open Top Landing!
 	var sw: Dictionary = R.get("stair_well", {})
 	if sw.is_empty():
 		_add_quad(st_floor, b_xf, Vector3(x0 - 0.04, y0, z0 - 0.04), Vector3(x1 + 0.04, y0, z0 - 0.04), Vector3(x1 + 0.04, y0, z1 + 0.04), Vector3(x0 - 0.04, y0, z1 + 0.04), Vector3.UP)
 		_push_col_box(cshapes, shape_pool, b_xf, x0 - 0.25, y0 - FLOOR_T, z0 - 0.25, x1 + 0.25, y0, z1 + 0.25)
 	else:
-		var sx1 := float(sw["x1"]) + 0.06
-		var sz1 := float(sw["z1"]) + 0.06
-		_add_quad(st_floor, b_xf, Vector3(sx1, y0, z0 - 0.04), Vector3(x1 + 0.04, y0, z0 - 0.04), Vector3(x1 + 0.04, y0, z1 + 0.04), Vector3(sx1, y0, z1 + 0.04), Vector3.UP)
-		_add_quad(st_floor, b_xf, Vector3(x0 - 0.04, y0, sz1), Vector3(sx1, y0, sz1), Vector3(sx1, y0, z1 + 0.04), Vector3(x0 - 0.04, y0, z1 + 0.04), Vector3.UP)
-		_push_col_box(cshapes, shape_pool, b_xf, sx1, y0 - FLOOR_T, z0 - 0.2, x1 + 0.2, y0, z1 + 0.2)
-		_push_col_box(cshapes, shape_pool, b_xf, x0 - 0.2, y0 - FLOOR_T, sz1, sx1, y0, z1 + 0.2)
-		# Airtight dark-walnut stairwell slab-edge fascia apron sealing floor thickness against any exterior light leak!
-		_add_box_local(st_wood, b_xf, sx1 - 0.065, y0 - FLOOR_T - 0.16, z0 - 0.06, sx1 + 0.065, y0 + 0.04, sz1 + 0.065, "")
-		_add_box_local(st_wood, b_xf, x0 - 0.06, y0 - FLOOR_T - 0.16, sz1 - 0.065, sx1 + 0.065, y0 + 0.04, sz1 + 0.065, "")
-		_add_box_local(st_wood, b_xf, x0 - 0.06, y0 - FLOOR_T - 0.16, z0 - 0.06, sx1 + 0.065, y0 + 0.04, z0 + 0.06, "")
-		_add_box_local(st_wood, b_xf, x0 - 0.06, y0 - FLOOR_T - 0.16, z0 - 0.06, x0 + 0.06, y0 + 0.04, sz1 + 0.065, "")
-		# Dark waxed-walnut balustrade around upper stairwell (newel posts + moulded rails + crisp spindles)!
-		_add_box_local(st_wood, b_xf, sx1 - 0.065, y0, sz1 - 0.065, sx1 + 0.065, y0 + 1.04, sz1 + 0.065, "")
-		_add_box_local(st_wood, b_xf, sx1 - 0.055, y0, z0 + 0.02, sx1 + 0.055, y0 + 1.02, z0 + 0.13, "")
-		_add_box_local(st_wood, b_xf, x0 + 0.02, y0, sz1 - 0.055, x0 + 0.13, y0 + 1.02, sz1 + 0.055, "")
-		_add_box_local(st_wood, b_xf, sx1 - 0.045, y0 + 0.90, z0 + 0.05, sx1 + 0.045, y0 + 0.97, sz1 + 0.045, "")
-		_add_box_local(st_wood, b_xf, sx1 - 0.035, y0 + 0.07, z0 + 0.05, sx1 + 0.035, y0 + 0.13, sz1 + 0.045, "")
-		_add_box_local(st_wood, b_xf, x0 + 0.05, y0 + 0.90, sz1 - 0.045, sx1 + 0.045, y0 + 0.97, sz1 + 0.045, "")
-		_add_box_local(st_wood, b_xf, x0 + 0.05, y0 + 0.07, sz1 - 0.035, sx1 + 0.045, y0 + 0.13, sz1 + 0.035, "")
-		var bz_sp := z0 + 0.30
-		while bz_sp < sz1 - 0.16:
-			_add_box_local(st_wood, b_xf, sx1 - 0.020, y0 + 0.13, bz_sp - 0.020, sx1 + 0.020, y0 + 0.90, bz_sp + 0.020, "tb")
-			bz_sp += 0.28
-		var bx_sp := x0 + 0.30
-		while bx_sp < sx1 - 0.16:
-			_add_box_local(st_wood, b_xf, bx_sp - 0.020, y0 + 0.13, sz1 - 0.020, bx_sp + 0.020, y0 + 0.90, sz1 + 0.020, "tb")
+		var sw_right := str(sw.get("side", "left")) == "right"
+		var sw_x0_raw := float(sw["x0"])
+		var sw_x1_raw := float(sw["x1"])
+		var hx0 := (x0 - 0.04) if (sw_x0_raw - x0 < 0.25) else (sw_x0_raw - 0.06)
+		var hx1 := (x1 + 0.04) if (x1 - sw_x1_raw < 0.25) else (sw_x1_raw + 0.06)
+		var hz0 := clampf(float(sw["z0"]), z0 + 0.35, z1 - 0.65)
+		var hz1 := clampf(float(sw["z1"]) + 0.06, hz0 + 0.40, z1 - 0.20)
+		_emit_slab_with_hole(st_floor, cshapes, shape_pool, b_xf, x0 - 0.04, z0 - 0.04, x1 + 0.04, z1 + 0.04, hx0, hz0, hx1, hz1, y0, Vector3.UP, true, y0 - FLOOR_T, y0)
+		# Airtight dark-walnut stairwell slab-edge fascia apron sealing floor thickness around opening!
+		var guard_xs: Array = []
+		if hx0 > x0 + 0.15:
+			guard_xs.append(hx0)
+		if hx1 < x1 - 0.15:
+			guard_xs.append(hx1)
+		if guard_xs.is_empty():
+			guard_xs.append(hx0 if sw_right else hx1)
+		for inner_x: float in guard_xs:
+			_add_box_local(st_wood, b_xf, inner_x - 0.065, y0 - FLOOR_T - 0.16, hz0 - 0.06, inner_x + 0.065, y0 + 0.04, hz1 + 0.065, "")
+			_add_box_local(st_wood, b_xf, inner_x - 0.065, y0, hz1 - 0.065, inner_x + 0.065, y0 + 1.04, hz1 + 0.065, "")
+			_add_box_local(st_wood, b_xf, inner_x - 0.055, y0, hz0 - 0.055, inner_x + 0.055, y0 + 1.02, hz0 + 0.055, "")
+			_add_box_local(st_wood, b_xf, inner_x - 0.045, y0 + 0.90, hz0, inner_x + 0.045, y0 + 0.97, hz1 + 0.045, "")
+			_add_box_local(st_wood, b_xf, inner_x - 0.035, y0 + 0.07, hz0, inner_x + 0.035, y0 + 0.13, hz1 + 0.045, "")
+			var bz_sp := hz0 + 0.24
+			while bz_sp < hz1 - 0.16:
+				_add_box_local(st_wood, b_xf, inner_x - 0.020, y0 + 0.13, bz_sp - 0.020, inner_x + 0.020, y0 + 0.90, bz_sp + 0.020, "tb")
+				bz_sp += 0.28
+			_push_col_box(cshapes, shape_pool, b_xf, inner_x - 0.06, y0, hz0, inner_x + 0.06, y0 + 1.0, hz1 + 0.06)
+		_add_box_local(st_wood, b_xf, hx0 - 0.06, y0 - FLOOR_T - 0.16, hz1 - 0.065, hx1 + 0.065, y0 + 0.04, hz1 + 0.065, "")
+		_add_box_local(st_wood, b_xf, hx0 - 0.06, y0 - FLOOR_T - 0.16, hz0 - 0.065, hx1 + 0.065, y0 + 0.04, hz0 + 0.065, "")
+		var wall_end_x := (hx1 - 0.08) if sw_right else (hx0 + 0.08)
+		_add_box_local(st_wood, b_xf, wall_end_x - 0.055, y0, hz1 - 0.055, wall_end_x + 0.055, y0 + 1.02, hz1 + 0.055, "")
+		_add_box_local(st_wood, b_xf, hx0, y0 + 0.90, hz1 - 0.045, hx1, y0 + 0.97, hz1 + 0.045, "")
+		_add_box_local(st_wood, b_xf, hx0, y0 + 0.07, hz1 - 0.035, hx1, y0 + 0.13, hz1 + 0.035, "")
+		var bx_sp := hx0 + 0.24
+		while bx_sp < hx1 - 0.16:
+			_add_box_local(st_wood, b_xf, bx_sp - 0.020, y0 + 0.13, hz1 - 0.020, bx_sp + 0.020, y0 + 0.90, hz1 + 0.020, "tb")
 			bx_sp += 0.28
-		_push_col_box(cshapes, shape_pool, b_xf, sx1 - 0.06, y0, z0, sx1 + 0.06, y0 + 1.0, sz1 + 0.06)
-		_push_col_box(cshapes, shape_pool, b_xf, x0, y0, sz1 - 0.06, sx1 + 0.06, y0 + 1.0, sz1 + 0.06)
+		_push_col_box(cshapes, shape_pool, b_xf, hx0, y0, hz1 - 0.06, hx1, y0 + 1.0, hz1 + 0.06)
 
 	# 4 corner dark-walnut architectural pilasters framing the room!
 	for cx_p: float in [x0, x1 - 0.13]:
@@ -1819,35 +2277,31 @@ static func _emit_room_envelope_and_colliders(P: Dictionary, R: Dictionary, b_xf
 	var sw_up: Dictionary = R.get("stair", {})
 	if sw_up.is_empty():
 		_add_quad(st_ceil, b_xf, Vector3(x0, y1, z0), Vector3(x1, y1, z0), Vector3(x1, y1, z1), Vector3(x0, y1, z1), Vector3.DOWN)
+		_push_col_box(cshapes, shape_pool, b_xf, x0 - 0.2, y1, z0 - 0.2, x1 + 0.2, y1 + FLOOR_T, z1 + 0.2)
 	else:
-		var ux1 := float(sw_up["x1"]) + 0.06
-		var uz1 := float(sw_up["z1"]) + 0.06
+		var up_right := str(sw_up.get("side", "left")) == "right"
 		var st_x0 := float(sw_up["x0"])
 		var st_x1 := float(sw_up["x1"])
 		var st_z0 := float(sw_up["z0"])
 		var st_z1 := float(sw_up["z1"])
-		# Ceiling soffit around stairwell opening + taper-gap soffit strip + dark-walnut stairwell collar!
-		_add_quad(st_ceil, b_xf, Vector3(ux1, y1, z0), Vector3(x1, y1, z0), Vector3(x1, y1, z1), Vector3(ux1, y1, z1), Vector3.DOWN)
-		_add_quad(st_ceil, b_xf, Vector3(x0, y1, uz1), Vector3(ux1, y1, uz1), Vector3(ux1, y1, z1), Vector3(x0, y1, z1), Vector3.DOWN)
-		if st_x0 > x0 + 0.02:
-			_add_quad(st_ceil, b_xf, Vector3(x0, y1, z0), Vector3(st_x0, y1, z0), Vector3(st_x0, y1, uz1), Vector3(x0, y1, uz1), Vector3.DOWN)
-			_add_box_local(st_wood, b_xf, st_x0 - 0.08, y1 - 0.14, z0, st_x0 + 0.02, y1 + FLOOR_T + 0.06, uz1, "t")
-		if st_z0 > z0 + 0.02:
-			_add_quad(st_ceil, b_xf, Vector3(st_x0, y1, z0), Vector3(ux1, y1, z0), Vector3(ux1, y1, st_z0), Vector3(st_x0, y1, st_z0), Vector3.DOWN)
-		_add_box_local(st_wood, b_xf, ux1 - 0.06, y1 - 0.18, z0, ux1 + 0.06, y1 + FLOOR_T + 0.06, uz1 + 0.06, "t")
-		_add_box_local(st_wood, b_xf, x0, y1 - 0.18, uz1 - 0.06, ux1 + 0.06, y1 + FLOOR_T + 0.06, uz1 + 0.06, "t")
+		var uhx0 := x0 if (st_x0 - x0 < 0.25) else (st_x0 - 0.06)
+		var uhx1 := x1 if (x1 - st_x1 < 0.25) else (st_x1 + 0.06)
+		var uhz0 := clampf(st_z0, z0 + 0.35, z1 - 0.65)
+		var uhz1 := clampf(st_z1 + 0.06, uhz0 + 0.40, z1 - 0.20)
+		_emit_slab_with_hole(st_ceil, cshapes, shape_pool, b_xf, x0, z0, x1, z1, uhx0, uhz0, uhx1, uhz1, y1, Vector3.DOWN, true, y1, y1 + FLOOR_T)
+		for u_in_x: float in ([uhx0, uhx1] if (uhx0 > x0 + 0.15 and uhx1 < x1 - 0.15) else [uhx0 if up_right else uhx1]):
+			_add_box_local(st_wood, b_xf, u_in_x - 0.06, y1 - 0.18, uhz0 - 0.06, u_in_x + 0.06, y1 + FLOOR_T + 0.06, uhz1 + 0.06, "t")
+		_add_box_local(st_wood, b_xf, uhx0, y1 - 0.18, uhz1 - 0.06, uhx1, y1 + FLOOR_T + 0.06, uhz1 + 0.06, "t")
+		_add_box_local(st_wood, b_xf, uhx0, y1 - 0.18, uhz0 - 0.06, uhx1, y1 + FLOOR_T + 0.06, uhz0 + 0.06, "t")
 		var st_dado_h := minf(1.06, rh * 0.32)
-		_emit_grounded_walnut_staircase(st_wood, st_dado, st_wall, cshapes, shape_pool, b_xf, x0, y0, y1, st_dado_h, st_x0, st_x1, st_z0, st_z1)
+		_emit_grounded_walnut_staircase(st_wood, st_dado, st_wall, cshapes, shape_pool, b_xf, x0, x1, y0, y1, st_dado_h, st_x0, st_x1, st_z0, st_z1, up_right)
 
 	var beam_step := clampf(rd / float(maxi(3, roundi(rd / 1.85))), 1.45, 2.25)
 	var bz_cur := z0 + beam_step * 0.65
 	while bz_cur < z1 - 0.45:
-		if sw_up.is_empty() or bz_cur > float(sw_up["z1"]) + 0.15:
+		if sw_up.is_empty() or bz_cur > float(sw_up["z1"]) + 0.15 or bz_cur < float(sw_up["z0"]) - 0.15:
 			_add_box_local(st_beam, b_xf, x0, y1 - 0.22, bz_cur - 0.09, x1, y1, bz_cur + 0.09, "tew")
 		bz_cur += beam_step
-
-	if sw_up.is_empty():
-		_push_col_box(cshapes, shape_pool, b_xf, x0 - 0.2, y1, z0 - 0.2, x1 + 0.2, y1 + FLOOR_T, z1 + 0.2)
 
 	# 3. Four Inward-Facing Walls (Skirting Baseboard, Stile-and-Rail Wainscot, Plaster Wall, Cornice Frieze, 3D Recessed Windows & Doorways!)
 	var doors: Array = R.get("doors", [])
@@ -1892,7 +2346,7 @@ static func _emit_room_envelope_and_colliders(P: Dictionary, R: Dictionary, b_xf
 				_emit_wall_band(st_wall, b_xf, du0, du1, dy_top, minf(frieze_y0, y1), fixed_c, is_z, in_n)
 				if y1 > frieze_y0:
 					_emit_wall_band(st_frieze, b_xf, du0, du1, maxf(dy_top, frieze_y0), y1, fixed_c, is_z, in_n)
-				if not bool(dd.get("internal", false)) or wname == "back":
+				if not bool(dd.get("internal", false)) or wname in ["back", "left"]:
 					_push_wall_collider(cshapes, shape_pool, b_xf, du0, du1, dy_top, y1, fixed_c, is_z, out_sgn)
 			if not bool(dd.get("internal", false)):
 				_emit_exterior_door_reveal(st_wood, b_xf, du0, du1, y0, dy_top, fixed_c, is_z, out_sgn)
@@ -1930,29 +2384,48 @@ static func _emit_room_envelope_and_colliders(P: Dictionary, R: Dictionary, b_xf
 			_push_wall_collider(cshapes, shape_pool, b_xf, sa, sb, y0, y1, fixed_c, is_z, out_sgn)
 
 
-static func _emit_grounded_walnut_staircase(st_wood: SurfaceTool, st_dado: SurfaceTool, st_wall: SurfaceTool, cshapes: Array, shape_pool: Dictionary, b_xf: Transform3D, room_x0: float, y0: float, y1: float, dado_h: float, st_x0: float, st_x1: float, st_z0: float, st_z1: float) -> void:
+static func _emit_slab_with_hole(st: QuadBuf, cshapes: Array, shape_pool: Dictionary, b_xf: Transform3D, x0: float, z0: float, x1: float, z1: float, hx0: float, hz0: float, hx1: float, hz1: float, y_s: float, nrm: Vector3, make_col: bool, col_y0: float, col_y1: float) -> void:
+	var cx0 := clampf(hx0, x0, x1)
+	var cx1 := clampf(hx1, x0, x1)
+	var cz0 := clampf(hz0, z0, z1)
+	var cz1 := clampf(hz1, z0, z1)
+	var strips := [
+		[x0, z0, cx0, z1],
+		[cx1, z0, x1, z1],
+		[cx0, z0, cx1, cz0],
+		[cx0, cz1, cx1, z1],
+	]
+	for sp: Array in strips:
+		var sx0 := float(sp[0])
+		var sz0 := float(sp[1])
+		var sx1 := float(sp[2])
+		var sz1 := float(sp[3])
+		if sx1 - sx0 > 0.03 and sz1 - sz0 > 0.03:
+			_add_quad(st, b_xf, Vector3(sx0, y_s, sz0), Vector3(sx1, y_s, sz0), Vector3(sx1, y_s, sz1), Vector3(sx0, y_s, sz1), nrm)
+			if make_col:
+				_push_col_box(cshapes, shape_pool, b_xf, sx0, col_y0, sz0, sx1, col_y1, sz1)
+
+
+static func _emit_grounded_walnut_staircase(st_wood: QuadBuf, st_dado: QuadBuf, st_wall: QuadBuf, cshapes: Array, shape_pool: Dictionary, b_xf: Transform3D, room_x0: float, room_x1: float, y0: float, y1: float, dado_h: float, st_x0: float, st_x1: float, st_z0: float, st_z1: float, on_right := false) -> void:
 	var rise_tot := (y1 - y0) + FLOOR_T
 	var n_steps := maxi(10, roundi(rise_tot / 0.195))
-	var wx0 := minf(room_x0, st_x0)
-
-	# 1. Seamless Triangular Under-Stair Spandrel Wall matching exact horizontal room wainscot (`dado_h`) + plaster above!
-	# (ZERO rectangular half-stair masonry/wood patch rising above dado_h!)
-	var sp_x := st_x1 - 0.035
+	var wx0 := minf(room_x0, st_x0) if (st_x0 - room_x0 < 0.25) else st_x0
+	var wx1 := maxf(room_x1, st_x1) if (room_x1 - st_x1 < 0.25) else st_x1
+	var sp_x := (st_x0 + 0.035) if on_right else (st_x1 - 0.035)
+	var in_nrm := Vector3.LEFT if on_right else Vector3.RIGHT
 	var t_dado := clampf(1.0 - dado_h / maxf(0.5, rise_tot), 0.08, 0.92)
 	var z_dado_hit := lerpf(st_z0, st_z1, t_dado)
-	# Continuous horizontal dado wainscot under the tall portion + tapered dado triangle under the low steps:
-	_add_quad(st_dado, b_xf, Vector3(sp_x, y0 + 0.10, st_z0), Vector3(sp_x, y0 + 0.10, z_dado_hit), Vector3(sp_x, y0 + dado_h, z_dado_hit), Vector3(sp_x, y0 + dado_h, st_z0), Vector3.RIGHT)
-	_add_quad(st_dado, b_xf, Vector3(sp_x, y0 + 0.10, z_dado_hit), Vector3(sp_x, y0 + 0.10, st_z1 - 0.08), Vector3(sp_x, y0 + 0.14, st_z1 - 0.08), Vector3(sp_x, y0 + dado_h, z_dado_hit), Vector3.RIGHT)
-	# Continuous horizontal dado rail & floor skirting baseboard along spandrel face:
-	_add_box_local(st_wood, b_xf, sp_x, y0, st_z0, sp_x + 0.026, y0 + 0.11, st_z1 - 0.06, "b")
-	_add_box_local(st_wood, b_xf, sp_x, y0 + dado_h - 0.030, st_z0, sp_x + 0.030, y0 + dado_h + 0.030, z_dado_hit, "")
-	# Clean triangular plaster spandrel above `y0 + dado_h` up to the diagonal stringer:
-	_add_quad(st_wall, b_xf, Vector3(sp_x, y0 + dado_h, st_z0), Vector3(sp_x, y0 + dado_h, z_dado_hit), Vector3(sp_x, y0 + dado_h + 0.02, z_dado_hit), Vector3(sp_x, y0 + rise_tot - 0.08, st_z0), Vector3.RIGHT)
-	_add_box_local(st_wall, b_xf, wx0, y0, st_z0 - 0.04, sp_x, y0 + rise_tot, st_z0 + 0.04, "tb")
+	# 1. Seamless Triangular Under-Stair Spandrel Wall + Solid Top Landing Platform (`[st_z0 - 1.15 .. st_z0]` -> no floating top tread!)
+	_add_quad(st_dado, b_xf, Vector3(sp_x, y0 + 0.10, st_z0), Vector3(sp_x, y0 + 0.10, z_dado_hit), Vector3(sp_x, y0 + dado_h, z_dado_hit), Vector3(sp_x, y0 + dado_h, st_z0), in_nrm)
+	_add_quad(st_dado, b_xf, Vector3(sp_x, y0 + 0.10, z_dado_hit), Vector3(sp_x, y0 + 0.10, st_z1 - 0.08), Vector3(sp_x, y0 + 0.14, st_z1 - 0.08), Vector3(sp_x, y0 + dado_h, z_dado_hit), in_nrm)
+	_add_box_local(st_wood, b_xf, sp_x - 0.015, y0, st_z0, sp_x + 0.015, y0 + 0.11, st_z1 - 0.06, "b")
+	_add_box_local(st_wood, b_xf, sp_x - 0.020, y0 + dado_h - 0.030, st_z0, sp_x + 0.020, y0 + dado_h + 0.030, z_dado_hit, "")
+	_add_quad(st_wall, b_xf, Vector3(sp_x, y0 + dado_h, st_z0), Vector3(sp_x, y0 + dado_h, z_dado_hit), Vector3(sp_x, y0 + dado_h + 0.02, z_dado_hit), Vector3(sp_x, y0 + rise_tot - 0.08, st_z0), in_nrm)
+	_add_box_local(st_wall, b_xf, wx0, y0, st_z0 - 0.04, wx1, y0 + rise_tot, st_z0 + 0.04, "tb")
 
 	# 2. True Diagonal Sloped Outer & Inner Dark-Walnut Stringer Beams!
 	var str_drop := 0.24
-	for sx_pair: Array in [[st_x1 - 0.055, st_x1 + 0.02], [wx0, wx0 + 0.055]]:
+	for sx_pair: Array in [[st_x1 - 0.055, st_x1 + 0.02], [st_x0 - 0.02, st_x0 + 0.055]]:
 		var sxa := float(sx_pair[0])
 		var sxb := float(sx_pair[1])
 		var p_b0 := Vector3(sxb, y0, st_z1)
@@ -1973,29 +2446,30 @@ static func _emit_grounded_walnut_staircase(st_wood: SurfaceTool, st_dado: Surfa
 		var sz_b := lerpf(st_z1, st_z0, t1_s)
 		var z_lo := minf(sz_a, sz_b)
 		var z_hi := maxf(sz_a, sz_b)
-		_add_box_local(st_wood, b_xf, wx0 + 0.02, sy_a, z_lo, st_x1 - 0.02, sy_b - 0.038, z_hi, "bt")
-		_add_box_local(st_wood, b_xf, wx0, sy_b - 0.040, z_lo, st_x1 + 0.025, sy_b, z_hi + 0.034, "")
-		_push_col_box(cshapes, shape_pool, b_xf, wx0, y0, z_lo, st_x1, sy_b, z_hi)
+		_add_box_local(st_wood, b_xf, wx0 + 0.02, sy_a, z_lo, wx1 - 0.02, sy_b - 0.038, z_hi, "bt")
+		_add_box_local(st_wood, b_xf, wx0 - (0.025 if on_right else 0.0), sy_b - 0.040, z_lo, wx1 + (0.0 if on_right else 0.025), sy_b, z_hi + 0.034, "")
+		_push_col_box(cshapes, shape_pool, b_xf, wx0, y0, z_lo, wx1, sy_b, z_hi)
 
-	# 4. Prominent Chamfered Bottom & Top Newel Posts + Crisp Balusters + Wide Sloped Handrail (reads clearly even head-on in 08!)
-	var nw_x0 := st_x1 - 0.095
-	var nw_x1 := st_x1 + 0.035
+	# 4. Prominent Chamfered Bottom & Top Newel Posts + Crisp Balusters + Wide Sloped Handrail on Room-Facing Side!
+	var nw_x0 := (st_x0 - 0.035) if on_right else (st_x1 - 0.095)
+	var nw_x1 := (st_x0 + 0.095) if on_right else (st_x1 + 0.035)
 	_add_box_local(st_wood, b_xf, nw_x0, y0, st_z1 - 0.065, nw_x1, y0 + 1.06, st_z1 + 0.065, "")
 	_add_box_local(st_wood, b_xf, nw_x0 - 0.016, y0 + 1.06, st_z1 - 0.080, nw_x1 + 0.016, y0 + 1.13, st_z1 + 0.080, "")
 	_add_box_local(st_wood, b_xf, nw_x0, y0 + rise_tot - 0.25, st_z0 - 0.065, nw_x1, y0 + rise_tot + 1.02, st_z0 + 0.065, "")
 	_add_box_local(st_wood, b_xf, nw_x0 - 0.016, y0 + rise_tot + 1.02, st_z0 - 0.080, nw_x1 + 0.016, y0 + rise_tot + 1.09, st_z0 + 0.080, "")
 
 	var rail_h := 0.90
-	for bi in range(1, n_steps):
+	var bal_x0 := (st_x0 + 0.008) if on_right else (st_x1 - 0.056)
+	var bal_x1 := (st_x0 + 0.056) if on_right else (st_x1 - 0.008)
+	for bi in range(1, n_steps, 2):
 		var tb := float(bi) / float(n_steps)
 		var by_base := y0 + tb * rise_tot - 0.02
 		var by_top := y0 + tb * rise_tot + rail_h - 0.03
 		var bzc := lerpf(st_z1, st_z0, tb)
-		_add_box_local(st_wood, b_xf, st_x1 - 0.056, by_base, bzc - 0.022, st_x1 - 0.008, by_top, bzc + 0.022, "tb")
+		_add_box_local(st_wood, b_xf, bal_x0, by_base, bzc - 0.026, bal_x1, by_top, bzc + 0.026, "tb")
 
-	# Continuous wide diagonal sloped handrail prism connecting bottom newel to top newel smoothly!
-	var rx0 := st_x1 - 0.085
-	var rx1 := st_x1 + 0.030
+	var rx0 := (st_x0 - 0.030) if on_right else (st_x1 - 0.085)
+	var rx1 := (st_x0 + 0.085) if on_right else (st_x1 + 0.030)
 	var ry_b0 := y0 + rail_h - 0.042
 	var ry_b1 := y0 + rail_h + 0.042
 	var ry_t0 := y0 + rise_tot + rail_h - 0.042
@@ -2006,7 +2480,7 @@ static func _emit_grounded_walnut_staircase(st_wood: SurfaceTool, st_dado: Surfa
 	_add_quad(st_wood, b_xf, Vector3(rx0, ry_b0, st_z1), Vector3(rx0, ry_t0, st_z0), Vector3(rx0, ry_t1, st_z0), Vector3(rx0, ry_b1, st_z1), Vector3.LEFT)
 
 
-static func _emit_skirting_and_stiles(st_wood: SurfaceTool, xf: Transform3D, u0: float, u1: float, y0: float, y_dado: float, fixed_c: float, is_z: bool, in_n: Vector3, add_stiles: bool) -> void:
+static func _emit_skirting_and_stiles(st_wood: QuadBuf, xf: Transform3D, u0: float, u1: float, y0: float, y_dado: float, fixed_c: float, is_z: bool, in_n: Vector3, add_stiles: bool) -> void:
 	if u1 - u0 < 0.05:
 		return
 	var sk_p := 0.026
@@ -2014,7 +2488,7 @@ static func _emit_skirting_and_stiles(st_wood: SurfaceTool, xf: Transform3D, u0:
 		var z_s := fixed_c + in_n.z * sk_p
 		_add_box_local(st_wood, xf, u0, y0, minf(fixed_c, z_s), u1, y0 + 0.11, maxf(fixed_c, z_s), "b")
 		if add_stiles and u1 - u0 >= 0.85:
-			var n_pan := maxi(1, roundi((u1 - u0) / 0.92))
+			var n_pan := maxi(1, roundi((u1 - u0) / 1.40))
 			for pi in range(n_pan + 1):
 				var su := lerpf(u0 + 0.04, u1 - 0.04, float(pi) / float(n_pan))
 				var z_st := fixed_c + in_n.z * 0.018
@@ -2023,14 +2497,14 @@ static func _emit_skirting_and_stiles(st_wood: SurfaceTool, xf: Transform3D, u0:
 		var x_s := fixed_c + in_n.x * sk_p
 		_add_box_local(st_wood, xf, minf(fixed_c, x_s), y0, u0, maxf(fixed_c, x_s), y0 + 0.11, u1, "b")
 		if add_stiles and u1 - u0 >= 0.85:
-			var n_pan2 := maxi(1, roundi((u1 - u0) / 0.92))
+			var n_pan2 := maxi(1, roundi((u1 - u0) / 1.40))
 			for pi2 in range(n_pan2 + 1):
 				var su2 := lerpf(u0 + 0.04, u1 - 0.04, float(pi2) / float(n_pan2))
 				var x_st := fixed_c + in_n.x * 0.018
 				_add_box_local(st_wood, xf, minf(fixed_c, x_st), y0 + 0.11, su2 - 0.035, maxf(fixed_c, x_st), y_dado - 0.03, su2 + 0.035, "tb")
 
 
-static func _emit_wall_with_recessed_windows(st_wall: SurfaceTool, st_wood: SurfaceTool, st_win: SurfaceTool, xf: Transform3D, sa: float, sb: float, y_bot: float, y_top: float, rh: float, dado_h: float, fixed_c: float, is_z: bool, in_n: Vector3, w_list: Array) -> void:
+static func _emit_wall_with_recessed_windows(st_wall: QuadBuf, st_wood: QuadBuf, st_win: QuadBuf, xf: Transform3D, sa: float, sb: float, y_bot: float, y_top: float, rh: float, dado_h: float, fixed_c: float, is_z: bool, in_n: Vector3, w_list: Array) -> void:
 	var wy0 := (y_bot - dado_h) + maxf(dado_h + 0.16, 1.20)
 	var wh := minf(1.32, rh - dado_h - 0.62)
 	var wy1 := minf(y_top - 0.08, wy0 + wh)
@@ -2063,7 +2537,7 @@ static func _emit_wall_with_recessed_windows(st_wall: SurfaceTool, st_wood: Surf
 		_emit_wall_band(st_wall, xf, cur, sb, y_bot, y_top, fixed_c, is_z, in_n)
 
 
-static func _emit_wall_band(st: SurfaceTool, xf: Transform3D, u0: float, u1: float, ya: float, yb: float, fixed_c: float, is_z: bool, in_n: Vector3) -> void:
+static func _emit_wall_band(st: QuadBuf, xf: Transform3D, u0: float, u1: float, ya: float, yb: float, fixed_c: float, is_z: bool, in_n: Vector3) -> void:
 	if u1 - u0 < 0.01 or yb - ya < 0.01:
 		return
 	if is_z:
@@ -2072,7 +2546,7 @@ static func _emit_wall_band(st: SurfaceTool, xf: Transform3D, u0: float, u1: flo
 		_add_quad(st, xf, Vector3(fixed_c, ya, u0), Vector3(fixed_c, ya, u1), Vector3(fixed_c, yb, u1), Vector3(fixed_c, yb, u0), in_n)
 
 
-static func _emit_dado_rail(st: SurfaceTool, xf: Transform3D, u0: float, u1: float, y_rail: float, fixed_c: float, is_z: bool, in_n: Vector3) -> void:
+static func _emit_dado_rail(st: QuadBuf, xf: Transform3D, u0: float, u1: float, y_rail: float, fixed_c: float, is_z: bool, in_n: Vector3) -> void:
 	var pr := 0.036
 	if is_z:
 		var z_a := fixed_c + in_n.z * pr
@@ -2082,7 +2556,7 @@ static func _emit_dado_rail(st: SurfaceTool, xf: Transform3D, u0: float, u1: flo
 		_add_box_local(st, xf, minf(fixed_c, x_a), y_rail - 0.032, u0, maxf(fixed_c, x_a), y_rail + 0.032, u1, "")
 
 
-static func _emit_recessed_window_embrasure(st_wall: SurfaceTool, st_frame: SurfaceTool, st_pane: SurfaceTool, xf: Transform3D, u_c: float, ww: float, wy0: float, wh: float, fixed_c: float, is_z: bool, in_n: Vector3) -> void:
+static func _emit_recessed_window_embrasure(st_wall: QuadBuf, st_frame: QuadBuf, st_pane: QuadBuf, xf: Transform3D, u_c: float, ww: float, wy0: float, wh: float, fixed_c: float, is_z: bool, in_n: Vector3) -> void:
 	# 0.16 m deep recessed embrasure + projecting walnut sill + panjara lattice mullions + 38°-open interior shutters!
 	var rec := 0.16
 	var pr := 0.045
@@ -2141,7 +2615,7 @@ static func _emit_recessed_window_embrasure(st_wall: SurfaceTool, st_frame: Surf
 		_add_quad(st_frame, xf, Vector3(x_sh, wy0 + 0.02, u_c + ww + 0.02 + sh_al), Vector3(x_f, wy0 + 0.02, u_c + ww + 0.02), Vector3(x_f, wy0 + wh - 0.02, u_c + ww + 0.02), Vector3(x_sh, wy0 + wh - 0.02, u_c + ww + 0.02 + sh_al), (-in_n - Vector3.FORWARD * 0.6).normalized())
 
 
-static func _emit_exterior_door_reveal(st: SurfaceTool, xf: Transform3D, u0: float, u1: float, y0: float, y_top: float, fixed_c: float, is_z: bool, out_sgn: float) -> void:
+static func _emit_exterior_door_reveal(st: QuadBuf, xf: Transform3D, u0: float, u1: float, y0: float, y_top: float, fixed_c: float, is_z: bool, out_sgn: float) -> void:
 	var c_in := fixed_c - out_sgn * 0.06
 	var c_out := fixed_c + out_sgn * (WALL_T + 0.24)
 	if is_z:
@@ -2154,18 +2628,18 @@ static func _emit_exterior_door_reveal(st: SurfaceTool, xf: Transform3D, u0: flo
 		_add_box_local(st, xf, minf(c_in, c_out), y_top, u0 - 0.12, maxf(c_in, c_out), y_top + 0.12, u1 + 0.12, "")
 
 
-static func _emit_internal_doorframe(st: SurfaceTool, xf: Transform3D, u0: float, u1: float, y0: float, y_top: float, fixed_c: float, is_z: bool) -> void:
+static func _emit_internal_doorframe(st: QuadBuf, xf: Transform3D, u0: float, u1: float, y0: float, y_top: float, fixed_c: float, is_z: bool) -> void:
 	if is_z:
-		_add_box_local(st, xf, u0 - 0.08, y0, fixed_c - 0.22, u0, y_top + 0.08, fixed_c + 0.04, "")
-		_add_box_local(st, xf, u1, y0, fixed_c - 0.22, u1 + 0.08, y_top + 0.08, fixed_c + 0.04, "")
-		_add_box_local(st, xf, u0 - 0.08, y_top, fixed_c - 0.22, u1 + 0.08, y_top + 0.10, fixed_c + 0.04, "")
+		_add_box_local(st, xf, u0 - 0.08, y0, fixed_c - 0.22, u0, y_top + 0.08, fixed_c + 0.22, "")
+		_add_box_local(st, xf, u1, y0, fixed_c - 0.22, u1 + 0.08, y_top + 0.08, fixed_c + 0.22, "")
+		_add_box_local(st, xf, u0 - 0.08, y_top, fixed_c - 0.22, u1 + 0.08, y_top + 0.10, fixed_c + 0.22, "")
 	else:
-		_add_box_local(st, xf, fixed_c - 0.14, y0, u0 - 0.08, fixed_c + 0.14, y_top + 0.08, u0, "")
-		_add_box_local(st, xf, fixed_c - 0.14, y0, u1, fixed_c + 0.14, y_top + 0.08, u1 + 0.08, "")
-		_add_box_local(st, xf, fixed_c - 0.14, y_top, u0 - 0.08, fixed_c + 0.14, y_top + 0.10, u1 + 0.08, "")
+		_add_box_local(st, xf, fixed_c - 0.22, y0, u0 - 0.08, fixed_c + 0.22, y_top + 0.08, u0, "")
+		_add_box_local(st, xf, fixed_c - 0.22, y0, u1, fixed_c + 0.22, y_top + 0.08, u1 + 0.08, "")
+		_add_box_local(st, xf, fixed_c - 0.22, y_top, u0 - 0.08, fixed_c + 0.22, y_top + 0.10, u1 + 0.08, "")
 
 
-static func _emit_exterior_stoop(st: SurfaceTool, cshapes: Array, shape_pool: Dictionary, xf: Transform3D, u0: float, u1: float, y_sill: float, drop: float, fixed_c: float, is_z: bool, out_sgn: float) -> void:
+static func _emit_exterior_stoop(st: QuadBuf, cshapes: Array, shape_pool: Dictionary, xf: Transform3D, u0: float, u1: float, y_sill: float, drop: float, fixed_c: float, is_z: bool, out_sgn: float) -> void:
 	var n_steps := clampi(ceili(maxf(0.18, drop) / 0.22), 1, 7)
 	var tread := 0.34
 	for i in range(n_steps):

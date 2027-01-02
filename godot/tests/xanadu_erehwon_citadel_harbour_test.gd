@@ -110,9 +110,11 @@ func _test_open_world_royal_xanadu_and_living_interiors() -> void:
 	var KW := preload("res://krator/kworkers.gd")
 	var fl: Object = world.get("flora")
 	if fl != null:
-		var ftid := int(fl.get("_lib_task"))
 		var t_fl0 := Time.get_ticks_msec()
-		while ftid >= 0 and not WorkerThreadPool.is_task_completed(ftid) and Time.get_ticks_msec() - t_fl0 < 90000:
+		while int(fl.get("_lib_task")) >= 0 and Time.get_ticks_msec() - t_fl0 < 90000:
+			var cur_tid := int(fl.get("_lib_task"))
+			if cur_tid < 0 or WorkerThreadPool.is_task_completed(cur_tid):
+				break
 			RenderingServer.force_sync()
 			await process_frame
 	KW.settle_headless()

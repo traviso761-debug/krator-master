@@ -24,6 +24,7 @@ var _feet: Array = []            # [the walker's own shapes, ours]
 var _site := AABB(Vector3(-212, -40, -96), Vector3(424, 90, 343))
 var _town_hid := false
 var _was_far := false
+var _cooked_rest := false
 
 
 func _ready() -> void:
@@ -176,17 +177,21 @@ func arrive(w: Node, kept: Dictionary) -> void:
 	_mirror()
 
 
-## up to 3.5 ms of finished zones per frame; the last step brings the people. True when there is nothing left to do
+## up to 2.2 ms of finished zones per frame (keeping indoor rooms hidden on attach so 35M unseen room triangles never stall gameplay); the last step brings the people. True when there is nothing left to do
 func step() -> bool:
 	if not _drawn.is_empty():
 		var t0 := Time.get_ticks_usec()
 		while not _drawn.is_empty():
 			var q: Array = _drawn.pop_front()
+			var q_id := str(q[0])
+			var q_sp: Dictionary = _spec(q_id)
+			var q_out: bool = bool(q_sp.get("out", not Plan.ZONES.has(q_id)))
+			(q[1] as Node3D).visible = q_out
 			if q[2] != null:
 				town_root.add_child(q[2])
 			interiors_root.add_child(q[1])
 			_count_zone(q[0], q[1], q[3], q[4], _light_zone(q[0], q[1]))
-			if Time.get_ticks_usec() - t0 >= 3500:
+			if Time.get_ticks_usec() - t0 >= 2200:
 				break
 		return false
 	if stands:
@@ -200,7 +205,8 @@ func step() -> bool:
 	active = "walls" if zones.has("walls") else str(zones.keys()[0])
 	_set_air(_spec(active), 1.0)
 	_show_neighbours(eye_at())
-	if DisplayServer.get_name() != "headless" and _batch_jobs.is_empty():
+	if off(eye_at()) <= AWAY and not _cooked_rest and DisplayServer.get_name() != "headless" and _batch_jobs.is_empty():
+		_cooked_rest = true
 		mats.call("cook_rest")
 	return true
 
@@ -252,6 +258,9 @@ func _process(dt: float) -> void:
 		return
 	if _was_far:
 		_was_far = false
+		if not _cooked_rest and DisplayServer.get_name() != "headless" and _batch_jobs.is_empty():
+			_cooked_rest = true
+			mats.call("cook_rest")
 		if sim != null and sky != null:
 			var want_min := floorf(float(sky.day)) * 1440.0 + float(sky.hour) * 60.0
 			if absf(float(sim.get("clock_min")) - want_min) > 6.0:

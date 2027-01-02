@@ -228,8 +228,9 @@ func build_gardens(parent: Node3D, ext_height: Callable = Callable()) -> Diction
 
 ## Phase 2 (Background Worker Streaming): Builds Sprinkled Citadel Gardens (if deferred from Phase 1),
 ## Tier-1 1K PBR Interior Envelopes, Walkable Doorway-Gapped Colliders,
-## Street-Level `[E]`-Readable Shop Signs & 3D Emblems, Multi-Zone Room Furniture, Warm Lights, Stations & Setpieces!
-func build_detail_interiors(parent: Node3D, ext_height: Callable = Callable()) -> Dictionary:
+## Street-Level `[E]`-Readable Shop Signs & 3D Emblems, Multi-Zone Room Furniture, and Warm Lights!
+## When `defer_outdoor_rigs` is true (interactive close-in spawn), the 64 individual station/setpiece GLB parses run right after Frame 1 in `build_outdoor_rigs`.
+func build_detail_interiors(parent: Node3D, ext_height: Callable = Callable(), defer_outdoor_rigs: bool = false) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var h_fn: Callable = ext_height if ext_height.is_valid() else Callable(self, "height_at")
 	var bldg_lots: Array = _split_cache.get("buildings", [])
@@ -280,10 +281,10 @@ func build_detail_interiors(parent: Node3D, ext_height: Callable = Callable()) -
 		var pd: Dictionary = p_v
 		role_map[str(pd.get("id", ""))] = pd.get("cls", {})
 	parent.set_meta("lot_roles", role_map)
-	stats["ward_life"] = XaWardLife.build(parent, bldg_lots, h_fn, role_map)
-	stats["stations"] = _build_stations(parent, h_fn)
-	stats["setpieces"] = _build_setpieces(parent, h_fn)
-	laps["life_stations_setpieces"] = Time.get_ticks_msec() - tl
+	stats["outdoor_rigs_deferred"] = defer_outdoor_rigs
+	if not defer_outdoor_rigs:
+		build_outdoor_rigs(parent, h_fn, role_map)
+		laps["life_stations_setpieces"] = Time.get_ticks_msec() - tl
 
 	stats["rooms_built"] = int(int_rep.get("rooms_built", 0))
 	stats["collider_shapes"] = int(int_rep.get("collider_shapes", 0))
@@ -293,6 +294,24 @@ func build_detail_interiors(parent: Node3D, ext_height: Callable = Callable()) -
 	stats["detail_ms"] = Time.get_ticks_msec() - t0
 	stats["build_ms"] = int(stats.get("superficial_ms", 0)) + int(stats["detail_ms"])
 	return stats
+
+
+func build_outdoor_rigs(parent: Node3D, ext_height: Callable = Callable(), p_role_map: Dictionary = {}) -> Dictionary:
+	var t0 := Time.get_ticks_msec()
+	var h_fn: Callable = ext_height if ext_height.is_valid() else Callable(self, "height_at")
+	var bldg_lots: Array = _split_cache.get("buildings", [])
+	var role_map := p_role_map
+	if role_map.is_empty():
+		for p_v: Variant in rx_plans:
+			var pd: Dictionary = p_v
+			role_map[str(pd.get("id", ""))] = pd.get("cls", {})
+	stats["ward_life"] = XaWardLife.build(parent, bldg_lots, h_fn, role_map)
+	stats["stations"] = _build_stations(parent, h_fn)
+	stats["setpieces"] = _build_setpieces(parent, h_fn)
+	stats["outdoor_rigs_deferred"] = false
+	var laps: Dictionary = stats.get("laps", {})
+	laps["life_stations_setpieces"] = Time.get_ticks_msec() - t0
+	return {"ward_life": stats["ward_life"], "stations": stats["stations"], "setpieces": stats["setpieces"]}
 
 
 func build(parent: Node3D, _p_city: KratorMultikitCity = null, ext_height: Callable = Callable()) -> Dictionary:

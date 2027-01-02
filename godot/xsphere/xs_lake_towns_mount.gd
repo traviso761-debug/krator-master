@@ -516,12 +516,8 @@ func _stage_begin(T: Dictionary, J: Dictionary) -> void:
 ## Flush Tier 0 exteriors of an in-flight or staging lake town so Frame 1 opens with textured exteriors instead of horizon LOD blocks
 func flush_exterior_stage(wait_ms: int = 0) -> bool:
 	if _task >= 0:
-		var deadline := Time.get_ticks_msec() + maxi(0, wait_ms)
-		while not KWorkers.pump(_task):
-			if Time.get_ticks_msec() >= deadline:
-				return false
-			OS.delay_msec(2)
-		KWorkers.join(_task)
+		if not KWorkers.join(_task, "lake town spawn", maxi(0, wait_ms)):
+			return false
 		_task = -1
 		_finish()
 	if _stage.is_empty():
