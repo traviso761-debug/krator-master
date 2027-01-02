@@ -1138,6 +1138,7 @@ func _do_tend(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
 	ts.blood_pool = minf(ts.max_blood_pool, ts.blood_pool + 12.0 * q)
 	# its wounds dressed: one, or more as the tender knows more; a medkit cleans them too
 	var dressed := KCombatWounds.treat(ts, 1 + int(q * 2.0), 0.35 if used == "medkit" else 0.0)
+	KLodgedProjectiles.on_healed(o["member"] as Node3D, ts)
 	ts.pain = maxf(KCombatWounds.pain_floor(ts), ts.pain - 10.0 * q)
 	_face_to(f, o)
 	if fx != null:
@@ -2390,6 +2391,7 @@ func step(dt: float) -> void:
 	if fighters.is_empty() or director.tactical_paused:
 		return
 	_clock += dt
+	KLodgedProjectiles.tick(_clock)
 	if not _held_fires.is_empty():
 		var held := _held_fires.duplicate()
 		_held_fires.clear()

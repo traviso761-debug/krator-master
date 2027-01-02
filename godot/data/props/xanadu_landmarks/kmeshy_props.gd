@@ -671,6 +671,25 @@ static func update_gategun_vfx(rig: Dictionary, fire_t: float) -> void:
 	GateGunController._update_vfx_static(rig, fire_t)
 
 
+static func spawn_interactive_gategun_turret(
+	parent: Node3D,
+	pos: Vector3,
+	yaw: float = 0.0,
+	cfg: Dictionary = {}
+) -> KPneumaticGateGunTurret:
+	if parent == null:
+		return null
+	var turret := KPneumaticGateGunTurret.new()
+	turret.position = pos
+	turret.rotation.y = yaw
+	parent.add_child(turret)
+	var merged := cfg.duplicate(true)
+	if not merged.has("projectile_parent"):
+		merged["projectile_parent"] = parent
+	turret.setup(merged)
+	return turret
+
+
 static func _find_anim_player(node: Node) -> AnimationPlayer:
 	if node is AnimationPlayer:
 		return node as AnimationPlayer
@@ -679,4 +698,5 @@ static func _find_anim_player(node: Node) -> AnimationPlayer:
 		if found != null:
 			return found
 	return null
+
 

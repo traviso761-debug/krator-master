@@ -55,6 +55,14 @@ const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd"
 # static func set_gategun_aim(rig: Dictionary, yaw_rad: float, pitch_rad: float) -> void  # pitch clamped to [-18°, +32°]
 # static func fire_gategun(rig: Dictionary, seek_sec: float = -1.0) -> void              # plays fire_shot + live VFX
 # static func update_gategun_vfx(rig: Dictionary, fire_t: float) -> void
+#
+# Interactive Combat Turret Wrapper (`KPneumaticGateGunTurret` + shared `KLodgedProjectiles`):
+# static func spawn_interactive_gategun_turret(
+#     parent: Node3D,
+#     pos: Vector3,
+#     yaw: float = 0.0,
+#     cfg: Dictionary = {},  # target_h, yaw_min_deg/yaw_max_deg, pitch_min_deg/pitch_max_deg, slew_rate_rps, ground_y, turret_id
+# ) -> KPneumaticGateGunTurret
 ```
 
 - **GLB loading**: Uses `GLTFDocument.new()` + `GLTFState.new()` via `append_from_buffer` (never `load()`), LFS-pointer safe (`> 512 bytes` + `"glTF"` binary magic). Returns `null` (or `{}` for `place_articulated_gategun`) cleanly if a GLB is absent so callers fall back seamlessly to procedural geometry.
@@ -62,6 +70,11 @@ const KMeshyProps := preload("res://data/props/xanadu_landmarks/kmeshy_props.gd"
 - **Zone lighting layers**: When `layer_mask >= 0`, applies `layer_mask`. When `layer_mask < 0` and `parent` is a Sanctum zone (`parent.has_method("layers")`), automatically applies `int(parent.call("layers"))`; otherwise applies `3` when `indoor_layers == true` or `1` when `false`.
 - **Material safety**: Strips accidental `emission_enabled` on opaque non-luminous imported PBR materials so dark interiors stay grounded at night.
 - **Articulated Gate-Gun Rig (`meshy_ranger_pneumatic_gategun.glb`)**: Built by `tools/articulate_pneumatic_gategun.py` into 5 watertight articulated nodes (`Base_Pedestal -> Pivot_Yaw -> Pivot_Pitch -> Pivot_RecoilBarrel -> Pivot_Harpoon` plus `Muzzle_Socket`) with embedded glTF 2.0 clips `idle_loop` (`2.4 s`), `aim_sweep` (`4.0 s`), and `fire_shot` (`1.65 s`: charge tremor -> `+1.75 m` harpoon launch + `-0.14 m` barrel recoil + `+5°` muzzle climb -> hydraulic recovery -> smooth winch reload). `place_articulated_gategun` attaches `Muzzle_Steam` compressed-air burst rings and `Cyan_Flask_Glow` flush pressure-gauge ports + pulsing `OmniLight3D`, plus an inline `GateGunController` preserving held aim across shots.
+- **Interactive Gate-Gun Turret (`godot/krator/combat/kpneumatic_gategun_turret.gd`) & Shared Lodged Projectiles (`godot/krator/combat/klodged_projectiles.gd`)**:
+  - Any PC or NPC can mount via `man_turret(...)` (standing grounded at `Operator_Stand` inside `Pivot_Yaw`, orbiting naturally behind the breech) and leave via `dismount_turret()`. PCs aim with `aim_delta(...)` / `aim_at_world(...)`, read live stats from `get_aim_hud(...)`, and fire with `fire(...)`; NPCs run autonomous perception-scaled scanning, moving-target ballistic lead, slewing, friendly-fire exclusion, and firing via `step_npc_gunner(...)`.
+  - **Exact Stalker Harpoon Parity** (synced live to `combat-links.json` `stalker_harpoon_reel` & `st_harpooner`): `45.0 m/s` muzzle velocity, `9.8 m/s²` gravity, `30.0 m` optimal range (`75.0 m` max ballistic flight from elevated ramparts), `34.0` base `"pierce"` damage with `0.80` `armor_pen`, `46.0` poise damage + `STAGGER`, `1.65 s` reload cycle, and `ranged` + `perception` XP gain.
+  - **Skill + Perception Hit Chance & Dispersion**: `compute_hit_chance` weighs operator `ranged` (`0.60`), `perception` (`0.25`), and `dexterity` (`0.15`) against target `dodge` and distance over a perception-stretched effective sighting range (`HARPOON_RANGE_M * (0.70 + 0.60 * perception/100)`); `compute_spread_rad` tightens ballistic spread from `0.085 rad` (novice) down to `0.012 rad` (elite).
+  - **Persistent Impaling & Automatic Clutter Cleanup (`KLodgedProjectiles`)**: Struck enemies retain the `1.0 m` barbed steel harpoon buried `0.24 m` deep (`~0.76 m` visibly protruding) bound via `BoneAttachment3D` to the struck limb bone on any `Skeleton3D` (MPFB2 / Stalker / generic) or locally on non-skeletal `Node3D`s. Shared across harpoons, arrows, javelins, bolts, darts, throwing knives, and spears: lodged projectiles automatically disappear and free when the target is healed (`KLodgedProjectiles.on_healed` from `KPartyCombat._do_tend` or automatic limb HP / `KCombatWounds` detection in `tick`) or after **1/2 an in-game day** (`12.0` game hours = `KGamePace.DAY_REAL_MIN * 30.0` = `2160.0 s` at `72 min/day`).
 - **LookAudit discipline**: When replacing procedural geometry inside a Sanctum site, preserve the exact original `sol_box`/`sol_cyl` collider (or use `add_collider = true` on new standalone placements) and wire Meshy props onto focal centerpieces (1–8 per site) rather than mass filler.
 
 ---
@@ -193,12 +206,26 @@ KMeshyProps.place(z, "meshy_xanadu_brass_armillary", study_pos, 0.0, 1.85, true,
 
 #### 4. Ranger Outpost (`ranger_outpost`)
 ```gdscript
-# Articulated Pneumatic Repeating Harpoon Gate-Gun Turret (muzzle aims +Z at yaw=0.0; pedestal at pos):
-var gun_rig := KMeshyProps.place_articulated_gategun(z, turret_pos, 0.0, 1.65, false, true, lmask)
-# Aim barrel smoothly (yaw left/right, pitch_deg in [-18°, +32°]):
-KMeshyProps.set_gategun_aim(gun_rig, deg_to_rad(15.0), deg_to_rad(12.0))
-# Trigger full firing animation (harpoon launch + barrel recoil + muzzle climb + steam burst + cyan flask surge):
-KMeshyProps.fire_gategun(gun_rig)
+# Interactive Pneumatic Repeating Harpoon Gate-Gun Turret (PC & NPC mountable, Stalker harpoon parity, persistent impale):
+var turret := KMeshyProps.spawn_interactive_gategun_turret(z, turret_pos, 0.0, {
+	"turret_id": "ranger_gate_gun_w",
+	"target_h": 1.65,
+	"indoor_layers": false,
+	"add_collider": true,
+	"layer_mask": lmask,
+	"yaw_min_deg": -75.0,
+	"yaw_max_deg": 75.0,
+})
+# PC or NPC mounts behind breech (Operator_Stand inside Pivot_Yaw):
+turret.man_turret(gunner_node, gunner_stats, gunner_brain, "party", is_player)
+# Per-tick combat loop: NPCs auto-scan, lead moving targets & fire; PCs call aim_delta/aim_at_world + fire:
+turret.step_npc_gunner(dt, enemies, clock_s, solids)
+turret.step(dt, enemies, solids)
+
+# Or static/scripted articulation only (no combat controller):
+# var gun_rig := KMeshyProps.place_articulated_gategun(z, turret_pos, 0.0, 1.65, false, true, lmask)
+# KMeshyProps.set_gategun_aim(gun_rig, deg_to_rad(15.0), deg_to_rad(12.0))
+# KMeshyProps.fire_gategun(gun_rig)
 
 # Geothermal Steam Pipe Manifold along boiler wall (handwheels & dials face +Z):
 KMeshyProps.place(z, "meshy_ranger_geothermal_manifold", manifold_pos, 0.0, 1.85, true, true, lmask)
