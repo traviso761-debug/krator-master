@@ -1,6 +1,6 @@
 # Xanadu Interactive AAA Landmark Plans (`docs/xanadu-landmark-plans/`)
 
-This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`godot/black_ninth.tscn`)** gold-standard architectural, simulation, and open-world drop-in plans for **26 Xanadu, West-Rift & Catch-Bowl landmarks**, plus the canonical `core/quest/` opt-in role-flag registry specification and the completed hub plans.
+This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`godot/black_ninth.tscn`)** gold-standard architectural, simulation, and open-world drop-in plans for **30 Xanadu, West-Rift & Catch-Bowl landmarks**, plus the canonical `core/quest/` opt-in role-flag registry specification and the completed hub plans.
 
 ---
 
@@ -24,7 +24,7 @@ This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`go
 
 ---
 
-## 26 Planned Interactive AAA Landmarks
+## 30 Planned Interactive AAA Landmarks
 
 | # | Landmark | Location | Highlights | Plan |
 |---:|---|---|---|---|
@@ -54,6 +54,10 @@ This folder collects the **Citadel (`godot/citadel.tscn`) & The Black Ninth (`go
 | 24 | **The Sheikh's Palace in Jabal** | Jabal Citadel (Catch-Bowl, `-1,139 m`) | 7-storey *Dar al-Hajar* Yemeni rock-pinnacle tower-palace (`1.86 atm`, `+47 °C` `deadheat`, flame-only lighting & zero `kershef`): `-4.2 m` *malqaf*-cooled *qanat* *sardab*, walkable `jb_barracks`, Grand Majlis, Salt-Monopoly Treasury & `BF-12` grass-silver intrigue, Royal Mezcal Alembic & `+21.0 m` triple-`qamariya` Crowning *Mafraj* | [`plan_jabal_sheikhs_palace.md`](plan_jabal_sheikhs_palace.md) |
 | 25 | **The Gallery Cabaret of Erewhon (*Nigāristān-e Charkh*)** | Erewhon City (Mid-Terrace Golden Way West, `(-36, 267)`) | Citadel-level salon `25 m` from the Citadel Grand Stair foot overlooking Lake Erehwon & the Pleasure Dome: Double-Height Sculpture Atrium (6 Meshy PBR sculptures), 14-canvas Masterworks Painting Gallery, Domed Cabaret Theater & live `-sin`/`-se` Poetry-Duel Daises, Fine Dining & Seven-Tap Copper Bar, Rooftop Starlight Terrace & the **Grand Vizier's incognito `+5.4 m` velvet loggia** (`xanadu:grand_vizier_of_xanadu`) | [`plan_erewhon_gallery_cabaret.md`](plan_erewhon_gallery_cabaret.md) |
 | 26 | **The Unfinished Mausoleum of the Sultana (*Rauẓa-ye Nā-Tamām*)** | Erewhon Outskirts (East Alph Plateau, `(+440, +425)`, `+170 m`) | Extravagant half-constructed Mughal white-marble, red-sandstone & *pietra dura* money-pit on a 100%-empty plateau across the River Alph gorge dead-level with the Sultan's Citadel: half-clad onion dome wrapped in `+34 m` walkable cedar scaffolding & jib-crane, 4 corner minarets in 4 completion stages, split *char-bagh*, diverted Iziz military iron chains, `184,000 qud` deficit & mutinous masons' pay-camp | [`plan_sultanas_unfinished_tomb.md`](plan_sultanas_unfinished_tomb.md) |
+| 27 | **The Cobra Lounge (*Kūbrā-Khāna*)** | Gihon (Central Avenue, `(-10, 750)`, `36 × 42 m`) | Sleek jewel-box mint-city sibling of Gallery Cabaret: emerald-lacquer & verdigris cobra-bronze foyer, fire-opal & goldsmith miniature gallery, sunken serpentine music well & intimate `-se` satire stage, hammered-gold cordial bar, 4 velvet whisper boxes & `-3.2 m` Mint-Assayer / Golden Tears tasting cellar | [`plan_gihon_cobra_lounge.md`](plan_gihon_cobra_lounge.md) |
+| 28 | **The Rainbow Club (*Charkh-e Rang*)** | Qiblai (Ring-2 South Gate Ave, `(+42, +314)`, `38 × 40 m`) | Sacred-city octagonal cultural club crowned by an eight-color Prismarchy leaded-moonglass skylight dome matching all 8 Orders clockwise, sunken chamber-music & philosophical `-sin`/`-se` verse-disputation pit, 8 chromatic Order alcoves & tea/honey-milk flights, illuminated manuscript gallery & `-3.2 m` Inter-Order Truce Parlour | [`plan_qiblai_rainbow_club.md`](plan_qiblai_rainbow_club.md) |
+| 29 | **The Revel Room (*Jashn-gāh-e Istirāngbō*)** | Strongbow (Scarp Crest Road, `(-352, +145)`, `40 × 38 m`) | Cliff-edge arcology-steel & cedar revelry hall cantilevered over the `3,100 m` Xanadu–Oidong cataract scarp: roaring twin iron-hooded hearths, pressurized copper cider/brandy bar, salvage-curio & delver-map gallery, heroic `-sin` witness boast stage w/ bronze applause gong, mist-wrapped cliff balcony & `-3.4 m` Delvers' Contract Vault | [`plan_strongbow_revel_room.md`](plan_strongbow_revel_room.md) |
+| 30 | **The Musical Inn (*Sarāy-e Gīt*)** | Theodiga (Bazaar Street, `(+334, +244)`, `38 × 42 m`) | Scrap-Xanadu & Qiblai-domed acoustic concert-inn & hostelry near Theodiga's Ancient dam & Stair-tunnel mouth: gravity-fed hydraulic water-chime pipe organ, parabolic cedar ballad-contest stage, luthier's master-instrument & valley art gallery, fine dining hall, **8 walkable rentable guest chambers** & `-3.4 m` tone-wood kiln / Stair-tunnel caravaneers' parlor | [`plan_theodiga_musical_inn.md`](plan_theodiga_musical_inn.md) |
 
 ---
 
