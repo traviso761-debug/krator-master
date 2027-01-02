@@ -31,9 +31,9 @@ const SPECS := {
 	"dream_mural": {"fam": "wall.mural.dream", "tile": 3.0, "tint": Vector3(0.42, 0.52, 0.72), "grey": false, "ns": 0.90, "macro": 0.04, "metal": 0.0},
 	"temple_mural": {"fam": "wall.mural.temple", "tile": 3.0, "tint": Vector3(0.88, 0.78, 0.60), "grey": false, "ns": 0.85, "macro": 0.04, "metal": 0.05},
 	"rubble_limewash": {"fam": "wall.rubble.limewash", "tile": 2.6, "tint": Vector3(0.68, 0.62, 0.53), "grey": false, "ns": 1.10, "macro": 0.08, "metal": 0.0},
-	"terrace_stone": {"fam": "wall.rubble.limewash", "tile": 2.4, "tint": Vector3(0.35, 0.31, 0.26), "grey": false, "ns": 1.15, "macro": 0.10, "metal": 0.0},
+	"terrace_stone": {"fam": "stone.ashlar.tuff", "tile": 2.2, "tint": Vector3(0.56, 0.52, 0.46), "grey": false, "ns": 1.18, "macro": 0.09, "metal": 0.0},
 	"slate_wall": {"fam": "wall.slate.coursed", "tile": 2.4, "tint": Vector3(0.38, 0.40, 0.44), "grey": false, "ns": 1.10, "macro": 0.09, "metal": 0.0},
-	"flagstone": {"fam": "paving.flagstone", "tile": 2.2, "tint": Vector3(0.56, 0.54, 0.50), "grey": false, "ns": 1.05, "macro": 0.08, "metal": 0.0},
+	"flagstone": {"fam": "paving.flagstone", "tile": 2.2, "tint": Vector3(0.66, 0.63, 0.57), "grey": false, "ns": 1.12, "macro": 0.08, "metal": 0.0},
 	# the temple halls' sets (2026-12-23, core/materials/patterns/xanadu)
 	"temple_coffer": {"fam": "patterns/xanadu/coffer-ceiling", "tile": 1.3, "tint": Vector3(0.95, 0.95, 0.95), "grey": false, "ns": 0.90, "macro": 0.04, "metal": 0.0},
 	"mandala_ceiling": {"fam": "ceiling.coffer.mandala", "tile": 1.6, "tint": Vector3(0.95, 0.95, 0.95), "grey": false, "ns": 0.90, "macro": 0.04, "metal": 0.0},

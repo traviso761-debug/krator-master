@@ -1506,8 +1506,8 @@ static func _live(S: Dictionary, dt: float) -> void:
 					host.call("toast", "It has remembered", "The colours go on round the wall. So does the smile.", 6.0)
 				if host != null:
 					host.call("sound", "deep.stop" if stops else "deep.hum", z.to_global(MID), 1.0)
-			# five seconds of its eyes are enough
-			if here and d < 15.0 and ang < 0.10 and bool(host != null and host.get("walk_mode")) and not bool(host.call("has", "deep.eyes")):
+			# five seconds of its eyes are enough (unless it is holding its breath to bring the ninth socket round for the prism)
+			if here and not bool(ring.get("bringing")) and d < 15.0 and ang < 0.10 and bool(host != null and host.get("walk_mode")) and not bool(host.call("has", "deep.eyes")):
 				S["gaze"] = float(S["gaze"]) + dt
 				if float(S["gaze"]) > 5.0:
 					hold(S)

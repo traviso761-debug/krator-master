@@ -361,6 +361,64 @@ func to_scene(p: Vector3) -> Vector3:
 	return transform * p
 
 
+## keep wild forest trees, bushes, undergrowth, and meadow sward off Strongbow's paved lip yard, cliff bay, podium terraces, and line
+func _keep_design_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = [
+		SbSeat.LIP_BOX.grow(16.0),
+		Rect2(-SbSeat.BAY_HW - 24.0, SbSeat.BAY_BACK - 24.0, 2.0 * (SbSeat.BAY_HW + 24.0), 110.0),
+	]
+	for r_v: Variant in (SbSeat.HILL_FOOT.get("flat", []) as Array):
+		out.append((r_v as Rect2).grow(28.0))
+	return out
+
+
+func keep_plants(flora: Node) -> void:
+	if flora == null or region == null:
+		return
+	var bins: Dictionary = flora.get("trail_bins") as Dictionary
+	var bsz := float(flora.get("TRAIL_BIN")) if flora.get("TRAIL_BIN") != null else 4.0
+	var dxf := transform * design_xf()
+	var step_d := maxf(2.0, (bsz * 0.65) / maxf(design_k, 0.25))
+	for r: Rect2 in _keep_design_rects():
+		var nx := maxi(1, ceili(r.size.x / step_d))
+		var nz := maxi(1, ceili(r.size.y / step_d))
+		for ix in range(nx + 1):
+			var ux := r.position.x + r.size.x * float(ix) / float(nx)
+			for iz in range(nz + 1):
+				var vz := r.position.y + r.size.y * float(iz) / float(nz)
+				var sp := dxf * Vector3(ux, 0.0, vz)
+				bins[Vector2i(floori(sp.x / bsz), floori(sp.z / bsz))] = true
+	for i in range(SbRefit.LINE.size() - 1):
+		var a := _page(SbRefit.LINE[i])
+		var b := _page(SbRefit.LINE[i + 1])
+		var seg_len := a.distance_to(b)
+		var ns := maxi(1, ceili(seg_len / 2.5))
+		var nrm := (b - a).orthogonal().normalized() if seg_len > 1e-3 else Vector2.RIGHT
+		for s in range(ns + 1):
+			var mid := a.lerp(b, float(s) / float(ns))
+			for off: float in [-12.0, -8.0, -4.0, 0.0, 4.0, 8.0, 12.0]:
+				var lp := mid + nrm * off
+				var wp := transform * Vector3(lp.x, 0.0, lp.y)
+				bins[Vector2i(floori(wp.x / bsz), floori(wp.z / bsz))] = true
+
+
+func register_grass_keeps(smp: RefCounted) -> void:
+	if smp == null or region == null:
+		return
+	var dxf := transform * design_xf()
+	var d_lots: Array = []
+	for r: Rect2 in _keep_design_rects():
+		var ctr := r.get_center()
+		d_lots.append({"x": ctr.x, "z": ctr.y, "w": r.size.x, "d": r.size.y, "ry": 0.0})
+	smp.call("register_settlement_paving", dxf, d_lots, [], foot)
+	var line_pts: Array = []
+	for q: Vector2 in SbRefit.LINE:
+		var pq := _page(q)
+		line_pts.append([pq.x, pq.y])
+	if line_pts.size() >= 2:
+		smp.call("register_settlement_paving", transform, [], [{"pts": line_pts, "w": LINE_BENCH.x * 2.0}], foot)
+
+
 ## distance from a world/local camera or walker point to Strongbow's foot (HANDOFF-STRONGBOW-INTERIOR §11.7)
 func distance_to(p_global: Vector3) -> float:
 	if not is_inside_tree():

@@ -63,6 +63,8 @@ uniform bool mesh_tangents = false;
 // Zero-triangle procedural architectural edge beveling (encoded in UV2 on kit prototypes; off by default)
 uniform bool crease_uv2 = false;
 uniform float edge_bevel : hint_range(0.0, 0.15) = 0.0;
+// Royal Xanadu architectural exterior polish for MultiMesh kit lots (per-lot warmth/value harmony, plinth foot & soffit AO)
+uniform float kit_lot_polish : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 v_wp;
 varying vec2 v_uv;
@@ -71,6 +73,13 @@ varying vec3 v_on;
 varying vec3 v_wn;
 varying vec2 v_form;
 varying vec2 v_crease;
+varying vec3 v_lot_info;
+
+float klib_lot_hash(vec2 p, float salt) {
+	vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973) + salt);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
 
 vec3 m1_decode_normal(vec2 rg01, int enc) {
 	if (enc == 1) {
@@ -108,6 +117,8 @@ void vertex() {
 	v_wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	v_form = form_uv2 ? UV2 : vec2(-1.0, 0.0);
 	v_crease = crease_uv2 ? UV2 : vec2(0.0);
+	vec2 lot_cell = floor((MODEL_MATRIX[3].xz + k_world_origin.xz) * 0.5 + 0.5);
+	v_lot_info = vec3(lot_cell, VERTEX.y * max(length(MODEL_MATRIX[1].xyz), 0.25));
 	v_uv = UV * uv_scale.xy + uv_offset.xy;
 	if (world_uv) {
 		v_uv = wuv_box(UV, NORMAL, wuv_instance_scale(MODEL_MATRIX), 1.0 / tile_m) + (world_uv_offset ? wuv_box_offset(MODEL_MATRIX[3].xz) : vec2(0.0));
@@ -301,7 +312,30 @@ void fragment() {
 			NORMAL = normalize((VIEW_MATRIX * vec4(n_w, 0.0)).xyz);
 		}
 		kw_weather(v_wp, wn_safe, weather_k, c, r_w);
-		kw_foot(v_form.x, v_wp, wn_safe, weather_k, c, r_w);
+		float foot_h = v_form.x;
+		if (kit_lot_polish > 0.001) {
+			float lot_w = clamp(weather_k.x, 0.0, 1.0) * kit_lot_polish * (1.0 - metal * 0.85);
+			if (lot_w > 0.01) {
+				float hv = klib_lot_hash(v_lot_info.xy, 0.17) - 0.5;
+				float hw = klib_lot_hash(v_lot_info.xy, 0.61) - 0.5;
+				c *= 1.0 + hv * 0.11 * lot_w;
+				c *= mix(vec3(1.0), vec3(1.0 + hw * 0.07, 1.0 + hw * 0.015, 1.0 - hw * 0.075), lot_w);
+				r_w = clamp(r_w + hv * 0.05 * lot_w, 0.04, 1.0);
+			}
+			if (foot_h < 0.0 && v_lot_info.z >= -0.06) {
+				foot_h = max(v_lot_info.z, 0.0);
+				float steep_w = 1.0 - smoothstep(0.35, 0.72, abs(wn_safe.y));
+				float plinth_ao = mix(1.0 - 0.16 * steep_w * kit_lot_polish, 1.0, smoothstep(0.0, 0.85, foot_h));
+				AO *= plinth_ao;
+				AO_LIGHT_AFFECT = max(AO_LIGHT_AFFECT, 0.26 * kit_lot_polish);
+			}
+			float soffit = smoothstep(0.25, 0.85, -wn_safe.y) * kit_lot_polish;
+			if (soffit > 0.001) {
+				AO *= 1.0 - 0.22 * soffit;
+				AO_LIGHT_AFFECT = max(AO_LIGHT_AFFECT, 0.24 * soffit);
+			}
+		}
+		kw_foot(foot_h, v_wp, wn_safe, weather_k, c, r_w);
 		if (edge_wear > 0.001) {
 			c *= 1.0 + 0.06 * edge_wear;
 			r_w = clamp(r_w - 0.045 * edge_wear, 0.08, 1.0);

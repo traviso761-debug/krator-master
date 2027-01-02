@@ -224,7 +224,7 @@ void fragment() {
 			vec3 an_w = fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0));
 			N_world = fol_safe_n(mix(gn_face, an_w, FRONT_FACING ? 0.78 : 0.62), an_w);
 		} else {
-			float up_k = FRONT_FACING ? 0.44 : 0.22;
+			float up_k = petal_irid.w > 0.0 ? (FRONT_FACING ? 0.56 : 0.78) : (FRONT_FACING ? 0.44 : 0.22);
 			N_world = fol_safe_n(mix(gn_face, vec3(0.0, 1.0, 0.0), up_k), vec3(0.0, 1.0, 0.0));
 			if (crown_c.w > 0.0) {
 				vec3 nc_w = fol_safe_n(v_nc, N_world);

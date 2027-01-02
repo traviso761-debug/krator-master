@@ -110,8 +110,8 @@ const FRUIT_MID_R := 95.0
 ## THE FAR TIER (the owner, 2026-12-17, from CosmoTreeGen's impostors): a mid tree past IMP_R draws as an octahedral
 ## impostor of its variant, two triangles (krator/kimpostor.gd's software baker: a worker can run it), baked once a variant
 ## from its coarsest LOD and kept in the disk cache beside the meshes. KRATOR_LPLANT_IMPOSTORS=0 turns it off
-const IMP_R := 320.0
-const IMP_R_EXT := 440.0
+const IMP_R := 520.0
+const IMP_R_EXT := 640.0
 const IMP_LOD := 2
 const IMP_GRID := 8
 const IMP_TILE := 48

@@ -22,7 +22,7 @@ const SEDGE := Color(0.56, 1.10, 1.05)
 const RANK := Color(0.72, 0.96, 0.62)
 const OATS := Color(0.84, 1.06, 1.20)
 const ROSEMARY := Color(0.60, 0.98, 1.40)
-const FAR := 85.0                   # m: past it the coarse build. The lattice is laid again every 50 m of way (XMOVE), so one is never seen nearer than 35
+const FAR := 150.0                  # m: past it the coarse build. The lattice is laid again every 24 m of way (XMOVE), so coarse clusters stay well out
 const SALT := 90217
 
 ## what is grown again, and in how many shapes

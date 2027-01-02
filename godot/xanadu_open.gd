@@ -400,6 +400,8 @@ func _setup_life() -> void:
 		var th_m := _theodiga_town_mount()
 		if th_m != null:
 			th_m.call("keep_plants", flora)
+		if strongbow != null:
+			strongbow.call("keep_plants", flora)
 		# THE SWARD (xanadu/xa_sampler.gd: Oidong's meadow on the drawn ground, growing inside town green areas while keeping
 		# paved streets, plazas, building footprints & overland trails bare), in the scene's frame under the anchor. --no-grass
 		if not OS.get_cmdline_user_args().has("--no-grass"):
@@ -3388,6 +3390,8 @@ func _next_batch_job() -> void:
 			placed_sites_mount.call("mount_now", "", cam.global_position)
 		if bandit_camps_mount != null:
 			bandit_camps_mount.call("mount_now", "", cam.global_position)
+		if strongbow != null and float(strongbow.call("distance_to", cam.global_position)) < float(strongbow.get("mount_r")):
+			strongbow.call("mount_now")
 	if town_lods != null:
 		town_lods.call("update", cam.global_position, 1.0, true)
 	if qiblai_mount != null:
@@ -3851,6 +3855,8 @@ func _register_town_grass_paving(smp: RefCounted) -> void:
 		smp.call("register_settlement_paving", G["xf"], G["lots"] as Array, G["ways"] as Array, G.get("pin", Vector2.INF))
 	if twins_tubes_mount != null:
 		twins_tubes_mount.call("register_grass_keeps", smp)
+	if strongbow != null:
+		strongbow.call("register_grass_keeps", smp)
 	smp.call("rebuild_town_cores")
 
 

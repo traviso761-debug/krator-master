@@ -834,10 +834,10 @@ func _kit_cache_key_pair(KBC: GDScript, kit_id: String, glb_path: String, meta_p
 		want_list.sort()
 	var want_str := "|".join(want_list)
 	var scope_tag := "all" if only_protos.is_empty() else want_str.md5_text().left(8)
-	var cname := "mk_kit_v1_%s_%s" % [kit_id.validate_node_name(), scope_tag]
+	var cname := "mk_kit_v2_%s_%s" % [kit_id.validate_node_name(), scope_tag]
 	var has_meta_f := FileAccess.file_exists(meta_path)
 	var ck: String = KBC.key([
-		"mk_kit_v1", kit_id, glb_path,
+		"mk_kit_v2", kit_id, glb_path,
 		FileAccess.get_size(glb_path), FileAccess.get_modified_time(glb_path),
 		FileAccess.get_size(meta_path) if has_meta_f else 0,
 		FileAccess.get_modified_time(meta_path) if has_meta_f else 0,
@@ -845,7 +845,7 @@ func _kit_cache_key_pair(KBC: GDScript, kit_id: String, glb_path: String, meta_p
 		str(mesh_lods and _lods_wanted()), str(_hlod_wanted()),
 		str(split_on), str(split_kits_on),
 		str(OS.get_cmdline_user_args().has("--no-room-cull")),
-	], ["res://krator/multikit_city.gd", "res://krator/indoor_split.gd", "res://krator/kmat.gd"])
+	], ["res://krator/multikit_city.gd", "res://krator/indoor_split.gd", "res://krator/kmat.gd", "res://shaders/library_body.gdshaderinc"])
 	return [cname, ck]
 
 
@@ -1726,6 +1726,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 				KratorDetail.set_on(sm_cat, cat_cls, Vector2(1.0, 1.0))
 			sm_cat.set_shader_parameter("crease_uv2", true)
 			sm_cat.set_shader_parameter("edge_bevel", _bevel_for_class(cat_cls))
+			_tune_kit_surface_pbr(sm_cat, cat_cls, fam_tail)
 			sm_cat.set_meta("srgb_vcol", true)
 			cache[cat_ckey] = sm_cat
 			swap[imp] = sm_cat
@@ -1790,6 +1791,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 					cm.set_shader_parameter("edge_bevel", _bevel_for_class(bev_cls))
 					if not use_tri:
 						cm.set_shader_parameter("pom_depth", _pom_for_class(bev_cls))
+					_tune_kit_surface_pbr(cm, bev_cls, matched_name)
 					cache[mat_ckey] = cm
 				built_sm = cache[mat_ckey]
 			if has_uv_xf and built_sm != null:
@@ -1798,6 +1800,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 				built_sm.set_shader_parameter("edge_bevel", _bevel_for_class(bev_cls_xf))
 				if not use_tri:
 					built_sm.set_shader_parameter("pom_depth", _pom_for_class(bev_cls_xf))
+				_tune_kit_surface_pbr(built_sm, bev_cls_xf, matched_name)
 			swap[imp] = built_sm
 			out["families"][matched_name] = int(out["families"].get(matched_name, 0)) + 1
 		elif imp is BaseMaterial3D:
@@ -1857,6 +1860,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 					sm_pl.set_shader_parameter("edge_bevel", _bevel_for_class(pl_cls))
 					if bm.roughness_texture != null:
 						sm_pl.set_shader_parameter("pom_depth", _pom_for_class(pl_cls))
+					_tune_kit_surface_pbr(sm_pl, pl_cls, clean_fam)
 					var DF: Dictionary = detail_fams.get(pl_df_name, {}) if pl_df_name != "" else {}
 					if not DF.is_empty():
 						var dt := KratorKmat._tex(p_repo_root + "/" + DETAIL_PACK + "/" + str((DF["files"] as Dictionary)["map"]), {})
@@ -1991,6 +1995,44 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 	return out
 
 
+static func _tune_kit_surface_pbr(sm: ShaderMaterial, cls: String, fam_name: String) -> void:
+	if sm == null:
+		return
+	var low := fam_name.to_lower()
+	sm.set_shader_parameter("kit_lot_polish", 0.0 if cls == "furniture" else 1.0)
+	var cur_r := float(sm.get_shader_parameter("roughness_k")) if sm.get_shader_parameter("roughness_k") != null else 0.85
+	var cur_s := float(sm.get_shader_parameter("specular_k")) if sm.get_shader_parameter("specular_k") != null else 0.50
+	var cur_n := float(sm.get_shader_parameter("normal_scale")) if sm.get_shader_parameter("normal_scale") != null else 1.0
+	var cur_m := float(sm.get_shader_parameter("metal")) if sm.get_shader_parameter("metal") != null else 0.0
+	var is_ceramic := cls == "glazed" or low.contains("zsolnay") or low.contains("celadon") or low.contains("kashi") or low.contains("glazed") or low.contains("lacquer") or low.contains("enamel")
+	if cur_m > 0.45:
+		sm.set_shader_parameter("specular_k", maxf(cur_s, 0.58))
+		return
+	if is_ceramic:
+		sm.set_shader_parameter("roughness_k", clampf(minf(cur_r, 0.34), 0.14, 0.34))
+		sm.set_shader_parameter("specular_k", clampf(maxf(cur_s, 0.62), 0.55, 0.78))
+		sm.set_shader_parameter("normal_scale", maxf(cur_n, 1.08))
+	elif cls in ["plaster", "earth", "thatch"]:
+		# Royal Xanadu mineral matte discipline: zero plastic highlight sheen on sunlit limewash, stucco, and adobe
+		sm.set_shader_parameter("roughness_k", clampf(maxf(cur_r, 0.84), 0.82, 0.96))
+		sm.set_shader_parameter("specular_k", minf(cur_s, 0.30))
+		sm.set_shader_parameter("normal_scale", maxf(cur_n, 1.04))
+		sm.set_shader_parameter("cavity_k", 0.92)
+	elif cls in ["stone", "brick", "paving"]:
+		sm.set_shader_parameter("roughness_k", clampf(maxf(cur_r, 0.78), 0.76, 0.95))
+		sm.set_shader_parameter("specular_k", minf(cur_s, 0.34))
+		sm.set_shader_parameter("normal_scale", maxf(cur_n, 1.10))
+		sm.set_shader_parameter("cavity_k", 0.94)
+	elif cls == "wood":
+		sm.set_shader_parameter("roughness_k", clampf(maxf(cur_r, 0.74), 0.72, 0.92))
+		sm.set_shader_parameter("specular_k", minf(cur_s, 0.34))
+		sm.set_shader_parameter("normal_scale", maxf(cur_n, 1.06))
+	elif cls == "roof":
+		sm.set_shader_parameter("roughness_k", clampf(maxf(cur_r, 0.70), 0.68, 0.90))
+		sm.set_shader_parameter("specular_k", minf(cur_s, 0.38))
+		sm.set_shader_parameter("normal_scale", maxf(cur_n, 1.10))
+
+
 static func _bake_crease_uv2(arrays: Array) -> bool:
 	return KratorKmat.bake_crease_uv2(arrays)
 
@@ -2015,6 +2057,7 @@ func _mural_override_mat(kit_id: String, mural_fam: String, base_mat: Material) 
 	var bev_cls := KratorWeather.class_of(F_entry.get("lib"), mural_fam)
 	cm.set_shader_parameter("crease_uv2", true)
 	cm.set_shader_parameter("edge_bevel", _bevel_for_class(bev_cls))
+	_tune_kit_surface_pbr(cm, bev_cls, mural_fam)
 	mural_mat_cache[ckey] = cm
 	return cm
 
